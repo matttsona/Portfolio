@@ -1,0 +1,173 @@
+/* The marks only this lesson has, inside the stage of its demos (view.ts). */
+.people-key .square {
+  box-sizing: border-box;
+  width: 11px;
+  height: 11px;
+  border: 2px solid currentColor;
+}
+.demo .groups {
+  --row: 1.125rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  border: 1px solid var(--line);
+  background: var(--line);
+}
+.demo .group {
+  padding: 0.625rem 0.75rem;
+  background: var(--background);
+}
+.demo .groups .group-title.group-title {
+  margin: 0 0 0.25rem;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+.demo .groups .group-title.group-title b {
+  margin-right: 0.25rem;
+}
+.demo .group .list {
+  display: grid;
+  grid-auto-rows: var(--row);
+  align-content: start;
+  /* As tall as the longest there can be: nothing moves from a question to the next. */
+  min-height: calc(11 * var(--row));
+  font-size: 0.875rem;
+  line-height: var(--row);
+}
+.demo .group .list > span {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+}
+.demo .trials {
+  margin-top: 0.75rem;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.0625rem;
+}
+.demo .trial {
+  display: grid;
+  grid-template-columns: 8.5rem minmax(0, 1fr) 3rem;
+  gap: 0.5rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.demo .trial b {
+  font-weight: 400;
+  text-align: right;
+}
+.demo .trial .track {
+  align-self: center;
+  height: 9px;
+}
+.demo .trial .bar {
+  display: block;
+  height: 100%;
+  background: radial-gradient(currentColor 1px, transparent 1.2px) 0 0 / 3px 3px;
+  transition: width 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.demo .trial:is([data-now], [data-best]) {
+  color: var(--foreground);
+}
+.demo .trial[data-best] b,
+.demo .trial[data-best] > span:first-child {
+  font-weight: 700;
+}
+.demo .trial[data-best] .bar {
+  background: currentColor;
+}
+.demo .trial[data-now] {
+  outline: 1px solid var(--foreground);
+  outline-offset: 1px;
+}
+/* All the pairs of a group: those with different labels are inked. */
+.demo .pairs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+}
+.demo .pairs .grid {
+  display: grid;
+  gap: 2px;
+  width: min(15rem, 100%);
+  aspect-ratio: 1;
+}
+.demo .pairs .grid > i {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+}
+.demo .pairs .grid > .different {
+  border-color: var(--foreground);
+  background: var(--foreground);
+}
+.demo .pairs .grid > :is(.corner, .head) {
+  border: 0;
+}
+.demo .pairs .sums {
+  flex: 1 1 14rem;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.demo .halves {
+  display: grid;
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.demo .halves div {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr);
+  align-items: center;
+  height: 1.75rem;
+}
+.demo .halves i {
+  display: block;
+  height: 14px;
+  min-width: 2px;
+  background: currentColor;
+}
+.demo .halves div[data-under] {
+  color: var(--muted);
+}
+.demo .stage.stage.stage .demo-choice.wrap div {
+  flex-wrap: wrap;
+}
+@media (max-width: 767.98px) {
+  .demo .group {
+    padding: 0.375rem 0.5rem;
+  }
+  .demo .stage.stage.stage .demo-choice.wrap div {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: auto;
+  }
+  .demo .stage.stage.stage .demo-choice.wrap label:nth-child(odd) {
+    border-left: 0;
+  }
+  .demo .stage.stage.stage .demo-choice.wrap label:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
+  .demo .pairs {
+    gap: 0.75rem;
+  }
+  .demo .pairs .grid {
+    width: 10.5rem;
+  }
+  .demo .group .list {
+    font-size: 0.75rem;
+  }
+  .demo .trial {
+    grid-template-columns: 7.25rem minmax(0, 1fr) 2.75rem;
+    font-size: 0.8125rem;
+  }
+}
+@media (max-width: 359.98px) {
+  .demo .group .unit {
+    display: none;
+  }
+  .demo .group .list {
+    font-size: 0.6875rem;
+  }
+}

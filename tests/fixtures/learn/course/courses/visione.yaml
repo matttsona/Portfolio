@@ -1,0 +1,4 @@
+title: { it: Visione, en: Vision }
+description: { it: "Immagini come griglie di numeri, e filtri che le leggono.", en: "Images as grids of numbers, and filters that read them." }
+position: 2
+lessons: [kernel, bordi]

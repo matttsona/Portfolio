@@ -1,0 +1,7 @@
+name:
+  it: Silhouette
+  en: Silhouette
+reminder:
+  it: "Un voto fra −1 e 1 a una divisione in gruppi: confronta la distanza di ogni punto dal proprio gruppo con quella dal gruppo più vicino."
+  en: "A score from −1 to 1 for a division into groups: it compares each point’s distance from its own group with that from the nearest other group."
+home: k-means

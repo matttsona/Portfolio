@@ -1,0 +1,10 @@
+title:
+  it: AI simbolica
+  en: Symbolic AI
+description:
+  it: "Far ragionare una macchina con quello che le diciamo noi: fatti, regole e la ricerca di una risposta."
+  en: "Making a machine reason from what we tell it: facts, rules and the search for an answer."
+position: 2
+lessons:
+  - fatti-e-regole
+  - ricerca

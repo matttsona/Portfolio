@@ -1,0 +1,7 @@
+name:
+  it: Scala comune
+  en: Feature scaling
+reminder:
+  it: "Riscrivere le caratteristiche in modo che abbiano valori di grandezza simile, prima di imparare. La discesa del gradiente arriva in molti meno passi."
+  en: "Rewriting the features so that their values are of similar size, before learning. Gradient descent then arrives in far fewer steps."
+home: discesa-del-gradiente

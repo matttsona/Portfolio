@@ -1,0 +1,125 @@
+---
+// The top of a lesson: the way back to where the reader came from, its place in the course, what it is about and
+// what to read first.
+import type { Lesson } from "../../contents/learn/catalogue";
+import { learn, named } from "../../i18n/pages/learn";
+import Localized from "../manifest/Localized.astro";
+import LessonRef from "./LessonRef.astro";
+
+interface Props {
+  lesson: Lesson;
+}
+const { lesson } = Astro.props;
+---
+
+<header class="head">
+  {/* Shown on arrival from a concept card (scripts/learn/concept-card.ts). */}
+  <a class="return" href="/learn/ai" data-return hidden>
+    <span aria-hidden="true">←</span>
+    <span><Localized {...learn("backTo")} /> <span data-return-title="it" data-locale="it"></span><span data-return-title="en" data-locale="en"></span></span>
+  </a>
+  <p class="place">
+    <a href="/learn/ai"><Localized {...learn("name")} /></a>
+    <span class="slash" aria-hidden="true">/</span>
+    <Localized {...named(lesson.course.title)} />
+  </p>
+  <h1 data-lesson-title={lesson.id}><Localized {...named(lesson.title)} /></h1>
+  <Localized as="p" class="summary" {...lesson.summary} />
+  <p class="facts">
+    <span><Localized {...learn("lesson")} /> {lesson.number}</span>
+    {lesson.minutes && <span>{lesson.minutes} <Localized {...learn("minutes")} /></span>}
+    {lesson.status === "draft" && <Localized {...learn("draft")} />}
+  </p>
+  {
+    lesson.needs.length > 0 && (
+      <div class="needs">
+        <h2 id="lesson-needs"><Localized {...learn("needs")} /></h2>
+        <ul aria-labelledby="lesson-needs">
+          {lesson.needs.map((item) => <li><LessonRef lesson={item} /></li>)}
+        </ul>
+      </div>
+    )
+  }
+</header>
+
+<style>
+  .head {
+    padding-block: 3rem 2.5rem;
+  }
+  .return {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.625rem;
+    margin-bottom: 1.5rem;
+    padding: 0.625rem 0.875rem;
+    border: 1px solid var(--line);
+    line-height: 1.4;
+  }
+  .return[hidden] {
+    display: none;
+  }
+  .place,
+  .facts {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+  .place {
+    margin-bottom: 1rem;
+  }
+  .slash {
+    margin-inline: 0.375rem;
+  }
+  .place a {
+    padding-block: 0.75rem;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+  h1 {
+    margin: 0 0 1rem;
+    font-size: clamp(2rem, 1.4rem + 2.4vw, 3rem);
+    font-weight: 400;
+    line-height: 1.1;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+  .head :global(.summary) {
+    max-width: 60ch;
+    margin: 0 0 1.25rem;
+    font-size: 1.1875rem;
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5rem;
+  }
+  .needs {
+    margin-top: 2rem;
+  }
+  h2 {
+    margin: 0 0 0.375rem;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    padding-block: 0.25rem;
+  }
+  @media (hover: hover) {
+    .return:hover {
+      border-color: var(--foreground);
+    }
+  }
+  @media (min-width: 1100px) {
+    .head {
+      padding-top: 2rem;
+    }
+  }
+</style>

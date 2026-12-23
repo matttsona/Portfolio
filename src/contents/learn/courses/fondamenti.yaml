@@ -1,0 +1,11 @@
+title:
+  it: Fondamenti
+  en: Foundations
+description:
+  it: "Da dove partire: che cos’è un modello, da quali dati impara e come si misura quanto sbaglia."
+  en: "Where to start: what a model is, which data it learns from, and how its mistakes are measured."
+position: 1
+lessons:
+  - che-cos-e-un-modello
+  - valutare-un-modello
+  - tipi-di-errore

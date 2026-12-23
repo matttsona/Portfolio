@@ -1,0 +1,550 @@
+import model from "./model.ts?raw";
+
+You are in a valley, in the fog, and you want to get to the bottom. You cannot see the landscape: you only feel whether the ground under your feet goes up or down. That is enough to go down, one step at a time. In this lesson a line does it, on the same six days in Seoul. It is also how neural networks learn.
+
+## Try it by hand
+
+In the lesson <LessonTitle id="regressione-lineare" /> the line had two numbers to choose: the <Concept id="pendenza">slope</Concept> `a` and the <Concept id="intercetta">intercept</Concept> `b`. Its score was the sum of squares, which we call the error here. You already know the bottom: `a` = 0.8 and `b` = 10, with error 33.2. So we can check whether going down in steps really gets there.
+
+We start with one number only. We hold `a` still and move `b`: the line goes up or down without tilting, and each `b` has its error. Side by side, these errors draw a curve. For now `a` is held at 0.5, which is not its best value: the bottom is somewhere else too, and not even you know where.
+
+<Demo id="nebbia" title="In the fog" manual>
+The ball is the line with that `b`. The higher it is, the more wrong the line. All you see of the curve is the short piece under the ball. Move the slider and let that piece guide you.
+</Demo>
+
+<Exercise id="fog" kind="goal" demo="nebbia" goal="bottom">
+Reach the bottom: the point where the piece of curve is flat.
+
+  <p slot="explain">It is at `b` = 13, where the error is 80. You probably followed two rules without saying them. The direction: if the curve goes down to the right, go right. The size: where it is steep you are far away and take a long step, where it is almost flat you are close and go gently.</p>
+</Exercise>
+
+Those two rules are the whole lesson. Now we write them in numbers, so that a computer can follow them.
+
+## How steep it is here
+
+From here on we hold `a` at 0.8, the value of least squares. The bottom for `b` is at 10, with error 33.2.
+
+How steep is the curve at a point? You can measure it. Move a little, see how much the error changes, and divide the change by the move.
+
+- With `b` = 5 the error is 183.2. With `b` = 6 it is 129.2.
+- It has changed by 129.2 − 183.2 = −54, for a move of 1. The measured slope is −54.
+- The minus sign says that going right the error goes down. A plus sign would say that it goes up.
+
+Mind the words: `a` is the slope of the line among the days. This one is the slope of the error, that is, of the curve you are walking on. They are two different things.
+
+A move of 1 is long, though, and the curve changes along the way. Try making it shorter.
+
+<Demo id="misura" title="Measure the slope" manual>
+The straight line goes through the two measured points. Choose smaller and smaller moves: the measured slope gets closer to one precise number. Below is a calculation that gives that number directly.
+</Demo>
+
+At `b` = 5 the measurements are −54, −59.4, −59.94, −59.994: they get closer and closer to −60. That number is the <Term id="derivata">derivative</Term> of the error at that point. It is the name mathematics gives to the slope of a curve, when the move becomes tiny.
+
+For our error there is no need to measure. There is an exact expression:
+
+> slope of the error = −2 × sum of the <Concept id="residuo">residuals</Concept>
+
+Remember that a residual is the true number minus the predicted one. At `b` = 5 the residuals are 5.8, 3.8, 5.8, 6.6, 0.4 and 7.6. The sum is 30, and −2 × 30 = −60: the very number the measurements were closing in on.
+
+It also makes sense. If the sum is positive, the days are mostly above the line: it pays to raise it, and indeed the slope is negative, so it goes down to the right. If the sum is zero, above and below balance out: that is the bottom.
+
+<Exercise id="measure" kind="number" answer={24.6} tolerance={0.05}>
+With `b` = 12 the error is 57.2. With `b` = 12.1 it is 59.66. What is the measured slope?
+
+  <p slot="explain">The change is 59.66 − 57.2 = 2.46, and 2.46 / 0.1 = 24.6. It is positive: to the right it goes up, so you have to turn back to the left. The exact calculation gives 24.</p>
+</Exercise>
+
+<Deepen title="Where the exact calculation comes from">
+
+Raise the line by a small amount `h`. Every prediction goes up by `h`, so every residual `r` becomes `r` − `h`. Its square used to be `r` × `r`. Now it is:
+
+> (r − h) × (r − h) = r × r − 2 × r × h + h × h
+
+The square has changed by −2 × `r` × `h` + `h` × `h`. Divide by the move `h`: what is left is −2 × `r` + `h`. Add up over the six days:
+
+> measured slope = −2 × sum of the residuals + 6 × h
+
+Check it with `b` = 5: −60 + 6 × 1 = −54, and −60 + 6 × 0.1 = −59.4. They are the measurements from before. The smaller `h` is, the less the last piece matters, and what remains is −2 times the sum of the residuals.
+
+If instead you move `a` by `h`, the prediction for a day goes up by `h` × `x`, because `a` multiplies the temperature `x`. The same working gives −2 times the sum of the products of residual and temperature. We will need it shortly.
+
+</Deepen>
+
+## One step at a time
+
+The rule is this:
+
+> new value = old value − rate × slope
+
+The minus is there to go downhill. If the slope is negative, taking away a negative number means adding: you move right. If it is positive, you move left.
+
+The rate is a small number that you choose, 0.05 for example. It says how far to go for each unit of slope. Where it is steep the step comes out long; near the bottom it shortens by itself, because the slope goes towards zero.
+
+Take a step, work out the slope at the new point, repeat. This is <Term id="discesa-del-gradiente">gradient descent</Term>. What the gradient is you will see when there are two numbers.
+
+<Demo id="passi" title="Eight steps towards the bottom">
+The horizontal dashes are the move, the vertical ones the error you lose. Beside it, the line rises among the days. Below, each step is a row. You can change the start: try from 20, on the other side of the bottom. The counter counts the start too, so it is one ahead.
+</Demo>
+
+The first step starts from `b` = 0, where the slope is −120: 0 − 0.05 × (−120) = 6. The second starts from 6, with slope −48: 6 − 0.05 × (−48) = 8.4. Then 9.36 and 9.744. After eight steps `b` is 9.993 and the error is 33.2: the same bottom as <Concept id="minimi-quadrati">least squares</Concept>, without their formula.
+
+<Exercise id="onestep" kind="number" answer={11.2}>
+You are at `b` = 13 and the slope of the error is 36. The rate is 0.05. What is the new `b`?
+
+  <p slot="explain">0.05 × 36 = 1.8, and 13 − 1.8 = 11.2. The slope is positive, so you go back to the left, towards 10.</p>
+</Exercise>
+
+## How long a step
+
+The number that sets the steps is called the <Term id="tasso-di-apprendimento">learning rate</Term>. The data do not choose it: it is a <Concept id="iperparametro">hyperparameter</Concept>, and you set it before you start.
+
+<Demo id="tasso" title="Short, right, long, too long">
+The square is the start, the ring the last of twenty steps. Move the rate and look at the path; then go back to the beginning and watch it one step at a time. If the descent runs away, the drawing widens to follow it.
+</Demo>
+
+<Exercise id="fast" kind="goal" demo="tasso" goal="fast">
+Choose a rate that brings the error below 33.3 in three steps at most.
+
+  <p slot="explain">Any value from 0.065 to 0.1 will do. Around 0.08 two steps are enough.</p>
+</Exercise>
+
+<Exercise id="away" kind="goal" demo="tasso" goal="away">
+Now overdo it: find a rate with which the error grows at every step.
+
+  <p slot="explain">It happens from 0.17 up. The step jumps over the bottom and lands higher than before, where the curve is steeper. So the next step is longer still.</p>
+</Exercise>
+
+On the same curve you have seen four behaviours.
+
+| Rate | First values of `b`, starting from 0 | What happens |
+| --- | --- | --- |
+| 0.01 | 1.2; 2.256; 3.185 | It goes the right way, but after twenty steps it is at 9.224 |
+| 0.05 | 6; 8.4; 9.36 | It arrives without jumping over the bottom |
+| 0.15 | 18; 3.6; 15.12 | It jumps from side to side, and closes in slowly |
+| 0.2 | 24; −9.6; 37.44 | It jumps farther and farther away |
+
+The last case is called <Term id="divergere">diverging</Term>. If you see the error grow step after step, suspect the rate first: lower it.
+
+<Deepen title="Why the border is exactly 0.1667">
+
+Here the slope is 12 times the distance from the bottom: at `b` = 5 the distance is −5, and 12 × (−5) = −60. The 12 comes from 2 times the six days.
+
+A step takes away from the distance `rate` × 12 times the distance itself. So at every step the distance is multiplied by 1 − 12 × rate.
+
+- With 0.05 it is multiplied by 0.4: each time 40% of it is left.
+- With 0.15 it is multiplied by −0.8: it changes side, and shortens a little.
+- With 0.2 it is multiplied by −1.4: it changes side and gets longer.
+
+The border is where it is multiplied by −1: 12 × rate = 2, so rate = 1/6, about 0.1667. With 1/12 it is multiplied by zero, and you arrive in a single step. That is a lucky case: it works because the curve is made of a square and we know all of it. Usually you do not, and the rate is found by trying.
+
+</Deepen>
+
+## Two numbers together
+
+Let us free `a` as well. Now the error is no longer a curve but the map you know: a valley, with `a` across and `b` upwards. At every point there are two slopes, one for each direction.
+
+- For `b`: −2 × sum of the residuals, as before.
+- For `a`: −2 × sum of the products of residual and temperature. Moving `a` shifts the line more on days far from 0 degrees, and those days count more.
+
+The two slopes taken together are the <Term id="gradiente">gradient</Term>. It points in the direction in which the error rises fastest. The rule takes it with a minus in front, and goes down. Each parameter uses its own slope, and both move in the same step.
+
+The start is the line with `a` = 0 and `b` = 0, which always answers zero. The error is 2310, and the two slopes are −2992 for `a` and −216 for `b`.
+
+<Demo id="due" title="Across the valley, then along it">
+The cross is the bottom. You see the first ten steps one by one; then the animation jumps ahead, up to step 1000. Move the rate. You can also tap the map, or drag the square, to start from another point.
+</Demo>
+
+With a rate of 0.0005 a few steps are enough to come down the wall. Then it almost stops: after 1000 steps the error is 34.25, not yet 33.2. The valley is narrow and long. Across it is very steep, lengthways it is almost flat. And there is only one rate.
+
+- If you raise it to run along the valley, you bounce from one wall to the other: that is the zigzag you see with 0.0008.
+- If you raise it further, to 0.0009, the bounces grow and the descent diverges.
+
+<Exercise id="valley" kind="goal" demo="due" goal="valley">
+Find a rate with which, after 1000 steps, the error is below 34.
+
+  <p slot="explain">Starting from zero, the rates from 0.00055 to 0.00085 work. It is a small window: just below it you are still on your way, just above it you diverge. You can cheat by starting close to the bottom, but usually you do not know where the bottom is.</p>
+</Exercise>
+
+<Deepen title="The steepest way does not lead straight to the bottom">
+
+At every point of the map the gradient is at right angles to the contour line that passes there. You do not see the right angle in the drawing, because one unit of `a` and one of `b` do not have the same length. It is the way that goes down fastest at that point, not the shortest way to the bottom. If the valley were round the two would be the same. In a long, narrow valley the gradient almost always points at the opposite wall.
+
+How narrow is this valley? At the same distance from the bottom, the slope across it is about 400 times the slope along it. The rate has to be small enough for the steep direction, and for the flat one it becomes tiny.
+
+</Deepen>
+
+## A common scale
+
+Why is the valley so narrow? Look at the numbers: the temperatures go up to 23, and each of them multiplies the residual. In the slope for `b`, on the other hand, each residual counts just once. On warm days, a small change in `a` shifts the line much more than the same change in `b`.
+
+You can fix this without touching the days: just write the temperature in another way. We take away the mean, 10 degrees, and count in tens of degrees. A day at 23 degrees becomes (23 − 10) / 10 = 1.3. One at −6 becomes −1.6.
+
+| Degrees | On the common scale |
+| --- | --- |
+| −6 | −1.6 |
+| 4 | −0.6 |
+| 9 | −0.1 |
+| 13 | 0.3 |
+| 17 | 0.7 |
+| 23 | 1.3 |
+
+Bringing measurements to a similar size like this means putting them on a <Term id="scala-comune">common scale</Term>, known as feature scaling. The two numbers of the line change their meaning: now `a` is how many more bikes for every 10 degrees, and `b` the answer at 10 degrees, the mean temperature. The bottom is at `a` = 8 and `b` = 18. It is the same line as before. Going up 8 every 10 degrees means 0.8 per degree. At 10 degrees the answer is 18. Go down 10 degrees, take away 8, and at 0 degrees you get 10.
+
+<Demo id="scala" title="The same descent, two scales">
+The first map is in degrees, with both paths; the second is on the common scale. They start from the same line and take the same number of steps. The slider changes the rate on the common scale; in degrees it stays 0.0007.
+</Demo>
+
+The valley has become a bowl, almost equally steep in every direction. The gradient points towards the bottom, and the rate suits both numbers. With a rate of 0.05 the error is below 33.3 after 6 steps. In degrees, with 0.0007, it takes 1017.
+
+<Exercise
+  id="scale" kind="choice"
+  options={[
+    { id: "floor", text: "The one for the floor", why: "The floor multiplies the residual by 5 at most, the area by as much as 120." },
+    { id: "area", text: "The one for the area", right: true },
+    { id: "same", text: "They are similar: the residuals are the same", why: "The residuals are the same, but each is multiplied by the measurement, and the measurements are very different." },
+  ]}
+>
+A model predicts the price of a flat from its area, between 40 and 120 m², and its floor, between 0 and 5. It starts with all its parameters at zero. Which slope of the error is much larger?
+
+  <p slot="explain">The slope adds up the residuals multiplied by the measurement. With square metres the products are tens of times larger. The rate has to be chosen for them, and the parameter for the floor hardly moves. On a common scale the problem goes away.</p>
+</Exercise>
+
+<Deepen title="The scale people usually choose">
+
+We divided by 10 because the calculations come out clean. Usually you divide by the standard deviation: the typical distance from the mean, worked out as the root of the mean of the squared distances. For the six days it is the root of 520 / 6, about 9.31. This is called standardization.
+
+The mean and the divisor are worked out on the <Concept id="dati-di-addestramento">training data</Concept>, and the same two numbers are then used on new data. Working them out again on the test data would be a <Concept id="fuga-di-dati">data leak</Concept>.
+
+</Deepen>
+
+## The formula
+
+Now the same things in signs. You know `x`, `y`, `ŷ`, `i` and Σ: here `x` is the temperature on the common scale. `S` is the sum of squares, our error. The new signs:
+
+- `t` counts the steps. `aₜ` is the value of `a` at step `t`, `aₜ₊₁` the one at the next step.
+- `η` is a Greek letter, read “eta”: the learning rate.
+- `∂S/∂a` is read “derivative of S with respect to a”. It is the slope of the error when only `a` moves and `b` stays still. It is not a division to work out: it is a single name.
+
+<Demo id="simboli" title="Every symbol in its place" manual>
+The full circle is the line now, the empty square the one after the step. The two lines at the sides are the moves of `a` and of `b`. Tap a symbol in the formulas below: it lights up in the drawing too.
+</Demo>
+
+The rule is the same for both parameters.
+
+<Formula
+  words="The new value of a is the old one, minus the rate times the slope of the error in the direction of a. For b you do the same, with its own slope."
+  legend={[
+    { symbol: "next", sign: "aₜ₊₁", text: "the value of a after the step" },
+    { symbol: "now", sign: "aₜ", text: "the value of a before the step" },
+    { symbol: "eta", sign: "η", text: "“eta”: the learning rate" },
+    { symbol: "da", sign: "∂S/∂a", text: "the slope of the error in the direction of a, worked out at the present point" },
+  ]}
+>
+  <math display="block"><msub data-symbol="next"><mi>a</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub data-symbol="now"><mi>a</mi><mi>t</mi></msub><mo>−</mo><mi data-symbol="eta">η</mi><mo>⁢</mo><mfrac data-symbol="da"><mrow><mo>∂</mo><mi>S</mi></mrow><mrow><mo>∂</mo><mi>a</mi></mrow></mfrac></math>
+</Formula>
+
+The two slopes are the calculations you have already seen.
+
+<Formula
+  words="The slope of the error in the direction of a is minus two times the sum, over all the days, of the residual times the temperature."
+  legend={[
+    { symbol: "da", sign: "∂S/∂a", text: "the slope of the error when a moves" },
+    { symbol: "sum", sign: "Σ", text: "the sum over all the days" },
+    { symbol: "e", sign: "yᵢ − ŷᵢ", text: "the residual of day i: the real bikes minus the predicted ones" },
+    { symbol: "x", sign: "xᵢ", text: "the temperature of day i, on the common scale" },
+  ]}
+>
+  <math display="block" style="font-size: min(1em, 5.4vw)"><mfrac data-symbol="da"><mrow><mo>∂</mo><mi>S</mi></mrow><mrow><mo>∂</mo><mi>a</mi></mrow></mfrac><mo>=</mo><mo>−</mo><mn>2</mn><munder><mo data-symbol="sum">∑</mo><mi>i</mi></munder><mrow data-symbol="e"><mo>(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mover accent="true"><mi>y</mi><mo>^</mo></mover><mi>i</mi></msub><mo>)</mo></mrow><mo>⁢</mo><msub data-symbol="x"><mi>x</mi><mi>i</mi></msub></math>
+</Formula>
+
+<Formula
+  words="The slope of the error in the direction of b is minus two times the sum of the residuals."
+  legend={[
+    { symbol: "db", sign: "∂S/∂b", text: "the slope of the error when b moves" },
+    { symbol: "sum", sign: "Σ", text: "the sum over all the days" },
+    { symbol: "e", sign: "yᵢ − ŷᵢ", text: "the residual of day i" },
+  ]}
+>
+  <math display="block" style="font-size: min(1em, 5.4vw)"><mfrac data-symbol="db"><mrow><mo>∂</mo><mi>S</mi></mrow><mrow><mo>∂</mo><mi>b</mi></mrow></mfrac><mo>=</mo><mo>−</mo><mn>2</mn><munder><mo data-symbol="sum">∑</mo><mi>i</mi></munder><mrow data-symbol="e"><mo>(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mover accent="true"><mi>y</mi><mo>^</mo></mover><mi>i</mi></msub><mo>)</mo></mrow></math>
+</Formula>
+
+The first step on the common scale, from `a` = 0 and `b` = 0 with rate 0.05: `∂S/∂a` = −83.2 and `∂S/∂b` = −216. So `a` = 0 − 0.05 × (−83.2) = 4.16 and `b` = 0 − 0.05 × (−216) = 10.8. The error goes down from 2310 to 420.92.
+
+<Deepen title="The same rule in a single line">
+
+With many parameters nobody writes a line for each. In books you will find:
+
+> wₜ₊₁ = wₜ − η ∇S(wₜ)
+
+`w` is the list of all the parameters. `∇S`, “gradient of S” or “nabla S”, is the list of their slopes, in the same order. The subtraction is done place by place. With two parameters these are the two lines from before; with a billion the formula stays the same.
+
+</Deepen>
+
+## The code
+
+The animations use these three functions. In the code below, and in the error curve further on, the temperature is on the common scale. The first is the rule: `*` multiplies, `return` hands over the result.
+
+<CodePanel demo="codice" title="The step" source={model} region="step" symbols={{ value: "now", rate: "eta" }} />
+
+The second works out the two slopes. It starts from zero and goes from one day to the next. Each time it takes away twice the residual, multiplied by the temperature in the case of `a`. The `return` hands over two of them together, in curly brackets.
+
+<CodePanel demo="codice" title="The slopes" source={model} region="slopes" symbols={{ x: "x", a: "now", b: "now", residual: "e", slopeA: "da", slopeB: "db" }} />
+
+The third repeats the step.
+
+- `a = 0`, `b = 0`, `rate = 0.02` and `steps = 12` are the start, the rate and the number of steps.
+- `for` repeats the lines in curly brackets, once for each step.
+- The line with `slopes` works out both slopes at the present point, before anything moves.
+- `a = step(…)` puts the new value in `a` in place of the old one.
+- `function*` and `yield` are there for the animation, to stop at each step.
+
+<CodePanel
+  demo="codice" title="The descent" source={model} region="descend" symbols={{ x: "x", rate: "eta", slopeA: "da", slopeB: "db" }}
+  params={[
+    { name: "a", min: -10, max: 30, label: "Start of a", hint: "a needs a number between -10 and 30." },
+    { name: "b", min: -10, max: 50, label: "Start of b", hint: "b needs a number between -10 and 50." },
+    { name: "rate", min: 0, max: 0.18, label: "Learning rate", hint: "rate needs a number between 0 and 0.18." },
+    { name: "steps", min: 1, max: 60, whole: true, label: "Number of steps", hint: "steps needs a whole number between 1 and 60." },
+  ]}
+/>
+
+<Demo id="codice" title="The code with your numbers">
+Change the four numbers in the panel. The first drawing is the error after each step, the second the line you end up with. The dashes near the foot are the smallest error possible.
+</Demo>
+
+<Exercise id="reach" kind="goal" demo="codice" goal="bottom">
+With these numbers the descent stops before the bottom. Change one of them, or more, until the final error drops below 33.21.
+
+  <p slot="explain">There are two ways: more steps, for example 40 at the same rate, or a larger rate, for example 0.05 with the same 12 steps. The second takes less calculation, as long as the rate is not too large.</p>
+</Exercise>
+
+## Where it can go wrong
+
+Whoever goes down in the fog stops where the ground is flat, and does not know whether there is a lower point elsewhere. With the line that is no problem; with other models it is.
+
+The two curves below do not come from data: we made them up for this. `w` is any <Concept id="parametro">parameter</Concept>.
+
+<Demo id="fondi" title="Two bottoms, a plateau">
+The square is the start, the ring the point reached after 40 steps, with a rate of 0.02. Move the start from one end to the other. Then choose “Plateau” and do the same.
+</Demo>
+
+<Exercise id="deep" kind="goal" demo="fondi" goal="deep">
+On the curve with two bottoms, start from a point that leads to the lower of the two.
+
+  <p slot="explain">You need a start beyond 4: you arrive at `w` = 8, with error 7.33. From the left of 4 you end up at `w` = 1, where the error is 35.92. Exactly at 4, on the top, the slope is zero and the descent does not even start.</p>
+</Exercise>
+
+The bottom at `w` = 1 is a <Term id="minimo-locale">local minimum</Term>: everything around it is higher, but it is not the lowest point. The start decides where you arrive. That is why, when possible, people try from several points and keep the best result.
+
+The plateau has a single bottom, and yet you can get stuck on it. From `w` = 0 the slope is about −1, and after 40 steps you are at 0.954. From `w` = 4 you do reach the bottom, which is at 7. An error that has stopped going down does not have to mean that you have arrived.
+
+For a line with squares we can be precise: the map of the error has a single bottom. Wherever you start, if the rate is small enough, you arrive at the same lowest error. There is one special case: if all the temperatures are the same, the bottom is not a point but a row of lines, all with the same error.
+
+<Exercise
+  id="single" kind="choice"
+  options={[
+    { id: "luck", text: "One of the two ended up in a local minimum", why: "The sum of squares of a line has none: there is only one bottom." },
+    { id: "short", text: "At least one of the two has not arrived yet", right: true },
+    { id: "both", text: "Both are at the minimum: the result depends on the start", why: "It depends on the start when there is more than one bottom. Here the minimum is the same for all." },
+  ]}
+>
+Two descents learn a line on the same days, from different starts. After 100 steps one has error 90, the other 34. What has happened?
+
+  <p slot="explain">With a line and squares the lowest error is the same from every start. If the errors differ, one of them is still on its way: it takes more steps, a better rate or a common scale.</p>
+</Exercise>
+
+<Deepen title="Why the line has a single bottom">
+
+Take any two points of the map and walk straight from one to the other. At each step `a` and `b` always change by the same amount, and so does the residual of each day. The square of a number that changes like that draws a U-shaped curve. Adding U-shaped curves still gives a U.
+
+If there were two separate bottoms, walking from one to the other you would have to go up first and then down. A U never does that: it goes down and then up. So there cannot be two bottoms.
+
+The U can become flat in one case only: when no residual changes along the way. It happens if all the temperatures are the same, because then you can tilt the line and shift it so that its answer at that temperature stays as it was.
+
+</Deepen>
+
+<Deepen title="Gathering speed">
+
+One remedy for narrow valleys and plateaus is momentum. At each step you keep part of the previous move, like a ball that rolls. In the bounces from side to side the moves cancel out; along the valley they add up.
+
+Other methods give each parameter a step of a different size. The best known is Adam, from 2014: it keeps track of recent slopes and of their squares, and sets each step accordingly. Neither of the two guarantees the lowest bottom.
+
+</Deepen>
+
+## A few examples at a time
+
+So far each step read all the days. With six that is fine. With a million examples a single step would cost a million readings. The idea is to settle for less: read a few examples, estimate the slope from those, and move at once.
+
+- <Term id="discesa-stocastica">Stochastic gradient descent</Term>, SGD for short: each step reads one or a few examples, taken at random. “Stochastic” means “left to chance”.
+- <Term id="mini-batch">Mini-batch</Term>: the small group of examples read before a step. Often there are tens or hundreds of them.
+- <Term id="epoca">Epoch</Term>: one full round of all the examples.
+
+Let us try with the 134 days from which the line of the previous lesson had learned. Their order is drawn again at each epoch, with a fixed <Concept id="seme">seed</Concept>: the same for every reader. Here the error is the mean of the squares and not their sum, so that a group of one and a group of a hundred give comparable slopes. With all the days the bottom is at 14.06.
+
+<Demo id="mucchi" title="One day, ten, all">
+The first drawing is the path on the map. The second is the error, against the days read: from one tick to the next is an epoch. The rate is always 0.1. After the first ten steps the animation skips some.
+</Demo>
+
+| Days per step | Steps in an epoch | Mean error after one epoch |
+| --- | --- | --- |
+| 1 | 134 | 16.05 |
+| 10 | 14 | 14.18 |
+| all, 134 | 1 | 289.72 |
+
+For the same number of days read, small groups win by far. The price is a path that trembles: each group sees only part of the data, and its slope is an estimate. With one day at a time you never quite settle: in the third epoch the error still ranges from 14.07 to 27.09. With ten it ranges from 14.06 to 15.24. To calm the trembling, the rate is lowered towards the end.
+
+<Exercise id="epoch" kind="number" answer={20} unit="steps">
+You have 1000 examples and groups of 50. How many steps does the descent take in an epoch?
+
+  <p slot="explain">1000 / 50 = 20. With all the examples together it would be a single step; with one at a time, a thousand.</p>
+</Exercise>
+
+## When to stop
+
+The bottom has no signpost. With many parameters you cannot even draw the map. What people look at in practice is the <Term id="curva-dell-errore">error curve</Term>: the error after each step, or after each epoch.
+
+A simple rule: stop when a step takes away less than a certain threshold. Another is to set a maximum number of steps. Usually both are used together.
+
+<Demo id="curva" title="The error curve" manual>
+The vertical line is where the rule stops the descent. Try a wide threshold with a small rate, then take the rate to its maximum.
+</Demo>
+
+With a rate of 0.05 and a threshold of 0.001 you stop at step 10, at the bottom. With a rate of 0.01 and a threshold of 10 you stop at step 17, with error 66.34: twice the minimum. The curve looked flat, but it was the steps that were short.
+
+There is also a reason to stop early. A model with many parameters may keep improving on the data it learns from while getting worse on new ones: that is <Concept id="overfitting">overfitting</Concept>. To notice it you draw a second curve, on the <Concept id="dati-di-validazione">validation data</Concept>, and stop when that one no longer goes down.
+
+<Exercise
+  id="history" kind="choice"
+  options={[
+    { id: "more", text: "I add steps: sooner or later it goes down", why: "Each step makes the previous one worse. With more steps the error grows further." },
+    { id: "lower", text: "I lower the learning rate", right: true },
+    { id: "start", text: "I change the starting point", why: "With the same rate the steps would jump over the bottom from another start too." },
+  ]}
+>
+After each step the error is 2310, 2332, 2423, 2561, 2734. What do you do first?
+
+  <p slot="explain">The error grows at every step, and faster and faster: the descent is diverging. These numbers come from the six days, on the common scale, with a rate of 0.17. With 0.05 the first errors are 2310, 420.92, 100.63.</p>
+</Exercise>
+
+## Exercises
+
+<Exercise
+  id="sign" kind="choice"
+  options={[
+    { id: "right", text: "It goes up", why: "If the slope is positive, raising the parameter makes the error rise." },
+    { id: "left", text: "It goes down", right: true },
+    { id: "rate", text: "It depends on the rate", why: "The rate is positive: it decides how long the step is, not which way it goes." },
+  ]}
+>
+At a point the slope of the error is +30. After one step of the descent, does the parameter go up or down?
+
+  <p slot="explain">The rule takes away rate × 30, a positive number: the parameter goes down. You always move away from the climb.</p>
+</Exercise>
+
+<Exercise
+  id="bug" kind="choice"
+  options={[
+    { id: "loop", text: "`for (let i = 0; i < steps; i++) {`", why: "It is right: it repeats as many times as there are steps." },
+    { id: "slope", text: "`const slope = slopeAt(b);`", why: "It is right: the slope has to be worked out again at each step, at the present point." },
+    { id: "update", text: "`b = b + rate * slope;`", right: true },
+    { id: "return", text: "`return b;`", why: "It is right: it hands over the value after the last step." },
+  ]}
+>
+This function should go down towards the bottom. Instead the error always grows, even with a tiny rate.
+
+```ts
+function descend(b: number, rate: number, steps: number) {
+  for (let i = 0; i < steps; i++) {
+    const slope = slopeAt(b);
+    b = b + rate * slope;
+  }
+  return b;
+}
+```
+
+What each sign means:
+
+- `for` repeats the lines in curly brackets, once for each step.
+- `slopeAt(b)` gives the slope of the error at point `b`; `const slope =` gives it a name.
+- `b = …` puts a new value in `b` in place of the old one.
+- `+` is addition, `*` multiplication, `rate` is the learning rate.
+- `return` hands over the result.
+
+Which line is wrong?
+
+  <p slot="explain">It needs the minus: `b = b - rate * slope`. With the plus you go where the error rises. It is a climb, and lowering the rate only makes it slower.</p>
+</Exercise>
+
+## In practice
+
+<InPractice checked="2026-12-23">
+
+<Library name="Cauchy, Méthode générale" url="https://gtfp.cs.rhul.ac.uk/pulskamp/Cauchy/Orbits/1847%20CR%20536%28383%29.pdf" kind="founding" task="The first description of gradient descent. Augustin-Louis Cauchy, 1847.">
+
+Three pages. Cauchy wanted to work out the orbit of a heavenly body: six numbers to find and many equations. He proposes to move each number in proportion to its slope, with a minus sign, and to repeat. He already remarks that the step has to be small enough. The link leads to an English translation.
+
+</Library>
+
+<Library name="Robbins and Monro, A Stochastic Approximation Method" url="https://doi.org/10.1214/aoms/1177729586" kind="founding" task="The idea behind stochastic descent. Herbert Robbins and Sutton Monro, 1951.">
+
+Their problem: find the level that gives a certain mean response, when each experiment gives an uncertain result. They show that you can correct your aim after every experiment, with smaller and smaller corrections, and still close in on the right value.
+
+</Library>
+
+<Library name="scikit-learn" url="https://scikit-learn.org/stable/modules/sgd.html" kind="today" status="active" version="1.10.0" task="SGDRegressor and SGDClassifier: linear models learned with stochastic descent.">
+
+The documentation recommends `SGDRegressor` when there are many examples, more than 10 thousand, and advises putting the data on a common scale first. With few data and a line, least squares remain the better choice.
+
+</Library>
+
+<Library name="PyTorch" url="https://docs.pytorch.org/docs/2.16/optim.html" kind="today" status="active" version="2.16.0" task="torch.optim: the descent and its variants, for neural networks.">
+
+Choose it when the model is a network. The library works out the slopes, for whatever model you write. You choose the method, `SGD` or `Adam` for example, and the rate, which is called `lr`.
+
+</Library>
+
+Here are the six days in Python. `StandardScaler` puts the temperature on a common scale, `SGDRegressor` goes down. `tol` is the threshold for stopping, `max_iter` the maximum number of epochs, `random_state` the seed. `penalty=None` turns off a correction that is not needed here.
+
+```python
+from sklearn.linear_model import SGDRegressor
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+x = [[-6], [4], [9], [13], [17], [23]]
+y = [6, 12, 18, 22, 19, 31]
+
+model = make_pipeline(
+    StandardScaler(),
+    SGDRegressor(penalty=None, tol=1e-6, max_iter=10000, random_state=0),
+)
+model.fit(x, y)
+
+print(model.predict([[18]]))  # [24.40074539]
+print(model[-1].n_iter_)      # 4877
+```
+
+The code does not run in this page. We ran it on 23 December 2026 with scikit-learn 1.10.0 and Python 3.13. For 18 degrees it answers 24.40, like least squares. It takes 4877 epochs, because by default it starts with a small rate, 0.01, and lowers it at every step. Without `tol` and `max_iter` it stops after 347 epochs and answers 24.00: close, but not at the bottom.
+
+The data are “Seoul Bike Sharing Demand”, under a CC BY 4.0 licence, prepared as in the previous lesson.
+
+</InPractice>
+
+## Where it comes from, where it leads
+
+Least squares had a formula for the bottom. The descent does without: all it needs is the slope at the point where it stands. It is slower where the formula exists, and it works where the formula does not.
+
+| Way, on the six days | How much work | Error |
+| --- | --- | --- |
+| Least squares | a single calculation | 33.2 |
+| Descent in degrees, rate 0.0007 | 1000 steps | 33.31 |
+| Descent on the common scale, rate 0.05 | 10 steps | 33.2 |
+
+### What to read now
+
+The descent moves numbers that can change by a little: a slope, an intercept. There is another way to learn from data, with no numbers to shift: ask questions, and each time choose the one that splits best. That is the next lesson, <LessonTitle id="albero-decisionale" />, here in the course <CourseTitle of="albero-decisionale" />.
+
+### How the method evolves
+
+A neural network is a model made of many small calculations in a row, with thousands or billions of parameters. This is how it learns: the rule is the one in this lesson, with mini-batches. Two things change. The map of the error no longer has a single bottom. And working out a slope for each parameter, one at a time, would cost too much.
+
+For the second problem there is backpropagation. It starts from the final error and goes back along the calculations, and in a single pass it finds all the slopes. In 1986 a paper by David Rumelhart, Geoffrey Hinton and Ronald Williams showed what a network could learn this way. They are two different things: backpropagation works out the slopes, gradient descent uses them.

@@ -1,0 +1,7 @@
+name:
+  it: Fuga di dati
+  en: Data leakage
+reminder:
+  it: "Quando nell’apprendimento entra un’informazione che al momento della previsione non ci sarebbe. Il modello sembra migliore di quello che è."
+  en: "When the learning uses information that would not be there at prediction time. The model looks better than it is."
+home: valutare-un-modello

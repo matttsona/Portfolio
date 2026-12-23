@@ -1,0 +1,101 @@
+An introduction before the first section, in one line.
+
+## Why a number is needed
+
+A measurement on its own says nothing. It takes a comparison: two groups, a line between them, and someone to check how often the line is wrong. The comparison is what turns a number into an answer, and it has to be made on examples whose answer is known.
+
+Take the lengths one at a time and ask on which side they fall. Nearly all are where you expect them; a few, close to the border, are not.
+
+Those few are the interesting part. Move the line to please one of them and you often lose another: it is a trade, and it can be counted. This is true of every method in this course, and not only of this small one.
+
+<Demo id="soglia" title="Move the line" manual>Drag the line and watch how many points are left on the wrong side.</Demo>
+
+<Exercise id="best" kind="goal" demo="soglia" goal="best">
+Bring the threshold where there are at most two mistakes.
+
+  <p slot="explain">Between 196 and 204 mm the two species overlap.</p>
+</Exercise>
+
+The count is simple: for each position of the line, write down how many points are left on the wrong side, and keep the position with the lowest number.
+
+A measurement on its own says nothing. It takes a comparison: two groups, a line between them, and someone to check how often the line is wrong. The comparison is what turns a number into an answer, and it has to be made on examples whose answer is known.
+
+Take the lengths one at a time and ask on which side they fall. Nearly all are where you expect them; a few, close to the border, are not.
+
+### A case close to the border
+
+Take the lengths one at a time and ask on which side they fall. Nearly all are where you expect them; a few, close to the border, are not.
+
+Those few are the interesting part. Move the line to please one of them and you often lose another: it is a trade, and it can be counted. This is true of every method in this course, and not only of this small one.
+
+The count is simple: for each position of the line, write down how many points are left on the wrong side, and keep the position with the lowest number.
+
+A measurement on its own says nothing. It takes a comparison: two groups, a line between them, and someone to check how often the line is wrong. The comparison is what turns a number into an answer, and it has to be made on examples whose answer is known.
+
+| Length | Species | Prediction |
+| --- | --- | --- |
+| 181 mm | Adelie | Adelie |
+| 210 mm | Gentoo | Gentoo |
+
+## Nota
+
+The threshold is written `t`. Later a <Concept id="kernel">kernel</Concept>, which is a grid of weights, will do the same on an image; in this lesson there is only one <Term id="soglia">threshold</Term>, and the <Concept id="foresta" /> will use many.
+
+A measurement on its own says nothing. It takes a comparison: two groups, a line between them, and someone to check how often the line is wrong. The comparison is what turns a number into an answer, and it has to be made on examples whose answer is known.
+
+Take the lengths one at a time and ask on which side they fall. Nearly all are where you expect them; a few, close to the border, are not.
+
+Those few are the interesting part. Move the line to please one of them and you often lose another: it is a trade, and it can be counted. This is true of every method in this course, and not only of this small one.
+
+The count is simple: for each position of the line, write down how many points are left on the wrong side, and keep the position with the lowest number.
+
+<Deepen title="Why the midpoints are enough">
+
+Between two neighbouring values the count of errors does not change, so one point for each gap is enough to try. That is the <Term id="mezzo">midpoint</Term>.
+
+</Deepen>
+
+<Deepen title="What happens in a tie">
+
+The first threshold found is kept. It is a choice, and it has to be stated. The same goes for a <Concept id="kernel">kernel</Concept>.
+
+</Deepen>
+
+## The code
+
+The function takes the measurements and returns the threshold. The <Concept id="kernel" /> will use the same idea.
+
+```ts
+function fit(xs: number[], labels: boolean[]): number {
+  let best = { t: xs[0], errors: Infinity };
+  for (const t of midpoints(xs)) { // one candidate per gap
+    const errors = xs.filter((x, i) => x >= t !== labels[i]).length;
+    if (errors < best.errors) best = { t, errors };
+  }
+  return best.t;
+}
+```
+
+Those few are the interesting part. Move the line to please one of them and you often lose another: it is a trade, and it can be counted. This is true of every method in this course, and not only of this small one.
+
+The count is simple: for each position of the line, write down how many points are left on the wrong side, and keep the position with the lowest number.
+
+A measurement on its own says nothing. It takes a comparison: two groups, a line between them, and someone to check how often the line is wrong. The comparison is what turns a number into an answer, and it has to be made on examples whose answer is known.
+
+## In practice
+
+<InPractice checked="2026-12-22">
+
+<Library name="1R" url="https://doi.org/10.1023/A:1022631118932" kind="founding" task="A rule on a single feature." paper="https://doi.org/10.1023/A:1022631118932">
+
+The first thing to try: if it is enough, nothing else is needed.
+
+</Library>
+
+<Library name="scikit-learn" url="https://scikit-learn.org/stable/" kind="today" status="active" version="1.x" task="Decision trees, depth 1 included.">
+
+When the data fits in a table.
+
+</Library>
+
+</InPractice>

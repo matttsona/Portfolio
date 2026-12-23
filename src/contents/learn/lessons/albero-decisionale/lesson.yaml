@@ -1,0 +1,87 @@
+title:
+  it: L’albero decisionale
+  en: The decision tree
+summary:
+  it: Tante domande in fila, ognuna con la sua soglia, scelte dai dati.
+  en: Many questions in a row, each with its own threshold, chosen by the data.
+status: published
+version: 1
+minutes: 40
+explains:
+  - albero-decisionale
+  - indice-di-gini
+  - guadagno
+  - nodo
+  - foglia
+  - logaritmo
+  - entropia
+  - guadagno-informativo
+  - potatura
+terms:
+  radice:
+    name:
+      it: Radice
+      en: Root
+    definition:
+      it: "Il primo nodo dell’albero, quello in cima: ci passano tutti i dati."
+      en: "The first node of a tree, the one at the top: all the data go through it."
+  ramo:
+    name:
+      it: Ramo
+      en: Branch
+    definition:
+      it: "La parte di albero che comincia da un nodo e scende fino alle sue foglie."
+      en: "The part of a tree that starts at a node and goes down to its leaves."
+  instabilita:
+    name:
+      it: Instabilità
+      en: Instability
+    definition:
+      it: "Il difetto di un modello che cambia molto quando i dati di addestramento cambiano poco."
+      en: "The flaw of a model that changes a lot when the training data change a little."
+needs:
+  - che-cos-e-un-modello
+  - valutare-un-modello
+evolvesFrom: che-cos-e-un-modello
+sources:
+  - title: "titanic3, Vanderbilt Biostatistics Datasets (Thomas Cason, Frank E. Harrell Jr.)"
+    url: https://hbiostat.org/data/
+    kind: dataset
+    checked: 2026-12-23
+  - title: "Report on the Loss of the “Titanic” (s.s.), British Wreck Commissioner’s Inquiry, 1912"
+    url: https://www.titanicinquiry.org/BOTInq/BOTReport/BOTRepBoats.php
+    kind: docs
+    checked: 2026-12-23
+  - title: "Induction of Decision Trees (Quinlan, 1986)"
+    url: https://doi.org/10.1007/BF00116251
+    kind: paper
+    checked: 2026-12-23
+  - title: "Simplifying Decision Trees (Quinlan, 1987)"
+    url: https://doi.org/10.1016/S0020-7373(87)80053-6
+    kind: paper
+    checked: 2026-12-23
+  - title: "C4.5: Programs for Machine Learning (Quinlan, 1993)"
+    url: https://doi.org/10.1016/C2009-0-27846-9
+    kind: book
+    checked: 2026-12-23
+  - title: "Classification and Regression Trees (Breiman, Friedman, Olshen, Stone, 1984)"
+    url: https://doi.org/10.1201/9781315139470
+    kind: book
+    checked: 2026-12-23
+  - title: "A Mathematical Theory of Communication (Shannon, 1948)"
+    url: https://doi.org/10.1002/j.1538-7305.1948.tb01338.x
+    kind: paper
+    checked: 2026-12-23
+  - title: "Random Forests (Breiman, 2001)"
+    url: https://doi.org/10.1023/A:1010933404324
+    kind: paper
+    checked: 2026-12-23
+  - title: "Decision Trees, scikit-learn 1.10.0 User Guide"
+    url: https://scikit-learn.org/stable/modules/tree.html
+    kind: docs
+    checked: 2026-12-23
+  - title: "DecisionTreeClassifier, scikit-learn 1.10.0"
+    url: https://scikit-learn.org/stable/modules/generated/sklearn.tree.DecisionTreeClassifier.html
+    kind: docs
+    checked: 2026-12-23
+checked: 2026-12-23

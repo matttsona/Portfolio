@@ -1,0 +1,55 @@
+title:
+  it: Che cos’è un modello
+  en: What a model is
+summary:
+  it: Da una regola scritta a mano a una regola che impara il suo numero dai dati.
+  en: From a rule written by hand to a rule that learns its number from data.
+status: published
+version: 1
+minutes: 35
+explains:
+  - dato
+  - caratteristica
+  - etichetta
+  - soglia
+  - modello
+  - parametro
+  - previsione
+  - errore
+  - algoritmo
+  - apprendimento
+  - funzione
+  - dati-di-addestramento
+  - dati-di-test
+  - libreria
+terms:
+  profondita:
+    name:
+      it: Profondità di un albero
+      en: Depth of a tree
+    definition:
+      it: "Il numero di domande che un modello ad albero può fare in fila. Con profondità 1 la domanda è una sola."
+      en: "The number of questions a tree-shaped model can ask in a row. With depth 1 there is a single question."
+needs: []
+sources:
+  - title: "palmerpenguins: Palmer Archipelago (Antarctica) penguin data, CC0 (Horst, Hill, Gorman)"
+    url: https://allisonhorst.github.io/palmerpenguins/
+    kind: dataset
+    checked: 2026-12-22
+  - title: "Ecological Sexual Dimorphism and Environmental Variability within a Community of Antarctic Penguins (Gorman, Williams, Fraser, 2014)"
+    url: https://doi.org/10.1371/journal.pone.0090081
+    kind: paper
+    checked: 2026-12-22
+  - title: "Very Simple Classification Rules Perform Well on Most Commonly Used Datasets (Holte, 1993)"
+    url: https://doi.org/10.1023/A:1022631118932
+    kind: paper
+    checked: 2026-12-22
+  - title: "Classification and Regression Trees (Breiman, Friedman, Olshen, Stone, 1984)"
+    url: https://doi.org/10.1201/9781315139470
+    kind: book
+    checked: 2026-12-22
+  - title: "Decision Trees, scikit-learn 1.10.0 User Guide"
+    url: https://scikit-learn.org/stable/modules/tree.html
+    kind: docs
+    checked: 2026-12-22
+checked: 2026-12-22

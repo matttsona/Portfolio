@@ -1,0 +1,132 @@
+/* The lesson's own marks, inside the stage of its demos (view.ts). */
+.demo .figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  margin: 0.75rem 0 0;
+  font-size: 1.0625rem;
+  font-variant-numeric: tabular-nums;
+}
+/* The cuts made by hand. */
+.demo .cuts {
+  min-width: 0;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  border: 0;
+}
+.demo .cuts legend {
+  margin-bottom: 0.5rem;
+  padding: 0;
+}
+.demo .cuts div {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(4.25rem, 1fr));
+  gap: 0.375rem;
+}
+.demo .cuts label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  cursor: pointer;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.demo .cuts input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.demo .cuts label:has(:checked) {
+  background: var(--foreground);
+  color: var(--background);
+}
+.demo .cuts label:has(:focus-visible) {
+  outline: 2px solid var(--foreground);
+  outline-offset: 2px;
+}
+@media (forced-colors: active) {
+  .demo .cuts label:has(:checked) {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+}
+/* The rounds of the cross-validation. */
+.demo .rounds {
+  margin-top: 0.75rem;
+  border-top: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+.demo .round {
+  display: grid;
+  grid-template-columns: 4rem minmax(2.5rem, 14rem) minmax(8.25rem, auto);
+  justify-content: start;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.25rem 0.375rem;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+.demo .round.mean {
+  font-weight: 700;
+}
+.demo .round.mean .result {
+  grid-column: 3;
+}
+.demo .round[data-waiting] {
+  color: var(--muted);
+}
+.demo .round[data-now] {
+  box-shadow: inset 3px 0 0 var(--foreground);
+}
+.demo .round .name {
+  padding-left: 0.25rem;
+}
+.demo .blocks {
+  display: flex;
+  gap: 2px;
+}
+.demo .blocks span {
+  box-sizing: border-box;
+  flex: 1;
+  height: 14px;
+  border: 1px solid var(--muted);
+}
+.demo .round:not([data-waiting]) .blocks .judged {
+  border-color: var(--foreground);
+  background: var(--foreground);
+}
+.demo .round[data-waiting] .blocks .judged {
+  border-style: dashed;
+}
+.demo .blocks .judged[data-lit] {
+  outline: 2px solid var(--foreground);
+  outline-offset: 2px;
+}
+.demo .blocks[data-lit] {
+  background: none;
+  outline: 2px solid var(--foreground);
+  outline-offset: 3px;
+}
+@media (max-width: 767.98px) {
+  .demo .figures {
+    gap: 0.25rem 1rem;
+    font-size: 1rem;
+  }
+}
+@media (max-width: 359.98px) {
+  .demo .round {
+    grid-template-columns: 3.25rem 2.25rem auto;
+    gap: 0.5rem;
+    padding-inline: 0.25rem;
+    font-size: 0.875rem;
+  }
+  .demo .blocks {
+    gap: 1px;
+  }
+}

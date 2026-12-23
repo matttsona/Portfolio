@@ -1,0 +1,39 @@
+---
+// A concept named in a lesson's text: <Concept id="kernel">kernel</Concept>. It opens the concept's card
+// (ConceptCard.astro); in the lesson that explains it, it is plain text.
+import { getCatalogue } from "../../contents/learn/query";
+import Localized from "../manifest/Localized.astro";
+
+interface Props {
+  id: string;
+}
+const { id } = Astro.props;
+const { name, home } = (await getCatalogue()).concept(id);
+const own = home?.id === Astro.params.lesson;
+---
+
+{own ? <slot><Localized {...name} /></slot> : <button type="button" class="concept" popovertarget={`concept-${id}`} aria-haspopup="dialog"><slot><Localized {...name} /></slot></button>}
+
+<style>
+  .concept {
+    display: inline;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    text-decoration: underline dotted;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+    cursor: pointer;
+  }
+  .concept:hover,
+  .concept:global([aria-expanded="true"]) {
+    text-decoration-style: solid;
+  }
+  .concept:focus-visible {
+    outline-offset: 2px;
+  }
+</style>

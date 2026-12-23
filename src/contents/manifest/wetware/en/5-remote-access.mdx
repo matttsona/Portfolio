@@ -1,0 +1,129 @@
+---
+chapter: remote-access
+title: "Remote Access to Living Computers"
+summary: "Renting a living neural culture from a browser puts distance between the customer and the tissue. This chapter asks that distance not remove responsibility: access is verified, experiments are capped, welfare is monitored, someone can always stop a run, and every action is logged."
+priority: foundational
+tags: [remote-access, waas, neuroplatform, cortical-cloud, verification, telemetry, logs, authority-to-stop]
+related: [principles, tissue-origin-and-consent, moral-status-and-shutdown, infrastructure, dual-use, governance]
+version: "0.1"
+updatedAt: 2026-12-16
+status: draft
+part: 1
+---
+
+When a customer runs code on a living culture from another continent, nobody in the chain sees the whole picture. The customer sees a notebook and a plot. The provider's technician sees a tank, a fluid line and a camera image. The donor is not in the picture at all. Each can believe that someone else is responsible. This chapter asks for the opposite: that the convenience of remote access should never be paid for by losing track of who is answerable for the living system at the other end.
+
+## Two services, as of December 2026
+
+Both companies named in this manifesto offer remote access, and they differ in how they describe it. All facts below are dated, and anything that comes from the press is labelled as such.
+
+**FinalSpark (Switzerland).**
+- On 15 May 2024 the company announced, in a press release carried by BioSpace, a platform giving around-the-clock remote access to 16 human brain organoids. It said that nine institutions had received free access "for Research Use Only", and that about three dozen universities had expressed interest.
+- A paper by FinalSpark's own authors, published in *Frontiers in Artificial Intelligence* on 2 May 2024, describes the hardware: four microelectrode arrays, each holding four organoids, with eight electrodes per organoid. Users work through a programming interface, in Python or Jupyter notebooks, and usually connect by remote desktop. The database of recordings is shared between research groups.
+- The same paper says that more groups applied than could be accommodated, and that access is "freely available for research purposes". It describes no formal vetting criteria.
+- On the company's Neuroplatform page, consulted in December 2026, there are two plans: a shared one, with four shared organoids and one user, and a dedicated one with four dedicated organoids and several users. The page advertises round-the-clock remote access. Price is not shown ("Contact for pricing"), and the page lists no eligibility criteria and no ethics statement.
+
+**Cortical Labs (Melbourne).**
+- In March 2025 the company launched the CL1. IEEE Spectrum reported on 3 June 2025 that it was offering "wetware-as-a-service" at 300 dollars a week per unit, giving remote access to the company's own cultures, and that it required customers to "secure ethical approval to generate cell lines", with buyers of physical units also needing a suitable cell-culture lab.
+- The Register reported on 14 March 2026 that the company had racked 120 CL1 units in Melbourne, that users pay for the cloud with a credit card, that setup takes around a week per job, and that the company sources the cells a customer wants. Its chief executive, Hon Weng Chong, was quoted as saying that most users will rent three or four units, for an experiment and its controls.
+- On its cloud page, consulted in December 2026, the company says: "We continuously monitor neural health and performance." The page lists no terms of service, no ethics statement and no requirements for customers.
+
+**What the authors did not find.** A public statement of how either company checks who a cloud customer is, or who may stop a run. They may exist in contracts, and both companies are invited to point to them. The authors also did not find a statement of whether the ethical-approval requirement reported by IEEE Spectrum applies to cloud customers, who use the company's own cultures. Cortical Labs' public end-user licence for the CL1, undated and consulted in December 2026, limits use to research and education, forbids "unlawful or unethical purposes" and names autonomous weapons, requires compliance with ethical standards, and lets the company terminate the licence. It covers the CL1 hardware, software and documentation, and does not mention cloud services. FinalSpark granted its free access "for Research Use Only".
+
+**Figures that disagree.** Some sources are not fully certain or reliable on the figures below, so each version is given with its source. Neurons per CL1: 800,000 (IEEE Spectrum, 3 June 2025) and around 200,000 (Information Age, 11 March 2026). Both are press reports, and the company pages read in December 2026 give no count, so the difference cannot be settled here. Lifetimes: FinalSpark's paper (2 May 2024) gives organoid lifetimes both as "even more than 100 days" in its abstract and "up to 100 days in best cases" in its discussion. For Cortical Labs, IEEE Spectrum (2025) says the cells remain viable "for up to six months", a claim the company's CL1 page also makes, while Information Age (2026) reports cells kept alive "for 500 days with no issues", which describes a past result and not a stated maximum. The paper also gives two sets of counts for outside groups: 36 proposals and eight selected in 2023 (section 6), and 32 requests with room for seven groups (section 8). On price, the paper says access is "freely available for research purposes", press reports in 2024 gave 500 dollars per user per month for academic users (a Tom's Hardware headline in 2024 said "$500 per month"; only the headline was received), and the company's page in December 2026 shows no price except "Contact for pricing" under the dedicated plan. The 300 dollars a week quoted for Cortical Labs comes from IEEE Spectrum (3 June 2025); no other source read gave a different figure, and none confirmed it. The company's own paper outranks the press for FinalSpark's lifetimes, but it contradicts itself, so none of these figures is settled. This chapter draws no conclusion from any of them.
+
+## What distance changes
+
+Telescopes, particle detectors and cloud laboratories already work remotely. What differs here is that the instrument is alive.
+
+- **The customer cannot see the tissue.** Nobody who writes the code watches the culture. Signs that a human would notice, such as discoloured fluid, shrinking tissue or a bubble in a line, are seen, if at all, by cameras and by technicians. FinalSpark's paper describes cameras on each array that detect necrosis, displacement, acidity changes and contamination, and automatic alerts for overflow and bubbles that go to an operator on site.
+- **Access can be bought without being examined.** Cortical Labs' cloud takes payment by credit card (The Register, 14 March 2026) and can be started from a browser (company page). A card payment and a sign-up do not, by themselves, examine what a customer intends to do with the culture; whether the company does more is not public. Customers differ in what they might do with it.
+- **Responsibility is divided by contract.** The provider holds the tissue, the customer sends the instructions, and each can say that the harm, if any, came from the other.
+
+## Principle
+
+**5.1 Distance does not remove responsibility.** The provider is answerable for the living system at all times, whoever sends the commands. The customer is answerable for what they send. A contract that moves all responsibility to either side is not acceptable.
+
+**5.2 Access is earned and verified.** Before anyone can send commands to living tissue, the provider knows who they are, what the project is, who funds it, and what it may be used for. Institutions are checked, and individuals are tied to an institution or to a named responsible person. Anonymous access, and payment by card alone, are not enough for living systems.
+
+**5.3 Customers hold the right approvals.** Where the law or good practice requires ethical review for work on human-derived neural tissue, the customer shows that they hold it, or the provider's own committee reviews the project. The provider does not rely on the customer's silence.
+
+**5.4 Complexity and duration are capped.** Each project has a ceiling on stimulation, on the type and amount of feedback, on the length of a run and on the number of cultures. The ceilings rise only with review. Experiments that give a system an environment, a body or a task with aversive consequences are a separate class and need separate approval. This follows the tiers set out in the chapter on the consciousness dilemma.
+
+**5.5 Welfare is monitored, and the data is read.** The provider measures what it can about the state of the culture: activity, stimulation received, environment, signs of decline. Someone is responsible for reading it, and thresholds trigger a pause. A claim to "continuously monitor" must say what is monitored, what triggers action and who acts.
+
+**5.6 Someone can always stop a run.** The provider holds the authority to pause or end any run immediately, and may do so without the customer's agreement. An independent party, such as an ethics committee, can order it. The customer cannot block it, and cannot run a culture beyond the provider's decision. This is principle 4.7 of the previous chapter applied to remote work.
+
+**5.7 Every action is logged and attributable.** Commands, stimulation patterns, run lengths, alerts and interventions are recorded against a named customer and a named culture. Logs are kept for long enough to investigate a concern, and are open to the ethics committee and to a regulator.
+
+**5.8 Endings are the provider's, and are told to the customer.** The customer does not decide when a culture ends. The customer is told when one does, and why, and the ending follows the protocol set out in chapter 4.
+
+**5.9 Rules reach the customer.** Terms of use are public. They state what customers may not do, such as aversive training, military or surveillance uses, and attempts to keep, copy or hand on cultures. Breach ends access.
+
+## Risks
+
+- **Access without examination.** Anyone with a card or an institutional address may be able to direct living tissue.
+- **Diffuse responsibility.** Provider and customer each point at the other when something goes wrong.
+- **No view of the tissue.** Distress, decline or failure may be seen late, or not at all.
+- **Unreviewed experiments.** A customer designs stimulation patterns that nobody at the provider has looked at.
+- **Dual use.** Remote access hides the end use from the provider, as discussed in the chapter on dual use.
+- **Customer-side ethics gaps.** A customer working under no ethics review in their own country can use a service in another.
+- **Jurisdiction.** The tissue is in one country, the customer in another, the data in a third, and each assumes the rules are somebody else's.
+- **Provider failure.** If a provider fails, cultures held for remote customers have no owner.
+
+## Good practices
+
+- **Know your customer.** Verify institutions and individuals, record the responsible person, and re-verify when a project changes.
+- **Review each project before access.** A short written description of the experiment, the stimulation planned and the end use, read by someone with authority to refuse. For routine projects, a standing approval with limits.
+- **Set hard limits in the platform itself.** Enforce ceilings on stimulation, run length and number of cultures in the software and hardware, so that they do not depend on the customer's good will.
+- **Keep a human in the loop for welfare.** A named person reads the monitoring data and the alerts, and has the authority to pause. The platform should also pause itself when thresholds are crossed.
+- **Publish welfare telemetry in aggregate.** Report how many cultures were used, how many ended, how long they lived and what alerts occurred.
+- **Log everything and keep the logs.** Link each command to a customer, a project and a culture, and keep the record for a fixed period.
+- **Require ethics approval from customers** where it applies, and check it. Where it does not apply, the provider's own committee reviews the project.
+- **Allow audit.** Independent inspectors can inspect the platform, the logs and the monitoring, with the customers' commercial data protected.
+- **Plan for the provider's failure.** Continuity arrangements cover remote customers' cultures, and customers are told what happens to them.
+
+## Concrete example
+
+*A hypothetical case.* A start-up wants to test whether a reinforcement-learning method works on living neurons. It signs up with a cloud provider that rents biological units.
+
+In the **wrong version**, the start-up signs up with an e-mail address and starts at once. Nobody asks who funds it or what it will do with the result. Its script delivers strong, repeated stimulation in a pattern designed to "punish" wrong answers, and runs for weeks on dozens of cultures. The provider's monitoring records activity but nobody reads it. When a technician sees an odd pattern, the contract gives them no clear authority to stop the job. The logs show only the start and end of each job. Later a customer is found to be selling the trained system's output to a defence contractor, and no one can say who approved what.
+
+In the **right version**, the start-up gives the name of its institution and of a responsible scientist, and submits a one-page description. The provider's committee classes the project as one with aversive feedback, asks for changes, and approves a smaller run with a ceiling on stimulation and length. Telemetry is read daily by a named welfare officer, an alert pauses the run automatically when activity drops, and the officer can stop the job at any moment. The logs show every command, and the committee receives a quarterly summary. The terms forbid defence and surveillance uses and give the provider the right to inspect.
+
+## What must not be done
+
+- Giving anonymous or unverified customers control of living neural tissue.
+- Relying on a card payment as the only check.
+- Letting customers run aversive or high-stakes experiments without review.
+- Selling unlimited run lengths, cultures or stimulation as a product feature.
+- Offering a welfare claim ("we monitor continuously") that is not backed by a named person, thresholds and the power to stop.
+- Denying the provider's staff the authority to stop a run that worries them.
+- Letting a customer keep, copy, hand on or end a culture on their own.
+- Keeping no logs, or keeping logs that cannot link a command to a customer.
+- Treating the absence of a law in the customer's country as permission.
+
+## How to remedy
+
+When a remote experiment has been harmful, or no one is sure who authorised it:
+
+1. **Stop the run.** The provider pauses or ends the job and secures the culture, and suspends the customer's access pending review.
+2. **Preserve the logs.** Freeze the records of commands, telemetry and interventions before anything is changed.
+3. **Establish who did what.** Identify the customer, the project, the instructions sent and who at the provider reviewed or approved them.
+4. **Tell those who need to know.** The ethics committee, any regulator, the affected customers and, where the tissue's provenance is involved, donors.
+5. **Correct the system.** Tighten verification, limits, monitoring or terms, whichever failed, and publish what changed.
+6. **Apply consequences.** Revoke access where terms were broken, and report to any authority the law requires.
+
+**For staff who raised the alarm,** protect them from retaliation, and treat their concern as information, not as disloyalty.
+
+## The debate
+
+**Should anyone with a card be able to rent living neural tissue?**
+
+- **Yes, within limits.** Open access democratises research. A small lab that cannot afford a tissue-culture facility can still do science, and demanding heavy checks favours big institutions. Most scientists consider today's cultures too simple to feel anything. *Question for this view:* if sentience cannot be ruled out, what precisely would make a customer unfit, and who decides?
+- **No, access should be verified and reviewed.** The tissue is human-derived, the future of the field depends on trust, and remote use is where oversight is thinnest. This is the position of this manifesto. *Question for this view:* how much verification is proportionate, and does it push small groups and researchers outside rich countries out of the field?
+- **No, remote access should not exist at all for living systems.** Distance corrodes responsibility, and a system that can be sold by the hour will be used carelessly. *Question for this view:* how would you provide the benefits claimed for shared access, such as lower animal use and wider participation, without it?
+
+A further question runs through all three. If a provider and a customer disagree over whether a run should stop, whose word counts? This manifesto answers that the provider's authority, backed by independent oversight, prevails, because the provider is the party that can see the tissue and is present when it matters.
+
+Distance is a fact about networks. It should not become a fact about responsibility.

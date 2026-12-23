@@ -1,344 +1,703 @@
 @import "tailwindcss";
+@import "@fontsource/lato/400.css";
+@import "@fontsource/lato/700.css";
+@import "@fontsource/lato/900.css";
+@import "./grain.css";
 
-@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
-@custom-variant light (&:where([data-theme=light], [data-theme=light] *));
+/* =========================================
+   TAILWIND THEME
+========================================= */
+
+@theme {
+  --font-mono: "SFMono-Regular", Consolas, monospace;
+}
+
+/* =========================================
+   DESIGN TOKENS
+========================================= */
 
 :root {
-  --bg: #1F1E1D;
-  --fg: #F2F1EE;
-  --line: #333436;
-  --mark: #55565a;
-  --shade-a: #333436;
-  --shade-b: #4b4c4f;
-  --contrast-a: #cecdcb;
-  --contrast-b: #a9a8a5;
-  --home: #25a244;
-  --github: #2563eb;
-  --curriculum: #facc15;
-  --manifest: #dc2626;
-  --header-h: 4rem;
+  color-scheme: light;
+
+  /* Layout */
+  --page-gutter: clamp(16px, 3.5vw, 56px);
+  --nav-row-height: 64px;
+  /* Three bands on every route. */
+  --nav-height: calc(var(--nav-row-height) * 3);
+  /* Larghezze della navbar: lette anche dal pannello About (fuori dalla navbar). */
+  --nav-side-width: 208px;
+  --nav-control-width: 64px;
+
+  /* Light theme */
+  --background: #f2efe7;
+  --foreground: #171717;
+  --muted: #62686c;
+  --accent: #52636e;
+  --line: #c9c8c1;
+  --control-hover: #e3e1d9;
+  --button-background: #171717;
+  --button-foreground: #f2efe7;
+  --button-hover: #3f4b52;
+  --manifest: #3d5a80;
+  --wetware: #2f6b4f;
+  /* Rail ticks not passed yet: an accented --line, 3.2:1 on the background. */
+  --rail-tick: #858782;
+  /* The harbour's warm light (HarbourHub.astro): here, because its picture is painted before its page comes. */
+  --harbour-warm: #e67a00;
+  /* The same light as a line or a word on the paper: 4.7:1 (the light's own is 2.6:1). */
+  --harbour-warm-ink: #a65300;
+  /* A right and a wrong answer in the course's exercises, and nothing else (learn/Exercise.astro). */
+  --right: #256338;
+  --wrong: #96302a;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-smooth: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-:root[data-theme="light"] {
-  --bg: #F2F1EE;
-  --fg: #1F1E1D;
-  --line: #a9a8a5;
-  --mark: #8c8b88;
-  --shade-a: #a9a8a5;
-  --shade-b: #8c8b88;
-  --contrast-a: #333436;
-  --contrast-b: #1F1E1D;
-}
-
-@theme inline {
-  --color-bg: var(--bg);
-  --color-fg: var(--fg);
-  --color-line: var(--line);
-  --color-home: var(--home);
-  --color-github: var(--github);
-  --color-curriculum: var(--curriculum);
-  --color-manifest: var(--manifest);
-  --font-bespoke: "Bespoke", sans-serif;
-}
-
-@font-face {
-  font-family: "Bespoke";
-  src: url("/fonts/BespokeStencil-Regular.otf") format("opentype");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Bespoke";
-  src: url("/fonts/BespokeStencil-Bold.otf") format("opentype");
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Bespoke";
-  src: url("/fonts/BespokeStencil-Extrabold.otf") format("opentype");
-  font-weight: 800;
-  font-style: normal;
-  font-display: swap;
-}
-
-@layer components {
-  .wrap {
-    margin-left: auto;
-    margin-right: auto;
-    width: 100%;
-    max-width: 1440px;
-    padding-left: 1.5rem;
-    padding-right: 1.5rem;
+@media (max-width: 600px) {
+  :root {
+    /*
+      Two side columns must fit between the gutters: below 352px (320px phones,
+      400% zoom) a fixed 160px pushed BACK and CONTACT off the right edge.
+    */
+    --nav-side-width: min(160px, calc((100vw - 2 * var(--page-gutter)) / 2));
+    --nav-control-width: 48px;
   }
-  @media (min-width: 48rem) {
-    .wrap {
-      padding-left: 2.5rem;
-      padding-right: 2.5rem;
-    }
-  }
+}
 
-  .box {
-    --b: 1px;
-    --mark-s: 14px;
-    --mark-w: 1px;
-    position: relative;
-    border: var(--b) solid var(--line);
-  }
+/* =========================================
+   DARK THEME
+========================================= */
 
-  .box-sm {
-    --b: 1px;
-    border: var(--b) solid var(--line);
-  }
+:root[data-theme="dark"] {
+  color-scheme: dark;
 
-  .mark {
-    --mo: calc(var(--b) / -2 - var(--mark-s) / 2);
+  --background: #171717;
+  --foreground: #f2efe7;
+  --muted: #a6adb0;
+  --accent: #a6b2b8;
+  --line: #3a3a3a;
+  --control-hover: #262626;
+  --button-background: #e7e3d9;
+  --button-foreground: #171717;
+  --button-hover: #a6b2b8;
+  --manifest: #8fb0d6;
+  --wetware: #7fc4a0;
+  --rail-tick: #73797d;
+  --harbour-warm: color-mix(in srgb, var(--foreground) 62%, #e0a040);
+  /* Fuller than the light's own, which in a thin line passes for the foreground: 9.1:1. */
+  --harbour-warm-ink: #e8ae55;
+  --right: #86c596;
+  --wrong: #ea9182;
+}
+
+/* =========================================
+   RESET
+========================================= */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
+  background: var(--background);
+  scroll-behavior: auto;
+}
+
+/*
+  The page's grain (grain.css). It is the viewport's, not any box's: whoever paints it is a fixed layer
+  over the whole viewport, so the specks are on the same pixels everywhere and stand still while the
+  text scrolls. The sheet itself has it here, under everything, and a surface of the page is transparent
+  (main, the navbar). What must hide the page under it paints the paper and the same layer again, cut
+  to its own shape: About's surface (about-panel.css), the dithered covers (.paper-cover), and the
+  intro (intro.css, and on its canvas).
+*/
+html::before,
+.about-surface::before,
+.paper-cover__grain {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--grain);
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+/* A layer of its own: the text scrolling over it does not have it painted again at every frame. */
+html::before {
+  will-change: transform;
+}
+
+/*
+  Paper laid over a part of the page, its edge dithered (scripts/paper-cover.ts): 1-bit cells of the
+  background's colour, and the grain on top. Both are drawn from the viewport's corner.
+*/
+.paper-cover,
+.paper-cover__cells {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--background);
+  pointer-events: none;
+}
+
+.paper-cover__cells {
+  shape-rendering: crispEdges;
+}
+
+.paper-cover__grain {
+  z-index: auto;
+}
+
+/* The signs and the letters of the text being printed (scripts/manifest/print.ts), over their block. */
+.print {
+  position: absolute;
+  pointer-events: none;
+}
+
+/* Over the text while a jump changes it (scripts/manifest/jump.ts), under "back to top". */
+.jump-cover {
+  z-index: 5;
+}
+
+/*
+  Con About aperto scrolla solo il container del pannello, non il sito.
+*/
+html:has(.about-panel:not([aria-hidden="true"])) {
+  overflow: hidden;
+}
+
+/*
+  Pagine di lettura: scorre solo il main, che parte sotto la navbar e arriva in fondo al
+  viewport (stessa idea del pannello About). Il documento non scorre mai, quindi nulla
+  passa sotto la navbar trasparente.
+*/
+html:has([data-page-scroller]) {
+  overflow: hidden;
+}
+
+.site-frame:has([data-page-scroller]) {
+  min-height: 0;
+  height: 0;
+  padding: 0;
+}
+
+main[data-page-scroller] {
+  position: fixed;
+  top: var(--nav-height);
+  right: var(--page-gutter);
+  bottom: 0;
+  left: var(--page-gutter);
+  width: auto;
+  min-height: 0;
+  padding-top: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+  /* No borders of its own: the page-gutter lines (body::before/after) and the navbar's last-pixel rule frame it.
+     No background either: the sheet's own, grain included, shows through and stands still. */
+}
+
+/* It has the focus after every page change (app.ts), for the keys and for screen readers: it is no control. */
+main:focus {
+  outline: none;
+}
+
+/*
+  Barra di scorrimento del sito (scroll-rail.ts): la nativa si nasconde solo mentre la barra e montata,
+  quindi senza JS resta quella del browser. La traccia da 1px coincide con la linea della griglia di
+  destra (stessa colonna di pixel); il cursore sta sopra quella linea. Con About aperto la barra si nasconde.
+*/
+main[data-page-scroller][data-rail] {
+  scrollbar-width: none;
+}
+
+main[data-page-scroller][data-rail]::-webkit-scrollbar {
+  display: none;
+}
+
+.scroll-rail {
+  position: fixed;
+  top: var(--nav-height);
+  right: var(--page-gutter);
+  bottom: 0;
+  width: 16px;
+  z-index: 2001;
+  user-select: none;
+  /* Only the thumb takes pointer events: swipes and taps beside it reach the page. */
+  pointer-events: none;
+}
+
+/* A mouse also pages by clicking the track. */
+@media (pointer: fine) {
+  .scroll-rail {
+    pointer-events: auto;
+  }
+}
+
+.scroll-rail[data-hidden],
+html:has(.about-panel:not([aria-hidden="true"])) .scroll-rail {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.scroll-rail__track {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--line);
+}
+
+.scroll-rail__thumb {
+  position: absolute;
+  top: 0;
+  right: -1px;
+  width: 4px;
+  height: 48px;
+  background: var(--foreground);
+  pointer-events: auto;
+  touch-action: none;
+  will-change: transform;
+  transition:
+    width 150ms var(--ease-out),
+    right 150ms var(--ease-out);
+}
+
+/* Touch hit area of the thumb: 44px wide, growing inwards from the edge. */
+@media (pointer: coarse) {
+  .scroll-rail__thumb::before {
+    content: "";
     position: absolute;
-    width: var(--mark-s);
-    height: var(--mark-s);
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 44px;
+  }
+}
+
+@media (hover: hover) {
+  .scroll-rail:hover .scroll-rail__thumb {
+    right: -3px;
+    width: 8px;
+  }
+}
+
+.scroll-rail[data-dragging] .scroll-rail__thumb {
+  right: -3px;
+  width: 8px;
+}
+
+/*
+  Ticks (rail-marks.ts): one per chapter on /read, where the thumb's reading line is when that
+  chapter becomes the current one. They hang off the inner side of the track,
+  so the grid line stays whole: ink once passed, an accented line before; an unwritten chapter dimmer.
+*/
+.scroll-rail__tick {
+  position: absolute;
+  top: 0;
+  right: 1px;
+  width: 8px;
+  height: 1px;
+  background: var(--rail-tick);
+}
+
+.scroll-rail__tick[data-passed],
+.scroll-rail__tick[data-hover] {
+  background: var(--foreground);
+}
+
+.scroll-rail__tick[data-pending]:not([data-hover]) {
+  opacity: 0.45;
+}
+
+.scroll-rail[data-tick] {
+  cursor: pointer;
+}
+
+/*
+  Readout attached to the left of the thumb: "07 / 19", or the title of the tick under the mouse. It
+  shows while the rail is hovered or the thumb dragged, and while the page scrolls where its box
+  clears the text (the reading page's lane, --read-room; not on a portrait phone, whose text spans
+  the column): rail-marks.ts measures that. It fades 1.2s after. Shown, its visibility is inherited:
+  the rail hiding still wins.
+*/
+.scroll-rail__readout {
+  position: absolute;
+  top: 0;
+  right: 12px;
+  height: 26px;
+  max-width: min(34rem, calc(100vw - 2 * var(--page-gutter) - 48px));
+  padding: 0 8px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  line-height: 24px;
+  letter-spacing: 0.08em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 200ms var(--ease-out),
+    visibility 0s linear 200ms;
+}
+
+.scroll-rail[data-readout] .scroll-rail__readout {
+  opacity: 1;
+  visibility: inherit;
+  transition: opacity 120ms var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-rail__thumb,
+  .scroll-rail__readout,
+  .scroll-rail[data-readout] .scroll-rail__readout {
+    transition: none;
+  }
+}
+
+/*
+  Back to top (back-to-top.ts, PageButton look) on the reading page: fixed in the scroller's
+  bottom-right corner, 8px left of the rail's reach (its 16px strip with a mouse, the thumb's 44px
+  hit area on touch), so it never covers the thumb. It never covers the text either:
+  - On a portrait phone (below 768px wide, over 500px tall) the scroller and the rail end
+    --read-dock above the bottom: a fourth 64px band, like the navbar's three, ruled by a 1px --line
+    on the scroller's last pixel. The button sits in it, centred in its height; no text passes under.
+  - Elsewhere the reading page's right padding grows to --read-room (read.astro): a lane beside the
+    text that fits the button 12px clear of the text, and the rail readout's counter 8px clear.
+  The button shows its icon only (the label stays its accessible name) up to 1600px; from there it
+  shows the label, and the lane grows to fit it. Quieter while the page is at the top; hidden under
+  the open About panel, like the rail.
+*/
+:root {
+  --rail-reach: 16px;
+  --back-to-top-width: 44px;
+  /* The readout's counter ("07 / 19"): 7 mono characters at 11px (advance ≤ 0.6em, 0.08em tracking), padding and border. */
+  --readout-width: 72px;
+  --read-dock: 0px;
+  --read-room: max(calc(var(--rail-reach) + 8px + var(--back-to-top-width) + 12px), calc(12px + var(--readout-width) + 8px));
+}
+
+@media (pointer: coarse) {
+  :root {
+    --rail-reach: 44px;
+  }
+}
+
+@media (min-width: 1600px) {
+  :root {
+    --back-to-top-width: 9.5rem;
+  }
+}
+
+.back-to-top {
+  position: fixed;
+  right: calc(var(--page-gutter) + var(--rail-reach) + 8px);
+  bottom: 16px;
+  z-index: 10;
+  width: var(--back-to-top-width);
+}
+
+@media (max-width: 767.98px) and (min-height: 501px) {
+  :root {
+    --read-dock: 64px;
+    --read-room: 0px;
+  }
+
+  main[data-page-scroller]:has([data-reading], [data-learn]),
+  html:has([data-reading], [data-learn]) .scroll-rail {
+    bottom: var(--read-dock);
+  }
+
+  .back-to-top {
+    bottom: calc((var(--read-dock) - 44px) / 2);
+  }
+
+  :is([data-reading], [data-learn])::after {
+    content: "";
+    position: fixed;
+    right: 0;
+    bottom: var(--read-dock);
+    left: 0;
+    height: 1px;
+    background: var(--line);
     pointer-events: none;
   }
-  .mark::before,
-  .mark::after {
-    content: "";
-    position: absolute;
-  }
-  .mark::before {
-    left: 0;
-    right: 0;
-    top: calc((var(--mark-s) - var(--mark-w)) / 2);
-    border-top: var(--mark-w) solid var(--mark);
-  }
-  .mark::after {
-    top: 0;
-    bottom: 0;
-    left: calc((var(--mark-s) - var(--mark-w)) / 2);
-    border-left: var(--mark-w) solid var(--mark);
-  }
-  .mark-tl {
-    top: var(--mo);
-    left: var(--mo);
-  }
-  .mark-tr {
-    top: var(--mo);
-    right: var(--mo);
-  }
-  .mark-bl {
-    bottom: var(--mo);
-    left: var(--mo);
-  }
-  .mark-br {
-    bottom: var(--mo);
-    right: var(--mo);
-  }
+}
 
-  .box-grid > * + * {
-    margin-top: -1px;
-  }
-  @media (min-width: 48rem) {
-    .box-grid > * + * {
-      margin-top: 0;
-      margin-left: -1px;
-    }
-  }
+.back-to-top[data-at-top]:not(:hover, :focus-visible) {
+  color: var(--muted);
+}
 
-  .sheen {
-    --from: var(--shade-a);
-    --to: var(--shade-b);
-    position: relative;
-    isolation: isolate;
-    transition: color 0.25s ease;
-  }
-  .sheen::before {
-    content: "";
+@media (max-width: 1599.98px) {
+  .back-to-top .page-button__label {
     position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: linear-gradient(to bottom, var(--from), var(--to));
-    opacity: 0;
-    transition: opacity 0.25s ease;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
-  .sheen:hover::before {
+}
+
+html:has(.about-panel:not([aria-hidden="true"])) .back-to-top {
+  visibility: hidden;
+}
+
+/*
+  Between two pages (scripts/manifest/passage.ts): the paper over the page that goes or comes, and what goes
+  from one to the other over it, the letters of a manifesto or the title of a lesson. Outside body, which the router replaces, and so over all of it:
+  the grid's lines, which stay, are drawn again here. Whatever happens to the script, the page shows again.
+*/
+.passage {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  pointer-events: none;
+  animation: passage-give-up 0s linear 12s forwards;
+}
+
+.passage__paper {
+  animation: passage-give-up 0s linear 9s forwards;
+}
+
+.passage__letters {
+  position: absolute;
+}
+
+/* The words of a lesson's title, each at the layer's corner and moved from there (scripts/learn/title-flight.ts). */
+.passage__title {
+  position: absolute;
+  inset: 0;
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  font-synthesis: none;
+  line-height: normal;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.passage__title > span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  white-space: pre;
+  transform-origin: 0 0;
+}
+
+/* The page's own title meanwhile: there for whoever reads the page with other means, and never lost. */
+[data-in-flight] {
+  opacity: 0;
+  animation: passage-in-flight 0s linear 12s forwards;
+}
+
+@keyframes passage-in-flight {
+  to {
     opacity: 1;
   }
-  .sheen-contrast {
-    --from: var(--contrast-a);
-    --to: var(--contrast-b);
-    transition:
-      color 0.25s ease,
-      scale 0.2s ease;
-  }
-  .sheen-contrast:hover {
-    color: var(--bg);
-  }
+}
 
-  :root[lang="it"] .sheen[data-seg="it"],
-  :root[lang="en"] .sheen[data-seg="en"] {
-    --from: var(--contrast-a);
-    --to: var(--contrast-b);
-    color: var(--bg);
-  }
-  :root[lang="it"] .sheen[data-seg="it"]::before,
-  :root[lang="en"] .sheen[data-seg="en"]::before {
-    opacity: 1;
+@keyframes passage-give-up {
+  to {
+    visibility: hidden;
   }
 }
 
 body {
-  overflow-x: clip;
-  width: 100vw;
-}
-
-* {
-  scrollbar-width: none !important;
-  -ms-overflow-style: none !important;
-}
-
-::-webkit-scrollbar {
-  display: none !important;
-  width: 0 !important;
-  height: 0 !important;
-  background: transparent !important;
-}
-
-/* HERO GAME */
-.hero-game {
-  color: var(--fg);
-  background: var(--bg);
-  isolation: isolate;
-}
-
-.hero-game__canvas {
-  display: block;
+  font-weight: 400;
+  font-synthesis: none;
+  position: relative;
   width: 100%;
-  height: 100%;
+  min-height: 100vh;
+  margin: 0;
+  background: transparent;
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition:
+    background-color 300ms var(--ease-out),
+    color 300ms var(--ease-out);
 }
 
-.hero-game__hud,
-.hero-game__instructions,
-.hero-game__complete {
-  position: absolute;
-  z-index: 2;
-  font-family: monospace;
-  text-transform: uppercase;
-  letter-spacing: .12em;
-  font-size: .72rem;
-  pointer-events: none;
-}
+/* =========================================
+   GLOBAL VERTICAL GRID LINES
+========================================= */
 
-.hero-game__hud--top {
-  top: clamp(1rem, 3vw, 2rem);
-  left: clamp(1rem, 3vw, 2rem);
-  display: grid;
-  gap: .65rem;
-}
-
-.hero-game__dots { opacity: .6; }
-
-.hero-game__instructions {
-  top: clamp(1rem, 3vw, 2rem);
-  right: clamp(1rem, 3vw, 2rem);
-  display: grid;
-  gap: .5rem;
-  text-align: right;
-  color: var(--fg);
-  opacity: .75;
-}
-
-.hero-game__instructions span { font-size: 1.1rem; }
-.hero-game__instructions small,
-.hero-game__status-group small,
-.hero-game__objective small { font-size: .62rem; line-height: 1.6; }
-
-.hero-game__hud--bottom {
-  right: clamp(1rem, 3vw, 2rem);
-  bottom: clamp(1rem, 3vw, 2rem);
-  left: clamp(1rem, 3vw, 2rem);
-  display: flex;
-  align-items: center;
-  gap: .8rem;
-}
-
-.hero-game__avatar {
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border: 1px solid var(--line);
-  border-radius: .6rem;
-  font-size: 1.5rem;
-}
-
-.hero-game__status-group { display: grid; gap: .25rem; }
-.hero-game__status-group strong { font-weight: 400; }
-.hero-game__objective {
-  display: grid;
-  gap: .25rem;
-  margin-left: auto;
-  text-align: right;
-}
-.hero-game__objective strong { color: var(--manifest); font-weight: 500; }
-.hero-game__sr-status {
-  position: absolute;
+body::before,
+body::after,
+.passage::before,
+.passage::after {
+  content: "";
+  position: fixed;
+  top: 0;
+  bottom: 0;
   width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-.hero-game__complete {
-  inset: 0;
-  display: grid;
-  align-content: center;
-  justify-items: center;
-  gap: .75rem;
-  background: color-mix(in srgb, var(--bg) 84%, transparent);
-  text-align: center;
-  pointer-events: auto;
-}
-.hero-game__complete[hidden] { display: none; }
-.hero-game__complete h2 { margin: 0; font-size: clamp(1.3rem, 4vw, 2.5rem); }
-.hero-game__complete button {
-  margin-top: .5rem;
-  border: 1px solid var(--fg);
-  padding: .75rem 1rem;
-  cursor: pointer;
-  background: var(--bg);
-  color: var(--fg);
+  background: var(--line);
+  pointer-events: none;
+  z-index: 2000;
+  transition: background-color 300ms var(--ease-out);
 }
 
-@media (max-width: 640px) {
-  .hero-game__instructions { top: auto; bottom: 5.5rem; }
-  .hero-game__hud--bottom { gap: .5rem; }
-  .hero-game__avatar { width: 2.25rem; height: 2.25rem; }
-  .hero-game__objective small { max-width: 8rem; }
+body::before,
+.passage::before {
+  left: var(--page-gutter);
 }
+
+body::after,
+.passage::after {
+  right: var(--page-gutter);
+}
+
+/* =========================================
+   GLOBAL PAGE CONTAINER
+========================================= */
+
+.site-frame {
+  background: transparent;
+  width: 100%;
+  min-height: 100vh;
+  padding-inline: var(--page-gutter);
+}
+
+.site-content {
+  background: transparent;
+  padding-top: var(--nav-height);
+  width: 100%;
+  min-height: 100vh;
+}
+
+/* =========================================
+   GLOBAL SECTION SYSTEM
+========================================= */
+
+.site-section {
+  scroll-margin-top: calc(var(--nav-height) + 16px);
+  position: relative;
+  width: 100%;
+}
+
+.site-section::after {
+  content: "";
+  position: absolute;
+  left: calc(-1 * var(--page-gutter));
+  right: calc(-1 * var(--page-gutter));
+  bottom: 0;
+  height: 1px;
+  background: var(--line);
+  pointer-events: none;
+  transition: background-color 300ms var(--ease-out);
+}
+
+/* =========================================
+   GLOBAL ELEMENTS
+========================================= */
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+button {
+  color: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+::selection {
+  background: var(--foreground);
+  color: var(--background);
+}
+
+/* =========================================
+   ACCESSIBILITY
+========================================= */
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: var(--page-gutter);
+  z-index: 3000;
+  padding: 12px 16px;
+  color: var(--background);
+  background: var(--foreground);
+  transform: translateY(calc(-100% - 16px));
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+/* =========================================
+   REDUCED MOTION
+========================================= */
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-game * { scroll-behavior: auto; }
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
-/* --- GESTIONE MULTILINGUA GLOBALE --- */
-[data-lang] {
-  transition: opacity 0.3s ease, visibility 0.3s ease;
+/* Tailwind bridge: only the tokens the base layer and utilities read. */
+@theme inline {
+  --font-heading: "Lato", sans-serif;
+  --font-sans: "Lato", Arial, sans-serif;
+  --color-ring: var(--accent);
+  --color-border: var(--line);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
 }
 
-:root:not([lang="it"]) [data-lang="it"],
-:root[lang="it"] [data-lang="en"] {
-  opacity: 0 !important;
-  pointer-events: none !important;
-  visibility: hidden !important;
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply text-foreground;
+  }
+
+  html {
+    @apply font-sans;
+  }
 }
 
-:root[lang="it"] [data-lang="it"],
-:root:not([lang="it"]) [data-lang="en"] {
-  opacity: 1 !important;
-  pointer-events: auto !important;
-  visibility: visible !important;
+/* Bilingual content: both languages are in the DOM, only the active one shows. */
+html[lang="it"] [data-locale="en"],
+html[lang="en"] [data-locale="it"] {
+  display: none !important;
 }
+

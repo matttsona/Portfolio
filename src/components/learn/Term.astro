@@ -1,0 +1,28 @@
+---
+// A word, at the point of the text that explains it: <Term id="soglia">soglia</Term>. The lesson ends with all of them
+// (LessonRecap.astro). The id is a concept in the lesson's `explains`, or a word in its `terms` (lesson.yaml): the build
+// checks both ways. Whoever comes from the definitions finds the word lit, and beside it the way back to them.
+// The layout adds the addresses, one for each language (contents/learn/sections.ts).
+import BackToRecap from "./BackToRecap.astro";
+
+interface Props {
+  id: string;
+}
+const { id } = Astro.props;
+---
+
+<strong class="term" data-term={id}><slot /></strong><BackToRecap to={id} />
+
+<style>
+  .term {
+    scroll-margin-top: 5rem;
+  }
+  .term:target {
+    background: var(--foreground);
+    box-shadow: 0 0 0 0.2em var(--foreground);
+    color: var(--background);
+  }
+  .term:target + :global(.to-recap) {
+    display: inline;
+  }
+</style>

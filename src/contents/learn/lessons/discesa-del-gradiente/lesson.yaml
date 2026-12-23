@@ -1,0 +1,71 @@
+title:
+  it: La discesa del gradiente
+  en: Gradient descent
+summary:
+  it: Trovare il fondo dell’errore un passo alla volta, quando nessuna formula lo dà subito.
+  en: Finding the bottom of the error one step at a time, when no formula gives it at once.
+status: published
+version: 1
+minutes: 30
+explains:
+  - derivata
+  - discesa-del-gradiente
+  - tasso-di-apprendimento
+  - gradiente
+  - scala-comune
+  - minimo-locale
+  - discesa-stocastica
+  - mini-batch
+  - epoca
+terms:
+  divergere:
+    name:
+      it: Divergere
+      en: Diverging
+    definition:
+      it: "Allontanarsi dal fondo a ogni passo, con un errore che cresce sempre: succede quando il tasso è troppo grande."
+      en: "Moving away from the bottom at every step, with an error that keeps growing: it happens when the learning rate is too large."
+  curva-dell-errore:
+    name:
+      it: Curva dell’errore
+      en: Error curve
+    definition:
+      it: "Il disegno dell’errore dopo ogni passo. Dice se la discesa procede, si è fermata o sta divergendo."
+      en: "The drawing of the error after each step. It tells whether the descent is moving on, has stopped or is diverging."
+needs:
+  - regressione-lineare
+evolvesFrom: regressione-lineare
+sources:
+  - title: "Seoul Bike Sharing Demand, CC BY 4.0 (Veerappampalayam Easwaramoorthy, UCI Machine Learning Repository, 2020)"
+    url: https://doi.org/10.24432/C5F62R
+    kind: dataset
+    checked: 2026-12-23
+  - title: "Méthode générale pour la résolution des systèmes d’équations simultanées (Cauchy, 1847), English translation by R. J. Pulskamp"
+    url: https://gtfp.cs.rhul.ac.uk/pulskamp/Cauchy/Orbits/1847%20CR%20536%28383%29.pdf
+    kind: paper
+    checked: 2026-12-23
+  - title: "Cauchy and the Gradient Method (Lemaréchal, 2012)"
+    url: https://doi.org/10.4171/dms/6/27
+    kind: paper
+    checked: 2026-12-23
+  - title: "A Stochastic Approximation Method (Robbins, Monro, 1951)"
+    url: https://doi.org/10.1214/aoms/1177729586
+    kind: paper
+    checked: 2026-12-23
+  - title: "Learning representations by back-propagating errors (Rumelhart, Hinton, Williams, 1986)"
+    url: https://doi.org/10.1038/323533a0
+    kind: paper
+    checked: 2026-12-23
+  - title: "Adam: A Method for Stochastic Optimization (Kingma, Ba, 2014)"
+    url: https://arxiv.org/abs/1412.6980
+    kind: paper
+    checked: 2026-12-23
+  - title: "Stochastic Gradient Descent, scikit-learn 1.10.0 User Guide"
+    url: https://scikit-learn.org/stable/modules/sgd.html
+    kind: docs
+    checked: 2026-12-23
+  - title: "torch.optim, PyTorch 2.16 documentation"
+    url: https://docs.pytorch.org/docs/2.16/optim.html
+    kind: docs
+    checked: 2026-12-23
+checked: 2026-12-23

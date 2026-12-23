@@ -1,0 +1,7 @@
+name:
+  it: Falso positivo
+  en: False positive
+reminder:
+  it: "Il modello ha detto «positivo», e ha torto: è un falso allarme."
+  en: "The model said “positive”, and it is wrong: a false alarm."
+home: tipi-di-errore

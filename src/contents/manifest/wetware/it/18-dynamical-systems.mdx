@@ -1,0 +1,96 @@
+---
+chapter: dynamical-systems
+title: "Sistemi dinamici: attrattori, criticità e calcolo a serbatoio"
+summary: "I modelli dei sistemi dinamici descrivono una rete neurale come uno stato che si muove nel tempo. Offrono un linguaggio matematico solido e suggeriscono che il tessuto vivente possa funzionare come mezzo di calcolo. Non dicono se una coltura provi qualcosa. L'ipotesi che il tessuto cerebrale stia vicino a un punto critico è contestata, e uno studio del 2023 su organoidi e calcolo a serbatoio è qui verificato solo in parte."
+priority: foundational
+tags: [sistemi-dinamici, attrattori, criticita, valanghe-neuronali, calcolo-a-serbatoio, brainoware, in-vitro, organoidi]
+related: [consciousness-dilemma, epistemic-status, iit, pci, oscillations, active-inference, rpe-dopamine, synthesis]
+version: "0.1"
+updatedAt: 2026-12-17
+status: draft
+part: 2
+---
+
+*I modelli di questa parte sono tra i migliori paradigmi teorici oggi disponibili per pensare alla mente, all'informazione e al calcolo. Nessuno è scientificamente dimostrato, alcuni sono fortemente contestati e nessuno può dirci con certezza se un dato tessuto vivente possa provare qualcosa.*
+
+**Stato delle prove: consolidato (il quadro matematico); contestato (se il tessuto neurale sia critico).** La matematica è solida, e il suo potere predittivo sulle questioni dell'esperienza è limitato.
+
+L'etichetta differisce dal "consolidato" unico della proposta perché il capitolo ha trovato una disputa aperta. La matematica degli attrattori e dei serbatoi è consolidata. Se il tessuto neurale reale stia vicino a un punto critico è un'affermazione empirica discussa, e viene quindi valutata a parte.
+
+La maggior parte dei capitoli della Parte II chiede che cosa una teoria dica sull'esperienza. Questo pone un'altra domanda. Descrive una rete neurale come un sistema il cui stato cambia nel tempo e chiede quali comportamenti un sistema simile possa mostrare. Da questo punto di vista nascono tre idee: gli attrattori, la criticità e il calcolo a serbatoio. La criticità e il calcolo a serbatoio sono stati applicati a neuroni in coltura, e il calcolo a serbatoio a un organoide cerebrale umano. Nessuna è una teoria della coscienza. Il capitolo dice che cosa fa ciascuna, che cosa è stato mostrato nelle colture e perché un risultato di calcolo non è un risultato sull'esperienza.
+
+## L'idea in parole semplici
+
+Un **sistema dinamico** è qualsiasi cosa il cui stato nell'istante successivo dipenda dallo stato attuale. Una rete di neuroni lo è. Il suo stato si può scrivere come l'elenco dei neuroni attivi. Col passare del tempo, quello stato traccia un percorso.
+
+**Attrattori.** Alcuni stati attirano il sistema. Uno stato o uno schema a cui il sistema tende a tornare dopo piccoli disturbi è un attrattore. Può essere un singolo stato di riposo, un ciclo che si ripete o un insieme continuo di stati, come l'insieme delle direzioni verso cui un animale può essere rivolto. Gli attrattori offrono un modo di parlare di memoria (uno schema memorizzato è un bacino in cui il sistema cade) e di stabilità. La rassegna di Khona e Fiete su *Nature Reviews Neuroscience* (2022) dice che i modelli ad attrattori aiutano a spiegare come il cervello mantenga l'attività per la memoria di lavoro, corregga gli errori e integri segnali rumorosi. Cita inoltre sistemi cerebrali in cui sono stati identificati attrattori continui a bassa dimensione. Gli autori di questo manifesto hanno letto l'abstract, sulla pagina arXiv della prepubblicazione, e non il corpo della rassegna, quindi il capitolo non nomina quei sistemi.
+
+**Criticità.** Un sistema è critico quando sta al confine fra due regimi. In una rete, un regime è l'attività che si spegne, l'altro è quella che cresce e si satura. Al confine l'attività arriva in cascate di tutte le dimensioni, senza una dimensione tipica. Le loro dimensioni seguono una legge di potenza. L'ipotesi è che il tessuto cerebrale sia regolato su questo confine perché bilancia portata e stabilità.
+
+**Calcolo a serbatoio** (in inglese reservoir computing). Un sistema dinamico fisso e ricco, il serbatoio, è guidato da un ingresso. Il suo stato è una miscela non lineare e dipendente dal tempo dell'ingresso e del suo passato recente. Una semplice lettura finale, addestrata per il compito, legge quello stato. Solo la lettura finale viene addestrata. In una versione biologica, il tessuto neurale è il serbatoio. Le proprietà che contano sono la dinamica non lineare e una memoria che sfuma degli ingressi passati.
+
+## Gli articoli chiave
+
+**Beggs e Plenz, 2003.** "Neuronal avalanches in neocortical circuits", *Journal of Neuroscience* 23(35), 11167–11177 (3 dicembre 2003). Gli autori hanno registrato potenziali di campo locale spontanei con una matrice multielettrodo a 60 canali, da colture corticali organotipiche di corteccia somatosensoriale di ratto (sette colture, circa 70 ore) e da fettine acute di corteccia di ratto adulto (nove fettine per l'analisi delle dimensioni degli eventi). Riportano cascate che chiamano valanghe neuronali. La distribuzione delle dimensioni delle valanghe seguiva una legge di potenza con esponente di circa −1,5 (−1,50 e −1,49 nelle colture, due valori per le fettine di −1,50 e −1,58). Il parametro di ramificazione, una misura di quanti altri siti ciascun sito attivo arriva ad attivare, era 1,04 ± 0,19 quando una valanga partiva da un elettrodo, e 0,90 ± 0,19 quando partiva da più elettrodi. Gli autori hanno poi eseguito simulazioni di una rete feedforward, in cui la trasmissione di informazione aveva un picco vicino a un parametro di ramificazione di circa 1,1 e calava ai due lati, e sostengono che la criticità bilanci trasmissione e stabilità. Definiscono le simulazioni "vastly oversimplified" (estremamente semplificate) e dicono che il parametro di ramificazione non identifica che cosa lo determini. Gli autori di questo manifesto hanno letto il testo completo su PubMed Central. Si noti che le preparazioni sono colture e fettine di ratto, non cellule umane, e che il legame fondamentale fra criticità e informazione viene da una simulazione.
+
+**Touboul e Destexhe, 2017.** "Power-law statistics and universal scaling in the absence of criticality", *Physical Review E* 95, 012413 (online 31 gennaio 2017; arXiv 2015). L'abstract, letto su arXiv, dice che le caratteristiche usate per identificare la criticità, leggi di potenza e funzioni di scala universali, compaiono in reti con attività irregolare lontane dalla criticità. Concludono che tali caratteristiche non stabiliscono la criticità e possono essere proprietà generali di grandi reti viste a livello macroscopico.
+
+**Wilting e Priesemann, 2019.** "25 years of criticality in neuroscience — established results, open controversies, novel concepts", *Current Opinion in Neurobiology* 58, 105–111 (ottobre 2019; DOI da Crossref). Gli autori di questo manifesto hanno letto l'abstract, i punti salienti e i passi sul regime riverberante nella prepubblicazione arXiv (12 marzo 2019), non tutto il testo. L'abstract dice che gli esperimenti di Beggs e Plenz del 2003 hanno stimolato una vasta letteratura, che i risultati sperimentali restano incoerenti e che l'articolo propone un quadro che mira a conciliare i dati contrastanti.
+
+**Habibollahi e colleghi, 2023.** "Critical dynamics arise during structured information presentation within embodied in vitro neuronal networks", *Nature Communications* 14, 5287. Lo studio è di autori di Cortical Labs e dell'Università di Melbourne, e due autori sono dipendenti di Cortical Labs, uno con azioni e interessi su brevetti, come l'articolo dichiara. Colture da embrioni di topo o di neuroni derivati da cellule staminali umane hanno giocato al compito Pong del sistema DishBrain. Gli autori riportano che, in 14 colture, le sessioni di gioco erano più vicine alla criticità delle sessioni di riposo, e concludono che la criticità da sola non basti all'apprendimento senza un riscontro sulle conseguenze delle azioni. Gli autori di questo manifesto hanno letto con uno strumento di recupero i primi 100.000 di circa 124.000 caratteri su PubMed Central, e hanno controllato nel testo completo i passi citati sotto.
+
+**Cai e colleghi, 2023.** "Brain organoid reservoir computing for artificial intelligence", *Nature Electronics* 6(12), 1032–1039 (ricevuto il 1° marzo 2023, pubblicato l'11 dicembre 2023). Gli autori di questo manifesto hanno letto solo l'abstract, sulla pagina dell'editore. Il corpo è ad abbonamento. Si veda la sezione sulle prove più sotto.
+
+## Che cosa prevede e come si mette alla prova
+
+**Gli attrattori** prevedono che, dopo una perturbazione, l'attività torni allo stesso schema. Il test consiste nel disturbare una rete e osservarla assestarsi, e nel verificare che la sua attività stia su un insieme a bassa dimensione. L'abstract della rassegna dice che questo è stato fatto per alcuni sistemi cerebrali. Nulla di quanto letto qui lo applica a una coltura.
+
+**La criticità** prevede tre cose: le dimensioni delle valanghe seguono una legge di potenza, il parametro di ramificazione è vicino a uno, e valanghe di dimensioni e durate diverse collassano su una stessa forma di scala. Beggs e Plenz hanno verificato le prime due. Habibollahi e colleghi hanno usato queste e altre misure, fra cui un coefficiente di deviazione dalla criticità, nelle colture. Il test ha una debolezza nota. Touboul e Destexhe mostrano che le stesse leggi di potenza compaiono senza criticità, quindi una legge di potenza da sola è una prova debole.
+
+**Il calcolo a serbatoio** prevede che un sistema con dinamica non lineare ricca e memoria che sfuma possa risolvere compiti quando si addestra solo una lettura finale. Il test consiste nel fornire l'ingresso di un compito, misurare l'accuratezza della lettura e confrontare con altri serbatoi. Verifica una proprietà di calcolo. Non dice nulla sull'esperienza.
+
+## Prove e critiche
+
+**La criticità è contestata.** Le fonti lette danno tre versioni.
+
+- Beggs e Plenz (2003) riportano valanghe in colture e fettine di ratto e le indicano come possibile "a generic property of cortical networks" (una proprietà generica delle reti corticali; abstract).
+- Wilting e Priesemann (2019) concordano con Beggs e Plenz sulle colture e non concordano sulla corteccia intatta. I punti salienti della loro prepubblicazione arXiv (12 marzo 2019), che gli autori di questo manifesto hanno aperto, dicono: "We propose that cortical dynamics is reverberating, subcritical" (proponiamo che la dinamica corticale sia riverberante, subcritica) e "In vitro neuronal networks indeed self-organize to a critical state" (le reti neuronali in vitro si autorganizzano davvero in uno stato critico). L'abstract stesso dice soltanto che i risultati sono incoerenti e propone un quadro per conciliarli.
+- Destexhe e Touboul (*eNeuro* 8(2), 2021, sottoposto a revisione; pubblicato prima su arXiv nel 2020) rispondono a un articolo che riportava scale identiche in vari sistemi neurali. Sostengono che la diversità di quegli stati "calls into question the claimed role of criticality in information processing" (mette in dubbio il ruolo attribuito alla criticità nell'elaborazione dell'informazione), che due modelli non critici superano gli stessi test, e concludono che "whether the brain operates at criticality or not remains an open question" (se il cervello operi alla criticità o no resta una questione aperta). Gli autori di questo manifesto hanno letto l'abstract e i metadati, su PubMed Central.
+
+Le fonti non concordano sul fatto che i cervelli intatti siano critici, e concordano di più sulle colture. Nessuna fonte letta risolve la questione. Gli articoli originali (Beggs e Plenz, Habibollahi) sono più dettagliati delle rassegne, e le critiche sono più recenti e sottoposte a revisione. La disputa è reale, e le critiche vengono da ricercatori che lavorano nel campo.
+
+**Che cosa mostra il risultato in vitro.** Habibollahi e colleghi riportano che le colture che giocavano si avvicinavano alla criticità, e che una prestazione migliore era correlata alla vicinanza alle dinamiche critiche (rapporto di ramificazione contro rapporto fra colpi a segno e mancati, r = 0,24, che l'articolo definisce "strongly significant", cioè molto significativa). Dicono che i risultati "offer compelling support that neural criticality arises as a base feature of incoming structured information processing" (offrono un sostegno convincente al fatto che la criticità neurale emerga come caratteristica di base dell'elaborazione di informazione strutturata in ingresso). Affermano anche che la criticità da sola non basta all'apprendimento senza riscontro, che può essere "necessary but not sufficient" (necessaria ma non sufficiente) per un comportamento di tipo cognitivo, che i risultati sono "preliminary evidence at best" (al più un'evidenza preliminare) perché la mancanza di accordo fra le misure di criticità "prevents any robust conclusions" (impedisce conclusioni solide), e che servono altri lavori sul ruolo della criticità nella cognizione. Una correlazione di 0,24 è piccola in termini di dimensione. Questa lettura è del manifesto, non dell'articolo. L'articolo non afferma che le colture siano coscienti né senzienti.
+
+**Brainoware (Cai e colleghi, 2023).** L'abstract dice che cosa è stato fatto: il calcolo avviene inviando informazioni a un organoide cerebrale e ricevendole da esso tramite una matrice multielettrodo ad alta densità. La stimolazione elettrica spazio-temporale produce dinamica non lineare e memoria che sfuma, oltre a un apprendimento non supervisionato dai dati di addestramento attraverso la riorganizzazione della connettività funzionale dell'organoide. I compiti erano il riconoscimento vocale e la previsione di un'equazione non lineare. Per i numeri, gli autori di questo manifesto hanno solo la stampa. Tre resoconti del 12 dicembre 2023 che hanno aperto concordano sul risultato principale: tutte e tre riportano il 78% di accuratezza e otto parlanti; Popular Science e News-Medical aggiungono che le registrazioni erano 240 clip di parlanti giapponesi maschi che pronunciavano vocali. Popular Science aggiunge che ci sono voluti circa due giorni di addestramento, e News-Medical che l'accuratezza è salita dal 51% al 78% durante l'addestramento, dato che riporta solo quella testata. Tech Xplore cita il responsabile dello studio, Feng Guo, che definisce il lavoro "just proof-of-concept" (solo una dimostrazione di fattibilità), e il suo invito a esaminare le questioni neuroetiche. Una notizia di *Nature* dell'11 dicembre 2023, di Lilly Tozer, è stata aperta solo fino al sommario pubblico, che dice che il sistema può svolgere compiti come il riconoscimento vocale. I resoconti di stampa sono coerenti fra loro. Nessuno è l'articolo, che è la fonte più affidabile e che gli autori di questo manifesto non hanno letto oltre l'abstract, quindi cifra e riferimenti di confronto non sono confermati qui. Una panoramica del 2025 di Talavera e Ulmann (arXiv, solo l'abstract) elenca fra le sfide aperte la durata limitata degli organoidi, l'interfacciamento, la riproducibilità e l'etica.
+
+## Che cosa implicherebbe per gli organoidi
+
+Seguono tre punti, e nessuno riguarda il fatto che una coltura provi qualcosa.
+
+Primo, una coltura può fare da serbatoio. Cai e colleghi dicono che un organoide può esserlo e può essere usato con una lettura addestrata. È un uso del tessuto come mezzo di calcolo. È il tipo di uso a cui pongono limiti i capitoli 5 e 6 (accesso remoto e infrastruttura), e una buona prestazione in un compito è un'affermazione sulla lettura finale e sulla dinamica.
+
+Secondo, il linguaggio dinamico offre misure che si potrebbero seguire: se l'attività di una coltura sia vicina a un punto critico, se torni a uno schema stabile. Habibollahi e colleghi hanno usato diverse di queste misure nelle colture. Le misure descrivono l'attività. Un loro cambiamento potrebbe sollecitare una revisione del benessere, nel modo che il capitolo 15 descrive per i ritmi, ma nulla di quanto letto dice che un qualche valore indichi sofferenza.
+
+Terzo, questi quadri trattano un sistema come un calcolatore. Una teoria che descrive una rete come calcolo non risponde alla domanda se la rete abbia esperienza, e questo vale anche per le sue applicazioni più riuscite. Il capitolo 13 tratta la teoria dell'informazione integrata, che parte da un altro punto: le importa la struttura causale fisica di un sistema e non ciò che il sistema fa visto dall'esterno. Il capitolo 14 tratta un test ispirato a quella linea. Chi cerca un argomento sull'esperienza guardi lì, e al capitolo 3.
+
+## Uso corretto e uso improprio
+
+**Uso corretto**
+
+- Usare attrattori, criticità e serbatoi come descrizioni dell'attività, nominando la preparazione: fettina di ratto, coltura di ratto, coltura di topo o umana, organoide.
+- Dare un risultato di legge di potenza insieme alle alternative escluse.
+- Riportare un compito di calcolo con il suo riferimento di confronto e la sua lettura finale, e dire chi lo ha eseguito.
+- Dichiarare il coinvolgimento di un'azienda, come fanno Habibollahi e colleghi.
+
+**Uso improprio**
+
+- Dire che una coltura è "critica", e quindi cosciente, intelligente o viva in un senso moralmente rilevante. Nessuna fonte letta compie questo passo.
+- Trattare una legge di potenza come prova di criticità.
+- Trattare un successo in un compito, come il riconoscimento vocale, come prova sull'esperienza.
+- Prendere una cifra di stampa per la cifra dell'articolo.
+
+## Stato epistemico
+
+**Stato delle prove: consolidato (il quadro matematico); contestato (se il tessuto neurale sia critico).** La matematica è solida, e il suo potere predittivo sulle questioni dell'esperienza è limitato.
+
+La prima etichetta poggia sulla solidità degli strumenti: le reti ad attrattori, i processi di ramificazione e il calcolo a serbatoio sono quadri consolidati, e la rassegna letta in abstract dice che in alcuni sistemi cerebrali sono stati identificati attrattori. La seconda etichetta poggia sul disaccordo delle fonti sopra. La sfumatura riflette che questi quadri dicono che cosa una rete può fare e non che cosa, se qualcosa, si prova a esserla. Gli autori hanno letto Beggs e Plenz per intero, Habibollahi e colleghi in gran parte, gli altri solo come abstract, riassunti o stampa, e non hanno letto il corpo dell'articolo su Brainoware. L'etichetta è un giudizio editoriale di un'IA e non è stata rivista da un esperto indipendente.

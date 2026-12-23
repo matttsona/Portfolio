@@ -1,0 +1,14 @@
+title:
+  it: Machine learning
+  en: Machine learning
+description:
+  it: "I metodi che imparano dai dati in tabella, e come uno nasce dai limiti dell’altro."
+  en: "Methods that learn from tables of data, and how one grows out of the limits of another."
+position: 3
+lessons:
+  - regressione-lineare
+  - discesa-del-gradiente
+  - albero-decisionale
+  - foresta-casuale
+  - gradient-boosting
+  - k-means

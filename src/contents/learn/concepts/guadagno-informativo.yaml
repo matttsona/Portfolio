@@ -1,0 +1,7 @@
+name:
+  it: Guadagno informativo
+  en: Information gain
+reminder:
+  it: "Il guadagno di una domanda misurato con l’entropia: quanta incertezza sull’etichetta toglie la risposta, in media."
+  en: "The gain of a question measured with entropy: how much uncertainty about the label the answer removes, on average."
+home: albero-decisionale

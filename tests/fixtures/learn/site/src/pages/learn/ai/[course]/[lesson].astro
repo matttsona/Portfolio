@@ -1,0 +1,22 @@
+---
+import { lessonPaths } from "../../../../../../../../../src/contents/learn/catalogue";
+import { getCatalogue, getLessonTexts } from "../../../../../../../../../src/contents/learn/query";
+
+export async function getStaticPaths() {
+  return lessonPaths(await getCatalogue());
+}
+
+const { props } = Astro;
+if ("redirect" in props) return Astro.redirect(props.redirect);
+const { it, en } = await getLessonTexts(props.id);
+// Stand-ins for the tags a lesson can use (components/learn/LessonPage.astro): here only the content is on trial.
+const components = { Concept: "span", Demo: "div", CodePanel: "div", Exercise: "div", Formula: "div", Deepen: "div", InPractice: "div", Library: "div", En: "span", Term: "strong", LessonTitle: "span", CourseTitle: "span" };
+---
+
+<html lang="it">
+  <body>
+    <h1>{(await getCatalogue()).lesson(props.id).title.it}</h1>
+    <it.Content components={components} />
+    <en.Content components={components} />
+  </body>
+</html>

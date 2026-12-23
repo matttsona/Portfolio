@@ -1,0 +1,9 @@
+title: { it: Kernel, en: Kernel }
+summary: { it: Kernel, en: Kernel }
+status: published
+version: 1
+minutes: 5
+sources: [{ title: "Sorgente", url: "https://example.org/", kind: docs, checked: 2026-12-01 }]
+checked: 2026-12-01
+explains: [kernel]
+needs: [rule]

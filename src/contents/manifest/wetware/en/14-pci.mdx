@@ -1,0 +1,101 @@
+---
+chapter: pci
+title: "The Echo Test: the Perturbational Complexity Index (PCI)"
+summary: "The perturbational complexity index (PCI), informally the echo test, stimulates the cortex with a magnetic pulse and measures how complex the electrical response is. It has been validated as a method in patients with brain injury. It has not been shown to work on brain organoids, and the human threshold does not transfer to a dish by default."
+priority: foundational
+tags: [pci, perturbational-complexity-index, echo-test, tms-eeg, disorders-of-consciousness, in-vitro, organoids]
+related: [consciousness-dilemma, epistemic-status, iit, oscillations]
+version: "0.1"
+updatedAt: 2026-12-17
+status: draft
+part: 2
+---
+
+*The models in this part are among the best theoretical paradigms available today for thinking about mind, information and computation. None is scientifically proven, some are strongly contested, and none can tell us with certainty whether a given piece of living tissue can feel anything.*
+
+**Evidence status: consolidated.** Validated as a method in patients, but its application to organoids has not been shown.
+
+Of the ideas in Part II, this is the closest to a measurement that clinics already use. In this manifesto it is called the "echo test", with its technical name beside it, the perturbational complexity index, or PCI. The image is simple. You strike the brain once, and you listen to the echo. A brain that is conscious tends to answer with a long, varied, widely spread response. A brain that is deeply asleep, or under anaesthesia, tends to answer with a short and local one, or with one that repeats a single pattern. The index turns that difference into a number.
+
+The status line holds for the method in people. It does not hold for living cultures. This chapter says where that boundary lies, and it corrects a claim that is easy to repeat: that nobody has applied the test outside the human brain.
+
+## The idea in plain words
+
+Most measures of consciousness depend on what a person does or says. PCI does not. It asks a physical question of the cortex: when a small part of it is disturbed, how rich is the reply?
+
+The steps are these.
+
+1. **Stimulate.** A coil on the scalp delivers a pulse of transcranial magnetic stimulation (TMS) to a chosen cortical area.
+2. **Record.** A cap of electrodes records the brain's electrical response with electroencephalography (EEG). Together the two steps are called TMS-EEG.
+3. **Reconstruct.** The recorded signal is turned into estimated activity on the cortex, and a statistical test keeps only the response that is reproducible across pulses, and discards noise.
+4. **Compress.** The result is reduced to a pattern of ones and zeros in space and time, and a compression measure, Lempel-Ziv complexity, scores how hard that pattern is to compress. A pattern that repeats or stays local compresses easily and scores low. A varied pattern that spreads across areas scores high.
+
+Lavazza and Massimini describe the index as directly inspired by the main postulate of integrated information theory (chapter 13), and the manifesto reads that as the idea that a conscious system is both integrated and differentiated, with many parts responding in different ways. PCI is not Φ, however. It is an empirical measure of a response, and it is useful whether or not that theory is right.
+
+## Key papers
+
+**Massimini and colleagues, 2005.** "Breakdown of cortical effective connectivity during sleep", *Science* 309, 2228–2232 (30 September 2005). The authors paired TMS with high-density EEG. In quiet wakefulness, an initial response at the stimulation site was followed by waves of activity that reached connected areas several centimetres away. In non-REM sleep the initial response was stronger but faded quickly and did not spread beyond the stimulation site. The authors suggested that the fading of consciousness in some stages of sleep may be related to a breakdown in cortical effective connectivity. This paper has no index yet, and it is the observation the index was built on. The authors of this manifesto read the abstract (Crossref, Europe PMC), and not the full text.
+
+**Casali and colleagues, 2013.** "A theoretically based index of consciousness independent of sensory processing and behavior", *Science Translational Medicine* 5(198), 198ra105 (14 August 2013). The paper proposes PCI. The authors tested it in healthy people awake, dreaming, in non-REM sleep and under sedation with midazolam, xenon or propofol, and in patients who had recovered from coma. PCI tracked the level of consciousness in individuals, and identified patients who had recovered minimal consciousness. The abstract's closing line says it can potentially be used for objective determination of the level of consciousness at the bedside. Abstract read, not the full text.
+
+**Casarotto and colleagues, 2016.** "Stratification of unresponsive patients by an independently validated index of brain complexity", *Annals of Neurology* 80(5), 718–729. The study first validated PCI in a benchmark group of 150 healthy controls and brain-injured people who could report whether they were conscious, then applied a cutoff to patients who could not. Abstract and the open full text read, in part, through a fetch tool.
+
+**Method details.** Sinitsyn and colleagues, *Brain Sciences* 10(12), 917 (2020), an independent replication in 24 patients, describes the procedure in full. The authors of this manifesto read the open full text through a fetch tool, in part.
+
+Papers that bear on the organoid question are discussed below: Lavazza and Massimini (2018), D'Andola and colleagues (2018), Colombi and colleagues (2021), Kosik (2024) and Parodi and colleagues (2026).
+
+## What it predicts and how it is tested
+
+PCI predicts a pattern. It should be high when a person is conscious, whether awake or dreaming, and low when consciousness is lost, as in deep sleep, anaesthesia or the vegetative state. It makes the prediction without asking the person to do anything.
+
+**The threshold.** Casarotto and colleagues derived a cutoff by receiver operating characteristic analysis in the benchmark group. The abstract does not give the number, but the Results of the open full text do: an empirical cutoff, called PCI*, of 0.31, with 100% sensitivity and specificity in that group. The authors present it as an operational threshold and not as an absolute boundary between consciousness and unconsciousness. Sinitsyn and colleagues (2020) use the same cutoff and attribute it to Casarotto. A figure of 0.40 appears in some secondary summaries. In Casarotto's paper it is the median value in minimally conscious patients, and not a cutoff.
+
+**How the method is used in patients.** In the Sinitsyn procedure, a figure-of-eight coil is guided to the superior frontal and parietal cortex and set to induce at least 120 volts per metre at the cortical surface. A 60-channel TMS-compatible amplifier records the EEG. The response from 8 to 300 milliseconds after the pulse is analysed, and if the estimated activity is not statistically significant, PCI is set to zero. The reported value for a patient is the highest across the sites stimulated.
+
+## Evidence and criticism
+
+**What it shows.** In Casarotto and colleagues, the cutoff separated conscious from unconscious conditions with 100% sensitivity and specificity in the 150-person benchmark. It identified 94.7% of patients in a minimally conscious state (38 patients). Among 43 patients in a vegetative state, 9 had high values that overlapped with the conscious benchmark. The authors suggest that this subgroup "may retain a capacity for consciousness that is not expressed in behavior". That is an interpretation, and the study cannot confirm it, because those patients could not report.
+
+**Why this counts as consolidated.** The index was proposed in 2013, validated independently of the people's behaviour in 2016, and replicated in an independent sample. Sinitsyn and colleagues (2020), at the Research Center of Neurology in Moscow, tested 24 severely brain-injured patients, with two co-authors shared with the original Milan group. Their abstract reports a sensitivity of 92% for patients in a minimally conscious state, and the paper says it successfully replicated the performance of PCI in discriminating between patients with unresponsive wakefulness syndrome (UWS) and minimally conscious patients (MCS). The same paper reports that four UWS patients (36%) had high-complexity values, which it says might suggest a covert capacity for consciousness. It rests on repeated results in the setting where it was designed: human cortex, TMS-EEG, adults.
+
+**Criticism and limits.**
+
+- **It needs a TMS-EEG set-up and trained staff.** Kosik notes the dependence on TMS. The procedure also involves processing choices, such as the statistical threshold. One independent replication exists (Sinitsyn 2020, above). Casarotto and colleagues write that absolute PCI values depend on the data acquisition and analysis protocol. The sources opened do not assess reliability across many laboratories.
+- **It measures the level of the response, not its content.** A high value says the cortex responds richly. It does not say what, if anything, is experienced. That is the manifesto's reading of the design, in line with the title of the 2013 paper.
+- **Ties to IIT.** Tononi, a proponent of IIT, is a co-author of the 2005, 2013 and 2016 papers. Lavazza and Massimini describe PCI as inspired by the main postulate of IIT. Chapter 13 reports that a key IIT prediction was challenged in 2025. That does not undo the clinical validation, which rests on patients and not on the theory. It does mean that the explanation for why PCI works is open.
+- **A high value in an unresponsive patient is a reason for closer assessment, and it does not prove awareness.**
+
+## What it would imply for organoids
+
+Two claims need to be kept apart. One is that nobody has measured complexity of response in vitro. That is false. The other is that nobody has shown PCI, as used in patients, to say something about experience in a living culture. As far as the authors found, that is true.
+
+**What has been done in vitro.** Each item below was checked against the abstract or the open text of the paper.
+
+- **Cortical slices.** D'Andola and colleagues (*Cerebral Cortex* 28(7), 2018) adapted PCI to electrically stimulated ferret cortical slices, calling the measure "slice PCI". Reducing bistability with norepinephrine and carbachol raised it (0.184 against 0.103 in the spontaneous slow-oscillation state).
+- **Rat cortical cultures.** Colombi and colleagues (*Brain Sciences* 11(11), 1453, 2021) applied PCI to rat cultures grown for five to seven weeks on 60-electrode arrays. They used spiking activity and electrical pulses. Carbachol raised PCI by 22% (p = 0.023), and the authors hypothesised that one experiment was an outlier. Without it the rise was 11% and not significant (p = 0.067). The paper is framed around consciousness and does not claim the cultures are conscious. The authors suggest that cultures could help find the minimum requirements for the kind of complexity linked to consciousness.
+- **Human neurospheroids.** Parodi and colleagues (*APL Bioengineering* 10, 036104, 2026) built three-dimensional cultures from human stem cells and assessed "perturbational complexity" in the abstract. Their earlier bioRxiv preprint, which is not peer-reviewed, states that PCI was computed for two-dimensional cultures, neurospheroids and rat recordings in vivo. These are neurospheroids, and not brain organoids. In the preprint, the 3D model with only excitatory neurons had higher PCI than the 2D culture, and the mixed model showed a slight rise that was not significant.
+
+**For brain organoids themselves,** the authors found no paper that reports PCI. The searches were done in this session, and a recent or unindexed paper could have been missed. Kosik (*Patterns*, 2024) says that TMS makes PCI hard to apply to an organoid, that no such data are currently available, and that a grid-array reformulation of the method, informally known as "zap and zip", might remove the need for TMS. Lavazza and Massimini (2018) had proposed in principle that PCI could be used on cerebral organoids.
+
+**Why the human cutoff does not carry over.** The 0.31 cutoff was derived from scalp EEG responses to magnetic pulses in people who could say whether they were conscious. Casarotto and colleagues themselves write that absolute PCI values necessarily depend on the data acquisition and analysis protocol. The in vitro versions use spikes and electrical stimulation, with different statistics. Colombi and colleagues adapted the procedure, and used fewer trials because cultures give a higher signal-to-noise ratio. A culture with a high in vitro value would be an unusually complex response, and nothing more is established. Chapter 3 (3.4) counts validated measures of integrated activity among the warning signs that trigger duties. An in vitro PCI value is not yet a validated measure of that kind, so it does not by itself trigger that duty.
+
+## Right use and misuse
+
+**Right use.**
+
+- Cite PCI as a validated way to stratify unresponsive patients, and as a candidate indicator for cultures once an in vitro version is validated against something.
+- Say which version is meant: TMS-EEG in people, or an electrical adaptation in slices and cultures.
+- Use in vitro complexity values to compare conditions in the same preparation, as the slice and culture papers do.
+
+**Misuse.**
+
+- Applying the 0.31 cutoff to a dish and calling the result "conscious" or "not conscious".
+- Saying "the echo test shows organoids are not conscious", because no human-validated test was run on them. The same applies to the reverse.
+- Treating a high value as proof of experience, or a low value as proof of its absence. In patients, the authors present it as stratification.
+- Presenting "no paper applies PCI in vitro" as true. The statement that holds is narrower: none applies it to brain organoids with a validated link to experience.
+
+## Epistemic status
+
+**Evidence status: consolidated.** Validated as a method in patients, but its application to organoids has not been shown.
+
+The consolidated label covers the method in people, based on three papers (two read as abstracts, the 2016 validation also in its open full text) and an independent replication partly read. It does not cover cultures. For them the evidence is a handful of studies of slices, rat cultures and neurospheroids that use adapted versions, and none claims to show experience. The negative claim about brain organoids rests on searches in this session and on Kosik's statement, and a paper that these searches missed would change the sentence. Wikipedia and unsourced summaries were not relied on. This label is an AI's editorial judgement and has not been reviewed by an independent expert.

@@ -1,0 +1,7 @@
+name:
+  it: Caratteristica
+  en: Feature
+reminder:
+  it: "Una proprietà misurata di ogni dato, come la lunghezza della pinna. È ciò che il modello riceve in ingresso."
+  en: "A measured property of each data point, such as flipper length. It is what the model takes as input."
+home: che-cos-e-un-modello

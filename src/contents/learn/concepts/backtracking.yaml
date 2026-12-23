@@ -1,0 +1,7 @@
+name:
+  it: Backtracking
+  en: Backtracking
+reminder:
+  it: "Tornare all’ultimo bivio quando una strada è chiusa, e provare l’alternativa seguente."
+  en: "Going back to the last fork when a road is closed, and trying the next alternative."
+home: fatti-e-regole

@@ -1,0 +1,75 @@
+title:
+  it: La regressione lineare
+  en: Linear regression
+summary:
+  it: Quando la risposta è un numero. Una retta con due valori da scegliere, e il modo di trovarli tutti e due insieme.
+  en: When the answer is a number. A line with two values to choose, and the way to find both at once.
+status: published
+version: 1
+minutes: 40
+explains:
+  - regressione
+  - pendenza
+  - intercetta
+  - regressione-lineare
+  - residuo
+  - minimi-quadrati
+  - errore-assoluto-medio
+  - rmse
+  - r-quadro
+  - estrapolazione
+  - valore-anomalo
+  - correlazione
+terms:
+  somma-dei-quadrati:
+    name:
+      it: Somma dei quadrati
+      en: Sum of squares
+    definition:
+      it: "L’errore di una retta in un numero solo: ogni residuo moltiplicato per sé stesso, e poi tutto sommato."
+      en: "The error of a line as a single number: each residual multiplied by itself, then all added up."
+needs:
+  - che-cos-e-un-modello
+  - valutare-un-modello
+sources:
+  - title: "Seoul Bike Sharing Demand, CC BY 4.0 (Veerappampalayam Easwaramoorthy, UCI Machine Learning Repository, 2020)"
+    url: https://doi.org/10.24432/C5F62R
+    kind: dataset
+    checked: 2026-12-23
+  - title: "Using data mining techniques for bike sharing demand prediction in metropolitan city (Sathishkumar, Park, Cho, 2020)"
+    url: https://doi.org/10.1016/j.comcom.2020.02.007
+    kind: paper
+    checked: 2026-12-23
+  - title: "Graphs in Statistical Analysis (Anscombe, 1973)"
+    url: https://doi.org/10.1080/00031305.1973.10478966
+    kind: paper
+    checked: 2026-12-23
+  - title: "Anscombe’s quartet, vega-datasets 3.3.1, BSD 3-Clause"
+    url: https://github.com/vega/vega-datasets/blob/main/data/anscombe.json
+    kind: dataset
+    checked: 2026-12-23
+  - title: "Nouvelles méthodes pour la détermination des orbites des comètes (Legendre, 1805)"
+    url: https://archive.org/details/bub_gb_FRcOAAAAQAAJ
+    kind: book
+    checked: 2026-12-23
+  - title: "Theoria motus corporum coelestium (Gauss, 1809)"
+    url: https://archive.org/details/bub_gb_ORUOAAAAQAAJ
+    kind: book
+    checked: 2026-12-23
+  - title: "Gauss and the Invention of Least Squares (Stigler, 1981)"
+    url: https://doi.org/10.1214/aos/1176345451
+    kind: paper
+    checked: 2026-12-23
+  - title: "Regression towards Mediocrity in Hereditary Stature (Galton, 1886)"
+    url: https://doi.org/10.2307/2841583
+    kind: paper
+    checked: 2026-12-23
+  - title: "Inquiries into Human Faculty and Its Development (Galton, 1883), Project Gutenberg"
+    url: https://www.gutenberg.org/ebooks/11562
+    kind: book
+    checked: 2026-12-23
+  - title: "Linear Models, scikit-learn 1.10.0 User Guide"
+    url: https://scikit-learn.org/stable/modules/linear_model.html
+    kind: docs
+    checked: 2026-12-23
+checked: 2026-12-23

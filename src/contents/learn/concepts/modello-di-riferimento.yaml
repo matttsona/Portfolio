@@ -1,0 +1,7 @@
+name:
+  it: Modello di riferimento
+  en: Baseline
+reminder:
+  it: "Una regola semplicissima con cui confrontare il modello, per esempio rispondere sempre l’etichetta più frequente. Se il modello non fa meglio di lei, il suo risultato da solo non dimostra niente."
+  en: "A very simple rule to compare the model with, such as always giving the most common label. If a model does not do better than it, its result on its own shows nothing."
+home: valutare-un-modello

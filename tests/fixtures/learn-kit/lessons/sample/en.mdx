@@ -1,0 +1,66 @@
+import CodePanel from "@/components/learn/CodePanel.astro";
+import DemoFrame from "@/components/learn/DemoFrame.astro";
+import Exercise from "@/components/learn/Exercise.astro";
+import Formula from "@/components/learn/Formula.astro";
+import average from "./demos/average/algorithm.ts?raw";
+
+# The moving average
+
+A thermometer is wrong now and then. Put the average of its neighbours in place of each measurement, and the mistakes show less.
+
+<DemoFrame demo="sample/average" title="A window that slides over the measurements">
+The dots are twelve temperatures, one an hour. The band is the window: at each step it adds up the measurements it covers, divides by how many they are and writes the result. Go one step at a time, or press play.
+</DemoFrame>
+
+<Formula
+  words="The average of a window is the sum of its measurements, divided by how many they are."
+  legend={[
+    { symbol: "m", sign: "mᵢ", text: "the average written at step i" },
+    { symbol: "k", sign: "k", text: "how many measurements the window covers: its width" },
+    { symbol: "s", sign: "Σ", text: "sum: add the measurements of the window one at a time" },
+    { symbol: "x", sign: "xⱼ", text: "measurement number j" },
+  ]}
+>
+  <math display="block"><msub data-symbol="m"><mi>m</mi><mi>i</mi></msub><mo>=</mo><mfrac><mn>1</mn><mi data-symbol="k">k</mi></mfrac><munderover><mo data-symbol="s">∑</mo><mrow><mi>j</mi><mo>=</mo><mi>i</mi></mrow><mrow><mi>i</mi><mo>+</mo><mi>k</mi><mo>−</mo><mn>1</mn></mrow></munderover><msub data-symbol="x"><mi>x</mi><mi>j</mi></msub></math>
+</Formula>
+
+<CodePanel
+  demo="sample/average" title="The moving average in TypeScript" source={average} region="average" symbols={{ values: "x", width: "k", sum: "s", averages: "m" }}
+  params={[
+    { name: "values", least: 5, most: 20, min: -50, max: 50, label: "Measurements", hint: "It takes 5 to 20 numbers between −50 and 50, separated by commas." },
+    { name: "width", min: 1, max: 5, whole: true, label: "Width of the window", hint: "The width is a whole number from 1 to 5." },
+  ]}
+/>
+
+<Exercise
+  id="wider" kind="choice"
+  options={[
+    { id: "smoother", text: "The line of the averages gets smoother", right: true },
+    { id: "jagged", text: "The line of the averages gets more jagged", why: "It is the other way round: each mistake weighs less." },
+    { id: "same", text: "Nothing changes", why: "Try moving the width in the demo above." },
+  ]}
+>
+You widen the window from 3 to 5 measurements. What happens?
+
+  <p slot="explain">In a window of 5 a wrong value weighs a fifth, no longer a third. In exchange there are fewer averages: two fewer.</p>
+</Exercise>
+
+<Exercise id="mean" kind="number" answer={12.5} tolerance={0.05} unit="degrees">
+The window covers 11, 12, 13 and 14. What is the average?
+
+  <p slot="explain">11 + 12 + 13 + 14 = 50, and 50 ÷ 4 = 12.5.</p>
+</Exercise>
+
+<DemoFrame demo="sample/threshold" title="Separate two species with a threshold" manual>
+Each mark is an animal that was measured. Drag the line, or use the slider: right of the threshold you say “species B”.
+</DemoFrame>
+
+<Exercise id="best" kind="goal" demo="sample/threshold" goal="best">
+Take the threshold where there are at most two mistakes.
+
+  <p slot="explain">The two species overlap between 196 and 204 mm: no threshold there separates them completely.</p>
+</Exercise>
+
+<DemoFrame demo="sample/broken" title="A demo that breaks">
+This demo goes wrong on purpose at its third step. Its description must stay here.
+</DemoFrame>

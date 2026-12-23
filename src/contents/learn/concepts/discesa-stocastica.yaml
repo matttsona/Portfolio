@@ -1,0 +1,7 @@
+name:
+  it: Discesa stocastica del gradiente
+  en: Stochastic gradient descent
+reminder:
+  it: "La discesa che a ogni passo stima la pendenza da uno o pochi esempi presi a caso. I passi costano poco, il percorso trema."
+  en: "The descent that at each step estimates the slope from one or a few examples taken at random. Steps are cheap, the path trembles."
+home: discesa-del-gradiente

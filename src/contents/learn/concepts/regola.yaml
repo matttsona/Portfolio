@@ -1,0 +1,7 @@
+name:
+  it: Regola
+  en: Rule
+reminder:
+  it: "Una conclusione con le sue condizioni. In Prolog, «testa :- corpo.»: la testa vale se tutto il corpo è dimostrato."
+  en: "A conclusion with its conditions. In Prolog, “head :- body.”: the head holds if the whole body is proved."
+home: fatti-e-regole

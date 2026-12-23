@@ -1,0 +1,7 @@
+name:
+  it: Soglia
+  en: Threshold
+reminder:
+  it: "Il valore in cui la risposta cambia: da lì in su il modello ne dà una, sotto ne dà un’altra."
+  en: "The value where the answer changes: from there up the model gives one answer, below it the other."
+home: che-cos-e-un-modello

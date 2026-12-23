@@ -1,0 +1,106 @@
+title:
+  it: Gradient boosting
+  en: Gradient boosting
+summary:
+  it: Alberi piccoli in fila, ognuno cresciuto per correggere gli errori di quelli prima.
+  en: Small trees one after another, each grown to correct the errors of those before it.
+status: published
+version: 1
+minutes: 30
+explains:
+  - albero-di-regressione
+  - gradient-boosting
+  - arresto-anticipato
+terms:
+  ceppo:
+    name:
+      it: Ceppo
+      en: Stump
+    definition:
+      it: "Un albero con una domanda sola, e quindi due risposte. In inglese «stump»."
+      en: "A tree with a single question, and so two answers."
+  quota:
+    name:
+      it: Quota
+      en: Share
+    definition:
+      it: "La parte della correzione di ogni albero che si aggiunge alla previsione, fra 0 e 1. È il tasso di apprendimento del boosting, in inglese «learning rate»."
+      en: "The part of each tree’s correction that is added to the prediction, between 0 and 1. It is the learning rate of boosting."
+  pazienza:
+    name:
+      it: Pazienza
+      en: Patience
+    definition:
+      it: "Quanti alberi si aspettano senza miglioramento, sui dati di validazione, prima di smettere."
+      en: "How many trees to wait for with no improvement, on the validation set, before giving up."
+  log-odds:
+    name:
+      it: Log-odds
+      en: Log-odds
+    definition:
+      it: "Il logaritmo del rapporto fra la probabilità di un sì e quella di un no. Può essere qualunque numero, quindi ci si possono sommare correzioni."
+      en: "The logarithm of the probability of a yes divided by that of a no. It can be any number, so corrections can be added to it."
+needs:
+  - regressione-lineare
+  - valutare-un-modello
+  - albero-decisionale
+  - foresta-casuale
+evolvesFrom: foresta-casuale
+sources:
+  - title: "Seoul Bike Sharing Demand, CC BY 4.0 (Veerappampalayam Easwaramoorthy, UCI Machine Learning Repository, 2020)"
+    url: https://doi.org/10.24432/C5F62R
+    kind: dataset
+    checked: 2026-12-23
+  - title: "The strength of weak learnability (Schapire, 1990)"
+    url: https://doi.org/10.1007/BF00116037
+    kind: paper
+    checked: 2026-12-23
+  - title: "A Decision-Theoretic Generalization of On-Line Learning and an Application to Boosting (Freund, Schapire, 1997)"
+    url: https://doi.org/10.1006/jcss.1997.1504
+    kind: paper
+    checked: 2026-12-23
+  - title: "Greedy function approximation: A gradient boosting machine (Friedman, 2001)"
+    url: https://doi.org/10.1214/aos/1013203451
+    kind: paper
+    checked: 2026-12-23
+  - title: "Stochastic gradient boosting (Friedman, 2002)"
+    url: https://doi.org/10.1016/S0167-9473(01)00065-2
+    kind: paper
+    checked: 2026-12-23
+  - title: "XGBoost: A Scalable Tree Boosting System (Chen, Guestrin, 2016)"
+    url: https://arxiv.org/abs/1603.02754
+    kind: paper
+    checked: 2026-12-23
+  - title: "CatBoost: unbiased boosting with categorical features (Prokhorenkova, Gusev, Vorobev, Dorogush, Gulin, 2017)"
+    url: https://arxiv.org/abs/1706.09516
+    kind: paper
+    checked: 2026-12-23
+  - title: "Why do tree-based models still outperform deep learning on tabular data? (Grinsztajn, Oyallon, Varoquaux, 2022)"
+    url: https://arxiv.org/abs/2207.08815
+    kind: paper
+    checked: 2026-12-23
+  - title: "Accurate predictions on small data with a tabular foundation model (Hollmann et al., 2025)"
+    url: https://doi.org/10.1038/s41586-024-08328-6
+    kind: paper
+    checked: 2026-12-23
+  - title: "Ensembles, scikit-learn 1.10.0 User Guide"
+    url: https://scikit-learn.org/stable/modules/ensemble.html
+    kind: docs
+    checked: 2026-12-23
+  - title: "HistGradientBoostingRegressor, scikit-learn 1.10.0"
+    url: https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.HistGradientBoostingRegressor.html
+    kind: docs
+    checked: 2026-12-23
+  - title: "Introduction to Boosted Trees, XGBoost documentation"
+    url: https://xgboost.readthedocs.io/en/stable/tutorials/model.html
+    kind: docs
+    checked: 2026-12-23
+  - title: "Features, LightGBM documentation"
+    url: https://lightgbm.readthedocs.io/en/latest/Features.html
+    kind: docs
+    checked: 2026-12-23
+  - title: "CatBoost documentation"
+    url: https://catboost.ai/docs/
+    kind: docs
+    checked: 2026-12-23
+checked: 2026-12-23

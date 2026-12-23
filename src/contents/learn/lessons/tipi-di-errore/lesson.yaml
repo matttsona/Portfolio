@@ -1,0 +1,86 @@
+title:
+  it: I tipi di errore
+  en: Kinds of error
+summary:
+  it: Non tutti gli errori pesano uguale. Quali fa un modello, e che cosa cambia quando una classe è molto più rara dell’altra.
+  en: Not all errors weigh the same. Which ones a model makes, and what changes when one class is much rarer than the other.
+status: published
+version: 1
+minutes: 35
+explains:
+  - accuratezza
+  - classi-sbilanciate
+  - vero-positivo
+  - falso-positivo
+  - vero-negativo
+  - falso-negativo
+  - matrice-di-confusione
+  - precisione
+  - richiamo
+  - curva-roc
+  - auc
+  - punteggio-f1
+terms:
+  classe-positiva:
+    name:
+      it: Classe positiva
+      en: Positive class
+    definition:
+      it: "L’etichetta che il modello deve trovare. «Positivo» vuol dire «c’è quello che cerco», non «è una buona notizia»."
+      en: "The label the model has to find. “Positive” means “what I am looking for is here”, not “good news”."
+  costo-errore:
+    name:
+      it: Costo di un errore
+      en: Cost of an error
+    definition:
+      it: "Il peso dato a un tipo di errore, rispetto all’altro. Lo decide chi userà il modello: non si ricava dai dati."
+      en: "The weight given to one kind of error compared with the other. Whoever will use the model sets it: the data do not say it."
+needs:
+  - che-cos-e-un-modello
+  - valutare-un-modello
+sources:
+  - title: "HCV data, CC BY 4.0 (Lichtinghagen, Klawonn, Hoffmann, UCI Machine Learning Repository, 2020)"
+    url: https://doi.org/10.24432/C5D612
+    kind: dataset
+    checked: 2026-12-23
+  - title: "Using machine learning techniques to generate laboratory diagnostic pathways: a case study (Hoffmann, Bietenbeck, Lichtinghagen, Klawonn, 2018)"
+    url: https://doi.org/10.21037/jlpm.2018.06.01
+    kind: paper
+    checked: 2026-12-23
+  - title: "Hepatitis C, fact sheet (World Health Organization)"
+    url: https://www.who.int/news-room/fact-sheets/detail/hepatitis-c
+    kind: docs
+    checked: 2026-12-23
+  - title: "AST Test (MedlinePlus, US National Library of Medicine)"
+    url: https://medlineplus.gov/lab-tests/ast-test/
+    kind: docs
+    checked: 2026-12-23
+  - title: "Machine literature searching VIII. Operational criteria for designing information retrieval systems (Kent, Berry, Luehrs, Perry, 1955)"
+    url: https://doi.org/10.1002/asi.5090060209
+    kind: paper
+    checked: 2026-12-23
+  - title: "Information Retrieval, second edition, chapter 7 (van Rijsbergen, 1979)"
+    url: https://www.dcs.gla.ac.uk/Keith/Chapter.7/Ch.7.html
+    kind: book
+    checked: 2026-12-23
+  - title: "Introduction to Information Retrieval, notes to chapter 8 (Manning, Raghavan, Schütze, 2008)"
+    url: https://nlp.stanford.edu/IR-book/html/htmledition/references-and-further-reading-8.html
+    kind: book
+    checked: 2026-12-23
+  - title: "The meaning and use of the area under a receiver operating characteristic (ROC) curve (Hanley, McNeil, 1982)"
+    url: https://doi.org/10.1148/radiology.143.1.7063747
+    kind: paper
+    checked: 2026-12-23
+  - title: "The Precision-Recall Plot Is More Informative than the ROC Plot When Evaluating Binary Classifiers on Imbalanced Datasets (Saito, Rehmsmeier, 2015)"
+    url: https://doi.org/10.1371/journal.pone.0118432
+    kind: paper
+    checked: 2026-12-23
+  - title: "Metrics and scoring, scikit-learn 1.10.0 User Guide"
+    url: https://scikit-learn.org/stable/modules/model_evaluation.html
+    kind: docs
+    checked: 2026-12-23
+  - title: "Tuning the decision threshold for class prediction, scikit-learn 1.10.0 User Guide"
+    url: https://scikit-learn.org/stable/modules/classification_threshold.html
+    kind: docs
+    checked: 2026-12-23
+checked: 2026-12-23

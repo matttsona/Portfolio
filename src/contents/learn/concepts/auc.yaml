@@ -1,0 +1,7 @@
+name:
+  it: AUC
+  en: AUC
+reminder:
+  it: "L’area sotto la curva ROC. È la probabilità che un positivo preso a caso abbia un valore più alto di un negativo preso a caso."
+  en: "The area under the ROC curve. It is the probability that a positive picked at random has a higher value than a negative picked at random."
+home: tipi-di-errore

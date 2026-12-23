@@ -1,0 +1,17 @@
+---
+import Layout from "../layouts/Layout.astro";
+import HarbourHub from "./hub/HarbourHub.astro";
+import type { MessageKey } from "../i18n";
+
+// /home, and /about: the same home under the About panel, with About's title and description.
+interface Props {
+  titleKey?: MessageKey;
+  descriptionKey?: MessageKey;
+}
+const { titleKey, descriptionKey } = Astro.props;
+---
+
+<Layout titleKey={titleKey} descriptionKey={descriptionKey}>
+  <h1 class="sr-only">Matteo Sonaglioni</h1>
+  <HarbourHub />
+</Layout>

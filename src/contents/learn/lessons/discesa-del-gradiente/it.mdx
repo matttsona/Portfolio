@@ -1,0 +1,550 @@
+import model from "./model.ts?raw";
+
+Sei in una valle, nella nebbia, e vuoi arrivare in fondo. Non vedi il panorama: senti solo se il terreno sotto i piedi sale o scende. Basta per scendere, un passo alla volta. In questa lezione lo fa una retta, sugli stessi sei giorni di Seul. È anche il modo in cui imparano le reti neurali.
+
+## Prova a mano
+
+Nella lezione <LessonTitle id="regressione-lineare" /> la retta aveva due numeri da scegliere: la <Concept id="pendenza">pendenza</Concept> `a` e l’<Concept id="intercetta">intercetta</Concept> `b`. Il voto era la somma dei quadrati, che qui chiamiamo errore. Il fondo lo conosci già: `a` = 0,8 e `b` = 10, con errore 33,2. Così potremo controllare se scendendo a passi ci si arriva davvero.
+
+Cominciamo con un numero solo. Teniamo ferma `a` e muoviamo `b`: la retta sale o scende senza inclinarsi, e per ogni `b` c’è un errore. Messi in fila, questi errori disegnano una curva. Per ora `a` è ferma a 0,5, che non è il valore migliore: anche il fondo è altrove, e nemmeno tu sai dove.
+
+<Demo id="nebbia" title="Nella nebbia" manual>
+La pallina è la retta con quella `b`. Più è in alto, più la retta sbaglia. Della curva vedi soltanto il pezzetto sotto la pallina. Muovi il cursore e lasciati guidare da quello.
+</Demo>
+
+<Exercise id="fog" kind="goal" demo="nebbia" goal="bottom">
+Arriva sul fondo: il punto in cui il pezzetto di curva è piatto.
+
+  <p slot="explain">È a `b` = 13, dove l’errore è 80. Probabilmente hai seguito due regole senza dirtele. La direzione: se la curva scende a destra, vai a destra. La misura: dove è ripida sei lontano e fai un passo lungo, dove è quasi piatta sei vicino e vai piano.</p>
+</Exercise>
+
+Queste due regole sono tutta la lezione. Ora le scriviamo in numeri, perché le possa seguire un computer.
+
+## Quanto è ripido qui
+
+Da qui in poi fermiamo `a` a 0,8, il valore dei minimi quadrati. Il fondo per `b` è a 10, con errore 33,2.
+
+Quanto è ripida la curva in un punto? Si può misurare. Spostati di poco, guarda di quanto cambia l’errore, e dividi il cambiamento per lo spostamento.
+
+- Con `b` = 5 l’errore è 183,2. Con `b` = 6 è 129,2.
+- È cambiato di 129,2 − 183,2 = −54, per uno spostamento di 1. La pendenza misurata è −54.
+- Il segno meno dice che andando a destra l’errore scende. Un segno più direbbe che sale.
+
+Attenzione alle parole: `a` è la pendenza della retta fra i giorni. Questa è la pendenza dell’errore, cioè della curva su cui stai camminando. Sono due cose diverse.
+
+Uno spostamento di 1 però è lungo, e per strada la curva cambia. Prova ad accorciarlo.
+
+<Demo id="misura" title="Misura la pendenza" manual>
+La linea dritta passa per i due punti misurati. Scegli spostamenti sempre più piccoli: la pendenza misurata si avvicina a un numero preciso. Sotto trovi un conto che dà quel numero direttamente.
+</Demo>
+
+A `b` = 5 le misure sono −54, −59,4, −59,94, −59,994: si avvicinano a −60. Quel numero è la <Term id="derivata">derivata</Term> dell’errore in quel punto. È il nome che la matematica dà alla pendenza di una curva, quando lo spostamento diventa piccolissimo.
+
+Per il nostro errore non serve misurare. C’è un’espressione esatta:
+
+> pendenza dell’errore = −2 × somma dei <Concept id="residuo">residui</Concept>
+
+Ricorda che il residuo è il numero vero meno quello previsto. A `b` = 5 i residui sono 5,8, 3,8, 5,8, 6,6, 0,4 e 7,6. La somma è 30, e −2 × 30 = −60: proprio il numero a cui si avvicinavano le misure.
+
+Ha anche un senso. Se la somma è positiva, i giorni stanno in prevalenza sopra la retta: conviene alzarla, e infatti la pendenza è negativa, cioè a destra si scende. Se la somma è zero, sopra e sotto si bilanciano: è il fondo.
+
+<Exercise id="measure" kind="number" answer={24.6} tolerance={0.05}>
+Con `b` = 12 l’errore è 57,2. Con `b` = 12,1 è 59,66. Quanto vale la pendenza misurata?
+
+  <p slot="explain">Il cambiamento è 59,66 − 57,2 = 2,46, e 2,46 / 0,1 = 24,6. È positiva: a destra si sale, quindi bisogna tornare a sinistra. Il conto esatto dà 24.</p>
+</Exercise>
+
+<Deepen title="Da dove viene il conto esatto">
+
+Alza la retta di un pezzetto `h`. Ogni previsione aumenta di `h`, quindi ogni residuo `r` diventa `r` − `h`. Il suo quadrato era `r` × `r`. Adesso è:
+
+> (r − h) × (r − h) = r × r − 2 × r × h + h × h
+
+Il quadrato è cambiato di −2 × `r` × `h` + `h` × `h`. Dividi per lo spostamento `h`: resta −2 × `r` + `h`. Somma sui sei giorni:
+
+> pendenza misurata = −2 × somma dei residui + 6 × h
+
+Controlla con `b` = 5: −60 + 6 × 1 = −54, e −60 + 6 × 0,1 = −59,4. Sono le misure di prima. Più `h` è piccolo, meno conta l’ultimo pezzo, e resta −2 per la somma dei residui.
+
+Se invece muovi `a` di `h`, la previsione di un giorno aumenta di `h` × `x`, perché `a` moltiplica la temperatura `x`. Lo stesso conto dà −2 per la somma dei prodotti fra residuo e temperatura. Ci servirà fra poco.
+
+</Deepen>
+
+## Un passo alla volta
+
+La regola è questa:
+
+> nuovo valore = vecchio valore − tasso × pendenza
+
+Il meno serve ad andare in discesa. Se la pendenza è negativa, togliere un numero negativo vuol dire aggiungere: ci si sposta a destra. Se è positiva, ci si sposta a sinistra.
+
+Il tasso è un numero piccolo che scegli tu, per esempio 0,05. Dice quanta strada fare per ogni unità di pendenza. Dove è ripido il passo viene lungo; vicino al fondo si accorcia da solo, perché la pendenza va verso zero.
+
+Fai un passo, calcola la pendenza nel punto nuovo, ripeti. È la <Term id="discesa-del-gradiente">discesa del gradiente</Term>. Che cosa sia il gradiente lo vedrai quando i numeri saranno due.
+
+<Demo id="passi" title="Otto passi verso il fondo">
+Il tratteggio orizzontale è lo spostamento, quello verticale è l’errore che perdi. Accanto, la retta si alza fra i giorni. Sotto, ogni passo è una riga. Puoi cambiare la partenza: prova da 20, dall’altra parte del fondo. Il contatore conta anche la partenza, quindi è avanti di uno.
+</Demo>
+
+Il primo passo parte da `b` = 0, dove la pendenza è −120: 0 − 0,05 × (−120) = 6. Il secondo parte da 6, con pendenza −48: 6 − 0,05 × (−48) = 8,4. Poi 9,36 e 9,744. Dopo otto passi `b` è 9,993 e l’errore è 33,2: lo stesso fondo dei <Concept id="minimi-quadrati">minimi quadrati</Concept>, senza la loro formula.
+
+<Exercise id="onestep" kind="number" answer={11.2}>
+Sei a `b` = 13 e la pendenza dell’errore è 36. Il tasso è 0,05. Qual è il nuovo `b`?
+
+  <p slot="explain">0,05 × 36 = 1,8, e 13 − 1,8 = 11,2. La pendenza è positiva, quindi si torna a sinistra, verso 10.</p>
+</Exercise>
+
+## Quanto lungo il passo
+
+Il numero che regola i passi si chiama <Term id="tasso-di-apprendimento">tasso di apprendimento</Term>, in inglese «<En>learning rate</En>». I dati non lo scelgono: è un <Concept id="iperparametro">iperparametro</Concept>, e lo fissi tu prima di partire.
+
+<Demo id="tasso" title="Corto, giusto, lungo, troppo lungo">
+Il quadrato è la partenza, il cerchio l’ultimo di venti passi. Muovi il tasso e guarda il percorso; poi torna all’inizio e rivedilo un passo alla volta. Se la discesa scappa, il disegno si allarga per seguirla.
+</Demo>
+
+<Exercise id="fast" kind="goal" demo="tasso" goal="fast">
+Scegli un tasso che porti l’errore sotto 33,3 in tre passi al massimo.
+
+  <p slot="explain">Vanno bene i valori da 0,065 a 0,1. Intorno a 0,08 bastano due passi.</p>
+</Exercise>
+
+<Exercise id="away" kind="goal" demo="tasso" goal="away">
+Ora esagera: trova un tasso con cui l’errore cresce a ogni passo.
+
+  <p slot="explain">Succede da 0,17 in su. Il passo scavalca il fondo e atterra più in alto di prima, dove la curva è più ripida. Allora il passo dopo è ancora più lungo.</p>
+</Exercise>
+
+Sulla stessa curva hai visto quattro comportamenti.
+
+| Tasso | Primi valori di `b`, partendo da 0 | Che cosa succede |
+| --- | --- | --- |
+| 0,01 | 1,2; 2,256; 3,185 | Va dalla parte giusta, ma dopo venti passi è a 9,224 |
+| 0,05 | 6; 8,4; 9,36 | Arriva senza scavalcare il fondo |
+| 0,15 | 18; 3,6; 15,12 | Salta da un lato all’altro, e si avvicina piano |
+| 0,2 | 24; −9,6; 37,44 | Salta sempre più lontano |
+
+L’ultimo caso si chiama <Term id="divergere">divergere</Term>. Se vedi l’errore crescere passo dopo passo, il primo sospetto è il tasso: abbassalo.
+
+<Deepen title="Perché il confine è proprio 0,1667">
+
+Qui la pendenza è 12 volte la distanza dal fondo: a `b` = 5 la distanza è −5, e 12 × (−5) = −60. Il 12 viene da 2 per i sei giorni.
+
+Un passo toglie alla distanza `tasso` × 12 volte la distanza stessa. Quindi a ogni passo la distanza si moltiplica per 1 − 12 × tasso.
+
+- Con 0,05 si moltiplica per 0,4: ogni volta ne resta il 40%.
+- Con 0,15 si moltiplica per −0,8: cambia lato, e si accorcia poco.
+- Con 0,2 si moltiplica per −1,4: cambia lato e si allunga.
+
+Il confine è dove si moltiplica per −1: 12 × tasso = 2, cioè tasso = 1/6, circa 0,1667. Con 1/12 si moltiplica per zero, e si arriva in un passo solo. È un caso fortunato: funziona perché la curva è fatta di un quadrato e la conosciamo tutta. Di solito non la conosci, e il tasso si trova provando.
+
+</Deepen>
+
+## Due numeri insieme
+
+Liberiamo anche `a`. Adesso l’errore non è più una curva ma la mappa che conosci: una valle, con `a` in orizzontale e `b` in verticale. In ogni punto ci sono due pendenze, una per direzione.
+
+- Per `b`: −2 × somma dei residui, come prima.
+- Per `a`: −2 × somma dei prodotti fra residuo e temperatura. Muovere `a` sposta la retta di più nei giorni lontani da 0 gradi, e quei giorni contano di più.
+
+Le due pendenze messe insieme sono il <Term id="gradiente">gradiente</Term>. Indica la direzione in cui l’errore sale più in fretta. La regola lo prende con il meno davanti, e scende. Ogni parametro usa la sua pendenza, e si spostano tutti e due nello stesso passo.
+
+Si parte dalla retta con `a` = 0 e `b` = 0, che risponde sempre zero. L’errore è 2310, e le due pendenze sono −2992 per `a` e −216 per `b`.
+
+<Demo id="due" title="Attraverso la valle, poi lungo la valle">
+La croce è il fondo. I primi dieci passi li vedi uno per uno; poi l’animazione salta, fino al passo 1000. Muovi il tasso. Puoi anche toccare la mappa, o trascinare il quadrato, per partire da un altro punto.
+</Demo>
+
+Con tasso 0,0005 bastano pochi passi per scendere dalla parete. Poi quasi ci si ferma: dopo 1000 passi l’errore è 34,25, non ancora 33,2. La valle è stretta e lunga. Di traverso è ripidissima, per il lungo è quasi piatta. E il tasso è uno solo.
+
+- Se lo alzi per correre lungo la valle, rimbalzi da una parete all’altra: è il percorso a zigzag che vedi con 0,0008.
+- Se lo alzi ancora, a 0,0009, i rimbalzi crescono e la discesa diverge.
+
+<Exercise id="valley" kind="goal" demo="due" goal="valley">
+Trova un tasso con cui, dopo 1000 passi, l’errore è sotto 34.
+
+  <p slot="explain">Partendo da zero funzionano i tassi da 0,00055 a 0,00085. È una finestra piccola: poco sotto si è ancora per strada, poco sopra si diverge. Puoi barare partendo già vicino al fondo, ma di solito il fondo non lo conosci.</p>
+</Exercise>
+
+<Deepen title="La direzione più ripida non porta dritto al fondo">
+
+In ogni punto della mappa il gradiente è perpendicolare alla linea di livello che passa di lì. Sul disegno l’angolo retto non si vede, perché un’unità di `a` e una di `b` non sono lunghe uguali. È la via che scende più in fretta in quel punto, non la via più corta per il fondo. Se la valle fosse rotonda le due vie sarebbero la stessa. In una valle lunga e stretta il gradiente punta quasi sempre verso la parete di fronte.
+
+Quanto è stretta questa valle? A parità di distanza dal fondo, di traverso la pendenza è circa 400 volte quella per il lungo. Il tasso deve essere abbastanza piccolo per la direzione ripida, e per quella piatta diventa minuscolo.
+
+</Deepen>
+
+## Una scala comune
+
+Perché la valle è così stretta? Guarda i numeri: le temperature arrivano a 23, e ognuna moltiplica il residuo. Nella pendenza per `b`, invece, ogni residuo conta una volta sola. Nei giorni caldi, un piccolo cambiamento di `a` sposta la retta molto più dello stesso cambiamento di `b`.
+
+Si può rimediare senza toccare i giorni: basta scrivere la temperatura in un altro modo. Togliamo la media, 10 gradi, e contiamo in decine di gradi. Un giorno a 23 gradi diventa (23 − 10) / 10 = 1,3. Uno a −6 diventa −1,6.
+
+| Gradi | Sulla scala comune |
+| --- | --- |
+| −6 | −1,6 |
+| 4 | −0,6 |
+| 9 | −0,1 |
+| 13 | 0,3 |
+| 17 | 0,7 |
+| 23 | 1,3 |
+
+Portare le misure a una grandezza simile, così, vuol dire metterle su una <Term id="scala-comune">scala comune</Term>. I due numeri della retta cambiano significato: ora `a` è quante bici in più per ogni 10 gradi, e `b` la risposta a 10 gradi, la temperatura media. Il fondo è ad `a` = 8 e `b` = 18. È la stessa retta di prima. Salire di 8 ogni 10 gradi vuol dire 0,8 per grado. A 10 gradi la risposta è 18. Scendi di 10 gradi, togli 8, e a 0 gradi ottieni 10.
+
+<Demo id="scala" title="La stessa discesa, due scale">
+La prima mappa è in gradi, con tutti e due i percorsi; la seconda è sulla scala comune. Partono dalla stessa retta e fanno lo stesso numero di passi. Il cursore cambia il tasso sulla scala comune; in gradi resta 0,0007.
+</Demo>
+
+La valle è diventata una conca, ripida quasi allo stesso modo in tutte le direzioni. Il gradiente punta verso il fondo, e il tasso va bene per tutti e due i numeri. Con tasso 0,05 l’errore è sotto 33,3 dopo 6 passi. In gradi, con 0,0007, ne servono 1017.
+
+<Exercise
+  id="scale" kind="choice"
+  options={[
+    { id: "floor", text: "Quella del piano", why: "Il piano moltiplica il residuo per 5 al massimo, la superficie anche per 120." },
+    { id: "area", text: "Quella della superficie", right: true },
+    { id: "same", text: "Sono simili: i residui sono gli stessi", why: "I residui sono gli stessi, ma ognuno viene moltiplicato per la misura, e le misure sono molto diverse." },
+  ]}
+>
+Un modello prevede il prezzo di un appartamento dalla superficie, fra 40 e 120 m², e dal piano, fra 0 e 5. Parte con tutti i parametri a zero. Quale pendenza dell’errore è molto più grande?
+
+  <p slot="explain">La pendenza somma i residui moltiplicati per la misura. Con i metri quadri i prodotti sono decine di volte più grandi. Il tasso va scelto per loro, e il parametro del piano si muove appena. Su una scala comune il problema sparisce.</p>
+</Exercise>
+
+<Deepen title="La scala che si usa di solito">
+
+Abbiamo diviso per 10 perché i conti vengono puliti. Di solito si divide per la deviazione standard: la distanza tipica dalla media, calcolata come la radice della media dei quadrati delle distanze. Per i sei giorni è la radice di 520 / 6, circa 9,31. Si chiama standardizzazione.
+
+La media e il divisore si calcolano sui <Concept id="dati-di-addestramento">dati di addestramento</Concept>, e gli stessi due numeri si usano poi sui dati nuovi. Ricalcolarli sui dati di test sarebbe una <Concept id="fuga-di-dati">fuga di dati</Concept>.
+
+</Deepen>
+
+## La formula
+
+Ora le stesse cose in segni. `x`, `y`, `ŷ`, `i` e Σ li conosci: qui `x` è la temperatura sulla scala comune. `S` è la somma dei quadrati, il nostro errore. I segni nuovi:
+
+- `t` conta i passi. `aₜ` è il valore di `a` al passo `t`, `aₜ₊₁` quello al passo dopo.
+- `η` è una lettera greca, si legge «eta»: il tasso di apprendimento.
+- `∂S/∂a` si legge «derivata di S rispetto ad a». È la pendenza dell’errore quando si muove solo `a` e `b` resta ferma. Non è una divisione da fare: è un nome solo.
+
+<Demo id="simboli" title="Ogni simbolo al suo posto" manual>
+Il cerchio pieno è la retta di adesso, il quadrato vuoto quella del passo dopo. Le due linee sui lati sono gli spostamenti di `a` e di `b`. Tocca un simbolo nelle formule qui sotto: si accende anche nel disegno.
+</Demo>
+
+La regola è la stessa per tutti e due i parametri.
+
+<Formula
+  words="Il nuovo valore di a è quello vecchio, meno il tasso per la pendenza dell’errore nella direzione di a. Per b si fa lo stesso, con la sua pendenza."
+  legend={[
+    { symbol: "next", sign: "aₜ₊₁", text: "il valore di a dopo il passo" },
+    { symbol: "now", sign: "aₜ", text: "il valore di a prima del passo" },
+    { symbol: "eta", sign: "η", text: "«eta»: il tasso di apprendimento" },
+    { symbol: "da", sign: "∂S/∂a", text: "la pendenza dell’errore nella direzione di a, calcolata nel punto di adesso" },
+  ]}
+>
+  <math display="block"><msub data-symbol="next"><mi>a</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub data-symbol="now"><mi>a</mi><mi>t</mi></msub><mo>−</mo><mi data-symbol="eta">η</mi><mo>⁢</mo><mfrac data-symbol="da"><mrow><mo>∂</mo><mi>S</mi></mrow><mrow><mo>∂</mo><mi>a</mi></mrow></mfrac></math>
+</Formula>
+
+Le due pendenze sono i conti che hai già visto.
+
+<Formula
+  words="La pendenza dell’errore nella direzione di a è meno due volte la somma, su tutti i giorni, del residuo per la temperatura."
+  legend={[
+    { symbol: "da", sign: "∂S/∂a", text: "la pendenza dell’errore quando si muove a" },
+    { symbol: "sum", sign: "Σ", text: "la somma su tutti i giorni" },
+    { symbol: "e", sign: "yᵢ − ŷᵢ", text: "il residuo del giorno i: le bici vere meno quelle previste" },
+    { symbol: "x", sign: "xᵢ", text: "la temperatura del giorno i, sulla scala comune" },
+  ]}
+>
+  <math display="block" style="font-size: min(1em, 5.4vw)"><mfrac data-symbol="da"><mrow><mo>∂</mo><mi>S</mi></mrow><mrow><mo>∂</mo><mi>a</mi></mrow></mfrac><mo>=</mo><mo>−</mo><mn>2</mn><munder><mo data-symbol="sum">∑</mo><mi>i</mi></munder><mrow data-symbol="e"><mo>(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mover accent="true"><mi>y</mi><mo>^</mo></mover><mi>i</mi></msub><mo>)</mo></mrow><mo>⁢</mo><msub data-symbol="x"><mi>x</mi><mi>i</mi></msub></math>
+</Formula>
+
+<Formula
+  words="La pendenza dell’errore nella direzione di b è meno due volte la somma dei residui."
+  legend={[
+    { symbol: "db", sign: "∂S/∂b", text: "la pendenza dell’errore quando si muove b" },
+    { symbol: "sum", sign: "Σ", text: "la somma su tutti i giorni" },
+    { symbol: "e", sign: "yᵢ − ŷᵢ", text: "il residuo del giorno i" },
+  ]}
+>
+  <math display="block" style="font-size: min(1em, 5.4vw)"><mfrac data-symbol="db"><mrow><mo>∂</mo><mi>S</mi></mrow><mrow><mo>∂</mo><mi>b</mi></mrow></mfrac><mo>=</mo><mo>−</mo><mn>2</mn><munder><mo data-symbol="sum">∑</mo><mi>i</mi></munder><mrow data-symbol="e"><mo>(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mover accent="true"><mi>y</mi><mo>^</mo></mover><mi>i</mi></msub><mo>)</mo></mrow></math>
+</Formula>
+
+Il primo passo sulla scala comune, da `a` = 0 e `b` = 0 con tasso 0,05: `∂S/∂a` = −83,2 e `∂S/∂b` = −216. Allora `a` = 0 − 0,05 × (−83,2) = 4,16 e `b` = 0 − 0,05 × (−216) = 10,8. L’errore scende da 2310 a 420,92.
+
+<Deepen title="La stessa regola in una riga sola">
+
+Con tanti parametri nessuno scrive una riga per ognuno. Nei libri trovi:
+
+> wₜ₊₁ = wₜ − η ∇S(wₜ)
+
+`w` è l’elenco di tutti i parametri. `∇S`, «gradiente di S» o «nabla S», è l’elenco delle loro pendenze, nello stesso ordine. La sottrazione si fa posto per posto. Con due parametri sono le due righe di prima; con un miliardo la formula resta identica.
+
+</Deepen>
+
+## Il codice
+
+Le animazioni usano queste tre funzioni. Nel codice qui sotto, e nella curva dell’errore più avanti, la temperatura è sulla scala comune. La prima è la regola: `*` moltiplica, `return` consegna il risultato.
+
+<CodePanel demo="codice" title="Il passo" source={model} region="step" symbols={{ value: "now", rate: "eta" }} />
+
+La seconda calcola le due pendenze. Parte da zero e passa da un giorno all’altro. Ogni volta toglie due volte il residuo, moltiplicato per la temperatura nel caso di `a`. Il `return` ne consegna due insieme, fra parentesi graffe.
+
+<CodePanel demo="codice" title="Le pendenze" source={model} region="slopes" symbols={{ x: "x", a: "now", b: "now", residual: "e", slopeA: "da", slopeB: "db" }} />
+
+La terza ripete il passo.
+
+- `a = 0`, `b = 0`, `rate = 0.02` e `steps = 12` sono la partenza, il tasso e il numero di passi.
+- `for` ripete le righe fra graffe, una volta per ogni passo.
+- La riga con `slopes` calcola le due pendenze nel punto di adesso, prima di muovere qualcosa.
+- `a = step(…)` mette in `a` il valore nuovo al posto del vecchio.
+- `function*` e `yield` servono all’animazione, per fermarsi a ogni passo.
+
+<CodePanel
+  demo="codice" title="La discesa" source={model} region="descend" symbols={{ x: "x", rate: "eta", slopeA: "da", slopeB: "db" }}
+  params={[
+    { name: "a", min: -10, max: 30, label: "Partenza di a", hint: "In a serve un numero fra -10 e 30." },
+    { name: "b", min: -10, max: 50, label: "Partenza di b", hint: "In b serve un numero fra -10 e 50." },
+    { name: "rate", min: 0, max: 0.18, label: "Tasso di apprendimento", hint: "In rate serve un numero fra 0 e 0.18." },
+    { name: "steps", min: 1, max: 60, whole: true, label: "Numero di passi", hint: "In steps serve un numero intero fra 1 e 60." },
+  ]}
+/>
+
+<Demo id="codice" title="Il codice con i tuoi numeri">
+Cambia i quattro numeri nel riquadro. Il primo disegno è l’errore dopo ogni passo, il secondo la retta a cui si arriva. Il tratteggio in basso è l’errore più piccolo possibile.
+</Demo>
+
+<Exercise id="reach" kind="goal" demo="codice" goal="bottom">
+Con questi numeri la discesa si ferma prima del fondo. Cambiane uno, o più di uno, finché l’errore finale scende sotto 33,21.
+
+  <p slot="explain">Ci sono due strade: più passi, per esempio 40 con lo stesso tasso, oppure un tasso più grande, per esempio 0,05 con gli stessi 12 passi. La seconda costa meno conti, finché il tasso non è troppo grande.</p>
+</Exercise>
+
+## Dove si può sbagliare
+
+Chi scende nella nebbia si ferma dove il terreno è piatto. Non sa se altrove c’è un punto più basso. Con la retta non è un problema, con altri modelli sì.
+
+Le due curve qui sotto non vengono da dati: le abbiamo costruite apposta. `w` è un <Concept id="parametro">parametro</Concept> qualunque.
+
+<Demo id="fondi" title="Due fondi, un altopiano">
+Il quadrato è la partenza, il cerchio il punto in cui si è dopo 40 passi, con tasso 0,02. Sposta la partenza da un capo all’altro. Poi scegli «Altopiano» e fai lo stesso.
+</Demo>
+
+<Exercise id="deep" kind="goal" demo="fondi" goal="deep">
+Sulla curva con due fondi, parti da un punto che porti al più basso dei due.
+
+  <p slot="explain">Serve una partenza oltre 4: si arriva a `w` = 8, con errore 7,33. Da sinistra di 4 si finisce a `w` = 1, dove l’errore è 35,92. Proprio a 4, in cima, la pendenza è zero e la discesa non parte nemmeno.</p>
+</Exercise>
+
+Il fondo a `w` = 1 è un <Term id="minimo-locale">minimo locale</Term>: tutto intorno si sale, ma non è il punto più basso. A decidere dove si arriva è la partenza. Per questo, quando si può, si prova da più punti e si tiene il risultato migliore.
+
+L’altopiano ha un fondo solo, eppure ci si può restare. Da `w` = 0 la pendenza è circa −1, e dopo 40 passi si è a 0,954. Da `w` = 4 invece si arriva al fondo, che è a 7. Un errore che non scende più non vuol dire per forza che sei arrivato.
+
+Per la retta con i quadrati si può dire con precisione: la mappa dell’errore ha un fondo solo. Da qualunque punto parti, se il tasso è abbastanza piccolo, arrivi allo stesso errore minimo. C’è un caso particolare: se le temperature sono tutte uguali, il fondo non è un punto ma una linea di rette, tutte con lo stesso errore.
+
+<Exercise
+  id="single" kind="choice"
+  options={[
+    { id: "luck", text: "Una delle due è finita in un minimo locale", why: "La somma dei quadrati di una retta non ne ha: il fondo è uno solo." },
+    { id: "short", text: "Almeno una delle due non è ancora arrivata", right: true },
+    { id: "both", text: "Sono tutte e due al minimo: il risultato dipende dalla partenza", why: "Dipende dalla partenza quando i fondi sono più di uno. Qui il minimo è lo stesso per tutti." },
+  ]}
+>
+Due discese imparano una retta sugli stessi giorni, con partenze diverse. Dopo 100 passi una ha errore 90, l’altra 34. Che cosa è successo?
+
+  <p slot="explain">Con una retta e i quadrati l’errore minimo è lo stesso da ogni partenza. Se gli errori sono diversi, qualcuno è ancora per strada: servono più passi, un tasso migliore o una scala comune.</p>
+</Exercise>
+
+<Deepen title="Perché la retta ha un fondo solo">
+
+Prendi due punti qualunque della mappa e cammina dritto dall’uno all’altro. A ogni passo `a` e `b` cambiano sempre della stessa quantità, quindi anche il residuo di ogni giorno. Il quadrato di un numero che cambia così disegna una curva a forma di U. Sommando curve a U si ottiene ancora una U.
+
+Se ci fossero due fondi separati, camminando dall’uno all’altro si dovrebbe prima salire e poi scendere. Una U non lo fa mai: scende e poi sale. Quindi i fondi non possono essere due.
+
+La U può diventare piatta in un caso solo: quando lungo la strada nessun residuo cambia. Succede se le temperature sono tutte uguali, perché allora si può inclinare la retta e spostarla in modo che la risposta a quella temperatura resti la stessa.
+
+</Deepen>
+
+<Deepen title="Prendere la rincorsa">
+
+Un rimedio per valli strette e altopiani è l’inerzia, in inglese «<En>momentum</En>». A ogni passo si conserva una parte dello spostamento precedente, come una palla che rotola. Nei rimbalzi da un lato all’altro gli spostamenti si annullano; lungo la valle si sommano.
+
+Altri metodi danno a ogni parametro un passo di misura diversa. Il più noto è Adam, del 2014: tiene il conto delle pendenze recenti e dei loro quadrati, e regola ogni passo di conseguenza. Nessuno dei due garantisce il fondo più basso.
+
+</Deepen>
+
+## Pochi esempi alla volta
+
+Finora ogni passo leggeva tutti i giorni. Con sei va bene. Con un milione di esempi un solo passo costerebbe un milione di letture. L’idea è accontentarsi: leggere pochi esempi, stimare la pendenza da quelli, e muoversi subito.
+
+- <Term id="discesa-stocastica">Discesa stocastica del gradiente</Term>, SGD dall’inglese «<En>stochastic gradient descent</En>»: a ogni passo si leggono uno o pochi esempi, presi a caso. «Stocastico» vuol dire «affidato al caso».
+- <Term id="mini-batch">Mini-batch</Term>: il mucchietto di esempi letto prima di un passo. Spesso sono decine o centinaia.
+- <Term id="epoca">Epoca</Term>: un giro completo su tutti gli esempi.
+
+Proviamo con i 134 giorni da cui aveva imparato la retta della lezione precedente. L’ordine è sorteggiato di nuovo a ogni epoca, con un <Concept id="seme">seme</Concept> fisso: lo stesso per ogni lettore. Qui l’errore è la media dei quadrati e non la somma, così un mucchietto da uno e uno da cento danno pendenze confrontabili. Con tutti i giorni il fondo è a 14,06.
+
+<Demo id="mucchi" title="Un giorno, dieci, tutti">
+Il primo disegno è il percorso sulla mappa. Il secondo è l’errore, contando i giorni letti: fra una tacca e l’altra passa un’epoca. Il tasso è sempre 0,1. Dopo i primi dieci passi l’animazione ne salta alcuni.
+</Demo>
+
+| Giorni per passo | Passi in un’epoca | Errore medio dopo un’epoca |
+| --- | --- | --- |
+| 1 | 134 | 16,05 |
+| 10 | 14 | 14,18 |
+| tutti, 134 | 1 | 289,72 |
+
+A parità di giorni letti, i mucchietti vincono di molto. Il prezzo è un percorso che trema: ogni mucchietto vede solo una parte dei dati, e la sua pendenza è una stima. Con un giorno alla volta non ci si ferma mai del tutto: nella terza epoca l’errore va ancora da 14,07 a 27,09. Con dieci va da 14,06 a 15,24. Per calmare il tremore si abbassa il tasso verso la fine.
+
+<Exercise id="epoch" kind="number" answer={20} unit="passi">
+Hai 1000 esempi e mucchietti da 50. Quanti passi fa la discesa in un’epoca?
+
+  <p slot="explain">1000 / 50 = 20. Con tutti gli esempi insieme sarebbe un passo solo; con uno alla volta, mille.</p>
+</Exercise>
+
+## Quando fermarsi
+
+Il fondo non ha un cartello. Con molti parametri non puoi nemmeno disegnare la mappa. Quello che si guarda in pratica è la <Term id="curva-dell-errore">curva dell’errore</Term>: l’errore dopo ogni passo, o dopo ogni epoca.
+
+Una regola semplice: fermati quando un passo toglie meno di una certa soglia. Un’altra è fissare un numero massimo di passi. Di solito si usano insieme.
+
+<Demo id="curva" title="La curva dell’errore" manual>
+La linea verticale è il punto in cui la regola ferma la discesa. Prova una soglia larga con un tasso piccolo, poi porta il tasso al massimo.
+</Demo>
+
+Con tasso 0,05 e soglia 0,001 ci si ferma al passo 10, sul fondo. Con tasso 0,01 e soglia 10 ci si ferma al passo 17, con errore 66,34: il doppio del minimo. La curva sembrava piatta, ma erano corti i passi.
+
+C’è anche un motivo per fermarsi prima. Un modello con molti parametri può continuare a migliorare sui dati da cui impara, e intanto peggiorare su quelli nuovi: è l’<Concept id="overfitting">overfitting</Concept>. Per accorgersene si disegna una seconda curva, sui <Concept id="dati-di-validazione">dati di validazione</Concept>, e ci si ferma quando quella smette di scendere.
+
+<Exercise
+  id="history" kind="choice"
+  options={[
+    { id: "more", text: "Aggiungo passi: prima o poi scende", why: "Ogni passo peggiora il precedente. Con altri passi l’errore cresce ancora." },
+    { id: "lower", text: "Abbasso il tasso di apprendimento", right: true },
+    { id: "start", text: "Cambio il punto di partenza", why: "Con lo stesso tasso i passi scavalcherebbero il fondo anche da un’altra partenza." },
+  ]}
+>
+Dopo ogni passo l’errore è 2310, 2332, 2423, 2561, 2734. Che cosa fai per prima cosa?
+
+  <p slot="explain">L’errore cresce a ogni passo, e sempre di più: la discesa diverge. Questi numeri vengono dai sei giorni, sulla scala comune, con tasso 0,17. Con 0,05 i primi errori sono 2310, 420,92, 100,63.</p>
+</Exercise>
+
+## Esercizi
+
+<Exercise
+  id="sign" kind="choice"
+  options={[
+    { id: "right", text: "Aumenta", why: "Se la pendenza è positiva, aumentando il parametro l’errore sale." },
+    { id: "left", text: "Diminuisce", right: true },
+    { id: "rate", text: "Dipende dal tasso", why: "Il tasso è positivo: decide quanto è lungo il passo, non da che parte va." },
+  ]}
+>
+In un punto la pendenza dell’errore è +30. Dopo un passo della discesa, il parametro aumenta o diminuisce?
+
+  <p slot="explain">La regola toglie tasso × 30, un numero positivo: il parametro diminuisce. Si va sempre dalla parte opposta alla salita.</p>
+</Exercise>
+
+<Exercise
+  id="bug" kind="choice"
+  options={[
+    { id: "loop", text: "`for (let i = 0; i < steps; i++) {`", why: "È giusta: ripete tante volte quanti sono i passi." },
+    { id: "slope", text: "`const slope = slopeAt(b);`", why: "È giusta: la pendenza va calcolata di nuovo a ogni passo, nel punto di adesso." },
+    { id: "update", text: "`b = b + rate * slope;`", right: true },
+    { id: "return", text: "`return b;`", why: "È giusta: consegna il valore dopo l’ultimo passo." },
+  ]}
+>
+Questa funzione deve scendere verso il fondo. Invece l’errore cresce sempre, anche con un tasso piccolissimo.
+
+```ts
+function descend(b: number, rate: number, steps: number) {
+  for (let i = 0; i < steps; i++) {
+    const slope = slopeAt(b);
+    b = b + rate * slope;
+  }
+  return b;
+}
+```
+
+Che cosa vuol dire ogni segno:
+
+- `for` ripete le righe fra parentesi graffe, una volta per ogni passo.
+- `slopeAt(b)` dà la pendenza dell’errore nel punto `b`; `const slope =` le dà un nome.
+- `b = …` mette in `b` un valore nuovo al posto del vecchio.
+- `+` è la somma, `*` la moltiplicazione, `rate` è il tasso.
+- `return` consegna il risultato.
+
+Quale riga è sbagliata?
+
+  <p slot="explain">Ci vuole il meno: `b = b - rate * slope`. Con il più si va dove l’errore sale. È una risalita, e abbassare il tasso la rende solo più lenta.</p>
+</Exercise>
+
+## In pratica
+
+<InPractice checked="2026-12-23">
+
+<Library name="Cauchy, Méthode générale" url="https://gtfp.cs.rhul.ac.uk/pulskamp/Cauchy/Orbits/1847%20CR%20536%28383%29.pdf" kind="founding" task="La prima descrizione della discesa del gradiente. Augustin-Louis Cauchy, 1847.">
+
+Tre pagine. Cauchy voleva calcolare l’orbita di un astro: sei numeri da trovare e molte equazioni. Propone di spostare ogni numero in proporzione alla sua pendenza, con il segno meno, e di ripetere. Osserva già che il passo deve essere abbastanza piccolo. Il collegamento porta a una traduzione in inglese.
+
+</Library>
+
+<Library name="Robbins e Monro, A Stochastic Approximation Method" url="https://doi.org/10.1214/aoms/1177729586" kind="founding" task="L’idea alla base della discesa stocastica. Herbert Robbins e Sutton Monro, 1951.">
+
+Il loro problema: trovare il livello che dà una certa risposta media, quando ogni esperimento dà un risultato incerto. Mostrano che si può correggere il tiro dopo ogni esperimento, con correzioni via via più piccole, e avvicinarsi lo stesso al valore giusto.
+
+</Library>
+
+<Library name="scikit-learn" url="https://scikit-learn.org/stable/modules/sgd.html" kind="today" status="active" version="1.10.0" task="SGDRegressor e SGDClassifier: modelli lineari imparati con la discesa stocastica.">
+
+La documentazione consiglia `SGDRegressor` quando gli esempi sono molti, più di 10 mila, e raccomanda di mettere prima i dati su una scala comune. Con pochi dati e una retta, i minimi quadrati restano la scelta migliore.
+
+</Library>
+
+<Library name="PyTorch" url="https://docs.pytorch.org/docs/2.16/optim.html" kind="today" status="active" version="2.16.0" task="torch.optim: la discesa e le sue varianti, per le reti neurali.">
+
+Da scegliere quando il modello è una rete. Le pendenze le calcola la libreria, per qualunque modello tu scriva. Tu scegli il metodo, per esempio `SGD` o `Adam`, e il tasso, che si chiama `lr`.
+
+</Library>
+
+Ecco i sei giorni in Python. `StandardScaler` mette la temperatura su una scala comune, `SGDRegressor` scende. `tol` è la soglia per fermarsi, `max_iter` il massimo di epoche, `random_state` il seme. `penalty=None` spegne una correzione che qui non serve.
+
+```python
+from sklearn.linear_model import SGDRegressor
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+x = [[-6], [4], [9], [13], [17], [23]]
+y = [6, 12, 18, 22, 19, 31]
+
+model = make_pipeline(
+    StandardScaler(),
+    SGDRegressor(penalty=None, tol=1e-6, max_iter=10000, random_state=0),
+)
+model.fit(x, y)
+
+print(model.predict([[18]]))  # [24.40074539]
+print(model[-1].n_iter_)      # 4877
+```
+
+Il codice non gira in questa pagina. L’abbiamo eseguito il 23 dicembre 2026 con scikit-learn 1.10.0 e Python 3.13. Per 18 gradi risponde 24,40, come i minimi quadrati. Ci mette 4877 epoche, perché di suo parte con un tasso piccolo, 0,01, e lo abbassa a ogni passo. Senza `tol` e `max_iter` si ferma dopo 347 epoche e risponde 24,00: vicino, ma non sul fondo.
+
+I dati sono «<En>Seoul Bike Sharing Demand</En>», con licenza CC BY 4.0, preparati come nella lezione precedente.
+
+</InPractice>
+
+## Da dove viene, dove porta
+
+I minimi quadrati avevano una formula per il fondo. La discesa ne fa a meno: le basta la pendenza nel punto in cui si trova. È più lenta dove la formula c’è, e funziona dove la formula non c’è.
+
+| Modo, sui sei giorni | Quanto lavoro | Errore |
+| --- | --- | --- |
+| Minimi quadrati | un calcolo solo | 33,2 |
+| Discesa in gradi, tasso 0,0007 | 1000 passi | 33,31 |
+| Discesa sulla scala comune, tasso 0,05 | 10 passi | 33,2 |
+
+### Da leggere adesso
+
+La discesa muove numeri che possono cambiare di poco: una pendenza, un’intercetta. C’è un altro modo di imparare dai dati, senza numeri da spostare: fare domande, e scegliere ogni volta quella che divide meglio. È la prossima lezione, <LessonTitle id="albero-decisionale" />, qui nel corso <CourseTitle of="albero-decisionale" />.
+
+### Come si evolve il metodo
+
+Una rete neurale è un modello fatto di tanti piccoli calcoli in fila, con migliaia o miliardi di parametri. Impara così: la regola è quella di questa lezione, con i mini-batch. Cambiano due cose. La mappa dell’errore non ha più un fondo solo. E calcolare una pendenza per ogni parametro, una alla volta, costerebbe troppo.
+
+Per il secondo problema c’è la retropropagazione, in inglese «<En>backpropagation</En>». Parte dall’errore finale e torna indietro lungo i calcoli, e in un solo passaggio ricava tutte le pendenze. Nel 1986 un articolo di David Rumelhart, Geoffrey Hinton e Ronald Williams mostrò che cosa una rete poteva imparare così. Le due cose sono diverse: la retropropagazione calcola le pendenze, la discesa del gradiente le usa.

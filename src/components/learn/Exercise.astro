@@ -1,0 +1,417 @@
+---
+// An exercise, checked in the page (scripts/learn/kit/exercise.ts): choose an answer, work out a number, or bring
+// a demo to a goal. The slot is the question; the slot "explain" is the reason, shown after any answer, right or
+// wrong. The same `id` in the lesson's two languages: what is answered in one is answered in the other.
+// A right answer is green, a wrong one red: the verdict and what the reader answered, never the other options. The
+// words and the sign say the same without colour. How it moves: scripts/learn/kit/verdict-motion.ts.
+import { localize, t, type MessageKey } from "../../i18n";
+import { inlineCode } from "../../scripts/learn/kit/code";
+import { uid } from "./uid";
+
+type Props = { id: string } & (
+  | {
+      kind: "choice";
+      /**
+       * One of them `right`. `id`: the same in the two languages, whatever their order. `why`: what is wrong (or
+       * right) in this one. `text` and `why` can hold `code` between backticks; `code` is a block of it, under the text.
+       */
+      options: { id: string; text: string; code?: string; why?: string; right?: boolean }[];
+    }
+  | {
+      kind: "number";
+      answer: number;
+      /** How far from the answer still counts, edge included. */
+      tolerance?: number;
+      /** Written after the field: "mm", "°C". */
+      unit?: string;
+    }
+  | {
+      kind: "goal";
+      /** Its short id, "<name>". The page adds the lesson ("<lesson>/<name>" is kept as it is). */
+      demo: string;
+      /** A name in that demo's `goals`. */
+      goal: string;
+    }
+);
+const props = Astro.props;
+const { id, kind } = props;
+const question = uid("question");
+if (props.kind === "choice" && props.options.filter(({ right }) => right).length !== 1) throw new Error(`Exercise "${id}": exactly one option must be right`);
+if (props.kind === "choice" && (props.options.some((option) => !option.id) || new Set(props.options.map((option) => option.id)).size < props.options.length)) throw new Error(`Exercise "${id}": every option needs an id of its own`);
+if (!Astro.slots.has("explain")) throw new Error(`Exercise "${id}": the slot "explain" is missing`);
+const data = props.kind === "number" ? { "data-solution": props.answer, "data-tolerance": props.tolerance ?? 0 } : props.kind === "goal" ? { "data-demo-id": props.demo.includes("/") ? props.demo : `${Astro.params.lesson}/${props.demo}`, "data-goal": props.goal } : {};
+const VERDICTS: [string, MessageKey][] = [
+  ["right", "learnKit.right"],
+  ["wrong", kind === "goal" ? "learnKit.wrongGoal" : "learnKit.wrong"],
+  ["broken", "learnKit.goalProblem"],
+  ["empty", kind === "choice" ? "learnKit.emptyChoice" : "learnKit.emptyNumber"],
+];
+/** One path for each stroke of the pen. */
+const SIGNS: Record<string, string[]> = { right: ["M2.5 9.5 7 14 15.5 4"], wrong: ["M3.5 3.5 14.5 14.5", "M14.5 3.5 3.5 14.5"] };
+---
+
+<form class="exercise" data-exercise={id} data-kind={kind} {...data} aria-labelledby={question} novalidate>
+  <p class="label">
+    <span {...localize("learnKit.exercise")}>{t("learnKit.exercise")}</span> · <span {...localize(`learnKit.exercise.${kind}`)}>{t(`learnKit.exercise.${kind}`)}</span>
+  </p>
+  <div class="question" id={question}><slot /></div>
+  {
+    props.kind === "choice" && (
+      <div class="options" role="radiogroup" aria-labelledby={question}>
+        {props.options.map(({ id: option, text, code, right }) => (
+          <label class="option">
+            <input type="radio" name="answer" value={option} data-answer={right ? "right" : "wrong"} disabled />
+            <span>
+              {inlineCode(text).map((piece) => (piece.code ? <code>{piece.text}</code> : piece.text))}
+              {code && <code class="block">{code}</code>}
+            </span>
+          </label>
+        ))}
+      </div>
+    )
+  }
+  <div class="act">
+    {
+      props.kind === "number" && (
+        <label class="field">
+          <span {...localize("learnKit.answer")}>{t("learnKit.answer")}</span>
+          <span class="entry"><input type="text" inputmode="decimal" autocomplete="off" data-answer disabled /></span>
+          {props.unit && <span>{props.unit}</span>}
+        </label>
+      )
+    }
+    <button type="submit" disabled {...localize("learnKit.check")}>{t("learnKit.check")}</button>
+    {/* Beside the button: the words are there at once, and nothing has to make room for them. */}
+    <div class="told" role="status">
+      {
+        VERDICTS.map(([verdict, key]) => (
+          <p class="verdict" data-verdict={verdict} hidden>
+            {SIGNS[verdict] && <svg class="sign" viewBox="0 0 18 18" aria-hidden="true">{SIGNS[verdict].map((d) => <path d={d} pathLength="1" />)}</svg>}
+            <span {...localize(key)}>{t(key)}</span>
+          </p>
+        ))
+      }
+    </div>
+  </div>
+  <div class="feedback" role="status">
+    {props.kind === "choice" && props.options.map(({ id: option, why }) => why && <p class="why" data-why={option} hidden>{inlineCode(why).map((piece) => (piece.code ? <code>{piece.text}</code> : piece.text))}</p>)}
+    <div class="explain" data-explain data-waiting><slot name="explain" /></div>
+  </div>
+</form>
+
+<style>
+  .exercise {
+    position: relative;
+    margin: 2.5rem 0;
+    padding: 1.25rem;
+    border: 1px solid var(--line);
+    /* The reader's turn: the same tint as the site's notices. */
+    background: color-mix(in srgb, var(--foreground) 4%, transparent);
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+  .exercise[data-result="right"] {
+    --verdict: var(--right);
+  }
+  .exercise[data-result="wrong"] {
+    --verdict: var(--wrong);
+  }
+  .exercise .label {
+    margin: 0 0 0.5rem;
+    color: var(--muted);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+  .exercise .question {
+    max-width: 68ch;
+    font-size: 1.125rem;
+  }
+  .exercise .question :global(p),
+  .exercise .explain :global(p) {
+    margin: 0 0 0.75rem;
+  }
+  .exercise .question :global(p:last-child),
+  .exercise .explain :global(p:last-child) {
+    margin-bottom: 0;
+  }
+  /* Code in the question, the options and the reasons, in the code panel's ink. */
+  .exercise :is(.question, .explain, .option, .why) :global(code) {
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+    font-weight: 700;
+  }
+  .exercise :is(.question, .explain) :global(pre) {
+    max-width: none;
+    margin: 0.75rem 0;
+    padding: 1rem;
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    background: transparent !important;
+    color: var(--foreground) !important;
+    font-size: 1rem;
+    line-height: 1.7;
+  }
+  .exercise :is(.question, .explain) :global(pre code) {
+    font-weight: 400;
+  }
+  .exercise :is(.question, .explain) :global(pre span) {
+    color: inherit !important;
+  }
+  .exercise .option .block {
+    display: block;
+    margin-top: 0.25rem;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+  .exercise .options {
+    margin: 1rem -0.625rem 0;
+    border-top: 1px solid var(--line);
+  }
+  .exercise .option {
+    display: flex;
+    gap: 0.875rem;
+    align-items: baseline;
+    min-height: 44px;
+    padding: 0.625rem;
+    border-bottom: 1px solid var(--line);
+    cursor: pointer;
+  }
+  /* A square, like everything here: inked when chosen. */
+  .exercise .option input {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    transform: translateY(2px);
+    appearance: none;
+    border: 1px solid var(--foreground);
+    border-radius: 0;
+    background: transparent;
+    cursor: inherit;
+  }
+  .exercise .option input:checked {
+    background: var(--foreground);
+    box-shadow: inset 0 0 0 3px var(--background);
+  }
+  .exercise .option input:disabled {
+    border-color: var(--muted);
+  }
+  .exercise .option:has(input:checked) {
+    font-weight: 700;
+  }
+  @media (hover: hover) {
+    .exercise .option:hover {
+      background: color-mix(in srgb, var(--foreground) 6%, transparent);
+    }
+  }
+  /* What the reader answered: the option, the number, or for a goal the frame and the line of the verdict. */
+  .exercise :is(.option, .entry, .act) {
+    position: relative;
+    isolation: isolate;
+  }
+  .exercise[data-result] .option:has(input:checked),
+  .exercise[data-result] .entry,
+  .exercise[data-result][data-kind="goal"] .act {
+    background: color-mix(in srgb, var(--verdict) 10%, transparent);
+  }
+  .exercise[data-result] .option:has(input:checked),
+  .exercise[data-result] .entry input {
+    color: var(--verdict);
+  }
+  .exercise[data-result] .option input:checked {
+    border-color: var(--verdict);
+    background: var(--verdict);
+  }
+  .exercise[data-result] .entry input,
+  .exercise[data-result][data-kind="goal"] {
+    border-color: var(--verdict);
+  }
+  @media (hover: hover) {
+    .exercise[data-result] .option:has(input:checked):hover {
+      background: color-mix(in srgb, var(--verdict) 14%, transparent);
+    }
+  }
+  /* While the colour spreads, the layer that brings it is the only one (verdict-motion.ts). */
+  .exercise[data-spreading] :is(.option:has(input:checked), .entry, .act) {
+    background: none !important;
+  }
+  .exercise :global([data-verdict-layer="spread"]) {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: clip;
+    pointer-events: none;
+  }
+  .exercise :global([data-verdict-layer="spread"] > *) {
+    position: absolute;
+    inset-block: 0;
+    background: color-mix(in srgb, var(--verdict) 10%, transparent);
+  }
+  .exercise :global([data-verdict-layer="spread"] > * > *) {
+    position: absolute;
+    inset-block: 0;
+    background: color-mix(in srgb, var(--verdict) 40%, transparent);
+  }
+  /* The form's lower edge, while what is under it makes room. */
+  .exercise :global([data-verdict-layer="edge"]) {
+    position: absolute;
+    inset: auto 0 -1px;
+    height: 1px;
+    background: var(--line);
+  }
+  .exercise[data-kind="goal"] :global([data-verdict-layer="edge"]) {
+    background: var(--verdict);
+  }
+  .exercise .act {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.5rem;
+    align-items: center;
+    margin-top: 1.25rem;
+  }
+  .exercise[data-kind="goal"] .act {
+    margin-inline: -0.625rem;
+    padding: 0.625rem;
+  }
+  .exercise .told {
+    flex: 1 1 8rem;
+  }
+  /* (A whole sentence.) */
+  .exercise .told:has([data-verdict="broken"]:not([hidden])) {
+    flex-basis: 100%;
+  }
+  .exercise .field {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+    align-items: center;
+  }
+  .exercise .field span {
+    white-space: nowrap;
+  }
+  .exercise .field input {
+    width: 6.5rem;
+    height: 44px;
+    padding: 0 0.75rem;
+    border: 1px solid var(--muted);
+    border-radius: 0;
+    background: transparent;
+    color: var(--foreground);
+    font-size: 1rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .exercise button {
+    min-width: 8.5rem;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--button-background);
+    border-radius: 0;
+    background: var(--button-background);
+    color: var(--button-foreground);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background-color 200ms var(--ease-out);
+  }
+  .exercise button:disabled {
+    border-color: var(--line);
+    background: transparent;
+    color: var(--rail-tick);
+    cursor: default;
+  }
+  @media (hover: hover) {
+    .exercise button:not(:disabled):hover {
+      background: var(--button-hover);
+    }
+  }
+  .exercise :is(button, input):focus-visible {
+    outline: 2px solid var(--foreground);
+    outline-offset: 3px;
+  }
+  .exercise .feedback {
+    max-width: 68ch;
+  }
+  .exercise .feedback > :not([hidden]) {
+    margin: 1rem 0 0;
+  }
+  .exercise .verdict {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+  .exercise :is([data-verdict="right"], [data-verdict="wrong"]) {
+    color: var(--verdict);
+  }
+  .exercise .verdict:has(.sign):not([hidden]) {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+  }
+  .exercise .sign {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+  }
+  /* Forced colours have no room for a tint: the browser's own mark says which one is chosen. */
+  @media (forced-colors: active) {
+    .exercise .option input {
+      appearance: auto;
+    }
+    .exercise :global([data-verdict-layer]) {
+      display: none;
+    }
+  }
+  /* (Not `hidden`: Tailwind's own rule for it cannot be undone below.) */
+  .exercise .explain[data-waiting] {
+    display: none;
+  }
+  .exercise .explain {
+    padding-left: 1rem;
+    border-left: 1px solid var(--foreground);
+  }
+  @media (max-width: 767.98px) {
+    .exercise {
+      padding: 1rem;
+    }
+    /* The button on a line of its own, with the verdict beside it. */
+    .exercise .field {
+      flex: 1 0 100%;
+    }
+    .exercise button {
+      min-width: 7.5rem;
+    }
+    .exercise .act {
+      column-gap: 0.75rem;
+    }
+    .exercise .told {
+      flex-basis: 6.5rem;
+    }
+    .exercise .verdict {
+      font-size: 1rem;
+    }
+    .exercise .field span:first-child {
+      flex: 1 0 100%;
+    }
+  }
+  /* Without JavaScript nothing can be checked: the question and its reason can still be read. */
+  @media (scripting: none) {
+    .exercise .act {
+      display: none;
+    }
+    .exercise .explain[data-waiting] {
+      display: block;
+      margin-top: 1.25rem;
+    }
+  }
+</style>

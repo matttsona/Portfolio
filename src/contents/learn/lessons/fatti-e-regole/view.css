@@ -1,0 +1,452 @@
+/* The lesson's own marks, inside the stage of its demos (view.ts). */
+/* (Three classes: a lesson's own lists have a margin and a side to win over.) */
+.demo .stage :is(.program, .tree) {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 26px;
+}
+.demo .stage .tree {
+  font-size: 0.75rem;
+}
+/* As tall as it will be with all its lines. */
+.demo .stage .growing {
+  min-height: calc(7 * 26px);
+  margin-top: 1rem;
+}
+.demo .program {
+  counter-reset: line;
+}
+.demo .program li {
+  display: flex;
+  gap: 0.625rem;
+  margin: 0;
+  padding-inline: 0.5rem;
+  border-left: 3px solid transparent;
+  counter-increment: line;
+}
+.demo .program li::before {
+  content: counter(line);
+  flex: none;
+  min-width: 1ch;
+  color: var(--muted);
+}
+.demo .program code {
+  min-width: 0;
+  padding-left: 2ch;
+  font-family: inherit;
+  font-size: inherit;
+  text-indent: -2ch;
+  white-space: pre-wrap;
+}
+.demo .program li[data-left] {
+  border-left: 3px dotted var(--foreground);
+}
+.demo .program li:is([data-now], [data-changed]) {
+  background: var(--foreground);
+  color: var(--background);
+}
+.demo .program li:is([data-now], [data-changed])::before {
+  color: inherit;
+}
+.demo .desk {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  margin-top: 1rem;
+}
+.demo .desk > div {
+  min-width: 0;
+}
+.demo .stage .desk-title {
+  margin: 0 0 0.375rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+/* The tree: a row for each node, further right the deeper it is, tied to its parent by an elbow. */
+.demo .tree li {
+  --x: calc(var(--depth) * var(--indent));
+  position: relative;
+  display: flex;
+  gap: 0.5rem;
+  height: 26px;
+  margin: 0;
+  padding: 0 0.375rem 0 calc(var(--x) + 0.25rem);
+  overflow: visible;
+}
+.demo .tree li[style*="--up"]:not([style*="--depth: 0"])::before {
+  content: "";
+  position: absolute;
+  bottom: 13px;
+  left: calc(var(--x) - var(--indent) + 0.375rem);
+  width: calc(var(--indent) - 0.25rem);
+  height: calc(var(--up) * 26px - 11px);
+  border: solid var(--muted);
+  border-width: 0 0 1px 1px;
+  pointer-events: none;
+}
+.demo .tree .line {
+  position: relative;
+  flex: none;
+  align-self: center;
+  min-width: 18px;
+  height: 18px;
+  border: 1px solid var(--muted);
+  background: var(--background);
+  color: var(--foreground);
+  font-size: 0.75rem;
+  line-height: 16px;
+  text-align: center;
+}
+.demo .tree .goals {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.demo .tree .goals b {
+  color: var(--foreground);
+  font-weight: 400;
+}
+.demo .tree li[data-now] .goals {
+  padding-inline: 0.375rem;
+  background: var(--foreground);
+  color: var(--background);
+}
+.demo .tree li[data-now] .goals b {
+  color: inherit;
+  font-weight: 700;
+}
+.demo .tree li[data-end="answer"] .goals b {
+  font-weight: 700;
+}
+.demo .tree li[data-end="answer"] .goals::before {
+  content: "✓ ";
+}
+.demo .tree li[data-end="closed"] .goals::before {
+  content: "✗ ";
+}
+.demo .tree li[data-end="stopped"] .goals::before {
+  content: "… ";
+}
+.demo .tree .above {
+  color: var(--muted);
+}
+.rule-key span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.demo .more .rule-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  margin: 0;
+  font-size: 0.9375rem;
+}
+.rule-key .mark {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+.rule-key .now {
+  background: currentColor;
+}
+.rule-key .left {
+  width: 3px;
+  border-left: 3px dotted currentColor;
+}
+/* Fields. */
+.rule-select,
+.rule-field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+}
+.demo .stage :is(.rule-select, .rule-field) + :is(.rule-select, .rule-field) {
+  margin-top: 0.75rem;
+}
+.rule-select select,
+.rule-field :is(input, textarea) {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 0.75rem;
+  border: 1px solid var(--muted);
+  border-radius: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+}
+/* (iOS zooms the page into a smaller field.) */
+@media (pointer: coarse) {
+  .rule-select select,
+  .rule-field :is(input, textarea) {
+    font-size: 1rem;
+  }
+}
+.rule-field :is(input, textarea) {
+  flex: 1 1 14rem;
+  width: 100%;
+  min-width: 0;
+}
+.rule-field textarea {
+  flex-basis: 100%;
+  padding-block: 0.5rem;
+  line-height: 1.5;
+  resize: vertical;
+  white-space: pre-wrap;
+  overflow: auto;
+}
+.rule-field :is(input, textarea):focus-visible,
+.rule-select select:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 1px;
+}
+.rule-field :is(input, textarea)[aria-invalid="true"] {
+  border-style: dashed;
+  border-color: var(--foreground);
+}
+.demo .stage .rule-problem {
+  min-height: 1lh;
+  margin: 0.5rem 0 0;
+  font-weight: 700;
+}
+/* Rows of a comparison: what is looked at, and what came of it. */
+.demo .stage .compare {
+  max-width: none;
+  margin: 1rem 0 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+.demo .compare li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1rem;
+  margin: 0;
+  padding: 0.3125rem 0.5rem;
+  border-bottom: 1px solid var(--line);
+}
+.demo .compare code {
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+}
+.demo .compare li[data-now] {
+  box-shadow: inset 3px 0 0 var(--foreground);
+  background: color-mix(in srgb, var(--foreground) 8%, transparent);
+}
+.demo .compare li[data-waiting] {
+  color: var(--muted);
+}
+.demo .compare li:has(.pair) {
+  flex-wrap: nowrap;
+}
+.demo .compare .pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  flex: 1;
+  gap: 1rem;
+  overflow-wrap: anywhere;
+}
+.demo .stage .result {
+  min-height: 1lh;
+  margin: 0.75rem 0 0;
+  font-weight: 700;
+}
+/* The rivers, and the sentences to choose. */
+.demo .river-map {
+  display: block;
+  width: 100%;
+  max-width: 27rem;
+  height: auto;
+}
+.river-map text {
+  fill: currentColor;
+  font-family: inherit;
+  font-size: 14px;
+}
+.river-map .flow {
+  fill: var(--muted);
+  stroke: var(--muted);
+  stroke-width: 1.25;
+}
+.river-map .flow[data-on] {
+  fill: var(--foreground);
+  stroke: var(--foreground);
+  stroke-width: 3.5;
+}
+.demo .sentences {
+  display: grid;
+  gap: 1px;
+  border: 1px solid var(--line);
+  background: var(--line);
+}
+.demo .sentences button {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  min-height: 44px;
+  margin: 0;
+  padding: 0.25rem 0.75rem;
+  border: 0;
+  border-radius: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.demo .sentences button[aria-pressed="true"] {
+  background: var(--foreground);
+  color: var(--background);
+}
+.demo .sentences button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
+}
+.demo .sentences i {
+  color: var(--muted);
+  font-style: normal;
+}
+.demo .sentences [aria-pressed="true"] i {
+  color: inherit;
+}
+/* A rule taken to pieces, each with its truth. */
+.demo .stage .pieces {
+  display: grid;
+  gap: 0.5rem;
+  max-width: none;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.demo .pieces li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.75rem;
+  margin: 0;
+}
+.demo .pieces code,
+.demo .stage .rule-line {
+  padding: 0.125rem 0.375rem;
+  border: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: 0.9375rem;
+}
+.demo .stage .rule-line {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0;
+  line-height: 1.9;
+}
+.demo .rule-line span {
+  padding: 0.125rem 0;
+}
+.demo .picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin-top: 1rem;
+}
+.demo .stage .picks.tight {
+  margin-top: 0;
+}
+.demo .stage .wide.demo-choice {
+  margin-top: 0;
+}
+.demo .stage .wide.demo-choice label {
+  flex: 0 1 auto;
+  min-width: 0;
+  padding-block: 0.5rem;
+  line-height: 1.25;
+}
+.demo .stage .picks .rule-select {
+  flex: 0 1 auto;
+  margin: 0;
+}
+/* The two counts of the last demo. */
+.demo .stage p.figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  margin: 1rem 0 0;
+  font-variant-numeric: tabular-nums;
+}
+@media (min-width: 700px) {
+  .demo .desk {
+    grid-template-columns: minmax(0, 23rem) minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+  .demo .desk:is(.even, .map) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .demo .desk.even {
+    margin-top: 0;
+  }
+}
+@media (max-width: 767.98px) {
+  .demo .stage .program {
+    font-size: 0.71875rem;
+    line-height: 18px;
+  }
+  .demo .program li {
+    gap: 0.375rem;
+    padding-inline: 0.25rem;
+  }
+  .demo .stage .growing {
+    min-height: calc(8 * 18px);
+  }
+  /* The program, the tree and the controls on one screen: their names stay for whoever hears the page. */
+  .demo .stage .desk:not(.even) .desk-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .demo .desk {
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+  }
+  .demo .stage .rule-select {
+    flex-wrap: nowrap;
+  }
+  .demo .stage .rule-select select {
+    flex: 1;
+    min-width: 0;
+  }
+  .demo .stage .picks.tight {
+    margin-top: 0;
+    gap: 0.5rem 0.75rem;
+  }
+  .demo .stage .picks.tight .demo-choice {
+    margin-top: 0;
+    font-size: 0.875rem;
+  }
+  .demo .stage .picks.tight .demo-choice legend {
+    margin-bottom: 0.25rem;
+  }
+  .demo .stage .picks.tight .demo-choice label {
+    min-width: 0;
+    padding-inline: 0.5rem;
+  }
+  .demo .stage .sentences button {
+    font-size: 0.9375rem;
+    line-height: 1.3;
+  }
+  .demo .stage .river-map {
+    max-width: 15rem;
+    margin-inline: auto;
+  }
+}

@@ -1,0 +1,7 @@
+name:
+  it: Apprendimento
+  en: Learning
+reminder:
+  it: "La ricerca dei parametri che rendono piccolo l’errore sui dati disponibili. La svolge un algoritmo."
+  en: "The search for the parameters that make the error on the available data small. An algorithm carries it out."
+home: che-cos-e-un-modello

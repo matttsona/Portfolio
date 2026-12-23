@@ -1,0 +1,7 @@
+name:
+  it: Ricerca in ampiezza
+  en: Breadth-first search
+reminder:
+  it: "Guarda i posti nell’ordine in cui li ha trovati: prima quelli a un passo dalla partenza, poi quelli a due. Trova la strada con meno passi."
+  en: "It looks at places in the order it found them: first those one step from the start, then those two steps away. It finds the road with the fewest steps."
+home: ricerca

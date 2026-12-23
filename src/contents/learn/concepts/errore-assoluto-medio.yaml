@@ -1,0 +1,7 @@
+name:
+  it: Errore assoluto medio (MAE)
+  en: Mean absolute error (MAE)
+reminder:
+  it: "La media delle distanze fra risposte e valori veri, senza guardare il segno. Ha la stessa unità di ciò che si prevede."
+  en: "The mean of the distances between answers and true values, ignoring the sign. It has the same unit as what is predicted."
+home: regressione-lineare

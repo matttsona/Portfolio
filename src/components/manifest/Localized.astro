@@ -1,0 +1,14 @@
+---
+// One text in both languages. The global [data-locale] rule shows the active one;
+// without JS the page stays Italian. Falls back to English when `it` is missing.
+interface Props {
+  it?: string;
+  en: string;
+  as?: string;
+  class?: string;
+}
+const { it, en, as: Tag = "span", class: className } = Astro.props;
+---
+
+<Tag class={className} data-locale="it" lang={it === undefined ? "en" : undefined}>{it ?? en}</Tag>
+<Tag class={className} data-locale="en">{en}</Tag>

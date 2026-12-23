@@ -1,0 +1,515 @@
+import model from "@/scripts/learn/kit/trees/tree.ts?raw";
+
+Nella lezione <LessonTitle id="che-cos-e-un-modello" /> una sola domanda, con una sola <Concept id="soglia">soglia</Concept>, bastava quasi sempre. Spesso non basta. In questa lezione vedi come un algoritmo sceglie molte domande in fila, una dentro l’altra, e come decide quando fermarsi.
+
+## Una domanda non basta
+
+Il 15 aprile 1912 il transatlantico Titanic affondò nell’Atlantico. Secondo l’inchiesta britannica morirono 1490 persone, e nelle scialuppe c’era posto per 1178. Dei passeggeri conosciamo la classe del biglietto, il sesso, spesso l’età, e se sopravvissero. Sono dati molto usati per insegnare questo metodo. Dietro ogni riga c’è una persona vera, e la maggior parte di loro morì: teniamolo a mente mentre facciamo i conti.
+
+Il compito è prevedere se un passeggero sopravvisse, a partire da ciò che si sa di lui. Cominciamo da dodici persone, scelte da noi fra i dati veri: sette sopravvissute e cinque morte.
+
+<Demo id="a-mano" title="Scegli la prima domanda" manual>
+Ogni riga è una persona: disco pieno se sopravvisse, cerchio vuoto se morì. La domanda le divide in due gruppi. Prova le quattro domande, e per l’età sposta anche il limite.
+</Demo>
+
+<Exercise id="best" kind="goal" demo="a-mano" goal="best">
+Immagina che ogni gruppo risponda come la sua maggioranza. Trova la domanda che fa meno errori.
+
+  <p slot="explain">È «donna?», con 3 errori: fra le donne una morì, fra gli uomini due sopravvissero. Le altre domande ne fanno almeno 4.</p>
+</Exercise>
+
+Tre errori su dodici non sono pochi. Una seconda domanda, fatta solo alle donne, e un’altra, fatta solo agli uomini, potrebbero toglierne qualcuno. È l’idea dell’<Term id="albero-decisionale">albero decisionale</Term>: un modello che fa una domanda alla volta, e la risposta decide la domanda seguente.
+
+## Quanto è mescolato un gruppo
+
+Per scegliere le domande serve un modo di confrontarle. Contare gli <Concept id="errore">errori</Concept> sembra naturale, ma guarda che cosa succede con le sei donne.
+
+<Exercise
+  id="useful" kind="choice"
+  options={[
+    { id: "useless", text: "No: gli errori erano 1 e restano 1", why: "Il conto degli errori non vede la differenza, ma il gruppo di quattro ora è sicuro." },
+    { id: "useful", text: "Sì: un gruppo è diventato tutto uguale", right: true },
+  ]}
+>
+Delle sei donne, cinque sopravvissero e una morì. Chiedi «3ª classe?». Chi risponde no: 4 sopravvissute, nessuna morta. Chi risponde sì: 1 sopravvissuta e 1 morta. La domanda è servita a qualcosa?
+
+  <p slot="explain">Prima l’unica morta poteva essere una qualunque delle sei. Adesso su quattro donne non c’è più alcun dubbio, e l’incertezza è rimasta tutta nel gruppo di due. Il numero di errori è lo stesso, ma siamo più vicini alla risposta.</p>
+</Exercise>
+
+Serve quindi una misura più sensibile, che dica quanto un gruppo è mescolato. La più usata negli alberi è l’<Term id="indice-di-gini">indice di Gini</Term>, e nasce da un piccolo esperimento.
+
+Scegli a caso una persona del gruppo e guarda la sua etichetta. Poi scegline di nuovo una a caso fra tutte, anche la stessa, e guarda anche la sua. Quante volte su cento le due etichette saranno diverse? Se il gruppo è tutto uguale, mai. Se è metà e metà, 50 volte su 100. L’indice di Gini è questa probabilità, scritta fra 0 e 0,5.
+
+<Demo id="gini" title="Tutte le coppie possibili" manual>
+Ogni casella è una coppia: la prima persona scelta è indicata a sinistra, la seconda in alto. Le caselle piene sono le coppie con due etichette diverse. L’indice di Gini è la parte di quadrato che occupano. Cambia il gruppo con i due cursori.
+</Demo>
+
+<Exercise id="ten" kind="goal" demo="gini" goal="ten">
+Forma un gruppo di 10 persone con indice di Gini 0,32.
+
+  <p slot="explain">Ci sono due modi: 8 sopravvissuti e 2 morti, oppure 2 e 8. Le coppie diverse sono 2 × 8 × 2 = 32 su 100. L’indice non distingue quale delle due etichette sia più frequente: guarda solo quanto sono mescolate.</p>
+</Exercise>
+
+Per la formula servono due lettere: `p` è la parte dei sopravvissuti nel gruppo, `q` quella dei morti. Con 5 sopravvissuti e 1 morto, `p` è 5/6 e `q` è 1/6. Il piccolo ² vuol dire «moltiplicato per sé stesso»: `p²` è `p` × `p`, la probabilità di scegliere due sopravvissuti di seguito.
+
+<Formula
+  words="L’indice di Gini è 1 meno la probabilità di scegliere due sopravvissuti, meno quella di scegliere due morti."
+  legend={[
+    { symbol: "G", sign: "G", text: "l’indice di Gini del gruppo: la probabilità che due persone scelte a caso abbiano etichette diverse" },
+    { symbol: "p", sign: "p", text: "la parte dei sopravvissuti: quanti sono, diviso quante persone ci sono nel gruppo" },
+    { symbol: "q", sign: "q", text: "la parte dei morti. Insieme fanno tutto il gruppo: p + q = 1" },
+  ]}
+>
+  <math display="block"><mi data-symbol="G">G</mi><mo>=</mo><mn>1</mn><mo>−</mo><msup data-symbol="p"><mi>p</mi><mn>2</mn></msup><mo>−</mo><msup data-symbol="q"><mi>q</mi><mn>2</mn></msup></math>
+</Formula>
+
+Per le sei donne: 1 − 25/36 − 1/36 = 10/36, circa 0,278.
+
+<Exercise id="quarter" kind="number" answer={0.375} tolerance={0.006}>
+In un gruppo ci sono 3 sopravvissuti e 1 morto. Quanto vale l’indice di Gini?
+
+  <p slot="explain">`p` è 3/4 e `q` è 1/4. Quindi 1 − 9/16 − 1/16 = 6/16 = 0,375.</p>
+</Exercise>
+
+## Scegliere la domanda migliore
+
+Una buona domanda lascia due gruppi meno mescolati di quello di partenza. Per dirlo con un numero solo si fa la media dei due indici, e il gruppo più grande pesa di più. La differenza fra prima e dopo è il <Term id="guadagno">guadagno</Term> della domanda.
+
+L’algoritmo non ha intuito: prova tutte le domande possibili e tiene quella con il guadagno più alto. Per l’età e la classe le soglie sono quelle a metà fra due valori vicini, come nella prima lezione. Sulle dodici persone le domande sono 12.
+
+<Demo id="domande" title="Tutte le prime domande, una alla volta">
+In alto ci sono i due gruppi della domanda in prova, con il loro indice G. Sotto, il guadagno di ogni domanda: la barra piena è la migliore finora. I numeri sono arrotondati a tre decimali.
+</Demo>
+
+Vince «donna?», con un guadagno di 0,125. La seconda, «3ª classe?», si ferma a 0,048.
+
+<Formula
+  words="Il guadagno è l’indice del gruppo di partenza meno la media degli indici dei due gruppi, ognuno pesato per quante persone contiene."
+  legend={[
+    { symbol: "gain", sign: "Δ", text: "si legge «delta» e indica una differenza: il guadagno della domanda" },
+    { symbol: "G", sign: "G", text: "l’indice di Gini del gruppo prima della domanda" },
+    { symbol: "zero", sign: "n₀, G₀", text: "quante persone rispondono no, e l’indice del loro gruppo" },
+    { symbol: "one", sign: "n₁, G₁", text: "quante persone rispondono sì, e l’indice del loro gruppo" },
+    { symbol: "n", sign: "n", text: "quante persone c’erano in tutto: n₀ + n₁" },
+  ]}
+>
+  <math display="block"><mtable><mtr><mtd><mi data-symbol="gain">Δ</mi></mtd><mtd style="text-align: left"><mo form="infix">=</mo><mi data-symbol="G">G</mi></mtd></mtr><mtr><mtd></mtd><mtd style="text-align: left"><mo form="infix">−</mo><mfrac><mrow><mrow data-symbol="zero"><msub><mi>n</mi><mn>0</mn></msub><mo>⋅</mo><msub><mi>G</mi><mn>0</mn></msub></mrow><mo>+</mo><mrow data-symbol="one"><msub><mi>n</mi><mn>1</mn></msub><mo>⋅</mo><msub><mi>G</mi><mn>1</mn></msub></mrow></mrow><mi data-symbol="n">n</mi></mfrac></mtd></mtr></mtable></math>
+</Formula>
+
+Il punto a mezza altezza è un «per», e la riga orizzontale è una divisione.
+
+<Exercise id="gain" kind="number" answer={0.125} tolerance={0.0006}>
+Otto persone, 4 sopravvissute e 4 morte: G = 0,5. Una domanda le divide in due gruppi di quattro. Nel primo i sopravvissuti sono 3 e i morti 1, nel secondo 1 e 3. Quanto vale il guadagno?
+
+  <p slot="explain">I due gruppi hanno lo stesso indice, 0,375: lo hai calcolato poco fa. La media è (4 × 0,375 + 4 × 0,375) / 8 = 0,375. Il guadagno è 0,5 − 0,375 = 0,125.</p>
+</Exercise>
+
+## L’albero cresce
+
+Dopo la prima domanda i gruppi sono due, e a ognuno si applica di nuovo lo stesso procedimento, come se l’altro non esistesse. Ogni gruppo può scegliere una domanda diversa. Ecco le parole per descrivere quello che si forma:
+
+- <Term id="nodo">Nodo</Term>: un punto dell’albero, con il gruppo che ci arriva.
+- <Term id="radice">Radice</Term>: il primo nodo. Gli alberi degli informatici crescono verso il basso, e la radice sta in cima.
+- <Term id="foglia">Foglia</Term>: un nodo senza domande. Risponde con l’etichetta più frequente nel suo gruppo.
+
+Un nodo diventa foglia in tre casi: le etichette sono tutte uguali, nessuna domanda dà un guadagno, oppure hai messo un limite alle domande in fila e sei arrivato in fondo. Quel limite si chiama anche profondità massima.
+
+<Demo id="crescita" title="L’albero cresce, un nodo alla volta">
+A ogni passo l’algoritmo prende un nodo e prova tutte le domande su quel gruppo soltanto. Sotto la frase trovi i loro guadagni. Con il cursore cambi quante domande in fila sono permesse.
+</Demo>
+
+L’albero finito ha 5 domande e 6 foglie. Fra le donne sceglie la classe, fra gli uomini l’età: con una domanda sola non era possibile.
+
+<Exercise
+  id="mixed" kind="choice"
+  options={[
+    { id: "stopped", text: "Il limite alle domande in fila è troppo basso", why: "Nemmeno altre dieci domande cambierebbero qualcosa." },
+    { id: "same", text: "Per il modello quei due uomini sono identici", right: true },
+    { id: "gini", text: "L’indice di Gini ha scelto male", why: "Nessun criterio potrebbe separarli con queste tre caratteristiche." },
+  ]}
+>
+Una foglia resta mescolata: due uomini, uno sopravvissuto e uno morto. Perché l’algoritmo non li separa?
+
+  <p slot="explain">Hanno la stessa classe, la 1ª, e la stessa età, 36 anni. Ogni domanda su sesso, classe ed età riceve da tutti e due la stessa risposta. Per distinguerli servirebbe un’altra caratteristica, e forse nemmeno quella basterebbe. In parità la foglia deve comunque rispondere: qui abbiamo scelto «morto».</p>
+</Exercise>
+
+Per prevedere, il modello fa scendere un nuovo passeggero dalla radice fino a una foglia.
+
+<Demo id="discesa" title="Un passeggero nuovo scende nell’albero">
+Scegli sesso, classe ed età, poi vai avanti un passo alla volta. Il percorso è in evidenza, il resto dell’albero in secondo piano.
+</Demo>
+
+<Exercise
+  id="boy" kind="choice"
+  options={[
+    { id: "one", text: "Sopravvissuto, dopo 2 domande", right: true },
+    { id: "two", text: "Sopravvissuto, dopo 3 domande", why: "Dopo «età ≥ 13,5?» con risposta no c’è già una foglia." },
+    { id: "three", text: "Morto, dopo 3 domande", why: "La classe si chiede soltanto agli uomini da 13,5 anni in su." },
+  ]}
+>
+Un bambino di 8 anni, in 1ª classe. Che cosa risponde l’albero, e dopo quante domande?
+
+  <p slot="explain">«Donna?» no, «età ≥ 13,5?» no: è una foglia, e risponde «sopravvissuto». La classe non viene mai chiesta. Nota però su che cosa si basa la risposta: in quella foglia, fra i dodici, c’è un bambino solo.</p>
+</Exercise>
+
+<Deepen title="L’algoritmo non torna mai indietro">
+
+A ogni nodo si prende la domanda migliore in quel momento, e la scelta è definitiva. Un algoritmo così si dice «goloso», in inglese «<En>greedy</En>»: guarda il passo di adesso, non quelli dopo.
+
+L’albero che ne esce è buono, ma può non essere il migliore possibile. Trovare il migliore richiederebbe di provare un numero enorme di combinazioni.
+
+Ecco un caso, con numeri inventati, in cui la fretta costa cara. Quattro dati, due caratteristiche A e B che valgono 0 oppure 1, e l’etichetta è 1 solo quando A e B sono diverse:
+
+| A | B | Etichetta |
+| --- | --- | --- |
+| 0 | 0 | 0 |
+| 0 | 1 | 1 |
+| 1 | 0 | 1 |
+| 1 | 1 | 0 |
+
+La domanda su A lascia due gruppi metà e metà: guadagno 0. Quella su B, lo stesso. Il nostro algoritmo si ferma subito, eppure due domande in fila separerebbero tutto. Scikit-learn, la libreria che trovi più avanti, divide anche quando il guadagno è 0, e qui arriva in fondo.
+
+</Deepen>
+
+## Il codice
+
+Le animazioni usano le funzioni che seguono. I segni che non spieghiamo qui li hai già incontrati nella prima lezione.
+
+Prima i dati. Sono quattro liste di dodici numeri: lo stesso posto nelle quattro liste è la stessa persona. In `woman` 1 vuol dire donna, in `survived` 1 vuol dire sopravvissuto. `maxDepth` è la profondità massima.
+
+<CodePanel
+  demo="codice" title="I dodici passeggeri" source={model} region="twelve"
+  params={[
+    { name: "age", least: 12, most: 12, min: 1, max: 75, whole: true, label: "Età", hint: "In age servono 12 numeri interi fra 1 e 75, separati da virgole." },
+    { name: "survived", least: 12, most: 12, min: 0, max: 1, whole: true, label: "Etichette", hint: "In survived servono 12 etichette, 0 oppure 1, separate da virgole." },
+    { name: "maxDepth", min: 0, max: 6, whole: true, label: "Profondità massima", hint: "maxDepth è un numero intero fra 0 e 6." },
+  ]}
+/>
+
+<Demo id="codice" title="Il codice sui tuoi dati">
+Cambia un’età, un’etichetta o la profondità nel riquadro qui sopra, oppure scegli un passeggero e sposta la sua età. L’albero ricresce subito.
+</Demo>
+
+<Exercise id="pure" kind="goal" demo="codice" goal="pure">
+Cambia una sola età, in modo che nessuna foglia resti mescolata.
+
+  <p slot="explain">Basta cambiare quella di uno dei due uomini di 1ª classe che hanno 36 anni. Appena le età sono diverse esiste una domanda che li separa. Attento però a che cosa hai ottenuto: una regola nata da due persone, che difficilmente vale per altri.</p>
+</Exercise>
+
+Ora l’indice di Gini. Una persona è un oggetto con due valori: `person.x` è la lista delle sue <Concept id="caratteristica">caratteristiche</Concept>, `person.y` la sua etichetta.
+
+- `Passenger[]` è una lista di persone.
+- `people.filter(…)` tiene solo le persone per cui la condizione fra parentesi è vera. `(person) => person.y === 1` si legge: per ogni persona, chiedi se la sua etichetta è 1. Poi `.length` conta quelle rimaste.
+- `*` è il «per», `/` il «diviso».
+
+<CodePanel demo="codice" title="L’indice di Gini" source={model} region="gini" symbols={{ p: "p", q: "q" }} />
+
+Il guadagno, in due funzioni. La prima divide il gruppo, la seconda fa il conto della formula.
+
+- `k` è il posto della caratteristica nella lista: 0 per il sesso, 1 per la classe, 2 per l’età. `t` è la soglia.
+- `return { no, yes }` consegna due gruppi insieme, ognuno con il suo nome. `const { no, yes } = …` li riprende.
+- `measure` è la funzione che misura quanto un gruppo è mescolato. Qui è `gini`; più avanti ne vedrai un’altra.
+
+<CodePanel demo="codice" title="Il guadagno" source={model} region="gain" symbols={{ gainOf: "gain" }} />
+
+La domanda migliore. `questions(people)` prepara tutte le domande possibili per il gruppo. `TINY` è un numero piccolissimo: serve a non scambiare per un miglioramento l’ultima cifra di un arrotondamento. A parità di guadagno resta la domanda trovata prima.
+
+<CodePanel demo="codice" title="La domanda migliore" source={model} region="best" />
+
+Infine la crescita. `waiting` è la lista dei nodi in attesa.
+
+- `while (…)` ripete finché la condizione è vera: qui, finché c’è qualcuno in attesa.
+- `waiting.shift()` toglie dalla lista il primo nodo e lo consegna. Il `!` dice a TypeScript che un nodo c’è di sicuro.
+- `&&` vuol dire «e»: il nodo si divide solo se non è già al limite e se il guadagno è maggiore di zero.
+- `waiting.push(…)` mette in fondo alla lista i due nodi nuovi.
+
+<CodePanel demo="codice" title="La crescita" source={model} region="grow" />
+
+## Dodici persone sono poche
+
+Passiamo a tutti. L’elenco che usiamo contiene 1309 passeggeri, senza l’equipaggio; 500 sopravvissero. Aggiungiamo una quarta caratteristica: quanti familiari avevano a bordo.
+
+La fonte dei dati, con le parole che chiede di riportare: <En>Data obtained from hbiostat.org/data courtesy of the Vanderbilt University Department of Biostatistics.</En>
+
+Di 263 passeggeri non conosciamo l’età, e li lasciamo fuori. È una scelta semplice, e ha un prezzo: 208 di loro viaggiavano in 3ª classe, che così pesa meno di quanto dovrebbe. Restano 1046 persone.
+
+Le dividiamo a caso in tre parti:
+
+- 523 per l’<Concept id="dati-di-addestramento">addestramento</Concept>: l’albero cresce su queste.
+- 261 per la validazione: non servono a far crescere l’albero, ma a decidere quanto deve essere grande.
+- 262 per il <Concept id="dati-di-test">test</Concept>: le guardiamo una volta sola, alla fine.
+
+L’estrazione è la numero 1, la prima che abbiamo fatto, ed è sempre la stessa: così i numeri del testo sono quelli che vedi.
+
+<Demo id="profondita" title="Un albero sempre più profondo">
+A ogni passo l’albero può fare una domanda in più in fila. In alto c’è la sua sagoma, con la radice in cima; in basso gli errori, in percentuale. Con il cursore ripeti tutto su un’altra estrazione.
+</Demo>
+
+Senza domande l’albero risponde sempre «morto», e in addestramento sbaglia 217 volte su 523. Con una domanda, «donna?», gli errori scendono a 123. Lasciato libero arriva a 150 foglie e 51 errori. In validazione va diversamente: gli errori sono 109, poi 59, poi 55 con due domande in fila. Da lì in poi risalgono, fino a 67.
+
+Un albero grande ha foglie minuscole: qui 58 contengono una persona sola. Non descrivono più i passeggeri del Titanic, ma quella singola persona. È il <Concept id="overfitting">overfitting</Concept>: il modello impara a memoria i dati di addestramento, e sui dati nuovi sbaglia di più.
+
+Una sola estrazione può ingannare. Ne abbiamo fatte cento, con gli stessi conti: in media l’errore di validazione è il 22,3% con una domanda, il 20,3% con tre in fila e il 24,8% con l’albero intero.
+
+<Exercise
+  id="depth" kind="choice"
+  options={[
+    { id: "two", text: "2", why: "In validazione sbaglia di più che con 4: l’albero è ancora troppo semplice." },
+    { id: "four", text: "4", right: true },
+    { id: "nine", text: "9", why: "I suoi pochi errori sono sui dati con cui è cresciuto." },
+  ]}
+>
+Un altro albero, su altri dati. Con profondità 2 sbaglia il 25% in addestramento e il 26% in validazione. Con 4, il 17% e il 19%. Con 9, il 3% e il 28%. Quale profondità scegli?
+
+  <p slot="explain">Conta l’errore sui dati che l’albero non ha usato per crescere: 26%, 19%, 28%. Il più basso è con profondità 4. Con 9 la distanza fra 3% e 28% dice che ha imparato a memoria.</p>
+</Exercise>
+
+### Potare
+
+Limitare la profondità è un taglio netto, uguale dappertutto. L’alternativa è lasciar crescere l’albero e poi togliere solo i rami inutili. Un <Term id="ramo">ramo</Term> è la parte di albero che parte da un nodo e arriva alle sue foglie; toglierlo si chiama <Term id="potatura">potatura</Term>.
+
+La versione più semplice parte dal fondo. Per ogni domanda confronta due possibilità, sulle persone della validazione che arrivano fin lì: tenere il ramo, oppure mettere al suo posto una foglia. Se la foglia non sbaglia di più, il ramo si taglia.
+
+<Demo id="potatura" title="La potatura, dal basso verso l’alto">
+Il cerchio segna la domanda in esame. I rami tagliati restano in grigio chiaro. I passi sono 149, uno per domanda: a velocità 4× bastano pochi secondi.
+</Demo>
+
+Delle 149 domande la potatura ne taglia 107, e altre 9 spariscono con il ramo che le conteneva. Restano 34 foglie su 150, e in validazione gli errori scendono da 67 a 46.
+
+<Exercise
+  id="prune" kind="choice"
+  options={[
+    { id: "cut", text: "Si taglia", right: true },
+    { id: "keep", text: "Si tiene, perché divide meglio l’addestramento", why: "In addestramento un ramo in più non fa mai peggio: non è una prova." },
+  ]}
+>
+A una domanda arrivano 12 persone della validazione. Con il ramo gli errori sono 4, con una foglia al suo posto sarebbero 4. Che cosa fa la potatura?
+
+  <p slot="explain">A parità di errori vince l’albero più piccolo. È più facile da leggere, e quel ramo non ha dimostrato di servire a qualcosa su persone nuove.</p>
+</Exercise>
+
+### La prova finale
+
+Adesso apriamo i dati di test, 262 persone mai usate. Gli alberi erano già decisi.
+
+| Modello | Foglie | Errori sul test |
+| --- | --- | --- |
+| Risponde sempre «morto» | 1 | 101 su 262 |
+| Una domanda: «donna?» | 2 | 49 su 262 |
+| Profondità 2, la migliore in validazione | 4 | 46 su 262 |
+| Albero intero | 150 | 47 su 262 |
+| Albero potato | 34 | 40 su 262 |
+
+L’albero potato è il migliore, con il 15,3% di errori. La sorpresa è l’albero intero: qui fa quasi come quello di profondità 2, mentre in validazione era molto peggio. Con 262 persone, pochi errori di differenza possono essere un caso. Nota anche quanto fa la prima domanda da sola: tutte le altre insieme aggiungono poco.
+
+<Deepen title="Come pota scikit-learn">
+
+La potatura che hai visto consuma dei dati, quelli della validazione. Il libro di Breiman e colleghi ne propone un’altra, che scikit-learn mette a disposizione: dare un prezzo a ogni foglia.
+
+A ogni albero si assegna un costo: quanto sono mescolate in media le sue foglie (quelle con più persone pesano di più), più α per il numero di foglie. La lettera α, «alfa», è il prezzo di una foglia. Un ramo resta solo se riduce il mescolamento più di quanto costa. Con α uguale a 0 l’albero resta intero; più α cresce, più l’albero si accorcia.
+
+In scikit-learn il prezzo si chiama `ccp_alpha`, e parte da 0: se non lo cambi, non pota. Il valore giusto si sceglie con la <Concept id="valutazione">valutazione</Concept>, come la profondità.
+
+</Deepen>
+
+<Deepen title="Che cosa fare quando manca un’età">
+
+Noi abbiamo tolto le 263 persone senza età. Fra loro sopravvisse il 27,8%, contro il 38,2% di tutto l’elenco: chi manca non è una parte a caso, e un modello costruito sugli altri vede un quadro un po’ più favorevole.
+
+Si potrebbe mettere al posto dell’età mancante quella tipica, calcolata sui soli dati di addestramento. Oppure lasciare la casella vuota e far decidere all’albero da che parte mandare chi non ha l’età: scikit-learn lo sa fare.
+
+Le età sono in anni compiuti: per i neonati l’elenco riporta frazioni di anno, che abbiamo arrotondato per difetto.
+
+</Deepen>
+
+### Che cosa dice, e che cosa non dice
+
+L’albero mette per primo il sesso, perché fra le 1046 persone sopravvissero 292 donne su 388 e 135 uomini su 658. Poi guarda la classe: fra le donne sopravvissero 128 su 133 in 1ª, 72 su 152 in 3ª.
+
+Il modello registra queste differenze e non le spiega. Non sa che quella notte fu dato l’ordine di far salire sulle scialuppe donne e bambini, né dove fossero le cabine. E prevedere chi sopravvisse non dice niente su chi avrebbe dovuto avere un posto.
+
+<Exercise
+  id="cause" kind="choice"
+  options={[
+    { id: "cause", text: "Il biglietto di 1ª classe salvava la vita", why: "Può darsi che la classe abbia pesato, ma l’albero non lo dimostra: vede solo che le due cose vanno insieme." },
+    { id: "pattern", text: "In questi dati, fra le donne, chi era in 3ª classe morì più spesso", right: true },
+    { id: "future", text: "In un altro naufragio andrebbe allo stesso modo", why: "L’albero ha visto una sola nave e una sola notte." },
+  ]}
+>
+Fra le donne l’albero chiede «3ª classe?». Che cosa puoi concludere con certezza?
+
+  <p slot="explain">Un albero trova le caratteristiche che accompagnano l’etichetta in quei dati. Il perché va cercato altrove: nelle testimonianze, nella pianta della nave, negli ordini dati quella notte.</p>
+</Exercise>
+
+## Se cambiano pochi dati
+
+Gli alberi hanno un difetto serio. Togliamo dall’addestramento una persona ogni dieci e rifacciamo crescere i primi tre livelli. Lo ripetiamo dieci volte, lasciando fuori ogni volta persone diverse.
+
+<Demo id="instabile" title="Dieci alberi quasi gemelli">
+In ogni nodo ci sono i sopravvissuti più i morti. Il primo passo è l’albero di partenza. Nei successivi le domande su fondo pieno sono quelle cambiate.
+</Demo>
+
+La prima domanda è sempre «donna?»: il suo guadagno è molto più alto degli altri. Sotto, l’albero cambia nove volte su dieci. In quattro casi agli uomini non si chiede più prima la classe, ma l’età, e tutto quello che viene dopo si sposta.
+
+Questa si chiama <Term id="instabilita">instabilità</Term>. Dipende da come l’albero cresce: due domande hanno guadagni quasi uguali, poche persone decidono quale vince, e da quella scelta dipendono tutte le seguenti. Perciò non prendere il disegno di un albero come una verità sui dati: un altro disegno, molto diverso, può sbagliare più o meno altrettanto.
+
+## Un’altra misura: l’entropia
+
+L’indice di Gini non è l’unico modo di misurare quanto un gruppo è mescolato. L’altro si chiama entropia, e lo incontrerai spesso nei prossimi corsi. L’idea è la stessa: vale 0 quando le etichette sono tutte uguali, ed è massima quando sono metà e metà. Invece che dalle coppie, parte da quante domande sì o no servono per scoprire un’etichetta: lo spiegano i due riquadri qui sotto.
+
+L’algoritmo non cambia: basta dargli `entropy` al posto di `gini`. Sui dodici passeggeri cresce lo stesso identico albero.
+
+<Deepen title="Il logaritmo, dimezzando">
+
+Pensa a una persona fra 8. Con domande sì o no ben scelte, ogni risposta scarta metà delle persone: ne restano 4, poi 2, poi 1. Servono 3 domande.
+
+Quel 3 è il <Term id="logaritmo">logaritmo in base 2</Term> di 8: quante volte devi dimezzare 8 per arrivare a 1. Si scrive log₂ 8 = 3.
+
+<Demo id="logaritmo" title="Dimezzare fino a 1" manual>
+Ogni barra è metà di quella sopra. Muovi il cursore e conta i dimezzamenti. Se il numero non è 2, 4, 8, 16, 32 o 64, il logaritmo cade fra due interi.
+</Demo>
+
+<Exercise id="log" kind="number" answer={4}>
+Quanto vale log₂ 16?
+
+  <p slot="explain">16 → 8 → 4 → 2 → 1: quattro dimezzamenti.</p>
+</Exercise>
+
+</Deepen>
+
+<Deepen title="Entropia e guadagno informativo">
+
+Un evento che capita una volta su 8 sorprende quanto la risposta a 3 domande sì o no: log₂ 8 = 3. Uno che capita una volta su 2 ne vale una sola. Uno sicuro non sorprende, e infatti log₂ 1 = 0.
+
+In un gruppo, la parte dei sopravvissuti è `p`. Sceglierne uno a caso capita una volta su 1/`p`, quindi la sorpresa è log₂ (1/`p`). L’<Term id="entropia">entropia</Term> è la sorpresa media quando scegli una persona a caso. L’unità di misura è il bit: un bit è la risposta a una domanda sì o no con le due possibilità alla pari.
+
+<Formula
+  words="L’entropia è la sorpresa di trovare un sopravvissuto, per quanto spesso capita, più la sorpresa di trovare un morto, per quanto spesso capita."
+  legend={[
+    { symbol: "H", sign: "H", text: "l’entropia del gruppo, in bit" },
+    { symbol: "p", sign: "p", text: "la parte dei sopravvissuti" },
+    { symbol: "q", sign: "q", text: "la parte dei morti" },
+    { symbol: "log", sign: "log₂", text: "il logaritmo in base 2: quante volte si dimezza per arrivare a 1" },
+  ]}
+>
+  <math display="block"><mtable><mtr><mtd><mi data-symbol="H">H</mi></mtd><mtd style="text-align: left"><mo form="infix">=</mo><mi data-symbol="p">p</mi><mo>⋅</mo><msub data-symbol="log"><mi mathvariant="normal">log</mi><mn>2</mn></msub><mfrac><mn>1</mn><mi data-symbol="p">p</mi></mfrac></mtd></mtr><mtr><mtd></mtd><mtd style="text-align: left"><mo form="infix">+</mo><mi data-symbol="q">q</mi><mo>⋅</mo><msub data-symbol="log"><mi mathvariant="normal">log</mi><mn>2</mn></msub><mfrac><mn>1</mn><mi data-symbol="q">q</mi></mfrac></mtd></mtr></mtable></math>
+</Formula>
+
+Quando `p` oppure `q` è 0, quella parte della somma vale 0.
+
+<Demo id="entropia" title="Entropia e Gini sullo stesso gruppo" manual>
+La linea continua è l’entropia, quella tratteggiata l’indice di Gini. Cambia quanti sono i sopravvissuti su dieci persone.
+</Demo>
+
+Per le sei donne, 5 sopravvissute e 1 morta, l’entropia è circa 0,650 bit. Per le dodici persone è 0,980.
+
+Il guadagno si calcola come prima, con H al posto di G. In questo caso si chiama <Term id="guadagno-informativo">guadagno informativo</Term>, in inglese «<En>information gain</En>»: quanta incertezza toglie la risposta. Per «donna?» è 0,196 bit.
+
+Nel codice compaiono due cose nuove. `Math.log2` è il logaritmo in base 2, e `||` vuol dire «oppure».
+
+<CodePanel demo="codice" title="L’entropia" source={model} region="entropy" symbols={{ p: "p", q: "q" }} />
+
+</Deepen>
+
+<Deepen title="Quando Gini ed entropia non sono d’accordo">
+
+Quasi sempre scelgono la stessa domanda. Nell’albero intero, quello con 149 domande, l’entropia ne sceglierebbe un’altra in 10 nodi.
+
+Il primo è il gruppo dei 75 uomini di 1ª classe, 27 sopravvissuti e 48 morti:
+
+| Domanda | familiari ≥ 1,5? | età ≥ 15? |
+| --- | --- | --- |
+| No | 20 e 45 | 3 e 0 |
+| Sì | 7 e 3 | 24 e 48 |
+| Guadagno, Gini | 0,036 | 0,034 |
+| Guadagno, entropia | 0,053 | 0,061 |
+
+Le coppie di numeri sono sopravvissuti e morti. Gini preferisce la domanda sui familiari, per poco. L’entropia preferisce l’età, perché isola tre ragazzi tutti sopravvissuti. La sua curva è più ripida vicino a 0 e a 1, e quindi premia di più i gruppi puri, anche se piccoli.
+
+Nessuna delle due è quella giusta. Quale funzioni meglio lo dicono i dati di validazione, e di solito la differenza è piccola: qui l’albero intero fa 67 errori con Gini e 71 con l’entropia.
+
+</Deepen>
+
+## In pratica
+
+<InPractice checked="2026-12-23">
+
+<Library name="CART" url="https://doi.org/10.1201/9781315139470" kind="founding" task="Alberi di domande con due risposte. Breiman, Friedman, Olshen e Stone, 1984.">
+
+È quasi il metodo di questa lezione: domande con una soglia, indice di Gini, crescita completa e poi potatura. La sua potatura però non è quella che hai visto: dà un prezzo a ogni foglia.
+
+</Library>
+
+<Library name="ID3" url="https://doi.org/10.1007/BF00116251" kind="founding" task="Alberi scelti con il guadagno informativo. Ross Quinlan, 1986.">
+
+Lavora su categorie, non su numeri: una domanda sulla classe ha tre risposte, e l’albero si apre in tre.
+
+</Library>
+
+<Library name="C4.5" url="https://doi.org/10.1016/C2009-0-27846-9" kind="founding" task="Il successore di ID3. Ross Quinlan, 1993.">
+
+Aggiunge le soglie sui numeri e la potatura, e sa trasformare l’albero in un elenco di regole «se… allora…».
+
+</Library>
+
+<Library name="scikit-learn" url="https://scikit-learn.org/stable/modules/generated/sklearn.tree.DecisionTreeClassifier.html" kind="today" status="active" version="1.10.0" task="Libreria Python per modelli che imparano da dati in tabella.">
+
+Usa una versione ottimizzata di CART. Scegli un albero singolo quando devi poter leggere e spiegare ogni risposta.
+
+</Library>
+
+Se non gli dici altro, `DecisionTreeClassifier` usa l’indice di Gini, non limita la profondità (`max_depth=None`), accetta foglie con una persona sola (`min_samples_leaf=1`) e non pota (`ccp_alpha=0.0`). In altre parole, lasciato così, impara a memoria. Il limite devi metterlo tu.
+
+Ecco i dodici passeggeri in Python. Ogni persona è una lista: donna, classe, età. `random_state` fissa le scelte casuali, che servono quando due domande sono pari.
+
+```python
+from sklearn.tree import DecisionTreeClassifier, export_text
+
+x = [[1, 1, 35], [1, 1, 58], [1, 2, 24], [1, 2, 30],
+     [1, 3, 22], [1, 3, 37], [0, 3, 6], [0, 1, 36],
+     [0, 1, 36], [0, 2, 30], [0, 3, 21], [0, 3, 40]]
+y = [1, 1, 1, 1, 1, 0, 1, 1, 0, 0, 0, 0]
+
+model = DecisionTreeClassifier(random_state=1)
+model.fit(x, y)
+
+print(export_text(model, feature_names=["woman", "class", "age"]))
+print(model.get_n_leaves())           # 6
+print(model.predict([[0, 1, 8]]))     # [1]
+```
+
+`export_text` scrive l’albero come testo, `get_n_leaves` conta le foglie, e `predict` risponde per il bambino di 8 anni in 1ª classe: 1, sopravvissuto. Il codice non gira in questa pagina. L’abbiamo eseguito il 23 dicembre 2026 con scikit-learn 1.10.0 e Python 3.13: l’albero è identico al nostro.
+
+<Deepen title="Tre differenze dal nostro codice">
+
+- Le parità. Fra le sei donne «3ª classe?» ed «età ≥ 36?» hanno lo stesso guadagno, 0,111. Noi teniamo la prima trovata. Scikit-learn esamina le caratteristiche in ordine casuale: con `random_state=0` sceglie l’età, e il resto di quel ramo cambia. Ecco l’instabilità, in piccolo.
+- Il verso della domanda. Scikit-learn chiede se il valore è minore o uguale alla soglia, noi se è maggiore o uguale. I sì e i no si scambiano; i gruppi restano gli stessi, perché le soglie stanno a metà fra due valori.
+- Il guadagno zero. Noi ci fermiamo, scikit-learn divide lo stesso, se il gruppo è ancora mescolato e c’è una domanda possibile.
+
+Sui 523 passeggeri dell’addestramento, con profondità 1, 2 e 3, i due programmi fanno gli stessi errori in tutte e tre le parti dei dati.
+
+</Deepen>
+
+</InPractice>
+
+## Da dove viene, dove porta
+
+Lo stesso compito, sulle stesse 262 persone del test:
+
+| Metodo | Chi sceglie | Errori |
+| --- | --- | --- |
+| Rispondere sempre «morto» | nessuno | 101 su 262 |
+| Una domanda | i dati | 49 su 262 |
+| Albero potato | i dati, a ogni nodo | 40 su 262 |
+
+Una regola scritta a mano può avere anche molte domande, ma qualcuno deve pensarle tutte. Con una soglia imparata il numero lo scelgono i dati, e la domanda resta una sola. L’albero sceglie dai dati anche quali domande fare e in che ordine.
+
+In cambio ottieni un modello che si legge. Puoi seguire con il dito il percorso di ogni persona e contestare la risposta. Con 34 foglie è già faticoso, con 150 non lo fa più nessuno.
+
+### Da leggere adesso
+
+Se non l’hai ancora fatto, leggi <LessonTitle id="valutare-un-modello" />, nel corso <CourseTitle of="valutare-un-modello" />: spiega meglio la validazione, che qui abbiamo usato per scegliere quanto deve essere grande l’albero.
+
+### Come si evolve il metodo
+
+Un albero solo cambia troppo quando cambiano pochi dati. L’idea seguente trasforma il difetto in una risorsa: farne crescere tanti, tutti un po’ diversi, e farli votare. È la <Concept id="foresta-casuale">foresta casuale</Concept>, proposta da Leo Breiman nel 2001. Le stranezze di un albero si compensano con quelle degli altri, ma il disegno da leggere non c’è più. Se ne occupa la lezione <LessonTitle id="foresta-casuale" />, nel corso <CourseTitle of="foresta-casuale" />.

@@ -1,0 +1,266 @@
+---
+// The story page (/manifest/<id>): one screen with the manifesto's symbol drawn in its own text
+// (symbol.ts on the client), the manifesto's name as a small tag (the page's h1), one line and "Leggi".
+// The build draws a reference grid per language: the first paint, and the page without JS.
+import type { ManifestId } from "../../contents/manifest.config";
+import { chapterPlainText } from "../../contents/manifest/plain-text";
+import { getChapterViews } from "../../contents/manifest/query";
+import { MANIFESTS } from "../../contents/manifest/registry";
+import { localize, t } from "../../i18n";
+import { renderSymbol } from "../../scripts/manifest/symbol/render";
+import { SHAPES } from "../../scripts/manifest/symbol/shapes";
+import Localized from "./Localized.astro";
+
+interface Props {
+  id: ManifestId;
+}
+const { id } = Astro.props;
+const def = MANIFESTS[id];
+const views = await getChapterViews(id);
+/** The reference grid: 120 × 44 cells of about 1 × 2 (the client refits it to the box). */
+const REFERENCE = { cols: 120, rows: 44, cellAspect: 2 };
+const grids = (["it", "en"] as const).map((locale) => {
+  const text = chapterPlainText(views, locale);
+  const { image } = renderSymbol({ ...REFERENCE, shape: SHAPES[id], t: 0, text: `${text} ` });
+  // JSON in a script element: "<" escaped so the text can never close it.
+  return { locale, image, json: JSON.stringify(text).replace(/</g, "\\u003c") };
+});
+---
+
+<div class="story-symbol" data-story-symbol={id} style={`--accent: ${def.accent}`}>
+  <h1 class="tag"><Localized it={def.text.it.title} en={def.text.en.title} /></h1>
+  <div class="area" data-symbol-area>
+    {
+      grids.map(({ locale, image, json }) => (
+        <>
+          <script is:inline type="application/json" data-symbol-text data-locale={locale} set:html={json} />
+          <pre class="image" data-symbol-image data-locale={locale} aria-hidden="true">{image}</pre>
+          <pre class="lens" data-symbol-lens data-locale={locale} aria-hidden="true" />
+        </>
+      ))
+    }
+  </div>
+  <div class="foot" data-story-foot>
+    <p class="line" data-story-line data-locale="it">{def.text.it.line}</p>
+    <p class="line" data-story-line data-locale="en">{def.text.en.line}</p>
+    <a class="read" data-read-cta href={`/manifest/${id}/read`} {...localize("manifest.readCta", "aria-label")}>
+      <Localized it={t("manifest.read", "it")} en={t("manifest.read", "en")} /><span class="arrow" aria-hidden="true">→</span>
+    </a>
+  </div>
+</div>
+
+<style>
+  .story-symbol {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(8px, 2vh, 20px);
+    min-height: 100%;
+    padding: clamp(12px, 2.5vh, 24px) clamp(12px, 2vw, 32px) clamp(16px, 3vh, 28px);
+    /* The line and the link rise in from below: their transform must never make the page scroll. */
+    overflow: clip;
+    color: var(--foreground);
+  }
+
+  .tag {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 400;
+    line-height: 1.4;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /*
+    The symbol's box takes what the tag and the foot leave (at least ~160px: short screens scroll a
+    little). Size containment: the grid inside never sizes the box, the box sizes the grid.
+  */
+  .area {
+    position: relative;
+    flex: 1 1 0;
+    min-height: 160px;
+    container-type: size;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    cursor: crosshair;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .area pre {
+    grid-area: 1 / 1;
+    margin: 0;
+    font-family: var(--font-mono);
+    /* The reference grid (120 × 44) fits the box: the first paint, and the page without JS. */
+    font-size: min(10px, calc(100cqw / 72.5), calc(100cqh / 48.5));
+    line-height: 1.1;
+    letter-spacing: 0;
+    font-kerning: none;
+    font-variant-ligatures: none;
+    white-space: pre;
+    pointer-events: none;
+  }
+
+  /* Refitted by symbol.ts: the type it measured the cells in. */
+  .story-symbol[data-symbol-live] .area pre {
+    font-size: var(--symbol-font, 10px);
+    line-height: var(--symbol-line, 11px);
+  }
+
+  /* Bold in the picture (more ink per cell, a firmer silhouette); the lens stays regular, for reading. */
+  .image {
+    color: var(--foreground);
+    font-weight: 700;
+  }
+
+  .lens {
+    color: var(--accent);
+  }
+
+  /*
+    With JS and motion the symbol composes itself from nothing and the line and the link rise in after
+    it (symbol.ts): until it mounts, they wait unseen (shown anyway after 2.5s, should it never mount).
+  */
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .story-symbol:not([data-symbol-live]) :is(.image, .line, .read) {
+      opacity: 0;
+      animation: story-symbol-fallback 0s linear 2.5s forwards;
+    }
+  }
+
+  @keyframes story-symbol-fallback {
+    to {
+      opacity: 1;
+    }
+  }
+
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 8px 24px;
+  }
+
+  .line {
+    margin: 0;
+    max-width: 100%;
+    font-size: clamp(1.625rem, 1rem + 2.6vw, 2.75rem);
+    font-weight: 900;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  .read {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6em;
+    min-height: 44px;
+    margin-left: auto;
+    padding-inline: 2px;
+    font-family: var(--font-mono);
+    font-size: 0.9375rem;
+    letter-spacing: 0.06em;
+    color: var(--foreground);
+    text-decoration: none;
+  }
+
+  /* The underline: a hairline in the manifesto's colour, drawn over in ink from the left on hover. */
+  .read::before,
+  .read::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 9px;
+    height: 1px;
+    background: var(--accent);
+  }
+
+  .read::after {
+    height: 2px;
+    background: var(--foreground);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 300ms var(--ease-out);
+  }
+
+  .arrow {
+    display: inline-block;
+    transition: transform 300ms var(--ease-out);
+  }
+
+  @media (hover: hover) {
+    .read:hover::after {
+      transform: scaleX(1);
+    }
+
+    .read:hover .arrow {
+      transform: translateX(4px);
+    }
+  }
+
+  .read:active {
+    transform: translateY(1px);
+  }
+
+  .read:focus-visible {
+    outline: 2px solid var(--foreground);
+    outline-offset: 4px;
+  }
+
+  /* Short screens (a phone on its side): the tag sits over the box's corner, the line comes down a size. */
+  @media (max-height: 480px) {
+    .story-symbol {
+      position: relative;
+      gap: 6px;
+      padding-block: 8px;
+    }
+
+    .tag {
+      position: absolute;
+      top: 8px;
+      left: clamp(12px, 2vw, 32px);
+      z-index: 1;
+    }
+
+    .line {
+      font-size: clamp(1.25rem, 6vh, 1.75rem);
+    }
+  }
+
+  /*
+    Short and wide (a phone on its side): there is no height for the line and the link under the symbol,
+    so the symbol takes the middle of the row and they sit at its sides, over the lower corners, and the
+    page does not scroll.
+  */
+  @media (max-height: 480px) and (min-aspect-ratio: 3 / 2) {
+    .area {
+      margin-inline: 28%;
+    }
+
+    .foot {
+      position: absolute;
+      left: clamp(12px, 2vw, 32px);
+      right: clamp(12px, 2vw, 32px);
+      bottom: 8px;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .foot > * {
+      pointer-events: auto;
+    }
+
+    /* Clear of the symbol: the side the symbol leaves, less a gap. */
+    .line {
+      max-width: calc(28% - 16px);
+    }
+  }
+</style>

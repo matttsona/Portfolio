@@ -1,0 +1,7 @@
+name:
+  it: Foglia
+  en: Leaf
+reminder:
+  it: "Un nodo senza domande. Risponde con l’etichetta più frequente fra i dati di addestramento che ci sono finiti."
+  en: "A node with no question. It answers with the most common label among the training data that ended up there."
+home: albero-decisionale

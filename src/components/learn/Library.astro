@@ -1,0 +1,59 @@
+---
+// A library or a method in "In pratica". The slot says in one line when to choose it.
+import { learn } from "../../i18n/pages/learn";
+import Localized from "../manifest/Localized.astro";
+
+interface Props {
+  name: string;
+  /** Official documentation or repository. */
+  url: string;
+  kind: "founding" | "today";
+  /** Of a library; a method on paper has none. */
+  status?: "active" | "maintained" | "abandoned";
+  version?: string;
+  /** What it is for, in the language of the text. */
+  task: string;
+  /** The method's original paper. */
+  paper?: string;
+}
+const { name, url, kind, status, version, task, paper } = Astro.props;
+---
+
+<div class="library">
+  <p class="kind"><Localized {...learn(`library.${kind}`)} /></p>
+  <div class="what">
+    <p class="name"><a href={url} target="_blank" rel="noopener noreferrer">{name}</a>{version && ` ${version}`}{status && <span class="status">, <Localized {...learn(`library.${status}`)} /></span>}</p>
+    <p>{task}</p>
+    <div><slot /></div>
+    {paper && <p><a href={paper} target="_blank" rel="noopener noreferrer"><Localized {...learn("library.paper")} /></a></p>}
+  </div>
+</div>
+
+<style>
+  .library {
+    display: grid;
+    gap: 0.25rem 1.5rem;
+    padding-block: 1.125rem;
+    border-top: 1px solid var(--line);
+    font-size: 1.0625rem;
+    line-height: 1.55;
+  }
+  .library :global(p) {
+    margin: 0 0 0.25rem;
+  }
+  .kind,
+  .status {
+    color: var(--muted);
+  }
+  .name {
+    font-weight: 700;
+  }
+  .status {
+    font-weight: 400;
+  }
+  @media (min-width: 768px) {
+    .library {
+      grid-template-columns: 9rem minmax(0, 1fr);
+    }
+  }
+</style>

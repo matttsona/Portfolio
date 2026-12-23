@@ -1,0 +1,142 @@
+---
+chapter: resources-and-renewability
+title: "Resources and the Limits of 'Renewable'"
+summary: "Living computing is often described as renewable and low-energy. This chapter asks for care with both words: human tissue is not a raw material, efficiency claims need a stated basis and an independent audit, and the real footprint of keeping cultures alive has to be counted, not assumed away."
+priority: foundational
+tags: [resources, renewability, energy, efficiency-claims, audit, consumables, media, incubators, life-cycle]
+related: [principles, tissue-origin-and-consent, moral-status-and-shutdown, infrastructure, dual-use, debate]
+version: "0.1"
+updatedAt: 2026-12-16
+status: draft
+part: 1
+---
+
+A field of wheat is renewable in a plain sense: more arrives each season, and nobody is owed anything by the soil. A culture of human neurons is something else. It is grown from cells that came from a person, it is kept alive by a continuous supply of fluid, gas, heat and labour, and it ends within months. Calling it a "renewable resource" borrows the comfort of the first meaning for the second thing. This chapter asks for two kinds of care. One is care with the word "renewable", and with the claim that living computing uses far less energy than digital computing. The other is care in counting what it takes to keep the cultures alive.
+
+## What "renewable" can and cannot mean
+
+There is a narrow sense in which cells are renewable. A stem-cell line can be expanded, stored and used to make new cultures, and this is why the field exists. The cells can be regrown, and in that sense the supply does not run out.
+
+Three limits follow, and they are ethical, not technical.
+
+- **The source is a person.** Every line began with a donor, who agreed to something specific (chapter 2). A line is not a quarry. What it may be used for, and for how long, is set by that consent, and consent can be withdrawn.
+- **Tissue is not a commodity by default.** The Oviedo Convention says that "the human body and its parts shall not, as such, give rise to financial gain" (Article 21; see chapter 7 for its limits). Whatever that article allows for processed products, it does not turn donor-derived tissue into a raw material.
+- **Each culture is a living system that ends.** Chapter 4 set out that endings come early and often, and that "replacement is not free". A culture that is replaced after some months has not been renewed. It has been ended and substituted, and, if sentience is possible, that is a cost to the system, not only to the budget.
+
+For these reasons the manifesto does not call living cultures a renewable resource. It says they are replaceable at a cost, and counts the cost.
+
+## The energy claim
+
+The most quoted claim in the field concerns energy.
+
+**What FinalSpark has said.** On 15 May 2024 FinalSpark's press release, carried by BioSpace, said its bioprocessors "consume a million times less power than traditional digital processors". The release names no spokesperson, and gives no measurement, no comparison hardware, no workload and no source for the figure. The company's own scientific paper, published on 2 May 2024 in *Frontiers in Artificial Intelligence*, gives no power figure for its organoids and makes no direct comparison. It states that the human brain operates on about 20 watts, and that training GPT-3 required about 10 gigawatt-hours, and it concludes that this "underscores the urgency for more energy-efficient computing paradigms". That motivates the work. It is not a measurement of the platform. The authors therefore treat "a million times less energy" as a company claim, with no published basis in the sources they could open.
+
+**What the field's own founding paper says.** The 2023 article that named organoid intelligence, by Lena Smirnova and colleagues, anticipates "greater energy and data efficiency". It also concedes that "the power demands of any current or future implementation of OI is very different from the energy consumption of the human body", and notes "the energy footprint of modern cell culture relative to small organoids today". The 20-watt figure is for a brain, not an organoid.
+
+**What an estimate by analogy looks like.** In 2023 Chiara Magliaro and Arti Ahluwalia applied the energy needed to produce cultivated meat, a process that uses similar incubators, media and perfusion (about 55 kilowatt-hours per kilogram, from a 2023 life-cycle study), to the mass of a single organoid over a 30-day working life, and arrived at about 3 x 10^-5 watts. They use it to argue that organoids need far less power than computers. They also note that storage capacity and calculation speed have not been quantified, and that culturing brings "high energy costs", with a sterile environment, incubators, pumps and continuous interfacing with electronics. It is an estimate by analogy, not a measurement of any platform.
+
+**What Cortical Labs has said.** Information Age reported on 11 March 2026 that "each CL1 uses 30 watts of electricity", as a statement of the article with no separate source, and quoted the company's chief executive, Hon Weng Chong, saying that the CL1 uses "far less" power than the graphics processors in AI data centres, which, the article says, can each draw thousands of watts. The Register (14 March 2026) reported that he says the neurons work "while using less energy than conventional datacenters", gave no figures and did not test the claim. The authors treat 30 watts as a company claim.
+
+**Context.** The International Energy Agency reported in 2025 that data centres used around 415 terawatt-hours in 2024, about 1.5 per cent of the world's electricity, and projected that this would more than double to around 945 terawatt-hours by 2030, with AI the most important driver. That is why the claim matters. It is also why a weak claim does harm: it can excuse growth that nobody has checked.
+
+## What an audit would need
+
+The sources the authors opened contain no independent, published audit of a living-computing platform's energy use. They found none, and they say so. An audit would have to settle at least these points.
+
+- **The boundary.** A unit's draw in watts is not a facility's draw. Incubators, pumps, cooling, ventilation, imaging, the supporting electronics and the computers that read and control the cultures all use power.
+- **The baseline.** Compared with what? A digital system doing the same task, or a digital system simulating neurons? The two give very different ratios.
+- **The workload.** Energy per what? Per task solved, per correct answer, per hour? A culture that sits in an incubator uses energy whether or not it computes.
+- **The life cycle.** Making the cells, the medium, the plastic and the gas, replacing cultures, treating waste, and the people who do it.
+- **The welfare floor.** An efficiency gain obtained by shortening care is not a gain to count (principle 8.7).
+
+Until these are published, a headline ratio tells the reader little beyond what a company hopes.
+
+## What keeping cultures alive takes
+
+The companies' own accounts describe a lot of ordinary hardware and effort.
+
+- **FinalSpark.** The 2024 paper describes two incubators, one for the electrode arrays and one for organoids on orbital shakers, with a closed-loop system that circulates medium past the organoids. Consumables include culture medium, tubing, tubes, an air filter, and membranes placed under the organoids. It reports more than 250 replacements of organoids, each costing about an hour of downtime. The paper's text (section 3.4) says a secondary microfluidic system replaces the medium with fresh medium "every 24 h", and the caption of its Figure 3 says "every 48 h". Both are the authors' own statements, and the paper does not reconcile them, so neither can be taken as the frequency.
+- **Cortical Labs.** The Register reported that staff "remove the fluid every 24 hours", because the neurons deplete the oxygen and glucose in it, that the company adds nitrogen and carbon dioxide to hold an atmosphere of around 5 per cent oxygen, and that preparing a machine for a job takes about a week. Information Age reported that the tubing is swapped every five to six months, and quoted Chong calling keeping cells alive "laborious and time-consuming". The company has not published a figure for medium or gas use.
+- **Waste.** The Register does not say how removed fluid is disposed of. The authors found no public account of waste from either company. The WHO laboratory biosafety manual covers waste management for laboratories in general (chapter 6).
+- **Plastic.** A 2015 *Nature* correspondence by Mauricio Urbina, Andrew Watts and Erin Reardon estimated that biological research institutions worldwide produced about 5.5 million tonnes of plastic waste in 2014, extrapolated from one university department. It is an estimate for biological research as a whole, not for living computing, and shows only the order of magnitude of lab consumables.
+- **Cooling and electricity.** The authors found no figures from either company on cooling load, incubator electricity or gas consumption.
+- **People.** Changing fluid every day is work done by people, a resource cost that no watts-per-unit figure shows.
+
+## Principle
+
+**8.1 Human tissue is not a raw material.** The manifesto does not call living cultures a renewable resource. Donor-derived cells carry the donor's consent and the duties of chapters 2 and 4.
+
+**8.2 Replacement is counted.** Every culture ended and replaced is recorded as an ending, with its welfare cost, and reported with any resource figure (principle 4.6).
+
+**8.3 A claim states its basis.** An efficiency or sustainability claim names its boundary, baseline, workload, units and date. A claim with no stated basis is labelled as a claim.
+
+**8.4 The whole life is counted.** Accounts of footprint include facility energy and cooling, medium, gases, plastic and other consumables, waste, supporting electronics and labour, not only the culture's own draw.
+
+**8.5 Audits are independent and public.** Before a provider describes a service as low-energy or sustainable in marketing, an independent party audits the claim, and the method and data are published.
+
+**8.6 Sources are named.** Press, papers and marketing say whose number it is. A company's figure is described as the company's.
+
+**8.7 Welfare is not traded for efficiency.** Care, medium changes, monitoring and endings are not cut to improve a footprint, and cultures are not kept alive longer than welfare allows to reduce replacements.
+
+**8.8 Consumables and waste have a plan.** Reduce, reuse and recycle where biosafety allows, and dispose of the rest safely, with the plan open to the ethics body.
+
+**8.9 Comparisons are fair.** A claim that living computing replaces animal testing or energy-hungry AI is shown on the same task, with the same boundary, and not assumed.
+
+## Risks
+
+- **Greenwashing.** A headline ratio is used to market a service as sustainable without evidence.
+- **Apples and oranges.** A neuron compared with a GPU, or a brain with a data centre.
+- **A hidden footprint.** Media, gases, plastic and labour are left out of the accounts.
+- **"Renewable" as a shield.** The word suggests cells cost nothing, and hides the ethics of endings.
+- **Cutting care to cut cost.** Fewer medium changes or less monitoring save resources and harm cultures.
+- **Scale effects.** A footprint that is small for a prototype can be large for a thousand units (chapter 6).
+- **Claim laundering.** A company claim is repeated until it reads as a fact.
+
+## Good practices
+
+- **Label claims.** Write "the company says" and give the date, including in this manifesto's own references.
+- **Publish a method note** with every efficiency figure: boundary, baseline, workload, units.
+- **Commission an independent audit** and publish the result, including unfavourable numbers.
+- **Meter at the facility.** Report total electricity, cooling and gas per facility, as well as per unit.
+- **Track consumables** per culture and per run, and report waste streams.
+- **Compare on a task.** Choose a benchmark task, run it on both systems and report energy per result.
+
+## Concrete example
+
+*A hypothetical case.* A provider of living computing announces that its platform uses "thousands of times less energy" than a data centre, and opens a larger facility.
+
+In the **wrong version**, the figure appears in a press release and is repeated by journalists. It compares the electrical draw of the cultures themselves with that of a large digital system on an unstated task. Incubators, pumps, cooling, medium production and staff are left out. To cut costs the provider changes medium less often. Cultures decline sooner, and are replaced, and nobody counts the replacements. Investors cite the figure.
+
+In the **right version**, the provider describes its figure as its own estimate, with boundary, baseline and task. It commissions an independent audit of the whole facility, including consumables, cooling and waste, and publishes the method and the data, favourable or not. The report gives energy per task next to the number of cultures ended and replaced. Welfare telemetry sits beside the footprint figures, and the provider commits not to trade one for the other. If the audit finds a smaller advantage than claimed, it says so.
+
+## What must not be done
+
+- Call donor-derived living cultures a renewable resource.
+- Publish an efficiency ratio with no boundary, baseline or workload.
+- Repeat a company's figure as a fact, or leave it unlabelled.
+- Count only the culture's own draw and ignore the facility.
+- Cut medium changes, monitoring or care to improve a footprint.
+- Extend a culture's life beyond what welfare allows to save on replacements.
+- Claim to replace animal testing or AI energy use without a task-level comparison.
+
+## How to remedy
+
+When an efficiency or sustainability claim has been published without a basis, or found to be wrong:
+
+1. **Withdraw or label the claim** in marketing and on the website, with a dated notice.
+2. **State the basis** that existed, and say what was missing.
+3. **Commission an audit** by an independent party, and publish the method and the data.
+4. **Correct the record** with the press, investors and customers who relied on it.
+5. **Check welfare.** If cost-cutting touched care, review the cultures affected and restore it, and report corrected figures each year.
+
+## The debate
+
+**Does low energy use justify living computing?**
+
+- **Yes, energy is a real reason.** AI's electricity demand is growing, and a technology that could do part of the work with a small fraction of the power deserves investment, even if the figures are not yet proven. *Question for this view:* what would an audit have to show for you to drop the claim, and who pays for it?
+- **Only when audited, and never at the cost of welfare.** The claim stays labelled until independently shown, and efficiency is never a reason to lower care. This is the position of this manifesto. *Question for this view:* who qualifies as independent, and what if no auditor can access the facilities?
+- **Energy is the wrong argument.** If cultures might feel, saving watts does not justify creating and ending them, and the "renewable" language moves attention from donors and endings to a number. *Question for this view:* if the efficiency were real and large, and replaced uses of more harmful systems, would the objection still hold in the same form?
+
+The debate over substitution, where living computing replaces animal tests or energy-hungry AI, comes back in the next chapter.
+
+A number is only as good as the question it answers. Before trusting a figure about energy, ask what was counted, against what and by whom.

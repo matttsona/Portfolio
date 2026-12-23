@@ -1,0 +1,7 @@
+name:
+  it: Sistema esperto
+  en: Expert system
+reminder:
+  it: "Un programma che risponde in un campo preciso usando regole ricavate da persone esperte."
+  en: "A program that answers in one precise field, using rules drawn from people who are experts in it."
+home: fatti-e-regole

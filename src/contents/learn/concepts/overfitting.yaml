@@ -1,0 +1,7 @@
+name:
+  it: Overfitting
+  en: Overfitting
+reminder:
+  it: "Un modello che ha imparato anche i particolari dovuti al caso: sbaglia poco sui dati con cui ha imparato e di più su quelli nuovi."
+  en: "A model that has also learned details due to chance: it is rarely wrong on the data it learned from, and more often on new data."
+home: valutare-un-modello

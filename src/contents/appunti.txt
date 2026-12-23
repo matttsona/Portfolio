@@ -1,11 +1,11 @@
-Riferimenti a:
+X Riferimenti a:
 - Rome Call for AI Ethics
 - Raccomandazione UNESCO sull'etica dell'IA
 - Principi di Asilomar sull'Intelligenza artificiale
 - Dichiarazione di Bletchley
 
-Capitolo sugli Agents
-Capitolo su Flora e Fauna
+X Capitolo sugli Agents
+X Capitolo su Flora e Fauna
 
 Andare nel Tecnico
 

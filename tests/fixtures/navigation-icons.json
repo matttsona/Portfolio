@@ -1,0 +1,125 @@
+{
+  "Sun03": {
+    "svg": {
+      "xmlns": "http://www.w3.org/2000/svg",
+      "width": "28",
+      "height": "28",
+      "viewBox": "0 0 24 24",
+      "fill": "none",
+      "stroke": "currentColor",
+      "stroke-width": "2"
+    },
+    "paths": [
+      {
+        "d": "M17 12C17 14.7614 14.7614 17 12 17C9.23858 17 7 14.7614 7 12C7 9.23858 9.23858 7 12 7C14.7614 7 17 9.23858 17 12Z"
+      },
+      {
+        "d": "M12 3.5V2",
+        "stroke-linecap": "round",
+        "pathLength": "1",
+        "stroke-dashoffset": "0",
+        "stroke-dasharray": "1 1",
+        "style": "opacity:1"
+      },
+      {
+        "d": "M18.0106 5.98937L19.0713 4.92871",
+        "stroke-linecap": "round",
+        "pathLength": "1",
+        "stroke-dashoffset": "0",
+        "stroke-dasharray": "1 1",
+        "style": "opacity:1"
+      },
+      {
+        "d": "M20.5 12H22",
+        "stroke-linecap": "round",
+        "pathLength": "1",
+        "stroke-dashoffset": "0",
+        "stroke-dasharray": "1 1",
+        "style": "opacity:1"
+      },
+      {
+        "d": "M18.0101 18.0106L19.0708 19.0713",
+        "stroke-linecap": "round",
+        "pathLength": "1",
+        "stroke-dashoffset": "0",
+        "stroke-dasharray": "1 1",
+        "style": "opacity:1"
+      },
+      {
+        "d": "M12 20.5V22",
+        "stroke-linecap": "round",
+        "pathLength": "1",
+        "stroke-dashoffset": "0",
+        "stroke-dasharray": "1 1",
+        "style": "opacity:1"
+      },
+      {
+        "d": "M5.98975 18.0107L4.92909 19.0714",
+        "stroke-linecap": "round",
+        "pathLength": "1",
+        "stroke-dashoffset": "0",
+        "stroke-dasharray": "1 1",
+        "style": "opacity:1"
+      },
+      {
+        "d": "M3.5 12H2",
+        "stroke-linecap": "round",
+        "pathLength": "1",
+        "stroke-dashoffset": "0",
+        "stroke-dasharray": "1 1",
+        "style": "opacity:1"
+      },
+      {
+        "d": "M5.98926 5.98926L4.9286 4.9286",
+        "stroke-linecap": "round",
+        "pathLength": "1",
+        "stroke-dashoffset": "0",
+        "stroke-dasharray": "1 1",
+        "style": "opacity:1"
+      }
+    ]
+  },
+  "Moon02": {
+    "svg": {
+      "xmlns": "http://www.w3.org/2000/svg",
+      "width": "28",
+      "height": "28",
+      "viewBox": "0 0 24 24",
+      "fill": "none",
+      "stroke": "currentColor",
+      "stroke-width": "2"
+    },
+    "paths": [
+      {
+        "d": "M21.5 14.0784C20.3003 14.7189 18.9301 15.0821 17.4751 15.0821C12.7491 15.0821 8.91792 11.2509 8.91792 6.52485C8.91792 5.06986 9.28105 3.69968 9.92163 2.5C5.66765 3.49698 2.5 7.31513 2.5 11.8731C2.5 17.1899 6.8101 21.5 12.1269 21.5C16.6849 21.5 20.503 18.3324 21.5 14.0784Z",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+        "style": "transform:none;transform-origin:50% 50%;transform-box:fill-box"
+      }
+    ]
+  },
+  "Rewind": {
+    "svg": {
+      "xmlns": "http://www.w3.org/2000/svg",
+      "width": "28",
+      "height": "28",
+      "viewBox": "0 0 24 24",
+      "fill": "none",
+      "stroke": "currentColor",
+      "stroke-width": "2"
+    },
+    "paths": [
+      {
+        "d": "M14.9974 15.5372C17.3245 17.218 18.4881 18.0583 19.461 17.9969C20.204 17.9499 20.8946 17.6007 21.3699 17.0315C21.9922 16.2863 21.9922 14.8575 21.9922 12C21.9922 9.14246 21.9922 7.71369 21.3699 6.96846C20.8946 6.39933 20.204 6.0501 19.461 6.00315C18.4881 5.94167 17.3245 6.78203 14.9974 8.46275",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+        "style": "transform:none;transform-origin:50% 50%;transform-box:fill-box"
+      },
+      {
+        "d": "M2.15512 12.9178C2.43749 13.6884 3.29078 14.3047 4.99737 15.5372C7.32449 17.218 8.48806 18.0583 9.46099 17.9969C10.204 17.9499 10.8946 17.6007 11.3699 17.0315C11.9922 16.2863 11.9922 14.8575 11.9922 12C11.9922 9.14246 11.9922 7.71369 11.3699 6.96846C10.8946 6.39933 10.204 6.0501 9.46099 6.00315C8.48806 5.94167 7.32449 6.78203 4.99737 8.46275C3.29078 9.6953 2.43749 10.3116 2.15512 11.0822C1.93788 11.675 1.93788 12.325 2.15512 12.9178Z",
+        "stroke-linejoin": "round",
+        "style": "transform:none;transform-origin:50% 50%;transform-box:fill-box"
+      }
+    ]
+  }
+}

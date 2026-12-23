@@ -1,0 +1,66 @@
+---
+// The method before this one and the ones after it, in any course: a method, not the next lesson to read (LessonNav.astro).
+import { getCatalogue } from "../../contents/learn/query";
+import type { Lesson } from "../../contents/learn/catalogue";
+import { learn, named } from "../../i18n/pages/learn";
+import Localized from "../manifest/Localized.astro";
+import LessonRef from "./LessonRef.astro";
+
+interface Props {
+  lesson: Lesson;
+}
+const { course, evolution: { previous, next } } = Astro.props.lesson;
+const { title } = await getCatalogue();
+/** The course of another lesson, when it is not this one. */
+const away = (id: string) => (title(id).course.id === course.id ? null : title(id).course.title);
+const line = (item: NonNullable<typeof previous>) => ({ item, place: away(item.id) });
+---
+
+{
+  (previous || next.length > 0) && (
+    <section class="after" aria-labelledby="lesson-evolution">
+      <h2 id="lesson-evolution"><Localized {...learn("evolution")} /></h2>
+      <dl>
+        {previous && (
+          <div>
+            <dt><Localized {...learn("evolvedFrom")} /></dt>
+            {[line(previous)].map(({ item, place }) => <dd><LessonRef lesson={item} />{place && <span class="place"><Localized {...learn("inCourse")} /> <Localized {...named(place)} /></span>}</dd>)}
+          </div>
+        )}
+        {next.length > 0 && (
+          <div>
+            <dt><Localized {...learn("evolvedInto")} /></dt>
+            {next.map(line).map(({ item, place }) => <dd><LessonRef lesson={item} />{place && <span class="place"><Localized {...learn("inCourse")} /> <Localized {...named(place)} /></span>}</dd>)}
+          </div>
+        )}
+      </dl>
+    </section>
+  )
+}
+
+<style>
+  dl {
+    margin: 0;
+  }
+  div {
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr);
+    gap: 0 1rem;
+    padding-block: 0.375rem;
+  }
+  dt {
+    color: var(--muted);
+  }
+  dd {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.75rem;
+    align-items: baseline;
+    grid-column: 2;
+    margin: 0;
+  }
+  .place {
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+</style>

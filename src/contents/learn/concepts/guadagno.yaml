@@ -1,0 +1,7 @@
+name:
+  it: Guadagno
+  en: Gain
+reminder:
+  it: "Di quanto una domanda rende meno mescolati i dati: la misura prima della domanda, meno la media dei due gruppi dopo, ognuno pesato per quanti dati contiene."
+  en: "How much less mixed a question makes the data: the measure before the question, minus the average of the two groups after it, each weighted by how many data it holds."
+home: albero-decisionale

@@ -1,0 +1,562 @@
+import model from "./model.ts?raw";
+
+So far the model has answered with a label: Adélie or Gentoo, yes or no. What if the answer you want is a number? In this lesson a straight line gives it. Drawing a line takes two numbers, and you learn how the data choose both of them together.
+
+## Try it by hand
+
+In Seoul, South Korea, you can rent a public bike on the street. How many will be needed tomorrow? Much of it depends on the weather. We have the rentals of a whole year, from December 2017 to November 2018, and the temperature of each day.
+
+We start from six real days, with no rain and no snow. To work by hand we have rounded the numbers: the mean temperature to the degree, the bikes to the thousand.
+
+| Mean temperature, °C | Bikes rented, thousands |
+| --- | --- |
+| −6 | 6 |
+| 4 | 12 |
+| 9 | 18 |
+| 13 | 22 |
+| 17 | 19 |
+| 23 | 31 |
+
+The forecast for tomorrow is 18 degrees. None of the six days had 18, but the row of points suggests an answer.
+
+<Demo id="a-mano" title="A line among the days" manual>
+Each point is a day: further right, warmer; higher up, more bikes out. Drag the two squares, or use the sliders, and run the line through the points. The dashes read off the answer for 18 degrees. The ring marks the day farthest from the line, measured straight up or down.
+</Demo>
+
+<Exercise id="near" kind="goal" demo="a-mano" goal="near">
+Draw a line that is never more than 5 thousand bikes away from a day.
+
+  <p slot="explain">There are many: one goes from 10 to 26. A line that touches all six days does not exist, because the points are not in a row. A line is always a little wrong: the question is which one is least wrong.</p>
+</Exercise>
+
+A task like this is called <Term id="regressione">regression</Term>: the answer is a number, not a category. The three usual words still hold. The <Concept id="dato">data point</Concept> is a day, the <Concept id="caratteristica">feature</Concept> is the temperature, the <Concept id="etichetta">label</Concept> is the number of bikes really rented.
+
+## A line in two numbers
+
+To describe a line in words, say where it starts and how fast it climbs.
+
+- <Term id="pendenza">Slope</Term>, the letter `a`: how much the answer changes when the temperature goes up by 1 degree. If `a` is 0.8, each extra degree brings 0.8 thousand more bikes, that is 800. If it is 0 the line is flat; if it is negative, it goes down.
+- <Term id="intercetta">Intercept</Term>, the letter `b`: the answer at 0 degrees. It is the point where the line meets the vertical line of zero.
+
+To answer for a temperature `x`, start from `b` and add `a` for each degree. In one line: `a` × `x` + `b`.
+
+Watch the days below zero: going left of zero, the degrees are taken away. At −6 degrees, with `a` = 0.8 and `b` = 10, the sum is 0.8 × (−6) + 10 = −4.8 + 10 = 5.2.
+
+<Demo id="due-numeri" title="Where it starts, how fast it climbs" manual>
+The square is the intercept. A staircase starts there, with one stair for each degree, and each stair is `a` high. The ring is the answer. Move one slider at a time and watch what changes in the line.
+</Demo>
+
+<Exercise id="predict" kind="number" answer={22} unit="thousand bikes">
+The line has slope 0.8 and intercept 10. How many bikes does it predict for a day at 15 degrees?
+
+  <p slot="explain">0.8 × 15 = 12, and 12 + 10 = 22: twenty-two thousand bikes.</p>
+</Exercise>
+
+<Exercise id="city" kind="goal" demo="due-numeri" goal="city">
+In another city 4 thousand bikes are rented at 0 degrees, and every 10 degrees more bring 5 thousand more. Build its line in the drawing.
+
+  <p slot="explain">4 thousand bikes at 0 degrees: the intercept is 4. Then 5 thousand bikes every 10 degrees make 5 / 10 = 0.5 thousand per degree: the slope is 0.5.</p>
+</Exercise>
+
+A model of this kind is called <Term id="regressione-lineare">linear regression</Term>: “linear” because it follows a straight line. The shape is settled; two <Concept id="parametro">parameters</Concept> are left to choose, `a` and `b`. In the first lesson there was only one, the threshold.
+
+## How far away the line is
+
+To choose between two lines you need a score. With labels it was enough to count the mistakes. Here almost every answer is a little wrong: what matters is by how much.
+
+The <Term id="residuo">residual</Term> of a day is the true number minus the predicted one. In the drawing it is the vertical stick between the point and the line. If the point is above, the residual is positive: more bikes went out than predicted. If it is below, it is negative.
+
+Adding the residuals up as they are does not work. A +5 and a −5 cancel out, and a terrible line would look perfect. So each residual is multiplied by itself: it is squared. A square is never negative, because minus times minus makes plus: (−3) × (−3) = 9. And you can draw it: it is the area of the square built on the stick.
+
+The total of the areas is the <Term id="somma-dei-quadrati">sum of squares</Term>, the score of the line. The lower it is, the better the line follows the days.
+
+<Demo id="quadrati" title="A square for each day">
+Press “Play”, or go forward one step at a time. Each day brings its stick and its square; below, the calculation row by row. At the end move the line and watch the squares grow and shrink.
+</Demo>
+
+With `a` = 0.5 and `b` = 12 the sum is 86. Look at the day at 23 degrees: the line misses 7.5 thousand bikes, and that square alone is worth 56.25, more than all the others together.
+
+<Exercise id="residual" kind="number" answer={3} unit="thousand bikes">
+On a day at 5 degrees 17 thousand bikes went out. The line has slope 0.8 and intercept 10. What is the residual?
+
+  <p slot="explain">The line answers 0.8 × 5 + 10 = 14. The residual is 17 − 14 = 3. It is positive: the point is above the line.</p>
+</Exercise>
+
+<Exercise
+  id="pair" kind="choice"
+  options={[
+    { id: "first", text: "The first: 2, −2, 2, −2", right: true },
+    { id: "second", text: "The second: 0, 0, 0, 6", why: "Three days are perfect, but the fourth alone makes 6 × 6 = 36." },
+    { id: "same", text: "They are level", why: "Work out the squares one by one, then add them up." },
+  ]}
+>
+Two lines, four days. These are their residuals. Which one has the lower sum of squares?
+
+  <p slot="explain">The first makes 4 + 4 + 4 + 4 = 16, the second 36. The plain distances would say the opposite: 8 against 6. With squares, one large error weighs more than many small ones.</p>
+</Exercise>
+
+<Deepen title="Why squares and not distances">
+
+You could drop the sign and add up the distances. It is a possible choice, and it is used: it gives less weight to odd days. Squares have two advantages, though. There is a single lowest point, unless all the temperatures are the same, and a formula finds it at once.
+
+With distances many lines may share the minimum, and there is no such formula: it takes a procedure in steps. Neither measure is the true one. It depends on what a large error costs you.
+
+</Deepen>
+
+## The map of the lines
+
+A line is a pair of numbers, `a` and `b`. So it can become a point on a map: `a` says how far to go right, `b` how far up. Each point of the map is a different line, and each line has its sum of squares.
+
+Let us shade the map with that sum, as is done with mountains. Where the grain is thick the sum is high, where it is thin it is low. The lines join points with the same sum, as contour lines join places at the same height. What comes out is a valley, long and narrow, with a single bottom.
+
+<Demo id="mappa" title="Go down into the valley" manual>
+The ring on the map is the line drawn next to it. Drag it, or tap any point of the map: the line and its squares follow you. The small dots are the lines you have already tried.
+</Demo>
+
+<Exercise id="bottom" kind="goal" demo="mappa" goal="bottom">
+Find a line with a sum of squares below 40.
+
+  <p slot="explain">The bottom of the valley is near `a` = 0.8 and `b` = 10, where the sum is 33.2. There is nothing lower. The valley is tilted: if the line climbs faster, it has to start lower to stay among the points.</p>
+</Exercise>
+
+<Exercise
+  id="contour" kind="choice"
+  options={[
+    { id: "slope", text: "The slope", why: "Along a contour line `a` changes: you also move right and left." },
+    { id: "answer", text: "The answer for tomorrow", why: "They are different lines, and at 18 degrees they usually answer different numbers." },
+    { id: "sum", text: "The sum of squares", right: true },
+  ]}
+>
+Two points of the map lie on the same contour line. What do their lines certainly have in common?
+
+  <p slot="explain">Each contour joins the lines with the same score. They can be very different: one too steep, the other too flat, but equally wrong.</p>
+</Exercise>
+
+## The bottom in one go
+
+Searching by hand is fine once. A computer could try thousands of points of the map, as the first lesson tried the thresholds. For the line, though, there is a shortcut: a calculation that leads straight to the bottom of the valley. It is the method of <Term id="minimi-quadrati">least squares</Term>, and it only needs the four operations.
+
+1. Take the mean of the temperatures and the mean of the bikes: the sum divided by how many there are. The best line always goes through the point where the two means cross.
+2. For each day, measure how far it is from the two means, and multiply the two distances together. The product is positive if the day is warmer and has more bikes than the mean, or is colder and has fewer: in both cases the day pulls the line up towards the right.
+3. For each day, also take the square of the distance in degrees.
+4. The slope is the sum of the products divided by the sum of the squares: how many more bikes, for each degree more.
+5. The intercept is the mean of the bikes minus the slope times the mean of the temperatures: from the point of the means you walk back to 0 degrees.
+
+<Demo id="conto" title="Least squares, one term at a time">
+The dashed lines are the two means. At each step the rectangle between the means and the day shows the product; below, the table fills up. At the end the line turns around the point of the means until it has its slope.
+</Demo>
+
+The result is `a` = 416 / 520 = 0.8 and `b` = 18 − 0.8 × 10 = 10. The sum of squares is 33.2. It is the bottom of the valley you were looking for by hand, found in a single pass. For tomorrow’s 18 degrees the answer is 0.8 × 18 + 10 = 24.4: about 24400 bikes, if it does not rain.
+
+<Exercise id="slope" kind="number" answer={2.5}>
+Three days, with temperatures 1, 2 and 3 and bikes 4, 5 and 9. The means are 2 and 6. What is the slope?
+
+  <p slot="explain">The distances from the means are −1, 0, 1 for the temperatures and −2, −1, 3 for the bikes. The products: 2 + 0 + 3 = 5. The squares: 1 + 0 + 1 = 2. The slope is 5 / 2 = 2.5. The intercept is 6 − 2.5 × 2 = 1.</p>
+</Exercise>
+
+<Deepen title="Where the two formulas come from">
+
+Two remarks about squares are enough, with no other mathematics.
+
+The first. Take the numbers 2, 4 and 9 and look for the point with the lowest sum of squared distances. It is their mean, 5: 9 + 1 + 16 = 26. Move to 6 and you get 16 + 4 + 9 = 29, which is 26 plus 3 times 1 × 1. Moving away from the mean always costs: as many times as there are numbers, the square of the move.
+
+Let us use it. If the slope `a` is settled, each day is short of `y` − `a` × `x` bikes, and `b` has to sit in the middle of these numbers. The best middle is their mean: the mean of the bikes minus `a` times the mean of the temperatures. That is the formula for `b`, and the reason why the line goes through the point of the means.
+
+The second. With that `b`, the residual of a day is its distance from the mean of the bikes minus `a` times its distance in degrees. Squaring and adding up over the six days leaves three sums you already know:
+
+> sum of squares = 366 − 2 × `a` × 416 + `a` × `a` × 520
+
+366 is the sum of the squared distances of the bikes from their mean. The same expression can be written another way:
+
+> sum of squares = 520 × (`a` − 0.8) × (`a` − 0.8) + 33.2
+
+Try `a` = 0: the first gives 366, the second 520 × 0.64 + 33.2 = 366. The second one shows everything. Its first piece is a square, so it never goes below zero, and it is zero only if `a` is 0.8. And 0.8 is exactly 416 / 520. What remains, 33.2, is the part no line can take away.
+
+</Deepen>
+
+## The formula
+
+Now the same things in signs. You know some of them: `x` is the temperature, `y` the real bikes, `ŷ` the predicted bikes, `i` the number of the day, Σ the sum. The new ones:
+
+- `e` is the residual of a day: `y` − `ŷ`.
+- `S(a, b)`, “S of a and b”, is the sum of squares: it depends on both parameters.
+- `x̄` and `ȳ`, “x bar” and “y bar”, are the two means.
+- A small ² up high means “squared”: 3² is 3 × 3 = 9.
+- Two letters side by side, as in `ax`, are a multiplication: `a` times `x`.
+
+<Demo id="simboli" title="Every symbol in its place" manual>
+Choose a day and move the line, and read the numbers the symbols take. Then tap a symbol in the formulas below: it lights up in this drawing too.
+</Demo>
+
+The first formula is the model.
+
+<Formula
+  words="The answer for day i is the slope times its temperature, plus the intercept."
+  legend={[
+    { symbol: "yhat", sign: "ŷᵢ", text: "read “y hat sub i”: the bikes predicted for day i, in thousands" },
+    { symbol: "a", sign: "a", text: "the slope: thousands of bikes more for each degree more" },
+    { symbol: "x", sign: "xᵢ", text: "the temperature of day i, in degrees" },
+    { symbol: "b", sign: "b", text: "the intercept: the answer at 0 degrees" },
+  ]}
+>
+  <math display="block"><msub data-symbol="yhat"><mover accent="true"><mi>y</mi><mo>^</mo></mover><mi>i</mi></msub><mo>=</mo><mi data-symbol="a">a</mi><mo>⁢</mo><msub data-symbol="x"><mi>x</mi><mi>i</mi></msub><mo>+</mo><mi data-symbol="b">b</mi></math>
+</Formula>
+
+The second is the score of the line.
+
+<Formula
+  words="For the sum of squares take, for each day, the real bikes minus the predicted ones, square the result and add everything up."
+  legend={[
+    { symbol: "S", sign: "S(a, b)", text: "the sum of squares of the line with slope a and intercept b" },
+    { symbol: "sum", sign: "Σ", text: "the sign of the sum: i starts from 1 and goes up to n" },
+    { symbol: "n", sign: "n", text: "how many days there are: here 6" },
+    { symbol: "y", sign: "yᵢ", text: "the bikes really rented on day i, in thousands" },
+    { symbol: "yhat", sign: "ŷᵢ", text: "the bikes predicted for day i" },
+    { symbol: "e", sign: "( )²", text: "in brackets is the residual of day i, also called e sub i; the ² multiplies it by itself" },
+  ]}
+>
+  <math display="block" style="font-size: min(1em, 5.4vw)"><mrow data-symbol="S"><mi>S</mi><mo>(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo>)</mo></mrow><mo>=</mo><munderover><mo data-symbol="sum">∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi data-symbol="n">n</mi></munderover><msup data-symbol="e"><mrow><mo>(</mo><msub data-symbol="y"><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub data-symbol="yhat"><mover accent="true"><mi>y</mi><mo>^</mo></mover><mi>i</mi></msub><mo>)</mo></mrow><mn>2</mn></msup></math>
+</Formula>
+
+With `a` = 0.8 and `b` = 10, written in full: 0.64 + 1.44 + 0.64 + 2.56 + 21.16 + 6.76 = 33.2.
+
+The other two are the <Concept id="apprendimento">learning</Concept>: they give the slope and the intercept at the bottom of the valley.
+
+<Formula
+  words="The best slope is the sum of the products of the distances from the means, divided by the sum of the squared distances in degrees."
+  legend={[
+    { symbol: "a", sign: "a*", text: "read “a star”: the learned slope" },
+    { symbol: "sum", sign: "Σ", text: "the sum over all the days, one above and one below the fraction line. The line reads “divided by”" },
+    { symbol: "x", sign: "xᵢ", text: "the temperature of day i" },
+    { symbol: "mx", sign: "x̄", text: "the mean of the temperatures: here 10" },
+    { symbol: "y", sign: "yᵢ", text: "the bikes of day i" },
+    { symbol: "my", sign: "ȳ", text: "the mean of the bikes: here 18" },
+  ]}
+>
+  <math display="block" style="font-size: min(1em, 5.4vw)"><msup data-symbol="a"><mi>a</mi><mo>*</mo></msup><mo>=</mo><mfrac><mrow><munder><mo data-symbol="sum">∑</mo><mi>i</mi></munder><mo>(</mo><msub data-symbol="x"><mi>x</mi><mi>i</mi></msub><mo>−</mo><mover data-symbol="mx" accent="true"><mi>x</mi><mo>¯</mo></mover><mo>)</mo><mo>(</mo><msub data-symbol="y"><mi>y</mi><mi>i</mi></msub><mo>−</mo><mover data-symbol="my" accent="true"><mi>y</mi><mo>¯</mo></mover><mo>)</mo></mrow><mrow><munder><mo data-symbol="sum">∑</mo><mi>i</mi></munder><msup><mrow><mo>(</mo><msub data-symbol="x"><mi>x</mi><mi>i</mi></msub><mo>−</mo><mover data-symbol="mx" accent="true"><mi>x</mi><mo>¯</mo></mover><mo>)</mo></mrow><mn>2</mn></msup></mrow></mfrac></math>
+</Formula>
+
+<Formula
+  words="The best intercept is the mean of the bikes minus the learned slope times the mean of the temperatures."
+  legend={[
+    { symbol: "b", sign: "b*", text: "read “b star”: the learned intercept" },
+    { symbol: "my", sign: "ȳ", text: "the mean of the bikes" },
+    { symbol: "a", sign: "a*", text: "the slope just found" },
+    { symbol: "mx", sign: "x̄", text: "the mean of the temperatures" },
+  ]}
+>
+  <math display="block"><msup data-symbol="b"><mi>b</mi><mo>*</mo></msup><mo>=</mo><mover data-symbol="my" accent="true"><mi>y</mi><mo>¯</mo></mover><mo>−</mo><msup data-symbol="a"><mi>a</mi><mo>*</mo></msup><mo>⁢</mo><mover data-symbol="mx" accent="true"><mi>x</mi><mo>¯</mo></mover></math>
+</Formula>
+
+With the six days: `a*` = (192 + 36 + 0 + 12 + 7 + 169) / (256 + 36 + 1 + 9 + 49 + 169) = 416 / 520 = 0.8.
+
+## The code
+
+The animations use these functions. You will meet signs from the first lesson: `return` hands over the result, `for` repeats, `const` gives a value a name, `x[i]` is the item at place `i`. New here is `*`, the sign for multiplication in code.
+
+The first function is the line.
+
+<CodePanel demo="codice" title="The model" source={model} region="predict" symbols={{ x: "x", a: "a", b: "b", predict: "yhat" }} />
+
+The second makes the sum of squares. `residual` is the residual; multiplied by itself it becomes the square, which is added to `sum`.
+
+<CodePanel demo="codice" title="The sum of squares" source={model} region="squares" symbols={{ x: "x", y: "y", a: "a", b: "b", predict: "yhat", residual: "e", sumOfSquares: "S" }} />
+
+The third is least squares.
+
+- `mean` works out the mean, and `mx` and `my` are the two means.
+- The loop goes from one day to the next and grows two sums: `products` for the products, `squares` for the squares.
+- After the loop a division and a subtraction are left: they are `a` and `b`.
+- You know `function*` and `yield`: they let the animation stop at each step.
+
+<CodePanel
+  demo="codice" title="The learning" source={model} region="fit" symbols={{ x: "x", y: "y", mx: "mx", my: "my", a: "a", b: "b" }}
+  params={[
+    { name: "x", least: 6, most: 6, min: -10, max: 27, label: "Temperatures", hint: "x needs 6 temperatures between -10 and 27, separated by commas, and not all the same." },
+    { name: "y", least: 6, most: 6, min: 0, max: 40, label: "Bikes rented, thousands", hint: "y needs 6 numbers between 0 and 40, separated by commas." },
+  ]}
+/>
+
+<Demo id="codice" title="The code on your data">
+Change the numbers of `x` and `y` in the panel, or drag a day here. The line is worked out again at once. With the controls you can go through the steps on the new data.
+</Demo>
+
+<Exercise id="down" kind="goal" demo="codice" goal="down">
+Change the days until the slope becomes negative.
+
+  <p slot="explain">The slope has the sign of the sum of the products. It becomes negative when the warm days have fewer bikes than the mean and the cold ones have more. The days at the two ends weigh the most, because they are far from the mean: moving those is enough.</p>
+</Exercise>
+
+<Deepen title="The function mean">
+
+`for (const value of values)` takes the numbers of the list one at a time. At the end the sum is divided by `values.length`, that is by how many there are.
+
+<CodePanel demo="codice" title="The mean" source={model} region="mean" />
+
+If all the temperatures were the same, `squares` would be 0 and the division would have no result. That is how it should be: if the temperature never changes, the data do not say what happens when it does.
+
+</Deepen>
+
+## On days never seen
+
+Six days were there to understand. Now we take every day with no rain or snow on which the service ran for 24 hours: 239 of them. The 39 days at 25 degrees or more we put aside, and you will soon see why. That leaves 200.
+
+As <Concept id="valutazione">evaluation</Concept> requires, the line learns from one part and is judged on the other. One day in three goes into the <Concept id="dati-di-test">test data</Concept>: 66 days. From the other 134, least squares learn `a` = 0.96 and `b` = 9.09. It looks like the line of the six days: about 9 thousand bikes at 0 degrees, and almost a thousand more for each degree.
+
+How wrong is it? The sum of squares does not help here: it grows with the number of days, and it counts “thousands of bikes squared”, which nobody can picture. Two measures are used that have the same unit as the answer.
+
+- <Term id="errore-assoluto-medio">Mean absolute error</Term>, MAE: the mean of the distances between answer and true value, without the sign.
+- <Term id="rmse">RMSE</Term>, for “root mean squared error”: take the mean of the squares, then the square root. The root undoes the square: that of 9 is 3, because 3 × 3 = 9. This takes you back to bikes, but large errors weigh more.
+
+With the residuals 1, −1 and 4, for example, the MAE is (1 + 1 + 4) / 3 = 2. The RMSE is the root of (1 + 1 + 16) / 3 = 6, that is about 2.45.
+
+A number on its own does not say whether it is good. You need a <Concept id="modello-di-riferimento">baseline</Concept>. For labels it was the most common answer; for numbers it is always answering the mean of the days already seen, here 18.29 thousand bikes.
+
+<Demo id="vero" title="Sixty-six new days">
+The pale dots are the days the line learned from. The test days arrive one at a time, with their distance from the line. The dashed line always answers the mean. Under the drawing the two errors build up.
+</Demo>
+
+| On the 66 test days | MAE | RMSE |
+| --- | --- | --- |
+| Always answering the mean | 9.08 | 10.16 |
+| The line | 3.02 | 3.64 |
+
+On average the line is off by about 3 thousand bikes a day, a third of what always answering the mean gives. On the days it learned from the MAE is 3.18: almost the same. With only two parameters it is hard to learn 134 days by heart, and there is no <Concept id="overfitting">overfitting</Concept> to be seen here.
+
+<Exercise
+  id="unit" kind="choice"
+  options={[
+    { id: "always", text: "It is off by 3020 bikes every day", why: "It is a mean: some days it is off by little, others by much more. The worst here is almost 9 thousand." },
+    { id: "mean", text: "On average, answer and reality are 3020 bikes a day apart", right: true },
+    { id: "share", text: "It gets 3.02% of the days wrong", why: "The MAE does not count wrong days: it measures how far off they are, in thousands of bikes." },
+  ]}
+>
+The MAE of the line is 3.02, and the bikes are in thousands. How do you explain it to whoever has to get the bikes ready?
+
+  <p slot="explain">The MAE is read in the unit of the answer. But it does not say how many bikes to keep in reserve: it is a mean. On 19 of the 66 test days, over 3020 more than predicted went out.</p>
+</Exercise>
+
+<Deepen title="R²: how much of the error goes away">
+
+To compare lines on different problems you need a number without a unit. <Term id="r-quadro">R²</Term>, “R squared”, asks: of the sum of squares of always answering the mean, how much does the model take away?
+
+> R² = 1 − sum of squares of the line / sum of squares of the mean
+
+On the six days: 1 − 33.2 / 366 = 0.909. The line takes away 90.9% of the squares. On the 66 test days it is 0.871; here the mean is that of the days being judged, as in scikit-learn.
+
+The maximum is 1, when every point is on the line. Zero means “the same as answering the mean”. On new data it can even be negative: the model does worse than the mean. A high R² promises nothing outside the data, and does not say how many bikes the model is off by: for that there are MAE and RMSE.
+
+</Deepen>
+
+<Deepen title="Why one day in three, and what it hides">
+
+Taking one day in three needs no drawing of lots, and puts days of every season in the test. The three ways to do it, starting from the first, the second or the third day, give a MAE of 3.41, 2.96 and 3.02. We start from the third.
+
+There is hidden help, though: each test day has two days already seen next to it, and neighbouring days are alike. A stricter trial is to learn from December to August and judge on the autumn, from September to November. The MAE rises to 4.00, and nearly always for the same reason: in the autumn, on average, 3 thousand more bikes went out than predicted. At the same temperature, more were rented after the summer. The data do not say why. They say that a line on temperature alone does not see time go by.
+
+</Deepen>
+
+## Where the line misleads
+
+A line answers any question, always with the same confidence. Here are four cases in which not to believe it.
+
+### Outside the data
+
+The line learned from days between −10.8 and 24.8 degrees. Beyond them it goes straight on, because that is all it can do.
+
+<Demo id="fuori" title="The line goes on by itself" manual>
+The line is solid where it learned, dashed beyond. Move the temperature to the left, then to the right. Then choose “All”: the triangles are the 39 hot days we had put aside.
+</Demo>
+
+<Exercise id="below" kind="goal" demo="fuori" goal="below">
+Find a temperature at which the line answers an impossible number of bikes: below zero.
+
+  <p slot="explain">It happens from −10 degrees down. The few real days at that temperature had about 4 thousand bikes: not many, but not less than nothing. At −20 degrees the line says −10.1 thousand, and there is not even one day there to check.</p>
+</Exercise>
+
+On the right it is worse, because the answer looks believable. At 33 degrees the line predicts 40.8 thousand bikes. The four real days between 32 and 34 degrees had 21.3 thousand on average: in strong heat rentals fall. On all 39 hot days the line answered too much. Its MAE there is 12.53, worse than always answering the mean, 6.60.
+
+Using a model outside the values it learned from is called <Term id="estrapolazione">extrapolation</Term>. Sometimes you need it, but say so: no data support the answer.
+
+### A single day
+
+On 17 May 2018 it was 21 degrees in Seoul and it rained hard: 82.5 mm in a day. 3521 bikes went out. What happens if that day ends up among the six?
+
+<Demo id="lontano" title="The seventh day" manual>
+The triangle is the rainy day, rounded to 4 thousand bikes. Count it in and watch the line turn; the dashed one is the line from before. Then drag the triangle wherever you like.
+</Demo>
+
+The slope falls from 0.8 to 0.46, almost by half, because of one day in seven. The squares are the cause: a huge residual becomes a gigantic square, and to shrink it the line moves away from all the other days.
+
+A data point this far away is called an <Term id="valore-anomalo">outlier</Term>. Here it is not a measuring mistake: it is a real day, but of another kind. That is why we removed the rainy days from the start, and said so: the model holds for dry days. Removing a single one because it spoils the drawing would be cheating.
+
+<Exercise id="pull" kind="goal" demo="lontano" goal="flat">
+How much can a single day do? Count the seventh day in and take it where the slope drops below 0.3.
+
+  <p slot="explain">It takes a day at one of the ends: very warm and with hardly any bikes, for example 25 degrees and 0 bikes, or very cold and full of bikes. Near the mean temperature, 10 degrees, the same day moves the line up or down but hardly tilts it. At the ends it has leverage.</p>
+</Exercise>
+
+<Deepen title="Lines that are harder to pull">
+
+Some methods give less weight to large residuals. One is Huber’s: it uses the square for small residuals and the plain distance for large ones. In scikit-learn it is called `HuberRegressor`. With the seven days, rain included, it finds a slope of 0.69 instead of 0.46.
+
+It does not cure everything. If a third of all days are rainy they are no longer odd cases: the model has to be told whether it rains.
+
+</Deepen>
+
+### Four drawings, the same line
+
+In 1973 the statistician Francis Anscombe made up four sets of numbers. They have the same means, the same line and the same RMSE, at least to the second digit. If you only read these numbers, they look identical.
+
+<Demo id="anscombe" title="Anscombe’s four sets">
+At first you see the points of set one; of the others there is only the line, always the same. Each step brings in one more. The table gives the measures of all four.
+</Demo>
+
+Only in the first set does the line tell the story of the data well. Anscombe’s message still holds: before you believe a line, draw the points.
+
+### A cause?
+
+Warmer, more bikes. When two measurements move together we speak of <Term id="correlazione">correlation</Term>. It is easy to read a cause into it. But least squares know nothing about causes: they see two lists of numbers. Try swapping them.
+
+<Demo id="rovescio" title="From bikes to degrees" manual>
+These are the same 134 days. First the line predicts the bikes from the temperature; then swap the axes, and it predicts the temperature from the bikes.
+</Demo>
+
+<Exercise
+  id="cause" kind="choice"
+  options={[
+    { id: "both", text: "Yes, if the line follows the points well", why: "The line follows the points well in both directions. Giving bikes away does not change the weather." },
+    { id: "few", text: "No, but with more days you could tell", why: "With more days the line would be more precise, but the question would still have no answer." },
+    { id: "no", text: "No: the line does not say which causes which", right: true },
+  ]}
+>
+The line from bikes to degrees works as well as the other: for every thousand bikes more, 0.9 degrees more. If the city gives away a thousand rides tomorrow, will it be warmer?
+
+  <p slot="explain">Here the absurdity shows at once. In the sensible direction it shows less, but the same holds: warmth comes with longer days and different habits too, and the line cannot tell them apart. To speak of causes you need other evidence, such as an experiment.</p>
+</Exercise>
+
+## Exercises
+
+<Exercise
+  id="flat" kind="choice"
+  options={[
+    { id: "gift", text: "A 0 m² flat costs 30 thousand euros", why: "That is what the formula says, but there is no such thing as a 0 m² flat, and the data held nothing like it." },
+    { id: "metre", text: "Between 40 and 120 m², one more square metre usually goes with 2 thousand euros more", right: true },
+    { id: "cause", text: "If I make a flat 10 m² larger, its price is bound to rise by 20 thousand euros", why: "The line compares different flats. It does not say what happens to one if you change it." },
+  ]}
+>
+A line learns the price of the flats in a neighbourhood, all between 40 and 120 m². The result is price = 2 × area + 30, in thousands of euros. Which statement is justified?
+
+  <p slot="explain">The slope is read within the values of the data, and as a comparison between different cases. The intercept, 30, puts the line at the right height: it does not always have a meaning of its own.</p>
+</Exercise>
+
+<Exercise
+  id="bug" kind="choice"
+  options={[
+    { id: "start", text: "`let sum = 0;`", why: "It is right: the sum starts from zero." },
+    { id: "residual", text: "`const residual = y[i] - predict(x[i], a, b);`", why: "It is right: the true value minus the predicted one is the residual." },
+    { id: "add", text: "`sum = sum + residual;`", right: true },
+    { id: "return", text: "`return sum;`", why: "It is right: it hands over the sum when the loop is over." },
+  ]}
+>
+This function should give a line its score: the lower, the better. One of its lines of code is wrong, and the best score goes to a line drawn very high, far above all the points.
+
+```ts
+function sumOfSquares(x: number[], y: number[], a: number, b: number) {
+  let sum = 0;
+  for (let i = 0; i < x.length; i++) {
+    const residual = y[i] - predict(x[i], a, b);
+    sum = sum + residual;
+  }
+  return sum;
+}
+```
+
+What each sign means:
+
+- `let` and `const` give a value a name; `=` assigns it what is on the right.
+- `for` repeats the lines between curly brackets, once for each day.
+- `y[i]` is the true number of bikes on day `i`, `predict(x[i], a, b)` the one the line predicts.
+- `+` and `-` are addition and subtraction, `*` would be multiplication.
+- `return` hands over the result.
+
+Which line of code is wrong?
+
+  <p slot="explain">The square is missing: it should be `sum = sum + residual * residual`. As it is, the residuals keep their sign. A line far above the points has only negative ones, and the sum goes down as much as you like. With squares no line can go below zero.</p>
+</Exercise>
+
+<Exercise id="mae" kind="number" answer={3} unit="minutes">
+A model predicts how long a bus trip takes. On four new trips the residuals are 2, −5, 1 and −4 minutes. What is the MAE?
+
+  <p slot="explain">Without the sign: 2 + 5 + 1 + 4 = 12, and 12 / 4 = 3 minutes. With the signs the mean would be −1.5: it would say that the model tends to answer too much, not how far off it is.</p>
+</Exercise>
+
+## In practice
+
+<InPractice checked="2026-12-23">
+
+<Library name="Legendre, Nouvelles méthodes" url="https://archive.org/details/bub_gb_FRcOAAAAQAAJ" kind="founding" task="The first publication of least squares, for the orbits of comets. Adrien-Marie Legendre, 1805.">
+
+The method is in an appendix at the end of the book. Legendre applies it to the measurements of the meridian between Dunkirk and Barcelona.
+
+</Library>
+
+<Library name="Gauss, Theoria motus" url="https://archive.org/details/bub_gb_ORUOAAAAQAAJ" kind="founding" task="Least squares tied to the probability of errors. Carl Friedrich Gauss, 1809.">
+
+Gauss writes that he had been using the principle since 1795, ten years before Legendre. A dispute followed over who had got there first. The book also explains when the method gives the most probable answer: if the errors follow a bell shape, many small and few large.
+
+</Library>
+
+<Library name="Galton, Regression towards Mediocrity" url="https://doi.org/10.2307/2841583" kind="founding" task="Where the word “regression” comes from. Francis Galton, 1886.">
+
+Galton compared the height of parents with that of their adult children. The children of very tall parents were tall, but on average less so than their parents; for very short ones the opposite held. He called this return towards the mean “regression”, and the name stuck to the method. Today we know it happens whenever two measurements are linked, but not completely. Galton was looking for laws of human heredity, and in 1883 he had coined the word “eugenics”: the idea of improving the human species by deciding who should have children. That idea has been used to justify discrimination and violence. The mathematics of the line does not depend on it, but the history should be known.
+
+</Library>
+
+<Library name="scikit-learn" url="https://scikit-learn.org/stable/modules/linear_model.html" kind="today" status="active" version="1.10.0" task="LinearRegression: least squares in Python, with one feature or many.">
+
+It is the first model to try when the answer is a number: it learns in an instant and you can read it. If a more complicated model does not beat it, keep the line.
+
+</Library>
+
+Here are the six days in Python. `coef_` is the slope, `intercept_` the intercept. Each temperature has square brackets of its own because a day can have more than one feature.
+
+```python
+from sklearn.linear_model import LinearRegression
+
+x = [[-6], [4], [9], [13], [17], [23]]
+y = [6, 12, 18, 22, 19, 31]
+
+model = LinearRegression()
+model.fit(x, y)
+
+print(model.coef_)            # [0.8]
+print(model.intercept_)       # 9.999999999999995
+print(model.predict([[18]]))  # [24.4]
+```
+
+The code does not run on this page. We ran it on 23 December 2026 with scikit-learn 1.10.0 and Python 3.13: the comments show the results. The intercept is 10: the computer keeps a limited number of digits, and the last roundings show. On the 134 days too the line is ours, and `mean_absolute_error` and `root_mean_squared_error` give the same errors on the 66 test days.
+
+The data are “Seoul Bike Sharing Demand”, published under the CC BY 4.0 licence. They hold one row for each hour: we added up the bikes and took the mean of the temperature of each day.
+
+</InPractice>
+
+## Where it comes from, where it leads
+
+In the first lesson a model with a single number learned by trying every threshold. Here the numbers are two, and you cannot try them all: between two lines there is always another one. The map of the errors changed the question. No longer “which one do I try?” but “where is the bottom?”.
+
+| Way | Sum of squares on the six days |
+| --- | --- |
+| Always answering the mean, without looking at the temperature | 366 |
+| Choosing by eye, like the line the animation starts from: 0.5 and 12 | 86 |
+| Working out the bottom with least squares: 0.8 and 10 | 33.2 |
+
+The line is two centuries old and is used every day. It is a good choice when the data are few, when the answer rises or falls steadily, and when you have to explain the result to somebody. It is not enough when the relation bends, as on the hot days.
+
+### What to read now
+
+Here a formula gave the bottom of the valley in one go. That is rare luck. With many models, neural networks to begin with, the map of the errors has thousands or billions of axes and no formula points to its bottom. What do you do if you are in a valley, in the fog, and can only feel the slope under your feet? You go down one step at a time. That is the idea of the next lesson, <LessonTitle id="discesa-del-gradiente" />, here in the course <CourseTitle of="discesa-del-gradiente" />.
+
+### How the method evolves
+
+Temperature alone does not know whether it is raining or a holiday. The first step forward is to give the model more features, each with a slope of its own: the method of least squares stays the same, the drawing does not, because it would need an axis for each measurement. Another road is to leave the line and go by questions: a <Concept id="albero-decisionale">decision tree</Concept> can predict a number too, answering in each leaf the mean of the data that reach it. And a tree follows the fall of the hot days well, as long as it has seen them.

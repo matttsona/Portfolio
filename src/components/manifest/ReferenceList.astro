@@ -1,0 +1,103 @@
+---
+import type { ManifestData } from "../../contents/manifest/types";
+import type { ManifestId } from "../../contents/manifest.config";
+import { DATA } from "../../contents/manifest/registry";
+import { localize, t } from "../../i18n";
+import Localized from "./Localized.astro";
+
+interface Props {
+  id: ManifestId;
+}
+const { id } = Astro.props;
+const data: ManifestData = DATA[id];
+const groups = data.referenceGroups
+  .map((group) => ({ group, items: data.references.filter((r) => r.group === group) }))
+  .filter(({ items }) => items.length > 0);
+const numberOf = (key: string) => data.chapters.indexOf(key) + 1;
+---
+
+<section class="references" {...localize("manifest.references", "aria-label")}>
+  <Localized as="h2" it={t("manifest.references", "it")} en={t("manifest.references", "en")} />
+  {
+    groups.map(({ group, items }) => (
+      <div class="group">
+        <Localized as="h3" it={data.groupLabels[group].it} en={data.groupLabels[group].en} />
+        <ul>
+          {items.map((ref) => (
+            <li>
+              <a href={ref.url} rel="noopener noreferrer" target="_blank">
+                <Localized it={ref.title.it} en={ref.title.en} />
+              </a>
+              <span class="meta">
+                {ref.org}, {ref.year}
+                {ref.doi && <> · DOI {ref.doi}</>}
+              </span>
+              <Localized as="span" class="note" it={ref.note.it} en={ref.note.en} />
+              <span class="meta cited">
+                {ref.cited.map((key) => numberOf(key)).filter((n) => n > 0).map((n, i) => (
+                  <>
+                    {i > 0 && ", "}
+                    <a href={`#${n}`}>{n}</a>
+                  </>
+                ))}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))
+  }
+</section>
+
+<style>
+  .references {
+    border-top: 1px solid var(--line);
+    padding-block: 2.5rem;
+  }
+  .references :global(h2) {
+    margin: 0 0 1.5rem;
+    font-size: 1.5rem;
+    font-weight: 400;
+  }
+  .references :global(h3) {
+    margin: 2rem 0 0.75rem;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  li {
+    display: grid;
+    gap: 0.25rem;
+    padding-block: 0.875rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+  li > a {
+    color: var(--foreground);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    overflow-wrap: anywhere;
+  }
+  .references :global(.note),
+  .meta {
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+  .cited:not(:empty)::before {
+    content: "§ ";
+  }
+  .cited:empty {
+    display: none;
+  }
+  .cited a {
+    color: var(--muted);
+  }
+</style>

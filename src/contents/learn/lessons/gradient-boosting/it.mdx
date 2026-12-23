@@ -1,0 +1,422 @@
+import model from "./model.ts?raw";
+
+Nella lezione <LessonTitle id="foresta-casuale" /> ogni albero cresce per conto suo, e nessuno sa che cosa hanno sbagliato gli altri. Qui gli alberi si mettono in fila: ognuno guarda gli errori rimasti e ne corregge un pezzo. È il metodo da provare per primo, spesso, quando i dati stanno in una tabella.
+
+## Prova a mano
+
+Torniamo alle bici a noleggio di Seul della lezione <LessonTitle id="regressione-lineare" />. La retta falliva nei giorni caldi: oltre i 25 gradi i noleggi calano, e una retta non sa piegarsi. Ecco sei giorni veri senza pioggia, due dei quali molto caldi. I numeri sono arrotondati.
+
+| Temperatura media, °C | Bici noleggiate, migliaia |
+| --- | --- |
+| −4 | 7 |
+| 6 | 19 |
+| 14 | 27 |
+| 22 | 31 |
+| 29 | 28 |
+| 31 | 20 |
+
+La risposta più semplice è sempre la stessa: la media. La somma delle bici è 132, e 132 / 6 = 22. Sbaglia parecchio, ma sappiamo di quanto. Il <Concept id="residuo">residuo</Concept> di ogni giorno è il numero vero meno la previsione: −15, −3, 5, 9, 6 e −2.
+
+Ora l’idea della lezione. Quei residui sono numeri, come le bici. Possiamo farli imparare a un altro modello, molto piccolo: un albero con una domanda sola, «fa almeno tot gradi?». Si chiama <Term id="ceppo">ceppo</Term>, in inglese «<En>stump</En>». A chi risponde no assegna un numero, a chi risponde sì un altro.
+
+Quale numero? La media dei residui di quel gruppo, perché la media è la risposta con la somma dei quadrati più bassa. Un albero che in ogni foglia risponde una media si chiama <Term id="albero-di-regressione">albero di regressione</Term>.
+
+<Demo id="a-mano" title="Dove tagliare" manual>
+Il tratteggio è la media, i numeri accanto ai giorni sono i residui. Scegli il taglio: la linea continua è la media corretta, a sinistra e a destra. Sotto leggi la somma dei quadrati dei residui, prima e dopo la correzione.
+</Demo>
+
+<Exercise id="first" kind="goal" demo="a-mano" goal="first">
+Trova il taglio che lascia la somma dei quadrati più bassa.
+
+  <p slot="explain">È 1 grado: la somma scende da 380 a 110. Il giorno a −4 gradi ha il residuo più grande, e isolarlo toglie l’errore più grosso. Con 10 gradi resta 137. L’algoritmo fa la stessa cosa: prova tutti i tagli e tiene il migliore, come nella lezione <LessonTitle id="albero-decisionale" />, con la somma dei quadrati al posto dell’indice di Gini.</p>
+</Exercise>
+
+## Correggere un pezzo alla volta
+
+Il ceppo migliore dice: sotto 1 grado −15, sopra +3. Potremmo sommare tutta la correzione alla media. Invece ne sommiamo solo una parte, qui metà: è la <Term id="quota">quota</Term>, un numero fra 0 e 1 che scegli tu. In inglese si chiama «<En>learning rate</En>», <Concept id="tasso-di-apprendimento">tasso di apprendimento</Concept>. Fra poco vedrai perché conviene essere prudenti.
+
+A −4 gradi la previsione diventa 22 + 0,5 × (−15) = 14,5. Negli altri giorni 22 + 0,5 × 3 = 23,5. I residui adesso sono più piccoli, ma ci sono ancora. Allora si ricomincia: residui nuovi, un albero nuovo che li impara, un’altra mezza correzione.
+
+<Demo id="giri" title="Tre giri, un passo alla volta">
+Ogni giro ha tre passi: i residui, l’albero che li impara, la quota che si aggiunge. La linea continua è la previsione; la trama è la correzione che l’albero propone. Sotto c’è il conto di ogni giorno. Il cursore cambia la quota.
+</Demo>
+
+Guarda dove tagliano i tre alberi: a 1 grado, a 10, a 30. Il terzo ha scoperto da solo che nel giorno più caldo le bici calano. La somma dei quadrati scende a ogni giro: 380, 177,5, 96,5, 74.
+
+<Exercise id="target" kind="number" answer={3.5} unit="mila bici">
+Dopo il primo giro la previsione a 14 gradi è 23,5. Le bici vere erano 27. Quale numero deve imparare il secondo albero per quel giorno?
+
+  <p slot="explain">Il residuo: 27 − 23,5 = 3,5. Dal secondo giro in poi nessun albero vede più il 27: vede solo quello che manca.</p>
+</Exercise>
+
+<Exercise id="add" kind="number" answer={18.2} tolerance={0.001} unit="mila bici">
+In un altro giorno la previsione è 20. Il nuovo albero risponde −6, e la quota è 0,3. Qual è la nuova previsione?
+
+  <p slot="explain">20 + 0,3 × (−6) = 20 − 1,8 = 18,2.</p>
+</Exercise>
+
+Mettere in fila modelli deboli, ognuno attento agli errori rimasti, si chiama «<En>boosting</En>», che vuol dire rinforzo. Quando ogni passo scende lungo la pendenza dell’errore, il metodo è il <Term id="gradient-boosting">gradient boosting</Term>. Il perché di «gradient» arriva tra poco.
+
+## Su giorni veri
+
+I giorni in cui il servizio ha funzionato per 24 ore sono 352. Li dividiamo una volta per tutte, seguendo il calendario: di ogni cinque giorni, tre vanno all’<Concept id="dati-di-addestramento">addestramento</Concept>, uno alla <Concept id="dati-di-validazione">validazione</Concept>, uno al <Concept id="dati-di-test">test</Concept>. Il test resta chiuso fino alla fine.
+
+Per poter disegnare, usiamo per ora solo la temperatura e solo i giorni senza pioggia né neve, caldi compresi: 141 di addestramento e 52 di validazione. Gli alberi fanno al massimo due domande in fila. L’errore è l’<Concept id="rmse">RMSE</Concept>, in migliaia di bici.
+
+<Demo id="vera" title="La previsione prende forma">
+Nel primo disegno i punti sono i giorni di addestramento, i cerchietti quelli di validazione, la linea è la previsione. Nel secondo i due errori: tratteggiato sui giorni visti, continuo su quelli mai visti. Il cerchio segna il punto più basso.
+</Demo>
+
+Con la quota a 0,3 bastano 10 alberi: la linea sale, si ferma, e nei giorni caldi scende. L’RMSE in validazione passa da 9,90 a 3,93. La retta, sugli stessi giorni, si ferma a 5,23.
+
+Poi le due linee si separano. L’errore sui giorni visti continua a scendere. Quello sui giorni nuovi risale: con 100 alberi è 4,64. La previsione si riempie di scalini che inseguono singoli giorni: è <Concept id="overfitting">overfitting</Concept>.
+
+<Exercise
+  id="forest" kind="choice"
+  options={[
+    { id: "same", text: "Niente di grave, come nella foresta: è solo un voto in più", why: "Nella foresta gli alberi si mediano. Qui si sommano: ognuno cambia la previsione." },
+    { id: "learn", text: "Impara quello che resta nei residui, anche se è caso", right: true },
+    { id: "stop", text: "Non cambia niente: i residui sono finiti", why: "I residui non sono zero: due giorni con la stessa temperatura possono avere bici molto diverse." },
+  ]}
+>
+Dopo 10 alberi la previsione segue già la curva. Che cosa fa l’undicesimo albero, e il centesimo?
+
+  <p slot="explain">Ogni albero deve trovare qualcosa nei residui. Quando la parte regolare è finita restano le stranezze dei singoli giorni, e impara quelle.</p>
+</Exercise>
+
+## La quota e il numero di alberi
+
+La foresta sopporta qualunque numero di alberi, il boosting no. La differenza è nel modo di metterli insieme. Nella foresta ogni albero cresce senza sapere degli altri, e la risposta è una media: aggiungendone altri, la media si assesta. Nel boosting la risposta è una somma, e ogni albero nasce apposta per ridurre l’errore di addestramento. Più ne aggiungi, più la previsione si stringe intorno ai giorni già visti.
+
+<Demo id="quota" title="Trecento alberi, quattro modi">
+Tre quote diverse e una foresta, sugli stessi giorni. Sale l’errore in validazione? Guarda quando, e quanto in fretta.
+</Demo>
+
+- Con quota 1 il punto più basso arriva subito, a 9 alberi, con 4,02. Poi l’errore schizza a 5,10.
+- Con 0,3 arriva a 10 alberi, con 3,93.
+- Con 0,1 arriva a 38, con 3,97, e la risalita è lenta.
+- La foresta non risale: a 300 alberi è a 4,52. Qui è meno precisa, perché i suoi alberi interi hanno già imparato a memoria i giorni. Ma aggiungerne altri non la peggiora.
+
+Quota e numero di alberi vanno quindi scelti insieme: passi più corti chiedono più alberi. In cambio, con passi corti nessun albero da solo può fare molti danni, ed è più facile fermarsi vicino al punto giusto. Un valore piccolo, 0,1 o meno, è il consiglio abituale.
+
+E quando ci si ferma? Lo dicono i dati di validazione. A ogni albero si misura l’errore lì. Se per un po’ non fa un nuovo minimo ci si ferma, e si tengono gli alberi fino al punto più basso. È l’<Term id="arresto-anticipato">arresto anticipato</Term>. Quanti alberi aspettare è la <Term id="pazienza">pazienza</Term>.
+
+<Exercise id="patience" kind="number" answer={4} unit="alberi">
+Dopo ogni albero l’errore in validazione è, in ordine: 9; 7; 6; 5; 5,5; 6; 5,2; 4,8. La pazienza è 3. Quanti alberi tieni?
+
+  <p slot="explain">Il minimo è 5, con 4 alberi. I tre seguenti non lo battono, quindi dopo il settimo ci si ferma e se ne tengono 4. L’ottavo sarebbe andato meglio, ma non lo sapremo mai: per questo una pazienza troppo corta è rischiosa. Di solito si aspettano decine di alberi.</p>
+</Exercise>
+
+## Perché «gradient»
+
+Nella lezione <LessonTitle id="discesa-del-gradiente" /> si scende lungo l’errore un passo alla volta. A ogni passo si guarda da che parte scende, e ci si sposta un po’ di lì. Si spostavano i <Concept id="parametro">parametri</Concept>. Qui si spostano le previsioni.
+
+Prendi il giorno a −4 gradi: bici vere 7, previsione 22, errore al quadrato 15 × 15 = 225. Se la previsione scende di 1, l’errore diventa 14 × 14 = 196: ne toglie 29. A 14 gradi invece la previsione è 22 e le bici 27, quindi conviene salire: 5 × 5 = 25 diventa 4 × 4 = 16, e ne toglie 9.
+
+Il segno del residuo dice da che parte andare; la sua grandezza dice quanto è ripida la discesa. Con l’errore al quadrato, i residui sono proprio la direzione in discesa. E la quota è la lunghezza del passo.
+
+Resta un problema: conosciamo la direzione solo nei giorni di addestramento. Per un giorno nuovo non c’è residuo. A questo serve l’albero: impara le direzioni dai giorni visti, e le estende a tutte le temperature.
+
+<Exercise
+  id="sign" kind="choice"
+  options={[
+    { id: "same", text: "Lo stesso risultato: il segno si perde nel quadrato", why: "Il quadrato serve a misurare l’errore. Qui il residuo viene imparato e sommato, con il suo segno." },
+    { id: "slower", text: "Impara più piano", why: "La lunghezza dei passi è la stessa. È la direzione a essere sbagliata." },
+    { id: "away", text: "Si allontana dai dati a ogni albero", right: true },
+  ]}
+>
+Qualcuno scrive il residuo al contrario: previsione meno valore vero. Tutto il resto è uguale. Che cosa succede?
+
+  <p slot="explain">Dove la previsione è troppo alta il residuo rovesciato è positivo, e l’albero la fa salire ancora. È come risalire il pendio: l’errore cresce a ogni passo.</p>
+</Exercise>
+
+<Deepen title="Il conto della pendenza, e altri errori">
+
+Prendi metà del quadrato, (y − F)² / 2, dove F è la previsione. La metà serve solo a semplificare il conto. Quanto è ripido in F = 22, con y = 7? Misuralo poco sopra e poco sotto: a 23 vale 128, a 21 vale 98. In 2 passi cambia di 30, cioè 15 per ogni unità. È il residuo, con il segno opposto: −(7 − 22) = 15. Vale sempre: la pendenza di (y − F)² / 2 è F − y. Per scendere sposti F seguendo il segno di y − F: in su se è positivo, in giù se è negativo.
+
+La forza dell’idea è che l’errore si può cambiare. L’algoritmo resta lo stesso, cambia solo il numero da imparare:
+
+- Con la distanza semplice, |y − F|, la pendenza è uguale ovunque: conta solo il segno. Gli alberi imparano +1 e −1, e poi ogni foglia risponde la mediana dei suoi residui, cioè quello di mezzo. I giorni strani pesano meno.
+- Per una risposta sì o no serve un altro errore, che trovi nel prossimo riquadro.
+
+</Deepen>
+
+<Deepen title="Rispondere sì o no">
+
+Una probabilità sta fra 0 e 1: se ci sommi correzioni, prima o poi esci. Il trucco è sommare su un’altra scala. Dividi la probabilità di un sì per quella di un no, poi fai il logaritmo naturale, `ln`: l’esponente da dare al numero 2,718… per ottenere quel rapporto. Il risultato si chiama <Term id="log-odds">log-odds</Term>, e può essere un numero qualunque.
+
+Quattro messaggi, tre sono spam. La prima risposta è uguale per tutti: probabilità 0,75, rapporto 0,75 / 0,25 = 3, log-odds ln 3 = 1,099.
+
+Il residuo è il valore vero meno la probabilità: 1 − 0,75 = 0,25 per ogni spam, 0 − 0,75 = −0,75 per l’altro. È ancora la direzione in discesa, per l’errore che si usa di solito con le probabilità, la «<En>log loss</En>».
+
+Un albero isola i tre spam. La sua foglia non risponde la media dei residui: siccome la scala è un’altra, risponde la loro somma divisa per la somma di p × (1 − p). Cioè 0,75 / (3 × 0,1875) = 1,333. Con quota 0,1 il log-odds diventa 1,099 + 0,133 = 1,232, e tornando indietro la probabilità è 0,774. Un po’ più sicuro di prima.
+
+</Deepen>
+
+## La formula
+
+La prima riga dice che cosa impara l’albero numero `m`.
+
+<Formula
+  words="Il residuo di un giorno è il valore vero meno la previsione fatta dagli alberi precedenti."
+  legend={[
+    { symbol: "r", sign: "rᵢ", text: "il residuo del giorno i: il numero che il nuovo albero deve imparare" },
+    { symbol: "y", sign: "yᵢ", text: "le bici noleggiate davvero nel giorno i, in migliaia" },
+    { symbol: "F", sign: "Fₘ₋₁", text: "la previsione prima del giro m, cioè dopo m − 1 alberi. F₀ è la media" },
+    { symbol: "x", sign: "xᵢ", text: "il giorno i: qui la sua temperatura" },
+  ]}
+>
+  <math display="block" style="font-size: min(1em, 5.4vw)"><msub data-symbol="r"><mi>r</mi><mi>i</mi></msub><mo>=</mo><msub data-symbol="y"><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub data-symbol="F"><mi>F</mi><mrow><mi>m</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>(</mo><msub data-symbol="x"><mi>x</mi><mi>i</mi></msub><mo>)</mo></math>
+</Formula>
+
+La seconda dice come si aggiorna la previsione.
+
+<Formula
+  words="La nuova previsione è quella di prima, più una quota della risposta del nuovo albero."
+  legend={[
+    { symbol: "Fnew", sign: "Fₘ", text: "si legge «F con m»: la previsione dopo m alberi" },
+    { symbol: "x", sign: "x", text: "un giorno qualunque, anche mai visto" },
+    { symbol: "F", sign: "Fₘ₋₁", text: "la previsione dopo m − 1 alberi" },
+    { symbol: "nu", sign: "ν", text: "si legge «ni», è una n greca: la quota, fra 0 e 1" },
+    { symbol: "h", sign: "hₘ", text: "l’albero numero m, cresciuto sui residui; hₘ(x) è la sua risposta per x" },
+  ]}
+>
+  <math display="block" style="font-size: min(1em, 5vw)"><msub data-symbol="Fnew"><mi>F</mi><mi>m</mi></msub><mo>(</mo><mi data-symbol="x">x</mi><mo>)</mo><mo>=</mo><msub data-symbol="F"><mi>F</mi><mrow><mi>m</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>(</mo><mi>x</mi><mo>)</mo><mo>+</mo><mi data-symbol="nu">ν</mi><mo>⁢</mo><msub data-symbol="h"><mi>h</mi><mi>m</mi></msub><mo>(</mo><mi>x</mi><mo>)</mo></math>
+</Formula>
+
+Con i sei giorni, a −4 gradi: 22 + 0,5 × (−15) + 0,5 × (−6) + 0,5 × 1 = 12. La previsione finale è questo: la media, più una quota di ogni albero.
+
+## Il codice
+
+Le animazioni usano le funzioni che seguono. Prima i dati e le impostazioni, che puoi cambiare: `share` è la quota, `trees` il numero di alberi, `depth` quante domande in fila può fare ognuno.
+
+<CodePanel
+  demo="codice" title="Dati e impostazioni" source={model} region="settings" symbols={{ x: "x", y: "y", share: "nu" }}
+  params={[
+    { name: "x", least: 6, most: 6, min: -10, max: 33, label: "Temperature", hint: "In x servono 6 temperature fra -10 e 33, separate da virgole." },
+    { name: "y", least: 6, most: 6, min: 0, max: 40, label: "Bici noleggiate, migliaia", hint: "In y servono 6 numeri fra 0 e 40, separati da virgole." },
+    { name: "share", min: 0.05, max: 1, label: "Quota", hint: "share è un numero fra 0.05 e 1." },
+    { name: "trees", min: 1, max: 100, whole: true, label: "Alberi", hint: "trees è un numero intero fra 1 e 100." },
+    { name: "depth", min: 1, max: 5, whole: true, label: "Domande in fila", hint: "depth è un numero intero fra 1 e 5." },
+  ]}
+/>
+
+<Demo id="codice" title="Il boosting sui tuoi dati">
+La linea è la previsione dopo tutti gli alberi. Cambia i numeri nel riquadro qui sopra o con i cursori. Con i comandi puoi tornare indietro, albero per albero, fino alla media.
+</Demo>
+
+<Exercise id="memory" kind="goal" demo="codice" goal="memory">
+Con 3 alberi la somma dei quadrati è 74. Portala sotto 1 senza toccare i sei giorni.
+
+  <p slot="explain">Ci riesci in molti modi: per esempio quota 0,5, 10 alberi e 2 domande in fila. La linea adesso passa per tutti i punti. Ma è un buon modello? Ha imparato a memoria sei giorni, e l’errore di addestramento non può dirtelo.</p>
+</Exercise>
+
+Il cuore sono poche righe. `mean` è la media. Il ciclo `for` fa un giro per ogni albero.
+
+- `residuals` è la lista dei residui: per ogni giorno, `day.y`, le bici vere, meno `F[i]`, la previsione fino a quel momento. `days.map(…)` fa lo stesso conto per ogni giorno.
+- `growTree` fa crescere un albero su quei residui, e `row.push(h)` lo mette in fondo alla fila.
+- La riga `F = …`, dopo `row.push(h)`, è la formula: a ogni previsione aggiunge `share` per la risposta dell’albero.
+
+<CodePanel demo="codice" title="Il boosting" source={model} region="boost" symbols={{ residuals: "r", share: "nu", h: "h", F: "F" }} />
+
+Per un giorno nuovo si parte dalla media e si percorre la fila.
+
+<CodePanel demo="codice" title="La previsione" source={model} region="predict" symbols={{ x: "x", share: "nu", h: "h", F: "Fnew" }} />
+
+<Deepen title="L’albero e l’arresto anticipato">
+
+`growTree` usa sé stessa: trova il taglio migliore con `bestCut`, divide i giorni in due, e fa crescere un albero più basso su ogni parte. Quando `depth` arriva a 0, o nessun taglio serve, resta una foglia con la media.
+
+<CodePanel demo="codice" title="Un albero di regressione" source={model} region="grow" />
+
+`learn` fa andare avanti il boosting e intanto misura l’errore sui giorni di validazione, `fresh`. In `kept` tiene il numero di alberi del punto più basso. Quando ne sono passati `patience` senza un nuovo minimo, `return` chiude tutto.
+
+<CodePanel demo="colonne" title="L’arresto anticipato" source={model} region="stop" />
+
+</Deepen>
+
+## Tutte le colonne
+
+Con una colonna sola il boosting ha poco da scoprire. Ora prendiamo tutti i 352 giorni, pioggia e neve comprese, e sette colonne: temperatura, umidità, sole, pioggia, neve, giorno libero (sabato, domenica o festa) e numero del giorno, contato dal 1º dicembre 2017. I giorni di addestramento sono 212, quelli di validazione 70.
+
+Quante domande in fila deve fare ogni albero? Un ceppo guarda una colonna sola, quindi la somma dei ceppi tratta ogni colonna per conto suo. Con due domande in fila un albero può dire «piove, e fa caldo», e correggere solo quei giorni. Più domande, più combinazioni, e più rischio di inseguire il caso. Di solito ne bastano poche, perché ci pensano gli altri alberi a completare il lavoro.
+
+<Demo id="colonne" title="Scegli con la validazione">
+Scegli quante domande in fila e quale quota: gli alberi si fermano da soli, con una pazienza di 50. La linea continua è l’errore in validazione, quella tratteggiata sull’addestramento. Ogni prova finisce nella tabella.
+</Demo>
+
+<Exercise id="settings" kind="goal" demo="colonne" goal="low">
+Trova una coppia con l’RMSE in validazione sotto 2,15.
+
+  <p slot="explain">È una sola: 4 domande con quota 0,1, che arriva a 2,14 con 94 alberi. Subito dopo vengono due coppie a 2,20: 3 domande con quota 0,05 e 5 domande con quota 0,1. I ceppi si fermano a 2,43: qualche combinazione fra le colonne conta davvero. Fra le prove migliori invece le differenze sono piccole, e potrebbero essere un caso.</p>
+</Exercise>
+
+## La prova finale
+
+Anche gli altri modelli hanno scelto le loro impostazioni sulla validazione: per l’albero 6 domande in fila, per la foresta 2 colonne a ogni nodo, con 100 alberi. La retta ha una pendenza per ogni colonna. Solo adesso apriamo i 70 giorni di test, una volta.
+
+<Demo id="prova" title="Settanta giorni mai visti" manual>
+Ogni punto è un giorno di test, da dicembre a novembre. Il bastoncino arriva fino alla previsione: più è corto, meglio è. Cambia modello.
+</Demo>
+
+| Modello | RMSE sul test | MAE sul test | RMSE medio su cento divisioni |
+| --- | --- | --- | --- |
+| Sempre la media | 9,79 | 8,79 | 10,01 |
+| Retta | 4,18 | 3,43 | 4,38 |
+| Albero | 3,26 | 2,39 | 3,60 |
+| Foresta | 2,46 | 1,90 | 2,60 |
+| Boosting | 2,32 | 1,65 | 2,49 |
+
+Il boosting vince, ma di poco sulla foresta. Per non fidarci di una divisione sola ne abbiamo sorteggiate cento, e ogni volta abbiamo rifatto tutto, scelte comprese. Il boosting ha un RMSE più basso della foresta 69 volte su 100. È un vantaggio vero, non una garanzia.
+
+### Quando vince la retta
+
+C’è un trucco nascosto in questa prova. I giorni di test stanno in mezzo a quelli visti: il giorno prima e il giorno dopo aiutano. Serve a riempire i buchi, non a prevedere il futuro. Rifacciamola in ordine di tempo: si impara dai primi 212 giorni, si sceglie sui 70 seguenti, si giudica sugli ultimi 70, in autunno.
+
+| Modello | RMSE sugli ultimi 70 giorni |
+| --- | --- |
+| Retta | 3,13 |
+| Foresta | 3,65 |
+| Boosting | 6,19 |
+| Albero | 6,78 |
+
+L’RMSE del boosting è quasi il doppio di quello della retta. Una ragione: durante l’anno i noleggi sono cresciuti, e la retta prolunga quella crescita. Un albero non può: risponde con medie di giorni già visti, e oltre l’ultima soglia dà sempre lo stesso numero.
+
+C’è una seconda ragione. Qui le impostazioni si scelgono sui giorni d’estate, e il boosting si ferma dopo soli 10 alberi: le sue previsioni restano vicine alla media dei primi mesi. In autunno risponde in media 4,45 mila bici meno del vero. Nemmeno la foresta sa prolungare, ma qui sbaglia meno.
+
+Non prendere questa classifica come una regola. Se la retta impara da tutti i primi 282 giorni, estate compresa, il suo RMSE sugli ultimi 70 sale da 3,13 a 6,78. Anche <Concept id="estrapolazione">estrapolare</Concept> è un rischio, e basta poco perché vada male. Quello che resta vero è il metodo: se devi prevedere il futuro, metti alla prova i modelli in ordine di tempo.
+
+<Exercise
+  id="beyond" kind="choice"
+  options={[
+    { id: "grows", text: "Molte meno: con il caldo i noleggi calano", why: "Sarebbe sensato, ma l’albero non prolunga la discesa: oltre l’ultima soglia non ha altre domande." },
+    { id: "same", text: "Le stesse che a 34 gradi", right: true },
+    { id: "zero", text: "Nessuna risposta: non ha mai visto 45 gradi", why: "Risponde sempre, e niente nella risposta ti avverte." },
+  ]}
+>
+Il giorno più caldo dell’addestramento ha 33,4 gradi. Il boosting con la sola temperatura quante bici prevede a 45 gradi?
+
+  <p slot="explain">Tutte le soglie stanno fra i valori visti. A 34 e a 45 gradi un giorno risponde «sì» alle stesse domande, finisce nelle stesse foglie e riceve lo stesso numero.</p>
+</Exercise>
+
+## Quando usarlo
+
+Conviene quando:
+
+- i dati sono in tabella, con colonne di tipo diverso e almeno qualche centinaio di righe;
+- le colonne contano in combinazione, e la relazione curva o ha dei salti;
+- un errore più basso vale il tempo di provare le impostazioni.
+
+Meglio altro quando:
+
+- devi spiegare la risposta su un foglio: il nostro modello ha 94 alberi e 1172 domande. Un albero solo o una retta si leggono;
+- devi andare oltre i valori visti, per esempio in avanti nel tempo;
+- hai poche decine di righe, o poco tempo per regolare. Una foresta perdona di più: non c’è un numero di alberi oltre il quale peggiora;
+- i dati sono immagini, suoni o testi. Un pixel da solo non dice quasi niente, e le domande su una colonna alla volta non trovano un gatto.
+
+Anche qui puoi chiedere quali colonne contano, con l’<Concept id="importanza-delle-caratteristiche">importanza delle caratteristiche</Concept>. Le avvertenze sono quelle della foresta: importante per il modello non vuol dire causa.
+
+<Exercise
+  id="tool" kind="choice"
+  options={[
+    { id: "photos", text: "Riconoscere la razza di un cane da una foto", why: "I dati sono pixel, non colonne con un significato: lì si usano le reti neurali." },
+    { id: "clients", text: "Prevedere quali di 50 mila clienti disdiranno, da età, contratto, consumi e reclami", right: true },
+    { id: "rule", text: "Prevedere il peso di una cassa di mele dal numero di mele", why: "Qui basta una retta: ogni mela aggiunge circa lo stesso peso." },
+  ]}
+>
+In quale problema proveresti per primo il gradient boosting?
+
+  <p slot="explain">Tante righe, colonne di tipo diverso, combinazioni che contano: è il suo terreno. Prova comunque anche una foresta e un modello semplice. Se il boosting non li batte in modo chiaro, tieni quello più facile da regolare o da spiegare.</p>
+</Exercise>
+
+## In pratica
+
+<InPractice checked="2026-12-23">
+
+<Library name="The strength of weak learnability" url="https://doi.org/10.1007/BF00116037" kind="founding" task="La domanda da cui nasce il boosting, e la prima risposta. Robert Schapire, 1990.">
+
+Un modello che fa appena meglio del caso può diventare quanto si vuole preciso? Schapire dimostrò di sì, concentrando ogni nuovo modello sui casi più difficili. Con Yoav Freund, nel 1997, descrisse [AdaBoost](https://doi.org/10.1006/jcss.1997.1504), che a ogni giro dà più peso agli esempi sbagliati.
+
+</Library>
+
+<Library name="Greedy function approximation" url="https://doi.org/10.1214/aos/1013203451" kind="founding" task="Il gradient boosting di questa lezione. Jerome Friedman, 2001.">
+
+Friedman lesse il boosting come una discesa: ogni albero è un passo nella direzione che riduce l’errore. Così lo stesso algoritmo vale per errori diversi, dai quadrati alle probabilità.
+
+</Library>
+
+<Library name="XGBoost" url="https://xgboost.readthedocs.io/en/stable/" kind="today" status="active" version="3.5.0" task="La libreria che ha portato il metodo su dati molto grandi. Tianqi Chen e Carlos Guestrin, 2016.">
+
+Aggiunge all’errore una penalità per gli alberi complicati: troppe foglie, o risposte troppo grandi. Se in una riga manca un valore, impara da che parte mandarla.
+
+</Library>
+
+<Library name="LightGBM" url="https://lightgbm.readthedocs.io/en/latest/" kind="today" status="active" version="4.7.0" task="Pensata per la velocità su molte righe.">
+
+Raggruppa i valori di ogni colonna in intervalli, così ha meno soglie da provare. Fa crescere ogni albero dalla foglia che promette di più, invece che un livello alla volta. Con pochi dati, avverte la sua documentazione, questo può portare a overfitting.
+
+</Library>
+
+<Library name="CatBoost" url="https://catboost.ai/docs/" kind="today" status="active" version="1.2.10" task="Pensata per le colonne che contengono categorie, come una città o una professione.">
+
+Le trasforma in numeri da sola. Lo fa in un ordine che impedisce a ogni riga di sbirciare la propria risposta, una <Concept id="fuga-di-dati">fuga di dati</Concept> che gli autori trovano nelle altre librerie del 2017.
+
+</Library>
+
+<Library name="scikit-learn" url="https://scikit-learn.org/stable/modules/ensemble.html" kind="today" status="active" version="1.10.0" task="Due versioni nella stessa libreria: una esatta, una veloce.">
+
+`GradientBoostingRegressor` prova tutte le soglie, ed è adatto a pochi dati. `HistGradientBoostingRegressor`, ispirato a LightGBM, usa al massimo 255 intervalli e accetta i valori mancanti: con decine di migliaia di righe può essere molte volte più veloce. Per rispondere con una categoria al posto di `Regressor` si scrive `Classifier`.
+
+</Library>
+
+Ecco i sei giorni in Python, con le stesse impostazioni di prima. `n_estimators` è il numero di alberi, `learning_rate` la quota, `max_depth` le domande in fila.
+
+```python
+from sklearn.ensemble import GradientBoostingRegressor
+
+x = [[-4], [6], [14], [22], [29], [31]]
+y = [7, 19, 27, 31, 28, 20]
+
+model = GradientBoostingRegressor(n_estimators=3, learning_rate=0.5, max_depth=1)
+model.fit(x, y)
+
+print(model.init_.predict([[31]]))   # [22.]
+print(model.predict(x))              # [12.  21.  25.5 25.5 25.5 22.5]
+print(model.predict([[18]]))         # [25.5]
+```
+
+`init_` è la prima risposta, la media. Le sei previsioni sono quelle dell’animazione. Il codice non gira in questa pagina: l’abbiamo eseguito il 23 dicembre 2026 con scikit-learn 1.10.0 e Python 3.13.
+
+Per cominciare su un problema tuo: quota 0,1 o meno, tanti alberi, arresto anticipato, e poi prova qualche profondità, da 2 a 6. Il resto viene dopo.
+
+<Deepen title="Scikit-learn sugli stessi 352 giorni">
+
+Con 4 domande in fila, quota 0,1 e 94 alberi, sui giorni di addestramento scikit-learn dà le nostre stesse risposte. Sul test il suo RMSE va da 2,17 a 2,19 su cinque semi diversi; il nostro è 2,32.
+
+La differenza viene da due dettagli. Un valore uguale alla soglia da noi risponde «sì», in scikit-learn «no»: nei nostri dati, arrotondati, capita spesso. E quando due colonne separano i giorni ugualmente bene, noi prendiamo la prima, scikit-learn una a caso. È un buon promemoria: differenze così piccole fra due modelli non vogliono dire molto.
+
+</Deepen>
+
+<Deepen title="Alberi su una parte dei dati">
+
+Nel 2002 Friedman propose di dare a ogni albero solo una parte delle righe, sorteggiata senza reinserimento. È un prestito dalla foresta: gli alberi si somigliano meno, e spesso l’errore scende. In scikit-learn si chiama `subsample`, e la guida indica 0,5 come valore tipico.
+
+</Deepen>
+
+</InPractice>
+
+## Da dove viene, dove porta
+
+Un albero solo impara una tabella di domande, ma cambia per poco. La foresta fa la media di alberi cresciuti da soli: è più ferma, però gli errori comuni restano. Il boosting li attacca uno dopo l’altro. In cambio chiede di scegliere quota, profondità e momento in cui fermarsi, e se vai troppo avanti impara il caso.
+
+Sulle tabelle è ancora il metodo da battere. Un confronto del 2022 su 45 raccolte di dati, intorno alle 10 mila righe, trovava i metodi ad alberi davanti alle reti neurali. Il distacco si sta riducendo: nel 2025 gli autori di TabPFN, una rete già addestrata su tabelle artificiali, hanno riportato risultati migliori del boosting fino a 10 mila righe.
+
+### Da leggere adesso
+
+Finora ogni esempio aveva la risposta giusta accanto. E se le risposte non ci sono? La prossima lezione è <LessonTitle id="k-means" />, qui nel corso <CourseTitle of="k-means" />.
+
+Se hai saltato <LessonTitle id="discesa-del-gradiente" />, è il momento giusto: ritroverai la stessa idea del passo corto, applicata ai parametri.
+
+### Come si evolve il metodo
+
+Il boosting sceglie domande sulle colonne che gli dai. Con immagini e testi le colonne buone non ci sono: un pixel o una lettera, da soli, dicono pochissimo. Le reti neurali fanno il contrario: hanno una forma fissa, e con la discesa del gradiente imparano da sole che cosa guardare. Costano più dati e più calcolo. Se ne occuperà un altro corso.

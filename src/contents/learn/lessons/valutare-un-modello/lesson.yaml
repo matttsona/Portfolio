@@ -1,0 +1,52 @@
+title:
+  it: Valutare un modello
+  en: Evaluating a model
+summary:
+  it: Come stimare quanto sbaglierà un modello sui dati che non ha ancora visto.
+  en: How to estimate the mistakes a model will make on data it has not seen yet.
+status: published
+version: 1
+minutes: 35
+explains:
+  - iperparametro
+  - dati-di-validazione
+  - underfitting
+  - overfitting
+  - generalizzazione
+  - seme
+  - validazione-incrociata
+  - valutazione
+  - modello-di-riferimento
+  - fuga-di-dati
+needs:
+  - che-cos-e-un-modello
+sources:
+  - title: "palmerpenguins: Palmer Archipelago (Antarctica) penguin data, CC0 (Horst, Hill, Gorman)"
+    url: https://allisonhorst.github.io/palmerpenguins/
+    kind: dataset
+    checked: 2026-12-22
+  - title: "Ecological Sexual Dimorphism and Environmental Variability within a Community of Antarctic Penguins (Gorman, Williams, Fraser, 2014)"
+    url: https://doi.org/10.1371/journal.pone.0090081
+    kind: paper
+    checked: 2026-12-23
+  - title: "Cross-Validatory Choice and Assessment of Statistical Predictions (Stone, 1974)"
+    url: https://doi.org/10.1111/j.2517-6161.1974.tb00994.x
+    kind: paper
+    checked: 2026-12-23
+  - title: "The Predictive Sample Reuse Method with Applications (Geisser, 1975)"
+    url: https://doi.org/10.1080/01621459.1975.10479865
+    kind: paper
+    checked: 2026-12-23
+  - title: "Cross-validation: evaluating estimator performance, scikit-learn 1.10.0 User Guide"
+    url: https://scikit-learn.org/stable/modules/cross_validation.html
+    kind: docs
+    checked: 2026-12-23
+  - title: "Common pitfalls and recommended practices, scikit-learn 1.10.0 User Guide"
+    url: https://scikit-learn.org/stable/common_pitfalls.html
+    kind: docs
+    checked: 2026-12-23
+  - title: "std::linear_congruential_engine (minstd_rand), cppreference"
+    url: https://en.cppreference.com/w/cpp/numeric/random/linear_congruential_engine
+    kind: docs
+    checked: 2026-12-23
+checked: 2026-12-23

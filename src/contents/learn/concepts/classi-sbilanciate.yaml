@@ -1,0 +1,7 @@
+name:
+  it: Classi sbilanciate
+  en: Imbalanced classes
+reminder:
+  it: "Quando un’etichetta è molto più rara dell’altra. In quel caso contare gli errori non basta per giudicare un modello."
+  en: "When one label is much rarer than the other. Counting the errors is then not enough to judge a model."
+home: tipi-di-errore

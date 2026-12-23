@@ -1,0 +1,7 @@
+name:
+  it: K-means++
+  en: K-means++
+reminder:
+  it: "Un modo di scegliere i centri di partenza di k-means: a caso, ma con più probabilità per i punti lontani dai centri già scelti."
+  en: "A way of choosing the starting centres of k-means: at random, but with a higher chance for the points far from the centres already chosen."
+home: k-means

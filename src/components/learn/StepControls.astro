@@ -1,0 +1,170 @@
+---
+// The bar a demo is driven with (scripts/learn/kit/controls.ts): cells ruled by the site's lines, like the
+// navbar's. Switched off until the demo is there. The arrow keys do the same while the focus is in the demo.
+// It stays at the foot of the view while the demo is on screen, so that a step is seen by whoever asks for it; on a
+// narrow frame only the moves do, and the speeds wait at the end.
+import { localize, t } from "../../i18n";
+
+const SPEEDS = [[0.5, "0.5×"], [1, "1×"], [2, "2×"], [4, "4×"]] as const;
+const ICONS = {
+  play: "M4.5 2.5v11l9-5.5z",
+  pause: "M4.5 3h2.25v10H4.5zM9.25 3h2.25v10H9.25z",
+  back: "M3 3h2v10H3zM13 2.5v11L5.5 8z",
+  next: "M11 3h2v10h-2zM3 2.5v11L10.5 8z",
+} as const;
+---
+
+<div class="controls" role="group" {...localize("learnKit.controls", "aria-label")} data-step-controls>
+  <div class="cells moves" data-step-bar>
+    <button class="play" type="button" data-step="play" disabled>
+      <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path class="when-still" d={ICONS.play} /><path class="when-playing" d={ICONS.pause} /></svg>
+      <span data-step-label {...localize("learnKit.play")}>{t("learnKit.play")}</span>
+    </button>
+    <button type="button" data-step="back" disabled {...localize("learnKit.back", "aria-label")}>
+      <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d={ICONS.back} /></svg>
+    </button>
+    <button type="button" data-step="next" disabled {...localize("learnKit.next", "aria-label")}>
+      <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d={ICONS.next} /></svg>
+    </button>
+    <button type="button" data-step="restart" disabled {...localize("learnKit.restart", "aria-label")}>
+      <svg class="stroke" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3.2 5.2A5.5 5.5 0 1 1 2.5 8M3 1.5v4h4" /></svg>
+    </button>
+  </div>
+  <div class="cells speeds" role="group" {...localize("learnKit.speed", "aria-label")}>
+    <span class="speed-label" aria-hidden="true" {...localize("learnKit.speed")}>{t("learnKit.speed")}</span>
+    {SPEEDS.map(([speed, label]) => <button type="button" data-speed={speed} aria-pressed={String(speed === 1)} disabled>{label}</button>)}
+  </div>
+</div>
+
+<style>
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    border-top: 1px solid var(--line);
+    background: var(--background);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .controls .cells {
+    display: flex;
+    align-items: stretch;
+  }
+  .controls button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-width: 48px;
+    height: 48px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-right: 1px solid var(--line);
+    border-radius: 0;
+    background: transparent;
+    color: var(--foreground);
+    letter-spacing: inherit;
+    text-transform: inherit;
+    cursor: pointer;
+    transition:
+      background-color 200ms var(--ease-out),
+      color 200ms var(--ease-out);
+  }
+  .controls .speeds button {
+    border-right: 0;
+    border-left: 1px solid var(--line);
+    letter-spacing: 0;
+  }
+  /* The main action is a plate of ink, like the navbar's CONTACT. */
+  .controls .play {
+    min-width: 8.5rem;
+    border-right-color: transparent;
+    background: var(--button-background);
+    color: var(--button-foreground);
+  }
+  .controls svg {
+    flex: none;
+    fill: currentColor;
+  }
+  .controls .stroke {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+  }
+  .controls:not([data-playing]) .when-playing,
+  .controls[data-playing] .when-still {
+    display: none;
+  }
+  .controls button[aria-pressed="true"] {
+    box-shadow: inset 0 -3px 0 var(--foreground);
+  }
+  .controls button:disabled,
+  .controls button[aria-disabled="true"] {
+    color: var(--rail-tick);
+    cursor: default;
+  }
+  .controls .play:disabled {
+    background: transparent;
+  }
+  .controls .speed-label {
+    align-self: center;
+    padding-inline: 1rem;
+    color: var(--muted);
+  }
+  @media (hover: hover) {
+    .controls button:not(:disabled, [aria-disabled="true"], .play):hover {
+      background: var(--foreground);
+      color: var(--background);
+    }
+    .controls .play:not(:disabled):hover {
+      background: var(--button-hover);
+    }
+  }
+  .controls button:focus-visible {
+    /* Inside: at the foot of the view there is no room around. */
+    outline: 2px solid currentColor;
+    outline-offset: -5px;
+  }
+  /* A narrow frame: the moves fill the first row, the speeds a second one. */
+  @media (max-width: 767.98px) {
+    .controls {
+      display: contents;
+    }
+    .controls .moves {
+      position: sticky;
+      bottom: 0;
+      z-index: 1;
+      border-top: 1px solid var(--line);
+      background: var(--background);
+    }
+    .controls .cells {
+      flex: 1 0 100%;
+    }
+    .controls .play {
+      flex: 1;
+      min-width: 0;
+    }
+    .controls .moves button:last-child {
+      border-right: 0;
+    }
+    .controls .speeds {
+      border-top: 1px solid var(--line);
+    }
+    .controls .speed-label {
+      margin-right: auto;
+      padding-inline: 1rem 0;
+      letter-spacing: 0;
+    }
+    .controls .speeds button {
+      min-width: 44px;
+    }
+  }
+</style>

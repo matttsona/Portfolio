@@ -1,0 +1,607 @@
+import model from "./model.ts?raw";
+import "./tables.css";
+
+I modelli visti finora imparano da esempi. Qui non ce n’è nessuno: racconti alla macchina qualche fatto e qualche regola, e lei ragiona. Lo facciamo in <Term id="prolog">Prolog</Term>, un linguaggio nato a Marsiglia nel 1972. Non scrivi i passi da fare: scrivi ciò che sai, poi fai domande. Non serve saper programmare: si parte da zero, una riga alla volta.
+
+## Prova a mano
+
+Il nostro mondo è fatto di cinque fiumi e due mari. Di ogni fiume sappiamo una cosa sola: dove sfocia. L’Adda e il Ticino attraversano anche un lago, ma qui conta solo dove finiscono.
+
+<Demo id="a-mano" title="Rispondi con le frasi che hai" manual>
+Ci sono sei frasi vere e una domanda. Tocca le frasi che servono per rispondere: sulla mappa si accendono le frecce. Poi passa all’altra domanda.
+</Demo>
+
+<Exercise id="into" kind="goal" demo="a-mano" goal="into">
+Scegli la domanda «Chi sfocia nel Po?» e accendi solo le frasi che danno una risposta.
+
+  <p slot="explain">Sono la 3 e la 4: l’Adda e il Ticino. Hai scorso le frasi una per una e tenuto quelle che finiscono con «nel Po». Prolog fa lo stesso.</p>
+</Exercise>
+
+<Exercise id="sea" kind="goal" demo="a-mano" goal="sea">
+Ora la domanda «L’acqua del Brembo arriva all’Adriatico?». Accendi le frasi che servono per dire di sì, e nessun’altra.
+
+  <p slot="explain">Servono la 1, la 3 e la 5: dal Brembo all’Adda, dall’Adda al Po, dal Po all’Adriatico. Nessuna frase, da sola, risponde.</p>
+</Exercise>
+
+La seconda risposta non era scritta da nessuna parte. L’hai ricavata tu, mettendo in fila tre frasi. Vediamo che cosa serve a una macchina per fare lo stesso.
+
+## Fatti e domande
+
+La frase «l’Adda sfocia nel Po», in Prolog, si scrive così:
+
+```prolog
+sfocia(adda, po).
+```
+
+È un <Term id="fatto">fatto</Term>: una cosa che diciamo essere vera. Ecco i suoi pezzi.
+
+- `sfocia` è il <Term id="predicato">predicato</Term>, il nome della relazione. Il nome lo scegli tu.
+- `adda` e `po`, fra parentesi e separati da una virgola, sono i suoi argomenti. L’ordine conta: `sfocia(po, adda)` direbbe che il Po sfocia nell’Adda.
+- `adda` e `po` sono <Term id="costante">costanti</Term>, nomi di cose precise. Cominciano con la minuscola, anche se in italiano sono nomi propri.
+- Il punto chiude la riga. Senza, Prolog non sa che il fatto è finito.
+
+Prolog non ha idea di che cosa sia un fiume. Per lui `sfocia`, `adda` e `po` sono solo nomi, uguali o diversi fra loro. Il significato ce lo metti tu.
+
+Un programma è un elenco di righe come questa. Una volta scritto, puoi fargli una <Term id="domanda">domanda</Term>, che si scrive dopo il segno `?-`:
+
+```prolog
+?- sfocia(adda, po).
+```
+
+Si legge «è vero che l’Adda sfocia nel Po?». Prolog risponde `true`, vero, se riesce a dimostrarlo, e `false`, falso, se non ci riesce.
+
+Per chiedere «chi?» o «dove?» serve una <Term id="variabile">variabile</Term>, un posto da riempire. La riconosci dalla maiuscola:
+
+```prolog
+?- sfocia(X, po).
+```
+
+«Quale `X` sfocia nel Po?» Prolog risponde `X = adda`. Se premi il tasto `;` cerca un’altra risposta, e trova `X = ticino`.
+
+<Demo id="domande" title="Una domanda, sei righe">
+Scegli una domanda e vai avanti un passo alla volta. Prolog la confronta con le righe del programma, dalla prima all’ultima. Accanto a ogni riga resta scritto com’è andata: ✓ se combacia, ✗ se no.
+</Demo>
+
+<Exercise
+  id="write" kind="choice"
+  options={[
+    { id: "good", text: "`sfocia(oglio, po).`", right: true },
+    { id: "capital", text: "`sfocia(Oglio, po).`", why: "Con la maiuscola `Oglio` è una variabile: la riga direbbe che qualunque cosa sfocia nel Po." },
+    { id: "order", text: "`sfocia(po, oglio).`", why: "L’ordine è scambiato: qui è il Po che sfocia nell’Oglio." },
+    { id: "stop", text: "`sfocia(oglio, po)`", why: "Manca il punto alla fine." },
+  ]}
+>
+L’Oglio è un altro fiume che sfocia nel Po. Quale riga lo dice a Prolog?
+
+  <p slot="explain">Nomi in minuscolo, nello stesso ordine degli altri fatti, e il punto alla fine: `sfocia(oglio, po).`</p>
+</Exercise>
+
+<Exercise
+  id="ask" kind="choice"
+  options={[
+    { id: "from", text: "`?- sfocia(X, serio).`", why: "Questa chiede chi sfocia nel Serio." },
+    { id: "to", text: "`?- sfocia(serio, X).`", right: true },
+    { id: "small", text: "`?- sfocia(serio, x).`", why: "`x` minuscola è una costante: Prolog cercherebbe un posto che si chiama proprio x." },
+  ]}
+>
+Vuoi sapere dove sfocia il Serio. Quale domanda fai?
+
+  <p slot="explain">Il Serio è noto e sta al primo posto; il luogo è da trovare, e al suo posto va una variabile. La risposta è `X = adda`.</p>
+</Exercise>
+
+<Exercise id="how-many" kind="number" answer={2}>
+Guarda i sei fatti. Quante risposte dà `?- sfocia(X, adda).`?
+
+  <p slot="explain">Due: `X = brembo`, dalla riga 1, e `X = serio`, dalla riga 2. Arrivano in quest’ordine, che è quello delle righe.</p>
+</Exercise>
+
+## Quando due scritte combaciano
+
+Il confronto fra la domanda e una riga ha un nome: <Term id="unificazione">unificazione</Term>. Va pezzo per pezzo, da sinistra a destra, con tre regole.
+
+1. Due predicati combaciano se hanno lo stesso nome e lo stesso numero di argomenti, e se poi combaciano gli argomenti, uno per uno.
+2. Due costanti combaciano solo se sono uguali.
+3. Una variabile libera, cioè ancora senza valore, combacia con qualunque cosa. Da quel momento vale quella cosa, anche negli altri posti dove compare.
+
+<Demo id="unificazione" title="Due scritte, pezzo per pezzo">
+Scegli una coppia, oppure scrivi le tue nei due riquadri. A ogni passo si confronta una coppia di pezzi. Se una non va, ci si ferma lì: le due scritte non combaciano.
+</Demo>
+
+La quarta coppia mette in gioco la terza regola. In `sfocia(X, X)` la `X` è una sola: se vale `adda` al primo posto, vale `adda` anche al secondo. E `adda` non è `po`.
+
+<Exercise
+  id="clash" kind="choice"
+  options={[
+    { id: "both", text: "`sfocia(X, adriatico)` e `sfocia(po, Y)`", why: "Combaciano: `X` prende `po`, `Y` prende `adriatico`." },
+    { id: "same", text: "`sfocia(X, po)` e `sfocia(ticino, X)`", right: true },
+    { id: "free", text: "`sfocia(X, Y)` e `sfocia(Z, po)`", why: "Combaciano: `X` e `Z` diventano la stessa cosa, ancora da trovare, e `Y` prende `po`." },
+  ]}
+>
+Quale coppia non combacia? Leggi una lettera uguale nelle due scritte come la stessa variabile.
+
+  <p slot="explain">Al primo posto `X` prende `ticino`. Al secondo si confronta `po` con `X`, che ormai è `ticino`: due costanti diverse.</p>
+</Exercise>
+
+<Exercise
+  id="itself" kind="choice"
+  options={[
+    { id: "all", text: "Tutti i fiumi", why: "Servirebbe un valore diverso per ogni posto, ma la variabile è una sola." },
+    { id: "none", text: "`false`", right: true },
+    { id: "first", text: "`X = brembo`", why: "La riga 1 è `sfocia(brembo, adda)`: `X` non può valere brembo e adda insieme." },
+  ]}
+>
+Che cosa risponde Prolog a `?- sfocia(X, X).`, con i sei fatti?
+
+  <p slot="explain">La domanda chiede chi sfocia in sé stesso. In ogni riga i due argomenti sono diversi, e nessuna combacia: `false`.</p>
+</Exercise>
+
+<Deepen title="Una variabile che contiene sé stessa">
+
+Un argomento può essere a sua volta un nome con i suoi argomenti fra parentesi, come nell’ultima coppia della figura. Allora può capitare una coppia strana: `X` e `giorno(X)`. Se `X` valesse `giorno(X)`, dentro ci sarebbe un’altra `X`, e poi un’altra, senza fine.
+
+Il motore di questa pagina, cioè il programma che risponde alle domande, controlla che la variabile non sia dentro il valore che sta per prendere e, se c’è, risponde che le due scritte non combaciano. In inglese il controllo si chiama «<En>occurs check</En>». SWI-Prolog, il Prolog più avanti in questa lezione, di norma non lo fa, e accetta il valore senza fine. Per averlo c’è un predicato apposta, `unify_with_occurs_check`. Scrivi le due scritte nei riquadri della figura per vedere che cosa succede qui.
+
+</Deepen>
+
+## Una regola
+
+Torniamo al Brembo. Prima di scrivere una regola conviene dirla a voce:
+
+> L’acqua di X arriva a Z se X sfocia in Y e Y sfocia in Z.
+
+In Prolog è quasi uguale:
+
+```prolog
+arriva(X, Z) :- sfocia(X, Y), sfocia(Y, Z).
+```
+
+- `:-` si legge «se».
+- La virgola fra due condizioni si legge «e». Quella dentro le parentesi separa solo gli argomenti.
+- `X`, `Y` e `Z` sono variabili, e la regola vale per qualunque valore. `Y` compare due volte: deve essere lo stesso posto.
+- Il punto chiude la riga, come nei fatti.
+
+Una <Term id="regola">regola</Term> ha due parti. A sinistra di `:-` c’è la testa, la conclusione. A destra c’è il corpo, le condizioni. Le sue variabili vivono solo in quella riga: la `X` di un’altra regola è un’altra `X`.
+
+Nessuno ha scritto il fatto `arriva(brembo, po)`. Eppure adesso Prolog può dimostrarlo, con `Y` uguale ad `adda`.
+
+<Exercise
+  id="aloud" kind="choice"
+  options={[
+    { id: "same", text: "X e Y si incontrano se sfociano nello stesso posto", right: true },
+    { id: "chain", text: "X e Y si incontrano se X sfocia in Y", why: "Per dirlo basterebbe `sfocia(X, Y)`. Qui c’è un terzo posto, `Z`." },
+    { id: "third", text: "X e Y si incontrano se Z sfocia in tutti e due", why: "`Z` è al secondo posto: è dove si arriva, non da dove si parte." },
+  ]}
+>
+Leggi a voce questa regola: `incontra(X, Y) :- sfocia(X, Z), sfocia(Y, Z).` Che cosa dice?
+
+  <p slot="explain">«X e Y si incontrano se X sfocia in Z e Y sfocia in Z». La `Z` è la stessa nelle due condizioni: lo stesso posto. Il Brembo e il Serio, per esempio, si incontrano nell’Adda.</p>
+</Exercise>
+
+<Exercise
+  id="two-steps" kind="choice"
+  options={[
+    { id: "one", text: "`?- arriva(adda, po).`", why: "L’Adda arriva al Po con un passo solo, e la regola ne chiede due." },
+    { id: "two", text: "`?- arriva(serio, po).`", right: true },
+    { id: "three", text: "`?- arriva(brembo, adriatico).`", why: "Dal Brembo all’Adriatico i passi sono tre, e la regola ne fa due." },
+  ]}
+>
+Il programma ha i sei fatti e la regola `arriva`. A quale domanda risponde `true`?
+
+  <p slot="explain">Il Serio sfocia nell’Adda e l’Adda nel Po: due passi, come vuole la regola. Le altre due sono vere nella realtà, ma con questa regola non si possono dimostrare. Fra poco la correggiamo.</p>
+</Exercise>
+
+## Come Prolog cerca la risposta
+
+Una cosa che resta da dimostrare si chiama <Term id="obiettivo">obiettivo</Term>. All’inizio l’obiettivo è la domanda. Poi Prolog ripete sempre gli stessi passi:
+
+1. Prende il primo degli obiettivi che restano da dimostrare.
+2. Scorre il programma dall’alto e usa la prima riga che combacia. Se è un fatto, l’obiettivo è a posto. Se è una regola, al posto dell’obiettivo va il corpo.
+3. Se non resta nessun obiettivo, ha trovato una risposta.
+4. Se nessuna riga combacia, la strada è chiusa.
+
+Al punto 2 possono combaciare più righe. È un <Term id="bivio">bivio</Term>, che nei manuali si chiama punto di scelta: Prolog prende la prima e si segna le altre. Quando una strada è chiusa, o quando vuoi un’altra risposta, torna all’ultimo bivio e prova la riga seguente. Questo tornare indietro si chiama <Term id="backtracking">backtracking</Term>, una parola inglese che vuol dire proprio «tornare sui propri passi».
+
+Le strade formano un <Term id="albero-di-ricerca">albero di ricerca</Term>. In figura ogni riga dell’albero è un punto della ricerca: mostra gli obiettivi rimasti, e il numero nel quadratino dice quale riga del programma è stata usata. Più una riga è spostata a destra, più la strada è lunga.
+
+<Demo id="albero" title="Chi arriva all’Adriatico in due passi?">
+Accanto al programma cresce l’albero. ✗ è una strada chiusa, ✓ una risposta. Le righe del programma con il bordo punteggiato sono quelle ancora da provare. Quando hai finito cambia domanda.
+</Demo>
+
+Accanto a `Y` c’è un numerino, `Y₁`. Le variabili di una regola sono nuove ogni volta che la regola si usa, e il numero serve a non confonderle con quelle di un altro uso.
+
+Le risposte sono due: prima `X = adda`, poi `X = ticino`. Il Brembo non c’è, perché i suoi passi sono tre.
+
+<Exercise id="closed" kind="number" answer={4}>
+Nella ricerca di `arriva(X, adriatico)` quante strade chiuse incontra Prolog?
+
+  <p slot="explain">Quattro: quelle che partono da Brembo, Serio, Po e Tevere. Le altre due, da Adda e da Ticino, arrivano a una risposta. Prolog non sa in anticipo quali sono quelle buone: le prova tutte.</p>
+</Exercise>
+
+<Exercise
+  id="swap" kind="choice"
+  options={[
+    { id: "nothing", text: "Non cambia niente", why: "Le risposte sono le stesse, ma Prolog legge le righe dall’alto." },
+    { id: "order", text: "Le stesse risposte, ma il Ticino viene prima", right: true },
+    { id: "only", text: "Risponde solo il Ticino", why: "L’Adda è ancora fra i fatti, e il backtracking ci arriva." },
+  ]}
+>
+Sposti `sfocia(ticino, po).` in cima al programma. Che cosa cambia nelle risposte a `?- arriva(X, adriatico).`?
+
+  <p slot="explain">Prolog prova le righe nell’ordine in cui sono scritte: la prima strada è quella del Ticino, e la prima risposta diventa `X = ticino`. Poi, tornando ai bivi, trova anche l’Adda.</p>
+</Exercise>
+
+## Una regola che usa sé stessa
+
+La nostra regola fa due passi, né uno di più né uno di meno. Potresti scriverne una per ogni distanza, ma con un fiume in più non basterebbero. C’è un modo migliore di dirlo:
+
+> L’acqua di X arriva a Z se X sfocia in Z. Oppure, se X sfocia in Y e l’acqua di Y arriva a Z.
+
+```prolog
+arriva(X, Z) :- sfocia(X, Z).
+arriva(X, Z) :- sfocia(X, Y), arriva(Y, Z).
+```
+
+Due righe con la stessa testa si leggono come un «oppure». La seconda usa `arriva` per spiegare `arriva`: è la <Term id="ricorsione">ricorsione</Term>. Non è un giro a vuoto, perché ogni volta il problema è più piccolo: si riparte da `Y`, un passo più a valle. E la prima riga chiude il discorso quando manca un passo solo. Chiamiamole «diretta», la prima, e «ricorsiva», la seconda.
+
+<Demo id="ordine" title="Stessa logica, quattro ordini">
+La domanda è sempre `arriva(brembo, adriatico)`. Segui prima la ricerca così com’è. Poi metti alla riga 7 la riga ricorsiva, o cambia il suo primo obiettivo, e guarda che cosa fa l’albero. Dopo 24 passi la fermiamo noi.
+</Demo>
+
+Per la logica l’ordine non conta: «A e B» e «B e A» sono la stessa cosa. Per Prolog conta, perché decide che cosa guardare prima.
+
+| Alla riga 7 | Primo obiettivo della ricorsiva | Che cosa succede |
+| --- | --- | --- |
+| la diretta | `sfocia` | risponde e finisce |
+| la ricorsiva | `sfocia` | risponde e finisce |
+| la diretta | `arriva` | risponde, poi non finisce più |
+| la ricorsiva | `arriva` | non risponde e non finisce |
+
+<Exercise id="silent" kind="goal" demo="ordine" goal="silent">
+Trova la combinazione in cui non arriva mai nessuna risposta, e segui i primi passi.
+
+  <p slot="explain">È quella con la riga ricorsiva per prima, e `arriva` come suo primo obiettivo. Per dimostrare `arriva` Prolog deve prima dimostrare un altro `arriva`, e per quello un altro ancora. I fatti non li guarda mai.</p>
+</Exercise>
+
+<Exercise
+  id="advice" kind="choice"
+  options={[
+    { id: "near", text: "Prima l’obiettivo che si risolve con i fatti, poi quello che usa di nuovo la regola", right: true },
+    { id: "far", text: "Prima l’obiettivo che usa di nuovo la regola, poi i fatti", why: "È il caso che non finisce: quando la regola richiama sé stessa non sa ancora da dove partire." },
+    { id: "any", text: "È indifferente: conta solo la logica", why: "Le risposte vere sono le stesse, ma in due casi su quattro la ricerca non finisce." },
+  ]}
+>
+In che ordine conviene scrivere gli obiettivi di una regola ricorsiva?
+
+  <p slot="explain">`sfocia(X, Y)` dà a `Y` un valore preciso, un passo più a valle. Solo dopo la regola si richiama, e su un problema più piccolo.</p>
+</Exercise>
+
+<Deepen title="Che cosa fa il vero SWI-Prolog quando non finisce">
+
+Continua finché la memoria che si è dato non basta: di norma 1 GB. Poi si ferma e segnala un errore. La nostra pagina conta i passi e si ferma molto prima.
+
+Anche la regola nell’ordine giusto può non finire, se i fatti formano un cerchio: con `sfocia(a, b).` e `sfocia(b, a).` si gira per sempre. Con i fiumi non succede, con le strade di una città sì. SWI-Prolog ha un rimedio che si chiama «<En>tabling</En>»: scrivi `:- table arriva/2.` in cima al programma, e Prolog tiene una tabella delle domande già aperte invece di ricominciarle. `arriva/2` vuol dire «il predicato `arriva` con 2 argomenti».
+
+</Deepen>
+
+## Che cosa vuol dire «no»
+
+Chiedi al programma se l’Oglio sfocia nel Po:
+
+```prolog
+?- sfocia(oglio, po).
+```
+
+Risponde `false`. Ma l’Oglio nel Po ci sfocia davvero: siamo noi che non l’abbiamo scritto.
+
+<Exercise
+  id="false" kind="choice"
+  options={[
+    { id: "world", text: "L’Oglio non sfocia nel Po", why: "Prolog non conosce il mondo, solo il programma." },
+    { id: "proof", text: "Con quello che c’è scritto non riesco a dimostrarlo", right: true },
+    { id: "error", text: "Non conosco la parola «oglio»", why: "Non ha un elenco di parole note: ha confrontato `oglio` con ogni riga, e nessuna combacia." },
+  ]}
+>
+Che cosa vuol dire davvero quel `false`?
+
+  <p slot="explain">`false` vuol dire «non dimostrabile». Diventa un «no» solo se nel programma c’è scritto tutto quello che serve.</p>
+</Exercise>
+
+L’ipotesi che i fatti scritti siano tutti si chiama <Term id="mondo-chiuso">mondo chiuso</Term>. A volte è ragionevole. Se un treno non è sull’orario, quel treno non c’è. A volte è pericolosa. Se nella cartella di un paziente non si parla di allergie, forse nessuno le ha chieste.
+
+Prolog permette anche di usare il «no» dentro una regola, con il segno `\+`, che si legge «non si dimostra che». Serve per le eccezioni:
+
+```prolog
+uccello(merlo).
+uccello(pinguino).
+uccello(struzzo).
+non_vola(pinguino).
+vola(X) :- uccello(X), \+ non_vola(X).
+```
+
+L’ultima riga dice: X vola se è un uccello e se non si dimostra che non vola. Si chiama <Term id="negazione">negazione come fallimento</Term>: `\+` riesce quando la dimostrazione fallisce. Il segno `_` in `non_vola` unisce due parole in un nome solo.
+
+<Exercise
+  id="ostrich" kind="choice"
+  options={[
+    { id: "yes", text: "`true`", right: true },
+    { id: "no", text: "`false`", why: "Lo struzzo non vola, ma nel programma non c’è scritto." },
+    { id: "unknown", text: "Dice che non lo sa", why: "Prolog non ha una risposta «non so»: dimostra oppure non dimostra." },
+  ]}
+>
+Con questo programma, che cosa risponde Prolog a `?- vola(struzzo).`?
+
+  <p slot="explain">Lo struzzo è un uccello, e `non_vola(struzzo)` non si dimostra: quindi vola. Una cosa che mancava, qui, è diventata una risposta sicura e sbagliata. Basta aggiungere `non_vola(struzzo).`, ma qualcuno deve accorgersene.</p>
+</Exercise>
+
+Un caso è diverso. Se nessuna riga parla di un predicato, per esempio perché hai scritto `sfoccia`, SWI-Prolog non risponde `false`: segnala un errore. Di solito è un errore di battitura.
+
+## La formula
+
+Dietro una regola c’è una frase della logica. Servono tre segni.
+
+- `∀` si legge «per ogni». `∀X` vuol dire «qualunque cosa sia X».
+- `∧` si legge «e»: sono vere tutte e due le cose.
+- `→` si legge «allora»: se è vero ciò che sta a sinistra, è vero ciò che sta a destra.
+
+<Demo id="segni" title="Ogni segno al suo posto" manual>
+Scegli tre posti per X, Y e Z, e guarda che cosa dicono le due condizioni. Poi tocca un segno nella formula qui sotto: si accende anche il pezzo della regola che gli corrisponde.
+</Demo>
+
+<Formula
+  words="Per ogni X, Y e Z: se X sfocia in Y e Y sfocia in Z, allora l’acqua di X arriva a Z."
+  legend={[
+    { symbol: "forall", sign: "∀", text: "«per ogni». Prolog non lo scrive: lo sottintende per tutte le variabili della riga" },
+    { symbol: "first", sign: "(X, Y)", text: "sfocia(X, Y), la prima condizione: il primo obiettivo del corpo" },
+    { symbol: "and", sign: "∧", text: "«e»: la virgola fra i due obiettivi" },
+    { symbol: "second", sign: "(Y, Z)", text: "sfocia(Y, Z), la seconda condizione, con la stessa Y" },
+    { symbol: "arrow", sign: "→", text: "«allora»: è :- letto al contrario. La logica scrive prima le condizioni, Prolog prima la conclusione" },
+    { symbol: "then", sign: "(X, Z)", text: "arriva(X, Z), la conclusione: la testa della regola" },
+  ]}
+>
+  <math display="block"><mtable columnalign="left"><mtr><mtd><mo data-symbol="forall">∀</mo><mi>X</mi><mo data-symbol="forall">∀</mo><mi>Y</mi><mo data-symbol="forall">∀</mo><mi>Z</mi></mtd></mtr><mtr><mtd><mo stretchy="false">(</mo><mrow data-symbol="first"><mi>sfocia</mi><mo>(</mo><mi>X</mi><mo>,</mo><mi>Y</mi><mo>)</mo></mrow></mtd></mtr><mtr><mtd><mo data-symbol="and">∧</mo><mrow data-symbol="second"><mi>sfocia</mi><mo>(</mo><mi>Y</mi><mo>,</mo><mi>Z</mi><mo>)</mo></mrow></mtd></mtr><mtr><mtd><mo data-symbol="arrow">→</mo><mrow data-symbol="then"><mi>arriva</mi><mo>(</mo><mi>X</mi><mo>,</mo><mi>Z</mi><mo>)</mo></mrow><mo stretchy="false">)</mo></mtd></mtr></mtable></math>
+</Formula>
+
+Una regola con quante condizioni vuoi, unite da «e», e al massimo una conclusione si chiama <Term id="horn">clausola di Horn</Term>, dal logico Alfred Horn. I fatti e le regole che hai visto finora, senza `\+`, hanno tutti questa forma.
+
+<Exercise id="to-sea" kind="goal" demo="segni" goal="sea">
+Nella figura, metti Z uguale ad `adriatico` e trova X e Y con cui la regola conclude qualcosa.
+
+  <p slot="explain">`Y` deve essere `po`, l’unico che sfocia nell’Adriatico. Per `X` vanno bene `adda` e `ticino`: sono le due risposte trovate dall’albero.</p>
+</Exercise>
+
+<Exercise
+  id="silence" kind="choice"
+  options={[
+    { id: "false", text: "Che `arriva(X, Z)` è falso", why: "Potrebbe essere vero per un’altra strada: l’Adda arriva al Po con un passo solo." },
+    { id: "nothing", text: "Niente", right: true },
+    { id: "true", text: "Che `arriva(X, Z)` è vero lo stesso", why: "La conclusione è garantita solo quando le condizioni sono vere tutte e due." },
+  ]}
+>
+Una delle due condizioni è falsa. Che cosa dice la regola su `arriva(X, Z)`?
+
+  <p slot="explain">«Se piove, la strada è bagnata» non dice niente di un giorno di sole: la strada può essere bagnata per un’altra ragione. La regola parla solo quando le condizioni sono vere.</p>
+</Exercise>
+
+<Deepen title="«Per ogni Y» o «esiste una Y»?">
+
+A voce si direbbe: l’acqua di X arriva a Z se esiste un posto Y in mezzo. La formula dice «per ogni Y». Sono la stessa cosa. «Qualunque Y tu prenda, se va bene, allora X arriva a Z» e «se c’è almeno una Y che va bene, allora X arriva a Z» promettono la conclusione negli stessi casi. Vale perché `Y` compare solo nelle condizioni.
+
+</Deepen>
+
+## Scrivi il tuo programma
+
+Ora tocca a te. Il motore che risponde è un piccolo Prolog scritto per questa lezione, lo stesso delle figure di prima.
+
+<Demo id="programma" title="Il tuo programma">
+Cambia le righe, aggiungine, scrivi una domanda. Le risposte arrivano subito; con i comandi puoi rivedere la ricerca passo per passo. Se una riga non si può leggere, qui sotto c’è scritto quale e perché, e resta in funzione l’ultimo programma buono. Dopo 200 passi la ricerca si ferma.
+</Demo>
+
+<Exercise id="oglio" kind="goal" demo="programma" goal="oglio">
+Aggiungi al programma che l’Oglio sfocia nel Po. Poi chiedi `arriva(oglio, adriatico)`.
+
+  <p slot="explain">Basta una riga: `sfocia(oglio, po).` Che l’acqua dell’Oglio arriva all’Adriatico non devi scriverlo: la regola lo ricava da sola.</p>
+</Exercise>
+
+<Exercise id="meets" kind="goal" demo="programma" goal="meets">
+Aggiungi la regola `incontra(X, Y)`: X e Y si incontrano se sfociano nello stesso posto. Provala con la domanda `incontra(brembo, X)`.
+
+  <p slot="explain">La regola è `incontra(X, Y) :- sfocia(X, Z), sfocia(Y, Z).` Risponde prima `brembo` e poi `serio`. C’è anche il Brembo perché nessuno ha detto che i due fiumi devono essere diversi. Per dirlo si aggiunge un terzo obiettivo, `X \= Y`, che si legge «X non combacia con Y». Va messo per ultimo, quando X e Y hanno già un valore.</p>
+</Exercise>
+
+Nel riquadro puoi usare anche `>=`, `>`, `<` e `=<` per confrontare due numeri interi. `>=` è il nostro ≥, e `=<` è ≤.
+
+<Deepen title="Il cuore del motore, in TypeScript">
+
+Questa è la funzione che confronta due scritte. TypeScript, il linguaggio di questo sito, è spiegato riga per riga nella lezione <LessonTitle id="che-cos-e-un-modello" />; qui basta riconoscere le tre regole dell’unificazione.
+
+- `left` e `right` sono le due scritte, `known` i valori già dati alle variabili. `filled` mette quei valori al loro posto.
+- Il primo `if` riconosce la stessa variabile dalle due parti.
+- Il secondo è la terza regola: la variabile libera prende il valore che ha di fronte. `holds` è il controllo che non contenga sé stessa.
+- Il terzo è il caso in cui i nomi o il numero degli argomenti sono diversi: `null` vuol dire «non combaciano». Per il motore, una costante è un nome con zero argomenti.
+- Il ciclo `for` confronta gli argomenti, uno per uno, con la stessa funzione: è un’altra ricorsione. `||` si legge «oppure», `&&` si legge «e».
+
+<CodePanel demo="unificazione" title="Il confronto fra due scritte" source={model} region="match" />
+
+</Deepen>
+
+<Deepen title="Che cosa manca rispetto a un vero Prolog">
+
+Prolog ha molto altro. Le liste si scrivono fra parentesi quadre, come `[adda, po, adriatico]`. `N is 2 + 3` fa i conti. Il segno `!`, che si chiama taglio, butta via i bivi ancora aperti. Con le liste e la ricorsione si può scrivere qualunque programma, non solo domande su un elenco di fatti.
+
+</Deepen>
+
+## Dove le regole scritte a mano si fermano
+
+Con i fiumi le regole funzionano bene: i fatti sono pochi, certi, e il ragionamento è chiaro. Proviamo con i pinguini della prima lezione. C’era una regola scritta a mano: se la pinna è lunga 200 mm o più è un papua, altrimenti è un Adelia. In Prolog sono due righe, dove `L` è la lunghezza:
+
+```prolog
+adelie(X) :- pinna(X, L), L < 200.
+papua(X) :- pinna(X, L), L >= 200.
+```
+
+La persona che le ha scritte guarda i 179 pinguini del 2007 e del 2008, e per ogni pinguino sbagliato aggiunge un’eccezione. Sono misure vere, e per ogni pinguino risponde il nostro motore. Sul 2009, che arriva dopo, si vede se le correzioni servono davvero.
+
+<Demo id="pinguini" title="Un’eccezione dopo l’altra">
+A ogni passo si aggiunge un’eccezione, evidenziata nel programma. In alto leggi gli errori sui pinguini di prima e su quelli nuovi.
+</Demo>
+
+Le prime tre eccezioni aiutano. La quarta no: con la pinna di 208 mm c’è un Adelia, ma ci sono anche 6 papua. Nessuna regola che guardi solo la pinna può dare ragione a tutti e sette.
+
+| Regola | Righe | Errori su 179 | Errori sui 95 nuovi |
+| --- | --- | --- | --- |
+| Scritta a mano, 200 mm | 2 | 4 | 5 |
+| Con tre eccezioni | 6 | 1 | 3 |
+| Con quattro eccezioni | 7 | 6 | 4 |
+| Un solo numero, imparato dai dati: 206 mm | 2 | 1 | 2 |
+
+Qui si vedono tre limiti delle regole a mano.
+
+- Crescono. Ogni caso strano chiede una riga, e il 2009 porta Adelia di 201, 203 e 210 mm che nessuna eccezione prevedeva.
+- Si scontrano. Una riga nuova può contraddire quelle vecchie, e Prolog non avvisa.
+- Non reggono il rumore. Due animali di specie diverse possono avere la stessa misura, e le regole conoscono solo il sì e il no.
+
+<Exercise
+  id="both" kind="choice"
+  options={[
+    { id: "adelie", text: "Solo `adelie`, perché la riga nuova è più precisa", why: "Prolog non sa che cosa sia «più preciso»: ogni riga vale quanto le altre." },
+    { id: "gentoo", text: "Solo `papua`, perché quella riga viene prima", why: "L’ordine decide quale risposta arriva prima, non quale vale." },
+    { id: "both", text: "Tutte e due le specie", right: true },
+  ]}
+>
+Alle due regole di partenza aggiungi solo `adelie(X) :- pinna(X, 202).` Un pinguino ha la pinna di 202 mm. Che specie dimostra Prolog?
+
+  <p slot="explain">202 è almeno 200, quindi `papua` si dimostra. La riga nuova dimostra anche `adelie`. Le due conclusioni si contraddicono, ma Prolog non ha una regola che dica che un pinguino ha una specie sola. Per questo nella figura c’è `\+ eccezione(L)`.</p>
+</Exercise>
+
+<Exercise
+  id="job" kind="choice"
+  options={[
+    { id: "discount", text: "Applicare gli sconti previsti da un regolamento", right: true },
+    { id: "hand", text: "Riconoscere le cifre scritte a mano", why: "Prova a dire a parole com’è fatto un 4, per ogni mano che lo scrive: le eccezioni non finiscono." },
+    { id: "spam", text: "Riconoscere le email indesiderate", why: "Cambiano di continuo proprio per aggirare le regole." },
+  ]}
+>
+Per quale lavoro scriveresti le regole a mano?
+
+  <p slot="explain">Un regolamento è già fatto di regole, scritte da qualcuno e uguali per tutti. Serve applicarle senza sbagliare e poter spiegare perché. Negli altri due casi le regole nessuno le sa dire, ma gli esempi ci sono: conviene imparare da quelli.</p>
+</Exercise>
+
+L’ultima riga della tabella è un modello di <Concept id="apprendimento">apprendimento</Concept>: il numero l’hanno scelto i dati. Il passo che unisce i due mondi è un <Concept id="albero-decisionale">albero decisionale</Concept>: un insieme di regole «se… allora…» che nessuno ha scritto, perché sono imparate dagli esempi. Si leggono come quelle di oggi, ma se i dati cambiano si ricalcolano.
+
+## In pratica
+
+<InPractice checked="2026-12-23">
+
+<Library name="Risoluzione" url="https://doi.org/10.1145/321250.321253" kind="founding" task="Un solo passo di ragionamento, adatto a una macchina. John Alan Robinson, 1965.">
+
+È l’articolo da cui viene l’unificazione. I due autori di Prolog scrivono che il loro linguaggio è in sostanza un dimostratore «alla Robinson», cioè un programma che cerca dimostrazioni con il suo metodo.
+
+</Library>
+
+<Library name="Prolog" url="https://doi.org/10.1145/154766.155362" kind="founding" task="Il primo sistema, a Marsiglia, nell’autunno del 1972. Alain Colmerauer e Philippe Roussel.">
+
+Doveva servire a parlare con una macchina in francese. Il collegamento è al racconto che ne hanno fatto loro stessi, nel 1993.
+
+</Library>
+
+<Library name="La logica come linguaggio di programmazione" url="https://www.doc.ic.ac.uk/~rak/papers/IFIP%2074.pdf" kind="founding" task="Leggere una regola come una procedura: per dimostrare la testa, dimostra il corpo. Robert Kowalski, 1974.">
+
+È la doppia lettura di questa lezione: la stessa riga è una frase vera e un modo di cercare.
+
+</Library>
+
+<Library name="MYCIN" url="https://people.dbmi.columbia.edu/shortliffe/Buchanan-Shortliffe-1984/Chapter-32.pdf" kind="founding" task="Circa 500 regole per scegliere un antibiotico. Stanford, anni Settanta.">
+
+È il <Term id="sistema-esperto">sistema esperto</Term> che si cita sempre: un programma che risponde in un campo preciso con regole ricavate da persone esperte. Era scritto in Lisp, un altro linguaggio, non in Prolog. In una prova su dieci casi di meningite, otto specialisti giudicarono accettabile il 65% delle sue prescrizioni; per i cinque medici specialisti messi a confronto la media era del 55,5%. In corsia, però, non fu mai usato abitualmente: lo scrivono i suoi stessi autori.
+
+</Library>
+
+<Library name="SWI-Prolog" url="https://www.swi-prolog.org/" kind="today" status="active" version="11.0.4" task="Un Prolog completo, libero, per tutti i sistemi.">
+
+È quello da installare per andare avanti. Per provarlo senza installare niente c’è [SWISH](https://swish.swi-prolog.org/), la sua versione nel browser.
+
+</Library>
+
+<Library name="clingo" url="https://potassco.org/" kind="today" status="active" version="5.8.3" task="Regole con la stessa scrittura, per problemi con molte combinazioni: turni, orari, configurazioni.">
+
+Non parte dalla domanda, come Prolog: ricava tutto ciò che segue dai fatti. L’ordine delle righe non conta, e la nostra regola finisce in tutti e quattro i casi. Si usa anche da Python.
+
+</Library>
+
+<Library name="CodeQL" url="https://codeql.github.com/docs/ql-language-reference/about-the-ql-language/" kind="today" status="active" task="Cercare difetti di sicurezza nel codice, facendogli domande.">
+
+Il suo linguaggio si basa su Datalog, un parente di Prolog usato spesso per interrogare archivi di dati. Le regole ricorsive sono quelle che hai visto qui.
+
+</Library>
+
+<Library name="Drools" url="https://kie.apache.org/" kind="today" status="active" version="10.2.0" task="Un motore di regole aziendali in Java: sconti, permessi, pratiche.">
+
+Le regole stanno fuori dal resto del programma, così si cambiano senza riscriverlo. È parte del progetto Apache KIE, che la fondazione Apache tiene ancora in incubazione.
+
+</Library>
+
+Con SWI-Prolog salvi il programma in un file, per esempio `fiumi.pl`, lo apri con `swipl fiumi.pl` e fai le domande. Quello che segue `%` è un commento: Prolog lo ignora.
+
+```prolog
+% fiumi.pl
+sfocia(brembo, adda).
+sfocia(serio, adda).
+sfocia(adda, po).
+sfocia(ticino, po).
+sfocia(po, adriatico).
+sfocia(tevere, tirreno).
+
+arriva(X, Z) :- sfocia(X, Z).
+arriva(X, Z) :- sfocia(X, Y), arriva(Y, Z).
+
+% Poi, alla richiesta ?- scrivi:
+% arriva(X, adriatico).
+```
+
+Questo file non l’abbiamo eseguito con SWI-Prolog. Il motore di questa pagina, che segue le regole descritte nel suo manuale, risponde nell’ordine `po`, `brembo`, `serio`, `adda`, `ticino`.
+
+Il prossimo invece l’abbiamo eseguito, il 23 dicembre 2026, con clingo 5.8.3 e Python 3.13. Python è un linguaggio molto usato per lavorare con i dati, e `import` prende una <Concept id="libreria">libreria</Concept>. Fra virgolette triple c’è il programma, con `#show` che sceglie che cosa mostrare. `add` lo consegna a clingo, e `ground` mette i luoghi al posto delle variabili. Le righe con `with` e `for` scorrono le soluzioni, e `print` le mostra. La regola è scritta apposta nell’ordine che manda Prolog in un giro senza fine.
+
+```python
+import clingo
+
+program = """
+sfocia(brembo, adda).  sfocia(serio, adda).  sfocia(adda, po).
+sfocia(ticino, po).  sfocia(po, adriatico).  sfocia(tevere, tirreno).
+arriva(X, Z) :- arriva(Y, Z), sfocia(X, Y).
+arriva(X, Z) :- sfocia(X, Z).
+al_mare(X) :- arriva(X, adriatico).
+#show al_mare/1.
+"""
+
+control = clingo.Control()
+control.add("base", [], program)
+control.ground([("base", [])])
+with control.solve(yield_=True) as models:
+    for model in models:
+        print(*sorted(str(fact) for fact in model.symbols(shown=True)))
+
+# al_mare(adda) al_mare(brembo) al_mare(po) al_mare(serio) al_mare(ticino)
+```
+
+</InPractice>
+
+## Da dove viene, dove porta
+
+Hai visto due modi di far rispondere una macchina.
+
+| Domanda | Regole scritte da noi | Regole imparate dai dati |
+| --- | --- | --- |
+| Che cosa serve | qualcuno che sappia dirle | esempi con l’<Concept id="etichetta">etichetta</Concept> |
+| Perché quella risposta | si legge nell’albero di ricerca | dipende dal modello |
+| Davanti a un caso strano | un’eccezione da scrivere | un errore da misurare |
+
+Nessuno dei due ha sostituito l’altro. Le regole scritte restano la scelta giusta quando qualcuno le ha già decise, e quando di ogni risposta si deve dare conto.
+
+### Da leggere adesso
+
+La prossima lezione è <LessonTitle id="ricerca" />, sempre nel corso <CourseTitle of="ricerca" />. Prolog prova le strade nell’ordine in cui le trova, e se ce ne sono milioni non basta: lì si vede come scegliere quale guardare prima.
+
+### Come si evolve il metodo
+
+Regole che nessuno scrive, perché le scelgono i dati: è l’<Concept id="albero-decisionale">albero decisionale</Concept>, nel corso <CourseTitle of="albero-decisionale" />.

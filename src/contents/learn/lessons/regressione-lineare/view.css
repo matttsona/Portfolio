@@ -1,0 +1,107 @@
+/* The lesson's own parts, inside the stage of its demos (view.ts). */
+/* Two or three sliders, or two drawings, side by side. */
+.demo .stage .knobs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 0 2rem;
+}
+.demo .stage .drawings {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1rem 2rem;
+}
+.demo .stage .quartet {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem 1.25rem;
+}
+.demo .quartet figure {
+  margin: 0;
+}
+.demo .quartet figcaption {
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+.demo :is(.stage, .more) p.figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  margin: 0.75rem 0 0;
+  font-variant-numeric: tabular-nums;
+}
+.demo p.figures .total {
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+/* The calculation, row by row. */
+.demo .sums-box {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.demo .more .sums {
+  display: table;
+  width: 100%;
+  max-width: 40rem;
+  margin: 0;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+}
+.demo .sums :is(th, td) {
+  height: 2rem;
+  padding: 0.25rem 0.5rem;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  text-align: end;
+  white-space: nowrap;
+}
+.demo .sums th {
+  color: var(--muted);
+  font-weight: 700;
+}
+.demo .sums tr[data-now] td {
+  background: var(--foreground);
+  color: var(--background);
+}
+.demo .sums tfoot td {
+  border-top: 2px solid var(--foreground);
+  border-bottom: 0;
+  font-weight: 700;
+}
+@media (max-width: 767.98px) {
+  .demo .stage .knobs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 1.25rem;
+  }
+  .demo .stage .knobs > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  /* The value beside the name, and the slider as wide as its half. */
+  .demo .stage.stage .knobs .demo-slider > span {
+    flex: 1 1 0;
+  }
+  .demo .stage .knobs .demo-slider output {
+    min-width: 0;
+  }
+  .demo .stage .knobs .demo-slider input {
+    flex: 1 0 100%;
+    order: 1;
+  }
+  .demo .stage .drawings {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .demo .stage .quartet {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .demo .stage p.figures {
+    gap: 0.125rem 1rem;
+    font-size: 0.9375rem;
+  }
+  .demo .more .sums {
+    font-size: 0.8125rem;
+  }
+  .demo .sums :is(th, td) {
+    padding-inline: 0.25rem;
+  }
+}

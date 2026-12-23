@@ -1,0 +1,227 @@
+/*
+  The moving front is written every frame by about-panel.ts. Registering the
+  properties as non-inherited keeps that write local: only the elements that
+  opt in below are restyled, not the whole panel content.
+*/
+@property --about-front-top {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --about-front-bottom {
+  syntax: "*";
+  inherits: false;
+}
+
+.about-panel {
+  /* Free width between the panel's left edge and the navbar's right column. */
+  --about-clear-width: calc(100vw - var(--about-start-x) - var(--nav-side-width) - var(--page-gutter));
+  --about-panel-width: min(clamp(320px, 56vw, 1120px), var(--about-clear-width));
+  --about-panel-top: var(--about-start-y);
+  --about-panel-height: calc(100dvh - var(--about-panel-top));
+  --about-edge-color: color-mix(in srgb, var(--foreground) 55%, var(--background));
+  --about-start-x: var(--page-gutter);
+  --about-start-y: calc(var(--nav-row-height) * 2);
+  --about-front-top: 100%;
+  --about-front-bottom: 100%;
+  position: fixed;
+  left: var(--about-start-x);
+  top: var(--about-panel-top);
+  width: var(--about-panel-width);
+  height: var(--about-panel-height);
+  z-index: 1001;
+  background: transparent;
+  color: var(--foreground);
+  /*
+    No overflow clipping here: the surface clips itself, and the top rule sits
+    on the row boundary one pixel above the box, where the navbar draws its own.
+  */
+  pointer-events: none;
+}
+
+.about-surface,
+.about-rule-top {
+  --about-front-top: inherit;
+  --about-front-bottom: inherit;
+}
+
+.about-panel .about-surface {
+  position: absolute;
+  inset: 0;
+  background: var(--background);
+  pointer-events: auto;
+  /* Only the surface is clipped: the moving stroke is a separate sibling. */
+  clip-path: polygon(0 0, var(--about-front-top) 0, var(--about-front-bottom) 100%, 0 100%);
+}
+
+/*
+  Top edge of the container. It continues the border under the social row, on
+  the same pixel row, and grows with the front. It stops at the navbar's right
+  column, which the panel slides under on narrow viewports.
+*/
+.about-rule-top {
+  position: absolute;
+  left: 0;
+  top: -1px;
+  width: 100%;
+  height: 1px;
+  z-index: 1;
+  background: var(--line);
+  pointer-events: none;
+  clip-path: inset(0 calc(100% - min(var(--about-front-top), var(--about-clear-width))) 0 0);
+  transition: background-color 300ms var(--ease-out);
+}
+
+/*
+  The page dithering out along the front (about-dither.ts): paper (.paper-cover, global.css) over the
+  whole viewport but under the surface, inside the panel's layer. It sits above main and below the
+  navbar, so only the page content goes.
+*/
+.about-dither {
+  z-index: -1;
+}
+
+.about-edge {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Closed (every page but /about, before JS too): out of sight, out of the accessibility tree. */
+.about-panel[aria-hidden="true"] { visibility: hidden; }
+.about-panel[aria-hidden="true"] .about-surface { pointer-events: none; }
+.about-panel[aria-hidden="true"] .about-edge,
+.about-panel[aria-hidden="true"] .about-rule-top { visibility: hidden; }
+
+.about-scroll {
+  position: absolute;
+  /* Keeps content and scrollbar clear of the left grid line and the edge stroke. */
+  inset: 1px;
+  container-type: inline-size;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+
+.about-scroll:focus-visible { outline-offset: -4px; }
+
+@media (max-width: 600px) {
+  .about-panel { --about-panel-width: calc(100vw - var(--about-start-x)); }
+}
+
+/* =========================================
+   CONTENT
+   The ledger continues the navbar grid: its label column is exactly as wide
+   as the brand column, so the text column starts on the ABOUT button's edge.
+========================================= */
+
+.about-inner {
+  --about-pad: clamp(20px, 5cqi, 32px);
+  padding: calc(var(--nav-row-height) + 24px) 0 48px;
+}
+
+.about-intro { padding: 0 var(--about-pad) 40px; }
+
+.about-title {
+  margin: 0 0 1.5rem;
+  font-family: var(--font-heading);
+  font-weight: 900;
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+.about-lead {
+  max-width: 30ch;
+  margin: 0;
+  font-size: clamp(1.25rem, 3.4cqi, 1.5rem);
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+
+.about-text {
+  max-width: 58ch;
+  margin: 1rem 0 0;
+  color: color-mix(in srgb, var(--muted) 85%, var(--foreground));
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.about-ledger {
+  margin: 0;
+  border-bottom: 1px solid var(--line);
+  transition: border-color 300ms var(--ease-out);
+}
+
+.about-entry {
+  display: grid;
+  grid-template-columns: var(--nav-side-width) minmax(0, 1fr);
+  min-height: var(--nav-row-height);
+  padding-block: 22px;
+  border-top: 1px solid var(--line);
+  transition: border-color 300ms var(--ease-out);
+}
+
+.about-entry dt {
+  grid-column: 1;
+  padding-inline: var(--about-pad) 16px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 20px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.about-entry dd {
+  grid-column: 2;
+  margin: 0;
+  padding-right: var(--about-pad);
+  line-height: 1.5;
+}
+
+.about-entry dd + dd { margin-top: 14px; }
+
+.about-item-title {
+  display: block;
+  font-weight: 700;
+  line-height: 20px;
+}
+
+.about-item-detail {
+  display: block;
+  margin-top: 4px;
+  color: color-mix(in srgb, var(--muted) 85%, var(--foreground));
+}
+
+@container (max-width: 520px) {
+  .about-entry { grid-template-columns: minmax(0, 1fr); }
+  .about-entry dt { padding-bottom: 10px; }
+  .about-entry dd {
+    grid-column: 1;
+    padding-left: var(--about-pad);
+  }
+}
+
+/*
+  The entries rise into place as they are scrolled in, like the paragraphs of the reading page. Only the
+  position: what stands at the bottom edge when the panel opens is all there to read.
+*/
+@supports (animation-timeline: view()) and (animation-range: entry 0% entry 12%) {
+  @media (prefers-reduced-motion: no-preference) {
+    .about-entry :is(dt, dd) {
+      animation: about-entry-rise var(--ease-out) both;
+      animation-timeline: view();
+      animation-range: entry 0px entry 140px;
+    }
+  }
+}
+
+@keyframes about-entry-rise {
+  from { translate: 0 28px; }
+}

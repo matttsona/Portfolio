@@ -1,0 +1,7 @@
+name:
+  it: Derivata
+  en: Derivative
+reminder:
+  it: "La pendenza di una curva in un punto: di quanto cambia il risultato, in proporzione, se ti sposti di pochissimo."
+  en: "The slope of a curve at a point: how much the result changes, in proportion, when you move by a tiny amount."
+home: discesa-del-gradiente

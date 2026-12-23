@@ -1,0 +1,71 @@
+import CodePanel from "@/components/learn/CodePanel.astro";
+import DemoFrame from "@/components/learn/DemoFrame.astro";
+import Exercise from "@/components/learn/Exercise.astro";
+import source from "./demos/limits/algorithm.ts?raw";
+
+<DemoFrame demo="edges/target" title="Target">
+Target.
+</DemoFrame>
+
+<DemoFrame demo="edges/limits" title="Limits">
+Limits.
+</DemoFrame>
+
+<CodePanel
+  demo="edges/limits" title="Limits, code" source={source} region="sums"
+  params={[
+    { name: "values", label: "Values", hint: "values hint", min: -999, max: 999, least: 1, most: 9 },
+    { name: "width", label: "Width", hint: "width hint", min: 1, max: 9, whole: true },
+    { name: "gain", label: "Gain", hint: "gain hint", min: 1, max: 9, whole: true },
+  ]}
+/>
+
+<DemoFrame demo="edges/grid" title="Grid">
+Grid.
+</DemoFrame>
+
+<DemoFrame demo="edges/endless" title="Endless">
+Endless.
+</DemoFrame>
+
+<CodePanel demo="edges/none" title="No demo" source={source} region="sums" params={[{ name: "width", label: "Width", hint: "hint", min: 1, max: 9 }]} />
+
+<CodePanel demo="edges/target" title="Another demo" source={source} region="sums" params={[{ name: "width", label: "Width", hint: "hint", min: 1, max: 9 }]} />
+
+<Exercise id="order" kind="choice" options={[
+    { id: "add", text: "Line 2: `a + b`", why: "`a + b` is the sum." },
+    { id: "divide", text: "Line 3: `sum / 3`", code: "return sum / 2;", right: true },
+  ]}>
+Find the mistake in `mean`.
+
+```ts
+function mean(a: number, b: number) {
+  const sum = a + b;
+  return sum / 3; // a long comment, to see that a line of code scrolls inside its box and not with the page
+}
+```
+
+  <p slot="explain">`2`</p>
+</Exercise>
+
+<Exercise id="number" kind="number" answer={3}>
+Number.
+
+  <p slot="explain">Number.</p>
+</Exercise>
+
+<Exercise id="no-goal" kind="goal" demo="edges/limits" goal="nope">
+No goal.
+
+  <p slot="explain">No goal.</p>
+</Exercise>
+
+<Exercise id="no-demo" kind="goal" demo="edges/none" goal="two">
+No demo.
+
+  <p slot="explain">No demo.</p>
+</Exercise>
+
+<DemoFrame demo="edges/marks" title="Marks" manual>
+Marks.
+</DemoFrame>

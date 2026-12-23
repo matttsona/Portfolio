@@ -1,0 +1,120 @@
+---
+chapter: oscillations
+title: "Oscillations: Synchrony and Brain Waves in Cultured Neurons"
+summary: "Cortical organoids produce rhythmic, synchronised electrical activity, and one study compared its features with the EEG of preterm infants. The recordings are descriptive and solid as description. What they mean for experience is disputed, because rhythms also occur in sleep, anaesthesia and coma."
+priority: foundational
+tags: [oscillations, synchrony, brain-waves, eeg, organoids, microelectrode-arrays, preterm-eeg, in-vitro]
+related: [consciousness-dilemma, epistemic-status, iit, pci, dynamical-systems, active-inference]
+version: "0.1"
+updatedAt: 2026-12-17
+status: draft
+part: 2
+---
+
+*The models in this part are among the best theoretical paradigms available today for thinking about mind, information and computation. None is scientifically proven, some are strongly contested, and none can tell us with certainty whether a given piece of living tissue can feel anything.*
+
+**Evidence status: consolidated (the recorded oscillations, as description); contested (their interpretation).** The recordings are descriptive, and what they mean for experience is disputed.
+
+Neurons that are connected tend to fire together, and when many of them do so on a rhythm the result can be recorded as a wave. Recording these waves, as EEG does, is one of the oldest ways to measure the activity of the living human brain. In the 2019 study that this chapter starts from, cortical organoids grown from human stem cells produced waves that grew more complex over months, and the authors compared their features with the EEG of premature babies. That comparison is easy to stretch. This chapter says what was recorded, what was compared, and what a rhythm can and cannot tell us.
+
+The informal name "EEG in vitro" is useful and slightly misleading. EEG is recorded from the scalp. Organoid recordings use electrodes inside or under the tissue, which pick up signals differently. The study discussed below says so itself.
+
+## The idea in plain words
+
+An oscillation is a repeating rise and fall in a group of neurons' electrical activity. Synchrony means that many cells do this at the same time. Researchers sort rhythms by frequency, in cycles per second (hertz, Hz). Delta is roughly 1 to 4 Hz, theta roughly 4 to 8 Hz, and gamma is faster still.
+
+Three things make these rhythms interesting for living computers.
+
+- **They show organisation.** Random firing does not produce a clean rhythm. A rhythm means that many cells are connected and respond to one another.
+- **They change as tissue matures.** Both papers below record activity over months and watch it change.
+- **They can be compared with the brain.** The same kinds of measure exist for human recordings, so the comparison can be made, with caution.
+
+The idea this chapter tests is not a theory of consciousness. It is a claim about measurement: that rhythms in a culture can be recorded and compared. Whether a rhythm says anything about experience is a separate question, and that is where the disagreement lies.
+
+## Key papers
+
+**Trujillo and colleagues, 2019.** "Complex oscillatory waves emerging from cortical organoids model early human brain network development", *Cell Stem Cell* 25(4), 558–569.e7 (first author Cleber A. Trujillo; senior authors include Gene Yeo, Bradley Voytek and Alysson Muotri). The authors grew cortical organoids from human induced pluripotent stem cells, and recorded them every week on microelectrode arrays for about ten months.
+
+- Early on, at about two months, the network showed periodic events about once every 20 seconds. From about four months, a faster rhythm appeared nested inside those events, which the authors describe as about 2 to 3 Hz and which persisted to about six months. They also report coupling between the delta-band rhythm and broadband high-frequency activity, which the authors treat as a measure of population spiking, during the events.
+- Drugs acting on glutamate and GABA receptors changed or abolished the activity, which fits a synaptic origin. The activity became less regular later on.
+- To compare with the human brain, the authors trained a regression model on a public set of EEG recordings from 39 preterm infants, 101 recordings in all, as the paper that published the dataset also reports (Stevenson and colleagues, *Scientific Reports*, 2017, abstract read through Europe PMC). The model used 12 timing and spectral features. They then applied it, unchanged, to the organoid data. The model's age estimates tracked the organoids' age poorly before about 25 weeks in culture and more accurately after. The authors state that the organoid trajectory is not identical to the fetal brain's and is more variable.
+
+The authors of this manifesto read the open full text on PubMed Central through a fetch tool. The first 100,000 of about 140,000 characters held the article, and the remainder was references and supplementary material. The tool paraphrased the text, and the figures above are as the tool reported them.
+
+**Sharf and colleagues, 2022.** "Functional neuronal circuitry and oscillatory dynamics in human brain organoids", *Nature Communications* 13, 4403 (29 July 2022). Sixteen authors, from Tal Sharf to Kenneth Kosik. They recorded organoids made from induced pluripotent stem cells in two ways: slices 500 micrometres thick laid on a high-density array, and whole organoids with a probe shank.
+
+- Slices were recorded for up to six months after they were placed on the arrays. Synchronised bursts appeared when the organoids were about six months old, activity peaked at about seven months, and the theta analysis used organoids aged eight months.
+- The main rhythm analysed was theta. Theta was coherent across regions of an organoid, and about 28% of the units fired in phase with it.
+- The authors inferred connections from spike timing and found many weak links over a sparser skeleton of strong ones. Diazepam, a benzodiazepine, made firing more uniform and reduced the weak links. Blockers of three receptor types cut spiking by about 72%, and tetrodotoxin by about 98%.
+- Sample sizes were small: six organoid slices, and three whole organoids.
+
+The authors of this manifesto read the abstract, the results and most of the methods on the open PMC text, through a fetch tool. They did not read the supplement. The description of the figures comes from the legends.
+
+**A context paper on rhythms outside consciousness.** Brown, Lydic and Schiff, *New England Journal of Medicine* 363(27), 2638–2650 (2010), a review of general anaesthesia, sleep and coma. It reports, in its own words, "a progressive increase in low-frequency, high-amplitude activity as the level of general anesthesia deepens", and that EEGs in coma frequently resemble the activity seen under anaesthesia. Non-REM sleep, it says, has higher-amplitude, lower-frequency rhythms. The authors of this manifesto read the review through a fetch tool, to about 100,000 of 112,000 characters.
+
+## What it predicts and how it is tested
+
+The claim in the two papers is descriptive, so the predictions are modest. A culture of human cortical cells should develop coordinated activity as it matures. That activity should depend on synaptic signalling, which drugs can show. And its features should change over time in ways that can be compared across preparations.
+
+The tests used in these papers are of three kinds.
+
+- **Pharmacology.** Block a receptor and see whether activity drops, as the blockers did in Sharf and colleagues, or change inhibition with diazepam.
+- **Control for artefacts.** Tetrodotoxin silences spiking, so a drop of about 98% argues that the signals are true spikes.
+- **Comparison with a reference.** Trujillo and colleagues trained a model on infant EEG and asked whether it could place the organoid data on the infants' timeline.
+
+Nothing here tests whether the culture experiences anything. No prediction about experience follows from the presence of a rhythm.
+
+## Evidence and criticism
+
+**What is solid.** Organoids and cultured neurons produce rhythmic, synchronised activity that depends on synaptic transmission and changes over months. Two groups report it, with different preparations, ages and methods. That is why the first half of the status line says consolidated.
+
+**Where the figures disagree.** Both versions are given, with a comment on how far each can be trusted.
+
+- *Preterm age range.* The Trujillo text gives 24 to 38 weeks of post-menstrual age, and a figure legend gives 25 to 38. The paper that published the infant dataset (Stevenson and colleagues, 2017) gives 24 to 38, so the text's figure is the more reliable.
+- *Number of recordings.* The Trujillo results give 101 recordings and 567 data points, while its methods and a legend call the 567 "recordings". The dataset paper gives 101 recordings, so 101 is the more reliable.
+- *When the match begins.* The text says the model tracked organoid age better after about 25 weeks in culture, and the title of the same figure says after 28 weeks. The paper does not reconcile them. The text describes the analysis and the title summarises it, so the text is the more precise, but this cannot be settled from the paper alone.
+- *Which rhythm.* Trujillo and colleagues stress delta and a nested 2 to 3 Hz rhythm in younger organoids, and Sharf and colleagues stress theta in older slices. These are not contradictions. They are different preparations at different ages, and the dominant band may depend on both. The sources do not settle this.
+
+**What the papers themselves say about limits.** According to the text as read:
+
+- Trujillo and colleagues say they do not claim functional equivalence between organoids and a full cortex. They note that organoid signals are not the same as EEG, because skull filtering and electrode geometry differ, that the organoids are very much smaller than a brain, and that variation among organoids grows with time. Their conclusion also raises ethical concerns about larger organoids.
+- Sharf and colleagues state that the inferred links are statistical, not confirmed synapses, and that the organoids are cut off from sensory input and motor output. Slices are thick enough that some cells are far from any electrode.
+
+**What a rhythm does not show.** This is the point on which the second half of the status line rests.
+
+1. **Rhythms occur without consciousness.** According to Brown and colleagues, slow, high-amplitude activity is typical of deep anaesthesia, coma and non-REM sleep. A slow rhythm in a culture is therefore not an indicator of awareness, and it is not evidence against awareness either.
+2. **Resemblance to preterm EEG is a resemblance of features.** The comparison uses 12 features and a model trained on infants. A match on those features does not make the organoid a baby's brain, and it says nothing about what a preterm infant experiences.
+3. **A rhythm tells of coordination, not of content.** It shows that many cells act together. It does not say what, if anything, the activity is like for the system.
+
+## What it would imply for organoids
+
+Rhythms are cheap to record, and they are already recorded. That makes them tempting as a welfare indicator, and a risky one.
+
+If a warning sign of the kind chapter 3 asks for must be, in chapter 12's words, "named in advance and open to inspection", a rhythm could be one candidate. Used that way, it would be a prompt to ask for review, not a measure of distress. A change in rhythm, such as a sudden loss of synchrony or a seizure-like pattern (epileptiform-like activity has been reported in Rett organoids), may also be useful as a sign that tissue is damaged or unhealthy. That is a plausible use, and the authors of this manifesto did not find a source that tests it for welfare.
+
+The chapters on integrated information (13) and the perturbational complexity index (14) show the contrast. Those ask what a response *means*, and they are contested or limited in their own ways. Oscillations ask only that something be recorded. They are better as descriptions than as verdicts.
+
+Two limits follow. First, a culture whose rhythm looks "immature" by preterm standards is not thereby shown to be below any moral threshold. Second, a culture whose rhythm looks "mature" is not thereby shown to be above one. In both cases the rule of chapter 12 holds: no theory, and no single measure, declares a system able or unable to feel.
+
+## Right use and misuse
+
+**Right use.**
+
+- Cite the recordings as description: what was recorded, from what, at what age, with what method.
+- Say "resembles features of preterm infant EEG", and name the features and the model, as above.
+- Report oscillatory activity as part of routine monitoring, together with the other signals of a culture's state.
+- Keep the question of experience apart from the question of organisation.
+
+**Misuse.**
+
+- Writing "organoids have the brain waves of a premature baby" as if it meant they have its experiences.
+- Treating the presence of a rhythm as proof of consciousness, or its absence as proof of none.
+- Treating "EEG in vitro" as the same measurement as scalp EEG in a patient.
+- Using the comparison with preterm infants to argue for a threshold without naming the evidence behind it.
+- Citing Sharf and colleagues' diazepam result as if a drug effect on a rhythm showed a feeling.
+
+## Epistemic status
+
+**Evidence status: consolidated (the recorded oscillations, as description); contested (their interpretation).** The recordings are descriptive, and what they mean for experience is disputed.
+
+The first label rests on two papers from different groups, plus the pharmacological checks inside them. It was read through a fetch tool and not in the original PDFs, and the paraphrase may have lost nuance. The second label reflects that the step from rhythm to experience has no support in these papers, and that Brown and colleagues give a standard reason to doubt it. This chapter did not search for the papers that argue the other way, such as proposals that particular rhythms mark conscious states, and a reader should look there. A third group, Samarasinghe and colleagues (*Nature Neuroscience* 24(10), 1488–1500, 2021), reported network oscillations and epileptiform-like activity in organoids from people with Rett syndrome. The authors of this manifesto confirmed the paper and read its abstract through Europe PMC, and did not read the full text. They did not search for other in vitro recordings. The labels are an AI's editorial judgement and have not been reviewed by an independent expert.

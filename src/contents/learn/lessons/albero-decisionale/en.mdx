@@ -1,0 +1,515 @@
+import model from "@/scripts/learn/kit/trees/tree.ts?raw";
+
+In <LessonTitle id="che-cos-e-un-modello" /> a single question with a single <Concept id="soglia">threshold</Concept> was almost always enough. Often it is not. In this lesson you see how an algorithm chooses many questions in a row, one inside another, and how it decides when to stop.
+
+## One question is not enough
+
+On 15 April 1912 the ocean liner Titanic sank in the Atlantic. According to the British inquiry 1,490 people died, and there was room in the lifeboats for 1,178. For the passengers we know the class of their ticket, their sex, often their age, and whether they survived. These data are widely used to teach this method. There is a real person behind every row, and most of them died: let us keep that in mind as we do the sums.
+
+The task is to predict whether a passenger survived from what is known about them. We start with twelve people, picked by us from the real data: seven who survived and five who died.
+
+<Demo id="a-mano" title="Choose the first question" manual>
+Each row is a person: a full disc if they survived, an empty circle if they died. The question splits them into two groups. Try all four questions, and for age move the limit as well.
+</Demo>
+
+<Exercise id="best" kind="goal" demo="a-mano" goal="best">
+Suppose each group answers like the majority of its people. Find the question that makes the fewest errors.
+
+  <p slot="explain">It is “a woman?”, with 3 errors: one of the women died, two of the men survived. The other questions make at least 4.</p>
+</Exercise>
+
+Three errors out of twelve is a lot. A second question put only to the women, and another put only to the men, might remove some of them. That is the idea of a <Term id="albero-decisionale">decision tree</Term>: a model that asks one question at a time, where the answer decides which question comes next.
+
+## How mixed a group is
+
+To choose the questions you need a way to compare them. Counting <Concept id="errore">errors</Concept> seems natural, but look at what happens with the six women.
+
+<Exercise
+  id="useful" kind="choice"
+  options={[
+    { id: "useless", text: "No: there was 1 error and there still is", why: "The error count sees no difference, but the group of four is now certain." },
+    { id: "useful", text: "Yes: one group now has a single label", right: true },
+  ]}
+>
+Of the six women, five survived and one died. You ask “3rd class?”. Those who answer no: 4 survived, none died. Those who answer yes: 1 survived and 1 died. Was the question of any use?
+
+  <p slot="explain">Before, the one who died could have been any of the six. Now there is no doubt left about four of the women, and all the uncertainty is in the group of two. The number of errors is the same, yet we are closer to the answer.</p>
+</Exercise>
+
+So we need a finer measure, one that says how mixed a group is. The one used most often for trees is the <Term id="indice-di-gini">Gini index</Term>, and it comes from a small experiment.
+
+Choose a person from the group at random and look at their label. Then choose at random again among everyone, the same person included, and look at that label too. How many times out of a hundred will the two labels differ? If the whole group is alike, never. If it is half and half, 50 times out of 100. The Gini index is that probability, written as a number from 0 to 0.5.
+
+<Demo id="gini" title="Every possible pair" manual>
+Each cell is a pair: the first person chosen is shown on the left, the second at the top. The solid cells are pairs with two different labels. The Gini index is the share of the square they cover. Change the group with the two sliders.
+</Demo>
+
+<Exercise id="ten" kind="goal" demo="gini" goal="ten">
+Make a group of 10 people with a Gini index of 0.32.
+
+  <p slot="explain">There are two ways: 8 survived and 2 died, or 2 and 8. The pairs that differ are 2 × 8 × 2 = 32 out of 100. The index does not care which label is the more common one, only how mixed they are.</p>
+</Exercise>
+
+The formula needs two letters: `p` is the share of the group that survived, `q` the share that died. With 5 survivors and 1 death, `p` is 5/6 and `q` is 1/6. The small ² means “multiplied by itself”: `p²` is `p` × `p`, the probability of choosing two survivors in a row.
+
+<Formula
+  words="The Gini index is 1 minus the probability of choosing two people who survived, minus that of choosing two who died."
+  legend={[
+    { symbol: "G", sign: "G", text: "the Gini index of the group: the probability that two people chosen at random have different labels" },
+    { symbol: "p", sign: "p", text: "the share that survived: how many they are, divided by how many people are in the group" },
+    { symbol: "q", sign: "q", text: "the share that died. Together they make up the whole group: p + q = 1" },
+  ]}
+>
+  <math display="block"><mi data-symbol="G">G</mi><mo>=</mo><mn>1</mn><mo>−</mo><msup data-symbol="p"><mi>p</mi><mn>2</mn></msup><mo>−</mo><msup data-symbol="q"><mi>q</mi><mn>2</mn></msup></math>
+</Formula>
+
+For the six women: 1 − 25/36 − 1/36 = 10/36, about 0.278.
+
+<Exercise id="quarter" kind="number" answer={0.375} tolerance={0.006}>
+In a group, 3 people survived and 1 died. What is the Gini index?
+
+  <p slot="explain">`p` is 3/4 and `q` is 1/4. So 1 − 9/16 − 1/16 = 6/16 = 0.375.</p>
+</Exercise>
+
+## Choosing the best question
+
+A good question leaves two groups less mixed than the one it started from. To put that in a single number, take the average of the two indices, with the larger group weighing more. The difference between before and after is the <Term id="guadagno">gain</Term> of the question.
+
+The algorithm has no intuition: it tries every possible question and keeps the one with the highest gain. For age and class the thresholds are those halfway between two neighbouring values, as in the first lesson. For the twelve people there are 12 questions.
+
+<Demo id="domande" title="Every first question, one at a time">
+At the top are the two groups made by the question on trial, each with its index G. Below is the gain of every question: the solid bar is the best so far. Numbers are rounded to three decimals.
+</Demo>
+
+“A woman?” wins, with a gain of 0.125. The runner-up, “3rd class?”, gets no further than 0.048.
+
+<Formula
+  words="The gain is the index of the starting group minus the average of the two groups’ indices, each weighted by how many people it holds."
+  legend={[
+    { symbol: "gain", sign: "Δ", text: "read “delta”, the sign for a difference: the gain of the question" },
+    { symbol: "G", sign: "G", text: "the Gini index of the group before the question" },
+    { symbol: "zero", sign: "n₀, G₀", text: "how many people answer no, and the index of their group" },
+    { symbol: "one", sign: "n₁, G₁", text: "how many people answer yes, and the index of their group" },
+    { symbol: "n", sign: "n", text: "how many people there were in all: n₀ + n₁" },
+  ]}
+>
+  <math display="block"><mtable><mtr><mtd><mi data-symbol="gain">Δ</mi></mtd><mtd style="text-align: left"><mo form="infix">=</mo><mi data-symbol="G">G</mi></mtd></mtr><mtr><mtd></mtd><mtd style="text-align: left"><mo form="infix">−</mo><mfrac><mrow><mrow data-symbol="zero"><msub><mi>n</mi><mn>0</mn></msub><mo>⋅</mo><msub><mi>G</mi><mn>0</mn></msub></mrow><mo>+</mo><mrow data-symbol="one"><msub><mi>n</mi><mn>1</mn></msub><mo>⋅</mo><msub><mi>G</mi><mn>1</mn></msub></mrow></mrow><mi data-symbol="n">n</mi></mfrac></mtd></mtr></mtable></math>
+</Formula>
+
+The raised dot means “times”, and the horizontal bar is a division.
+
+<Exercise id="gain" kind="number" answer={0.125} tolerance={0.0006}>
+Eight people, 4 survived and 4 died: G = 0.5. A question splits them into two groups of four. In the first, 3 survived and 1 died; in the second, 1 and 3. What is the gain?
+
+  <p slot="explain">Both groups have the same index, 0.375: you worked it out a moment ago. The average is (4 × 0.375 + 4 × 0.375) / 8 = 0.375. The gain is 0.5 − 0.375 = 0.125.</p>
+</Exercise>
+
+## The tree grows
+
+After the first question there are two groups, and the same procedure is applied to each of them, as if the other did not exist. Each group can choose a different question. These are the words for what takes shape:
+
+- <Term id="nodo">Node</Term>: a point of the tree, with the group that reaches it.
+- <Term id="radice">Root</Term>: the first node. In computing, trees grow downwards, and the root is at the top.
+- <Term id="foglia">Leaf</Term>: a node with no question. It answers with the most common label in its group.
+
+A node becomes a leaf in three cases: its labels are all the same, no question brings a gain, or you have set a limit on the questions in a row and this is the bottom. That limit is also called the maximum depth.
+
+<Demo id="crescita" title="The tree grows, one node at a time">
+At each step the algorithm takes a node and tries every question on that group alone. Their gains are listed under the sentence. The slider sets how many questions in a row are allowed.
+</Demo>
+
+The finished tree has 5 questions and 6 leaves. For the women it chooses class, for the men age: a single question could never do that.
+
+<Exercise
+  id="mixed" kind="choice"
+  options={[
+    { id: "stopped", text: "The limit on questions in a row is too low", why: "Ten more questions would change nothing." },
+    { id: "same", text: "To the model those two men are identical", right: true },
+    { id: "gini", text: "The Gini index chose badly", why: "No criterion could separate them with these three features." },
+  ]}
+>
+One leaf is still mixed: two men, one who survived and one who died. Why does the algorithm not separate them?
+
+  <p slot="explain">They have the same class, 1st, and the same age, 36. Every question about sex, class and age gets the same answer from both. Telling them apart would take another feature, and perhaps even that would not be enough. In a tie the leaf still has to answer: here we chose “died”.</p>
+</Exercise>
+
+To make a prediction, the model sends a new passenger down from the root to a leaf.
+
+<Demo id="discesa" title="A new passenger goes down the tree">
+Choose sex, class and age, then go forward one step at a time. The path stands out, and the rest of the tree steps back.
+</Demo>
+
+<Exercise
+  id="boy" kind="choice"
+  options={[
+    { id: "one", text: "Survived, after 2 questions", right: true },
+    { id: "two", text: "Survived, after 3 questions", why: "After “age ≥ 13.5?”, answered no, there is already a leaf." },
+    { id: "three", text: "Died, after 3 questions", why: "Class is asked only of men aged 13.5 or over." },
+  ]}
+>
+A boy of 8, in 1st class. What does the tree answer, and after how many questions?
+
+  <p slot="explain">“A woman?” no, “age ≥ 13.5?” no: that is a leaf, and it answers “survived”. Class is never asked. But notice what the answer rests on: among the twelve, there is just one child in that leaf.</p>
+</Exercise>
+
+<Deepen title="The algorithm never goes back">
+
+At each node the best question of that moment is taken, and the choice is final. An algorithm like this is called “greedy”: it looks at the present step, not at the ones after it.
+
+The tree it produces is good, but it may not be the best possible. Finding the best would mean trying a huge number of combinations.
+
+Here is a case, with invented numbers, where haste costs dearly. There are four data points and two features, A and B, which are 0 or 1; the label is 1 only when A and B differ:
+
+| A | B | Label |
+| --- | --- | --- |
+| 0 | 0 | 0 |
+| 0 | 1 | 1 |
+| 1 | 0 | 1 |
+| 1 | 1 | 0 |
+
+The question about A leaves two groups that are half and half: gain 0. So does the one about B. Our algorithm stops at once, and yet two questions in a row would separate everything. Scikit-learn, the library you will meet further on, splits even when the gain is 0, and here it gets to the end.
+
+</Deepen>
+
+## The code
+
+The animations use the functions below. Any sign not explained here is one you met in the first lesson.
+
+First the data. They are four lists of twelve numbers: the same place in the four lists is the same person. In `woman`, 1 means a woman; in `survived`, 1 means survived. `maxDepth` is the maximum depth.
+
+<CodePanel
+  demo="codice" title="The twelve passengers" source={model} region="twelve"
+  params={[
+    { name: "age", least: 12, most: 12, min: 1, max: 75, whole: true, label: "Ages", hint: "age needs 12 whole numbers from 1 to 75, separated by commas." },
+    { name: "survived", least: 12, most: 12, min: 0, max: 1, whole: true, label: "Labels", hint: "survived needs 12 labels, 0 or 1, separated by commas." },
+    { name: "maxDepth", min: 0, max: 6, whole: true, label: "Maximum depth", hint: "maxDepth is a whole number from 0 to 6." },
+  ]}
+/>
+
+<Demo id="codice" title="The code on your own data">
+Change an age, a label or the depth in the panel above, or choose a passenger and move their age. The tree grows again at once.
+</Demo>
+
+<Exercise id="pure" kind="goal" demo="codice" goal="pure">
+Change a single age so that no leaf is left mixed.
+
+  <p slot="explain">It is enough to change the age of one of the two 1st class men who are 36. As soon as their ages differ, there is a question that separates them. But mind what you have got: a rule born from two people, which is unlikely to hold for others.</p>
+</Exercise>
+
+Now the Gini index. A person is an object with two values: `person.x` is the list of their <Concept id="caratteristica">features</Concept>, `person.y` their label.
+
+- `Passenger[]` is a list of people.
+- `people.filter(…)` keeps only the people for whom the condition in brackets is true. `(person) => person.y === 1` reads: for each person, ask whether their label is 1. Then `.length` counts those who are left.
+- `*` is “times”, `/` is “divided by”.
+
+<CodePanel demo="codice" title="The Gini index" source={model} region="gini" symbols={{ p: "p", q: "q" }} />
+
+The gain, in two functions. The first splits the group, the second does the sum in the formula.
+
+- `k` is the place of the feature in the list: 0 for sex, 1 for class, 2 for age. `t` is the threshold.
+- `return { no, yes }` hands over two groups together, each with its name. `const { no, yes } = …` picks them up again.
+- `measure` is the function that says how mixed a group is. Here it is `gini`; further on you will see another.
+
+<CodePanel demo="codice" title="The gain" source={model} region="gain" symbols={{ gainOf: "gain" }} />
+
+The best question. `questions(people)` prepares all the possible questions for the group. `TINY` is a very small number: it keeps the last digit of a rounding from being taken for an improvement. When gains are equal, the question found first stays.
+
+<CodePanel demo="codice" title="The best question" source={model} region="best" />
+
+Finally, the growth. `waiting` is the list of nodes still waiting their turn.
+
+- `while (…)` repeats as long as the condition is true: here, as long as someone is waiting.
+- `waiting.shift()` takes the first node off the list and hands it over. The `!` tells TypeScript that there certainly is one.
+- `&&` means “and”: the node splits only if it is not at the limit already and the gain is greater than zero.
+- `waiting.push(…)` puts the two new nodes at the end of the list.
+
+<CodePanel demo="codice" title="The growth" source={model} region="grow" />
+
+## Twelve people are few
+
+Now for everyone. The list we use holds 1309 passengers, crew not included; 500 survived. We add a fourth feature: how many relatives they had aboard.
+
+The source of the data, in the words it asks to be credited with: Data obtained from hbiostat.org/data courtesy of the Vanderbilt University Department of Biostatistics.
+
+For 263 passengers the age is not known, and we leave them out. It is a simple choice, and it has a price: 208 of them were travelling in 3rd class, which therefore counts for less than it should. That leaves 1046 people.
+
+We split them at random into three parts:
+
+- 523 for <Concept id="dati-di-addestramento">training</Concept>: the tree grows on these.
+- 261 for validation: they do not help the tree grow, but decide how big it should be.
+- 262 for the <Concept id="dati-di-test">test</Concept>: we look at them once, at the end.
+
+This is draw number 1, the first one we made, and it is always the same: that way the numbers in the text are the ones you see.
+
+<Demo id="profondita" title="A deeper and deeper tree">
+At each step the tree may ask one more question in a row. At the top is its outline, with the root uppermost; at the bottom are the errors, as percentages. The slider repeats it all on another draw.
+</Demo>
+
+With no questions the tree always answers “died”, and is wrong 217 times out of 523 in training. With one question, “a woman?”, the errors drop to 123. Left free, it gets to 150 leaves and 51 errors. In validation things go differently: the errors are 109, then 59, then 55 with two questions in a row. From there they climb back, up to 67.
+
+A big tree has tiny leaves: here 58 of them hold just one person. They no longer describe the passengers of the Titanic, but that one person. This is <Concept id="overfitting">overfitting</Concept>: the model learns the training data by heart, and makes more mistakes on new data.
+
+A single draw can mislead. We made a hundred, with the same calculations: on average the validation error is 22.3% with one question, 20.3% with three in a row and 24.8% with the whole tree.
+
+<Exercise
+  id="depth" kind="choice"
+  options={[
+    { id: "two", text: "2", why: "It is wrong more often in validation than depth 4: the tree is still too simple." },
+    { id: "four", text: "4", right: true },
+    { id: "nine", text: "9", why: "Its few errors are on the data it grew on." },
+  ]}
+>
+Another tree, on other data. At depth 2 it is wrong 25% of the time in training and 26% in validation. At depth 4, 17% and 19%. At depth 9, 3% and 28%. Which depth do you choose?
+
+  <p slot="explain">What counts is the error on the data the tree did not use to grow: 26%, 19%, 28%. The lowest is at depth 4. At depth 9, the distance between 3% and 28% tells you it has learned by heart.</p>
+</Exercise>
+
+### Pruning
+
+Limiting the depth is a blunt cut, the same everywhere. The alternative is to let the tree grow and then take away only the useless branches. A <Term id="ramo">branch</Term> is the part of the tree that starts at a node and reaches its leaves; removing branches is called <Term id="potatura">pruning</Term>.
+
+The simplest version starts from the bottom. For each question it compares two options, on the validation people who get that far: keep the branch, or put a leaf in its place. If the leaf makes no more errors, the branch is cut.
+
+<Demo id="potatura" title="Pruning, from the bottom up">
+The circle marks the question being examined. The branches cut away stay in light grey. There are 149 steps, one for each question: at speed 4× it takes a few seconds.
+</Demo>
+
+Of the 149 questions pruning cuts 107, and another 9 disappear with the branch that held them. That leaves 34 leaves out of 150, and the validation errors go down from 67 to 46.
+
+<Exercise
+  id="prune" kind="choice"
+  options={[
+    { id: "cut", text: "It is cut", right: true },
+    { id: "keep", text: "It stays, because it splits the training data better", why: "In training one more branch never does worse: that proves nothing." },
+  ]}
+>
+12 people of the validation set get to a question. With the branch there are 4 errors, with a leaf in its place there would be 4. What does pruning do?
+
+  <p slot="explain">When the errors are equal, the smaller tree wins. It is easier to read, and that branch has not shown that it is any use on new people.</p>
+</Exercise>
+
+### The final test
+
+Now we open the test data, 262 people never used so far. The trees had already been decided.
+
+| Model | Leaves | Errors on the test |
+| --- | --- | --- |
+| Always answers “died” | 1 | 101 out of 262 |
+| One question: “a woman?” | 2 | 49 out of 262 |
+| Depth 2, the best in validation | 4 | 46 out of 262 |
+| Whole tree | 150 | 47 out of 262 |
+| Pruned tree | 34 | 40 out of 262 |
+
+The pruned tree is the best, with 15.3% errors. The surprise is the whole tree: here it does almost as well as the one of depth 2, while in validation it was much worse. With 262 people, a difference of a few errors can be chance. Notice too how much the first question does by itself: all the others together add little.
+
+<Deepen title="How scikit-learn prunes">
+
+The pruning you have seen uses up some data, those of the validation set. The book by Breiman and his colleagues proposes another kind, which scikit-learn offers: put a price on every leaf.
+
+Each tree is given a cost: how mixed its leaves are on average (those with more people weigh more), plus α times the number of leaves. The letter α, “alpha”, is the price of a leaf. A branch stays only if it reduces the mixing by more than it costs. With α equal to 0 the tree stays whole; the more α grows, the shorter the tree gets.
+
+In scikit-learn the price is called `ccp_alpha`, and it starts at 0: unless you change it, there is no pruning. The right value is chosen by <Concept id="valutazione">evaluation</Concept>, as depth is.
+
+</Deepen>
+
+<Deepen title="What to do when an age is missing">
+
+We took out the 263 people with no age. Of those, 27.8% survived, against 38.2% of the whole list: the missing ones are not a random part, and a model built on the others sees a slightly brighter picture.
+
+You could fill in the missing age with a typical one, worked out from the training data alone. Or leave the cell empty and let the tree decide which way to send those with no age: scikit-learn can do that.
+
+Ages are in completed years: for infants the list gives fractions of a year, which we rounded down.
+
+</Deepen>
+
+### What it says, and what it does not
+
+The tree puts sex first because, of the 1046 people, 292 women out of 388 survived and 135 men out of 658. Then it looks at class: among the women, 128 out of 133 survived in 1st class and 72 out of 152 in 3rd.
+
+The model records these differences and does not explain them. It does not know that on that night the order was given to put women and children in the boats, or where the cabins were. And predicting who survived says nothing about who ought to have had a place.
+
+<Exercise
+  id="cause" kind="choice"
+  options={[
+    { id: "cause", text: "A 1st class ticket saved lives", why: "Class may well have mattered, but the tree does not prove it: it only sees that the two things go together." },
+    { id: "pattern", text: "In these data, among the women, those in 3rd class died more often", right: true },
+    { id: "future", text: "In another shipwreck it would go the same way", why: "The tree has seen one ship and one night." },
+  ]}
+>
+Among the women the tree asks “3rd class?”. What can you conclude for certain?
+
+  <p slot="explain">A tree finds the features that go with the label in those data. The reasons have to be looked for elsewhere: in the testimonies, in the plan of the ship, in the orders given that night.</p>
+</Exercise>
+
+## If a few data change
+
+Trees have a serious flaw. Let us take one person in ten out of the training set and grow the first three levels again. We do it ten times, leaving out different people each time.
+
+<Demo id="instabile" title="Ten trees that are almost twins">
+Each node shows those who survived plus those who died. The first step is the starting tree. In the following ones, the questions on a solid background are those that changed.
+</Demo>
+
+The first question is always “a woman?”: its gain is far higher than the others. Below it, the tree changes nine times out of ten. In four cases the men are no longer asked about class first but about age, and everything after that shifts.
+
+This is called <Term id="instabilita">instability</Term>. It comes from the way the tree grows: two questions have almost the same gain, a few people decide which one wins, and every later question depends on that choice. So do not take the drawing of a tree as a truth about the data: another drawing, very different, may be wrong about as often.
+
+## Another measure: entropy
+
+The Gini index is not the only way to measure how mixed a group is. The other one is called entropy, and you will meet it often in the next courses. The idea is the same: it is 0 when the labels are all alike, and highest when they are half and half. Instead of pairs, it starts from how many yes-or-no questions it takes to find out a label: the two boxes below explain it.
+
+The algorithm does not change: just hand it `entropy` in place of `gini`. On the twelve passengers exactly the same tree grows.
+
+<Deepen title="The logarithm, by halving">
+
+Think of one person among 8. With well-chosen yes-or-no questions, each answer rules out half of them: 4 are left, then 2, then 1. It takes 3 questions.
+
+That 3 is the <Term id="logaritmo">base-2 logarithm</Term> of 8: how many times you have to halve 8 to reach 1. It is written log₂ 8 = 3.
+
+<Demo id="logaritmo" title="Halving down to 1" manual>
+Each bar is half of the one above it. Move the slider and count the halvings. If the number is not 2, 4, 8, 16, 32 or 64, the logarithm falls between two whole numbers.
+</Demo>
+
+<Exercise id="log" kind="number" answer={4}>
+What is log₂ 16?
+
+  <p slot="explain">16 → 8 → 4 → 2 → 1: four halvings.</p>
+</Exercise>
+
+</Deepen>
+
+<Deepen title="Entropy and information gain">
+
+An event that happens once in 8 is as surprising as the answer to 3 yes-or-no questions: log₂ 8 = 3. One that happens once in 2 is worth just one. A certain one is no surprise, and indeed log₂ 1 = 0.
+
+In a group, the share that survived is `p`. Choosing one of them at random happens once in 1/`p`, so the surprise is log₂ (1/`p`). <Term id="entropia">Entropy</Term> is the average surprise when you choose a person at random. Its unit is the bit: one bit is the answer to a yes-or-no question whose two outcomes are equally likely.
+
+<Formula
+  words="Entropy is the surprise of finding someone who survived, times how often it happens, plus the surprise of finding someone who died, times how often it happens."
+  legend={[
+    { symbol: "H", sign: "H", text: "the entropy of the group, in bits" },
+    { symbol: "p", sign: "p", text: "the share that survived" },
+    { symbol: "q", sign: "q", text: "the share that died" },
+    { symbol: "log", sign: "log₂", text: "the base-2 logarithm: how many halvings it takes to reach 1" },
+  ]}
+>
+  <math display="block"><mtable><mtr><mtd><mi data-symbol="H">H</mi></mtd><mtd style="text-align: left"><mo form="infix">=</mo><mi data-symbol="p">p</mi><mo>⋅</mo><msub data-symbol="log"><mi mathvariant="normal">log</mi><mn>2</mn></msub><mfrac><mn>1</mn><mi data-symbol="p">p</mi></mfrac></mtd></mtr><mtr><mtd></mtd><mtd style="text-align: left"><mo form="infix">+</mo><mi data-symbol="q">q</mi><mo>⋅</mo><msub data-symbol="log"><mi mathvariant="normal">log</mi><mn>2</mn></msub><mfrac><mn>1</mn><mi data-symbol="q">q</mi></mfrac></mtd></mtr></mtable></math>
+</Formula>
+
+When `p` or `q` is 0, that part of the sum is 0.
+
+<Demo id="entropia" title="Entropy and Gini on the same group" manual>
+The solid line is entropy, the dashed one the Gini index. Change how many of the ten people survived.
+</Demo>
+
+For the six women, 5 who survived and 1 who died, entropy is about 0.650 bits. For the twelve people it is 0.980.
+
+The gain is worked out as before, with H in place of G. In this case it is called <Term id="guadagno-informativo">information gain</Term>: how much uncertainty the answer removes. For “a woman?” it is 0.196 bits.
+
+Two things in the code are new. `Math.log2` is the base-2 logarithm, and `||` means “or”.
+
+<CodePanel demo="codice" title="Entropy" source={model} region="entropy" symbols={{ p: "p", q: "q" }} />
+
+</Deepen>
+
+<Deepen title="When Gini and entropy disagree">
+
+They nearly always choose the same question. In the whole tree, the one with 149 questions, entropy would choose another in 10 nodes.
+
+The first is the group of the 75 men in 1st class, 27 who survived and 48 who died:
+
+| Question | relatives ≥ 1.5? | age ≥ 15? |
+| --- | --- | --- |
+| No | 20 and 45 | 3 and 0 |
+| Yes | 7 and 3 | 24 and 48 |
+| Gain, Gini | 0.036 | 0.034 |
+| Gain, entropy | 0.053 | 0.061 |
+
+Each pair of numbers is survived and died. Gini prefers the question about relatives, by a little. Entropy prefers age, because it sets apart three boys who all survived. Its curve is steeper near 0 and 1, so it gives more credit to pure groups, even small ones.
+
+Neither is the right one. Which works better is for the validation data to say, and the difference is usually small: here the whole tree makes 67 errors with Gini and 71 with entropy.
+
+</Deepen>
+
+## In practice
+
+<InPractice checked="2026-12-23">
+
+<Library name="CART" url="https://doi.org/10.1201/9781315139470" kind="founding" task="Trees of questions with two answers. Breiman, Friedman, Olshen and Stone, 1984.">
+
+It is almost the method of this lesson: questions with a threshold, the Gini index, full growth and then pruning. Its pruning, though, is not the one you have seen: it puts a price on every leaf.
+
+</Library>
+
+<Library name="ID3" url="https://doi.org/10.1007/BF00116251" kind="founding" task="Trees chosen by information gain. Ross Quinlan, 1986.">
+
+It works on categories, not on numbers: a question about class has three answers, and the tree opens in three.
+
+</Library>
+
+<Library name="C4.5" url="https://doi.org/10.1016/C2009-0-27846-9" kind="founding" task="The successor to ID3. Ross Quinlan, 1993.">
+
+It adds thresholds on numbers and pruning, and can turn the tree into a list of “if… then…” rules.
+
+</Library>
+
+<Library name="scikit-learn" url="https://scikit-learn.org/stable/modules/generated/sklearn.tree.DecisionTreeClassifier.html" kind="today" status="active" version="1.10.0" task="A Python library for models that learn from tables of data.">
+
+It uses an optimised version of CART. Choose a single tree when you must be able to read and explain every answer.
+
+</Library>
+
+Unless told otherwise, `DecisionTreeClassifier` uses the Gini index, sets no limit on depth (`max_depth=None`), accepts leaves with a single person (`min_samples_leaf=1`) and does not prune (`ccp_alpha=0.0`). In other words, left like that, it learns by heart. The limit is for you to set.
+
+Here are the twelve passengers in Python. Each person is a list: woman, class, age. `random_state` fixes the random choices, needed when two questions are tied.
+
+```python
+from sklearn.tree import DecisionTreeClassifier, export_text
+
+x = [[1, 1, 35], [1, 1, 58], [1, 2, 24], [1, 2, 30],
+     [1, 3, 22], [1, 3, 37], [0, 3, 6], [0, 1, 36],
+     [0, 1, 36], [0, 2, 30], [0, 3, 21], [0, 3, 40]]
+y = [1, 1, 1, 1, 1, 0, 1, 1, 0, 0, 0, 0]
+
+model = DecisionTreeClassifier(random_state=1)
+model.fit(x, y)
+
+print(export_text(model, feature_names=["woman", "class", "age"]))
+print(model.get_n_leaves())           # 6
+print(model.predict([[0, 1, 8]]))     # [1]
+```
+
+`export_text` writes the tree out as text, `get_n_leaves` counts the leaves, and `predict` answers for the boy of 8 in 1st class: 1, survived. The code does not run on this page. We ran it on 23 December 2026 with scikit-learn 1.10.0 and Python 3.13: the tree is identical to ours.
+
+<Deepen title="Three differences from our code">
+
+- Ties. Among the six women, “3rd class?” and “age ≥ 36?” have the same gain, 0.111. We keep the first one found. Scikit-learn looks at the features in random order: with `random_state=0` it chooses age, and the rest of that branch changes. There is instability, in miniature.
+- The direction of the question. Scikit-learn asks whether the value is less than or equal to the threshold, we ask whether it is greater or equal. Yes and no swap places; the groups stay the same, because the thresholds lie halfway between two values.
+- Zero gain. We stop, scikit-learn splits all the same, if the group is still mixed and there is a question to ask.
+
+On the 523 training passengers, at depths 1, 2 and 3, the two programs make the same errors in all three parts of the data.
+
+</Deepen>
+
+</InPractice>
+
+## Where it comes from, where it leads
+
+The same task, on the same 262 people of the test:
+
+| Method | Who chooses | Errors |
+| --- | --- | --- |
+| Always answering “died” | nobody | 101 out of 262 |
+| One question | the data | 49 out of 262 |
+| Pruned tree | the data, at every node | 40 out of 262 |
+
+A rule written by hand can hold many questions too, but someone has to think of them all. With a learned threshold the data choose the number, and there is still only one question. A tree also lets the data choose which questions to ask, and in what order.
+
+What you get in return is a model you can read. You can trace each person’s path with a finger and dispute the answer. With 34 leaves that is already hard work; with 150 nobody does it any more.
+
+### What to read now
+
+If you have not done so yet, read <LessonTitle id="valutare-un-modello" />, in the course <CourseTitle of="valutare-un-modello" />: it says more about validation, which we used here to choose how big the tree should be.
+
+### How the method evolves
+
+A single tree changes too much when a few data change. The next idea turns the flaw into a strength: grow many of them, each a little different, and let them vote. This is the <Concept id="foresta-casuale">random forest</Concept>, proposed by Leo Breiman in 2001. The quirks of one tree are balanced by those of the others, but there is no longer a drawing to read. The lesson <LessonTitle id="foresta-casuale" />, in the course <CourseTitle of="foresta-casuale" />, is about it.

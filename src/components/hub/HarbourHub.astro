@@ -1,0 +1,297 @@
+---
+// The home hub: a seaside town at night, drawn in 1-bit isometric pixel art on one canvas
+// (scripts/hub/harbour/scene.ts paints it; nothing here is an image). The observatory lights one spot of
+// the sky, and the stars there, which are the manifestos; the lighthouse turns on its own over the sea, the scene in negative
+// in its cone; the houses are the projects, their windows lit and their names always there.
+// Each entry of the registry (src/data/projects.ts) is a real link laid over its structure, in registry
+// order, with its name in both languages: the scene moves it with the camera and says when it is lit.
+// Without JS, or if the scene cannot be drawn (scene.ts), the plain list of the same links shows instead.
+import HubPause from "./HubPause.astro";
+import Localized from "../manifest/Localized.astro";
+import { isOpen } from "../../contents/learn/catalogue";
+import { getCatalogue } from "../../contents/learn/query";
+import { PROJECTS } from "../../data/projects";
+import { localize, t } from "../../i18n";
+
+// The course's house is there once the course has a lesson to read (drafts count only in development and tests).
+const courseOpen = isOpen(await getCatalogue());
+const projects = PROJECTS.filter(({ id }) => id !== "learn" || courseOpen);
+---
+
+<section class="harbour" data-harbour role="region" aria-describedby="harbour-instructions" {...localize("hub.label", "aria-label")}>
+  <p id="harbour-instructions" class="sr-only" {...localize("hub.instructions")}>{t("hub.instructions")}</p>
+  <div class="stage" data-harbour-stage>
+    <canvas class="scene" data-harbour-canvas aria-hidden="true" width="1" height="1"></canvas>
+    <div class="marks" data-harbour-marks>
+      {
+        projects.map((entry) => (
+          <a
+            class="mark"
+            href={entry.href}
+            tabindex="0"
+            data-harbour-link
+            data-id={entry.id}
+            data-kind={entry.kind}
+            data-slot={entry.slot}
+            style={entry.accent && `--mark-accent: ${entry.accent}; --scene-accent: var(--harbour-${entry.id}, ${entry.accent})`}
+          >
+            <span class="label">
+              <span class="swatch" aria-hidden="true" />
+              <Localized class="name" it={entry.title.it} en={entry.title.en} />
+              <span class="arrow" aria-hidden="true">→</span>
+            </span>
+          </a>
+        ))
+      }
+    </div>
+  </div>
+  <ul class="fallback" data-harbour-fallback="off">
+    {
+      projects.map((entry) => (
+        <li>
+          <a href={entry.href}>
+            <Localized it={entry.title.it} en={entry.title.en} />
+            <span aria-hidden="true"> →</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+  {/* (The router takes every noscript out of the pages it brings: this style never reaches one with JS.) */}
+  <noscript><style is:inline>[data-harbour-fallback] { display: grid !important; }</style></noscript>
+  <HubPause />
+</section>
+
+<style>
+  /* The home never scrolls (mobile toolbars make 100vh taller than the screen). */
+  :global(html:has([data-harbour])) {
+    overflow: hidden;
+  }
+
+  /*
+    The scene's own colours. A star has its manifesto's accent (--mark-accent, which its label keeps too),
+    unless --harbour-<id> gives the scene another. In the light theme the accents, and an amber leaned
+    towards ink, are too dark and grey to read as colours in single pixels on cream beside near-black: the
+    same hues, vivid, for the art only (no text uses them).
+    The warm light of windows and lanterns (--harbour-warm, global.css): the foreground leaned towards
+    amber, never a new colour of its own.
+  */
+  .harbour {
+    position: relative;
+    height: calc(100svh - var(--nav-height));
+    overflow: clip;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  :global(:root[data-theme="light"]) .harbour {
+    --harbour-ai: #1a6fe8;
+    --harbour-wetware: #0f9d58;
+  }
+
+  .stage {
+    position: absolute;
+    inset: 0;
+    overflow: clip;
+    /* Sideways the town's (pan.ts); two fingers enlarge the page. */
+    touch-action: pan-y pinch-zoom;
+  }
+  .stage[data-panning],
+  .stage[data-panning] * {
+    cursor: grabbing;
+  }
+  :global([data-harbour][data-harbour-pannable]) .stage {
+    cursor: grab;
+  }
+
+  /* At art resolution, scaled up by whole device pixels: no smoothing anywhere. */
+  .scene {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: block;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    pointer-events: none;
+  }
+  @supports (image-rendering: pixelated) {
+    .scene {
+      image-rendering: pixelated;
+    }
+  }
+
+  /* The scene shows itself whole, once painted (scene.ts paints it in short slices); the links with it. */
+  :global([data-harbour]:not([data-harbour-live])) .scene {
+    visibility: hidden;
+  }
+
+  /*
+    A theme switch: until the scene is recoloured (a moment, in short slices) its last frame, still in the
+    other theme's colours, shows in negative, hues kept: it changes with the page, not after it.
+  */
+  :global([data-harbour][data-harbour-stale]) .scene {
+    filter: invert(1) hue-rotate(180deg);
+  }
+
+  /* The links are there, for the keyboard too, once the script has placed them: before the scene is painted. */
+  .marks {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  :global([data-harbour]:not([data-harbour-placed])) .marks {
+    display: none;
+  }
+
+  /* A target centred on its structure, 44px or as large as the house (--w, --h: marks.ts); the scene draws the star or the house itself. */
+  .mark {
+    --mark-accent: var(--foreground); /* a manifesto's is on its link */
+    --x: -100px;
+    --y: -100px;
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: var(--w, 44px);
+    height: var(--h, 44px);
+    transform: translate(calc(var(--x) - 50%), calc(var(--y) - 50%));
+    color: var(--foreground);
+    text-decoration: none;
+    pointer-events: auto;
+    outline: none;
+  }
+  .mark[data-off] {
+    pointer-events: none;
+  }
+  /* A project's is its house's light. */
+  .mark[data-kind="project"] {
+    --mark-accent: var(--harbour-warm-ink);
+  }
+  .mark:focus-visible::before {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    outline: 2px solid var(--mark-accent);
+    outline-offset: 0;
+  }
+
+  /*
+    A star's name beside it, shown while it is lit (in a beam, or a house hovered), hovered, focused or
+    armed by a first tap (a house's is always there, below). Transparent otherwise but still there: it is the link's accessible name.
+  */
+  .label {
+    position: absolute;
+    top: 50%;
+    left: calc(100% + 2px);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border: 1px solid var(--mark-accent);
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    opacity: 0;
+    /* --nudge, --drop (marks.ts): how far a label is moved in to stay whole on a narrow stage, and down to
+       leave the stars in view. */
+    transform: translate(calc(var(--nudge, 0px) - 4px), calc(-50% + var(--drop, 0px)));
+    transition:
+      opacity 180ms var(--ease-out),
+      transform 180ms var(--ease-out);
+    pointer-events: none;
+  }
+  .mark[data-side="left"] .label {
+    left: auto;
+    right: calc(100% + 2px);
+    transform: translate(calc(var(--nudge, 0px) + 4px), calc(-50% + var(--drop, 0px)));
+  }
+  .mark[data-lit] .label,
+  .mark[data-armed] .label,
+  .mark:hover .label,
+  .mark:focus-visible .label {
+    opacity: 1;
+    transform: translate(var(--nudge, 0px), calc(-50% + var(--drop, 0px)));
+  }
+  /*
+    A project's house keeps its name on, from when the scene's lights are, at the place marks.ts finds for it
+    (--name-x, --name-y, from the link's corner): it moves with the house, and goes when the house leaves
+    the view (below). It looks as a manifesto's does, whatever the pointer or the focus do to the house: only the
+    house's light answers them, and only the house is pressed.
+  */
+  .mark[data-named] .label {
+    left: 0;
+    right: auto;
+    top: 0;
+    transform: translate(var(--name-x), var(--name-y));
+    transition: opacity 180ms var(--ease-out);
+  }
+  :global([data-harbour][data-harbour-lit]:not([data-harbour-opening])) .mark[data-named] .label {
+    opacity: 1;
+  }
+  /* No place for it (its house is leaving the view, say): the link's name still, but not one to see, whole or cut. */
+  .mark[data-kind="project"]:not([data-named]) .label {
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  /* While a star opens, the wipe has the stage to itself. */
+  :global([data-harbour][data-harbour-opening]) .mark .label {
+    opacity: 0;
+    transition: none;
+  }
+  .swatch {
+    flex: none;
+    width: 6px;
+    height: 6px;
+    background: var(--mark-accent);
+  }
+  .arrow {
+    color: var(--mark-accent);
+  }
+
+  /* Without JS, or without a scene: the list of the same links, plain, under the navbar. */
+  .fallback {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    gap: 12px;
+    margin: 0;
+    padding: 48px 0;
+    list-style: none;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .fallback[data-harbour-fallback="off"] {
+    display: none;
+  }
+  .fallback a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--foreground);
+    text-decoration: none;
+  }
+  .fallback a:hover,
+  .fallback a:focus-visible {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .label {
+      transition: none;
+    }
+  }
+</style>

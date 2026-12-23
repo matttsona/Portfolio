@@ -1,0 +1,7 @@
+name:
+  it: Vero positivo
+  en: True positive
+reminder:
+  it: "Il modello ha detto «positivo», e ha ragione: chi cercavi è stato trovato."
+  en: "The model said “positive”, and it is right: what you were looking for has been found."
+home: tipi-di-errore

@@ -1,0 +1,127 @@
+---
+chapter: infrastructure
+title: "Biological Infrastructure at Scale"
+summary: "A rack of living cultures is not a server rack. This chapter asks for limits on how biological computing facilities are built and run: where they stand and under which rules, how they are contained, where their cells come from, how incidents are reported, and what the people who live nearby are told."
+priority: foundational
+tags: [infrastructure, data-centre, biosafety, containment, supply-chain, incidents, jurisdiction, communities]
+related: [principles, tissue-origin-and-consent, moral-status-and-shutdown, remote-access, resources-and-renewability, governance]
+version: "0.1"
+updatedAt: 2026-12-16
+status: draft
+part: 1
+---
+
+A data centre keeps machines running. A biological data centre keeps cells alive. The first can lose power for an hour and restart. The second cannot, because what sits in the racks needs fluid, gas and warmth without a break. That difference changes what a building is for, what can go wrong in it, and what a neighbour has a right to ask. This chapter looks at the facilities that are now being built, and sets out the limits they should operate under.
+
+## What exists, as of December 2026
+
+The facts below are dated, and press reports are labelled as such.
+
+- **FinalSpark's laboratory in Switzerland.** A paper by the company's own authors, published on 2 May 2024, describes the physical plant. Organoids sit in two incubators whose carbon dioxide, oxygen, humidity, pressure and temperature are logged, along with each opening of a door. A closed-loop system pumps medium past the organoids, a camera watches each array, and automatic alerts for overflow and bubbles reach an operator on site. The authors report more than 250 organoid replacements over the period described, and a database of 18 terabytes.
+- **Cortical Labs' prototype in Melbourne.** Information Age reported on 11 March 2026 that the company had unveiled a "Bio Data Centre" with 120 CL1 units, which now powers its cloud service. The Register reported on 14 March 2026 that staff remove and replace the fluid, which is modelled on cerebrospinal fluid, every 24 hours, and add nitrogen and carbon dioxide to hold the atmosphere at about 5 per cent oxygen. Information Age quoted the company's founder as saying that the tubing must be replaced every five to six months, and that keeping cells alive is a bottleneck that is "laborious and time-consuming".
+- **A planned facility in Singapore.** Information Age reported on 11 March 2026 that the company planned a larger facility of about 1,000 units in Singapore, with support from the data centre operator DayOne, and quoted the founder as hoping it would "start to take shape" around September 2026. On 17 August 2026 the National University of Singapore's medical school published an account of a prototype: a 20-unit CL1 rack at the NUS Life Sciences Institute, hosted in a facility designed and supported by DayOne, with a named professor supervising the culturing of cells. NUS described it as the first independently operated biologically integrated server rack in the world, and said the partners aim to build Singapore's first large-scale biological data centre. The page gives no timetable or capacity for it.
+- **What the authors did not find.** A public biosafety assessment, an ethics review, or a regulatory approval for any of these facilities. The NUS page mentions none. They may exist, and the companies and NUS are invited to point to them. The authors also did not find any public report of an incident at either company's facilities.
+
+**Figures that disagree.** Some sources are not fully certain or reliable here, so each version is given. The press gives 800,000 neurons per CL1 (IEEE Spectrum, 3 June 2025) and around 200,000 (Information Age, 11 March 2026), and different statements on how long the cells live: "up to six months" (IEEE Spectrum, 2025; the company's CL1 page makes the same claim), and cells kept alive "for 500 days with no issues" (Information Age, 2026, a past result). The 30-watt figure per unit (Information Age, 2026) is a reported figure, not an independent measurement. This chapter uses none of them as a basis for conclusions, except as an illustrative assumption below.
+
+## Why scale changes the ethics
+
+At one organoid, a problem is a lab problem. At a thousand units, it is an infrastructure problem, with all that this implies.
+
+- **More cultures, more endings.** Chapter 4 showed that each culture ends within months. A facility that holds a thousand units may have a hundred or more endings in a month, if, for illustration, each culture lasted about six months, and it needs a protocol for them.
+- **Continuity is physical.** Power, fluid, gas and staff must be there every day, and the Melbourne routine of a daily fluid change shows that this is work done by people. If a company fails, nobody can stop caring for the cultures without ending them.
+- **Hazards are the ordinary hazards of laboratories.** Cell culture involves human-derived cells, waste fluids and gases under pressure. The World Health Organization's laboratory biosafety manual, in its fourth edition of 21 December 2020, treats safety as a matter of risk assessment for each activity, and has separate guidance on laboratory design, decontamination and waste management. It was written for laboratories, not for rented racks.
+- **The building is not a laboratory.** Data centres are designed for hot air, cabling and uptime. Putting living cultures in them borrows the language and the real estate of one industry for the duties of another.
+
+## Principle
+
+**6.1 A facility is a laboratory first.** A building that keeps living human-derived neural tissue is treated as a biological laboratory, whatever its marketing name, and it meets the biosafety rules that apply to one. A "data centre" label does not lower the standard.
+
+**6.2 Risk assessment before construction.** Before a facility is built or enlarged, a documented biosafety and welfare risk assessment is done and reviewed by someone independent of the builder. It covers containment, waste, power and supply failure, and the end of life of the cultures.
+
+**6.3 Jurisdiction is named, and the strictest reasonable rule applies.** The operator states under which laws and which ethics body each facility works. Where the local law is silent, as it may be for human neural organoids (see chapter 4), the operator follows the standard of the most careful jurisdiction it knows, and not the most permissive. Locating a facility in a country in order to avoid a rule is not acceptable.
+
+**6.4 Containment is built in.** Cultures, fluids and waste are handled in ways that prevent contamination of the cultures and release of anything into the environment. Staff are trained, and access is controlled.
+
+**6.5 Continuity is funded.** Backup power, fluid and gas supply, trained staff on call and a continuity fund are in place before cultures are installed, in line with principle 4.7 and the continuity practices of chapter 4.
+
+**6.6 The supply chain is traceable.** Each culture can be traced to a cell line, a donor record and a consent. Suppliers of cells, reagents and equipment are named to the ethics body, and the provenance duties of the chapter on tissue origin follow the cells wherever they are sent.
+
+**6.7 Incidents are recorded and reported.** Power failures, contamination, unplanned endings, injuries to staff and breaches of containment are logged, reviewed and reported to the ethics body and the regulator, and in aggregate to the public. A facility that has had no incidents says so with numbers.
+
+**6.8 Neighbours are told.** The people who live and work near a facility are told what is inside, in plain words, and have a channel to raise concerns and be answered. Consultation takes place before construction, not after.
+
+**6.9 Scale follows evidence.** A facility grows in steps, and each step is reviewed against what is known about welfare, safety and need. Scale is not an end in itself.
+
+## Risks
+
+- **Regulatory arbitrage.** Facilities may be sited where the rules on human neural tissue are weakest.
+- **Wrong label, wrong standard.** A "data centre" may be built and inspected as a data centre.
+- **Containment failure.** Contamination can destroy cultures, and spills, leaks or waste handling can harm staff and the environment.
+- **Single points of failure.** One power cut, pump failure or supply interruption can end many cultures at once.
+- **Opaque supply chains.** Cells and reagents change hands between suppliers, and each handover can lose the record of origin and consent.
+- **Invisible incidents.** If nobody has to report, nobody knows how often things go wrong.
+- **Orphaned racks.** A failed company leaves hundreds of units in a building that someone else owns.
+- **Community mistrust.** People learn of a facility from the news, not from the operator.
+- **Risk displacement.** Costs and risks may be placed on staff in low-wage roles, or on poorer regions.
+- **Growth for its own sake.** Scale is announced before welfare, safety or demand is shown.
+
+## Good practices
+
+- **Build to laboratory standards.** Apply recognised biosafety guidance, such as the WHO manual, to design, waste handling, decontamination and staff training.
+- **Obtain independent review** of the design, the risk assessment and the continuity plan, before construction and at each expansion.
+- **Declare jurisdiction and oversight.** Publish where each facility is, which law applies, which committee oversees it and which regulator is informed.
+- **Duplicate what matters.** Provide redundant power, fluid supply and monitoring, with alarms that reach a person at any hour.
+- **Keep a register of cell lines and suppliers** that ties each culture to its source, and audit suppliers.
+- **Keep an incident log** and publish an annual summary, including the number of unplanned endings.
+- **Train and protect staff.** Provide safety training, health surveillance where appropriate, and a way to raise concerns without penalty.
+- **Fund continuity.** A reserve for the care or humane ending of all cultures if the operator fails, held where creditors cannot reach it.
+- **Meet the neighbours.** Hold open sessions, publish a plain-language summary of what the facility does, and name a contact person.
+- **Expand in steps.** Prototype, review, then scale, as the NUS account describes a prototype that is to be followed by a larger facility.
+- **Share methods.** Publish what is learned about containment and welfare at scale, so that others do not repeat mistakes.
+
+## Concrete example
+
+*A hypothetical case.* A company plans a facility of one thousand living units in a business park, in a country where the rules on human neural organoids are unclear.
+
+In the **wrong version**, the planning application describes a data centre. No biosafety assessment is done and the neighbours are not told. Cells arrive from several suppliers, and the record of donor consent does not travel with them. A power fault empties the fluid supply on a weekend, and many cultures are lost. The company tells no one. When it falls behind on payments, staff leave, and the cultures are left in the racks.
+
+In the **right version**, the operator registers the building as a biological laboratory, commissions an independent risk assessment and publishes a summary. It names the law and the ethics committee that apply, and it follows the stricter standard of a country with detailed rules. A register ties every culture to a cell line and a consent. Backup power covers a weekend, an alarm calls a technician, and the continuity fund is held in trust. An incident log is reported every quarter. Residents were told before building began and have a named contact. The first stage is a small prototype, and the committee reviews it before the next.
+
+## What must not be done
+
+- Treating a building that holds living human-derived tissue as an ordinary data centre.
+- Choosing a site to avoid ethics or welfare rules.
+- Building or expanding without a documented, independent risk assessment.
+- Using cells whose origin and consent cannot be traced.
+- Running a facility with no continuity plan and no funds for the cultures if the operator fails.
+- Hiding incidents, or reporting only those the law forces the company to report.
+- Keeping neighbours in the dark, or consulting them only after the building is finished.
+- Announcing scale before safety and welfare are shown.
+- Putting hazards and ending-of-life burdens on staff without training and support.
+- Treating the absence of a law as permission.
+
+## How to remedy
+
+When a facility has had an incident, such as a failure of containment, an unplanned mass ending or a failure of continuity:
+
+1. **Make safe.** Secure staff and cultures, restore support, and where endings are needed, apply the protocol.
+2. **Record and report.** Say what happened, how many cultures and people were affected, and why, to the ethics body, the regulator and, where relevant, donors and neighbours.
+3. **Investigate independently.** Establish the cause: design, maintenance, staffing, funding or governance.
+4. **Correct and strengthen.** Repair the failure, add redundancy and review the risk assessment.
+5. **Pause growth.** No expansion until the review is closed.
+6. **Publish the lessons,** so that other operators learn from them.
+
+**For staff who raised a concern before the incident,** protect them, and examine whether their warning was ignored.
+
+## The debate
+
+**Should living computing be built at the scale of data centres?**
+
+- **Yes, because scale is the point.** If living tissue offers low-power computing, drug testing without animals or new science, it needs facilities that can serve many users, and prototypes in Melbourne and Singapore are the sensible way to find out. *Question for this view:* what would show that scale is worth its ethical cost, and what would make you stop?
+- **Yes, with strict conditions.** Scale is acceptable if each step is reviewed for safety, welfare and need, in a regulated laboratory, with public reporting. This is the position of this manifesto. *Question for this view:* who enforces these conditions across borders, and who pays for oversight?
+- **No, not until we know more.** Building a thousand-unit facility when we cannot rule out that its contents may feel anything is premature, and scale makes harm harder to reverse. *Question for this view:* how do we learn about large-scale welfare without building anything at scale, and is a small, well-reviewed step an acceptable middle?
+
+A further question concerns who has a say. A facility affects staff, neighbours and donors who never took part in the decision. Whether and how they can influence what is built, and whether the answer changes if the cultures turn out to be more than tissue, is a question for governance, taken up in a later chapter.
+
+A building for living cells is a laboratory, a hospital ward and a promise. It should be built as all three.

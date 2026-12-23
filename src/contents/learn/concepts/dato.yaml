@@ -1,0 +1,7 @@
+name:
+  it: Dato
+  en: Data point
+reminder:
+  it: "Un’osservazione registrata, per esempio le misure di un pinguino. Un modello impara da un insieme di dati."
+  en: "One recorded observation, such as the measurements of one penguin. A model learns from a set of them."
+home: che-cos-e-un-modello

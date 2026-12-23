@@ -1,0 +1,7 @@
+name:
+  it: Mini-batch
+  en: Mini-batch
+reminder:
+  it: "Il mucchietto di esempi che si legge prima di ogni passo della discesa, al posto di tutti i dati."
+  en: "The small group of examples read before each step of the descent, instead of all the data."
+home: discesa-del-gradiente

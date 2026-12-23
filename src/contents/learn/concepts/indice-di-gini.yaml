@@ -1,0 +1,7 @@
+name:
+  it: Indice di Gini
+  en: Gini index
+reminder:
+  it: "Quanto un gruppo è mescolato. Vale 0 se tutti hanno la stessa etichetta; con due etichette arriva al massimo a 0,5, quando sono metà e metà."
+  en: "How mixed a group is. It is 0 when everyone has the same label; with two labels it reaches at most 0.5, when they are half and half."
+home: albero-decisionale

@@ -1,0 +1,348 @@
+---
+import Layout from "../../../layouts/Layout.astro";
+import Localized from "../../../components/manifest/Localized.astro";
+import PageButton from "../../../components/manifest/PageButton.astro";
+import ReadChapter from "../../../components/manifest/ReadChapter.astro";
+import ReferenceList from "../../../components/manifest/ReferenceList.astro";
+import { MANIFEST_IDS, type ManifestId } from "../../../contents/manifest.config";
+import { getChapterViews } from "../../../contents/manifest/query";
+import { DATA, MANIFESTS } from "../../../contents/manifest/registry";
+import { routes } from "../../../config/routes";
+import { localize, t } from "../../../i18n";
+
+export function getStaticPaths() {
+  return MANIFEST_IDS.map((id) => ({ params: { id } }));
+}
+
+const { id } = Astro.params as { id: ManifestId };
+const views = await getChapterViews(id);
+const data = DATA[id];
+const def = MANIFESTS[id];
+const partStarting = (n: number) => data.parts?.find((part) => part.from === n);
+---
+
+<Layout titleKey={`manifest.${id}.readTitle`} descriptionKey={`manifest.${id}.description`} scroller>
+  <article class="reading" id="top" data-reading={id} style={`--accent: ${def.accent}`}>
+    <div class="layout">
+    <header class="head">
+      <h1>
+        <Localized it={def.text.it.title} en={def.text.en.title} />
+      </h1>
+    </header>
+
+    {
+      data.notice && (
+        <aside class="notice">
+          <Localized as="p" class="label" it={data.notice.it.label} en={data.notice.en.label} />
+          <Localized as="h2" it={data.notice.it.title} en={data.notice.en.title} />
+          {data.notice.en.paragraphs.map((_, i) => (
+            <Localized as="p" it={data.notice!.it.paragraphs[i]} en={data.notice!.en.paragraphs[i]} />
+          ))}
+        </aside>
+      )
+    }
+
+    <nav class="toc" {...localize("manifest.toc", "aria-label")}>
+      <Localized as="h2" it={t("manifest.toc", "it")} en={t("manifest.toc", "en")} />
+      <ol>
+        {
+          views.map((view) => (
+            <>
+              {partStarting(view.n) && (
+                <li class="part">
+                  <Localized it={partStarting(view.n)!.label.it} en={partStarting(view.n)!.label.en} />
+                </li>
+              )}
+              <li>
+                {view.written ? (
+                  <a href={`#${view.n}`}>
+                    <span class="n">{view.n}</span>
+                    <Localized it={view.text.it?.title} en={view.text.en!.title} />
+                  </a>
+                ) : (
+                  <span class="pending">
+                    <span class="n">{view.n}</span>
+                    <Localized
+                      it={t("manifest.inPreparation", "it").toLowerCase()}
+                      en={t("manifest.inPreparation", "en").toLowerCase()}
+                    />
+                  </span>
+                )}
+              </li>
+            </>
+          ))
+        }
+      </ol>
+    </nav>
+
+    <div class="text">
+    {views.map((view) => <ReadChapter view={view} />)}
+
+    <ReferenceList id={id} />
+
+    <section class="about" {...localize("manifest.aboutText", "aria-label")}>
+      <Localized as="h2" it={t("manifest.aboutText", "it")} en={t("manifest.aboutText", "en")} />
+      <Localized as="p" class="lead" it={data.about.it.lead} en={data.about.en.lead} />
+      {
+        data.about.en.paragraphs.map((p, i) => (
+          <>
+            <Localized as="h3" it={data.about.it.paragraphs[i]?.title} en={p.title} />
+            <Localized as="p" it={data.about.it.paragraphs[i]?.text} en={p.text} />
+          </>
+        ))
+      }
+      <dl>
+        {
+          data.about.en.facts.map((fact, i) => (
+            <div>
+              <dt>
+                <Localized it={data.about.it.facts[i]?.label} en={fact.label} />
+              </dt>
+              <dd>
+                <Localized it={data.about.it.facts[i]?.value} en={fact.value} />
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+      <Localized as="p" class="cite" it={data.about.it.cite} en={data.about.en.cite} />
+    </section>
+    {/* The story is an introduction seen once: the way out after the text goes back to the harbour,
+        where the manifesto's star still opens the story (spec 2026-12-18 §5). BACK covers "previous". */}
+    <p class="end">
+      <PageButton href={routes.home} icon="left">
+        <Localized it={t("manifest.backToHarbour", "it")} en={t("manifest.backToHarbour", "en")} />
+      </PageButton>
+    </p>
+    </div>
+    </div>
+    <PageButton class="back-to-top" href="#top" icon="up" data-back-to-top>
+      <Localized it={t("manifest.backToTop", "it")} en={t("manifest.backToTop", "en")} />
+    </PageButton>
+  </article>
+</Layout>
+
+<style>
+  /*
+    The back-to-top button in the bottom-right corner, and the rail readout beside the thumb, never
+    cover the text: the right padding grows to --read-room (global.css) where the plain padding is
+    smaller, so the text stops just short of them. On a portrait phone the button sits in a band under
+    the scroller instead, and --read-room is 0.
+  */
+  .reading {
+    box-sizing: border-box;
+    width: 100%;
+    padding-inline: clamp(1rem, 3vw, 3rem);
+    padding-inline-end: max(clamp(1rem, 3vw, 3rem), var(--read-room));
+    color: var(--foreground);
+    line-height: 1.6;
+  }
+  .head {
+    padding-block: 3rem 2rem;
+  }
+  h1 {
+    margin: 0 0 1rem;
+    font-size: clamp(2rem, 1.4rem + 2.4vw, 3rem);
+    font-weight: 400;
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+  .notice {
+    margin-bottom: 2rem;
+    padding: 1.25rem 1.25rem 0.25rem;
+    border: 1px solid var(--line);
+    /* A tint, not a colour: the page's grain runs on through it. */
+    background: color-mix(in srgb, var(--foreground) 4%, transparent);
+  }
+  .notice :global(.label) {
+    margin: 0 0 0.5rem;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--foreground);
+  }
+  .notice :global(h2) {
+    margin: 0 0 0.75rem;
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+  .layout {
+    display: block;
+  }
+  .text {
+    min-width: 0;
+  }
+  .toc {
+    padding-block: 2rem;
+    border-top: 1px solid var(--line);
+  }
+  .toc :global(h2),
+  .about :global(h2) {
+    margin: 0 0 1.25rem;
+    font-size: 1.5rem;
+    font-weight: 400;
+  }
+  ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  li a,
+  li .pending {
+    display: flex;
+    gap: 1rem;
+    padding-block: 0.5rem;
+    color: var(--foreground);
+    text-decoration: none;
+  }
+  li a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  li .pending {
+    color: var(--muted);
+  }
+  li a,
+  li .pending {
+    padding-inline-start: 0.625rem;
+  }
+  /* The chapter being read (toc-tracker.ts): an ink bar on the left, no change of text metrics. */
+  li a[aria-current="true"] {
+    box-shadow: inset 2px 0 0 var(--foreground);
+  }
+  .n {
+    flex: none;
+    width: 2ch;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .part {
+    margin-top: 1.25rem;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  /*
+    Two panes from 1100px: the TOC column on the left for the whole page, the head, the notice and the
+    text on the right, filling the container from the TOC to the right padding. The TOC is sticky and
+    exactly as tall as the scroller, so its right border is the separator: one 1px --line from the
+    navbar's rule to the bottom edge, still while the text scrolls. (No top border here: it would
+    double the navbar's rule.)
+  */
+  @media (min-width: 1100px) {
+    .reading {
+      --gap: clamp(2rem, 4vw, 4rem);
+      --toc: 280px;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: var(--toc) minmax(0, 1fr);
+      grid-template-rows: auto auto 1fr;
+      column-gap: var(--gap);
+      align-items: start;
+    }
+    /* A whole-pixel TOC keeps the separator on the same pixel grid as the gutter line (crisp at 2x). */
+    @supports (width: round(down, 1.5px, 1px)) {
+      .layout {
+        grid-template-columns: round(down, var(--toc), 1px) minmax(0, 1fr);
+      }
+    }
+    .head,
+    .notice,
+    .text {
+      grid-column: 2;
+    }
+    .head {
+      grid-row: 1;
+      padding-top: 2rem;
+    }
+    .notice {
+      grid-row: 2;
+    }
+    .text {
+      grid-row: 3;
+    }
+    .toc {
+      grid-column: 1;
+      grid-row: 1 / -1;
+      position: sticky;
+      top: 0;
+      /* Same height as the scroller's visible area: the TOC scrolls on its own, without a scrollbar. */
+      height: calc(100dvh - var(--nav-height));
+      box-sizing: border-box;
+      padding-inline-end: 1.5rem;
+      border-top: 0;
+      border-right: 1px solid var(--line);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: none;
+      font-size: 0.9375rem;
+      line-height: 1.35;
+    }
+    .toc::-webkit-scrollbar {
+      display: none;
+    }
+    .toc :global(h2) {
+      font-size: 1.125rem;
+    }
+    li a,
+    li .pending {
+      gap: 0.75rem;
+      padding-block: 0.375rem;
+    }
+  }
+  /* On touch a one-line TOC row is at least a 44px target, in either layout. */
+  @media (pointer: coarse) {
+    li a,
+    li .pending {
+      padding-block: max(0.5rem, (44px - 1lh) / 2);
+    }
+  }
+  .about {
+    padding-block: 2.5rem;
+    border-top: 1px solid var(--line);
+    font-size: clamp(1.0625rem, 0.95rem + 0.45vw, 1.25rem);
+    line-height: 1.7;
+  }
+  .about :global(.lead) {
+    font-size: 1.125em;
+  }
+  .about :global(h3) {
+    margin: 1.75rem 0 0.5rem;
+    font-size: 1.0625rem;
+    font-weight: 700;
+  }
+  .about :global(p) {
+    margin: 0 0 1.25em;
+  }
+  dl {
+    margin: 2rem 0;
+    border-top: 1px solid var(--line);
+  }
+  dl div {
+    display: grid;
+    grid-template-columns: minmax(7rem, 1fr) 2fr;
+    gap: 1rem;
+    padding-block: 0.625rem;
+    border-bottom: 1px solid var(--line);
+  }
+  dt {
+    color: var(--muted);
+  }
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  .about :global(.cite) {
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+  /* The way back after the about text, with an open space below it before the page ends. */
+  .end {
+    margin: 0;
+    padding-block: 0.5rem 5rem;
+  }
+</style>

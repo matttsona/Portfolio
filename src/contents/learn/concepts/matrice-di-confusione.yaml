@@ -1,0 +1,7 @@
+name:
+  it: Matrice di confusione
+  en: Confusion matrix
+reminder:
+  it: "La tabella che divide le risposte di un modello per etichetta e per previsione. Con due classi ha quattro caselle: veri e falsi, positivi e negativi."
+  en: "The table that splits a model’s answers by label and by prediction. With two classes it has four cells: true and false, positives and negatives."
+home: tipi-di-errore

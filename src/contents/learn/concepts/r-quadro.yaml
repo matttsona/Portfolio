@@ -1,0 +1,7 @@
+name:
+  it: R²
+  en: R²
+reminder:
+  it: "Quanta parte della somma dei quadrati di chi risponde sempre la media viene tolta dal modello. 1 è il massimo, 0 vuol dire come la media."
+  en: "How much of the sum of squares of always answering the mean is taken away by the model. 1 is the maximum, 0 means no better than the mean."
+home: regressione-lineare

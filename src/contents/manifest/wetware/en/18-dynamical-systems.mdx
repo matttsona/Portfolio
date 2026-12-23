@@ -1,0 +1,96 @@
+---
+chapter: dynamical-systems
+title: "Dynamical Systems: Attractors, Criticality and Reservoir Computing"
+summary: "Dynamical-systems models describe a neural network as a state that moves through time. They give a solid mathematical language, and they suggest that living tissue might work as a computing medium. They do not say whether a culture feels anything. The hypothesis that brain tissue sits near a critical point is contested, and a 2023 organoid study of reservoir computing is only partly checked here."
+priority: foundational
+tags: [dynamical-systems, attractors, criticality, neuronal-avalanches, reservoir-computing, brainoware, in-vitro, organoids]
+related: [consciousness-dilemma, epistemic-status, iit, pci, oscillations, active-inference, rpe-dopamine, synthesis]
+version: "0.1"
+updatedAt: 2026-12-17
+status: draft
+part: 2
+---
+
+*The models in this part are among the best theoretical paradigms available today for thinking about mind, information and computation. None is scientifically proven, some are strongly contested, and none can tell us with certainty whether a given piece of living tissue can feel anything.*
+
+**Evidence status: consolidated (the mathematical framework); contested (whether neural tissue is critical).** The mathematics is solid, and its predictive power for questions of experience is limited.
+
+The label differs from the proposal's single "consolidated" because the chapter found a live dispute. The mathematics of attractors and of reservoirs is established. Whether real neural tissue is poised near a critical point is a disputed empirical claim, so it is rated separately.
+
+Most chapters of Part II ask what a theory says about experience. This one asks a different question. It describes a neural network as a system whose state changes over time, and it asks which kinds of behaviour such a system can show. Three ideas come from this view: attractors, criticality and reservoir computing. Criticality and reservoir computing have been applied to cultured neurons, and reservoir computing to a human brain organoid. None of them is a theory of consciousness. This chapter says what each does, what has been shown in cultures, and why a computing result is not a result about experience.
+
+## The idea in plain words
+
+A **dynamical system** is anything whose state at the next moment depends on its state now. A network of neurons is one. Its state can be written as the list of which neurons are active. As time passes, that state traces a path.
+
+**Attractors.** Some states pull the system toward them. A state or a pattern that the system tends to return to after small disturbances is an attractor. It can be a single resting state, a repeating cycle, or a continuous set of states, such as the set of directions an animal might be facing. Attractors give a way to talk about memory (a stored pattern is a basin the system falls into) and about stability. The review by Khona and Fiete in *Nature Reviews Neuroscience* (2022) says that attractor models help explain how the brain sustains activity for working memory, corrects errors and integrates noisy inputs. It also cites brain systems in which low-dimensional continuous attractors have been identified. The authors of this manifesto read the abstract, on the arXiv page of the preprint, and did not read the body of the review, so this chapter does not name those systems.
+
+**Criticality.** A system is critical when it sits at the boundary between two regimes. In a network, one regime is activity that dies out, and the other is activity that grows and saturates. At the boundary, activity comes in cascades of all sizes, with no typical size. Their sizes follow a power law. The hypothesis is that brain tissue is tuned to this boundary because it balances reach against stability.
+
+**Reservoir computing.** A fixed, rich dynamical system, the reservoir, is driven by an input. Its state is a nonlinear, time-dependent mixture of the input and its recent past. A simple readout, trained for the task, reads that state. Only the readout is trained. In a biological version, the neural tissue is the reservoir. The properties that matter are nonlinear dynamics and a fading memory of past inputs.
+
+## Key papers
+
+**Beggs and Plenz, 2003.** "Neuronal avalanches in neocortical circuits", *Journal of Neuroscience* 23(35), 11167–11177 (3 December 2003). The authors recorded spontaneous local field potentials on a 60-channel multielectrode array from organotypic cortical cultures of rat somatosensory cortex (seven cultures, about 70 hours) and from acute slices of adult rat cortex (nine slices for the event-size analysis). They report cascades they call neuronal avalanches. The distribution of avalanche sizes followed a power law with an exponent of about −1.5 (−1.50 and −1.49 in cultures, two slice values of −1.50 and −1.58). The branching parameter, a measure of how many further sites each active site goes on to activate, was 1.04 ± 0.19 when an avalanche started at one electrode, and 0.90 ± 0.19 when it started at several. The authors then ran simulations of a feedforward network, in which information transmission peaked near a branching parameter of about 1.1 and fell on either side, and they argue criticality balances transmission against stability. They call the simulations "vastly oversimplified" and say the branching parameter does not identify what sets it. The authors of this manifesto read the full text on PubMed Central. Note that the preparations are rat cultures and slices, not human cells, and the key link between criticality and information comes from a simulation.
+
+**Touboul and Destexhe, 2017.** "Power-law statistics and universal scaling in the absence of criticality", *Physical Review E* 95, 012413 (online 31 January 2017; arXiv 2015). The abstract, read on arXiv, says that features used to identify criticality, power laws and universal scaling functions, arise in networks in irregular activity away from criticality. They conclude that such features do not establish criticality and may be general properties of large networks viewed macroscopically.
+
+**Wilting and Priesemann, 2019.** "25 years of criticality in neuroscience — established results, open controversies, novel concepts", *Current Opinion in Neurobiology* 58, 105–111 (October 2019; DOI from Crossref). The authors of this manifesto read the abstract, the highlights and the passages on the reverberating regime in the arXiv preprint (12 March 2019), and did not read all of it. The abstract says that Beggs and Plenz's 2003 experiments spurred a large body of research, that experimental results remain inconsistent, and that the paper proposes a framework aiming to reconcile the conflicting data.
+
+**Habibollahi and colleagues, 2023.** "Critical dynamics arise during structured information presentation within embodied in vitro neuronal networks", *Nature Communications* 14, 5287. The study is by Cortical Labs and University of Melbourne authors, and two authors are Cortical Labs employees, one with shares and patent interests, as the paper discloses. Cultures from mouse embryos or human stem-cell-derived neurons played the Pong task of the DishBrain system. The authors report that, in 14 cultures, gameplay sessions were closer to criticality than rest sessions, and they conclude that criticality alone is not enough for learning without feedback about the consequences of actions. The authors of this manifesto read the first 100,000 of about 124,000 characters on PubMed Central through a fetch tool, and checked the passages quoted below in the full text.
+
+**Cai and colleagues, 2023.** "Brain organoid reservoir computing for artificial intelligence", *Nature Electronics* 6(12), 1032–1039 (received 1 March 2023, published 11 December 2023). The authors of this manifesto read only the abstract, on the publisher's page. The body is behind a subscription. See the section on evidence below.
+
+## What it predicts and how it is tested
+
+**Attractors** predict that, after a perturbation, activity returns to the same pattern. The test is to disturb a network and watch it settle, and to check that its activity lies on a low-dimensional set. The review's abstract says this has been done for some brain systems. Nothing read here applies it to a culture.
+
+**Criticality** predicts three things: avalanche sizes follow a power law, the branching parameter is near one, and different avalanche sizes and durations collapse onto one scaling shape. Beggs and Plenz tested the first two. Habibollahi and colleagues used these and other measures, including a deviation-from-criticality coefficient, in cultures. The test has a known weakness. Touboul and Destexhe show that the same power laws appear without criticality, so a power law alone is weak evidence.
+
+**Reservoir computing** predicts that a system with rich nonlinear dynamics and fading memory can solve tasks when only a readout is trained. The test is to feed a task input and measure the readout's accuracy, then compare with other reservoirs. This tests a computing property. It says nothing about experience.
+
+## Evidence and criticism
+
+**Criticality is contested.** The sources read give three versions.
+
+- Beggs and Plenz (2003) report avalanches in rat cultures and slices and call them possibly "a generic property of cortical networks" (abstract).
+- Wilting and Priesemann (2019) agree with Beggs and Plenz about cultures and disagree about intact cortex. The highlights of their arXiv preprint (12 March 2019), which the authors of this manifesto opened, say: "We propose that cortical dynamics is reverberating, subcritical" and "In vitro neuronal networks indeed self-organize to a critical state". The abstract itself says only that results are inconsistent and offers a framework to reconcile them.
+- Destexhe and Touboul (*eNeuro* 8(2), 2021, peer-reviewed; first posted on arXiv in 2020) answer a paper that reported identical scalings across several neural systems. They argue that the diversity of those states "calls into question the claimed role of criticality in information processing", that two non-critical models pass the same tests, and conclude that "whether the brain operates at criticality or not remains an open question". The authors of this manifesto read the abstract and the metadata, on PubMed Central.
+
+The sources disagree on whether intact brains are critical, and agree more on cultures. No source read settles it. The primary papers (Beggs and Plenz, Habibollahi) are more detailed than the reviews, and the critiques are more recent and peer-reviewed. The dispute is real, and the critiques come from researchers who work in the field.
+
+**What the in vitro result shows.** Habibollahi and colleagues report that cultures playing the game moved closer to criticality, and that better performance correlated with proximity to critical dynamics (branching ratio against hit-to-miss ratio, r = 0.24, which the paper calls "strongly significant"). They say the findings "offer compelling support that neural criticality arises as a base feature of incoming structured information processing". They also state that criticality alone is insufficient for learning without feedback, that it may be "necessary but not sufficient" for cognitive-like behaviour, that the results are "preliminary evidence at best" because the lack of agreement among the criticality measures "prevents any robust conclusions", and that future work is needed on the role of criticality in cognition. A correlation of 0.24 is small in size. That reading is the manifesto's, not the paper's. The paper makes no claim that the cultures are conscious or sentient.
+
+**Brainoware (Cai and colleagues, 2023).** The abstract states what was done: computation is performed by sending information to a brain organoid and receiving it from it through a high-density multielectrode array. Spatiotemporal electrical stimulation gives nonlinear dynamics and fading memory, as well as unsupervised learning from training data by reshaping the organoid's functional connectivity. The tasks were speech recognition and nonlinear equation prediction. For the numbers, the authors of this manifesto have only press. Three reports of 12 December 2023 that they opened agree on the main result: all three give 78% accuracy and eight speakers; Popular Science and News-Medical add that the recordings were 240 clips of male Japanese speakers saying vowels. Popular Science adds that this took about two days of training, and News-Medical that accuracy rose from 51% to 78% over training, which only that outlet reports. Tech Xplore quotes the senior author, Feng Guo, calling the work "just proof-of-concept", and reports his call to examine the neuroethical issues. A *Nature* news item of 11 December 2023 by Lilly Tozer was opened only as far as its public summary, which says that the system can complete tasks such as voice recognition. The press accounts are consistent with one another. None is the paper, which is the more reliable source and which the authors of this manifesto did not read beyond the abstract, so the figure and the baselines are not confirmed here. A 2025 overview by Talavera and Ulmann (arXiv, abstract only) lists limited organoid lifespan, interfacing, reproducibility and ethics among open challenges.
+
+## What it would imply for organoids
+
+Three points follow, and none is about whether a culture feels.
+
+First, a culture can serve as a reservoir. Cai and colleagues say an organoid can be one, and it can be used with a trained readout. That is a use of tissue as a computing medium. It is the kind of use that chapters 5 and 6 (remote access and infrastructure) set limits on, and a good performance on a task is a statement about the readout and the dynamics.
+
+Second, the dynamical language gives measurements that could be tracked: whether a culture's activity is near a critical point, whether it returns to a stable pattern. Habibollahi and colleagues used several such measures in cultures. The measurements describe activity. A change in them could prompt a welfare review, in the way chapter 15 describes for rhythms, but nothing read says that any value signals distress.
+
+Third, these frameworks treat a system as a computer. A theory that describes a network as computing does not answer whether the network has experience, and this includes its more successful applications. Chapter 13 covers integrated information theory, which starts from a different place: it cares about a system's physical causal structure and not about what the system does seen from outside. Chapter 14 covers a test inspired by that line. A reader who needs an argument about experience should look there, and at chapter 3.
+
+## Right use and misuse
+
+**Right use**
+
+- Use attractors, criticality and reservoirs as descriptions of activity, with the preparation named: rat slice, rat culture, mouse or human culture, organoid.
+- Give a power-law result together with the alternatives that were ruled out.
+- Report a computing task with its baseline and its readout, and say who ran it.
+- Declare a company's involvement, as Habibollahi and colleagues do.
+
+**Misuse**
+
+- Saying that a culture is "critical", and therefore conscious, intelligent or alive in a morally relevant sense. No source read makes that step.
+- Treating a power law as proof of criticality.
+- Treating a task success, such as speech recognition, as evidence about experience.
+- Taking a press figure as the paper's figure.
+
+## Epistemic status
+
+**Evidence status: consolidated (the mathematical framework); contested (whether neural tissue is critical).** The mathematics is solid, and its predictive power for questions of experience is limited.
+
+The first label rests on the standing of the tools: attractor networks, branching processes and reservoir computing are established frameworks, and the review read in abstract says attractors have been identified in some brain systems. The second label rests on the disagreement in the sources above. The nuance reflects that these frameworks say what a network can do and not what, if anything, it is like. The authors read Beggs and Plenz in full, Habibollahi and colleagues in large part, and the others only as abstracts, summaries or press, and did not read the body of Brainoware. The label is an AI's editorial judgement and has not been reviewed by an independent expert.

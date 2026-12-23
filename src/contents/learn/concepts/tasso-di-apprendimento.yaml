@@ -1,0 +1,7 @@
+name:
+  it: Tasso di apprendimento
+  en: Learning rate
+reminder:
+  it: "Il numero che decide quanto è lungo ogni passo della discesa. Troppo piccolo: si arriva tardi. Troppo grande: l’errore cresce."
+  en: "The number that sets how long each step of the descent is. Too small: you arrive late. Too large: the error grows."
+home: discesa-del-gradiente

@@ -1,0 +1,7 @@
+name:
+  it: Clustering
+  en: Clustering
+reminder:
+  it: "Dividere i dati in gruppi, in modo che quelli dello stesso gruppo si somiglino. Che cosa vuol dire somigliarsi lo decide chi sceglie le misure."
+  en: "Dividing data into groups, so that those in the same group are alike. What being alike means is decided by whoever chooses the measures."
+home: k-means

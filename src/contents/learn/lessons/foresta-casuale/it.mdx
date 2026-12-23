@@ -1,0 +1,440 @@
+import model from "./model.ts?raw";
+
+La lezione <LessonTitle id="albero-decisionale" /> finiva con un difetto: togli pochi dati, e l’albero cambia. In questa lezione vedi come tanti alberi traballanti possono dare una risposta sola, più ferma. E scopri quando conviene, perché non conviene sempre.
+
+## Una folla di incerti
+
+Lasciamo gli alberi per un momento. Tre persone rispondono a una domanda sì o no. Ognuna ha ragione 7 volte su 10, e risponde senza sentire le altre. Vince la risposta data da almeno due su tre. Quante volte vince quella giusta?
+
+I casi possibili sono otto. Per sapere quanto spesso capita un caso si moltiplica: tutte e tre giuste capita 0,7 × 0,7 × 0,7 = 0,343, cioè 343 volte su 1000.
+
+<Demo id="tre" title="Tre votanti, otto casi" manual>
+Ogni riga è un caso, con il suo calcolo. Le righe in grassetto sono quelle in cui la maggioranza ha ragione. Con il cursore cambi quanto spesso ognuno ha ragione.
+</Demo>
+
+Da solo, ognuno ha ragione 700 volte su 1000. Insieme ci arrivano 784 volte. Nessuno è diventato più bravo: quando uno sbaglia, spesso gli altri due lo correggono.
+
+<Exercise id="worse" kind="goal" demo="tre" goal="worse">
+La maggioranza non aiuta sempre. Trova un valore con cui fa peggio di una persona sola.
+
+  <p slot="explain">Succede con ogni valore sotto 5. Se ognuno sbaglia più spesso di quanto indovini, il voto rafforza lo sbaglio. Con 5 su 10 non cambia niente: tre monete non ne sanno più di una.</p>
+</Exercise>
+
+<Exercise id="three" kind="number" answer={0.648} tolerance={0.0006}>
+Ora ognuno ha ragione 6 volte su 10. Quanto spesso ha ragione la maggioranza di tre? Rispondi con un numero fra 0 e 1, a mano o con la demo.
+
+  <p slot="explain">Tutte e tre giuste: 0,6 × 0,6 × 0,6 = 0,216. Due giuste e una sbagliata: 0,6 × 0,6 × 0,4 = 0,144, e può sbagliare una qualunque delle tre, quindi 3 × 0,144 = 0,432. In tutto 0,648.</p>
+</Exercise>
+
+Con più votanti il vantaggio cresce. Se ognuno ha ragione 6 volte su 10, la maggioranza ha ragione nel 64,8% dei casi con 3 votanti, nel 75,3% con 11 e nel 97,9% con 101. Il primo a dimostrarlo fu il marchese di Condorcet, nel 1785, pensando alle giurie dei tribunali.
+
+C’è però una condizione: gli errori devono essere indipendenti, cioè l’errore di uno non deve rendere più probabile quello di un altro.
+
+<Demo id="folla" title="Duecento domande alla folla">
+Ogni votante ha ragione 6 volte su 10: la linea sottile. La linea continua è quanto spesso ha avuto ragione la maggioranza finora, quella tratteggiata è il calcolo. Le risposte sono estratte a caso, sempre le stesse. Poi fai copiare qualcuno.
+</Demo>
+
+Con 11 votanti che copiano dal primo 5 volte su 10, il calcolo scende dal 75,3% al 61,5%: quasi come uno solo.
+
+<Exercise
+  id="copies" kind="choice"
+  options={[
+    { id: "sixty", text: "Circa 60 volte su 100", right: true },
+    { id: "all", text: "Quasi sempre: sono 101", why: "Contano 101 solo se ognuno risponde per conto suo." },
+    { id: "half", text: "Circa 50 volte su 100", why: "La risposta copiata non è a caso: è quella del primo." },
+  ]}
+>
+101 votanti, ognuno capace di avere ragione 6 volte su 10. Questa volta tutti copiano dal primo. Quante volte ha ragione la maggioranza?
+
+  <p slot="explain">La maggioranza dice sempre quello che dice il primo, e il primo ha ragione 6 volte su 10. Cento copie di un’opinione valgono quanto un’opinione.</p>
+</Exercise>
+
+Ecco il piano: tanti modelli che votano, purché non facciano tutti gli stessi errori. Un gruppo di modelli che rispondono insieme si chiama <Term id="ensemble">ensemble</Term>, una parola francese che vuol dire «insieme».
+
+## Alberi diversi dagli stessi dati
+
+I dati sono quelli della lezione precedente: 1046 passeggeri del Titanic, di cui conosciamo sesso, classe, età e familiari a bordo. Dietro ogni riga c’è una persona vera, e la maggior parte di loro morì. Anche la divisione è la stessa: 523 persone per l’<Concept id="dati-di-addestramento">addestramento</Concept>, 261 per la <Concept id="dati-di-validazione">validazione</Concept>, 262 per il test. Fonte: «<En>Data obtained from http://hbiostat.org/data courtesy of the Vanderbilt University Department of Biostatistics.</En>»
+
+Con gli stessi dati, l’algoritmo costruisce sempre lo stesso albero. Cento copie dello stesso albero sono i votanti che copiano. Servono alberi diversi, ma i passeggeri dell’addestramento sono sempre quelli.
+
+Il trucco è dare a ogni albero un’estrazione diversa delle stesse persone. Si fa così: sorteggi una persona, la scrivi in elenco, e la rimetti fra le altre. Ripeti tante volte quante sono le persone. Qualcuno esce due o tre volte, qualcun altro mai. Questa si chiama estrazione con reinserimento, o <Term id="bootstrap">bootstrap</Term>.
+
+<Demo id="estrazione" title="Dodici sorteggi fra dodici persone">
+Sono i dodici passeggeri della lezione precedente. Ogni quadratino è una volta che la persona è uscita; in basso, i numeri nell’ordine del sorteggio. Con il cursore passi all’estrazione di un altro albero.
+</Demo>
+
+Nella prima estrazione il numero 2 esce quattro volte e cinque persone non escono mai. L’albero che cresce su quell’elenco darà molto peso alla persona 2, e delle altre cinque non saprà niente. Il prossimo albero avrà un elenco diverso, e altre stranezze.
+
+### Quanti restano fuori
+
+Quante persone mancano, di solito? Si può calcolare. Segui una persona sola in un gruppo di `n`.
+
+- In un sorteggio esce una volta su `n`. Quindi la probabilità di non uscire è 1 − 1/`n`.
+- Per restare fuori deve non uscire al primo sorteggio, e nemmeno al secondo, e così via per tutti gli `n` sorteggi. Le probabilità si moltiplicano, come per i tre votanti.
+
+Con 2 persone fa 1/2 × 1/2 = 0,25.
+
+<Exercise id="outside" kind="number" answer={0.2963} tolerance={0.006}>
+Prova con 3 persone e 3 sorteggi. Qual è la probabilità che una di loro non esca mai?
+
+  <p slot="explain">In un sorteggio la salti 2 volte su 3. I sorteggi sono tre: 2/3 × 2/3 × 2/3 = 8/27, circa 0,296.</p>
+</Exercise>
+
+<Formula
+  words="La probabilità di restare fuori è quella di non uscire in un sorteggio, moltiplicata per sé stessa tante volte quanti sono i sorteggi."
+  legend={[
+    { symbol: "P", sign: "P", text: "la probabilità che una certa persona non esca mai" },
+    { symbol: "n", sign: "n", text: "quante sono le persone. I sorteggi sono altrettanti" },
+    { symbol: "miss", sign: "1 − 1/n", text: "la probabilità di non uscire in un solo sorteggio" },
+    { symbol: "times", sign: "ⁿ", text: "il piccolo n in alto vuol dire: moltiplica per sé stesso, in modo che i fattori siano n" },
+  ]}
+>
+  <math display="block"><mi data-symbol="P">P</mi><mo>=</mo><msup><mrow data-symbol="miss"><mo>(</mo><mn>1</mn><mo>−</mo><mfrac><mn>1</mn><mi data-symbol="n">n</mi></mfrac><mo>)</mo></mrow><mi data-symbol="times">n</mi></msup></math>
+</Formula>
+
+<Demo id="fuori" title="Quanti restano fuori, al crescere del gruppo" manual>
+Ogni punto è un gruppo di grandezza diversa. Sposta il cursore e guarda dove si ferma la fila di punti.
+</Demo>
+
+Il numero sale in fretta e si ferma poco sotto 0,37: con 10 persone è 0,349, con 523 è 0,368. In un gruppo grande restano fuori circa 37 persone su 100, e ne escono 63, qualcuna più volte. Tieni a mente questi due numeri: torneranno.
+
+## Poche domande fra cui scegliere
+
+Estrarre le persone non basta. Facciamo crescere cento alberi sui 523 passeggeri dell’addestramento, ognuno sulla sua estrazione: tutti e cento cominciano da «donna?». Il guadagno di quella domanda è così alto che vince sempre, e gli alberi restano parenti stretti.
+
+La seconda idea è togliere scelta. A ogni nodo si estraggono a caso alcune <Concept id="caratteristica">caratteristiche</Concept>, e solo quelle possono fare la domanda. Noi ne abbiamo quattro, e ne estraiamo due. Nel nodo successivo si estrae di nuovo.
+
+<Demo id="nodi" title="Due caratteristiche per nodo">
+Sono i primi tre livelli di un albero della foresta; sotto continua. Le quattro righe sono le caratteristiche: quelle estratte mostrano la loro domanda migliore e il suo <Concept id="guadagno">guadagno</Concept>.
+</Demo>
+
+Adesso, dei cento alberi, 41 cominciano dal sesso, 37 dalla classe e 22 dai familiari. A volte la domanda migliore è vietata, e l’albero ne fa una peggiore. È un prezzo che si paga volentieri, se in cambio gli alberi si somigliano meno. Quanto serva davvero dipende dai dati.
+
+<Exercise
+  id="offered" kind="choice"
+  options={[
+    { id: "woman", text: "«Donna?»", why: "Ha il guadagno più alto, ma il sesso non è stato estratto: in questo nodo non si può chiedere." },
+    { id: "age", text: "«Età ≥ 13,5?»", right: true },
+    { id: "none", text: "Nessuna: aspetta un nodo con il sesso", why: "L’algoritmo non aspetta: usa la migliore fra quelle che ha." },
+  ]}
+>
+In un nodo vengono estratte età e familiari. I guadagni sarebbero: «donna?» 0,15, «età ≥ 13,5?» 0,04, «familiari ≥ 1,5?» 0,02. Che cosa chiede il nodo?
+
+  <p slot="explain">Vince la domanda migliore fra quelle permesse: l’età. «Donna?» potrà essere chiesta più in basso, quando il sesso verrà estratto.</p>
+</Exercise>
+
+Ecco i due nomi. Estrarre i dati per ogni albero e far votare gli alberi si chiama <Term id="bagging">bagging</Term>. Se in più a ogni nodo si estraggono le caratteristiche, il modello è una <Term id="foresta-casuale">foresta casuale</Term>. Gli alberi crescono fino in fondo, senza potatura.
+
+<Deepen title="Quante caratteristiche per nodo">
+
+Quante estrarne è un <Concept id="iperparametro">iperparametro</Concept>: lo scegli tu. Il valore di partenza di scikit-learn è la radice quadrata del numero di caratteristiche, cioè il numero che moltiplicato per sé stesso dà quello. Con 4 fa 2, con 100 fa 10.
+
+Estrarne poche rende gli alberi più diversi, ma ognuno più debole. Estrarne tante fa il contrario. Con i nostri passeggeri il vantaggio non si vede: in validazione la foresta fa 63 errori con una caratteristica per nodo, 65 con due, 64 con tre e 66 con tutte e quattro.
+
+Se nessuna delle due estratte dà un guadagno, il nostro codice ne estrae un’altra. Scikit-learn è un po’ diverso: ne cerca altre solo se con quelle estratte non può proprio dividere il gruppo.
+
+</Deepen>
+
+## La foresta vota
+
+Un passeggero nuovo scende in tutti gli alberi, uno per uno. Ogni albero dà la sua risposta, e vince la più frequente.
+
+Per contare i voti basta una somma. Chi dice «sopravvissuto» vale +1, chi dice «morto» vale −1. Se alla fine la somma è maggiore di zero, i primi sono di più.
+
+<Formula
+  words="S è la somma dei voti di tutti gli alberi. Se è maggiore di zero, la foresta risponde «sopravvissuto»; altrimenti «morto»."
+  legend={[
+    { symbol: "S", sign: "S", text: "la somma dei voti" },
+    { symbol: "sum", sign: "Σ", text: "si legge «sigma», è una S greca e vuol dire: somma tutto quello che segue" },
+    { symbol: "i", sign: "i", text: "il numero dell’albero: parte da 1 (sotto il segno) e arriva a B (sopra)" },
+    { symbol: "B", sign: "B", text: "quanti sono gli alberi" },
+    { symbol: "vote", sign: "hᵢ(x)", text: "il voto dell’albero i: +1 oppure −1. Fra parentesi c’è x, il passeggero da giudicare" },
+  ]}
+>
+  <math display="block"><mi data-symbol="S">S</mi><mo>=</mo><munderover><mo data-symbol="sum">∑</mo><mrow><mi data-symbol="i">i</mi><mo>=</mo><mn>1</mn></mrow><mi data-symbol="B">B</mi></munderover><mrow data-symbol="vote"><msub><mi>h</mi><mi>i</mi></msub><mo>(</mo><mi>x</mi><mo>)</mo></mrow></math>
+</Formula>
+
+Con cinque alberi che votano +1, −1, −1, +1, −1 la somma è −1, e la risposta è «morto». In parità, S = 0, anche la nostra risposta è «morto», come nelle foglie.
+
+<Demo id="voti" title="Cento alberi, cento voti">
+In alto c’è l’albero che sta votando, con il percorso del passeggero. Ogni casella è un voto. Cambia il passeggero e guarda quando gli alberi sono d’accordo e quando no.
+</Demo>
+
+I voti dicono anche quanto la foresta è sicura. Per una donna di 30 anni in 1ª classe, senza familiari, i voti «sopravvissuto» sono 100 su 100.
+
+<Exercise id="split" kind="goal" demo="voti" goal="split">
+Trova un passeggero su cui la foresta è divisa: da 45 a 55 voti per ciascuna risposta, quando hanno votato tutti.
+
+  <p slot="explain">Per esempio un bambino di 5 anni in 2ª classe, senza familiari: 49 a 51. Di passeggeri così l’addestramento ne contiene pochi o nessuno, e ogni albero tira a indovinare a modo suo.</p>
+</Exercise>
+
+## Quanti alberi servono
+
+Guardiamo la foresta crescere, e contiamo i suoi errori sulle 261 persone della validazione, che nessun albero ha visto.
+
+<Demo id="curva" title="Un albero in più a ogni passo">
+Ogni cerchietto è un albero da solo. La linea è il voto di tutti gli alberi arrivati fin lì. Con il cursore ripeti tutto su un’altra estrazione dei dati.
+</Demo>
+
+Da solo, un albero della foresta fa in media 68 errori: il migliore 51, il peggiore 82. La foresta di 100 ne fa 65. Dopo i primi alberi la linea oscilla sempre meno, e poi quasi non si muove.
+
+Una sola estrazione può ingannare, quindi ne abbiamo fatte cento, come nella lezione precedente. L’errore medio in validazione è il 25,8% con 1 albero, il 24,4% con 3, il 23,6% con 10 e il 23,3% con 100.
+
+<Exercise
+  id="more" kind="choice"
+  options={[
+    { id: "zero", text: "Scende quasi a zero", why: "Il voto toglie gli errori che gli alberi fanno per caso. Quelli che fanno tutti insieme restano." },
+    { id: "same", text: "Resta più o meno lì, e ci mette dieci volte tanto", right: true },
+    { id: "up", text: "Risale: troppi alberi danno overfitting", why: "Un albero in più è solo un voto in più: non rende gli altri più complicati." },
+  ]}
+>
+Una foresta di 100 alberi sbaglia il 24%, e da parecchio l’errore non si muove. Ne aggiungi altri 900. Che cosa succede?
+
+  <p slot="explain">Ogni nuovo albero pesa sempre meno: un voto su 1000 conta molto meno di un voto su 10. Aggiungere alberi non porta <Concept id="overfitting">overfitting</Concept>: quello dipende da quanto è profondo ogni albero. Il costo è il tempo.</p>
+</Exercise>
+
+## Chi non c’era fa da giudice
+
+Ogni albero ha lasciato fuori circa 37 persone su 100. Per lui sono persone mai viste: può essere giudicato proprio su quelle, senza mettere da parte altri dati.
+
+Al contrario, prendi una persona dell’addestramento. Fai votare solo gli alberi che non l’avevano nell’estrazione, e confronta il loro voto con la sua etichetta. Ripetilo per tutti: la parte di risposte sbagliate è l’<Term id="errore-out-of-bag">errore out-of-bag</Term>. «<En>Out of bag</En>» vuol dire «fuori dal sacco»: il sacco è l’estrazione.
+
+<Demo id="fuori-sacco" title="Dodici persone, quindici alberi">
+Una riga per persona, una colonna per albero. Dove la casella è a puntini la persona era nell’estrazione, e l’albero non vota. S e M sono i voti; le caselle piene sono sbagliate. A destra il conto e il risultato.
+</Demo>
+
+Con 100 alberi l’errore out-of-bag è 141 su 523, il 27,0%. In validazione la stessa foresta sbaglia il 24,9%. Sulle cento estrazioni le due misure in media coincidono quasi: 23,3% e 23,3%.
+
+<Exercise
+  id="judge" kind="choice"
+  options={[
+    { id: "survived", text: "Sopravvissuto, 5 voti a 2", why: "Hai contato anche gli alberi che quella persona l’avevano già vista." },
+    { id: "died", text: "Morto, 2 voti a 1", right: true },
+    { id: "nobody", text: "Niente: era in quattro estrazioni su sette", why: "Restano tre alberi che non l’hanno mai vista, e bastano per votare." },
+  ]}
+>
+Una persona è nell’estrazione degli alberi 1, 2, 4 e 5. I sette alberi, in ordine, direbbero: S, S, M, S, S, M, S. Qual è il voto out-of-bag?
+
+  <p slot="explain">Votano solo gli alberi 3, 6 e 7: M, M, S. Vince «morto». Gli altri quattro potrebbero ricordarsi la sua etichetta, e il loro voto non prova niente.</p>
+</Exercise>
+
+## Il codice
+
+Le animazioni usano le funzioni che seguono. Prima le impostazioni, che puoi cambiare.
+
+- `trees` è il numero di alberi, `tried` quante caratteristiche si estraggono a ogni nodo.
+- `maxDepth` è il massimo di domande in fila. Con 30 non c’è limite: il nostro albero più profondo ne ha 22.
+- `seed` è il <Concept id="seme">seme</Concept>: con lo stesso numero le estrazioni sono sempre le stesse. Abbiamo tenuto 1, il primo. Più avanti trovi anche le medie su cento estrazioni, per non dipendere da quello.
+
+<CodePanel
+  demo="codice" title="Le impostazioni" source={model} region="settings"
+  params={[
+    { name: "trees", min: 1, max: 100, whole: true, label: "Alberi", hint: "trees è un numero intero fra 1 e 100." },
+    { name: "tried", min: 1, max: 4, whole: true, label: "Caratteristiche per nodo", hint: "tried è un numero intero fra 1 e 4." },
+    { name: "maxDepth", min: 1, max: 30, whole: true, label: "Domande in fila", hint: "maxDepth è un numero intero fra 1 e 30." },
+    { name: "seed", min: 1, max: 1000, whole: true, label: "Seme", hint: "seed è un numero intero fra 1 e 1000." },
+  ]}
+/>
+
+<Demo id="codice" title="La foresta con le tue impostazioni">
+La linea continua sono gli errori in validazione, quella tratteggiata gli errori out-of-bag. Cambia le impostazioni nel riquadro qui sopra o con i cursori: la foresta ricresce.
+</Demo>
+
+<Exercise id="limit" kind="goal" demo="codice" goal="limit">
+Gli errori out-of-bag sono 141. Portali sotto 120 cambiando solo il massimo di domande in fila.
+
+  <p slot="explain">Con un massimo di 4, 5 o 6 domande sono 119, 113 e 119. Alberi più bassi non riescono a imparare a memoria le singole persone. Il minimo è con 5: tienilo a mente per la prova finale.</p>
+</Exercise>
+
+L’estrazione. `random(n)` dà un numero a caso da 0 a `n` − 1, cioè il posto di una persona nella lista. Lo stesso posto può uscire più volte.
+
+<CodePanel demo="codice" title="L’estrazione" source={model} region="draw" symbols={{ n: "n" }} />
+
+La domanda di un nodo. `shuffled` mescola le caratteristiche, e `slice(0, tried)` prende le prime. `sort` le rimette in ordine. `bestAmong` cerca la domanda con il guadagno più alto, come nella lezione precedente, ma solo fra quelle. Il ciclo `while` entra in gioco se nessuna dà un guadagno: allora aggiunge un’altra caratteristica.
+
+<CodePanel demo="codice" title="La domanda fra poche caratteristiche" source={model} region="some" />
+
+Un albero. `drawn.map((place) => people[place])` scambia ogni posto estratto con la persona che ci sta. `growRandom` è la crescita che conosci, con la funzione qui sopra al posto della ricerca completa.
+
+<CodePanel demo="codice" title="Un albero della foresta" source={model} region="one" />
+
+La foresta è una lista di alberi.
+
+<CodePanel demo="codice" title="La foresta" source={model} region="forest" symbols={{ trees: "B", i: "i" }} />
+
+Il voto, come nella formula. `S += …` aggiunge a `S` quello che segue. `condizione ? 1 : -1` si legge: se la condizione è vera 1, altrimenti −1.
+
+<CodePanel demo="codice" title="Il voto" source={model} region="vote" symbols={{ S: "S", x: "vote", predict: "vote" }} />
+
+## La prova finale
+
+Le 262 persone del <Concept id="dati-di-test">test</Concept> sono le stesse della lezione precedente, e gli alberi del confronto anche. Le impostazioni non le abbiamo scelte guardando il test: 100 alberi e 2 caratteristiche per nodo sono i valori di partenza di scikit-learn, e il seme è 1.
+
+| Modello | Errori sul test | Media su cento estrazioni |
+| --- | --- | --- |
+| Albero intero | 47 su 262 | 24,6% |
+| Albero potato | 40 su 262 | 20,0% |
+| Foresta, alberi interi | 50 su 262 | 23,1% |
+
+La foresta perde. In media fa meglio dell’albero intero, ma l’albero <Concept id="potatura">potato</Concept> sbaglia meno. Perché?
+
+Prendi una donna di 50 anni in 1ª classe, senza familiari. Nell’addestramento le donne di 1ª classe sono 59, e 56 di loro sopravvissero. Eppure la foresta risponde «morto», 63 voti a 37. Una delle tre che morirono aveva 50 anni e viaggiava da sola, e 62 di quei 63 alberi l’avevano nella loro estrazione. Ogni albero intero scende fino alla singola persona e la impara a memoria. Siccome una persona finisce in circa 63 estrazioni su 100, la maggioranza ricorda la stessa cosa. È un errore condiviso, e il voto non lo toglie.
+
+Il rimedio è impedire agli alberi di scendere così in basso. Quanto, lo decide l’errore out-of-bag: 125 con 3 domande in fila, 113 con 5, 131 con 10. Scegliamo 5 guardando solo l’errore out-of-bag. Ma fai attenzione: al limite arriviamo dopo aver visto il test. Quindi il prossimo risultato vale un po’ meno di un primo esame. Guarda anche la media su cento estrazioni.
+
+| Modello | Errori sul test | Media su cento estrazioni |
+| --- | --- | --- |
+| Albero potato | 40 su 262 | 20,0% |
+| Foresta, con il limite scelto dall’errore out-of-bag | 38 su 262 | 19,9% |
+
+Su questa estrazione la foresta vince di 2 errori, che possono essere un caso. In media è un pareggio. Il motivo sta nei dati: le caratteristiche sono quattro, e una, il sesso, conta molto più delle altre. C’è poco da scoprire mettendo insieme tanti punti di vista. Le foreste danno il meglio con decine o centinaia di caratteristiche, ognuna con un pezzetto di informazione.
+
+### Una risposta più ferma
+
+La domanda di partenza però era un’altra: la risposta cambia meno, quando cambiano pochi dati? Ripetiamo la prova della lezione precedente: togliamo dall’addestramento una persona ogni dieci, dieci volte, e contiamo quante risposte cambiano.
+
+<Demo id="stabile" title="Dieci volte senza un decimo dei dati">
+Ogni casella è una persona del test, e si riempie se la risposta è diversa da quella di partenza. A sinistra l’albero potato, a destra la foresta con il limite di 5 domande. Le risposte sono state calcolate prima, con le funzioni di questa pagina.
+</Demo>
+
+In media cambiano 13,1 risposte su 262 con l’albero e 7,3 con la foresta. Su venti estrazioni diverse le medie sono 10,8 e 7,1. La foresta non è immobile, ma è più ferma: qui è questo il suo guadagno.
+
+### Che cosa si perde
+
+Un albero potato si legge, con un po’ di pazienza. La nostra foresta di alberi interi ha 10.798 domande. Puoi seguire un passeggero in ogni albero, ma nessuna regola sola spiega la risposta: la spiegazione è «63 alberi hanno detto così».
+
+<Exercise
+  id="which" kind="choice"
+  options={[
+    { id: "forest", text: "La foresta: sbaglia meno", why: "La differenza è di 1 su 500, e potrebbe essere un caso. In cambio perdi la spiegazione." },
+    { id: "tree", text: "L’albero", right: true },
+    { id: "more", text: "Una foresta con più alberi", why: "Sarebbe ancora più difficile da spiegare, e quasi uguale negli errori." },
+  ]}
+>
+Una banca deve spiegare a ogni cliente perché ha rifiutato un prestito. Su 500 clienti di prova, un albero con 8 foglie fa 61 errori, una foresta 60. Quale scegli?
+
+  <p slot="explain">Con errori quasi uguali decide l’altro bisogno: poter dire quali domande hanno portato a quel no. Un albero piccolo lo fa. Se la foresta facesse 30 errori, la scelta sarebbe più difficile.</p>
+</Exercise>
+
+<Deepen title="Quali caratteristiche contano, e perché andarci piano">
+
+Non puoi leggere la foresta, ma puoi chiederle quali caratteristiche ha usato di più. L’<Term id="importanza-delle-caratteristiche">importanza delle caratteristiche</Term> si misura in due modi.
+
+Il primo somma i guadagni delle domande su ogni caratteristica, pesati per quante persone ci arrivano, e li riporta a un totale di 100. Il secondo prende i dati di validazione e mescola una colonna: a ogni persona dà, per esempio, l’età di un’altra. Se gli errori aumentano molto, quella colonna serviva. Noi abbiamo mescolato venti volte e fatto la media.
+
+| Colonna | Guadagni | Errori in più |
+| --- | --- | --- |
+| Sesso | 29,8 | 39,7 |
+| Classe | 12,8 | 16,5 |
+| Età | 45,7 | 2,3 |
+| Familiari | 11,7 | 5,0 |
+
+I due modi non sono d’accordo. Per i guadagni la più importante è l’età; eppure, se la mescoli, su 261 persone gli errori in più sono solo 2,3.
+
+Per capire chi ha ragione abbiamo aggiunto una quinta colonna senza significato: un numero a caso da 1 a 75. Poi abbiamo fatto crescere un’altra foresta.
+
+| Colonna | Guadagni | Errori in più |
+| --- | --- | --- |
+| Sesso | 24,4 | 42,4 |
+| Età | 28,1 | 1,4 |
+| Numero a caso | 27,5 | −5,3 |
+
+Per i guadagni, il numero a caso conta più del sesso. Il motivo è che una colonna con tanti valori diversi offre tante soglie, e in fondo a un albero intero ce n’è quasi sempre una che separa le ultime due persone. Quel guadagno è memoria, non conoscenza. Mescolando la colonna su dati nuovi il trucco si vede: gli errori addirittura diminuiscono.
+
+Due avvertenze valgono anche per il secondo modo. Se due caratteristiche dicono quasi la stessa cosa, mescolarne una fa pochi danni, perché resta l’altra: sembrano inutili tutte e due. E importante per il modello non vuol dire causa di ciò che è successo.
+
+</Deepen>
+
+<Deepen title="La foresta e i dati della validazione">
+
+L’albero potato ha avuto bisogno delle 261 persone della validazione per decidere che cosa tagliare. La foresta no: l’errore out-of-bag le è bastato. Quindi potrebbe imparare anche da quelle, e avere 784 persone invece di 523.
+
+Lo abbiamo provato, con lo stesso limite di 5 domande: sul test fa 40 errori invece di 38. Qui avere più dati non ha aiutato. Lo riportiamo lo stesso, perché mostrare solo le prove riuscite è un modo di ingannare.
+
+</Deepen>
+
+## In pratica
+
+<InPractice checked="2026-12-23">
+
+<Library name="Random decision forests" url="https://doi.org/10.1109/ICDAR.1995.598994" kind="founding" task="Tanti alberi, ognuno su una parte delle caratteristiche. Tin Kam Ho, 1995.">
+
+Ogni albero vede tutte le persone, ma solo alcune caratteristiche, estratte prima di cominciare. Le prove erano su cifre scritte a mano.
+
+</Library>
+
+<Library name="Bagging" url="https://doi.org/10.1007/BF00058655" kind="founding" task="Tanti modelli, ognuno su un’estrazione con reinserimento, e un voto. Leo Breiman, 1996.">
+
+Il nome unisce «<En>bootstrap aggregating</En>»: mettere insieme modelli nati da estrazioni bootstrap. Funziona con i modelli instabili, come gli alberi. Con quelli già stabili serve a poco.
+
+</Library>
+
+<Library name="Random forests" url="https://doi.org/10.1023/A:1010933404324" kind="founding" task="Le due idee insieme, con le caratteristiche estratte a ogni nodo. Leo Breiman, 2001.">
+
+È il metodo di questa lezione. L’articolo mostra che l’errore dipende da due cose: quanto è bravo ogni albero, e quanto gli alberi si somigliano.
+
+</Library>
+
+<Library name="scikit-learn" url="https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.RandomForestClassifier.html" kind="today" status="active" version="1.10.0" task="Libreria Python per modelli che imparano da dati in tabella.">
+
+Scegli una foresta quando hai molte caratteristiche, vuoi un buon risultato con poche regolazioni e non devi spiegare ogni risposta.
+
+</Library>
+
+Se non gli dici altro, `RandomForestClassifier` fa crescere 100 alberi (`n_estimators=100`), con l’estrazione delle persone (`bootstrap=True`) e la radice quadrata delle caratteristiche a ogni nodo (`max_features="sqrt"`). Non limita la profondità (`max_depth=None`) e non calcola l’errore out-of-bag (`oob_score=False`): devi chiederlo.
+
+Ecco i dodici passeggeri in Python. Ogni persona è una lista: donna, classe, età.
+
+```python
+from sklearn.ensemble import RandomForestClassifier
+
+x = [[1, 1, 35], [1, 1, 58], [1, 2, 24], [1, 2, 30],
+     [1, 3, 22], [1, 3, 37], [0, 3, 6], [0, 1, 36],
+     [0, 1, 36], [0, 2, 30], [0, 3, 21], [0, 3, 40]]
+y = [1, 1, 1, 1, 1, 0, 1, 1, 0, 0, 0, 0]
+
+model = RandomForestClassifier(oob_score=True, random_state=1)
+model.fit(x, y)
+
+print(len(model.estimators_))            # 100
+print(model.predict([[0, 1, 8]]))        # [1]
+print(model.predict_proba([[0, 1, 8]]))  # [[0.43316667 0.56683333]]
+print(model.oob_score_)                  # 0.4166666666666667
+```
+
+`estimators_` è la lista degli alberi. Per un bambino di 8 anni in 1ª classe la risposta è 1, sopravvissuto, ma con poca sicurezza: 0,57 contro 0,43. `oob_score_` è la parte di risposte giuste, non di errori: solo 5 su 12. Con dodici persone una foresta non ha abbastanza da imparare.
+
+Il codice non gira in questa pagina. L’abbiamo eseguito il 23 dicembre 2026 con scikit-learn 1.10.0 e Python 3.13: i commenti riportano i risultati.
+
+Abbiamo provato anche i nostri 523 passeggeri, con venti semi diversi. Con i valori di partenza scikit-learn fa in media 48,2 errori sul test, da 44 a 53; la nostra foresta 50. Con `max_depth=5` in media 38,0; la nostra 38.
+
+<Deepen title="Una differenza dal nostro codice">
+
+Scikit-learn non conta i voti. Ogni albero dà una probabilità, cioè la parte di sopravvissuti nella foglia in cui arriva il passeggero, e la foresta fa la media. Una foglia con 9 sopravvissuti su 10 pesa quindi più di una con 6 su 10, mentre nel voto valgono uguale.
+
+Con alberi interi la maggior parte delle foglie ha una sola etichetta: nei nostri dati circa 8 su 10. Le probabilità sono quasi sempre 0 o 1, e i due modi danno risultati simili.
+
+</Deepen>
+
+</InPractice>
+
+## Da dove viene, dove porta
+
+| Metodo | Errori sul test | Risposte che cambiano |
+| --- | --- | --- |
+| Albero potato | 40 su 262 | 10,8 |
+| Foresta con il limite | 38 su 262 | 7,1 |
+
+L’ultima colonna dice quante risposte cambiano togliendo un decimo dei dati, in media sulle venti estrazioni. L’albero però si può leggere, la foresta no.
+
+L’albero decisionale sceglie le domande dai dati, ma dipende da poche persone. La foresta mette ai voti tanti alberi: gli errori diversi si compensano, quelli comuni restano.
+
+Un albero solo resta la scelta migliore quando la risposta va spiegata, quando le caratteristiche sono poche e una domina, come qui, o quando il modello deve stare su un foglio di carta. In ogni caso fai crescere anche l’albero: se la foresta non lo batte, hai la risposta.
+
+### Da leggere adesso
+
+Qui abbiamo contato gli errori come se fossero tutti uguali. Spesso non lo sono: se non l’hai ancora fatto, leggi <LessonTitle id="tipi-di-errore" />, nel corso <CourseTitle of="tipi-di-errore" />.
+
+### Come si evolve il metodo
+
+Nella foresta ogni albero cresce per conto suo, e nessuno sa che cosa hanno sbagliato gli altri. L’idea seguente li mette in fila: ogni nuovo albero, piccolo, impara a correggere gli errori di quelli prima. È il <Concept id="gradient-boosting">gradient boosting</Concept>, descritto da Jerome Friedman nel 2001. Se ne occuperà la lezione <LessonTitle id="gradient-boosting" />, nel corso <CourseTitle of="gradient-boosting" />.

@@ -1,0 +1,181 @@
+title:
+  it: Fatti e regole
+  en: Facts and rules
+summary:
+  it: Una macchina può ragionare senza esempi, da quello che le diciamo noi. Con Prolog, da zero, e fino a dove le regole non bastano più.
+  en: A machine can reason with no examples at all, from what we tell it. With Prolog, from scratch, up to the point where rules are no longer enough.
+status: published
+version: 1
+minutes: 40
+explains:
+  - prolog
+  - regola
+  - unificazione
+  - albero-di-ricerca
+  - backtracking
+  - ricorsione
+  - mondo-chiuso
+  - sistema-esperto
+terms:
+  fatto:
+    name:
+      it: Fatto
+      en: Fact
+    definition:
+      it: "Una cosa che diciamo essere vera, senza condizioni: «sfocia(adda, po).»"
+      en: "Something we state as true, with no conditions: “flows(adda, po).”"
+  predicato:
+    name:
+      it: Predicato
+      en: Predicate
+    definition:
+      it: "Il nome di una proprietà o di una relazione, con il numero dei suoi argomenti. In «sfocia(adda, po)» è «sfocia»."
+      en: "The name of a property or a relation, with the number of its arguments. In “flows(adda, po)” it is “flows”."
+  costante:
+    name:
+      it: Costante
+      en: Constant
+    definition:
+      it: "Il nome di una cosa precisa. In Prolog comincia con la minuscola: «adda»."
+      en: "The name of one precise thing. In Prolog it starts with a lower-case letter: “adda”."
+  domanda:
+    name:
+      it: Domanda
+      en: Query
+    definition:
+      it: "Ciò che si chiede al programma. Prolog risponde con i valori che la rendono vera, oppure «false»."
+      en: "What we ask the program. Prolog answers with the values that make it true, or with “false”."
+  variabile:
+    name:
+      it: Variabile
+      en: Variable
+    definition:
+      it: "Un posto da riempire. In Prolog comincia con la maiuscola: «X». Nella stessa riga, lo stesso nome vale sempre la stessa cosa."
+      en: "A place to be filled. In Prolog it starts with a capital: “X”. Within one line, the same name always stands for the same thing."
+  obiettivo:
+    name:
+      it: Obiettivo
+      en: Goal
+    definition:
+      it: "Una cosa che resta da dimostrare per arrivare a una risposta."
+      en: "Something still to be proved on the way to an answer."
+  bivio:
+    name:
+      it: Punto di scelta
+      en: Choice point
+    definition:
+      it: "Un obiettivo a cui combacia più di una riga: se la prima porta a una strada chiusa, si torna lì."
+      en: "A goal that more than one line matches: if the first leads to a dead end, the search comes back here."
+  negazione:
+    name:
+      it: Negazione come fallimento
+      en: Negation as failure
+    definition:
+      it: "In Prolog, «\\+» davanti a un obiettivo vale quando l’obiettivo non si riesce a dimostrare."
+      en: "In Prolog, “\\+” before a goal holds when the goal cannot be proved."
+  horn:
+    name:
+      it: Clausola di Horn
+      en: Horn clause
+    definition:
+      it: "Una regola con quante condizioni vuoi, unite da «e», e al massimo una conclusione."
+      en: "A rule with as many conditions as you like, joined by “and”, and at most one conclusion."
+needs:
+  - che-cos-e-un-modello
+sources:
+  - title: "Adda (Enciclopedia Treccani)"
+    lang: it
+    url: https://www.treccani.it/enciclopedia/adda/
+    kind: docs
+    checked: 2026-12-23
+  - title: "Serio (Enciclopedia Treccani)"
+    lang: it
+    url: https://www.treccani.it/enciclopedia/serio/
+    kind: docs
+    checked: 2026-12-23
+  - title: "Ticino (Enciclopedia Treccani)"
+    lang: it
+    url: https://www.treccani.it/enciclopedia/ticino/
+    kind: docs
+    checked: 2026-12-23
+  - title: "Po (Enciclopedia Treccani)"
+    lang: it
+    url: https://www.treccani.it/enciclopedia/po/
+    kind: docs
+    checked: 2026-12-23
+  - title: "Tevere (Enciclopedia Treccani)"
+    lang: it
+    url: https://www.treccani.it/enciclopedia/tevere/
+    kind: docs
+    checked: 2026-12-23
+  - title: "Oglio (Enciclopedia Treccani)"
+    lang: it
+    url: https://www.treccani.it/enciclopedia/oglio/
+    kind: docs
+    checked: 2026-12-23
+  - title: "Bacino dell’Adda, monografia del Piano di gestione del Po (Autorità di bacino del fiume Po, 2010)"
+    lang: it
+    url: https://adbpo.it/PianoAcque2015/Z_Altra_Documentazione/Monografie/PdGPo_monografia_ADDA_2010-02-08.pdf
+    kind: docs
+    checked: 2026-12-23
+  - title: "palmerpenguins: Palmer Archipelago (Antarctica) penguin data, CC0 (Horst, Hill, Gorman)"
+    url: https://allisonhorst.github.io/palmerpenguins/
+    kind: dataset
+    checked: 2026-12-23
+  - title: "A Machine-Oriented Logic Based on the Resolution Principle (Robinson, 1965)"
+    url: https://doi.org/10.1145/321250.321253
+    kind: paper
+    checked: 2026-12-23
+  - title: "The birth of Prolog (Colmerauer, Roussel, 1993)"
+    url: https://doi.org/10.1145/154766.155362
+    kind: paper
+    checked: 2026-12-23
+  - title: "Predicate Logic as Programming Language (Kowalski, 1974)"
+    url: https://www.doc.ic.ac.uk/~rak/papers/IFIP%2074.pdf
+    kind: paper
+    checked: 2026-12-23
+  - title: "The Early Years of Logic Programming (Kowalski, 1988)"
+    url: https://www.doc.ic.ac.uk/~rak/papers/the%20early%20years.pdf
+    kind: paper
+    checked: 2026-12-23
+  - title: "On Sentences Which Are True of Direct Unions of Algebras (Horn, 1951)"
+    url: https://doi.org/10.2307/2268661
+    kind: paper
+    checked: 2026-12-23
+  - title: "On Closed World Data Bases (Reiter, 1978)"
+    url: https://doi.org/10.1007/978-1-4684-3384-5_3
+    kind: paper
+    checked: 2026-12-23
+  - title: "Negation as Failure (Clark, 1978)"
+    url: https://doi.org/10.1007/978-1-4684-3384-5_11
+    kind: paper
+    checked: 2026-12-23
+  - title: "Rule-Based Expert Systems: The MYCIN Experiments, chapters 10, 31, 32 and 36 (Buchanan, Shortliffe, 1984)"
+    url: https://people.dbmi.columbia.edu/shortliffe/Buchanan-Shortliffe-1984/Chapter-32.pdf
+    kind: book
+    checked: 2026-12-23
+  - title: "Getting started quickly, SWI-Prolog manual"
+    url: https://www.swi-prolog.org/pldoc/man?section=quickstart
+    kind: docs
+    checked: 2026-12-23
+  - title: "Environment control (Prolog flags), SWI-Prolog manual"
+    url: https://www.swi-prolog.org/pldoc/man?section=flags
+    kind: docs
+    checked: 2026-12-23
+  - title: "Tabling: avoiding non-termination, SWI-Prolog manual"
+    url: https://www.swi-prolog.org/pldoc/man?section=tabling-non-termination
+    kind: docs
+    checked: 2026-12-23
+  - title: "About the QL language, CodeQL documentation"
+    url: https://codeql.github.com/docs/ql-language-reference/about-the-ql-language/
+    kind: docs
+    checked: 2026-12-23
+  - title: "clingo 5.8.3, Python package index"
+    url: https://pypi.org/project/clingo/
+    kind: docs
+    checked: 2026-12-23
+  - title: "Apache KIE blog: release 10.2.0"
+    url: https://kie.apache.org/blog
+    kind: docs
+    checked: 2026-12-23
+checked: 2026-12-23

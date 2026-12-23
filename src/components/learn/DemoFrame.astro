@@ -1,0 +1,258 @@
+---
+// The frame of a step-by-step demo: what it shows, the drawing, the sentence of the step, whatever else the demo
+// writes, and the controls, which stay at the foot of the view while the demo is on screen (StepControls.astro). The
+// drawing is made by scripts/learn/kit/demo.ts when the reader comes near; without it, or without JavaScript,
+// the description stays. The slot is that description: what is drawn and what to do with it.
+import { localize, t } from "../../i18n";
+import StepControls from "./StepControls.astro";
+
+interface Props {
+  /** "<lesson>/<name>": the module is lessons/<lesson>/demos/<name>/index.ts. */
+  demo: string;
+  title: string;
+  /** Something to try by hand, with no steps to walk through. */
+  manual?: boolean;
+}
+const { demo, title, manual = false } = Astro.props;
+---
+
+<figure class:list={["demo", { manual }]} data-demo={demo}>
+  <figcaption class="head">
+    <span class="label" {...localize("learnKit.demo")}>{t("learnKit.demo")}</span>
+    <span class="title">{title}</span>
+    <div class="about"><slot /></div>
+  </figcaption>
+  <p class="problem" data-demo-problem hidden {...localize("learnKit.problem")}>{t("learnKit.problem")}</p>
+  <noscript><p class="problem" {...localize("learnKit.noScript")}>{t("learnKit.noScript")}</p></noscript>
+  <div class="live">
+    <div class="stage" data-demo-stage></div>
+    <div class="reading">
+      {!manual && <p class="label count" data-step-count></p>}
+      <p class="say" data-demo-say></p>
+      <p class="sr-only" aria-live="polite" data-demo-voice></p>
+    </div>
+    <div class="more" data-demo-more></div>
+    {!manual && <StepControls />}
+  </div>
+</figure>
+
+<style>
+  .demo {
+    margin: 2.5rem 0;
+    border: 1px solid var(--line);
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+  .demo .head {
+    padding: 1.25rem 1.25rem 1.125rem;
+  }
+  .demo .label {
+    display: block;
+    margin: 0 0 0.5rem;
+    color: var(--muted);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+  .demo .title {
+    display: block;
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+  .demo .about {
+    max-width: 68ch;
+    margin-top: 0.5rem;
+    color: var(--muted);
+  }
+  .demo .about :global(p) {
+    margin: 0 0 0.75rem;
+  }
+  .demo .about :global(p:last-child) {
+    margin-bottom: 0;
+  }
+  .demo .problem {
+    margin: 0;
+    padding: 1rem 1.25rem;
+    border-top: 1px solid var(--line);
+    font-weight: 700;
+  }
+  .demo .stage {
+    /* The drawing's own height, kept before it comes. */
+    min-height: 20rem;
+    padding: 1.25rem;
+    border-top: 1px solid var(--line);
+  }
+  .demo[data-ready] .stage {
+    min-height: 0;
+  }
+  .demo .stage :global(canvas) {
+    display: block;
+    width: 100%;
+    height: clamp(13rem, 34vw, 19rem);
+  }
+  /* The key to the marks, and a parameter's slider. */
+  .demo .stage :global(.demo-key) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+    margin: 0 0 1rem;
+    font-size: 0.9375rem;
+  }
+  .demo .stage :global(.demo-slider) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 1rem;
+    margin-top: 0.75rem;
+  }
+  .demo .stage :global(.demo-slider input) {
+    flex: 1 1 9rem;
+    min-width: 0;
+    max-width: 22rem;
+    height: 44px;
+    margin: 0;
+    appearance: none;
+    background: transparent;
+    cursor: pointer;
+    touch-action: pan-y;
+  }
+  .demo .stage :global(.demo-slider input::-webkit-slider-runnable-track) {
+    height: 1px;
+    background: var(--muted);
+  }
+  .demo .stage :global(.demo-slider input::-moz-range-track) {
+    height: 1px;
+    background: var(--muted);
+  }
+  .demo .stage :global(.demo-slider input::-webkit-slider-thumb) {
+    width: 14px;
+    height: 24px;
+    margin-top: -11.5px;
+    appearance: none;
+    border: 0;
+    border-radius: 0;
+    background: var(--foreground);
+  }
+  .demo .stage :global(.demo-slider input::-moz-range-thumb) {
+    width: 14px;
+    height: 24px;
+    border: 0;
+    border-radius: 0;
+    background: var(--foreground);
+  }
+  .demo .stage :global(.demo-slider output) {
+    min-width: 4ch;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  /* One of a few values: radio buttons as cells, like the control bar's. */
+  .demo .stage :global(.demo-choice) {
+    min-width: 0;
+    margin: 0.75rem 0 0;
+    padding: 0;
+    border: 0;
+  }
+  .demo .stage :global(.demo-choice legend) {
+    margin-bottom: 0.5rem;
+    padding: 0;
+  }
+  .demo .stage :global(.demo-choice div) {
+    display: flex;
+    width: fit-content;
+    border: 1px solid var(--line);
+  }
+  .demo .stage :global(.demo-choice label) {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-width: 4.5rem;
+    min-height: 44px;
+    padding-inline: 1rem;
+    cursor: pointer;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .demo .stage :global(.demo-choice label + label) {
+    border-left: 1px solid var(--line);
+  }
+  .demo .stage :global(.demo-choice input) {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .demo .stage :global(.demo-choice label:has(:checked)) {
+    background: var(--foreground);
+    color: var(--background);
+  }
+  .demo .stage :global(.demo-choice label:has(:focus-visible)) {
+    outline: 2px solid var(--foreground);
+    outline-offset: 3px;
+  }
+  .demo .reading {
+    padding: 1rem 1.25rem;
+    border-top: 1px solid var(--line);
+  }
+  .demo .more {
+    padding: 0 1.25rem 1.25rem;
+  }
+  .demo .more:empty {
+    padding-block: 0;
+  }
+  /* What gets the focus stops above the control bar. */
+  .demo :is(.stage, .more) :global(:is(a, button, input, select, textarea, [tabindex])) {
+    scroll-margin-block: 0.5rem 4rem;
+  }
+  .demo .count {
+    min-height: 1.4em;
+    margin-bottom: 0.25rem;
+    font-variant-numeric: tabular-nums;
+  }
+  /* Room for a long step: the controls under it stay under the finger. */
+  .demo .say {
+    min-height: calc(2 * 1lh);
+    max-width: 68ch;
+    margin: 0;
+    font-size: 1.0625rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .demo.manual .say {
+    min-height: 1lh;
+  }
+  @media (max-width: 767.98px) {
+    .demo .head {
+      padding: 1rem;
+    }
+    .demo .stage {
+      padding: 1rem;
+    }
+    .demo .reading {
+      padding: 1rem;
+    }
+    .demo .more {
+      padding: 0 1rem 1rem;
+    }
+    .demo .stage :global(.demo-slider > span) {
+      flex: 1 0 100%;
+    }
+    .demo .say {
+      min-height: calc(4 * 1lh);
+    }
+    .demo.manual .say {
+      min-height: calc(2 * 1lh);
+    }
+  }
+  .demo[data-failed] .live {
+    display: none;
+  }
+  @media (scripting: none) {
+    .demo .live {
+      display: none;
+    }
+  }
+</style>

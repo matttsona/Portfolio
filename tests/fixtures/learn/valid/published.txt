@@ -1,0 +1,4 @@
+/learn/ai/base/rule
+/learn/ai/base/kernel
+/learn/ai/base/old
+/learn/ai/vision/kernel

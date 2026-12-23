@@ -1,0 +1,7 @@
+name:
+  it: Gradiente
+  en: Gradient
+reminder:
+  it: "Le pendenze dell’errore, una per ogni parametro, messe insieme. Indica da che parte l’errore sale più in fretta: per scendere si va dalla parte opposta."
+  en: "The slopes of the error, one for each parameter, taken together. It points where the error rises fastest: to go down you move the opposite way."
+home: discesa-del-gradiente

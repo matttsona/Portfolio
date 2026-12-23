@@ -1,0 +1,66 @@
+import CodePanel from "@/components/learn/CodePanel.astro";
+import DemoFrame from "@/components/learn/DemoFrame.astro";
+import Exercise from "@/components/learn/Exercise.astro";
+import Formula from "@/components/learn/Formula.astro";
+import average from "./demos/average/algorithm.ts?raw";
+
+# La media mobile
+
+Un termometro sbaglia ogni tanto. Se al posto di ogni misura metti la media di quelle vicine, gli errori si vedono meno.
+
+<DemoFrame demo="sample/average" title="Una finestra che scorre sulle misure">
+I punti sono dodici temperature, una all'ora. La fascia è la finestra: a ogni passo somma le misure che copre, divide per quante sono e scrive il risultato. Fai un passo alla volta, oppure avvia.
+</DemoFrame>
+
+<Formula
+  words="La media di una finestra è la somma delle sue misure, divisa per quante sono."
+  legend={[
+    { symbol: "m", sign: "mᵢ", text: "la media scritta al passo i" },
+    { symbol: "k", sign: "k", text: "quante misure copre la finestra: la sua larghezza" },
+    { symbol: "s", sign: "Σ", text: "somma: aggiungi una alla volta le misure della finestra" },
+    { symbol: "x", sign: "xⱼ", text: "la misura numero j" },
+  ]}
+>
+  <math display="block"><msub data-symbol="m"><mi>m</mi><mi>i</mi></msub><mo>=</mo><mfrac><mn>1</mn><mi data-symbol="k">k</mi></mfrac><munderover><mo data-symbol="s">∑</mo><mrow><mi>j</mi><mo>=</mo><mi>i</mi></mrow><mrow><mi>i</mi><mo>+</mo><mi>k</mi><mo>−</mo><mn>1</mn></mrow></munderover><msub data-symbol="x"><mi>x</mi><mi>j</mi></msub></math>
+</Formula>
+
+<CodePanel
+  demo="sample/average" title="La media mobile in TypeScript" source={average} region="average" symbols={{ values: "x", width: "k", sum: "s", averages: "m" }}
+  params={[
+    { name: "values", least: 5, most: 20, min: -50, max: 50, label: "Misure", hint: "Servono da 5 a 20 numeri fra −50 e 50, separati da virgole." },
+    { name: "width", min: 1, max: 5, whole: true, label: "Larghezza della finestra", hint: "La larghezza è un numero intero da 1 a 5." },
+  ]}
+/>
+
+<Exercise
+  id="wider" kind="choice"
+  options={[
+    { id: "smoother", text: "La linea delle medie diventa più liscia", right: true },
+    { id: "jagged", text: "La linea delle medie diventa più frastagliata", why: "Succede il contrario: ogni errore pesa di meno." },
+    { id: "same", text: "Non cambia niente", why: "Prova a muovere la larghezza nella demo qui sopra." },
+  ]}
+>
+Allarghi la finestra da 3 a 5 misure. Che cosa succede?
+
+  <p slot="explain">In una finestra di 5 misure un valore sbagliato pesa un quinto, non più un terzo. In cambio ci sono meno medie: due in meno.</p>
+</Exercise>
+
+<Exercise id="mean" kind="number" answer={12.5} tolerance={0.05} unit="gradi">
+La finestra copre 11, 12, 13 e 14. Quanto vale la media?
+
+  <p slot="explain">11 + 12 + 13 + 14 = 50, e 50 ÷ 4 = 12,5.</p>
+</Exercise>
+
+<DemoFrame demo="sample/threshold" title="Separa due specie con una soglia" manual>
+Ogni segno è un animale misurato. Trascina la linea, o usa il cursore: a destra della soglia dici «specie B».
+</DemoFrame>
+
+<Exercise id="best" kind="goal" demo="sample/threshold" goal="best">
+Porta la soglia dove gli errori sono al massimo due.
+
+  <p slot="explain">Le due specie si sovrappongono fra 196 e 204 mm: lì nessuna soglia le separa del tutto.</p>
+</Exercise>
+
+<DemoFrame demo="sample/broken" title="Una demo che si rompe">
+Al terzo passo questa demo sbaglia apposta. La sua descrizione deve restare qui.
+</DemoFrame>

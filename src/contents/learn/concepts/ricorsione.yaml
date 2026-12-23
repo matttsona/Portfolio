@@ -1,0 +1,7 @@
+name:
+  it: Ricorsione
+  en: Recursion
+reminder:
+  it: "Definire una cosa usando la cosa stessa, su un caso più vicino alla fine. Serve sempre un caso che si risolve da solo."
+  en: "Defining something by means of itself, on a case closer to the end. It always needs one case that is solved directly."
+home: fatti-e-regole

@@ -1,5 +1,8 @@
 # build output
 dist/
+# the Playwright build, with the test hooks (playwright.config.ts)
+dist-test/
+
 # generated types
 .astro/
 
@@ -11,7 +14,7 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
-
+*.log
 
 # environment variables
 .env
@@ -22,3 +25,26 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# browser test artifacts
+test-results/
+playwright-report/
+
+# agent browser exploration (playwright-cli)
+.playwright-cli/
+
+# design skill working files (impeccable)
+.impeccable/
+
+# project-scoped skill copies: personal skills live in ~/.codex/skills
+.agents/skills/
+.claude/skills/
+# taste-skill: Chrome profiles and gate state
+.taste-skill/
+# superpowers: SDD workspace (ledger, briefs, reports, snapshots)
+.superpowers/
+
+# kept on this computer only: working documents (specs, plans, skill notes), course material (private and
+# copyrighted), and the CV, which has a phone number and which the site does not use
+docs/
+src/assets/CV.pdf

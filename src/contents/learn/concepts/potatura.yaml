@@ -1,0 +1,7 @@
+name:
+  it: Potatura
+  en: Pruning
+reminder:
+  it: "Togliere da un albero già cresciuto i rami che non migliorano le risposte su dati nuovi. Al loro posto resta una foglia."
+  en: "Taking out of a grown tree the branches that do not improve its answers on new data. A leaf takes their place."
+home: albero-decisionale

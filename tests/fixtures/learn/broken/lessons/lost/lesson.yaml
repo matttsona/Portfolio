@@ -1,0 +1,7 @@
+title: { it: Persa, en: Persa }
+summary: { it: Persa, en: Persa }
+status: published
+version: 1
+minutes: 5
+sources: [{ title: "Sorgente", url: "https://example.org/", kind: docs, checked: 2026-12-01 }]
+checked: 2026-12-01

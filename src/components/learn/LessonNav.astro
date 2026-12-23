@@ -1,0 +1,60 @@
+---
+// What to read next: the lessons on either side in the same course (data-way: scripts/learn/course-passage.ts), and the
+// way back to all of them.
+import type { Lesson } from "../../contents/learn/catalogue";
+import { learn, named } from "../../i18n/pages/learn";
+import Localized from "../manifest/Localized.astro";
+import LessonRef from "./LessonRef.astro";
+
+interface Props {
+  lesson: Lesson;
+}
+const { previous, next, course } = Astro.props.lesson;
+---
+
+<nav class="after" aria-labelledby="lesson-course">
+  <h2 id="lesson-course"><Localized {...learn("goOn")} />: <Localized {...named(course.title)} /></h2>
+  <ul>
+    {previous && <li data-way="previous"><Localized class="side" {...learn("previous")} /><LessonRef lesson={previous} /></li>}
+    {next && <li class="next" data-way="next"><Localized class="side" {...learn("next")} /><LessonRef lesson={next} /></li>}
+    <li><a href="/learn/ai"><Localized {...learn("allLessons")} /></a></li>
+  </ul>
+</nav>
+
+<style>
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem 3rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+  li :global(.side) {
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+  /* The one to go on with. */
+  .next {
+    font-size: 1.1875rem;
+    font-weight: 700;
+  }
+  .next :global(:is(.side, .tag)) {
+    font-weight: 400;
+  }
+  li > a {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+  @media (pointer: coarse) {
+    li > a {
+      padding-block: 0.6rem;
+    }
+  }
+</style>

@@ -1,0 +1,10 @@
+title: { it: Trovare i bordi, en: Finding edges }
+summary: { it: "Un kernel scelto a mano, per vedere dove l'immagine cambia.", en: "A kernel chosen by hand, to see where the image changes." }
+status: published
+version: 1
+minutes: 10
+needs: [kernel]
+evolvesFrom: kernel
+sources: [{ title: "Esempio", url: "https://example.org/", kind: docs, checked: 2026-12-22 }]
+checked: 2026-12-22
+terms: { parola: { name: { it: Parola, en: Word }, definition: { it: "Una sequenza di lettere.", en: "A sequence of letters." } } }

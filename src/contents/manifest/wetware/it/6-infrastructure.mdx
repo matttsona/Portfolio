@@ -1,0 +1,127 @@
+---
+chapter: infrastructure
+title: "Infrastruttura Biologica su Larga Scala"
+summary: "Un rack di colture viventi non è un rack di server. Questo capitolo chiede limiti su come si costruiscono e si gestiscono le strutture di calcolo biologico: dove sorgono e con quali regole, come sono contenute, da dove vengono le cellule, come si segnalano gli incidenti e che cosa si dice a chi vive nei dintorni."
+priority: foundational
+tags: [infrastruttura, data-center, biosicurezza, contenimento, catena-di-fornitura, incidenti, giurisdizione, comunita]
+related: [principles, tissue-origin-and-consent, moral-status-and-shutdown, remote-access, resources-and-renewability, governance]
+version: "0.1"
+updatedAt: 2026-12-16
+status: draft
+part: 1
+---
+
+Un data center mantiene in funzione delle macchine. Un data center biologico mantiene in vita delle cellule. Il primo può perdere corrente per un'ora e ripartire. Il secondo no, perché ciò che sta nei rack ha bisogno di fluido, gas e calore senza interruzioni. Questa differenza cambia a che cosa serve un edificio, che cosa può andare storto al suo interno e che cosa un vicino ha il diritto di chiedere. Questo capitolo guarda le strutture che si stanno costruendo e indica i limiti entro cui dovrebbero operare.
+
+## Cosa esiste, a dicembre 2026
+
+I fatti qui sotto sono datati, e i resoconti di stampa sono indicati come tali.
+
+- **Il laboratorio di FinalSpark in Svizzera.** Un articolo degli autori dell'azienda, pubblicato il 2 maggio 2024, descrive l'impianto fisico. Gli organoidi stanno in due incubatori di cui sono registrati anidride carbonica, ossigeno, umidità, pressione e temperatura, insieme a ogni apertura di una porta. Un sistema a circuito chiuso fa scorrere il terreno di coltura accanto agli organoidi, una telecamera osserva ogni matrice e allarmi automatici per traboccamenti e bolle arrivano a un operatore sul posto. Gli autori riportano oltre 250 sostituzioni di organoidi nel periodo descritto e un database di 18 terabyte.
+- **Il prototipo di Cortical Labs a Melbourne.** Information Age ha riportato l'11 marzo 2026 che l'azienda aveva presentato un "Bio Data Centre" con 120 unità CL1, che ora alimenta il suo servizio cloud. The Register ha riportato il 14 marzo 2026 che il personale rimuove e sostituisce ogni 24 ore il fluido, modellato sul liquido cerebrospinale, e aggiunge azoto e anidride carbonica per mantenere un'atmosfera con circa il 5 per cento di ossigeno. Information Age ha citato il fondatore dell'azienda secondo cui i tubi vanno sostituiti ogni cinque o sei mesi e mantenere vive le cellule è un collo di bottiglia "laborioso e dispendioso in termini di tempo".
+- **Una struttura pianificata a Singapore.** Information Age ha riportato l'11 marzo 2026 che l'azienda pianificava a Singapore una struttura più grande di circa 1.000 unità, con il sostegno dell'operatore di data center DayOne, e ha citato il fondatore, che sperava "prendesse forma" intorno a settembre 2026. Il 17 agosto 2026 la scuola di medicina della National University of Singapore ha pubblicato un resoconto di un prototipo: un rack di 20 unità CL1 presso il NUS Life Sciences Institute, ospitato in una struttura progettata e sostenuta da DayOne, con un professore indicato per nome che supervisiona la coltura delle cellule. NUS lo ha descritto come il primo rack di server biologicamente integrato gestito in modo indipendente al mondo, e ha detto che i partner intendono costruire il primo data center biologico su larga scala di Singapore. La pagina non indica tempi né capacità.
+- **Cosa gli autori non hanno trovato.** Una valutazione pubblica di biosicurezza, una revisione etica o un'autorizzazione normativa per una qualsiasi di queste strutture. La pagina di NUS non ne menziona alcuna. Potrebbero esistere, e le aziende e NUS sono invitate a indicarle. Gli autori non hanno trovato nemmeno alcun resoconto pubblico di incidenti nelle strutture di nessuna delle due aziende.
+
+**Cifre che non concordano.** Alcune fonti non sono del tutto certe o affidabili su questo punto, quindi ogni versione è data. La stampa riporta 800.000 neuroni per CL1 (IEEE Spectrum, 3 giugno 2025) e circa 200.000 (Information Age, 11 marzo 2026), e affermazioni diverse sulla durata delle cellule: "fino a sei mesi" (IEEE Spectrum, 2025; la pagina CL1 dell'azienda dice lo stesso) e cellule mantenute vive "per 500 giorni senza problemi" (Information Age, 2026, un risultato passato). La cifra di 30 watt per unità (Information Age, 2026) è un dato riportato, non una misura indipendente. Questo capitolo non usa nessuna di esse come base per conclusioni, se non come ipotesi a titolo di esempio più avanti.
+
+## Perché la scala cambia l'etica
+
+Con un organoide, un problema è un problema di laboratorio. Con mille unità è un problema di infrastruttura, con tutto ciò che questo comporta.
+
+- **Più colture, più fini.** Il capitolo 4 ha mostrato che ogni coltura finisce nel giro di pochi mesi. Una struttura con mille unità può avere cento o più fini al mese, se, a titolo di esempio, ogni coltura durasse circa sei mesi, e ha bisogno di un protocollo per esse.
+- **La continuità è fisica.** Corrente, fluido, gas e personale devono esserci ogni giorno, e la routine di Melbourne di cambiare il fluido ogni giorno mostra che è un lavoro fatto da persone. Se un'azienda fallisce, nessuno può smettere di prendersi cura delle colture senza farle terminare.
+- **I pericoli sono quelli ordinari dei laboratori.** La coltura cellulare comporta cellule di origine umana, fluidi di scarto e gas sotto pressione. Il manuale di biosicurezza di laboratorio dell'Organizzazione mondiale della sanità, nella quarta edizione del 21 dicembre 2020, tratta la sicurezza come una questione di valutazione del rischio per ogni attività, e ha indicazioni separate su progettazione dei laboratori, decontaminazione e gestione dei rifiuti. È stato scritto per laboratori, non per rack in affitto.
+- **L'edificio non è un laboratorio.** I data center sono progettati per aria calda, cablaggi e continuità di servizio. Mettervi colture viventi prende in prestito il linguaggio e l'immobile di un settore per i doveri di un altro.
+
+## Principio
+
+**6.1 Una struttura è prima di tutto un laboratorio.** Un edificio che ospita tessuto neurale vivente di origine umana è trattato come un laboratorio biologico, qualunque sia il nome commerciale, e rispetta le regole di biosicurezza che si applicano a un laboratorio. L'etichetta "data center" non abbassa lo standard.
+
+**6.2 Valutazione del rischio prima della costruzione.** Prima che una struttura sia costruita o ampliata si svolge una valutazione documentata dei rischi di biosicurezza e di benessere, riesaminata da qualcuno indipendente dal costruttore. Riguarda contenimento, rifiuti, guasti di alimentazione e forniture e la fine delle colture.
+
+**6.3 La giurisdizione è dichiarata e vale la regola ragionevole più rigorosa.** L'operatore dichiara sotto quali leggi e quale organo etico opera ogni struttura. Dove la legge locale tace, come può accadere per gli organoidi neurali umani (vedi capitolo 4), l'operatore segue lo standard della giurisdizione più attenta che conosce, non della più permissiva. Collocare una struttura in un paese per evitare una regola non è accettabile.
+
+**6.4 Il contenimento è integrato.** Colture, fluidi e rifiuti sono gestiti in modi che impediscono la contaminazione delle colture e il rilascio di qualsiasi cosa nell'ambiente. Il personale è formato e l'accesso è controllato.
+
+**6.5 La continuità è finanziata.** Alimentazione di riserva, forniture di fluido e gas, personale formato reperibile e un fondo di continuità sono pronti prima che le colture siano installate, in linea con il principio 4.7 e con le pratiche di continuità del capitolo 4.
+
+**6.6 La catena di fornitura è tracciabile.** Ogni coltura è riconducibile a una linea cellulare, a un registro del donatore e a un consenso. I fornitori di cellule, reagenti e attrezzature sono comunicati all'organo etico, e gli obblighi di provenienza del capitolo sull'origine del tessuto seguono le cellule ovunque vengano inviate.
+
+**6.7 Gli incidenti sono registrati e segnalati.** Interruzioni di corrente, contaminazioni, fini non pianificate, infortuni del personale e violazioni del contenimento sono registrati, riesaminati e segnalati all'organo etico e all'autorità di regolamentazione, e in forma aggregata al pubblico. Una struttura che non ha avuto incidenti lo dice con i numeri.
+
+**6.8 I vicini sono informati.** Chi vive e lavora vicino a una struttura è informato su cosa c'è dentro, con parole semplici, e ha un canale per sollevare dubbi e ricevere risposta. La consultazione avviene prima della costruzione, non dopo.
+
+**6.9 La scala segue le evidenze.** Una struttura cresce per gradi, e ogni passo è riesaminato alla luce di ciò che si sa su benessere, sicurezza e necessità. La scala non è un fine in sé.
+
+## Rischi
+
+- **Arbitraggio normativo.** Le strutture possono essere collocate dove le regole sul tessuto neurale umano sono più deboli.
+- **Etichetta sbagliata, standard sbagliato.** Un "data center" può essere costruito e ispezionato come un data center.
+- **Cedimento del contenimento.** La contaminazione può distruggere le colture, e sversamenti, perdite o la gestione dei rifiuti possono danneggiare personale e ambiente.
+- **Punti unici di guasto.** Un'interruzione di corrente, il guasto di una pompa o un'interruzione delle forniture possono far terminare molte colture insieme.
+- **Catene di fornitura opache.** Cellule e reagenti passano di mano tra fornitori, e ogni passaggio può perdere il registro dell'origine e del consenso.
+- **Incidenti invisibili.** Se nessuno deve segnalare, nessuno sa quanto spesso le cose vadano male.
+- **Rack orfani.** Un'azienda fallita lascia centinaia di unità in un edificio che appartiene a qualcun altro.
+- **Sfiducia delle comunità.** Le persone vengono a sapere di una struttura dai giornali, non dall'operatore.
+- **Trasferimento del rischio.** Costi e rischi possono essere scaricati su personale con mansioni a bassa retribuzione o su regioni più povere.
+- **Crescita fine a sé stessa.** La scala viene annunciata prima che siano dimostrati benessere, sicurezza o domanda.
+
+## Buone pratiche
+
+- **Costruire secondo gli standard di laboratorio.** Applicare linee guida di biosicurezza riconosciute, come il manuale dell'OMS, a progettazione, gestione dei rifiuti, decontaminazione e formazione del personale.
+- **Ottenere una revisione indipendente** di progetto, valutazione del rischio e piano di continuità, prima della costruzione e a ogni ampliamento.
+- **Dichiarare giurisdizione e supervisione.** Pubblicare dove si trova ogni struttura, quale legge si applica, quale comitato la supervisiona e quale autorità di regolamentazione è informata.
+- **Duplicare ciò che conta.** Prevedere alimentazione, fornitura di fluido e monitoraggio ridondanti, con allarmi che raggiungano una persona a qualsiasi ora.
+- **Tenere un registro di linee cellulari e fornitori** che colleghi ogni coltura alla sua fonte, e sottoporre i fornitori ad audit.
+- **Tenere un registro degli incidenti** e pubblicare un riepilogo annuale, compreso il numero di fini non pianificate.
+- **Formare e proteggere il personale.** Offrire formazione sulla sicurezza, sorveglianza sanitaria dove opportuna e un modo per sollevare dubbi senza sanzioni.
+- **Finanziare la continuità.** Una riserva per la cura o la fine umana di tutte le colture se l'operatore fallisce, custodita dove i creditori non possano raggiungerla.
+- **Incontrare i vicini.** Tenere sessioni aperte, pubblicare un riepilogo in linguaggio semplice di ciò che la struttura fa e indicare una persona di riferimento.
+- **Ampliare per gradi.** Prototipo, revisione, poi scala, come nel resoconto di NUS, che descrive un prototipo a cui dovrebbe seguire una struttura più grande.
+- **Condividere i metodi.** Pubblicare ciò che si impara su contenimento e benessere su larga scala, perché altri non ripetano gli stessi errori.
+
+## Esempio concreto
+
+*Un caso ipotetico.* Un'azienda pianifica una struttura di mille unità viventi in un parco commerciale, in un paese dove le regole sugli organoidi neurali umani non sono chiare.
+
+Nella **versione sbagliata**, la richiesta di permesso di costruire descrive un data center. Non si svolge alcuna valutazione di biosicurezza e i vicini non sono informati. Le cellule arrivano da diversi fornitori e il registro del consenso dei donatori non le accompagna. Un guasto elettrico svuota la riserva di fluido durante un fine settimana e molte colture vanno perdute. L'azienda non lo dice a nessuno. Quando ritarda nei pagamenti, il personale se ne va e le colture restano nei rack.
+
+Nella **versione corretta**, l'operatore registra l'edificio come laboratorio biologico, commissiona una valutazione indipendente del rischio e ne pubblica una sintesi. Indica la legge e il comitato etico che si applicano e segue lo standard più rigoroso di un paese con regole dettagliate. Un registro lega ogni coltura a una linea cellulare e a un consenso. L'alimentazione di riserva copre un fine settimana, un allarme chiama un tecnico e il fondo di continuità è tenuto in un trust. Un registro degli incidenti viene riferito ogni trimestre. I residenti sono stati informati prima dell'inizio dei lavori e hanno un referente. La prima fase è un piccolo prototipo, che il comitato esamina prima del passo successivo.
+
+## Cosa non si deve fare
+
+- Trattare un edificio che ospita tessuto di origine umana vivente come un normale data center.
+- Scegliere un sito per evitare regole etiche o di benessere.
+- Costruire o ampliare senza una valutazione del rischio documentata e indipendente.
+- Usare cellule di cui origine e consenso non siano tracciabili.
+- Gestire una struttura senza un piano di continuità e senza fondi per le colture se l'operatore fallisce.
+- Nascondere gli incidenti, o segnalare solo quelli che la legge obbliga a segnalare.
+- Tenere i vicini all'oscuro, o consultarli solo a edificio finito.
+- Annunciare la scala prima che siano dimostrati sicurezza e benessere.
+- Scaricare pericoli e oneri di fine vita sul personale senza formazione e supporto.
+- Trattare l'assenza di leggi come un permesso.
+
+## Come rimediare
+
+Quando una struttura ha avuto un incidente, come un cedimento del contenimento, una fine di massa non pianificata o un'interruzione della continuità:
+
+1. **Mettere in sicurezza.** Proteggere personale e colture, ripristinare il supporto e, dove le fini sono necessarie, applicare il protocollo.
+2. **Registrare e segnalare.** Riferire cosa è successo, quante colture e persone sono state coinvolte e perché, all'organo etico, all'autorità di regolamentazione e, dove pertinente, a donatori e vicini.
+3. **Indagare in modo indipendente.** Stabilire la causa: progetto, manutenzione, personale, finanziamenti o governance.
+4. **Correggere e rafforzare.** Riparare il guasto, aggiungere ridondanza e rivedere la valutazione del rischio.
+5. **Fermare la crescita.** Nessun ampliamento finché la revisione non è chiusa.
+6. **Pubblicare le lezioni,** perché altri operatori ne traggano insegnamento.
+
+**Per il personale che aveva sollevato un dubbio prima dell'incidente,** proteggerlo ed esaminare se il suo avvertimento sia stato ignorato.
+
+## Il dibattito
+
+**Il calcolo vivente dovrebbe essere costruito alla scala dei data center?**
+
+- **Sì, perché la scala è il punto.** Se il tessuto vivente offre calcolo a basso consumo, test di farmaci senza animali o nuova scienza, servono strutture che possano servire molti utenti, e i prototipi di Melbourne e Singapore sono il modo ragionevole per scoprirlo. *Domanda per questa visione:* che cosa dimostrerebbe che la scala vale il suo costo etico, e che cosa vi farebbe fermare?
+- **Sì, a condizioni rigorose.** La scala è accettabile se ogni passo è riesaminato per sicurezza, benessere e necessità, in un laboratorio regolamentato, con rendicontazione pubblica. Questa è la posizione di questo manifesto. *Domanda per questa visione:* chi fa rispettare queste condizioni oltre i confini, e chi paga la supervisione?
+- **No, non finché non sappiamo di più.** Costruire una struttura da mille unità quando non possiamo escludere che il suo contenuto provi qualcosa è prematuro, e la scala rende il danno più difficile da annullare. *Domanda per questa visione:* come impariamo sul benessere su larga scala senza costruire nulla su larga scala, e un passo piccolo e ben riesaminato è un compromesso accettabile?
+
+Una domanda ulteriore riguarda chi ha voce. Una struttura riguarda personale, vicini e donatori che non hanno partecipato alla decisione. Se e come possano influire su ciò che si costruisce, e se la risposta cambi nel caso le colture si rivelino più che tessuto, è una questione di governance, ripresa in un capitolo successivo.
+
+Un edificio per cellule viventi è un laboratorio, un reparto d'ospedale e una promessa. Andrebbe costruito come tutti e tre.

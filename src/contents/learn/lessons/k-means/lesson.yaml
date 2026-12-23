@@ -1,0 +1,78 @@
+title:
+  it: Trovare i gruppi
+  en: Finding groups
+summary:
+  it: Dati senza etichette, e un metodo che li divide in gruppi intorno a dei centri. Che cosa trova, e quando inganna.
+  en: Data without labels, and a method that divides them into groups around centres. What it finds, and when it misleads.
+status: published
+version: 1
+minutes: 35
+explains:
+  - apprendimento-supervisionato
+  - apprendimento-non-supervisionato
+  - clustering
+  - k-means
+  - deviazione-standard
+  - k-means-plus-plus
+  - silhouette
+terms:
+  centro:
+    name:
+      it: Centro
+      en: Centre
+    definition:
+      it: "Il punto che rappresenta un gruppo: in ogni misura vale la media dei punti del gruppo. Si chiama anche centroide."
+      en: "The point that stands for a group: in each measure it is the mean of the group’s points. It is also called a centroid."
+  inerzia:
+    name:
+      it: Inerzia
+      en: Inertia
+    definition:
+      it: "Il totale che k-means cerca di abbassare: per ogni punto il quadrato della distanza dal centro del suo gruppo, e poi la somma."
+      en: "The total k-means tries to lower: for each point the squared distance from the centre of its group, all added up."
+  gomito:
+    name:
+      it: Gomito
+      en: Elbow
+    definition:
+      it: "Nella curva del totale contro il numero di gruppi, il punto dopo il quale un gruppo in più toglie ormai poco."
+      en: "In the curve of the total against the number of groups, the point after which one more group takes away little."
+needs:
+  - che-cos-e-un-modello
+  - valutare-un-modello
+  - regressione-lineare
+  - discesa-del-gradiente
+sources:
+  - title: "palmerpenguins: Palmer Archipelago (Antarctica) penguin data, CC0 (Horst, Hill, Gorman)"
+    url: https://allisonhorst.github.io/palmerpenguins/
+    kind: dataset
+    checked: 2026-12-23
+  - title: "Least Squares Quantization in PCM (Lloyd, 1982)"
+    url: https://doi.org/10.1109/TIT.1982.1056489
+    kind: paper
+    checked: 2026-12-23
+  - title: "Some Methods for Classification and Analysis of Multivariate Observations (MacQueen, 1967)"
+    url: https://projecteuclid.org/euclid.bsmsp/1200512992
+    kind: paper
+    checked: 2026-12-23
+  - title: "k-means++: The Advantages of Careful Seeding (Arthur, Vassilvitskii, 2007)"
+    url: https://theory.stanford.edu/~sergei/papers/kMeansPP-soda.pdf
+    kind: paper
+    checked: 2026-12-23
+  - title: "Silhouettes: A Graphical Aid to the Interpretation and Validation of Cluster Analysis (Rousseeuw, 1987)"
+    url: https://doi.org/10.1016/0377-0427(87)90125-7
+    kind: paper
+    checked: 2026-12-23
+  - title: "A Density-Based Algorithm for Discovering Clusters in Large Spatial Databases with Noise (Ester, Kriegel, Sander, Xu, 1996)"
+    url: https://cdn.aaai.org/KDD/1996/KDD96-037.pdf
+    kind: paper
+    checked: 2026-12-23
+  - title: "e-means: outperforming k-means (in one-tenth the epochs) (Bessa and others, 2026)"
+    url: https://arxiv.org/abs/2611.09501
+    kind: paper
+    checked: 2026-12-23
+  - title: "Clustering, scikit-learn 1.10.0 User Guide"
+    url: https://scikit-learn.org/stable/modules/clustering.html
+    kind: docs
+    checked: 2026-12-23
+checked: 2026-12-23

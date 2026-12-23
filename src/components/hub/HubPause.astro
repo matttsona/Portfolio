@@ -1,0 +1,97 @@
+---
+// Pause control of a scene's motion, the home harbour's and the open sea's of /404 (WCAG 2.2.2), in the page buttons' family (PageButton.astro).
+// Hidden until its scene shows it, and only while the scene can move. It is a child of the scene's root, whose data-paused says which it is; its name says what a press does.
+// Icon only: the label is its accessible name.
+import { localize, t } from "../../i18n";
+---
+
+<button class="pause" type="button" data-harbour-pause tabindex="0" hidden>
+  <svg class="icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+    <path data-when="spinning" d="M4.5 3h2.25v10H4.5zM9.25 3h2.25v10H9.25z" />
+    <path data-when="paused" d="M4.5 2.5v11l9-5.5z" />
+  </svg>
+  <span class="label" data-when="spinning" {...localize("hub.pause")}>{t("hub.pause")}</span>
+  <span class="label" data-when="paused" {...localize("hub.resume")}>{t("hub.resume")}</span>
+</button>
+
+<style>
+  .pause {
+    position: absolute;
+    right: 16px;
+    bottom: 16px;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    box-sizing: border-box;
+    min-width: 44px;
+    min-height: 44px;
+    margin: 0;
+    padding: 0 14px;
+    border: 1px solid var(--line);
+    border-radius: 0;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color 200ms var(--ease-out),
+      border-color 200ms var(--ease-out),
+      color 200ms var(--ease-out),
+      transform 200ms var(--ease-out);
+  }
+  .pause[hidden] {
+    display: none;
+  }
+  .icon {
+    flex: none;
+    fill: currentColor;
+  }
+  :global(:not([data-paused])) > .pause [data-when="paused"],
+  :global([data-paused]) > .pause [data-when="spinning"] {
+    display: none;
+  }
+  @media (hover: hover) {
+    .pause:hover {
+      border-color: var(--foreground);
+      background: var(--foreground);
+      color: var(--background);
+      transform: translateY(-2px);
+    }
+  }
+  .pause:active {
+    transform: translateY(1px);
+    transition-duration: 60ms;
+  }
+  /* The ring shows at once (outline is never transitioned). */
+  .pause:focus-visible {
+    outline: 2px solid var(--foreground);
+    outline-offset: 3px;
+  }
+  /* Icon only: the label stays its accessible name (the scene keeps the room). */
+  .pause {
+    padding: 0;
+  }
+  @media all {
+    .label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pause {
+      transition: none;
+    }
+  }
+</style>

@@ -1,0 +1,129 @@
+---
+chapter: remote-access
+title: "Accesso Remoto ai Computer Viventi"
+summary: "Affittare da un browser una coltura neurale vivente mette distanza tra il cliente e il tessuto. Questo capitolo chiede che la distanza non cancelli la responsabilità: l'accesso è verificato, gli esperimenti hanno dei tetti, il benessere è monitorato, qualcuno può sempre fermare un'esecuzione e ogni azione è registrata."
+priority: foundational
+tags: [accesso-remoto, waas, neuroplatform, cortical-cloud, verifica, telemetria, registri, autorita-di-arresto]
+related: [principles, tissue-origin-and-consent, moral-status-and-shutdown, infrastructure, dual-use, governance]
+version: "0.1"
+updatedAt: 2026-12-16
+status: draft
+part: 1
+---
+
+Quando un cliente esegue codice su una coltura vivente da un altro continente, nessuno nella catena vede il quadro intero. Il cliente vede un notebook e un grafico. Il tecnico del fornitore vede una vaschetta, un tubo del fluido e l'immagine di una telecamera. Il donatore non è nel quadro. Ciascuno può credere che la responsabilità sia di qualcun altro. Questo capitolo chiede il contrario: che la comodità dell'accesso remoto non si paghi perdendo di vista chi risponde del sistema vivente all'altro capo.
+
+## Due servizi, a dicembre 2026
+
+Entrambe le aziende nominate in questo manifesto offrono accesso remoto, e lo descrivono in modi diversi. Tutti i fatti qui sotto sono datati, e ciò che proviene dalla stampa è indicato come tale.
+
+**FinalSpark (Svizzera).**
+- Il 15 maggio 2024 l'azienda ha annunciato, con un comunicato diffuso da BioSpace, una piattaforma che offre accesso remoto continuo a 16 organoidi cerebrali umani. Ha dichiarato che nove istituzioni avevano ottenuto accesso gratuito "for Research Use Only" (solo per uso di ricerca) e che circa tre dozzine di università avevano manifestato interesse.
+- Un articolo degli autori stessi di FinalSpark, pubblicato su *Frontiers in Artificial Intelligence* il 2 maggio 2024, descrive l'hardware: quattro matrici di microelettrodi, ciascuna con quattro organoidi e otto elettrodi per organoide. Gli utenti lavorano tramite un'interfaccia di programmazione, in Python o in notebook Jupyter, e di norma si collegano con il desktop remoto. Il database delle registrazioni è condiviso tra i gruppi di ricerca.
+- Lo stesso articolo afferma che più gruppi hanno fatto domanda di quanti ne potessero essere accolti, e che l'accesso è "freely available for research purposes" (liberamente disponibile per scopi di ricerca). Non descrive criteri formali di verifica.
+- Sulla pagina Neuroplatform dell'azienda, consultata a dicembre 2026, vi sono due piani: uno condiviso, con quattro organoidi condivisi e un utente, e uno dedicato, con quattro organoidi dedicati e più utenti. La pagina pubblicizza l'accesso remoto continuo. Il prezzo non è indicato ("Contact for pricing", cioè su richiesta), e la pagina non indica criteri di ammissibilità né una dichiarazione etica.
+
+**Cortical Labs (Melbourne).**
+- Nel marzo 2025 l'azienda ha lanciato il CL1. IEEE Spectrum ha riportato il 3 giugno 2025 che offriva "wetware-as-a-service" a 300 dollari a settimana per unità, con accesso remoto alle colture dell'azienda, e che richiedeva ai clienti di "secure ethical approval to generate cell lines" (ottenere l'approvazione etica per generare linee cellulari), mentre gli acquirenti di unità fisiche dovevano anche disporre di un laboratorio di colture cellulari adeguato.
+- The Register ha riportato il 14 marzo 2026 che l'azienda aveva installato nei rack 120 unità CL1 a Melbourne, che gli utenti pagano il cloud con carta di credito, che la preparazione richiede circa una settimana per ogni lavoro e che l'azienda procura le cellule richieste dal cliente. Il suo amministratore delegato, Hon Weng Chong, ha detto che la maggior parte degli utenti affitterà tre o quattro unità, per un esperimento e i suoi controlli.
+- Sulla sua pagina cloud, consultata a dicembre 2026, l'azienda dice: "We continuously monitor neural health and performance" (monitoriamo continuamente salute e prestazioni neurali). La pagina non riporta condizioni di servizio, dichiarazioni etiche né requisiti per i clienti.
+
+**Cosa gli autori non hanno trovato.** Una dichiarazione pubblica su come ciascuna azienda verifichi l'identità di un cliente cloud o su chi possa fermare un'esecuzione. Potrebbero esistere nei contratti, e le due aziende sono invitate a indicarle. Gli autori non hanno trovato nemmeno una dichiarazione su se l'obbligo di approvazione etica riportato da IEEE Spectrum valga per i clienti cloud, che usano le colture dell'azienda. La licenza d'uso pubblica di Cortical Labs per il CL1, senza data e consultata a dicembre 2026, limita l'uso a ricerca e istruzione, vieta "scopi illeciti o non etici" e nomina le armi autonome, richiede il rispetto degli standard etici e permette all'azienda di risolvere la licenza. Riguarda hardware, software e documentazione del CL1 e non menziona servizi cloud. FinalSpark ha concesso il suo accesso gratuito "for Research Use Only".
+
+**Cifre che non concordano.** Alcune fonti non sono del tutto certe o affidabili sulle cifre che seguono, quindi ogni versione è data con la sua fonte. Neuroni per CL1: 800.000 (IEEE Spectrum, 3 giugno 2025) e circa 200.000 (Information Age, 11 marzo 2026). Sono entrambi articoli di stampa, e le pagine dell'azienda lette a dicembre 2026 non danno alcun numero, quindi la differenza non si può risolvere qui. Durata: l'articolo di FinalSpark (2 maggio 2024) indica la durata degli organoidi sia come "even more than 100 days" ("più di 100 giorni") nel riassunto sia come "up to 100 days in best cases" ("fino a 100 giorni nei casi migliori") nella discussione. Per Cortical Labs, IEEE Spectrum (2025) dice che le cellule restano vitali "for up to six months" (fino a sei mesi), cosa che afferma anche la pagina CL1 dell'azienda, mentre Information Age (2026) riporta cellule mantenute vive "for 500 days with no issues" (per 500 giorni senza problemi), che descrive un risultato passato e non un massimo dichiarato. L'articolo riporta anche due serie di numeri per i gruppi esterni: 36 proposte e otto selezionate nel 2023 (sezione 6), e 32 richieste con spazio per sette gruppi (sezione 8). Sul prezzo, l'articolo dice che l'accesso è "freely available for research purposes", la stampa nel 2024 riportava 500 dollari al mese per utente per gli utenti accademici (un titolo di Tom's Hardware nel 2024 diceva "$500 per month"; è stato ricevuto solo il titolo) e la pagina dell'azienda a dicembre 2026 non mostra alcun prezzo se non "Contact for pricing" sotto il piano dedicato. I 300 dollari a settimana indicati per Cortical Labs vengono da IEEE Spectrum (3 giugno 2025); nessun'altra fonte letta dava una cifra diversa, e nessuna l'ha confermata. Per le durate di FinalSpark l'articolo dell'azienda prevale sulla stampa, ma si contraddice, quindi nessuna di queste cifre è stabilita. Questo capitolo non trae conclusioni da nessuna di esse.
+
+## Cosa cambia con la distanza
+
+Telescopi, rivelatori di particelle e laboratori cloud lavorano già a distanza. Qui la differenza è che lo strumento è vivo.
+
+- **Il cliente non vede il tessuto.** Chi scrive il codice non osserva la coltura. I segni che una persona noterebbe, come un fluido scolorito, un tessuto che si riduce o una bolla in un tubo, sono visti, se lo sono, da telecamere e tecnici. L'articolo di FinalSpark descrive telecamere su ogni matrice che rilevano necrosi, spostamenti, variazioni di acidità e contaminazione, e allarmi automatici per traboccamenti e bolle che arrivano a un operatore sul posto.
+- **L'accesso può essere comprato senza essere esaminato.** Il cloud di Cortical Labs accetta il pagamento con carta di credito (The Register, 14 marzo 2026) e si può avviare da un browser (pagina dell'azienda). Un pagamento con carta e una registrazione non esaminano, da soli, che cosa un cliente intenda fare con la coltura; se l'azienda faccia di più non è pubblico. I clienti differiscono in ciò che potrebbero fare con essa.
+- **La responsabilità è divisa per contratto.** Il fornitore detiene il tessuto, il cliente invia le istruzioni e ciascuno può dire che l'eventuale danno è venuto dall'altro.
+
+## Principio
+
+**5.1 La distanza non cancella la responsabilità.** Il fornitore risponde in ogni momento del sistema vivente, chiunque invii i comandi. Il cliente risponde di ciò che invia. Un contratto che sposta tutta la responsabilità su una delle due parti non è accettabile.
+
+**5.2 L'accesso si guadagna e si verifica.** Prima che qualcuno possa inviare comandi a tessuto vivente, il fornitore sa chi è, qual è il progetto, chi lo finanzia e per che cosa può essere usato. Le istituzioni sono verificate, e le persone sono legate a un'istituzione o a un responsabile con nome. L'accesso anonimo e il pagamento con la sola carta non bastano per sistemi viventi.
+
+**5.3 I clienti hanno le approvazioni dovute.** Dove la legge o la buona pratica richiedono una revisione etica per il lavoro su tessuto neurale di origine umana, il cliente dimostra di averla, oppure il comitato del fornitore esamina il progetto. Il fornitore non si affida al silenzio del cliente.
+
+**5.4 Complessità e durata hanno dei tetti.** Ogni progetto ha un limite alla stimolazione, al tipo e alla quantità di retroazione, alla durata di un'esecuzione e al numero di colture. I limiti si alzano solo dopo una revisione. Gli esperimenti che danno a un sistema un ambiente, un corpo o un compito con conseguenze avverse sono una classe a parte e richiedono un'approvazione a parte. Questo segue i livelli indicati nel capitolo sul dilemma della coscienza.
+
+**5.5 Il benessere è monitorato e i dati sono letti.** Il fornitore misura ciò che può dello stato della coltura: attività, stimolazione ricevuta, ambiente, segni di declino. Qualcuno ha il compito di leggerli e alcune soglie fanno scattare una pausa. Dire che si "monitora continuamente" richiede di indicare cosa si monitora, cosa fa scattare un intervento e chi interviene.
+
+**5.6 Qualcuno può sempre fermare un'esecuzione.** Il fornitore detiene l'autorità di mettere in pausa o far terminare subito qualsiasi esecuzione, anche senza l'accordo del cliente. Una parte indipendente, come un comitato etico, può ordinarlo. Il cliente non può impedirlo e non può far proseguire una coltura oltre la decisione del fornitore. È il principio 4.7 del capitolo precedente applicato al lavoro a distanza.
+
+**5.7 Ogni azione è registrata e attribuibile.** Comandi, schemi di stimolazione, durate delle esecuzioni, allarmi e interventi sono registrati a nome di un cliente e di una coltura identificati. I registri sono conservati abbastanza a lungo da poter indagare su un dubbio e sono aperti al comitato etico e a un'autorità di regolamentazione.
+
+**5.8 La decisione sulla fine spetta al fornitore e viene comunicata al cliente.** Il cliente non decide quando una coltura finisce. Viene informato quando ciò accade e perché, e la fine segue il protocollo descritto nel capitolo 4.
+
+**5.9 Le regole raggiungono il cliente.** Le condizioni d'uso sono pubbliche. Indicano ciò che i clienti non possono fare, come l'addestramento avverso, gli usi militari o di sorveglianza e i tentativi di conservare, copiare o cedere colture. La violazione pone fine all'accesso.
+
+## Rischi
+
+- **Accesso senza esame.** Chiunque abbia una carta o un indirizzo istituzionale può forse dirigere tessuto vivente.
+- **Responsabilità diffusa.** Fornitore e cliente si rimandano la colpa quando qualcosa va storto.
+- **Nessuna vista sul tessuto.** Sofferenza, declino o guasto possono essere visti tardi, o mai.
+- **Esperimenti non revisionati.** Un cliente progetta schemi di stimolazione che nessuno nel fornitore ha esaminato.
+- **Doppio uso.** L'accesso remoto nasconde l'uso finale al fornitore, come discusso nel capitolo sul doppio uso.
+- **Lacune etiche lato cliente.** Un cliente che lavora senza revisione etica nel proprio paese può usare un servizio in un altro.
+- **Giurisdizione.** Il tessuto è in un paese, il cliente in un altro, i dati in un terzo, e ciascuno ritiene che le regole siano di qualcun altro.
+- **Fallimento del fornitore.** Se un fornitore fallisce, le colture tenute per clienti remoti non hanno un proprietario.
+
+## Buone pratiche
+
+- **Conoscere il cliente.** Verificare istituzioni e persone, registrare il responsabile e rifare la verifica quando un progetto cambia.
+- **Esaminare ogni progetto prima dell'accesso.** Una breve descrizione scritta dell'esperimento, della stimolazione prevista e dell'uso finale, letta da chi ha il potere di rifiutare. Per i progetti di routine, un'approvazione permanente con limiti.
+- **Fissare limiti rigidi nella piattaforma stessa.** Imporre tetti a stimolazione, durata e numero di colture nel software e nell'hardware, così che non dipendano dalla buona volontà del cliente.
+- **Tenere una persona nel ciclo per il benessere.** Una persona designata legge i dati di monitoraggio e gli allarmi e ha l'autorità di mettere in pausa. Anche la piattaforma dovrebbe mettersi in pausa da sola quando si superano le soglie.
+- **Pubblicare la telemetria del benessere in forma aggregata.** Riferire quante colture sono state usate, quante sono terminate, quanto sono vissute e quali allarmi ci sono stati.
+- **Registrare tutto e conservare i registri.** Collegare ogni comando a un cliente, a un progetto e a una coltura, e conservare la traccia per un periodo fisso.
+- **Richiedere ai clienti l'approvazione etica** dove si applica, e controllarla. Dove non si applica, il comitato del fornitore esamina il progetto.
+- **Permettere audit.** Ispettori indipendenti possono esaminare la piattaforma, i registri e il monitoraggio, con i dati commerciali dei clienti protetti.
+- **Prevedere il fallimento del fornitore.** Gli accordi di continuità coprono le colture dei clienti remoti, e i clienti sanno cosa ne sarà.
+
+## Esempio concreto
+
+*Un caso ipotetico.* Una start-up vuole verificare se un metodo di apprendimento per rinforzo funziona su neuroni viventi. Si registra presso un fornitore cloud che affitta unità biologiche.
+
+Nella **versione sbagliata**, la start-up si registra con un indirizzo e-mail e inizia subito. Nessuno chiede chi la finanzi o che uso farà del risultato. Il suo script invia stimolazioni forti e ripetute in uno schema pensato per "punire" le risposte sbagliate, e funziona per settimane su decine di colture. Il monitoraggio del fornitore registra l'attività ma nessuno lo legge. Quando un tecnico nota uno schema anomalo, il contratto non gli dà un'autorità chiara per fermare il lavoro. I registri mostrano solo l'inizio e la fine di ogni lavoro. In seguito si scopre che un cliente vende l'output del sistema addestrato a un fornitore della difesa, e nessuno sa dire chi abbia approvato cosa.
+
+Nella **versione corretta**, la start-up indica il nome della propria istituzione e di uno scienziato responsabile e presenta una descrizione di una pagina. Il comitato del fornitore classifica il progetto come uno con retroazione avversa, chiede modifiche e approva un'esecuzione più piccola, con un tetto a stimolazione e durata. La telemetria è letta ogni giorno da un responsabile del benessere nominato, un allarme mette in pausa l'esecuzione automaticamente quando l'attività cala e il responsabile può fermare il lavoro in qualsiasi momento. I registri mostrano ogni comando e il comitato riceve un riepilogo trimestrale. Le condizioni vietano usi per la difesa e la sorveglianza e danno al fornitore il diritto di ispezione.
+
+## Cosa non si deve fare
+
+- Dare a clienti anonimi o non verificati il controllo di tessuto neurale vivente.
+- Affidarsi al pagamento con carta come unico controllo.
+- Lasciare che i clienti conducano esperimenti avversi o ad alto rischio senza revisione.
+- Vendere come caratteristica del prodotto esecuzioni, colture o stimolazione illimitate.
+- Offrire una dichiarazione sul benessere ("monitoriamo continuamente") non sostenuta da una persona designata, da soglie e dal potere di fermare.
+- Negare al personale del fornitore l'autorità di fermare un'esecuzione che lo preoccupa.
+- Lasciare che un cliente conservi, copi, ceda o faccia terminare una coltura per conto proprio.
+- Non tenere registri, o tenere registri che non collegano un comando a un cliente.
+- Trattare l'assenza di una legge nel paese del cliente come un permesso.
+
+## Come rimediare
+
+Quando un esperimento remoto ha causato danno, o nessuno sa chi l'abbia autorizzato:
+
+1. **Fermare l'esecuzione.** Il fornitore mette in pausa o fa terminare il lavoro, mette in sicurezza la coltura e sospende l'accesso del cliente in attesa di revisione.
+2. **Conservare i registri.** Congelare le registrazioni di comandi, telemetria e interventi prima che qualcosa venga modificato.
+3. **Stabilire chi ha fatto cosa.** Identificare il cliente, il progetto, le istruzioni inviate e chi, nel fornitore, le ha riviste o approvate.
+4. **Informare chi deve sapere.** Il comitato etico, l'eventuale autorità di regolamentazione, i clienti interessati e, se riguarda la provenienza del tessuto, i donatori.
+5. **Correggere il sistema.** Rafforzare verifica, limiti, monitoraggio o condizioni, a seconda di ciò che ha fallito, e pubblicare cosa è cambiato.
+6. **Applicare le conseguenze.** Revocare l'accesso dove le condizioni sono state violate e segnalare a ogni autorità che la legge richiede.
+
+**Per il personale che ha dato l'allarme,** proteggerlo da ritorsioni e trattare il suo dubbio come un'informazione, non come slealtà.
+
+## Il dibattito
+
+**Chiunque abbia una carta dovrebbe poter affittare tessuto neurale vivente?**
+
+- **Sì, entro certi limiti.** L'accesso aperto democratizza la ricerca. Un piccolo laboratorio che non può permettersi una struttura per colture tissutali può comunque fare scienza, e pretendere controlli pesanti favorisce le grandi istituzioni. La maggior parte degli scienziati ritiene le colture di oggi troppo semplici per provare qualcosa. *Domanda per questa visione:* se la senzienza non si può escludere, cosa renderebbe esattamente un cliente inidoneo, e chi decide?
+- **No, l'accesso va verificato e riesaminato.** Il tessuto è di origine umana, il futuro del settore dipende dalla fiducia e l'uso remoto è dove la supervisione è più sottile. Questa è la posizione di questo manifesto. *Domanda per questa visione:* quanta verifica è proporzionata, e spinge fuori dal settore i piccoli gruppi e i ricercatori fuori dai paesi ricchi?
+- **No, l'accesso remoto non dovrebbe esistere per i sistemi viventi.** La distanza corrode la responsabilità, e un sistema che si vende a ore sarà usato con leggerezza. *Domanda per questa visione:* come garantireste i benefici attribuiti all'accesso condiviso, come un minore uso di animali e una partecipazione più ampia, senza di esso?
+
+Una domanda ulteriore attraversa tutte e tre. Se fornitore e cliente non sono d'accordo se un'esecuzione debba fermarsi, la parola di chi conta? Questo manifesto risponde che prevale l'autorità del fornitore, sostenuta da una supervisione indipendente, perché è la parte che può vedere il tessuto ed è presente quando conta.
+
+La distanza è un fatto delle reti. Non dovrebbe diventare un fatto della responsabilità.

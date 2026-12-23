@@ -1,0 +1,7 @@
+name:
+  it: Gradient boosting
+  en: Gradient boosting
+reminder:
+  it: "Alberi piccoli messi in fila: ognuno impara a correggere gli errori di quelli prima, e si aggiunge solo una parte della sua correzione."
+  en: "Small trees one after another: each learns to correct the errors of those before it, and only a part of its correction is added."
+home: gradient-boosting

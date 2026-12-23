@@ -1,0 +1,100 @@
+---
+chapter: rpe-dopamine
+title: "Errore di previsione della ricompensa e dopamina: che cosa i modelli di apprendimento possono dire su una piastra di neuroni"
+summary: "Si ritiene che i neuroni che rilasciano dopamina segnalino la differenza fra la ricompensa attesa e quella ricevuta, e questa idea è tra i modelli di apprendimento meglio sostenuti negli animali. Non è stata dimostrata in neuroni in coltura né in organoidi. L'esperimento DishBrain ha insegnato alle colture senza alcun segnale di ricompensa, un'azienda ha rilasciato dopamina come ricompensa su organoidi, e questo capitolo spiega che cosa ciò significa e che cosa non significa per il benessere."
+priority: foundational
+tags: [rpe-dopamina, errore-di-previsione-della-ricompensa, dopamina, apprendimento-per-rinforzo, rl-distribuzionale, in-vitro, dishbrain, valenza, benessere]
+related: [consciousness-dilemma, dual-use, epistemic-status, active-inference, dynamical-systems, synthesis]
+version: "0.1"
+updatedAt: 2026-12-17
+status: draft
+part: 2
+---
+
+*I modelli di questa parte sono tra i migliori paradigmi teorici oggi disponibili per pensare alla mente, all'informazione e al calcolo. Nessuno è scientificamente dimostrato, alcuni sono fortemente contestati e nessuno può dirci con certezza se un dato tessuto vivente possa provare qualcosa.*
+
+**Stato delle prove: consolidato.** Tra i modelli di apprendimento meglio sostenuti, ma non dimostrato in vitro.
+
+"Ricompensa" è una parola carica, in un manifesto sui computer viventi. Nel linguaggio comune una ricompensa è qualcosa che fa stare bene. Nella teoria dell'apprendimento è un numero che dice a un sistema quali esiti cercare, e nient'altro. Questo capitolo tiene separati i due significati. Descrive l'idea che i neuroni dopaminergici segnalino un errore di previsione della ricompensa, le prove a favore e le sfide che ha ricevuto, che cosa è stato mostrato e che cosa no in neuroni in coltura, e che cosa ne segue per le norme di benessere della Parte I.
+
+## L'idea in parole semplici
+
+Chi impara a prevedere ricompense può migliorare le previsioni guardando i propri errori. Se si aspettava una ricompensa piccola e ne ha ricevuta una grande, la differenza è positiva e dovrebbe alzare l'aspettativa. Se si aspettava una ricompensa e non ne ha ricevuta nessuna, la differenza è negativa. Questa differenza è un errore di previsione della ricompensa, in inglese reward prediction error, o RPE. Il modello di apprendimento della ricompensa più accettato, come lo descrive un articolo di *Science* del 2022, è l'apprendimento per rinforzo a differenza temporale, che aggiorna le previsioni in questo modo, passo dopo passo lungo una prova.
+
+L'ipotesi dopaminergica dice che i neuroni del mesencefalo che rilasciano dopamina portano questo errore al resto del cervello. Un articolo del 2004 su reti corticali in coltura riassume in una frase l'osservazione da cui parte: questi neuroni si attivano in modo transitorio davanti a eventi sorprendenti, "such as novel stimuli, salient sensory stimuli, unexpected primary rewards, and arbitrary stimuli that are associated with primary rewards" (stimoli nuovi, stimoli sensoriali salienti, ricompense primarie inattese e stimoli arbitrari associati a ricompense primarie), e quindi segnalano un errore nella previsione dello stimolo. L'elenco comprende novità e salienza, che una lettura puramente in termini di ricompensa non copre.
+
+Tre limiti appartengono all'idea fin dall'inizio.
+
+- **È un modello di un segnale.** Dice che cosa calcola un insieme di neuroni e come questo guida l'apprendimento. Non dice se si provi qualcosa.
+- **È un modello di un circuito intero.** Descrive neuroni dopaminergici in un cervello, con le regioni che mandano loro informazioni e quelle che ricevono il loro output. Una coltura di neuroni corticali non ha niente di tutto questo.
+- **"Ricompensa" è un termine tecnico.** In un algoritmo di apprendimento per rinforzo una ricompensa è una variabile. Un sistema può essere addestrato con una di esse e non avere alcuna esperienza.
+
+## Gli articoli chiave
+
+**Schultz, Dayan e Montague, 1997.** "A neural substrate of prediction and reward", *Science* 275(5306), 1593–1599 (14 marzo 1997). La rassegna che ha collegato una serie di registrazioni nelle scimmie alla teoria dell'apprendimento. Gli autori di questo manifesto hanno letto solo la scheda bibliografica e un riassunto dell'abstract, da Crossref, e non il testo completo. Il riassunto dice che gli studi comportamentali suggeriscono che l'apprendimento sia guidato da cambiamenti nelle aspettative su eventi salienti come ricompense e punizioni, che le registrazioni avevano individuato neuroni dopaminergici di primate la cui attività sembra segnalare errori nella previsione di eventi gratificanti, e che gli autori sostengono che questi risultati si accordino con teorie quantitative del controllo adattivo ottimale.
+
+**Dabney e colleghi, 2020.** "A distributional code for value in dopamine-based reinforcement learning", *Nature* 577(7792), 671–675 (online 15 gennaio 2020). Gli autori propongono che i neuroni dopaminergici non portino tutti lo stesso errore. Ognuno porterebbe una previsione diversa, alcune più ottimistiche e altre più pessimistiche, e insieme descriverebbero l'intera gamma delle ricompense possibili. L'hanno verificato nei topi, in neuroni dopaminergici dell'area tegmentale ventrale identificati per via optogenetica. In un compito con sette dimensioni di ricompensa, il "punto di inversione", cioè la dimensione della ricompensa alla quale la risposta di un neurone passa da sotto a sopra la linea di base, variava molto fra i 40 neuroni analizzati, da cinque animali. In un secondo compito, fra 31 neuroni da cinque animali, 10 erano significativamente ottimisti e 9 significativamente pessimisti rispetto allo stesso segnale. Gli autori sostengono che questa diversità contraddica la forma semplice della teoria, in cui tutti i neuroni dopaminergici portano lo stesso segnale. L'articolo rianalizza registrazioni riportate per la prima volta da Eshel e colleghi. Gli autori di questo manifesto hanno letto il testo aperto su PubMed Central con uno strumento di recupero e hanno controllato i numeri nei Metodi. Questi dicono che sei topi sono stati addestrati al compito con ricompense di dimensioni diverse ma elencano cellule da cinque, e la sezione sulla decodifica aggrega i dati "across the six animals" (fra i sei animali). La lettura probabile è sei addestrati e cinque registrati. L'articolo non lo dice. L'articolo stesso dice che il meccanismo è ignoto e che il legame con l'apprendimento della ricompensa nell'uomo è speculativo.
+
+**Jeong e colleghi, 2022.** "Mesolimbic dopamine release conveys causal associations", *Science* 378(6626), eabq6740 (23 dicembre 2022). L'abstract, letto nel manoscritto d'autore ospitato da eScholarship, riporta che il rilascio di dopamina trasmette associazioni causali "ma non l'RPE, mettendo così in discussione la teoria dominante dell'apprendimento della ricompensa" (traduzione nostra). Gli esperimenti hanno misurato il rilascio di dopamina nel nucleo accumbens dei topi con fotometria a fibra. Gli autori di questo manifesto hanno letto l'abstract, l'apertura, parti dei risultati e la discussione, nel testo estratto dal PDF.
+
+**Mikhael, Kim, Uchida e Gershman, 2022.** "The role of state uncertainty in the dynamics of dopamine", *Current Biology* 32, 1077–1087. Una difesa dell'ipotesi RPE contro una sfida: i segnali dopaminergici che crescono mentre un animale si avvicina alla ricompensa, dove il modello prevede errori che si attenuano con l'apprendimento. Gli autori sostengono che, quando l'animale riceve un riscontro sensoriale lungo il percorso, un errore persistente e crescente è ciò che serve a chi impara per correggere una stima distorta. Gli autori di questo manifesto hanno letto con uno strumento di recupero il manoscritto d'autore su PubMed Central (i primi 100.000 di circa 148.000 caratteri).
+
+## Che cosa prevede e come si mette alla prova
+
+L'ipotesi fa previsioni concrete sul segnale. I neuroni dopaminergici dovrebbero rispondere quando una ricompensa è migliore del previsto, restare vicini alla linea di base quando coincide con l'aspettativa e calare quando è peggiore. Quando uno stimolo arriva a predire una ricompensa, la risposta dovrebbe spostarsi sullo stimolo. Il test registra questi neuroni, o la dopamina che rilasciano, mentre un animale impara un compito, con etichettatura optogenetica (Dabney e colleghi) o sensori fluorescenti del rilascio di dopamina (Jeong e colleghi).
+
+Il modello distribuzionale aggiunge una previsione verificabile: i neuroni dovrebbero differire nei punti di inversione. Il modello di associazione causale di Jeong e colleghi prevede dinamiche della dopamina diverse da quelle del modello RPE in esperimenti che separano il valore predittivo di uno stimolo dal suo ruolo causale, e gli autori riportano che i loro dati si adattano al modello di associazione causale.
+
+Per i computer viventi la domanda rilevante è un'altra. L'ipotesi RPE non prevede niente per una coltura senza neuroni dopaminergici, e prevederebbe qualcosa per una coltura che ne ha solo se il circuito intorno a loro fosse presente.
+
+## Prove e critiche
+
+**Che cosa è ben sostenuto.** Registrazioni nelle scimmie (la rassegna del 1997) e nei topi (gli articoli più recenti letti qui) hanno collegato i neuroni dopaminergici a un segnale che dipende dalla previsione. Il risultato distribuzionale del 2020 affina l'idea. Non la ribalta. Perfino Jeong e colleghi, che mettono in discussione il modello, dicono che "ha avuto successo nello spiegare" l'attività dei corpi cellulari dopaminergici e il rilascio nel nucleo accumbens (traduzione nostra).
+
+**Che cosa è contestato.** Le fonti lette non concordano su che cosa segnali il rilascio di dopamina nello striato.
+
+- Mikhael e colleghi (*Current Biology*, online 2 febbraio 2022) difendono l'ipotesi RPE da una sfida precedente, la dopamina crescente. Sostengono, con un modello e con esperimenti sui topi, che la dopamina crescente sia coerente con un RPE se si include l'incertezza di stato. Questo articolo non risponde a Jeong e colleghi, che è uscito dopo.
+- Jeong e colleghi (*Science*, 23 dicembre 2022) riportano che, nei loro esperimenti sui topi, il rilascio di dopamina nell'accumbens segue il legame causale retrospettivo fra stimolo e ricompensa e non un RPE.
+- Qian e colleghi (*Nature Neuroscience* 28(6), 1280–1292, online 18 marzo 2025) rispondono direttamente a quel modello. In un compito nei topi in cui si aggiungevano ricompense non segnalate, le risposte dopaminergiche dello striato ventrale "conflict with" (sono in conflitto con) il modello di apprendimento causale (ANCCR), "but can be explained by temporal difference (TD) learning models equipped with an appropriate intertrial interval state representation" (ma si possono spiegare con modelli di apprendimento a differenza temporale dotati di un'adeguata rappresentazione di stato dell'intervallo fra le prove). Gli autori di questo manifesto hanno letto solo l'abstract, da PubMed.
+
+Gli articoli non concordano su che cosa segnali lo stesso tipo di rilascio di dopamina. Tutti e tre sono sottoposti a revisione. L'articolo del 2025 è il più recente e verifica direttamente l'affermazione del 2022, il che lo rende più informativo su quel punto, ma tra i suoi autori ci sono Uchida e Gershman, che hanno scritto anche la difesa del 2022 e lavorano nel quadro TD, quindi la questione non è chiusa. Gli autori di questo manifesto non hanno cercato una risposta del gruppo di Jeong. Il lettore tratti l'RPE come il modello principale, non come una questione chiusa.
+
+**Che cosa mostra il lavoro in vitro.** Sono state lette cinque fonti, e nessuna mostra un RPE.
+
+- **L'articolo DishBrain** (Kagan e colleghi, *Neuron*, 2022; capitoli 1 e 3) ha insegnato a delle colture a giocare con un riscontro prevedibile dopo un colpo a segno e imprevedibile dopo uno mancato. Gli autori di questo manifesto hanno cercato i termini nel testo completo dell'articolo, su PubMed Central, e non hanno trovato alcuna occorrenza di dopamina, ricompensa, rinforzo, punizione o avversivo. Il quadro di riferimento è il principio dell'energia libera (capitolo 16). Un seguito del 2025 dello stesso gruppo (Khajehnejad e colleghi, *Cyborg and Bionic Systems*, 4 agosto 2025) confronta le colture con tre algoritmi di apprendimento per rinforzo profondo e, nella parte letta, descrive il riscontro come schemi prevedibili e imprevedibili e non come ricompensa. Gli autori di questo manifesto hanno letto l'abstract e la prima parte di quell'articolo.
+- **Shahaf e Marom, 2001** (*Journal of Neuroscience* 21(22), 8782–8788). Reti corticali di ratto in coltura hanno imparato a produrre una risposta scelta, quando la stimolazione cessava appena la risposta compariva. Gli autori chiamano ricompensa la rimozione dello stimolo, e descrivono l'apprendimento come avvenuto "without the involvement of a neural rewarding entity" (senza il coinvolgimento di un'entità neurale di ricompensa). Sostengono che non serva un meccanismo di ricompensa separato: il concetto comportamentale di ricompensa si può vedere come la rimozione della spinta che sostiene l'esplorazione. Gli autori di questo manifesto hanno letto il testo completo con uno strumento di recupero. Negli esperimenti descritti, otto prove di apprendimento selettivo su 16 hanno mostrato apprendimento e otto no.
+- **Eytan e colleghi, 2004** (*Journal of Neurophysiology* 92, 1817–1824). La dopamina aggiunta a reti corticali in coltura ha disperso le correlazioni fra neuroni conservandone la distribuzione complessiva, e gli autori concludono che la dopamina favorisca i cambiamenti nella connettività della rete. Gli autori di questo manifesto hanno letto abstract, introduzione e metodi nel testo del PDF. È un effetto farmacologico su una coltura. Non è una coltura che calcola un errore.
+- **FinalSpark, 2024.** Jordan, Kutter, Comby, Brozzi e Kurtys descrivono la Neuroplatform dell'azienda in *Frontiers in Artificial Intelligence* 7 (un articolo di tipo Technology and Code, 2 maggio 2024). Tutti gli autori sono dipendenti di FinalSpark. Nella sezione 5.3 hanno eseguito un ciclo chiuso in cui, come scrivono, "dopamine is used to reward the network when more spikes are elicited by the same stimulation" (la dopamina è usata per ricompensare la rete quando la stessa stimolazione provoca più picchi). La dopamina in forma "caged" è stata rilasciata con luce a 365 nm per 800 ms, ripetuta 240 volte in circa cinque ore. Riportano che "a general increase in the number of elicited spikes can be observed" (si osserva un aumento generale dei picchi evocati), dicono che "obviously not possible to establish causality" (ovviamente non è possibile stabilire una causalità) da quest'unica prova e lo presentano come dimostrazione della flessibilità della piattaforma. È un segnale di tipo ricompensa dato a organoidi. Non è la misura di un errore di previsione, e non si afferma alcun apprendimento. Gli autori di questo manifesto hanno letto nel testo completo le sezioni sul rilascio per fotoattivazione.
+- **Le ricerche degli autori stessi** non hanno trovato alcuno studio sottoposto a revisione che misuri un errore di previsione della ricompensa dopaminergico in una coltura o in un organoide. Una ricerca non è una prova di assenza. Gli altri elementi più vicini trovati (un preprint già valutato da revisori su un controllo con apprendimento per rinforzo di reti in coltura, e lavori su assembloidi che rilasciano dopamina) non sono stati aperti o non verificavano questo.
+
+## Che cosa implicherebbe per gli organoidi
+
+Seguono tre punti. I primi due sono risultati delle fonti sopra. Il terzo è un passo che compie il manifesto.
+
+Primo, apprendere in una piastra non richiede un RPE. I due esperimenti su colture più noti hanno usato la prevedibilità e la rimozione della stimolazione, non un segnale di ricompensa di tipo dopaminergico. Chiamare "apprendimento per ricompensa" l'uno o l'altro è una scelta di parole. Il capitolo 3 traccia la stessa linea per la "senzienza".
+
+Secondo, un progetto di tipo ricompensa su colture non è nuovo. La dopamina chimica è stata aggiunta alle colture, come hanno fatto Eytan e colleghi, nel mezzo di coltura o localmente, e FinalSpark l'ha rilasciata in ciclo chiuso come "ricompensa" (sopra). Schemi elettrici che rappresentano la ricompensa sono un'altra possibilità. Se uno di questi agisca come il modello descrive è una questione aperta. Una coltura senza circuiti mesencefalici non ha un modo evidente di calcolare e diffondere un errore. Se un organoide mesencefalico che rilascia dopamina possa farlo non si sa.
+
+Terzo, il benessere. La parola "ricompensa" in un protocollo invita a pensare che la coltura sia soddisfatta, e "punizione" che soffra. Le fonti non danno base né all'una né all'altra lettura. Non danno base nemmeno all'affermazione opposta, che questi segnali siano innocui. Il capitolo 3 (principio 3.5) pone i segnali di ricompensa, insieme alla stimolazione avversiva e imprevedibile, fra i metodi da esaminare con maggiore attenzione, e il capitolo 7 (principio 7.5) mette l'addestramento avversivo nella classe di rischio più alta. Questo capitolo applica la buona pratica del capitolo 3, giustificare ogni uso di segnali di ricompensa e farlo rivedere in modo indipendente, ai progetti basati sulla dopamina. Progetti simili esistono già (sopra). Usano la stessa sostanza che negli animali è legata all'apprendimento dai risultati, il che è un motivo per una revisione indipendente prima dell'uso, perché il modello è la migliore spiegazione che abbiamo del motivo per cui quella sostanza conta per gli animali. Il motivo è un'inferenza del manifesto, non un risultato. Non è un'accusa: l'articolo di FinalSpark presenta l'esperimento come dimostrazione della piattaforma e non afferma che l'organoide abbia vissuto una ricompensa.
+
+## Uso corretto e uso improprio
+
+**Uso corretto**
+
+- Usare il modello RPE per descrivere un segnale, indicando specie, tipo di cellula e compito.
+- Dire "ricompensa" per una variabile di un algoritmo o per un evento sperimentale, e dire quale.
+- Dire che cosa una coltura ha mostrato di fare, per esempio imparare un compito con riscontro prevedibile, e non che cosa ha provato.
+- Dichiarare quando un progetto prende il vocabolario del modello senza il suo circuito.
+
+**Uso improprio**
+
+- Leggere "ricompensa" o "punizione" in un protocollo come piacere o dolore.
+- Prendere la registrazione di un topo come prova su una piastra, o il risultato di una piastra come prova sulla dopamina.
+- Prendere l'assenza di un RPE nelle colture come prova che non si provi nulla. Il modello non è mai stato un test per l'esperienza.
+- Trattare il modello come chiuso. Le principali sfide sono recenti, e il dibattito è aperto.
+
+## Stato epistemico
+
+**Stato delle prove: consolidato.** Tra i modelli di apprendimento meglio sostenuti, ma non dimostrato in vitro.
+
+L'etichetta poggia sul peso delle prove negli animali e sul ruolo di modello principale, in articoli che lo difendono e che lo mettono in discussione. La sfumatura poggia sulle cinque fonti in vitro sopra, nessuna delle quali riporta un RPE dopaminergico. L'etichetta riguarda l'affermazione centrale, che i neuroni dopaminergici portino un segnale legato all'errore di previsione. Non riguarda la forma esatta del segnale in ciascuna regione del cervello, che è contestata, come mostrano gli articoli del 2022 e del 2025. Gli autori hanno letto l'articolo di Schultz solo in riassunto, quelli di Dabney, Jeong, Mikhael e FinalSpark in parte, e quello di Qian solo nell'abstract. Non hanno letto il materiale supplementare di Jeong e non hanno cercato repliche a Qian. L'etichetta è un giudizio editoriale di un'IA e non è stata rivista da un esperto indipendente.

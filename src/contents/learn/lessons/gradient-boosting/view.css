@@ -1,0 +1,163 @@
+/* The lesson's own parts, inside the stage of its demos (view.ts). */
+.demo .stage .pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1rem 2rem;
+}
+.demo .stage .choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 2rem;
+}
+.demo .row-key span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.demo .row-key i {
+  box-sizing: border-box;
+  flex: none;
+}
+.demo .row-key :is(.mark-disc, .mark-ring) {
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+}
+.demo .row-key .mark-disc {
+  background: currentColor;
+}
+.demo .row-key :is(.mark-line, .mark-dashes) {
+  width: 20px;
+  border-top: 2px solid currentColor;
+}
+.demo .row-key .mark-dashes {
+  border-top-style: dashed;
+}
+.demo .stage p.figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  margin: 0.75rem 0 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+/* The calculation, row by row. */
+.demo .sums-box {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.demo .more .sums {
+  display: table;
+  width: 100%;
+  max-width: 44rem;
+  margin: 0;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+}
+.demo .sums :is(th, td) {
+  height: 2rem;
+  padding: 0.25rem 0.5rem;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  text-align: end;
+  white-space: nowrap;
+}
+.demo .sums th {
+  color: var(--muted);
+  font-weight: 700;
+}
+.demo .sums td[data-now] {
+  background: var(--foreground);
+  color: var(--background);
+}
+.demo .sums tfoot td {
+  border-top: 2px solid var(--foreground);
+  border-bottom: 0;
+  font-weight: 700;
+}
+@media (max-width: 767.98px) {
+  .demo .stage .pair {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+  }
+  .demo .stage.stage.stage.stage .row-key {
+    gap: 0 1rem;
+    margin-bottom: 0.5rem;
+    font-size: 0.8125rem;
+  }
+  /* The choices small, with their names above: the drawing stays on screen with them. */
+  .demo .stage.stage.stage.stage .demo-choice {
+    margin-top: 0.5rem;
+  }
+  .demo .stage.stage.stage.stage .demo-choice legend {
+    margin-bottom: 0.125rem;
+    font-size: 0.875rem;
+  }
+  .demo .stage.stage.stage.stage .demo-choice label {
+    min-width: 2.75rem;
+    padding-inline: 0.625rem;
+    font-size: 0.875rem;
+  }
+  .demo .stage .choices {
+    gap: 0 1.25rem;
+  }
+  .demo .stage p.figures {
+    gap: 0 1rem;
+    margin-top: 0.5rem;
+    font-size: 0.9375rem;
+  }
+  .demo .stage.stage.stage.stage .demo-slider > span {
+    flex: none;
+  }
+  .demo .stage.stage.stage.stage .demo-slider input {
+    flex: 1 1 4rem;
+  }
+  .demo .stage.stage.stage.stage .demo-slider {
+    margin-top: 0.25rem;
+  }
+  .demo .more .sums {
+    font-size: 0.8125rem;
+  }
+  .demo .sums :is(th, td) {
+    padding-inline: 0.25rem;
+  }
+}
+@media (max-width: 359.98px) {
+  .demo .more .sums {
+    font-size: 0.75rem;
+  }
+  .demo .sums :is(th, td) {
+    padding-inline: 0.125rem;
+  }
+  .demo .stage.stage.stage.stage .demo-choice label {
+    min-width: 2.25rem;
+    padding-inline: 0.4375rem;
+    font-size: 0.8125rem;
+  }
+  /* Four names do not fit in one row: two by two. */
+  .demo .stage.stage.stage.stage .demo-choice.names div {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .demo .stage.stage.stage.stage .demo-choice.names label:nth-child(3) {
+    border-left: 0;
+  }
+  .demo .stage.stage.stage.stage .demo-choice.names label:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
+}
+/* The table of the results, four columns, whole at 320 px. */
+@media (max-width: 359.98px) {
+  .body.body.body > table :is(th, td) {
+    padding-inline: 0.375rem;
+    font-size: 0.875rem;
+  }
+}
+@media (max-width: 359.98px) {
+  .demo .sums th {
+    white-space: normal;
+  }
+}

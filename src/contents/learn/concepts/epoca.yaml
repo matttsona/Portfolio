@@ -1,0 +1,7 @@
+name:
+  it: Epoca
+  en: Epoch
+reminder:
+  it: "Un giro completo sui dati di addestramento: ogni esempio è stato letto una volta."
+  en: "One full round of the training data: every example has been read once."
+home: discesa-del-gradiente

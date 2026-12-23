@@ -1,0 +1,398 @@
+import model from "./model.ts?raw";
+
+Un modello è una regola che riceve una misura e dà una risposta. In questa lezione ne costruisci uno piccolo ma vero: prima scegli tu il suo numero, poi lo fai scegliere ai dati. Basta l’aritmetica della scuola.
+
+## Prova a mano
+
+Fra il 2007 e il 2009 un gruppo di ricercatori ha misurato i pinguini di tre isole dell’Antartide. Di ognuno ha annotato la specie e, con un righello, la lunghezza di una pinna in millimetri. Qui ne usiamo due specie: il pinguino di Adelia e il pinguino papua, che di solito ha la pinna più lunga.
+
+Il problema è riconoscere la specie conoscendo solo la lunghezza della pinna. Per cominciare bastano dodici pinguini, sei per specie. Le misure sono vere; i pinguini li abbiamo scelti vicino al confine fra le due specie, dove è più facile sbagliare. Più avanti li useremo tutti.
+
+<Demo id="a-mano" title="Separa le due specie con una linea" manual>
+Ogni segno è un pinguino, messo alla lunghezza della sua pinna: gli Adelia sopra la riga di mezzo, i papua sotto. Trascina la linea verticale, o usa il cursore. Chi sta a destra della linea, o proprio sopra, per te è un papua. I segni in evidenza sono i pinguini che sbagli.
+</Demo>
+
+<Exercise id="best" kind="goal" demo="a-mano" goal="best">
+Porta la linea dove sbagli il minor numero possibile di pinguini.
+
+  <p slot="explain">Il minimo è 1 errore, e lo ottieni con la linea fra 203 e 207 mm. A zero non si arriva: un Adelia e un papua misurano tutti e due 208 mm, e nessuna linea può metterli da parti opposte.</p>
+</Exercise>
+
+Tre parole che ritroverai in tutto il corso:
+
+- <Term id="dato">Dato</Term>: un’osservazione registrata. Qui, un pinguino.
+- <Term id="caratteristica">Caratteristica</Term>, in inglese «<En>feature</En>»: una proprietà misurata del dato, quella che usi per decidere. Qui, la lunghezza della pinna.
+- <Term id="etichetta">Etichetta</Term>, in inglese «<En>label</En>»: la risposta giusta, già nota. Qui, la specie annotata dai ricercatori.
+
+Hai potuto contare gli errori perché ogni pinguino aveva la sua etichetta.
+
+## Dalla regola al modello
+
+Una persona che conosce i pinguini potrebbe scrivere la regola così:
+
+> Se la pinna è lunga 200 mm o più, è un papua. Altrimenti è un Adelia.
+
+Sui dodici pinguini di prima questa regola sbaglia 2 volte. Il 200 l’ha scelto una persona, a occhio. Ora togli il numero e metti al suo posto una lettera:
+
+> Se la pinna è lunga `t` mm o più, è un papua. Altrimenti è un Adelia.
+
+La lettera `t` viene da «<En>threshold</En>», in italiano <Term id="soglia">soglia</Term>: il valore in cui la risposta cambia. La forma della regola è decisa; il numero è ancora da scegliere. Con `t` uguale a 200 ritrovi la regola di prima, con `t` uguale a 190 ne ottieni un’altra.
+
+- <Term id="modello">Modello</Term>: una regola che riceve le caratteristiche e restituisce una risposta, e che contiene uno o più numeri da scegliere.
+- <Term id="parametro">Parametro</Term>: ognuno di quei numeri. Qui ce n’è uno solo, `t`.
+- <Term id="previsione">Previsione</Term>: la risposta del modello per un dato. Si chiama così anche quando non riguarda il futuro.
+
+<Exercise
+  id="edge" kind="choice"
+  options={[
+    { id: "gentoo", text: "Papua", right: true },
+    { id: "adelie", text: "Adelia", why: "La regola dice «`t` mm o più»: 205 è compreso." },
+    { id: "none", text: "Nessuna: è proprio al limite", why: "Il modello risponde sempre, anche quando un pinguino sta sul confine." },
+  ]}
+>
+La soglia è `t` = 205. Arriva un pinguino con la pinna di 205 mm esatti. Qual è la previsione?
+
+  <p slot="explain">205 è uguale a `t`, e la regola mette i valori uguali dalla parte dei papua. È una scelta di chi ha scritto il modello: va fatta una volta e poi rispettata sempre.</p>
+</Exercise>
+
+## Misurare l’errore
+
+Per scegliere `t` serve un modo di confrontare due soglie. Il più diretto è contare le previsioni sbagliate: per ogni pinguino guardi che cosa risponde il modello, che cosa dice l’etichetta, e se sono diverse aggiungi 1. Il totale è l’<Term id="errore">errore</Term> di quella soglia.
+
+Nell’animazione trovi il segno ≥, che si legge «maggiore o uguale». «202 ≥ 200?» chiede se 202 è almeno 200: sì.
+
+<Demo id="errore" title="Il conto degli errori, un pinguino alla volta">
+Premi «Avvia», oppure vai avanti un passo alla volta. Il cerchio segna il pinguino in esame; sotto il disegno restano scritti tutti i confronti. Poi sposta la soglia: il conto ricomincia.
+</Demo>
+
+<Exercise id="count" kind="number" answer={2}>
+Quattro pinguini: un Adelia di 191 mm, un Adelia di 206 mm, un papua di 203 mm e un papua di 214 mm. La soglia è 204,5 mm. Quanti errori fa il modello?
+
+  <p slot="explain">206 ≥ 204,5: il modello risponde papua, ma è un Adelia. 203 non arriva a 204,5: il modello risponde Adelia, ma è un papua. Sugli altri due ha ragione. In tutto 1 + 1 = 2.</p>
+</Exercise>
+
+## Imparare dai dati
+
+Provare molte soglie e tenere la migliore è un lavoro ripetitivo, adatto a un <Term id="algoritmo">algoritmo</Term>: una sequenza di passi precisi, che un computer può eseguire. Il nostro fa così:
+
+1. Mette in ordine le lunghezze.
+2. Prende come soglia il punto a metà fra una lunghezza e la successiva.
+3. Conta gli errori di quella soglia.
+4. Se sono meno di quelli trovati finora, tiene questa soglia al posto della precedente.
+5. Ripete dal punto 2 con la coppia seguente, fino all’ultima.
+
+<Demo id="ricerca" title="La ricerca della soglia migliore">
+In alto c’è la soglia in prova. Il grafico sotto riceve un punto a ogni passo: più è basso, meno errori ha fatto quella soglia. Il cerchio segna la migliore trovata finora, scritta t\*. Sotto la frase ci sono i dodici confronti del passo.
+</Demo>
+
+Questa ricerca si chiama <Term id="apprendimento">apprendimento</Term>: trovare il valore dei parametri che rende piccolo l’errore sui dati. L’algoritmo ha ricevuto solo le lunghezze e le etichette, e ha scelto 204,5 mm, con 1 errore. Il 200 scritto a mano ne faceva 2.
+
+Ora gli stessi passi su tutti i pinguini misurati nel 2007 e nel 2008: 99 Adelia e 80 papua, 179 in tutto. Le soglie da provare diventano 46. I pinguini del 2009 restano da parte: servono fra poco.
+
+<Demo id="tutti" title="Lo stesso algoritmo su 179 pinguini">
+Ogni segno è ancora un pinguino: quelli con la stessa lunghezza sono impilati. Avvia e guarda la curva scendere e poi risalire. Alla velocità 4× la ricerca dura pochi secondi.
+</Demo>
+
+La soglia imparata è 206 mm e sbaglia 1 pinguino su 179: un Adelia con la pinna di 208 mm. Con 200 mm gli errori sarebbero stati 4.
+
+<Deepen title="Perché bastano i punti a metà">
+
+Prendi due lunghezze vicine fra i dodici pinguini, 202 e 207 mm. Con una soglia di 203, di 204,5 o di 206,9 i pinguini a sinistra della linea sono sempre gli stessi, e quindi anche gli errori. Il conto cambia solo quando la linea supera un pinguino: una prova per ogni intervallo è sufficiente.
+
+Fra tutte le soglie dello stesso intervallo, quella a metà lascia lo stesso margine dalle due parti.
+
+La ricerca prova solo le soglie a metà fra due lunghezze vicine. Quelle prima del primo pinguino o dopo l’ultimo darebbero a tutti la stessa risposta, e noi cerchiamo una linea che separi. È una scelta, e ha un prezzo: con altri dati una di quelle soglie potrebbe sbagliare di meno. Se tutte le dodici etichette fossero «papua», la ricerca imparerebbe 187 mm, con 1 errore, mentre una soglia di 183 mm non ne farebbe nessuno. Con i nostri pinguini non succede.
+
+</Deepen>
+
+<Deepen title="Che cosa succede se due soglie sono pari">
+
+Il punto 4 dice «se sono meno»: a parità di errori resta la soglia trovata per prima. Succede davvero. Se impari dai pinguini del 2007 e del 2009, le soglie 202,5 e 205 mm fanno tutte e due 2 errori, e l’algoritmo tiene 202,5. I dati non dicono quale sia preferibile: è una convenzione, e va dichiarata.
+
+</Deepen>
+
+<Deepen title="Quanto costa la ricerca">
+
+Per ogni soglia si guardano tutti i pinguini: 46 soglie per 179 pinguini fanno 8234 confronti. Se i pinguini raddoppiano, e con loro le lunghezze diverse, i confronti diventano circa quattro volte tanti.
+
+Si può fare meglio. Una volta messe in ordine le lunghezze, quando la linea supera un pinguino cambia solo la risposta per lui: basta correggere il conto di 1, senza rifarlo da capo. Così ogni pinguino si guarda una volta sola.
+
+</Deepen>
+
+## La formula
+
+Una formula dice le stesse cose in meno spazio. Prima servono due convenzioni.
+
+- Le specie diventano numeri: 0 per Adelia, 1 per papua.
+- I pinguini si numerano da 1 a 12. La lettera `i` indica uno qualunque di loro: se `i` vale 3, si parla del terzo.
+
+Quattro segni ti servono subito, e li ritrovi nelle formule:
+
+- `x` è la lunghezza della pinna.
+- `y` è l’etichetta.
+- `ŷ`, «y cappello», è la previsione.
+- `E(t)`, «E di t», è l’errore: quanti pinguini sbaglia la soglia `t`.
+
+<Demo id="simboli" title="Ogni simbolo al suo posto" manual>
+Scegli un pinguino e una soglia, e leggi i numeri che prendono i simboli. Poi tocca un simbolo nelle formule qui sotto: si accende anche in questo disegno.
+</Demo>
+
+La prima formula è il modello.
+
+<Formula
+  words="La previsione per il pinguino i è 1 se la sua pinna è lunga almeno t; altrimenti è 0."
+  legend={[
+    { symbol: "yhat", sign: "ŷᵢ", text: "si legge «y cappello con i»: la previsione per il pinguino i. Il cappello la distingue dall’etichetta vera, che è y" },
+    { symbol: "x", sign: "xᵢ", text: "la lunghezza della pinna del pinguino i, in mm" },
+    { symbol: "t", sign: "t", text: "la soglia: il parametro" },
+  ]}
+>
+  <math display="block"><msub data-symbol="yhat"><mover accent="true"><mi>y</mi><mo>^</mo></mover><mi>i</mi></msub><mo>=</mo><mrow><mo stretchy="true">{'{'}</mo><mtable columnalign="left"><mtr><mtd><mn>1</mn></mtd><mtd><mtext>se </mtext><msub data-symbol="x"><mi>x</mi><mi>i</mi></msub><mo>≥</mo><mi data-symbol="t">t</mi></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mtext>altrimenti</mtext></mtd></mtr></mtable></mrow></math>
+</Formula>
+
+La seconda è il conto degli errori.
+
+<Formula
+  words="L’errore della soglia t è il numero di pinguini per cui la previsione e l’etichetta sono diverse."
+  legend={[
+    { symbol: "E", sign: "E(t)", text: "si legge «E di t»: l’errore, che dipende dalla soglia t" },
+    { symbol: "sum", sign: "Σ", text: "sigma, il segno della somma: i parte da 1 e arriva a n, e ogni volta si aggiunge ciò che sta a destra" },
+    { symbol: "n", sign: "n", text: "quanti sono i pinguini: qui 12" },
+    { symbol: "bracket", sign: "[ ]", text: "vale 1 se quello che c’è scritto dentro è vero, 0 se è falso" },
+    { symbol: "yhat", sign: "ŷᵢ", text: "la previsione per il pinguino i" },
+    { symbol: "y", sign: "yᵢ", text: "la sua etichetta: 0 o 1. Il segno ≠ si legge «diverso da»" },
+  ]}
+>
+  <math display="block"><mrow data-symbol="E"><mi>E</mi><mo>(</mo><mi>t</mi><mo>)</mo></mrow><mo>=</mo><munderover><mo data-symbol="sum">∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi data-symbol="n">n</mi></munderover><mrow><mo data-symbol="bracket">[</mo><msub data-symbol="yhat"><mover accent="true"><mi>y</mi><mo>^</mo></mover><mi>i</mi></msub><mo>≠</mo><msub data-symbol="y"><mi>y</mi><mi>i</mi></msub><mo data-symbol="bracket">]</mo></mrow></math>
+</Formula>
+
+Con `t` = 200, sui dodici pinguini, la somma scritta per intero è 0 + 0 + 0 + 0 + 1 + 1 + 0 + 0 + 0 + 0 + 0 + 0 = 2. I due 1 sono gli Adelia di 202 e di 208 mm.
+
+La terza è l’apprendimento.
+
+<Formula
+  words="Fra le soglie provate, quella imparata ha l’errore più piccolo."
+  legend={[
+    { symbol: "best", sign: "t*", text: "si legge «t asterisco»: la soglia imparata" },
+    { symbol: "argmin", sign: "argmin", text: "la t a cui corrisponde il valore più basso di ciò che segue, fra le soglie a metà. Qui l’errore più basso è 1, e la t a cui corrisponde è 204,5" },
+    { symbol: "E", sign: "E(t)", text: "l’errore della soglia t" },
+  ]}
+>
+  <math display="block"><msup data-symbol="best"><mi>t</mi><mo>*</mo></msup><mo>=</mo><munder><mi data-symbol="argmin" mathvariant="normal">argmin</mi><mi>t</mi></munder><mrow data-symbol="E"><mi>E</mi><mo>(</mo><mi>t</mi><mo>)</mo></mrow></math>
+</Formula>
+
+Le soglie provate sono quelle a metà fra due lunghezze vicine, e solo quelle. Una soglia fuori da tutti i pinguini non partecipa, anche se facesse meno errori. A parità di errori vince la prima trovata.
+
+## Il codice
+
+Le animazioni che hai visto usano queste tre funzioni. Una <Term id="funzione">funzione</Term> è un pezzo di codice con un nome: riceve dei valori, scritti fra parentesi, e restituisce un risultato. Il linguaggio è TypeScript, che il sito traduce in JavaScript, il linguaggio dei browser.
+
+La prima funzione è il modello.
+
+- `export` permette agli altri file di usare la funzione. Dopo `function` c’è il suo nome, `predict`, cioè «prevedi».
+- Le parentesi graffe racchiudono le istruzioni della funzione. Un punto e virgola chiude ogni istruzione.
+- `x: number` si legge «x è un numero»: dopo i due punti c’è il tipo del valore.
+- `return` consegna il risultato.
+- `x >= t ? 1 : 0` è una domanda con due risposte: se `x` è maggiore o uguale a `t` il risultato è 1, altrimenti 0. Il segno `>=` è il nostro ≥.
+
+<CodePanel demo="codice" title="Il modello" source={model} region="predict" symbols={{ x: "x", t: "t", predict: "yhat" }} />
+
+La seconda conta gli errori. Il ciclo `for` fa il lavoro del simbolo Σ.
+
+- `number[]` è una lista di numeri. `x[i]` è l’elemento al posto `i`, e `x.length` dice quanti sono gli elementi. Il codice conta da 0: il primo è `x[0]`.
+- `let errors = 0` crea un valore che potrà cambiare, e lo fa partire da 0.
+- `for (let i = 0; i < x.length; i++)` ripete le righe fra parentesi graffe, una volta per pinguino. Si legge: parti da `i` uguale a 0, continua finché `i` è minore (`<`) di `x.length`, e a ogni giro `i++` aggiunge 1 a `i`.
+- `if (…)` esegue ciò che segue solo se la condizione fra parentesi è vera.
+- `errors = errors + 1` aggiunge 1 al conto.
+
+Nel codice trovi quattro segni che si somigliano e fanno cose diverse. Solo il primo cambia un valore; gli altri tre fanno una domanda, e la risposta è vero o falso.
+
+- `=` assegna: mette a sinistra il valore che sta a destra. Dopo `errors = 0` il conto vale 0.
+- `==` chiede se due valori sono uguali. Se sono di tipo diverso, prima può convertirli: `1 == "1"` è vero.
+- `===` chiede se sono uguali, senza convertire niente: `1 === "1"` è falso.
+- `!==` è il contrario di `===`: chiede se sono diversi. `1 !== "1"` è vero.
+
+Fra virgolette c’è un testo: `"1"` è il carattere 1 scritto, non il numero 1. JavaScript, con `==`, trasforma quel testo in un numero e poi confronta. Con `===` vede un numero e un testo, due tipi diversi, e risponde subito di no.
+
+Qui confrontiamo sempre numeri con numeri, e i due segni darebbero la stessa risposta. Usiamo `===` e `!==` perché confrontano i valori così come sono: se un testo finisse per sbaglio fra i numeri, nessuna conversione nascosta coprirebbe l’errore.
+
+<CodePanel demo="codice" title="Il conto degli errori" source={model} region="errors" symbols={{ x: "x", y: "y", t: "t", predict: "yhat", errors: "E" }} />
+
+La terza è l’apprendimento, con i dodici pinguini in due liste: `x` le lunghezze, `y` le etichette. Lo stesso posto nelle due liste è lo stesso pinguino.
+
+- `const` dà un nome a un valore.
+- `{ t: 0, errors: x.length + 1 }` tiene insieme due numeri, ognuno con il suo nome: qui le parentesi graffe racchiudono dati. In `best` ci sono la soglia migliore e i suoi errori.
+- Il punto prende uno dei due: `best.t` è la soglia, `best.errors` i suoi errori. Si parte da un conto impossibile, 13 errori su 12, così la prima soglia provata prende subito il posto.
+- `for (const t of midpoints(x))` prende una alla volta le soglie a metà fra due lunghezze vicine, preparate dalla funzione `midpoints`.
+- L’asterisco in `function*` indica una funzione che si ferma a ogni `yield` e consegna i valori scritti lì accanto: è così che l’animazione può mostrare un passo alla volta.
+
+<CodePanel
+  demo="codice" title="L’apprendimento" source={model} region="learn" symbols={{ x: "x", y: "y", t: "t", errors: "E", best: "best" }}
+  params={[
+    { name: "x", least: 12, most: 12, min: 182, max: 225, whole: true, label: "Lunghezze delle pinne", hint: "In x servono 12 numeri interi fra 182 e 225, separati da virgole, e non tutti uguali." },
+    { name: "y", least: 12, most: 12, min: 0, max: 1, whole: true, label: "Etichette", hint: "In y servono 12 etichette, 0 oppure 1, separate da virgole." },
+  ]}
+/>
+
+<Demo id="codice" title="Il codice sui tuoi dati">
+Cambia una lunghezza nel riquadro di `x`, oppure trascina un pinguino qui, a destra o a sinistra. L’algoritmo ricomincia da capo e mostra subito il risultato. Con i comandi puoi rivedere i passi sui dati nuovi.
+</Demo>
+
+<Exercise id="move" kind="goal" demo="codice" goal="moved">
+Sposta un pinguino finché la soglia imparata non è più 204,5 mm.
+
+  <p slot="explain">La soglia imparata sta a metà fra due lunghezze vicine, all’inizio 202 e 207 mm. Un pinguino lontano dal confine può muoversi dalla sua parte senza cambiare niente. La soglia si sposta se muovi uno dei due vicini: con 204 al posto di 202 diventa 205,5. Si sposta anche se porti un altro pinguino in mezzo ai due. A decidere sono i pinguini vicini al confine.</p>
+</Exercise>
+
+<Deepen title="La funzione midpoints">
+
+- `new Set(x)` toglie i doppioni. I tre punti `...` rimettono in una lista i valori rimasti.
+- `sort` mette in ordine. `(a, b) => a - b` è una piccola funzione senza nome: a sinistra della freccia `=>` ci sono i valori che riceve, a destra il risultato. Dice a `sort` di andare dal più piccolo al più grande.
+- `const middles = []` crea una lista vuota, e `push` aggiunge un elemento in fondo. Il segno `/` è la divisione.
+- Il ciclo si ferma al penultimo valore, perché ognuno fa coppia con il successivo.
+
+<CodePanel demo="codice" title="I punti a metà" source={model} region="midpoints" />
+
+</Deepen>
+
+## Pinguini mai visti
+
+Un modello serve a rispondere su dati nuovi. L’errore sui 179 pinguini non basta a dire come andrà, perché la soglia è stata scelta proprio per sbagliare poco su quelli.
+
+Per questo i 95 pinguini del 2009 sono rimasti da parte: l’algoritmo non li ha usati. Abbiamo scelto l’ultimo anno perché nella realtà i dati nuovi arrivano dopo quelli già raccolti. I dati usati per imparare si chiamano <Term id="dati-di-addestramento">dati di addestramento</Term> («<En>training set</En>»), quelli tenuti da parte <Term id="dati-di-test">dati di test</Term> («<En>test set</En>»).
+
+<Demo id="mai-visti" title="La soglia imparata incontra pinguini nuovi">
+I pinguini del 2009 arrivano uno alla volta. La soglia è ferma a 206 mm: qui il modello non impara più, risponde soltanto. Alla fine confronta i due conti sotto il disegno.
+</Demo>
+
+Sui 95 pinguini nuovi il modello sbaglia 2 volte, il 2,1%: un papua di 203 mm e un Adelia di 210 mm. Su quelli di addestramento sbagliava 1 volta su 179, lo 0,6%. L’errore sui dati nuovi è spesso più alto, ed è quello che conta quando il modello si usa davvero. Con così pochi errori, però, la differenza va presa con cautela.
+
+Ora prova a tenere da parte un altro anno. Senza il 2007 la soglia imparata è 206,5 mm e sui pinguini nuovi non sbaglia mai. Senza il 2008 è 202,5 mm e sbaglia 2 volte su 96. Il risultato dipende anche da quali dati restano fuori: come tenerne conto è il tema della <Concept id="valutazione">valutazione</Concept>.
+
+## Esercizi
+
+<Exercise id="learn" kind="number" answer={200} unit="mm">
+Quattro pinguini: due Adelia di 188 e 196 mm, due papua di 204 e 215 mm. Quale soglia impara l’algoritmo?
+
+  <p slot="explain">Le soglie da provare sono tre: 192, 200 e 209,5 mm. Con 192 l’Adelia di 196 è sbagliato, con 209,5 lo è il papua di 204. Con 200 gli errori sono zero.</p>
+</Exercise>
+
+<Exercise
+  id="bug" kind="choice"
+  options={[
+    { id: "start", text: "`let errors = 0;`", why: "È giusta: il conto deve partire da zero." },
+    { id: "loop", text: "`for (let i = 0; i < x.length; i++) {`", why: "È giusta: passa da ogni pinguino, dal posto 0 all’ultimo." },
+    { id: "compare", text: "`if (predict(x[i], t) === y[i]) errors = errors + 1;`", right: true },
+    { id: "return", text: "`return errors;`", why: "È giusta: consegna il conto quando il ciclo è finito." },
+  ]}
+>
+`countErrors` deve contare gli errori: quante volte la previsione è diversa dall’etichetta. In questa versione c’è una riga sbagliata, e l’algoritmo impara 187 mm, una delle soglie peggiori.
+
+```ts
+function countErrors(x: number[], y: number[], t: number) {
+  let errors = 0;
+  for (let i = 0; i < x.length; i++) {
+    if (predict(x[i], t) === y[i]) errors = errors + 1;
+  }
+  return errors;
+}
+```
+
+Che cosa vuol dire ogni segno:
+
+- `let` crea un valore, `=` gli assegna ciò che sta a destra.
+- `for` ripete le righe fra parentesi graffe: `i` parte da 0, continua finché è minore (`<`) di `x.length`, cioè di quanti sono i pinguini, e a ogni giro `i++` aggiunge 1.
+- `predict(x[i], t)` è la previsione per il pinguino `i`, `y[i]` la sua etichetta.
+- `if` esegue ciò che segue solo se la condizione fra parentesi è vera. `===` chiede se due valori sono uguali.
+- `return` consegna il risultato.
+
+Leggi una riga alla volta e chiediti se fa ciò che serve per contare gli errori. Quale riga è sbagliata?
+
+  <p slot="explain">Il segno `===` chiede se la previsione e l’etichetta sono uguali: la funzione aggiunge 1 quando il modello ha ragione, e così conta le risposte giuste. L’algoritmo cerca il numero più basso, e trova la soglia che ne dà di meno: 187 mm, con 7 risposte giuste e 5 errori. Serve `!==`, «diverso da».</p>
+</Exercise>
+
+<Exercise
+  id="trust" kind="choice"
+  options={[
+    { id: "first", text: "Il primo", why: "I suoi zero errori sono sui dati con cui ha imparato." },
+    { id: "second", text: "Il secondo", right: true },
+    { id: "same", text: "È indifferente", why: "Sui 95 pinguini nuovi la differenza è di 6 errori." },
+  ]}
+>
+Due modelli hanno imparato dagli stessi 179 pinguini. Il primo fa 0 errori su quelli e 9 sui 95 tenuti da parte. Il secondo ne fa 2 e 3. Quale useresti sui pinguini del prossimo anno?
+
+  <p slot="explain">I pinguini del prossimo anno saranno nuovi per tutti e due. La stima migliore viene dai dati tenuti da parte: 3 errori contro 9.</p>
+</Exercise>
+
+## In pratica
+
+<InPractice checked="2026-12-22">
+
+Una <Term id="libreria">libreria</Term> è codice già scritto da altri, da usare nel proprio. Quella di oggi è per Python, un linguaggio di programmazione molto usato per lavorare con i dati.
+
+<Library name="1R" url="https://doi.org/10.1023/A:1022631118932" kind="founding" task="Una regola su una sola caratteristica. Robert Holte, 1993.">
+
+Il nome viene da «<En>1-rule</En>», una regola. È utile come primo termine di paragone. Sulla maggior parte dei dati studiati da Holte, la migliore di queste regole era precisa quanto quelle di gran parte dei sistemi con cui la confrontò.
+
+</Library>
+
+<Library name="CART" url="https://doi.org/10.1201/9781315139470" kind="founding" task="Alberi di domande con due risposte, ognuna su una soglia. Breiman, Friedman, Olshen e Stone, 1984.">
+
+La sigla è quella del titolo, «<En>Classification and Regression Trees</En>»: alberi per scegliere una categoria, come qui la specie, o per stimare un numero. È il libro da cui viene il metodo usato ancora oggi da scikit-learn, in una versione ottimizzata.
+
+</Library>
+
+<Library name="scikit-learn" url="https://scikit-learn.org/stable/modules/tree.html" kind="today" status="active" version="1.10.0" task="Libreria Python per modelli che imparano da dati in tabella.">
+
+La <Term id="profondita">profondità</Term> di un albero è il numero di domande che può fare in fila. Con profondità 1 la domanda è una sola, con una sola soglia: è il modello di questa lezione, pronto all’uso.
+
+</Library>
+
+Ecco i dodici pinguini in Python. La prima riga prende il modello dalla libreria. `max_depth` è la profondità, `fit` l’apprendimento, `predict` la previsione, e `print` mostra un risultato. Quello che segue `#` è un commento: Python lo ignora. Ogni lunghezza ha le sue parentesi perché un dato può avere più caratteristiche. `* 6` ripete sei volte quello che è fra le parentesi quadre.
+
+```python
+from sklearn.tree import DecisionTreeClassifier
+
+x = [[184], [190], [193], [197], [202], [208],
+     [207], [208], [210], [215], [218], [222]]
+y = ["Adelie"] * 6 + ["Gentoo"] * 6
+
+model = DecisionTreeClassifier(max_depth=1)
+model.fit(x, y)
+
+print(model.tree_.threshold[0])       # 204.5
+print(model.predict([[200], [206]]))  # ['Adelie' 'Gentoo']
+```
+
+Il codice non gira in questa pagina. L’abbiamo eseguito il 22 dicembre 2026 con scikit-learn 1.10.0 e Python 3.13: i commenti riportano i risultati. Con i 179 pinguini del 2007 e del 2008 impara 206 mm, come il nostro algoritmo, e sul 2009 fa gli stessi 2 errori.
+
+<Deepen title="Due differenze dal nostro codice">
+
+Per scegliere la soglia, scikit-learn non conta gli errori: se non gli dici altro, usa <Concept id="indice-di-gini">l’indice di Gini</Concept>, che misura quanto un gruppo è mescolato. Con due specie, un gruppo tutto di una specie ha indice 0; uno diviso a metà ha 0,5, il massimo. Scikit-learn cerca la soglia che lascia i due gruppi meno mescolati, e ogni gruppo pesa per quanti pinguini contiene. Qui i due criteri scelgono la stessa soglia; con altri dati possono sceglierne di diverse.
+
+Cambia anche il confine. Il nostro modello mette fra i papua un pinguino lungo quanto la soglia, scikit-learn dalla parte opposta. Con le soglie a metà fra due misure il caso è raro.
+
+</Deepen>
+
+</InPractice>
+
+## Da dove viene, dove porta
+
+La stessa domanda, sugli stessi 95 pinguini del 2009, con due modi di scegliere il numero:
+
+| Metodo | Chi sceglie il numero | Errori |
+| --- | --- | --- |
+| Regola scritta a mano, 200 mm | una persona | 5 su 95 |
+| Soglia imparata, 206 mm | i dati del 2007 e 2008 | 2 su 95 |
+
+La regola scritta a mano non ha bisogno di dati, e resta la scelta giusta quando il numero è già fissato, per esempio da un regolamento. La soglia imparata richiede esempi con l’etichetta, ma si può ricalcolare quando i dati cambiano.
+
+Tutte e due guardano una sola misura, e davanti a due pinguini con la stessa pinna danno la stessa risposta.
+
+### Da leggere adesso
+
+La prossima lezione è <LessonTitle id="valutare-un-modello" />, qui nel corso <CourseTitle of="valutare-un-modello" />. Parte dalla domanda rimasta aperta: come sapere oggi quanto sbaglierà il modello su dati che non ha ancora visto.
+
+### Come si evolve il metodo
+
+Questo è un altro discorso, e viene più avanti. Il metodo si evolve facendo più domande in fila, anche su altre misure, come il becco o il peso: diventa un <Concept id="albero-decisionale">albero decisionale</Concept>. Lo trovi nel corso <CourseTitle of="albero-decisionale" />.

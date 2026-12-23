@@ -1,0 +1,7 @@
+name:
+  it: Precisione
+  en: Precision
+reminder:
+  it: "Quando il modello dice «positivo», quante volte ha ragione: veri positivi divisi per tutti i «positivo»."
+  en: "When the model says “positive”, how often it is right: true positives divided by all the times it says “positive”."
+home: tipi-di-errore

@@ -1,0 +1,7 @@
+name:
+  it: Unificazione
+  en: Unification
+reminder:
+  it: "Il confronto pezzo per pezzo fra due scritte: i nomi uguali combaciano, e una variabile libera prende il valore che ha di fronte."
+  en: "The comparison of two expressions piece by piece: equal names match, and a free variable takes the value facing it."
+home: fatti-e-regole

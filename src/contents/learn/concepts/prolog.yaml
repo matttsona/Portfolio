@@ -1,0 +1,7 @@
+name:
+  it: Prolog
+  en: Prolog
+reminder:
+  it: "Un linguaggio in cui non scrivi i passi da fare: scrivi fatti e regole, poi fai domande. Le risposte le cerca lui."
+  en: "A language in which you do not write the steps to take: you write facts and rules, then ask questions. It looks for the answers itself."
+home: fatti-e-regole

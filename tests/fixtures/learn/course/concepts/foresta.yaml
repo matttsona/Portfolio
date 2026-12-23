@@ -1,0 +1,5 @@
+name: { it: Albero decisionale, en: Decision tree }
+reminder:
+  it: "Una serie di domande con soglia, una dopo l'altra."
+  en: "A series of threshold questions, one after the other."
+home: foglia

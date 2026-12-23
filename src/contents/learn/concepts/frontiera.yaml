@@ -1,0 +1,7 @@
+name:
+  it: Frontiera
+  en: Frontier
+reminder:
+  it: "La lista dei posti già trovati e non ancora guardati: da lì la ricerca prende il prossimo."
+  en: "The list of places already found and not yet looked at: the search takes the next one from there."
+home: ricerca

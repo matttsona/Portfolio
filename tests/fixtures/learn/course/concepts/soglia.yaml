@@ -1,0 +1,5 @@
+name: { it: Soglia, en: Threshold }
+reminder:
+  it: "Il numero che separa due classi: da una parte si prevede l'una, dall'altra l'altra."
+  en: "The number that separates two classes: one side predicts the first, the other side the second."
+home: regola

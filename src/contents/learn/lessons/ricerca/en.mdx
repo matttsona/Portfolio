@@ -1,0 +1,444 @@
+import model from "./model.ts?raw";
+import "./tables.css";
+
+Prolog tries roads in the order it finds them: it takes the first, and if that is closed it <Concept id="backtracking">goes back to the last fork</Concept>. When it arrives, it does not know whether the road is a good one, and with many forks it can wander for a long time. This lesson has a single question: in what order is it best to look? Five answers, all tried on the same map.
+
+## Try it by hand
+
+The map is invented: ten places, fifteen roads, and on each road its kilometres. You want to walk from the Village to the Hut. The map is to scale, but the roads have bends that are not drawn: that is why a road can be longer than it looks.
+
+<Demo id="a-mano" title="From the Village to the Hut" manual>
+Choose where to go with the buttons. The kilometres add up by themselves, and you can always go back a step.
+</Demo>
+
+<Exercise id="best" kind="goal" demo="a-mano" goal="best">
+Reach the Hut in as few kilometres as possible.
+
+  <p slot="explain">The least is 17 km: Spring, Well, Bridge, Hut. To be sure of it you had to compare several roads, and perhaps you ruled one out at a glance because it went the wrong way. Those are the two things we are going to teach the machine.</p>
+</Exercise>
+
+## A list of places to look at
+
+Places, and links between pairs of places: a drawing like this is called a <Term id="grafo">graph</Term>. In textbooks the places are the nodes and the links the edges.
+
+A machine does not see the whole map. It only knows which roads leave the place it is looking at. So it keeps a list of the places it has found and not yet looked at: the <Term id="frontiera">frontier</Term>. At first it holds only the start. Then the same steps are repeated:
+
+1. Take the first place in the list. If it is the goal, you are done.
+2. Look at where its roads lead.
+3. Put the places they lead to in the list, except those already taken.
+
+Every method in this lesson works like this. Only one thing changes: the order of the list.
+
+- <Term id="ricerca-in-profondita">Depth-first search</Term>: new places go on top. One road is followed as far as it goes, which is what Prolog does. Here we also note the places already taken, so as not to go round in circles: Prolog by itself does not.
+- <Term id="ricerca-in-ampiezza">Breadth-first search</Term>: new places go to the bottom. First come all the places one road away from the start, then those two roads away, and so on.
+
+<Demo id="cieche" title="On top of the list, or at the bottom">
+Go forward one step at a time. Below or beside the map is the list: the one at the top will be next. The numbers in the circles say in what order the places were taken. Then change the method.
+</Demo>
+
+Depth first, the machine arrives after 6 places, but by a road of 29 km. Breadth first, it looks at all 10 places and finds a road of 23 km. Neither is the one of 17.
+
+<Exercise
+  id="next" kind="choice"
+  options={[
+    { id: "new", text: "Lake", why: "New places go to the bottom: whoever was in the list already comes first. They would go on top in a depth-first search." },
+    { id: "old", text: "Tower", right: true },
+    { id: "near", text: "The one nearest to the goal", why: "Breadth-first search does not know where the goal is: it only follows the order of the list." },
+  ]}
+>
+Breadth-first search. The list holds, in this order, Mill, Tower and Bridge. You take Mill, and from there you find Lake. Which one is taken next?
+
+  <p slot="explain">Lake goes to the bottom, after Tower and Bridge. The list is now Tower, Bridge, Lake, and the first is taken.</p>
+</Exercise>
+
+<Exercise
+  id="fewest" kind="choice"
+  options={[
+    { id: "km", text: "The one with the fewest kilometres", why: "It never looked at the kilometres: it found one of 23, and there is one of 17." },
+    { id: "roads", text: "The one that goes along the fewest roads", right: true },
+    { id: "none", text: "None in particular", why: "It goes in rounds: first the places one road away, then two, then three. That does guarantee something." },
+  ]}
+>
+Of all the ways to arrive, which one is breadth-first search certain to find?
+
+  <p slot="explain">Before looking at a place four roads from the start, it has looked at all those three roads away. So it arrives along the smallest number of roads, here four. The way of 17 km has four as well: to this method they are equal, and it keeps the first it found.</p>
+</Exercise>
+
+## How fast the roads grow
+
+With ten places you can look at everything. But the <Concept id="albero-di-ricerca">search tree</Concept>, which gathers all the possible roads, grows fast. If 3 new roads open from every place, after two steps there are 3 × 3 = 9 of them, and after three 27. The number that multiplies is the <Term id="ramificazione">branching factor</Term>. After 10 steps we are at 59,049 roads, after 20 at almost three and a half billion.
+
+<Exercise id="grow" kind="number" answer={81}>
+From every place 3 new roads open. How many roads are there after 4 steps?
+
+  <p slot="explain">3 × 3 × 3 × 3 = 81. One more step makes 243: the last step, on its own, weighs more than all those before it put together.</p>
+</Exercise>
+
+This does not only happen with real roads. In the eight-tile puzzle, a 3 by 3 square with a hole in it, every position is a “place” and every move a “road”. We counted all the positions that can be reached, starting from the ordered one with the hole in a corner:
+
+| Moves | Positions at that distance | In all, up to there |
+| --- | --- | --- |
+| 5 | 20 | 51 |
+| 10 | 286 | 706 |
+| 20 | 16,993 | 54,802 |
+| 31 | 2 | 181,440 |
+
+Beyond 31 moves there is nothing left. They grow by less than 3 times a move, because many different orders of moves lead to the same position, and our list counts it once. Still, 181,440 is a lot for a game that fits in your hand.
+
+## Counting the kilometres
+
+So far the list has ignored the kilometres. Let us put it in order by them: in front goes the place nearest to the start, along the road found. This is <Term id="dijkstra">Dijkstra’s algorithm</Term>, named after the person who published it in 1959. Textbooks on artificial intelligence also call it uniform-cost search.
+
+One thing is new. A place that is already in the list can be found again by a shorter road. Then the shorter one is kept, and the place moves up.
+
+<Demo id="costo" title="Always the nearest to the start">
+At each step the sentence writes out the sums: the kilometres to the place taken, plus those of the new road. Watch what happens to Tower when you pass through Well.
+</Demo>
+
+It finds the road of 17 km, and that is certainly the shortest. When a place is taken, all the others in the list are at least as far away. A different road would have to pass through one of them, and going on, the kilometres never go down. This holds because no road has a negative length.
+
+<Exercise
+  id="stop" kind="choice"
+  options={[
+    { id: "sure", text: "Because from Lake it might still be possible to arrive in less than 17 km", right: true },
+    { id: "all", text: "Because every place has to be looked at", why: "No: Pass stays in the list, and is never looked at." },
+    { id: "order", text: "Because Lake was found earlier", why: "What counts is the distance from the start, not who entered the list first." },
+  ]}
+>
+When Bridge is looked at, the Hut enters the list with 17 km. Lake is in the list too, with 16. Why not stop at once?
+
+  <p slot="explain">If there were a road of less than 1 km from Lake to the Hut, that one would win. You have to look: the road is 7 km, 16 + 7 = 23, and the 17 stands. That is why the search ends when the goal is taken from the list, not when it enters it.</p>
+</Exercise>
+
+## An estimate of what is left
+
+Dijkstra looks at 9 places out of 10, and many are on the wrong side: it spreads in every direction, because it does not know where the goal is. You could tell at a glance. Let us give the machine a hint: the distance in a straight line, as a bird would fly it, rounded down to whole kilometres.
+
+An estimate of what is left that is easy to work out is called a <Term id="euristica">heuristic</Term>, from a Greek word meaning “to find”. There are two ways to use it.
+
+- <Term id="golosa">Greedy search</Term>: in front goes the place with the lowest estimate. It only looks ahead, and does not count the road walked.
+- <Term id="a-star">A\*</Term>, read “A star”: in front goes the place with the lowest sum of road walked and estimate.
+
+<Demo id="stima" title="The estimate alone, or the sum">
+Beside each name, after the sign ≈, is its estimate. Follow the greedy search first, then A\*. With A\* each line of the list has its sum: kilometres walked + estimate.
+</Demo>
+
+The greedy search looks at only 5 places, but it is drawn to Tower, which is near in a straight line, and ends up on a road of 25 km. A\* looks at 6 and finds the one of 17: the same as Dijkstra, with 3 places fewer.
+
+<Exercise
+  id="which" kind="choice"
+  options={[
+    { id: "a", text: "The one with 3 km walked and estimate 12", why: "3 + 12 = 15. It is the nearest to the start: Dijkstra would take it." },
+    { id: "b", text: "The one with 7 km walked and estimate 6", right: true },
+    { id: "c", text: "The one with 14 km walked and estimate 2", why: "14 + 2 = 16. It has the lowest estimate: the greedy search would take it." },
+  ]}
+>
+There are three places in the list. Which one does A\* take?
+
+  <p slot="explain">7 + 6 = 13, against 15 and 16. It is neither the nearest to the start nor the nearest to the goal: it is the one that, by the estimate, promises the shortest road.</p>
+</Exercise>
+
+## The formula
+
+The sum used by A\* is written with three letters. The `n` stands for any place, and is the first letter of “node”.
+
+<Demo id="segni" title="Every letter in its place" manual>
+Choose a place. The thick line is the road walked, the dashed one the straight line. Then touch a letter in the formula below: it lights up here too.
+</Demo>
+
+<Formula
+  words="The sum of a place is the road walked to get there, plus the estimate of what is left."
+  legend={[
+    { symbol: "f", sign: "f(n)", text: "read “f of n”: the sum, the number that puts the list in order" },
+    { symbol: "g", sign: "g(n)", text: "the kilometres from the start to n, along the road found. This number is certain" },
+    { symbol: "h", sign: "h(n)", text: "the estimate of the kilometres from n to the goal. The h is for “heuristic”" },
+  ]}
+>
+  <math display="block"><mrow data-symbol="f"><mi>f</mi><mo>(</mo><mi>n</mi><mo>)</mo></mrow><mo>=</mo><mrow data-symbol="g"><mi>g</mi><mo>(</mo><mi>n</mi><mo>)</mo></mrow><mo>+</mo><mrow data-symbol="h"><mi>h</mi><mo>(</mo><mi>n</mi><mo>)</mo></mrow></math>
+</Formula>
+
+Take a piece away and you are back to the other methods: `g` alone is Dijkstra, `h` alone is the greedy search.
+
+<Exercise
+  id="zero" kind="choice"
+  options={[
+    { id: "greedy", text: "Like the greedy search", why: "That one looks only at the estimate. Here the estimate says nothing." },
+    { id: "dijkstra", text: "Like Dijkstra", right: true },
+    { id: "broken", text: "It no longer finds the goal", why: "The list still works: `f` is still a number, equal to `g`." },
+  ]}
+>
+You have no idea how much is left, and you write `h` = 0 for every place. How does A\* behave?
+
+  <p slot="explain">`f` = `g` + 0: the list is in order of road walked. Without an estimate, A\* is Dijkstra. The result is still right, but more places are looked at.</p>
+</Exercise>
+
+## When the estimate goes too high
+
+A\* trusts the estimate. If the estimate of a place is too high, that place stays at the bottom of the list, and the shortest road may go right through it. To be sure of the result there is a condition.
+
+<Formula
+  words="For every place, the estimate does not exceed the true distance to the goal."
+  legend={[
+    { symbol: "h", sign: "h(n)", text: "the estimate from n to the goal" },
+    { symbol: "true", sign: "h*(n)", text: "read “h star of n”: the true distance from n to the goal, by the shortest road. Usually we do not know it" },
+  ]}
+>
+  <math display="block"><mrow data-symbol="h"><mi>h</mi><mo>(</mo><mi>n</mi><mo>)</mo></mrow><mo>≤</mo><mrow data-symbol="true"><msup><mi>h</mi><mo>*</mo></msup><mo>(</mo><mi>n</mi><mo>)</mo></mrow></math>
+</Formula>
+
+An estimate like this is called <Term id="ammissibile">admissible</Term>. The straight line always is, because no road is shorter than a straight line. In the figure we break the rule on purpose.
+
+<Demo id="troppo" title="An inflated estimate">
+Move the slider: the estimate of every place is multiplied by that number. At 1 it is the right one, at 0 there is no estimate.
+</Demo>
+
+<Exercise id="worse" kind="goal" demo="troppo" goal="worse">
+Find a number with which A\* arrives by a road longer than 17 km.
+
+  <p slot="explain">With 3 and with 4 the road becomes 25 km. With 3, Well is worth 8 + 3 × 8 = 32 and Tower 13 + 3 × 6 = 31: Tower is taken, and the good road stays in the list. With 2 the result is still right, with one place fewer to look at: it went well, but nothing guaranteed it.</p>
+</Exercise>
+
+<Exercise
+  id="time" kind="choice"
+  options={[
+    { id: "average", text: "Straight-line kilometres divided by the average speed", why: "On a motorway you go faster than average: the true time can be lower than the estimate." },
+    { id: "top", text: "Straight-line kilometres divided by the highest speed allowed", right: true },
+    { id: "last", text: "The minutes the last driver took", why: "They may have met traffic: the quickest road could take less." },
+  ]}
+>
+Now you are not after the shortest road but the quickest one, by car. Which estimate of the minutes left is admissible?
+
+  <p slot="explain">A straight road at top speed: whoever keeps to the limits cannot take less. The estimate will often be too low, and that is fine: too low makes you look at more places, too high can make you take the wrong road.</p>
+</Exercise>
+
+<Deepen title="Why an admissible estimate is enough">
+
+Suppose A\* takes the goal by a road of 20 km, while there is one of 17. Here, suppose that A\* may take a place again, when it finds a shorter road to it. The road of 17 begins at the start, so one of its places is still in the list: the first one along it that is waiting to be taken. For that place `g` is the part already walked and `h`, which does not exceed the truth, is at most the part that is left: the sum is no more than 17. But then it was in front of the goal, which has 20 + 0, and it was its turn. The goal cannot be taken first.
+
+With the estimate multiplied by `w` a weaker guarantee remains. It has been proved for searches that, like ours, never take a place twice, if the original estimate is consistent (the condition explained just below; the straight line is): the road found is at most `w` times as long as the shortest. With 3 the limit is 3 × 17 = 51 km, and we found one of 25. People in a hurry often accept the trade.
+
+</Deepen>
+
+<Deepen title="The extra condition of our version">
+
+Our list never takes a place again once it has been taken. This calls for a slightly stronger condition, called consistency: between two linked places the estimate must not drop by more than the kilometres of the road that joins them.
+
+Here is a case where the estimate is admissible but not consistent. The roads are A–B of 1 km, A–C of 3, B–C of 1, C–D of 3, and we go from A to D. The estimates are 4 for B and 0 for all the others. None exceeds the truth. Yet from B to C you walk 1 km and the estimate drops by 4. A\* takes C with 3 km, before B; then it takes B, and finds that 2 are enough for C, but by now C has been taken. It finds 6 km instead of 5.
+
+There are two remedies. The first is to reopen a place when a shorter road to it is found: then it is enough for the estimate to be admissible. The second is to use a consistent estimate, and the straight line is one: by walking 5 km you cannot get closer by more than 5.
+
+</Deepen>
+
+## Five methods, one map
+
+| Method | What it takes first | What it guarantees |
+| --- | --- | --- |
+| Depth first | the last one found | a way, if there is one |
+| Breadth first | the first one found | the smallest number of roads to go along |
+| Dijkstra | the nearest to the start | the fewest kilometres of all |
+| Greedy | the lowest estimate | a way, if there is one |
+| A\* | the lowest sum | the fewest kilometres of all, if the estimate never exceeds the truth |
+
+They hold on a map with a finite number of places, keeping note of those already seen. For Dijkstra and A\*, moreover, no length may be negative. And our A\*, which never takes a place again, asks for one thing more: from a place to the next, the estimate must not drop by more than the kilometres of the road. The straight line obeys this. Now the map is yours.
+
+<Demo id="mappa" title="Change the map">
+Touch a road, or choose one from the menu: you can shorten it, lengthen it or close it. A road never becomes shorter than the straight line. You can also move the start and the goal. The five results follow at once; touch a method to see its steps again.
+</Demo>
+
+<Exercise id="lucky" kind="goal" demo="mappa" goal="lucky">
+Change the map until the greedy search finds the shortest road too.
+
+  <p slot="explain">One way is to close Spring–Tower: without that temptation the greedy search goes from Spring to Well and then to Bridge. It is not always wrong. It just does not promise to be right, and cannot tell by itself.</p>
+</Exercise>
+
+<Deepen title="Memory, and a third way">
+
+Depth-first search has a merit that the small map hides. If it does not note the places already seen, it only has to remember the road it is on and the forks left open: little memory, even when there are billions of roads. Breadth-first search has to keep a whole round of places in the list.
+
+The two merits can be joined: search depth first but stop at 1 step, then start again and stop at 2, then at 3. It looks like a waste, but if the roads multiply by 3, about two thirds of the work is in the last round. It is called iterative deepening.
+
+</Deepen>
+
+## The code
+
+The figures use a single search function. TypeScript and its signs are explained line by line in the lesson <LessonTitle id="che-cos-e-un-modello" />; here it is enough to recognise the ideas. The first function, `rank`, gives each place the number the list is ordered by: the lowest goes in front.
+
+- `method` is the name of the method, `g` the road walked, `h` the estimate.
+- `round` counts how many places have been taken. Whoever is found later has a higher number: with the minus sign, `-round`, it goes on top.
+- `if` carries out what follows only if the condition is true, `===` asks whether two things are equal, `return` hands over the result. The last line is for A\*.
+- `weight` is the weight of the estimate: normally 1. `*` is multiplication.
+
+<CodePanel
+  demo="citta" title="Five methods in five lines" source={model} region="rank" symbols={{ g: "g", h: "h" }}
+  params={[{ name: "weight", min: 0, max: 5, whole: true, label: "Weight of the estimate", hint: "The weight is a whole number from 0 to 5." }]}
+/>
+
+The number you can change above is the one A\* uses in the figure of the next section: try 3, and see how few crossings are enough and how many more metres it costs.
+
+<Deepen title="The whole search">
+
+- `list` is the frontier, `taken` the set of places already taken. `entry` prepares a line of the list: the place, where it was reached from, `g`, `h` and the number given by `rank`.
+- `while` repeats as long as the condition is true: here, as long as there is something in the list.
+- `list.shift()` removes the first of the list and hands it over: it is the place taken.
+- `yield` hands a step to the figure, and then the search goes on from there.
+- `for` goes through the roads that leave the place taken. `!taken.has(to)` reads “if it has not been taken already”.
+
+<CodePanel demo="citta" title="The search" source={model} region="search" />
+
+`insert` puts a line in its position. If the place was already in the list with a number lower or equal, it stays as it was; otherwise the old line is removed. Then the new one goes in before the first line with a higher number.
+
+<CodePanel demo="citta" title="The position in the list" source={model} region="insert" />
+
+</Deepen>
+
+## The streets of a real town
+
+These are the streets inside the walls of Lucca, in Tuscany: 472 places, counting crossings and dead ends, and 658 stretches of street. Lengths are in metres, bends included; the estimate is the straight line. The code is the same as before, without one more line.
+
+<Demo id="citta" title="On foot inside the walls of Lucca">
+Press play, and see which way the search spreads. At speed 4× it takes a few seconds. Then change the method, the start or the goal.
+</Demo>
+
+Street data: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, ODbL licence, downloaded on 23 December 2026. We kept the streets that have a name and are open to walkers; the network we made from them has the same licence.
+
+From Porta San Donato to Porta Elisa, from one end of the town to the other:
+
+| Method | Metres | Crossings looked at |
+| --- | --- | --- |
+| Depth first | 9721 | 207 |
+| Breadth first | 2519 | 337 |
+| Dijkstra | 1762 | 462 |
+| Greedy | 1894 | 39 |
+| A\* | 1762 | 212 |
+
+The breadth-first road has few stretches, 19, but long ones: for much of the way it follows the walls. A\* finds the same road as Dijkstra by looking at less than half the crossings. How much it saves depends on the estimate: here the straight line is 1422 metres against a true 1762, and the closer the estimate is to the truth, the fewer places are looked at.
+
+<Exercise
+  id="choose" kind="choice"
+  options={[
+    { id: "greedy", text: "The greedy search: 132 metres more and far fewer crossings", why: "For a stroll it would do. But here the shortest road has to be guaranteed, and on other maps the difference can be much larger." },
+    { id: "astar", text: "A\*", right: true },
+    { id: "breadth", text: "Breadth-first search, which has fewer stretches", why: "Fewer stretches does not mean fewer metres: here it is 757 more." },
+  ]}
+>
+A service that delivers on foot pays by the metre, and wants the shortest road for certain. Which method do you recommend?
+
+  <p slot="explain">Only Dijkstra and A\* guarantee the shortest road, and A\* finds it with less work, because the straight line never exceeds the truth.</p>
+</Exercise>
+
+<Deepen title="What a good estimate is worth: the eight tiles">
+
+Take one of the two furthest positions, 31 moves from the ordered one. Two easy estimates, both admissible:
+
+- How many tiles are out of place. Each needs at least one move.
+- For each tile, how many rows and how many columns separate it from its place, all added up. A move shifts one tile by a single step.
+
+| Estimate | Positions looked at |
+| --- | --- |
+| none | 181,440 |
+| tiles out of place | about 144,000 |
+| rows and columns | about 20,000 |
+
+The second estimate is never lower than the first, and the result shows it. The exact numbers depend on how ties in the list are settled.
+
+</Deepen>
+
+## In practice
+
+<InPractice checked="2026-12-23">
+
+<Library name="Dijkstra’s algorithm" url="https://doi.org/10.1007/BF01386390" kind="founding" task="The shortest road between two points of a network. Edsger Dijkstra, 1959.">
+
+Three pages in all, and two problems solved. The other is how to connect all the points with the least possible wire.
+
+</Library>
+
+<Library name="A*" url="https://doi.org/10.1109/TSSC.1968.300136" kind="founding" task="The shortest road with the help of an estimate. Peter Hart, Nils Nilsson and Bertram Raphael, 1968.">
+
+It was born at the Stanford Research Institute, where [Shakey](https://www.computerhistory.org/revolution/artificial-intelligence-robotics/13/289) was being built, the first mobile robot able to reason about its own actions. It was there to help it find its way.
+
+</Library>
+
+<Library name="NetworkX" url="https://networkx.org/" kind="today" status="active" version="3.7" task="Graphs in Python: paths, networks, measures.">
+
+The simplest choice for learning and for networks that are not huge. Without an estimate, `astar_path` uses 0, which makes it Dijkstra.
+
+</Library>
+
+<Library name="GraphHopper" url="https://github.com/graphhopper/graphhopper" kind="today" status="active" version="11.1" task="An engine that works out routes on OpenStreetMap maps, in Java.">
+
+It contains Dijkstra and A\*, also starting from both ends at once. To answer quickly over a whole country it prepares shortcuts in advance, with a method called contraction hierarchies.
+
+</Library>
+
+<Library name="Recast Navigation" url="https://github.com/recastnavigation/recastnavigation" kind="today" status="active" version="1.6.0" task="Moving the characters of video games, in C++.">
+
+It divides the floor into polygons and searches among them with A\*. In its code the estimate is the straight line multiplied by 0.999, so a touch lower.
+
+</Library>
+
+Here is our map in Python, a language widely used for working with data. `import` takes a <Concept id="libreria">library</Concept>. `places` holds the places with their two coordinates, `roads` the roads. `def` defines a function: here it is the estimate, and `math.dist` works out the straight line between two points. The lines with `graph` build the graph, `astar_path` searches, `print` shows the result. What follows `#` is a comment.
+
+```python
+import math
+import networkx as nx
+
+places = {
+    "Village": (0, 3), "Hut": (12, 4),
+    "Mill": (5, 6), "Bridge": (7, 4),
+    "Spring": (2, 0), "Pass": (10, 1),
+    "Tower": (6, 1), "Well": (4, 3),
+    "Pit": (1, 6), "Lake": (10, 6),
+}
+roads = [
+    ("Hut", "Pass", 4),
+    ("Pass", "Tower", 8),
+    ("Well", "Pit", 6),
+    ("Mill", "Pit", 4),
+    ("Mill", "Lake", 5),
+    ("Bridge", "Lake", 4),
+    ("Tower", "Well", 3),
+    ("Spring", "Tower", 9),
+    ("Village", "Pit", 8),
+    ("Bridge", "Well", 4),
+    ("Village", "Spring", 4),
+    ("Hut", "Bridge", 5),
+    ("Hut", "Lake", 7),
+    ("Bridge", "Pass", 6),
+    ("Spring", "Well", 4),
+]
+
+def estimate(a, b):
+    return math.dist(places[a], places[b])
+
+graph = nx.Graph()
+graph.add_weighted_edges_from(roads)
+
+road = nx.astar_path(graph, "Village", "Hut", heuristic=estimate)
+print(road)  # ['Village', 'Spring', 'Well', 'Bridge', 'Hut']
+print(nx.path_weight(graph, road, "weight"))  # 17
+```
+
+We ran it on 23 December 2026 with NetworkX 3.7 and Python 3.13. Here the estimate has decimals; the result is the same.
+
+</InPractice>
+
+## Where it comes from, where it leads
+
+Prolog searched blindly. You have seen that changing the order of a list is enough to gain a guarantee, and that an estimate, if it never exceeds the truth, saves work and takes nothing away from the result.
+
+| Question | Without an estimate | With an estimate |
+| --- | --- | --- |
+| What it needs | only the map | someone who can estimate what is left |
+| Where it looks | all around | towards the goal |
+| Example | Dijkstra | A\* |
+
+The limit is the estimate itself. For roads there is the straight line: a person thought of it, and it works. For other problems nobody knows how to write a good one.
+
+### What to read now
+
+This lesson ends the course <CourseTitle of="ricerca" />. The next one is the first of the course <CourseTitle of="albero-decisionale" />. Up to here the rules, the kilometres and the estimates came from us: from there on, the numbers are worked out from examples.
+
+### How the method evolves
+
+In chess or draughts there is an opponent, and you do not choose the road alone: each fork of yours is followed by one of theirs. The machine still searches, but supposing that the other always picks what is worst for you. There too the positions are too many to look at them all, and an estimate of who is ahead is needed. For a long time people wrote it. Today, in the strongest programs, the estimate is learned from data.

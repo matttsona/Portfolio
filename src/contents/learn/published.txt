@@ -1,0 +1,15 @@
+# Every address of the course ever published, one per line: /learn/ai/<course>/<lesson>
+# When a lesson is published the build stops and gives the line to add here.
+# A line stays for good: readers may have kept the address. If its lesson moves, changes name or is removed, the
+# build says how to make the old address lead to the new one. (Only the line of a lesson that never went online can go.)
+/learn/ai/fondamenti/che-cos-e-un-modello
+/learn/ai/fondamenti/valutare-un-modello
+/learn/ai/fondamenti/tipi-di-errore
+/learn/ai/ai-simbolica/fatti-e-regole
+/learn/ai/ai-simbolica/ricerca
+/learn/ai/machine-learning/regressione-lineare
+/learn/ai/machine-learning/discesa-del-gradiente
+/learn/ai/machine-learning/albero-decisionale
+/learn/ai/machine-learning/foresta-casuale
+/learn/ai/machine-learning/gradient-boosting
+/learn/ai/machine-learning/k-means

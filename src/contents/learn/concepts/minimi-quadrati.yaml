@@ -1,0 +1,7 @@
+name:
+  it: Minimi quadrati
+  en: Least squares
+reminder:
+  it: "Il metodo che sceglie la retta con la somma dei quadrati dei residui più bassa. Per una retta c’è una formula che la trova subito."
+  en: "The method that chooses the line with the lowest sum of squared residuals. For a line, a formula finds it at once."
+home: regressione-lineare

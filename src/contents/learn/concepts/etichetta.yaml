@@ -1,0 +1,7 @@
+name:
+  it: Etichetta
+  en: Label
+reminder:
+  it: "La risposta giusta associata a un dato, come la specie del pinguino. Durante l’apprendimento serve da confronto."
+  en: "The right answer attached to a data point, such as the penguin’s species. Learning compares predictions with it."
+home: che-cos-e-un-modello

@@ -1,0 +1,125 @@
+---
+import { render } from "astro:content";
+import type { ChapterView } from "../../contents/manifest/query";
+import { t } from "../../i18n";
+import Localized from "./Localized.astro";
+import BodyH3 from "./BodyH3.astro";
+import BodyH4 from "./BodyH4.astro";
+
+interface Props {
+  view: ChapterView;
+}
+const { view } = Astro.props;
+const components = { h2: BodyH3, h3: BodyH4 };
+const en = view.text.en;
+const it = view.text.it;
+const EnBody = en ? (await render(en.entry)).Content : undefined;
+// Untranslated chapter: the English text is shown in the Italian slot, flagged with lang="en".
+const ItBody = it ? (await render(it.entry)).Content : EnBody;
+---
+
+<section id={String(view.n)} class="chapter" data-chapter-n={view.n} data-written={String(view.written)}>
+  <p class="number">
+    <Localized it={`${t("manifest.chapterLabel", "it")} ${view.n}`} en={`${t("manifest.chapterLabel", "en")} ${view.n}`} />
+  </p>
+  {
+    en ? (
+      <>
+        <Localized as="h2" it={it?.title} en={en.title} />
+        <Localized as="p" class="summary" it={it?.summary} en={en.summary} />
+        <div class="body" data-locale="it" lang={it ? undefined : "en"}>
+          {ItBody && <ItBody components={components} />}
+        </div>
+        <div class="body" data-locale="en">
+          {EnBody && <EnBody components={components} />}
+        </div>
+      </>
+    ) : (
+      <p class="pending">
+        <Localized it={t("manifest.inPreparation", "it")} en={t("manifest.inPreparation", "en")} />
+      </p>
+    )
+  }
+</section>
+
+<style>
+  .chapter {
+    scroll-margin-top: 0;
+    padding-block: 3rem;
+    border-top: 1px solid var(--line);
+  }
+  .number {
+    margin: 0 0 0.75rem;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .chapter :global(h2) {
+    margin: 0 0 1rem;
+    font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+    font-weight: 400;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+  .chapter :global(.summary) {
+    margin: 0 0 2rem;
+    color: var(--muted);
+    font-size: 1.125rem;
+    line-height: 1.55;
+  }
+  .pending {
+    margin: 0;
+    color: var(--muted);
+  }
+  .body {
+    font-size: clamp(1.0625rem, 0.95rem + 0.45vw, 1.25rem);
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+  }
+  .body :global(h3) {
+    margin: 2.25rem 0 0.75rem;
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+  .body :global(h4) {
+    margin: 1.75rem 0 0.5rem;
+    font-size: 1.0625rem;
+    font-weight: 700;
+  }
+  .body :global(p),
+  .body :global(ul),
+  .body :global(ol) {
+    margin: 0 0 1.25em;
+  }
+  .body :global(ul),
+  .body :global(ol) {
+    padding-left: 1.25rem;
+  }
+  .body :global(li) {
+    margin-bottom: 0.5rem;
+  }
+  .body :global(a) {
+    color: var(--foreground);
+    text-underline-offset: 3px;
+  }
+  .body :global(blockquote) {
+    margin: 1.5rem 0;
+    padding-left: 1rem;
+    border-left: 1px solid var(--line);
+    color: var(--muted);
+  }
+  .body :global(table) {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    border-collapse: collapse;
+  }
+  .body :global(th),
+  .body :global(td) {
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--line);
+    text-align: left;
+  }
+</style>

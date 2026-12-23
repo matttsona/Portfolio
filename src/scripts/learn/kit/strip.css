@@ -1,0 +1,38 @@
+/* The key to a drawing's marks (strip.ts). */
+.marks-key span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.marks-key .mark {
+  box-sizing: border-box;
+  flex: none;
+  width: 11px;
+  height: 11px;
+  color: var(--muted);
+}
+.marks-key .mark.strong,
+.marks-key [data-lit] .mark {
+  color: inherit;
+}
+.marks-key .mark-disc {
+  border-radius: 50%;
+  background: currentColor;
+}
+.marks-key .mark-square {
+  background: currentColor;
+}
+.marks-key .mark-frame {
+  border: 2px solid currentColor;
+}
+.marks-key .mark-ring {
+  border: 2px solid currentColor;
+  border-radius: 50%;
+}
+.marks-key .mark-cross {
+  background: linear-gradient(45deg, transparent 43%, currentColor 43% 57%, transparent 57%), linear-gradient(-45deg, transparent 43%, currentColor 43% 57%, transparent 57%);
+}
+.marks-key .mark-shade {
+  width: 18px;
+  background: radial-gradient(currentColor 1px, transparent 1.2px) 0 0 / 4px 4px;
+}

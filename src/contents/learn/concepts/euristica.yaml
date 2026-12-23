@@ -1,0 +1,7 @@
+name:
+  it: Euristica
+  en: Heuristic
+reminder:
+  it: "Una stima, facile da calcolare, di quanto manca all’arrivo. Dice alla ricerca da che parte guardare prima."
+  en: "An estimate, easy to work out, of what is left to the goal. It tells the search where to look first."
+home: ricerca

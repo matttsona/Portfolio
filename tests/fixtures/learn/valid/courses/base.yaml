@@ -1,0 +1,5 @@
+title: { it: base, en: base }
+description: { it: base, en: base }
+position: 1
+lessons: [rule, tree, secret, old]
+moved: [kernel]

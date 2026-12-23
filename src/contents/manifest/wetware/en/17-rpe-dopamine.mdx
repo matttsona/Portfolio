@@ -1,0 +1,100 @@
+---
+chapter: rpe-dopamine
+title: "Reward Prediction Error and Dopamine: What Learning Models Can and Cannot Say About a Dish of Neurons"
+summary: "Neurons that release dopamine are widely held to signal the difference between the reward expected and the reward received, and this idea is among the best-supported models of learning in animals. It has not been shown in cultured neurons or organoids. The DishBrain experiment taught cultures without any reward signal, one company has released dopamine as a reward on organoids, and this chapter explains what that does and does not mean for welfare."
+priority: foundational
+tags: [rpe-dopamine, reward-prediction-error, dopamine, reinforcement-learning, distributional-rl, in-vitro, dishbrain, valence, welfare]
+related: [consciousness-dilemma, dual-use, epistemic-status, active-inference, dynamical-systems, synthesis]
+version: "0.1"
+updatedAt: 2026-12-17
+status: draft
+part: 2
+---
+
+*The models in this part are among the best theoretical paradigms available today for thinking about mind, information and computation. None is scientifically proven, some are strongly contested, and none can tell us with certainty whether a given piece of living tissue can feel anything.*
+
+**Evidence status: consolidated.** Among the best-supported models of learning, but not shown in vitro.
+
+"Reward" is a loaded word in a manifesto about living computers. In everyday speech a reward is something that feels good. In learning theory it is a number that tells a system which outcomes to seek, and nothing more. This chapter keeps the two apart. It describes the idea that dopamine neurons signal a reward prediction error, the evidence for it and the challenges to it, what has and has not been shown in cultured neurons, and what that means for the welfare provisions of Part I.
+
+## The idea in plain words
+
+A learner that predicts rewards can improve its predictions by looking at its mistakes. If it expected a small reward and got a large one, the difference is positive and it should raise its expectation. If it expected a reward and got none, the difference is negative. That difference is a reward prediction error, or RPE. The most widely accepted model of reward learning, as a 2022 paper in *Science* describes it, is temporal-difference reinforcement learning, which updates predictions this way, step by step through a trial.
+
+The dopamine hypothesis says that neurons in the midbrain that release dopamine carry this error to the rest of the brain. A 2004 paper on cultured cortical networks summarises the observation behind it in one sentence: these neurons are reported to be transiently activated by surprising events, "such as novel stimuli, salient sensory stimuli, unexpected primary rewards, and arbitrary stimuli that are associated with primary rewards", and so to report an error in the prediction of the stimulus. The list includes novelty and salience, which a pure reward reading does not cover.
+
+Three limits belong to the idea from the start.
+
+- **It is a model of a signal.** It says what a set of neurons computes and how that drives learning. It does not say whether anything is felt.
+- **It is a model of an intact circuit.** It describes dopamine neurons in a brain, with the regions that send them information and the regions that receive their output. A culture of cortical neurons has none of that.
+- **"Reward" is a technical term.** A reward in a reinforcement-learning algorithm is a variable. A system can be trained with one and have no experience at all.
+
+## Key papers
+
+**Schultz, Dayan and Montague, 1997.** "A neural substrate of prediction and reward", *Science* 275(5306), 1593–1599 (14 March 1997). The review that tied a body of recordings in monkeys to learning theory. The authors of this manifesto read only the bibliographic record and a summary of the abstract, from Crossref, and not the full text. The summary says that behavioural studies suggest learning is driven by changes in expectations about salient events such as rewards and punishments, that recordings had identified primate dopamine neurons whose output appears to signal errors in the prediction of rewarding events, and that the authors argue these findings fit quantitative theories of adaptive optimising control.
+
+**Dabney and colleagues, 2020.** "A distributional code for value in dopamine-based reinforcement learning", *Nature* 577(7792), 671–675 (online 15 January 2020). The authors propose that dopamine neurons do not all carry the same error. Each would carry a different prediction, some more optimistic and some more pessimistic, and together they would describe the whole range of possible rewards. They tested this in mice, in optogenetically identified dopamine neurons of the ventral tegmental area. In a task with seven reward sizes, the "reversal point", the reward size at which a neuron's response turns from below to above baseline, varied widely across the 40 neurons analysed from five animals. In a second task, among 31 neurons from five animals, 10 were significantly optimistic and 9 significantly pessimistic about the same cue. The authors argue that this diversity contradicts the simple form of the theory, in which all dopamine neurons carry the same signal. The paper re-analyses recordings first reported by Eshel and colleagues. The authors of this manifesto read the open PubMed Central text through a fetch tool and checked the counts in the Methods. These say six mice were trained on the reward-size task but list cells from five, and the decoding section pools data "across the six animals". Six trained and five recorded is the likely reading. The paper does not say. The paper itself says the mechanism is unknown and that the link to human reward learning is speculative.
+
+**Jeong and colleagues, 2022.** "Mesolimbic dopamine release conveys causal associations", *Science* 378(6626), eabq6740 (23 December 2022). The abstract, read in the author manuscript hosted by eScholarship, reports that dopamine release conveys causal associations "but not RPE, thereby challenging the dominant theory of reward learning". The experiments measured dopamine release in the nucleus accumbens of mice with fibre photometry. The authors of this manifesto read the abstract, the opening, parts of the results and the discussion in text extracted from the PDF.
+
+**Mikhael, Kim, Uchida and Gershman, 2022.** "The role of state uncertainty in the dynamics of dopamine", *Current Biology* 32(5), 1077–1087. A defence of the RPE hypothesis against one challenge: dopamine signals that ramp up as an animal nears a reward, where the model predicts error signals that fade with learning. The authors argue that sensory feedback on the way to the reward makes a persistent ramping error what a learner needs. Read as the author manuscript on PubMed Central (first 100,000 of about 148,000 characters) through a fetch tool.
+
+## What it predicts and how it is tested
+
+The hypothesis makes concrete predictions about the signal. Dopamine neurons should respond when a reward is better than expected, stay near baseline when it matches expectations and fall when it is worse. As a cue comes to predict a reward, the response should shift to the cue. A test records these neurons, or the dopamine released from them, while an animal learns a task, using optogenetic tagging (Dabney and colleagues) or fluorescent sensors of dopamine release (Jeong and colleagues).
+
+The distributional model adds a testable prediction: neurons should differ in their reversal points. The causal-association model of Jeong and colleagues predicts different dopamine dynamics from the RPE model in experiments that separate a cue's predictive value from its causal role, and the authors report that their data fit the causal-association model.
+
+For living computers the relevant question is a different one. The RPE hypothesis predicts nothing about a culture without dopamine neurons, and it would predict something about one that has them only if the circuit around them were present.
+
+## Evidence and criticism
+
+**What is well supported.** Recordings in monkeys (the 1997 review) and in mice (the later papers read here) have tied dopamine neurons to a signal that depends on prediction. The 2020 distributional result refines the idea. It does not overturn it. Even Jeong and colleagues, who challenge the model, say it "has been successful at explaining" dopamine activity in cell bodies and release in the nucleus accumbens.
+
+**What is contested.** The sources read disagree on what dopamine release in the striatum signals.
+
+- Mikhael and colleagues (*Current Biology*, online 2 February 2022) defend the RPE hypothesis against one earlier challenge, ramping dopamine. They argue, from a model and from mouse experiments, that ramping dopamine fits an RPE once state uncertainty is included. This paper does not answer Jeong and colleagues, which appeared later.
+- Jeong and colleagues (*Science*, 23 December 2022) report that, in their mouse experiments, accumbens dopamine release tracks the retrospective causal link between cue and reward and not an RPE.
+- Qian and colleagues (*Nature Neuroscience* 28(6), 1280–1292, online 18 March 2025) answer that model directly. In a task in mice in which uncued rewards were added, ventral striatal dopamine responses "conflict with" the causal learning model (ANCCR), "but can be explained by temporal difference (TD) learning models equipped with an appropriate intertrial interval state representation". The authors of this manifesto read the abstract only, from PubMed.
+
+The papers disagree on what the same kind of dopamine release signals. All three are peer-reviewed. The 2025 paper is the most recent and tests the 2022 claim directly, which makes it the more informative on that point, but its authors include Uchida and Gershman, who also wrote the 2022 defence and who work within the TD framework, so the question is not closed. The authors of this manifesto did not check for a reply from Jeong's group. A reader should treat the RPE account as the leading model, not as a closed question.
+
+**What the in vitro work shows.** Five sources were read, and none shows an RPE.
+
+- **The DishBrain paper** (Kagan and colleagues, *Neuron*, 2022; chapters 1 and 3) taught cultures to play a game with feedback that was predictable after a hit and unpredictable after a miss. The authors of this manifesto searched the full text of the paper, on PubMed Central, and found no occurrence of dopamine, reward, reinforcement, punishment or aversive. The framework is the free-energy principle (chapter 16). A 2025 follow-up from the same group (Khajehnejad and colleagues, *Cyborg and Bionic Systems*, 4 August 2025) compares cultures with three deep reinforcement-learning algorithms and, in the part read, describes the feedback as predictable and unpredictable patterns and not as reward. The authors of this manifesto read the abstract and the first part of that paper.
+- **Shahaf and Marom, 2001** (*Journal of Neuroscience* 21(22), 8782–8788). Cultured rat cortical networks learned to produce a chosen response when stimulation stopped as soon as the response appeared. The authors call the removal of the stimulus the reward, and describe the learning as occurring "without the involvement of a neural rewarding entity". They argue that a separate reward mechanism is not needed: the behavioural concept of reward can be seen as the removal of the drive that sustains exploration. The authors of this manifesto read the full text through a fetch tool. In the experiments described, eight of 16 selective-learning trials showed learning and eight did not.
+- **Eytan and colleagues, 2004** (*Journal of Neurophysiology* 92, 1817–1824). Dopamine added to cultured cortical networks dispersed correlations between neurons while preserving their overall distribution, and the authors conclude that dopamine enhances changes in network connectivity. The authors of this manifesto read the abstract, the introduction and the methods in text from the PDF. This is a pharmacological effect on a culture. It is not a culture computing an error.
+- **FinalSpark, 2024.** Jordan, Kutter, Comby, Brozzi and Kurtys describe the company's Neuroplatform in *Frontiers in Artificial Intelligence* 7 (a Technology and Code article, 2 May 2024). All the authors are FinalSpark employees. In section 5.3 they ran a closed loop in which, as they write, "dopamine is used to reward the network when more spikes are elicited by the same stimulation". Caged dopamine was released by 365 nm light for 800 ms, repeated 240 times over about five hours. They report that "a general increase in the number of elicited spikes can be observed", say it is "obviously not possible to establish causality" from this one run, and present it as a demonstration of the platform's flexibility. It is a reward-like signal delivered to organoids. It is not a measurement of a prediction error, and no learning is claimed. The authors of this manifesto read the sections on uncaging in the full text.
+- **The authors' own searches** found no peer-reviewed study that measures a dopamine reward prediction error in a culture or an organoid. A search is not a proof of absence. The closest other items found (a reviewed preprint on reinforcement-learning control of cultured networks, and work on dopamine-releasing assembloids) were not opened or did not test this.
+
+## What it would imply for organoids
+
+Three points follow. The first two are findings from the sources above. The third is a step the manifesto takes.
+
+First, learning in a dish does not need an RPE. The two best-known culture experiments used predictability and the removal of stimulation, not a dopamine-like reward signal. Calling either "reward learning" is a choice of words. Chapter 3 draws the same line for "sentience".
+
+Second, a reward-like design on cultures is not new. Chemical dopamine has been added to cultures, as Eytan and colleagues did, to the medium or locally, and FinalSpark has released it in a closed loop as a "reward" (above). Electrical patterns standing for reward are another option. Whether any of these acts as the model describes is open. A culture without midbrain circuitry has no obvious way to compute and broadcast an error. Whether a dopamine-releasing midbrain organoid could is not known.
+
+Third, welfare. The word "reward" in a protocol invites a reading in which the culture is pleased, and "punishment" one in which it suffers. The sources give no basis for either. They also give no basis for the opposite claim, that these signals are harmless. Chapter 3 (principle 3.5) names reward signals, with aversive and unpredictable stimulation, among the methods to scrutinise most closely, and chapter 7 (principle 7.5) puts aversive training in the highest-risk class. This chapter applies chapter 3's good practice, to justify any use of reward signals and have it reviewed independently, to dopamine-based designs. Such designs exist already (above). They use the same chemical that in animals is tied to learning from outcomes, which is a reason for independent review before use, because the model is the best account we have of why that chemical matters to animals. The reason is the manifesto's inference, not a finding. It is not an accusation: the FinalSpark paper presents its experiment as a platform demonstration and does not claim that the organoid experienced a reward.
+
+## Right use and misuse
+
+**Right use**
+
+- Use the RPE model to describe a signal, with the species, the cell type and the task stated.
+- Say "reward" for a variable in an algorithm or an experimental event, and say what it was.
+- Say what a culture was shown to do, such as learn a task with predictable feedback, and not what it felt.
+- State when a design borrows the model's vocabulary without its circuit.
+
+**Misuse**
+
+- Reading "reward" or "punishment" in a protocol as pleasure or pain.
+- Taking a mouse recording as evidence about a dish, or a dish result as evidence about dopamine.
+- Taking the absence of an RPE in cultures as evidence that nothing is felt. The model was never a test for experience.
+- Treating the model as closed. Its leading challengers are recent, and the debate is open.
+
+## Epistemic status
+
+**Evidence status: consolidated.** Among the best-supported models of learning, but not shown in vitro.
+
+The label rests on the weight of the animal evidence and on its position as the leading model, in papers that both defend and challenge it. The nuance rests on the five in vitro sources above, none of which reports a dopamine RPE. The label covers the central claim, that dopamine neurons carry a signal linked to prediction error. It does not cover the exact form of the signal in each brain region, which is contested, as the 2022 and 2025 papers show. The authors read the Schultz paper only in summary, the Dabney, Jeong, Mikhael and FinalSpark papers in part, and the Qian paper in abstract only. They did not read the supplementary material of Jeong, and did not check for replies to Qian. The label is an AI's editorial judgement and has not been reviewed by an independent expert.

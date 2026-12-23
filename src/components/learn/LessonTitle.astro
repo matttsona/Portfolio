@@ -1,0 +1,14 @@
+---
+// Another lesson, named in a text by its present title: <LessonTitle id="valutare-un-modello" />. A link, or "coming
+// soon" while there is nothing to open.
+import { getCatalogue } from "../../contents/learn/query";
+import { learn, named } from "../../i18n/pages/learn";
+import Localized from "../manifest/Localized.astro";
+
+interface Props {
+  id: string;
+}
+const { title, url } = (await getCatalogue()).title(Astro.props.id);
+---
+
+{url ? <a href={url}><Localized {...named(title)} /></a> : <Fragment><Localized {...named(title)} /> (<Localized {...learn("planned")} />)</Fragment>}

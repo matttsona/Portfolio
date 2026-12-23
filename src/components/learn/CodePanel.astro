@@ -1,0 +1,243 @@
+---
+// The code that runs in a demo: a region of the very module the demo imports, cut out at build time
+// (scripts/learn/kit/code.ts), so it is there without JavaScript too. The default values of the named parameters
+// are inputs tied to the demo's store (panel.ts). A region, a name or a symbol that is not there stops the build.
+import { localize, t } from "../../i18n";
+import { codeTokens, region as cut } from "../../scripts/learn/kit/code";
+import { checkLimits } from "../../scripts/learn/kit/limits";
+
+interface Param {
+  /** The parameter's name in the code, and its key in the demo's store. */
+  name: string;
+  /** What it is, for those who do not see the code. */
+  label: string;
+  /** What it accepts, said when it is given something else. */
+  hint: string;
+  /** Both are required: a value without a limit can hold the page. For a list, they are the limits of each of its values. */
+  min?: number;
+  max?: number;
+  /** Whole numbers only. */
+  whole?: boolean;
+  /** For a list: the fewest and the most values (1 and 200, if left out). */
+  least?: number;
+  most?: number;
+}
+interface Props {
+  /** The demo it runs in: its short id, "<name>". The page adds the lesson ("<lesson>/<name>" is kept as it is). */
+  demo: string;
+  title: string;
+  /** The module's text: import source from "./demos/…/algorithm.ts?raw". */
+  source: string;
+  /** The part shown: from "// #region name" to "// #endregion". */
+  region: string;
+  params?: Param[];
+  /** Name in the code → symbol in the formula. */
+  symbols?: Record<string, string>;
+}
+const { demo, title, source, region, params = [], symbols } = Astro.props;
+const code = cut(source, region);
+const tokens = codeTokens(code, { params: params.map(({ name }) => name), symbols });
+const yields = tokens.some(({ kind, text }) => kind === "word" && text === "yield");
+const paramOf = (name: string) => params.find((param) => param.name === name)!;
+for (const { param, list, text } of tokens) {
+  if (param) checkLimits(param, text, list === true, paramOf(param));
+}
+const attributes = (name: string, list = false) => {
+  const { label, min, max, whole, least, most } = paramOf(name);
+  return { "data-param": name, "aria-label": label, "data-list": list ? "" : undefined, "data-min": min, "data-max": max, "data-whole": whole ? "" : undefined, "data-least": least, "data-most": most };
+};
+---
+
+<div class="code" data-code-of={demo.includes("/") ? demo : `${Astro.params.lesson}/${demo}`}>
+  <div class="head">
+    <p class="label" {...localize("learnKit.code")}>{t("learnKit.code")}</p>
+    <p class="title">{title}</p>
+    {params.length > 0 && <p class="note" {...localize("learnKit.codeRuns")}>{t("learnKit.codeRuns")}</p>}
+  </div>
+  <pre tabindex="0" role="region" aria-label={title}><code>{tokens.map((token) => token.param ? <input type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value={token.text} style={`--chars: ${token.text.length}`} disabled {...attributes(token.param, token.list)} /> : token.symbol ? <span data-symbol={token.symbol}>{token.text}</span> : token.kind === "plain" ? token.text : <span class={token.kind}>{token.text}</span>)}</code></pre>
+  {
+    (params.length > 0 || yields) && (
+      <div class="foot">
+        <div class="notes">
+          <div role="status" data-panel-problem>
+            {params.map(({ name, hint }) => <p class="problem" data-problem={name} hidden>{hint}</p>)}
+            <p class="problem" data-panel-dead hidden {...localize("learnKit.codeDead")}>{t("learnKit.codeDead")}</p>
+          </div>
+          {tokens.some(({ list }) => list) && <p {...localize("learnKit.codeLists")}>{t("learnKit.codeLists")}</p>}
+          {yields && <p><code>yield</code> <span {...localize("learnKit.codeYield")}>{t("learnKit.codeYield")}</span></p>}
+        </div>
+        {params.length > 0 && <button type="button" disabled data-panel-reset {...localize("learnKit.codeReset")}>{t("learnKit.codeReset")}</button>}
+      </div>
+    )
+  }
+</div>
+
+<style>
+  .code {
+    margin: 2.5rem 0;
+    border: 1px solid var(--line);
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+  .code .head {
+    padding: 1.25rem 1.25rem 1rem;
+  }
+  .code .label {
+    margin: 0 0 0.5rem;
+    color: var(--muted);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+  .code .title {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .code .note {
+    max-width: 68ch;
+    margin: 0.5rem 0 0;
+    color: var(--muted);
+  }
+  .code .notes {
+    flex: 1 1 20rem;
+    max-width: 68ch;
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+  .code .notes p {
+    margin: 0 0 0.25rem;
+  }
+  .code .notes code {
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+    font-weight: 700;
+  }
+  .code pre {
+    margin: 0;
+    padding: 1.25rem;
+    overflow-x: auto;
+    border-block: 1px solid var(--line);
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    line-height: 1.9;
+    white-space: pre;
+    tab-size: 2;
+  }
+  .code pre:last-child {
+    border-bottom: 0;
+  }
+  .code pre:focus-visible {
+    outline: 2px solid var(--foreground);
+    outline-offset: -2px;
+  }
+  .code code {
+    font: inherit;
+  }
+  .code .word {
+    font-weight: 700;
+  }
+  .code .comment {
+    color: var(--muted);
+    font-style: italic;
+  }
+  .code input {
+    box-sizing: content-box;
+    width: calc(var(--chars) * 1ch);
+    min-width: 2ch;
+    max-width: none;
+    margin: 0 2px;
+    padding: 0.125rem 0.375rem;
+    border: 1px solid var(--muted);
+    border-radius: 0;
+    background: color-mix(in srgb, var(--foreground) 6%, transparent);
+    color: var(--foreground);
+    font-family: inherit;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .code input:focus-visible {
+    outline: 2px solid var(--foreground);
+    outline-offset: 1px;
+  }
+  .code input[aria-invalid="true"] {
+    border-style: dashed;
+    border-color: var(--foreground);
+  }
+  /* (iOS zooms the page into a smaller field.) */
+  @media (pointer: coarse) {
+    .code input {
+      margin-block: 3px;
+      padding-block: 0.5rem;
+      font-size: 1rem;
+    }
+  }
+  .code .foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    padding: 1rem 1.25rem;
+  }
+  .code .notes .problem {
+    color: var(--foreground);
+    font-weight: 700;
+  }
+  .code .foot button {
+    min-height: 44px;
+    margin: 0 0 0 auto;
+    padding: 0 14px;
+    border: 1px solid var(--line);
+    border-radius: 0;
+    background: transparent;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition:
+      background-color 200ms var(--ease-out),
+      border-color 200ms var(--ease-out),
+      color 200ms var(--ease-out);
+  }
+  .code .foot button:disabled {
+    color: var(--rail-tick);
+    cursor: default;
+  }
+  @media (hover: hover) {
+    .code .foot button:not(:disabled):hover {
+      border-color: var(--foreground);
+      background: var(--foreground);
+      color: var(--background);
+    }
+  }
+  .code .foot button:focus-visible {
+    outline: 2px solid var(--foreground);
+    outline-offset: 3px;
+  }
+  @media (max-width: 767.98px) {
+    .code .head,
+    .code pre {
+      padding: 1rem;
+    }
+    .code .foot {
+      padding: 1rem;
+    }
+    /* Above the notes: a hint that goes as the field is left would move it from under the finger. */
+    .code .foot button {
+      order: -1;
+    }
+  }
+  @media (scripting: none) {
+    .code .foot button,
+    .code .head .note {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,7 @@
+name:
+  it: Pendenza
+  en: Slope
+reminder:
+  it: "Di quanto cambia la risposta di una retta quando la misura aumenta di 1. Se è negativa, la retta scende."
+  en: "How much a line’s answer changes when the measurement goes up by 1. If it is negative, the line goes down."
+home: regressione-lineare

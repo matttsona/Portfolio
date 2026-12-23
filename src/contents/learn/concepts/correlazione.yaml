@@ -1,0 +1,7 @@
+name:
+  it: Correlazione
+  en: Correlation
+reminder:
+  it: "Due misure che si muovono insieme. Da sola non dice se una è la causa dell’altra."
+  en: "Two measurements that move together. On its own it does not say whether one causes the other."
+home: regressione-lineare

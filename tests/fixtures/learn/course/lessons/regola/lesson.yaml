@@ -1,0 +1,11 @@
+title: { it: Una regola con un numero aperto, en: A rule with an open number }
+summary: { it: "Da una soglia scelta a mano a una soglia scelta dai dati.", en: "From a threshold chosen by hand to one chosen by the data." }
+status: published
+version: 2
+minutes: 12
+explains: [soglia]
+terms: { mezzo: { name: { it: Punto di mezzo, en: Midpoint }, definition: { it: "La metà fra due valori vicini.", en: "Halfway between two neighbouring values." } } }
+sources:
+  - { title: "Very Simple Classification Rules Perform Well on Most Commonly Used Datasets", url: "https://doi.org/10.1023/A:1022631118932", kind: paper, checked: 2026-12-22 }
+  - { title: "Decision Trees, scikit-learn User Guide", url: "https://scikit-learn.org/stable/modules/tree.html", kind: docs, checked: 2026-12-20 }
+checked: 2026-12-22

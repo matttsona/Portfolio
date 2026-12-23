@@ -1,0 +1,16 @@
+---
+// Every lesson that can be read, and the old addresses of the ones that moved or were retired. The call to
+// getCatalogue() is also what makes the build check the course.
+import LessonPage from "../../../../components/learn/LessonPage.astro";
+import { lessonPaths } from "../../../../contents/learn/catalogue";
+import { getCatalogue } from "../../../../contents/learn/query";
+
+export async function getStaticPaths() {
+  return lessonPaths(await getCatalogue());
+}
+
+const { props } = Astro;
+if ("redirect" in props) return Astro.redirect(props.redirect);
+---
+
+<LessonPage id={props.id} />

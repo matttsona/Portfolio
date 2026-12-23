@@ -1,0 +1,7 @@
+name:
+  it: Previsione
+  en: Prediction
+reminder:
+  it: "La risposta che il modello dà per un dato. Può essere sbagliata: per questo si confronta con l’etichetta."
+  en: "The answer the model gives for a data point. It can be wrong, so it is compared with the label."
+home: che-cos-e-un-modello

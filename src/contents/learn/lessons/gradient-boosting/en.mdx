@@ -1,0 +1,422 @@
+import model from "./model.ts?raw";
+
+In <LessonTitle id="foresta-casuale" /> each tree grows on its own, and none knows what the others got wrong. Here the trees stand in a row: each one looks at the errors that are left and corrects a piece of them. When your data sit in a table, this is often the method to try first.
+
+## Try it by hand
+
+Back to the rental bikes of Seoul, from the lesson <LessonTitle id="regressione-lineare" />. The line failed on hot days: above 25 degrees rentals drop, and a line cannot bend. Here are six real days without rain, two of them very hot. The numbers are rounded.
+
+| Mean temperature, °C | Bikes rented, thousands |
+| --- | --- |
+| −4 | 7 |
+| 6 | 19 |
+| 14 | 27 |
+| 22 | 31 |
+| 29 | 28 |
+| 31 | 20 |
+
+The simplest answer is always the same: the mean. The bikes add up to 132, and 132 / 6 = 22. It is often far off, but we know by how much. The <Concept id="residuo">residual</Concept> of each day is the true number minus the prediction: −15, −3, 5, 9, 6 and −2.
+
+Now the idea of the lesson. Those residuals are numbers, just like the bikes. We can have them learned by another model, a very small one: a tree with a single question, “is it at least so many degrees?”. It is called a <Term id="ceppo">stump</Term>. It gives one number to those who answer no, and another to those who answer yes.
+
+Which number? The mean of the residuals in that group, because the mean is the answer with the lowest sum of squares. A tree that answers with a mean in each leaf is called a <Term id="albero-di-regressione">regression tree</Term>.
+
+<Demo id="a-mano" title="Where to cut" manual>
+The dashes are the mean, the numbers beside the days are the residuals. Choose the cut: the solid line is the corrected mean, on the left and on the right. Below you read the sum of squares of the residuals, before and after the correction.
+</Demo>
+
+<Exercise id="first" kind="goal" demo="a-mano" goal="first">
+Find the cut that leaves the lowest sum of squares.
+
+  <p slot="explain">It is 1 degree: the sum goes from 380 down to 110. The day at −4 degrees has the largest residual, and setting it apart removes the biggest error. With 10 degrees 137 is left. The algorithm does the same: it tries every cut and keeps the best, as in the lesson <LessonTitle id="albero-decisionale" />, with the sum of squares in place of the Gini index.</p>
+</Exercise>
+
+## Correcting a piece at a time
+
+The best stump says: below 1 degree −15, above it +3. We could add the whole correction to the mean. Instead we add only a part of it, here half: this is the <Term id="quota">share</Term>, a number between 0 and 1 that you choose. Its usual name is the <Concept id="tasso-di-apprendimento">learning rate</Concept>. You will soon see why it pays to be careful.
+
+At −4 degrees the prediction becomes 22 + 0.5 × (−15) = 14.5. On the other days, 22 + 0.5 × 3 = 23.5. The residuals are smaller now, but they are still there. So we start again: new residuals, a new tree that learns them, another half correction.
+
+<Demo id="giri" title="Three rounds, one step at a time">
+Each round has three steps: the residuals, the tree that learns them, the share that is added. The solid line is the prediction; the dots are the correction the tree proposes. Below is the calculation for each day. The slider changes the share.
+</Demo>
+
+Look where the three trees cut: at 1 degree, at 10, at 30. The third one has found out by itself that bikes drop on the hottest day. The sum of squares goes down at every round: 380, 177.5, 96.5, 74.
+
+<Exercise id="target" kind="number" answer={3.5} unit="thousand bikes">
+After the first round the prediction at 14 degrees is 23.5. The real bikes were 27. Which number does the second tree have to learn for that day?
+
+  <p slot="explain">The residual: 27 − 23.5 = 3.5. From the second round on, no tree sees the 27 any more: it only sees what is missing.</p>
+</Exercise>
+
+<Exercise id="add" kind="number" answer={18.2} tolerance={0.001} unit="thousand bikes">
+On another day the prediction is 20. The new tree answers −6, and the share is 0.3. What is the new prediction?
+
+  <p slot="explain">20 + 0.3 × (−6) = 20 − 1.8 = 18.2.</p>
+</Exercise>
+
+Putting weak models in a row, each one attending to the errors that are left, is called boosting. When every step goes down the slope of the error, the method is <Term id="gradient-boosting">gradient boosting</Term>. Why “gradient” comes shortly.
+
+## On real days
+
+The service ran for all 24 hours on 352 days. We divide them once and for all, following the calendar: of every five days, three go to the <Concept id="dati-di-addestramento">training set</Concept>, one to the <Concept id="dati-di-validazione">validation set</Concept>, one to the <Concept id="dati-di-test">test set</Concept>. The test set stays closed until the end.
+
+To be able to draw, for now we use only the temperature and only the days without rain or snow, hot ones included: 141 for training and 52 for validation. Each tree asks at most two questions in a row. The error is the <Concept id="rmse">RMSE</Concept>, in thousands of bikes.
+
+<Demo id="vera" title="The prediction takes shape">
+In the first drawing the points are the training days, the small rings the validation days, the line is the prediction. In the second are the two errors: dashed on the days seen, solid on the days never seen. The ring marks the lowest point.
+</Demo>
+
+With a share of 0.3, 10 trees are enough: the line climbs, levels off, and comes down on hot days. The RMSE in validation goes from 9.90 to 3.93. The straight line, on the same days, stops at 5.23.
+
+Then the two lines part. The error on the days seen keeps going down. The one on new days goes back up: with 100 trees it is 4.64. The prediction fills with small stairs that chase single days: this is <Concept id="overfitting">overfitting</Concept>.
+
+<Exercise
+  id="forest" kind="choice"
+  options={[
+    { id: "same", text: "Nothing serious, as in the forest: it is just one more vote", why: "In the forest the trees are averaged. Here they are added up: each one changes the prediction." },
+    { id: "learn", text: "It learns what is left in the residuals, even if it is chance", right: true },
+    { id: "stop", text: "Nothing changes: the residuals are used up", why: "The residuals are not zero: two days with the same temperature can have very different numbers of bikes." },
+  ]}
+>
+After 10 trees the prediction already follows the curve. What does the eleventh tree do, and the hundredth?
+
+  <p slot="explain">Every tree has to find something in the residuals. When the regular part is used up, what remains are the quirks of single days, and it learns those.</p>
+</Exercise>
+
+## The share and the number of trees
+
+The forest can take any number of trees, boosting cannot. The difference is in how they are put together. In the forest each tree grows knowing nothing of the others, and the answer is an average: as you add more, the average settles. In boosting the answer is a sum, and each tree is made on purpose to reduce the training error. The more you add, the tighter the prediction closes around the days already seen.
+
+<Demo id="quota" title="Three hundred trees, four ways">
+Three different shares and a forest, on the same days. Does the validation error go back up? Watch when, and how fast.
+</Demo>
+
+- With share 1 the lowest point comes at once, at 9 trees, with 4.02. Then the error shoots up to 5.10.
+- With 0.3 it comes at 10 trees, with 3.93.
+- With 0.1 it comes at 38, with 3.97, and the climb back is slow.
+- The forest does not climb back: at 300 trees it is at 4.52. Here it is less precise, because its whole trees have already learned the days by heart. But adding more does not make it worse.
+
+So the share and the number of trees have to be chosen together: shorter steps ask for more trees. In return, with short steps no single tree can do much damage, and it is easier to stop near the right point. A small value, 0.1 or less, is the usual advice.
+
+And when do you stop? The validation set tells you. After each tree you measure the error there. If for a while it makes no new low you stop, and keep the trees up to the lowest point. This is <Term id="arresto-anticipato">early stopping</Term>. How many trees to wait for is the <Term id="pazienza">patience</Term>.
+
+<Exercise id="patience" kind="number" answer={4} unit="trees">
+After each tree the validation error is, in order: 9, 7, 6, 5, 5.5, 6, 5.2, 4.8. The patience is 3. How many trees do you keep?
+
+  <p slot="explain">The lowest is 5, with 4 trees. The next three do not beat it, so after the seventh you stop and keep 4. The eighth would have done better, but we will never know: that is why too short a patience is risky. People usually wait for dozens of trees.</p>
+</Exercise>
+
+## Why “gradient”
+
+In the lesson <LessonTitle id="discesa-del-gradiente" /> you go down the error one step at a time. At every step you look which way it goes down, and move a little that way. There it was the <Concept id="parametro">parameters</Concept> that moved. Here it is the predictions.
+
+Take the day at −4 degrees: 7 real bikes, prediction 22, squared error 15 × 15 = 225. If the prediction goes down by 1, the error becomes 14 × 14 = 196: 29 less. At 14 degrees the prediction is 22 and the bikes 27, so it is better to go up: 5 × 5 = 25 becomes 4 × 4 = 16, 9 less.
+
+The sign of the residual says which way to go; its size says how steep the descent is. With the squared error, the residuals are exactly the way down. And the share is the length of the step.
+
+One problem is left: we know the direction only on the training days. A new day has no residual. This is what the tree is for: it learns the directions from the days seen, and extends them to every temperature.
+
+<Exercise
+  id="sign" kind="choice"
+  options={[
+    { id: "same", text: "The same result: the sign is lost in the square", why: "The square is for measuring the error. Here the residual is learned and added, with its sign." },
+    { id: "slower", text: "It learns more slowly", why: "The length of the steps is the same. It is the direction that is wrong." },
+    { id: "away", text: "It moves away from the data with every tree", right: true },
+  ]}
+>
+Somebody writes the residual the wrong way round: prediction minus true value. Everything else is the same. What happens?
+
+  <p slot="explain">Where the prediction is too high the reversed residual is positive, and the tree pushes it higher still. It is like walking back up the slope: the error grows at every step.</p>
+</Exercise>
+
+<Deepen title="Working out the slope, and other errors">
+
+Take half of the square, (y − F)² / 2, where F is the prediction. The half is there only to simplify the sums. How steep is it at F = 22, with y = 7? Measure it a little above and a little below: at 23 it is 128, at 21 it is 98. Over 2 steps it changes by 30, that is 15 for each unit. It is the residual with the opposite sign: −(7 − 22) = 15. This always holds: the slope of (y − F)² / 2 is F − y. To go down you move F following the sign of y − F: up if it is positive, down if it is negative.
+
+The strength of the idea is that the error can be changed. The algorithm stays the same, only the number to learn is different:
+
+- With the plain distance, |y − F|, the slope is the same everywhere: only the sign matters. The trees learn +1 and −1, and then each leaf answers with the median of its residuals, the middle one. Odd days weigh less.
+- For a yes or no answer you need another error, which you find in the next box.
+
+</Deepen>
+
+<Deepen title="Answering yes or no">
+
+A probability lies between 0 and 1: if you keep adding corrections, sooner or later you step outside. The trick is to add on another scale. Divide the probability of a yes by that of a no, then take the natural logarithm, `ln`: the power to which the number 2.718… must be raised to give that ratio. The result is called the <Term id="log-odds">log-odds</Term>, and it can be any number.
+
+Four messages, three of them spam. The first answer is the same for all: probability 0.75, ratio 0.75 / 0.25 = 3, log-odds ln 3 = 1.099.
+
+The residual is the true value minus the probability: 1 − 0.75 = 0.25 for each spam, 0 − 0.75 = −0.75 for the other. It is still the way down, for the error normally used with probabilities, the log loss.
+
+A tree sets the three spam messages apart. Its leaf does not answer with the mean of the residuals: since the scale is another one, it answers with their sum divided by the sum of p × (1 − p). That is 0.75 / (3 × 0.1875) = 1.333. With a share of 0.1 the log-odds become 1.099 + 0.133 = 1.232, and going back the probability is 0.774. A little more confident than before.
+
+</Deepen>
+
+## The formula
+
+The first line says what tree number `m` learns.
+
+<Formula
+  words="The residual of a day is the true value minus the prediction made by the trees before."
+  legend={[
+    { symbol: "r", sign: "rᵢ", text: "the residual of day i: the number the new tree has to learn" },
+    { symbol: "y", sign: "yᵢ", text: "the bikes really rented on day i, in thousands" },
+    { symbol: "F", sign: "Fₘ₋₁", text: "the prediction before round m, that is after m − 1 trees. F₀ is the mean" },
+    { symbol: "x", sign: "xᵢ", text: "day i: here, its temperature" },
+  ]}
+>
+  <math display="block" style="font-size: min(1em, 5.4vw)"><msub data-symbol="r"><mi>r</mi><mi>i</mi></msub><mo>=</mo><msub data-symbol="y"><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub data-symbol="F"><mi>F</mi><mrow><mi>m</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>(</mo><msub data-symbol="x"><mi>x</mi><mi>i</mi></msub><mo>)</mo></math>
+</Formula>
+
+The second says how the prediction is updated.
+
+<Formula
+  words="The new prediction is the one before, plus a share of the new tree’s answer."
+  legend={[
+    { symbol: "Fnew", sign: "Fₘ", text: "read “F sub m”: the prediction after m trees" },
+    { symbol: "x", sign: "x", text: "any day, even one never seen" },
+    { symbol: "F", sign: "Fₘ₋₁", text: "the prediction after m − 1 trees" },
+    { symbol: "nu", sign: "ν", text: "read “nu”, a Greek n: the share, between 0 and 1" },
+    { symbol: "h", sign: "hₘ", text: "tree number m, grown on the residuals; hₘ(x) is its answer for x" },
+  ]}
+>
+  <math display="block" style="font-size: min(1em, 5vw)"><msub data-symbol="Fnew"><mi>F</mi><mi>m</mi></msub><mo>(</mo><mi data-symbol="x">x</mi><mo>)</mo><mo>=</mo><msub data-symbol="F"><mi>F</mi><mrow><mi>m</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>(</mo><mi>x</mi><mo>)</mo><mo>+</mo><mi data-symbol="nu">ν</mi><mo>⁢</mo><msub data-symbol="h"><mi>h</mi><mi>m</mi></msub><mo>(</mo><mi>x</mi><mo>)</mo></math>
+</Formula>
+
+With the six days, at −4 degrees: 22 + 0.5 × (−15) + 0.5 × (−6) + 0.5 × 1 = 12. That is all the final prediction is: the mean, plus a share of each tree.
+
+## The code
+
+The animations use the functions below. First the data and the settings, which you can change: `share` is the share, `trees` the number of trees, `depth` how many questions in a row each one may ask.
+
+<CodePanel
+  demo="codice" title="Data and settings" source={model} region="settings" symbols={{ x: "x", y: "y", share: "nu" }}
+  params={[
+    { name: "x", least: 6, most: 6, min: -10, max: 33, label: "Temperatures", hint: "x takes 6 temperatures between -10 and 33, separated by commas." },
+    { name: "y", least: 6, most: 6, min: 0, max: 40, label: "Bikes rented, thousands", hint: "y takes 6 numbers between 0 and 40, separated by commas." },
+    { name: "share", min: 0.05, max: 1, label: "Share", hint: "share is a number between 0.05 and 1." },
+    { name: "trees", min: 1, max: 100, whole: true, label: "Trees", hint: "trees is a whole number between 1 and 100." },
+    { name: "depth", min: 1, max: 5, whole: true, label: "Questions in a row", hint: "depth is a whole number between 1 and 5." },
+  ]}
+/>
+
+<Demo id="codice" title="Boosting on your data">
+The line is the prediction after all the trees. Change the numbers in the panel above or with the sliders. With the controls you can go back, tree by tree, to the mean.
+</Demo>
+
+<Exercise id="memory" kind="goal" demo="codice" goal="memory">
+With 3 trees the sum of squares is 74. Bring it below 1 without touching the six days.
+
+  <p slot="explain">There are many ways: for example share 0.5, 10 trees and 2 questions in a row. The line now goes through all the points. But is it a good model? It has learned six days by heart, and the training error cannot tell you so.</p>
+</Exercise>
+
+The heart of it is a few lines. `mean` is the mean. The `for` loop goes round once for each tree.
+
+- `residuals` is the list of the residuals: for each day, `day.y`, the real bikes, minus `F[i]`, the prediction so far. `days.map(…)` does the same calculation for every day.
+- `growTree` grows a tree on those residuals, and `row.push(h)` puts it at the end of the row.
+- The line `F = …`, after `row.push(h)`, is the formula: to each prediction it adds `share` times the tree’s answer.
+
+<CodePanel demo="codice" title="Boosting" source={model} region="boost" symbols={{ residuals: "r", share: "nu", h: "h", F: "F" }} />
+
+For a new day you start from the mean and go along the row.
+
+<CodePanel demo="codice" title="The prediction" source={model} region="predict" symbols={{ x: "x", share: "nu", h: "h", F: "Fnew" }} />
+
+<Deepen title="The tree and early stopping">
+
+`growTree` uses itself: it finds the best cut with `bestCut`, divides the days in two, and grows a shorter tree on each part. When `depth` gets to 0, or no cut is any use, what is left is a leaf with the mean.
+
+<CodePanel demo="codice" title="A regression tree" source={model} region="grow" />
+
+`learn` moves the boosting forward and meanwhile measures the error on the validation days, `fresh`. In `kept` it holds the number of trees at the lowest point. When `patience` of them have gone by without a new low, `return` ends it all.
+
+<CodePanel demo="colonne" title="Early stopping" source={model} region="stop" />
+
+</Deepen>
+
+## All the columns
+
+With a single column boosting has little to discover. Now we take all 352 days, rain and snow included, and seven columns: temperature, humidity, sun, rain, snow, day off (Saturday, Sunday or holiday) and the number of the day, counted from 1 December 2017. There are 212 training days and 70 validation days.
+
+How many questions in a row should each tree ask? A stump looks at a single column, so a sum of stumps treats each column on its own. With two questions in a row a tree can say “it rains, and it is hot”, and correct only those days. More questions, more combinations, and more risk of chasing chance. A few are usually enough, because the other trees complete the work.
+
+<Demo id="colonne" title="Choose with the validation set">
+Choose how many questions in a row and which share: the trees stop by themselves, with a patience of 50. The solid line is the error in validation, the dashed one in training. Every run goes into the table.
+</Demo>
+
+<Exercise id="settings" kind="goal" demo="colonne" goal="low">
+Find a pair with an RMSE in validation below 2.15.
+
+  <p slot="explain">There is only one: 4 questions with a share of 0.1, which gets to 2.14 with 94 trees. Right behind it come two pairs at 2.20: 3 questions with a share of 0.05, and 5 questions with a share of 0.1. Stumps stop at 2.43: some combination of columns really matters. Among the best runs, though, the differences are small, and could be chance.</p>
+</Exercise>
+
+## The final test
+
+The other models too chose their settings on the validation set: 6 questions in a row for the tree, 2 columns at each node for the forest, with 100 trees. The line has a slope for each column. Only now do we open the 70 test days, once.
+
+<Demo id="prova" title="Seventy days never seen" manual>
+Each point is a test day, from December to November. The stick reaches the prediction: the shorter, the better. Change the model.
+</Demo>
+
+| Model | RMSE on the test | MAE on the test | RMSE, mean of a hundred divisions |
+| --- | --- | --- | --- |
+| Always the mean | 9.79 | 8.79 | 10.01 |
+| Line | 4.18 | 3.43 | 4.38 |
+| Tree | 3.26 | 2.39 | 3.60 |
+| Forest | 2.46 | 1.90 | 2.60 |
+| Boosting | 2.32 | 1.65 | 2.49 |
+
+Boosting wins, but the forest is close behind. So as not to trust a single division we drew a hundred by chance, and each time we did everything again, choices included. Boosting has a lower RMSE than the forest 69 times out of 100. It is a real advantage, not a guarantee.
+
+### When the line wins
+
+This test hides a trick. The test days sit in the middle of the days seen: the day before and the day after help. It is about filling gaps, not predicting the future. Let’s do it again in order of time: learn from the first 212 days, choose on the next 70, judge on the last 70, in autumn.
+
+| Model | RMSE on the last 70 days |
+| --- | --- |
+| Line | 3.13 |
+| Forest | 3.65 |
+| Boosting | 6.19 |
+| Tree | 6.78 |
+
+The RMSE of boosting is almost twice that of the line. One reason: over the year rentals grew, and the line carries that growth forward. A tree cannot: it answers with means of days already seen, and beyond the last threshold it always gives the same number.
+
+There is a second reason. Here the settings are chosen on summer days, and boosting stops after only 10 trees: its predictions stay close to the mean of the first months. In autumn it answers on average 4.45 thousand bikes fewer than the truth. The forest cannot carry a trend forward either, but here it errs less.
+
+Do not take this ranking as a rule. If the line learns from all the first 282 days, summer included, its RMSE on the last 70 goes up from 3.13 to 6.78. <Concept id="estrapolazione">Extrapolating</Concept> is a risk too, and it takes little for it to go wrong. What stays true is the method: if you have to predict the future, test the models in order of time.
+
+<Exercise
+  id="beyond" kind="choice"
+  options={[
+    { id: "grows", text: "Far fewer: in the heat rentals drop", why: "It would make sense, but the tree does not carry the drop forward: beyond the last threshold it has no more questions." },
+    { id: "same", text: "The same as at 34 degrees", right: true },
+    { id: "zero", text: "No answer: it has never seen 45 degrees", why: "It always answers, and nothing in the answer warns you." },
+  ]}
+>
+The hottest training day has 33.4 degrees. How many bikes does boosting with temperature alone predict at 45 degrees?
+
+  <p slot="explain">All the thresholds lie between values it has seen. At 34 and at 45 degrees a day answers “yes” to the same questions, ends up in the same leaves and gets the same number.</p>
+</Exercise>
+
+## When to use it
+
+It pays when:
+
+- the data are in a table, with columns of different kinds and at least a few hundred rows;
+- the columns matter in combination, and the relation bends or jumps;
+- a lower error is worth the time spent trying settings.
+
+Better something else when:
+
+- you must explain the answer on a sheet of paper: our model has 94 trees and 1172 questions. A single tree or a line can be read;
+- you must go beyond the values seen, for example forward in time;
+- you have a few dozen rows, or little time for tuning. A forest is more forgiving: there is no number of trees beyond which it gets worse;
+- the data are pictures, sounds or texts. A pixel on its own says almost nothing, and questions on one column at a time do not find a cat.
+
+Here too you can ask which columns matter, with <Concept id="importanza-delle-caratteristiche">feature importance</Concept>. The warnings are those of the forest: important to the model does not mean a cause.
+
+<Exercise
+  id="tool" kind="choice"
+  options={[
+    { id: "photos", text: "Recognising a dog’s breed from a photo", why: "The data are pixels, not columns with a meaning: neural networks are used there." },
+    { id: "clients", text: "Predicting which of 50 thousand customers will leave, from age, contract, usage and complaints", right: true },
+    { id: "rule", text: "Predicting the weight of a crate of apples from the number of apples", why: "A line is enough here: each apple adds about the same weight." },
+  ]}
+>
+For which problem would you try gradient boosting first?
+
+  <p slot="explain">Many rows, columns of different kinds, combinations that matter: this is its ground. Try a forest and a simple model all the same. If boosting does not clearly beat them, keep the one that is easier to tune or to explain.</p>
+</Exercise>
+
+## In practice
+
+<InPractice checked="2026-12-23">
+
+<Library name="The strength of weak learnability" url="https://doi.org/10.1007/BF00116037" kind="founding" task="The question boosting was born from, and the first answer. Robert Schapire, 1990.">
+
+Can a model that does barely better than chance be made as precise as you like? Schapire proved that it can, by focusing each new model on the harder cases. With Yoav Freund, in 1997, he described [AdaBoost](https://doi.org/10.1006/jcss.1997.1504), which gives more weight at every round to the examples that were wrong.
+
+</Library>
+
+<Library name="Greedy function approximation" url="https://doi.org/10.1214/aos/1013203451" kind="founding" task="The gradient boosting of this lesson. Jerome Friedman, 2001.">
+
+Friedman read boosting as a descent: each tree is a step in the direction that reduces the error. So the same algorithm works for different errors, from squares to probabilities.
+
+</Library>
+
+<Library name="XGBoost" url="https://xgboost.readthedocs.io/en/stable/" kind="today" status="active" version="3.5.0" task="The library that took the method to very large data. Tianqi Chen and Carlos Guestrin, 2016.">
+
+It adds to the error a penalty for complicated trees: too many leaves, or answers that are too large. If a row has a value missing, it learns which side to send it to.
+
+</Library>
+
+<Library name="LightGBM" url="https://lightgbm.readthedocs.io/en/latest/" kind="today" status="active" version="4.7.0" task="Made for speed on many rows.">
+
+It groups the values of each column into intervals, so it has fewer thresholds to try. It grows each tree from the leaf that promises most, instead of one level at a time. With little data, its documentation warns, this may cause overfitting.
+
+</Library>
+
+<Library name="CatBoost" url="https://catboost.ai/docs/" kind="today" status="active" version="1.2.10" task="Made for columns that hold categories, such as a city or a job.">
+
+It turns them into numbers by itself. It does so in an order that keeps each row from peeking at its own answer, a <Concept id="fuga-di-dati">data leak</Concept> its authors find in the other libraries of 2017.
+
+</Library>
+
+<Library name="scikit-learn" url="https://scikit-learn.org/stable/modules/ensemble.html" kind="today" status="active" version="1.10.0" task="Two versions in the same library: an exact one, a fast one.">
+
+`GradientBoostingRegressor` tries every threshold, and suits small data. `HistGradientBoostingRegressor`, inspired by LightGBM, uses at most 255 intervals and accepts missing values: with tens of thousands of rows it can be many times faster. To answer with a category you write `Classifier` in place of `Regressor`.
+
+</Library>
+
+Here are the six days in Python, with the same settings as before. `n_estimators` is the number of trees, `learning_rate` the share, `max_depth` the questions in a row.
+
+```python
+from sklearn.ensemble import GradientBoostingRegressor
+
+x = [[-4], [6], [14], [22], [29], [31]]
+y = [7, 19, 27, 31, 28, 20]
+
+model = GradientBoostingRegressor(n_estimators=3, learning_rate=0.5, max_depth=1)
+model.fit(x, y)
+
+print(model.init_.predict([[31]]))   # [22.]
+print(model.predict(x))              # [12.  21.  25.5 25.5 25.5 22.5]
+print(model.predict([[18]]))         # [25.5]
+```
+
+`init_` is the first answer, the mean. The six predictions are those of the animation. The code does not run in this page: we ran it on 23 December 2026 with scikit-learn 1.10.0 and Python 3.13.
+
+To start on a problem of your own: a share of 0.1 or less, many trees, early stopping, and then try a few depths, from 2 to 6. The rest comes later.
+
+<Deepen title="Scikit-learn on the same 352 days">
+
+With 4 questions in a row, a share of 0.1 and 94 trees, scikit-learn gives exactly our answers on the training days. On the test its RMSE goes from 2.17 to 2.19 over five different seeds; ours is 2.32.
+
+The difference comes from two details. A value equal to the threshold answers “yes” in ours and “no” in scikit-learn: in our rounded data this happens often. And when two columns divide the days equally well, we take the first, scikit-learn one by chance. It is a good reminder: differences this small between two models do not mean much.
+
+</Deepen>
+
+<Deepen title="Trees on a part of the data">
+
+In 2002 Friedman proposed giving each tree only a part of the rows, drawn without putting them back. It is borrowed from the forest: the trees are less alike, and the error often goes down. In scikit-learn it is called `subsample`, and the guide gives 0.5 as a typical value.
+
+</Deepen>
+
+</InPractice>
+
+## Where it comes from, where it leads
+
+A single tree learns a table of questions, but little is enough to change it. The forest averages trees grown on their own: it is steadier, yet the errors they share remain. Boosting attacks those one after another. In return it asks you to choose the share, the depth and the moment to stop, and if you go too far it learns chance.
+
+On tables it is still the method to beat. A 2022 comparison on 45 datasets, around 10 thousand rows, found tree-based methods ahead of neural networks. The gap is closing: in 2025 the authors of TabPFN, a network already trained on artificial tables, reported better results than boosting on up to 10 thousand rows.
+
+### What to read now
+
+Until now every example came with the right answer. What if there are no answers? The next lesson is <LessonTitle id="k-means" />, here in the course <CourseTitle of="k-means" />.
+
+If you skipped <LessonTitle id="discesa-del-gradiente" />, this is the right moment: you will find the same idea of the short step, applied to the parameters.
+
+### How the method evolves
+
+Boosting picks questions on the columns you give it. With pictures and texts the good columns are not there: a pixel or a letter, on its own, says very little. Neural networks do the opposite: they have a fixed shape, and with gradient descent they learn by themselves what to look at. They cost more data and more computing. Another course will deal with them.

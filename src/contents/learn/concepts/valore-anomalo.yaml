@@ -1,0 +1,7 @@
+name:
+  it: Valore anomalo
+  en: Outlier
+reminder:
+  it: "Un dato molto lontano dagli altri. Può essere un errore o un caso vero ma diverso: va capito prima di toglierlo."
+  en: "A data point far from the others. It can be a mistake or a real but different case: understand it before removing it."
+home: regressione-lineare

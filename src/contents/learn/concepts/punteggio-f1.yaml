@@ -1,0 +1,7 @@
+name:
+  it: F1
+  en: F1
+reminder:
+  it: "Precisione e richiamo in un numero solo. È alto se lo sono tutti e due, e basso se anche uno solo è basso."
+  en: "Precision and recall in a single number. It is high when both are, and low when even one of them is low."
+home: tipi-di-errore

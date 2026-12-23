@@ -1,0 +1,16 @@
+// src/contents/manifest/ai/index.ts
+import type { ManifestData } from "../types";
+import { chapters } from "./chapters";
+import { axioms } from "./axioms";
+import { references, referenceGroups, groupLabels, referencesChecked } from "./references";
+import { about } from "./about";
+
+export const data: ManifestData = {
+  chapters,
+  axioms,
+  references,
+  referenceGroups,
+  groupLabels,
+  referencesChecked,
+  about,
+};

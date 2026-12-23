@@ -1,0 +1,7 @@
+name:
+  it: Valutazione
+  en: Evaluation
+reminder:
+  it: "La stima di quanto sbaglierà un modello su dati nuovi. Si misura su dati tenuti fuori dall’apprendimento."
+  en: "An estimate of how often a model will be wrong on new data. It is measured on data kept out of the learning."
+home: valutare-un-modello

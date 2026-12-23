@@ -1,0 +1,7 @@
+name:
+  it: Parametro
+  en: Parameter
+reminder:
+  it: "Un numero interno al modello, lasciato da decidere. L’apprendimento ne sceglie il valore a partire dai dati."
+  en: "A number inside the model that is left open. Learning chooses its value from the data."
+home: che-cos-e-un-modello

@@ -1,0 +1,9 @@
+title: { it: Misurare l'errore, en: Measuring the error }
+summary: { it: "Contare gli sbagli, e scegliere la soglia che ne fa meno.", en: "Counting the mistakes, and choosing the threshold that makes the fewest." }
+status: published
+version: 1
+minutes: 8
+needs: [regola]
+sources: [{ title: "Esempio", url: "https://example.org/", kind: docs, checked: 2026-12-22 }]
+checked: 2026-12-22
+terms: { parola: { name: { it: Parola, en: Word }, definition: { it: "Una sequenza di lettere.", en: "A sequence of letters." } } }

@@ -1,0 +1,562 @@
+import model from "./model.ts?raw";
+
+Finora il modello rispondeva con un’etichetta: Adelia o papua, sì o no. Se la risposta che cerchi è un numero? In questa lezione la dà una retta. Per disegnarla servono due numeri, e impari come i dati li scelgono tutti e due insieme.
+
+## Prova a mano
+
+A Seul, in Corea del Sud, si può noleggiare una bici pubblica per strada. Quante ne serviranno domani? Molto dipende dal tempo. Abbiamo i noleggi di un anno intero, da dicembre 2017 a novembre 2018, e la temperatura di ogni giorno.
+
+Cominciamo da sei giorni veri, senza pioggia né neve. Per fare i conti a mano abbiamo arrotondato i numeri: la temperatura media al grado, le bici al migliaio.
+
+| Temperatura media, °C | Bici noleggiate, migliaia |
+| --- | --- |
+| −6 | 6 |
+| 4 | 12 |
+| 9 | 18 |
+| 13 | 22 |
+| 17 | 19 |
+| 23 | 31 |
+
+Domani sono previsti 18 gradi. Nessuno dei sei giorni ne aveva 18, ma la fila di punti suggerisce una risposta.
+
+<Demo id="a-mano" title="Una retta fra i giorni" manual>
+Ogni punto è un giorno: più è a destra, più faceva caldo; più è in alto, più bici sono uscite. Trascina i due quadrati, o usa i cursori, e fai passare la retta fra i punti. Il tratteggio legge la risposta per 18 gradi. Il cerchio segna il giorno più lontano dalla retta, in verticale.
+</Demo>
+
+<Exercise id="near" kind="goal" demo="a-mano" goal="near">
+Traccia una retta che non disti da nessun giorno più di 5 mila bici.
+
+  <p slot="explain">Ce ne sono molte: una va da 10 a 26. Una retta che tocchi tutti e sei i giorni invece non esiste, perché i punti non sono in fila. Una retta sbaglia sempre un po’: bisogna decidere quale sbaglia meno.</p>
+</Exercise>
+
+Un compito così si chiama <Term id="regressione">regressione</Term>: la risposta è un numero, non una categoria. Le tre parole di sempre valgono ancora. Il <Concept id="dato">dato</Concept> è un giorno, la <Concept id="caratteristica">caratteristica</Concept> è la temperatura, l’<Concept id="etichetta">etichetta</Concept> è il numero di bici noleggiate davvero.
+
+## Una retta in due numeri
+
+Per descrivere una retta a parole basta dire da dove parte e quanto sale.
+
+- <Term id="pendenza">Pendenza</Term>, la lettera `a`: di quanto cambia la risposta quando la temperatura sale di 1 grado. Se `a` è 0,8, ogni grado in più porta 0,8 mila bici in più, cioè 800. Se è 0 la retta è piatta; se è negativa, scende.
+- <Term id="intercetta">Intercetta</Term>, la lettera `b`: la risposta a 0 gradi. È il punto in cui la retta incontra la linea verticale dello zero.
+
+Per rispondere a una temperatura `x` parti da `b` e aggiungi `a` per ogni grado. In una riga: `a` × `x` + `b`.
+
+Attenzione ai giorni sotto zero: andando a sinistra dello zero i gradi si tolgono. A −6 gradi, con `a` = 0,8 e `b` = 10, il conto è 0,8 × (−6) + 10 = −4,8 + 10 = 5,2.
+
+<Demo id="due-numeri" title="Da dove parte, quanto sale" manual>
+Il quadrato è l’intercetta. Da lì parte una scala con un gradino per ogni grado, e ogni gradino è alto `a`. Il cerchio è la risposta. Muovi un cursore alla volta e guarda che cosa cambia nella retta.
+</Demo>
+
+<Exercise id="predict" kind="number" answer={22} unit="mila bici">
+La retta ha pendenza 0,8 e intercetta 10. Quante bici prevede per un giorno a 15 gradi?
+
+  <p slot="explain">0,8 × 15 = 12, e 12 + 10 = 22: ventiduemila bici.</p>
+</Exercise>
+
+<Exercise id="city" kind="goal" demo="due-numeri" goal="city">
+In un’altra città a 0 gradi si noleggiano 4 mila bici, e ogni 10 gradi in più se ne noleggiano 5 mila in più. Costruisci la sua retta nel disegno.
+
+  <p slot="explain">4 mila bici a 0 gradi: l’intercetta è 4. Poi 5 mila bici ogni 10 gradi fanno 5 / 10 = 0,5 mila per grado: la pendenza è 0,5.</p>
+</Exercise>
+
+Un modello fatto così si chiama <Term id="regressione-lineare">regressione lineare</Term>: «lineare» perché segue una linea retta. La forma è decisa; restano da scegliere due <Concept id="parametro">parametri</Concept>, `a` e `b`. Nella prima lezione ce n’era uno solo, la soglia.
+
+## Quanto è lontana la retta
+
+Per scegliere fra due rette serve un voto. Con le etichette bastava contare gli errori. Qui quasi ogni risposta è un po’ sbagliata: conta di quanto.
+
+Il <Term id="residuo">residuo</Term> di un giorno è il numero vero meno quello previsto. Nel disegno è il bastoncino verticale fra il punto e la retta. Se il punto è sopra, il residuo è positivo: sono uscite più bici del previsto. Se è sotto, è negativo.
+
+Sommare i residui così come sono non funziona. Un +5 e un −5 si annullano, e una retta pessima sembrerebbe perfetta. Allora ogni residuo si moltiplica per sé stesso, cioè si fa il quadrato. Il quadrato non è mai negativo, perché meno per meno fa più: (−3) × (−3) = 9. E si può disegnare: è l’area del quadrato costruito sul bastoncino.
+
+Il totale delle aree è la <Term id="somma-dei-quadrati">somma dei quadrati</Term>, il voto della retta. Più è bassa, meglio la retta segue i giorni.
+
+<Demo id="quadrati" title="Un quadrato per ogni giorno">
+Premi «Avvia», oppure vai avanti un passo alla volta. A ogni giorno compaiono il bastoncino e il suo quadrato; sotto, il conto riga per riga. Alla fine muovi la retta e guarda i quadrati crescere e restringersi.
+</Demo>
+
+Con `a` = 0,5 e `b` = 12 la somma è 86. Guarda il giorno a 23 gradi: la retta manca 7,5 mila bici, e il suo quadrato da solo vale 56,25, più di tutti gli altri insieme.
+
+<Exercise id="residual" kind="number" answer={3} unit="mila bici">
+In un giorno a 5 gradi sono uscite 17 mila bici. La retta ha pendenza 0,8 e intercetta 10. Qual è il residuo?
+
+  <p slot="explain">La retta risponde 0,8 × 5 + 10 = 14. Il residuo è 17 − 14 = 3. È positivo: il punto sta sopra la retta.</p>
+</Exercise>
+
+<Exercise
+  id="pair" kind="choice"
+  options={[
+    { id: "first", text: "La prima: 2, −2, 2, −2", right: true },
+    { id: "second", text: "La seconda: 0, 0, 0, 6", why: "Tre giorni sono perfetti, ma il quarto da solo fa 6 × 6 = 36." },
+    { id: "same", text: "Sono pari", why: "Fai i quadrati uno per uno, poi sommali." },
+  ]}
+>
+Due rette, quattro giorni. Questi sono i loro residui. Quale ha la somma dei quadrati più bassa?
+
+  <p slot="explain">La prima fa 4 + 4 + 4 + 4 = 16, la seconda 36. Le distanze in tutto direbbero il contrario: 8 contro 6. Con i quadrati un errore grande pesa più di tanti piccoli.</p>
+</Exercise>
+
+<Deepen title="Perché i quadrati e non le distanze">
+
+Si potrebbe togliere il segno e sommare le distanze. È una scelta possibile, e si usa: dà meno peso ai giorni strani. I quadrati però hanno due vantaggi. Il punto più basso è uno solo, se le temperature non sono tutte uguali, e c’è una formula che lo trova subito.
+
+Con le distanze il minimo può essere condiviso da molte rette, e una formula così non c’è: serve un procedimento a passi. Nessuna delle due misure è quella vera. Dipende da quanto ti costa un errore grande.
+
+</Deepen>
+
+## La mappa delle rette
+
+Una retta è una coppia di numeri, `a` e `b`. Allora può diventare un punto su una mappa: `a` dice quanto andare a destra, `b` quanto salire. Ogni punto della mappa è una retta diversa, e ogni retta ha la sua somma dei quadrati.
+
+Coloriamo la mappa con quella somma, come si fa con le montagne. Dove la trama è fitta la somma è alta, dove è rada è bassa. Le linee uniscono i punti con la stessa somma, come le curve di livello uniscono i luoghi alla stessa quota. Ne esce una valle, lunga e stretta, con un fondo solo.
+
+<Demo id="mappa" title="Scendi nella valle" manual>
+Il cerchio sulla mappa è la retta disegnata accanto. Trascinalo, o tocca un punto qualunque della mappa: la retta e i suoi quadrati ti seguono. I puntini piccoli sono le rette che hai già provato.
+</Demo>
+
+<Exercise id="bottom" kind="goal" demo="mappa" goal="bottom">
+Trova una retta con la somma dei quadrati sotto 40.
+
+  <p slot="explain">Il fondo della valle è vicino ad `a` = 0,8 e `b` = 10, dove la somma è 33,2. Più in basso non si va. La valle è inclinata: se la retta sale di più, deve partire più in basso per restare fra i punti.</p>
+</Exercise>
+
+<Exercise
+  id="contour" kind="choice"
+  options={[
+    { id: "slope", text: "La pendenza", why: "Lungo una linea di livello `a` cambia: ti sposti anche a destra e a sinistra." },
+    { id: "answer", text: "La risposta per domani", why: "Sono rette diverse, e a 18 gradi di solito rispondono numeri diversi." },
+    { id: "sum", text: "La somma dei quadrati", right: true },
+  ]}
+>
+Due punti della mappa stanno sulla stessa linea di livello. Che cosa hanno di sicuro in comune le loro rette?
+
+  <p slot="explain">Ogni linea unisce le rette con lo stesso voto. Possono essere molto diverse: una troppo ripida, l’altra troppo piatta, ma sbagliate nella stessa misura.</p>
+</Exercise>
+
+## Il fondo in un colpo solo
+
+Cercare a mano va bene una volta. Un computer potrebbe provare migliaia di punti della mappa, come la prima lezione provava le soglie. Per la retta però c’è una scorciatoia: un calcolo che porta subito in fondo alla valle. È il metodo dei <Term id="minimi-quadrati">minimi quadrati</Term>, e chiede solo le quattro operazioni.
+
+1. Fa la media delle temperature e la media delle bici: la somma divisa per quanti sono. La retta migliore passa sempre per il punto in cui le due medie si incrociano.
+2. Per ogni giorno misura quanto dista dalle due medie, e moltiplica le due distanze fra loro. Il prodotto è positivo se il giorno è più caldo e con più bici della media, o più freddo e con meno bici: in tutti e due i casi il giorno tira la retta verso l’alto a destra.
+3. Per ogni giorno fa anche il quadrato della distanza in gradi.
+4. La pendenza è la somma dei prodotti divisa per la somma dei quadrati: quante bici in più, per ogni grado in più.
+5. L’intercetta è la media delle bici meno la pendenza per la media delle temperature: dal punto delle medie si torna indietro fino a 0 gradi.
+
+<Demo id="conto" title="I minimi quadrati, un termine alla volta">
+Le linee tratteggiate sono le due medie. A ogni passo il rettangolo fra le medie e il giorno mostra il prodotto; sotto, la tabella si riempie. Alla fine la retta ruota intorno al punto delle medie fino alla sua pendenza.
+</Demo>
+
+Il risultato è `a` = 416 / 520 = 0,8 e `b` = 18 − 0,8 × 10 = 10. La somma dei quadrati è 33,2. È il fondo della valle che cercavi a mano, trovato in un passaggio solo. Per i 18 gradi di domani la risposta è 0,8 × 18 + 10 = 24,4: circa 24400 bici, se non piove.
+
+<Exercise id="slope" kind="number" answer={2.5}>
+Tre giorni, con le temperature 1, 2 e 3 e le bici 4, 5 e 9. Le medie sono 2 e 6. Quanto vale la pendenza?
+
+  <p slot="explain">Le distanze dalle medie sono −1, 0, 1 per le temperature e −2, −1, 3 per le bici. I prodotti: 2 + 0 + 3 = 5. I quadrati: 1 + 0 + 1 = 2. La pendenza è 5 / 2 = 2,5. L’intercetta è 6 − 2,5 × 2 = 1.</p>
+</Exercise>
+
+<Deepen title="Da dove vengono le due formule">
+
+Bastano due osservazioni sui quadrati, senza altra matematica.
+
+La prima. Prendi i numeri 2, 4 e 9 e cerca il punto con la somma dei quadrati delle distanze più bassa. È la loro media, 5: 9 + 1 + 16 = 26. Se ti sposti a 6 ottieni 16 + 4 + 9 = 29, cioè 26 più 3 volte 1 × 1. Allontanarsi dalla media costa sempre: tanti numeri, per il quadrato dello spostamento.
+
+Usiamola. Se la pendenza `a` è decisa, a ogni giorno mancano `y` − `a` × `x` bici, e `b` deve stare al centro di questi numeri. Il centro migliore è la loro media: la media delle bici meno `a` per la media delle temperature. Ecco la formula di `b`, e il motivo per cui la retta passa dal punto delle medie.
+
+La seconda. Con quella `b`, il residuo di un giorno è la sua distanza dalla media delle bici meno `a` per la sua distanza in gradi. Facendo i quadrati e sommandoli sui sei giorni restano tre somme già note:
+
+> somma dei quadrati = 366 − 2 × `a` × 416 + `a` × `a` × 520
+
+366 è la somma dei quadrati delle distanze delle bici dalla loro media. La stessa espressione si può scrivere in un altro modo:
+
+> somma dei quadrati = 520 × (`a` − 0,8) × (`a` − 0,8) + 33,2
+
+Prova con `a` = 0: la prima dà 366, la seconda 520 × 0,64 + 33,2 = 366. Nella seconda si vede tutto. Il primo pezzo è un quadrato, quindi non scende mai sotto zero, e vale zero solo se `a` è 0,8. E 0,8 è proprio 416 / 520. Quello che resta, 33,2, è la parte che nessuna retta può togliere.
+
+</Deepen>
+
+## La formula
+
+Ora le stesse cose in segni. Alcuni li conosci: `x` è la temperatura, `y` le bici vere, `ŷ` le bici previste, `i` il numero del giorno, Σ la somma. Quelli nuovi:
+
+- `e` è il residuo di un giorno: `y` − `ŷ`.
+- `S(a, b)`, «S di a e b», è la somma dei quadrati: dipende da tutti e due i parametri.
+- `x̄` e `ȳ`, «x medio» e «y medio», sono le due medie.
+- Un piccolo ² in alto vuol dire «al quadrato»: 3² è 3 × 3 = 9.
+- Due lettere vicine, come `ax`, sono una moltiplicazione: `a` per `x`.
+
+<Demo id="simboli" title="Ogni simbolo al suo posto" manual>
+Scegli un giorno e muovi la retta, e leggi i numeri che prendono i simboli. Poi tocca un simbolo nelle formule qui sotto: si accende anche in questo disegno.
+</Demo>
+
+La prima formula è il modello.
+
+<Formula
+  words="La risposta per il giorno i è la pendenza per la sua temperatura, più l’intercetta."
+  legend={[
+    { symbol: "yhat", sign: "ŷᵢ", text: "si legge «y cappello con i»: le bici previste per il giorno i, in migliaia" },
+    { symbol: "a", sign: "a", text: "la pendenza: migliaia di bici in più per ogni grado in più" },
+    { symbol: "x", sign: "xᵢ", text: "la temperatura del giorno i, in gradi" },
+    { symbol: "b", sign: "b", text: "l’intercetta: la risposta a 0 gradi" },
+  ]}
+>
+  <math display="block"><msub data-symbol="yhat"><mover accent="true"><mi>y</mi><mo>^</mo></mover><mi>i</mi></msub><mo>=</mo><mi data-symbol="a">a</mi><mo>⁢</mo><msub data-symbol="x"><mi>x</mi><mi>i</mi></msub><mo>+</mo><mi data-symbol="b">b</mi></math>
+</Formula>
+
+La seconda è il voto della retta.
+
+<Formula
+  words="La somma dei quadrati si ottiene prendendo, per ogni giorno, le bici vere meno quelle previste, facendo il quadrato e sommando tutto."
+  legend={[
+    { symbol: "S", sign: "S(a, b)", text: "la somma dei quadrati della retta con pendenza a e intercetta b" },
+    { symbol: "sum", sign: "Σ", text: "il segno della somma: i parte da 1 e arriva a n" },
+    { symbol: "n", sign: "n", text: "quanti sono i giorni: qui 6" },
+    { symbol: "y", sign: "yᵢ", text: "le bici noleggiate davvero nel giorno i, in migliaia" },
+    { symbol: "yhat", sign: "ŷᵢ", text: "le bici previste per il giorno i" },
+    { symbol: "e", sign: "( )²", text: "fra parentesi c’è il residuo del giorno i, chiamato anche e con i; il ² lo moltiplica per sé stesso" },
+  ]}
+>
+  <math display="block" style="font-size: min(1em, 5.4vw)"><mrow data-symbol="S"><mi>S</mi><mo>(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo>)</mo></mrow><mo>=</mo><munderover><mo data-symbol="sum">∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi data-symbol="n">n</mi></munderover><msup data-symbol="e"><mrow><mo>(</mo><msub data-symbol="y"><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub data-symbol="yhat"><mover accent="true"><mi>y</mi><mo>^</mo></mover><mi>i</mi></msub><mo>)</mo></mrow><mn>2</mn></msup></math>
+</Formula>
+
+Con `a` = 0,8 e `b` = 10, scritta per intero: 0,64 + 1,44 + 0,64 + 2,56 + 21,16 + 6,76 = 33,2.
+
+Le altre due sono l’<Concept id="apprendimento">apprendimento</Concept>: danno la pendenza e l’intercetta in fondo alla valle.
+
+<Formula
+  words="La pendenza migliore è la somma dei prodotti delle distanze dalle medie, divisa per la somma dei quadrati delle distanze in gradi."
+  legend={[
+    { symbol: "a", sign: "a*", text: "si legge «a asterisco»: la pendenza imparata" },
+    { symbol: "sum", sign: "Σ", text: "la somma su tutti i giorni, una sopra e una sotto la riga di frazione. La riga si legge «diviso»" },
+    { symbol: "x", sign: "xᵢ", text: "la temperatura del giorno i" },
+    { symbol: "mx", sign: "x̄", text: "la media delle temperature: qui 10" },
+    { symbol: "y", sign: "yᵢ", text: "le bici del giorno i" },
+    { symbol: "my", sign: "ȳ", text: "la media delle bici: qui 18" },
+  ]}
+>
+  <math display="block" style="font-size: min(1em, 5.4vw)"><msup data-symbol="a"><mi>a</mi><mo>*</mo></msup><mo>=</mo><mfrac><mrow><munder><mo data-symbol="sum">∑</mo><mi>i</mi></munder><mo>(</mo><msub data-symbol="x"><mi>x</mi><mi>i</mi></msub><mo>−</mo><mover data-symbol="mx" accent="true"><mi>x</mi><mo>¯</mo></mover><mo>)</mo><mo>(</mo><msub data-symbol="y"><mi>y</mi><mi>i</mi></msub><mo>−</mo><mover data-symbol="my" accent="true"><mi>y</mi><mo>¯</mo></mover><mo>)</mo></mrow><mrow><munder><mo data-symbol="sum">∑</mo><mi>i</mi></munder><msup><mrow><mo>(</mo><msub data-symbol="x"><mi>x</mi><mi>i</mi></msub><mo>−</mo><mover data-symbol="mx" accent="true"><mi>x</mi><mo>¯</mo></mover><mo>)</mo></mrow><mn>2</mn></msup></mrow></mfrac></math>
+</Formula>
+
+<Formula
+  words="L’intercetta migliore è la media delle bici meno la pendenza imparata per la media delle temperature."
+  legend={[
+    { symbol: "b", sign: "b*", text: "si legge «b asterisco»: l’intercetta imparata" },
+    { symbol: "my", sign: "ȳ", text: "la media delle bici" },
+    { symbol: "a", sign: "a*", text: "la pendenza appena trovata" },
+    { symbol: "mx", sign: "x̄", text: "la media delle temperature" },
+  ]}
+>
+  <math display="block"><msup data-symbol="b"><mi>b</mi><mo>*</mo></msup><mo>=</mo><mover data-symbol="my" accent="true"><mi>y</mi><mo>¯</mo></mover><mo>−</mo><msup data-symbol="a"><mi>a</mi><mo>*</mo></msup><mo>⁢</mo><mover data-symbol="mx" accent="true"><mi>x</mi><mo>¯</mo></mover></math>
+</Formula>
+
+Con i sei giorni: `a*` = (192 + 36 + 0 + 12 + 7 + 169) / (256 + 36 + 1 + 9 + 49 + 169) = 416 / 520 = 0,8.
+
+## Il codice
+
+Le animazioni usano queste funzioni. Ritrovi segni della prima lezione: `return` consegna il risultato, `for` ripete, `const` dà un nome a un valore, `x[i]` è l’elemento al posto `i`. In più c’è `*`, che nel codice è il segno della moltiplicazione.
+
+La prima funzione è la retta.
+
+<CodePanel demo="codice" title="Il modello" source={model} region="predict" symbols={{ x: "x", a: "a", b: "b", predict: "yhat" }} />
+
+La seconda fa la somma dei quadrati. `residual` è il residuo; moltiplicato per sé stesso diventa il quadrato, che si aggiunge a `sum`.
+
+<CodePanel demo="codice" title="La somma dei quadrati" source={model} region="squares" symbols={{ x: "x", y: "y", a: "a", b: "b", predict: "yhat", residual: "e", sumOfSquares: "S" }} />
+
+La terza sono i minimi quadrati.
+
+- `mean` calcola la media, e `mx` e `my` sono le due medie.
+- Il ciclo passa da un giorno all’altro e fa crescere due somme: `products` per i prodotti, `squares` per i quadrati.
+- Dopo il ciclo restano una divisione e una sottrazione: sono `a` e `b`.
+- `function*` e `yield` li conosci: servono all’animazione, per fermarsi a ogni passo.
+
+<CodePanel
+  demo="codice" title="L’apprendimento" source={model} region="fit" symbols={{ x: "x", y: "y", mx: "mx", my: "my", a: "a", b: "b" }}
+  params={[
+    { name: "x", least: 6, most: 6, min: -10, max: 27, label: "Temperature", hint: "In x servono 6 temperature fra -10 e 27, separate da virgole, e non tutte uguali." },
+    { name: "y", least: 6, most: 6, min: 0, max: 40, label: "Bici noleggiate, migliaia", hint: "In y servono 6 numeri fra 0 e 40, separati da virgole." },
+  ]}
+/>
+
+<Demo id="codice" title="Il codice sui tuoi dati">
+Cambia i numeri di `x` e `y` nel riquadro, oppure trascina un giorno qui. La retta si ricalcola subito. Con i comandi puoi rivedere i passi sui dati nuovi.
+</Demo>
+
+<Exercise id="down" kind="goal" demo="codice" goal="down">
+Cambia i giorni finché la pendenza diventa negativa.
+
+  <p slot="explain">La pendenza ha il segno della somma dei prodotti. Diventa negativa quando i giorni caldi hanno meno bici della media e quelli freddi di più. I giorni agli estremi pesano di più, perché sono lontani dalla media: basta muovere quelli.</p>
+</Exercise>
+
+<Deepen title="La funzione mean">
+
+`for (const value of values)` prende i numeri della lista uno alla volta. Alla fine la somma è divisa per `values.length`, cioè per quanti sono.
+
+<CodePanel demo="codice" title="La media" source={model} region="mean" />
+
+Se le temperature fossero tutte uguali, `squares` sarebbe 0 e la divisione non avrebbe risultato. È giusto così: se la temperatura non cambia mai, i dati non dicono che cosa succede quando cambia.
+
+</Deepen>
+
+## Su giorni mai visti
+
+Sei giorni servivano a capire. Ora prendiamo tutti i giorni senza pioggia né neve in cui il servizio ha funzionato per 24 ore: 239. I 39 giorni con 25 gradi o più li mettiamo da parte, e fra poco vedrai perché. Ne restano 200.
+
+Come vuole la <Concept id="valutazione">valutazione</Concept>, la retta impara da una parte e si giudica sull’altra. Un giorno ogni tre va nei <Concept id="dati-di-test">dati di test</Concept>: 66 giorni. Dagli altri 134 i minimi quadrati imparano `a` = 0,96 e `b` = 9,09. Somiglia alla retta dei sei giorni: circa 9 mila bici a 0 gradi, e quasi mille in più per ogni grado.
+
+Quanto sbaglia? La somma dei quadrati qui non aiuta: cresce con il numero dei giorni, e conta «migliaia di bici al quadrato», che nessuno sa immaginare. Si usano due misure con la stessa unità della risposta.
+
+- <Term id="errore-assoluto-medio">Errore assoluto medio</Term>, MAE: la media delle distanze fra risposta e valore vero, senza segno. La sigla viene da «<En>mean absolute error</En>».
+- <Term id="rmse">RMSE</Term>, da «<En>root mean squared error</En>»: si fa la media dei quadrati, poi la radice quadrata. La radice disfa il quadrato: quella di 9 è 3, perché 3 × 3 = 9. Così si torna alle bici, ma gli errori grandi pesano di più.
+
+Con i residui 1, −1 e 4, per esempio, il MAE è (1 + 1 + 4) / 3 = 2. L’RMSE è la radice di (1 + 1 + 16) / 3 = 6, cioè circa 2,45.
+
+Un numero da solo non dice se è buono. Serve un <Concept id="modello-di-riferimento">modello di riferimento</Concept>. Per le etichette era la risposta più frequente; per i numeri è rispondere sempre la media dei giorni già visti, qui 18,29 mila bici.
+
+<Demo id="vero" title="Sessantasei giorni nuovi">
+I puntini chiari sono i giorni con cui la retta ha imparato. I giorni di test arrivano uno alla volta, con la distanza dalla retta. La linea tratteggiata risponde sempre la media. Sotto il disegno crescono i due errori.
+</Demo>
+
+| Sui 66 giorni di test | MAE | RMSE |
+| --- | --- | --- |
+| Rispondere sempre la media | 9,08 | 10,16 |
+| La retta | 3,02 | 3,64 |
+
+In media la retta sbaglia di circa 3 mila bici al giorno, un terzo di chi risponde sempre la media. Sui giorni con cui ha imparato il MAE è 3,18: quasi uguale. Con due soli parametri è difficile imparare a memoria 134 giorni, e l’<Concept id="overfitting">overfitting</Concept> qui non si vede.
+
+<Exercise
+  id="unit" kind="choice"
+  options={[
+    { id: "always", text: "Ogni giorno sbaglia di 3020 bici", why: "È una media: qualche giorno sbaglia di poco, altri molto di più. Il peggiore qui è quasi 9 mila." },
+    { id: "mean", text: "In media, la distanza fra risposta e realtà è di 3020 bici al giorno", right: true },
+    { id: "share", text: "Sbaglia il 3,02% dei giorni", why: "Il MAE non conta i giorni sbagliati: misura di quanto si sbaglia, in migliaia di bici." },
+  ]}
+>
+Il MAE della retta è 3,02, e le bici sono in migliaia. Come lo racconti a chi deve preparare le bici?
+
+  <p slot="explain">Il MAE si legge nell’unità della risposta. Ma non dice quante bici tenere di scorta: è una media. In 19 giorni di test su 66 ne sono uscite oltre 3020 più del previsto.</p>
+</Exercise>
+
+<Deepen title="R²: quanta parte dell’errore sparisce">
+
+Per confrontare rette su problemi diversi serve un numero senza unità. L’<Term id="r-quadro">R²</Term>, «erre quadro», chiede: della somma dei quadrati di chi risponde sempre la media, quanta parte toglie il modello?
+
+> R² = 1 − somma dei quadrati della retta / somma dei quadrati della media
+
+Sui sei giorni: 1 − 33,2 / 366 = 0,909. La retta toglie il 90,9% dei quadrati. Sui 66 giorni di test è 0,871; qui la media è quella dei giorni giudicati, come fa scikit-learn.
+
+Il massimo è 1, quando ogni punto è sulla retta. Zero vuol dire «come rispondere la media». Su dati nuovi può anche essere negativo: il modello fa peggio della media. Un R² alto non promette niente fuori dai dati, e non dice quanto si sbaglia in bici: per quello ci sono MAE e RMSE.
+
+</Deepen>
+
+<Deepen title="Perché un giorno ogni tre, e che cosa nasconde">
+
+Prendere un giorno ogni tre non richiede sorteggi, e mette nel test giorni di ogni stagione. I tre modi di farlo, partendo dal primo, dal secondo o dal terzo giorno, danno un MAE di 3,41, 2,96 e 3,02. Noi partiamo dal terzo.
+
+C’è però un aiuto nascosto: ogni giorno di test ha accanto due giorni già visti, e giorni vicini si somigliano. Una prova più severa è imparare da dicembre ad agosto e giudicare sull’autunno, da settembre a novembre. Il MAE sale a 4,00, e quasi sempre per lo stesso motivo: in autunno sono uscite in media 3 mila bici più del previsto. A parità di temperatura, dopo l’estate se ne noleggiavano di più. I dati non dicono perché. Dicono che una retta sulla sola temperatura non vede il passare del tempo.
+
+</Deepen>
+
+## Dove la retta inganna
+
+Una retta risponde a qualunque domanda, sempre con la stessa sicurezza. Ecco quattro casi in cui non va creduta.
+
+### Fuori dai dati
+
+La retta ha imparato da giorni fra −10,8 e 24,8 gradi. Fuori da lì continua dritta, perché non sa fare altro.
+
+<Demo id="fuori" title="La retta va avanti da sola" manual>
+La retta è piena dove ha imparato, tratteggiata oltre. Muovi la temperatura verso sinistra, poi verso destra. Infine scegli «Tutti»: i triangoli sono i 39 giorni caldi che avevamo messo da parte.
+</Demo>
+
+<Exercise id="below" kind="goal" demo="fuori" goal="below">
+Trova una temperatura a cui la retta risponde un numero impossibile di bici: sotto zero.
+
+  <p slot="explain">Succede da −10 gradi in giù. I pochi giorni veri a quella temperatura avevano circa 4 mila bici: poche, ma non meno di niente. A −20 gradi la retta dice −10,1 mila, e lì non c’è nemmeno un giorno per controllare.</p>
+</Exercise>
+
+A destra è peggio, perché la risposta sembra credibile. A 33 gradi la retta prevede 40,8 mila bici. I quattro giorni veri fra 32 e 34 gradi ne hanno avute in media 21,3 mila: con il caldo forte i noleggi calano. In tutti e 39 i giorni caldi la retta ha risposto troppo. Il suo MAE lì è 12,53, peggio di chi risponde sempre la media, 6,60.
+
+Usare un modello fuori dai valori con cui ha imparato si chiama <Term id="estrapolazione">estrapolazione</Term>. A volte serve, ma va dichiarata: nessun dato sostiene la risposta.
+
+### Un giorno solo
+
+Il 17 maggio 2018 a Seul c’erano 21 gradi e cadde molta pioggia: 82,5 mm in un giorno. Uscirono 3521 bici. Che cosa succede se quel giorno finisce fra i sei?
+
+<Demo id="lontano" title="Il settimo giorno" manual>
+Il triangolo è il giorno di pioggia, arrotondato a 4 mila bici. Mettilo nel conto e guarda la retta girare; quella tratteggiata è la retta di prima. Poi trascina il triangolo dove vuoi.
+</Demo>
+
+La pendenza scende da 0,8 a 0,46, quasi la metà, per un giorno su sette. La causa sono i quadrati: un residuo enorme diventa un quadrato gigantesco, e per rimpicciolirlo la retta si allontana da tutti gli altri giorni.
+
+Un dato così lontano si chiama <Term id="valore-anomalo">valore anomalo</Term>, in inglese «<En>outlier</En>». Qui non è un errore di misura: è un giorno vero, ma di un altro tipo. Per questo abbiamo tolto dall’inizio i giorni di pioggia, e l’abbiamo detto: il modello vale per i giorni asciutti. Toglierne uno solo perché rovina il disegno sarebbe barare.
+
+<Exercise id="pull" kind="goal" demo="lontano" goal="flat">
+Quanto può fare un giorno solo? Metti il settimo giorno nel conto e portalo dove la pendenza scende sotto 0,3.
+
+  <p slot="explain">Serve un giorno agli estremi: molto caldo e quasi senza bici, per esempio 25 gradi e 0 bici, oppure molto freddo e pieno di bici. Vicino alla temperatura media, 10 gradi, lo stesso giorno sposta la retta in su o in giù, ma quasi non la inclina. Agli estremi fa leva.</p>
+</Exercise>
+
+<Deepen title="Rette che si lasciano tirare meno">
+
+Esistono metodi che danno meno peso ai residui grandi. Uno è quello di Huber: usa il quadrato per i residui piccoli e la distanza semplice per quelli grandi. In scikit-learn si chiama `HuberRegressor`. Con i sette giorni, pioggia compresa, trova una pendenza di 0,69 invece di 0,46.
+
+Non è una cura per tutto. Se i giorni di pioggia sono un terzo del totale non sono più casi strani: bisogna dire al modello se piove.
+
+</Deepen>
+
+### Quattro disegni, la stessa retta
+
+Nel 1973 lo statistico Francis Anscombe costruì quattro gruppi di numeri. Hanno le stesse medie, la stessa retta e lo stesso RMSE, almeno fino alla seconda cifra. Se leggi solo questi numeri, sembrano identici.
+
+<Demo id="anscombe" title="I quattro gruppi di Anscombe">
+All’inizio vedi i punti del primo gruppo; degli altri c’è solo la retta, sempre uguale. A ogni passo ne compare uno. La tabella riporta le misure di tutti e quattro.
+</Demo>
+
+Solo nel primo gruppo la retta racconta bene i dati. Il messaggio di Anscombe vale ancora: prima di credere a una retta, disegna i punti.
+
+### Una causa?
+
+Più caldo, più bici. Quando due misure si muovono insieme si parla di <Term id="correlazione">correlazione</Term>. È facile leggerci una causa. Ma i minimi quadrati non sanno niente di cause: vedono due liste di numeri. Prova a scambiarle.
+
+<Demo id="rovescio" title="Dalle bici ai gradi" manual>
+Sono gli stessi 134 giorni. Prima la retta prevede le bici dalla temperatura; poi scambia gli assi, e prevede la temperatura dalle bici.
+</Demo>
+
+<Exercise
+  id="cause" kind="choice"
+  options={[
+    { id: "both", text: "Sì, se la retta segue bene i punti", why: "La retta segue bene i punti in tutti e due i versi. Regalare bici non cambia il tempo." },
+    { id: "few", text: "No, ma con più giorni si potrebbe dire", why: "Con più giorni la retta sarebbe più precisa, ma la domanda resterebbe senza risposta." },
+    { id: "no", text: "No: la retta non dice chi causa che cosa", right: true },
+  ]}
+>
+La retta dalle bici ai gradi funziona bene quanto l’altra: per ogni mille bici in più, 0,9 gradi in più. Se domani il comune regala mille corse, farà più caldo?
+
+  <p slot="explain">Qui l’assurdo si vede subito. Nel verso giusto si vede meno, ma vale lo stesso: con il caldo arrivano anche giornate più lunghe e altre abitudini, e la retta non sa separarle. Per parlare di cause servono altre prove, per esempio un esperimento.</p>
+</Exercise>
+
+## Esercizi
+
+<Exercise
+  id="flat" kind="choice"
+  options={[
+    { id: "gift", text: "Un appartamento di 0 m² costa 30 mila euro", why: "È quello che dice la formula, ma un appartamento di 0 m² non esiste, e nei dati non c’era niente di simile." },
+    { id: "metre", text: "Fra 40 e 120 m², un metro quadro in più va di solito con 2 mila euro in più", right: true },
+    { id: "cause", text: "Se allargo un appartamento di 10 m² il prezzo sale per forza di 20 mila euro", why: "La retta confronta appartamenti diversi. Non dice che cosa succede a uno se lo cambi." },
+  ]}
+>
+Una retta impara il prezzo degli appartamenti di un quartiere, tutti fra 40 e 120 m². Il risultato è prezzo = 2 × superficie + 30, in migliaia di euro. Quale frase è giustificata?
+
+  <p slot="explain">La pendenza si legge dentro i valori dei dati, e come confronto fra casi diversi. L’intercetta 30 serve a mettere la retta all’altezza giusta: non sempre ha un significato da sola.</p>
+</Exercise>
+
+<Exercise
+  id="bug" kind="choice"
+  options={[
+    { id: "start", text: "`let sum = 0;`", why: "È giusta: la somma parte da zero." },
+    { id: "residual", text: "`const residual = y[i] - predict(x[i], a, b);`", why: "È giusta: il valore vero meno quello previsto è il residuo." },
+    { id: "add", text: "`sum = sum + residual;`", right: true },
+    { id: "return", text: "`return sum;`", why: "È giusta: consegna la somma quando il ciclo è finito." },
+  ]}
+>
+Questa funzione deve dare il voto a una retta: più è basso, meglio è. Una riga è sbagliata, e il voto migliore va a una retta altissima, molto sopra tutti i punti.
+
+```ts
+function sumOfSquares(x: number[], y: number[], a: number, b: number) {
+  let sum = 0;
+  for (let i = 0; i < x.length; i++) {
+    const residual = y[i] - predict(x[i], a, b);
+    sum = sum + residual;
+  }
+  return sum;
+}
+```
+
+Che cosa vuol dire ogni segno:
+
+- `let` e `const` danno un nome a un valore; `=` gli assegna ciò che sta a destra.
+- `for` ripete le righe fra parentesi graffe, una volta per ogni giorno.
+- `y[i]` è il numero vero di bici del giorno `i`, `predict(x[i], a, b)` quello previsto dalla retta.
+- `+` e `-` sono somma e sottrazione, `*` sarebbe la moltiplicazione.
+- `return` consegna il risultato.
+
+Quale riga è sbagliata?
+
+  <p slot="explain">Manca il quadrato: doveva essere `sum = sum + residual * residual`. Così i residui conservano il segno. Una retta molto sopra i punti li ha tutti negativi, e la somma scende quanto vuoi. Con i quadrati nessuna retta può scendere sotto zero.</p>
+</Exercise>
+
+<Exercise id="mae" kind="number" answer={3} unit="minuti">
+Un modello prevede quanto dura un viaggio in autobus. Su quattro viaggi nuovi i residui sono 2, −5, 1 e −4 minuti. Qual è il MAE?
+
+  <p slot="explain">Senza segno: 2 + 5 + 1 + 4 = 12, e 12 / 4 = 3 minuti. Con i segni la media sarebbe −1,5: direbbe che il modello tende a rispondere troppo, non di quanto sbaglia.</p>
+</Exercise>
+
+## In pratica
+
+<InPractice checked="2026-12-23">
+
+<Library name="Legendre, Nouvelles méthodes" url="https://archive.org/details/bub_gb_FRcOAAAAQAAJ" kind="founding" task="La prima pubblicazione dei minimi quadrati, per le orbite delle comete. Adrien-Marie Legendre, 1805.">
+
+Il metodo è in un’appendice in fondo al libro. Legendre lo applica alle misure del meridiano fra Dunkerque e Barcellona.
+
+</Library>
+
+<Library name="Gauss, Theoria motus" url="https://archive.org/details/bub_gb_ORUOAAAAQAAJ" kind="founding" task="I minimi quadrati legati alla probabilità degli errori. Carl Friedrich Gauss, 1809.">
+
+Gauss scrive di usare quel principio dal 1795, dieci anni prima di Legendre. Ne nacque una disputa su chi fosse arrivato per primo. Il libro spiega anche quando il metodo dà la risposta più probabile: se gli errori si distribuiscono a campana, tanti piccoli e pochi grandi.
+
+</Library>
+
+<Library name="Galton, Regression towards Mediocrity" url="https://doi.org/10.2307/2841583" kind="founding" task="Da qui viene la parola «regressione». Francis Galton, 1886.">
+
+Galton confrontò la statura dei genitori e quella dei figli adulti. I figli di genitori molto alti erano alti, ma in media meno dei genitori; per quelli molto bassi valeva il contrario. Chiamò questo ritorno verso la media «regressione», e il nome è rimasto al metodo. Oggi sappiamo che accade ogni volta che due misure sono legate, ma non del tutto. Galton cercava leggi dell’eredità umana, e nel 1883 aveva coniato la parola «eugenetica»: l’idea di migliorare la specie umana decidendo chi dovesse avere figli. Quell’idea ha giustificato discriminazioni e violenze. La matematica della retta non dipende da lei, ma la storia va conosciuta.
+
+</Library>
+
+<Library name="scikit-learn" url="https://scikit-learn.org/stable/modules/linear_model.html" kind="today" status="active" version="1.10.0" task="LinearRegression: i minimi quadrati in Python, con una o con molte caratteristiche.">
+
+È il primo modello da provare quando la risposta è un numero: impara in un attimo e si legge. Se un modello più complicato non lo batte, resta con la retta.
+
+</Library>
+
+Ecco i sei giorni in Python. `coef_` è la pendenza, `intercept_` l’intercetta. Ogni temperatura ha le sue parentesi quadre perché un giorno può avere più caratteristiche.
+
+```python
+from sklearn.linear_model import LinearRegression
+
+x = [[-6], [4], [9], [13], [17], [23]]
+y = [6, 12, 18, 22, 19, 31]
+
+model = LinearRegression()
+model.fit(x, y)
+
+print(model.coef_)            # [0.8]
+print(model.intercept_)       # 9.999999999999995
+print(model.predict([[18]]))  # [24.4]
+```
+
+Il codice non gira in questa pagina. L’abbiamo eseguito il 23 dicembre 2026 con scikit-learn 1.10.0 e Python 3.13: i commenti riportano i risultati. L’intercetta è 10: il computer tiene un numero limitato di cifre, e gli ultimi arrotondamenti si vedono. Anche sui 134 giorni la retta è la nostra, e `mean_absolute_error` e `root_mean_squared_error` danno gli stessi errori sui 66 di test.
+
+I dati sono «<En>Seoul Bike Sharing Demand</En>», pubblicati con licenza CC BY 4.0. Contengono una riga per ogni ora: abbiamo sommato le bici e fatto la media della temperatura di ogni giorno.
+
+</InPractice>
+
+## Da dove viene, dove porta
+
+Nella prima lezione un modello con un numero solo imparava provando tutte le soglie. Qui i numeri sono due, e provarli tutti non si può: fra due rette ce n’è sempre un’altra. La mappa degli errori ha cambiato la domanda. Non più «quale provo?», ma «dov’è il fondo?».
+
+| Modo | Somma dei quadrati sui sei giorni |
+| --- | --- |
+| Rispondere sempre la media, senza guardare la temperatura | 366 |
+| Scegliere a occhio, come la retta di partenza dell’animazione: 0,5 e 12 | 86 |
+| Calcolare il fondo con i minimi quadrati: 0,8 e 10 | 33,2 |
+
+La retta è vecchia di due secoli e si usa ogni giorno. Conviene quando i dati sono pochi, quando la risposta cresce o cala in modo regolare, e quando devi spiegare il risultato a qualcuno. Non basta quando la relazione curva, come con i giorni caldi.
+
+### Da leggere adesso
+
+Qui una formula dava il fondo della valle in un colpo solo. È una fortuna rara. Con molti modelli, a cominciare dalle reti neurali, la mappa degli errori ha migliaia o miliardi di assi e nessuna formula ne indica il fondo. Che cosa fai se sei in una valle, nella nebbia, e vedi solo la pendenza sotto i piedi? Scendi un passo alla volta. È l’idea della prossima lezione, <LessonTitle id="discesa-del-gradiente" />, qui nel corso <CourseTitle of="discesa-del-gradiente" />.
+
+### Come si evolve il metodo
+
+La temperatura da sola non sa se piove o se è festa. Il primo passo avanti è dare al modello più caratteristiche, ognuna con la sua pendenza: il metodo dei minimi quadrati resta lo stesso, il disegno non più, perché servirebbe un asse per ogni misura. Un’altra strada è lasciare la retta e procedere a domande: anche un <Concept id="albero-decisionale">albero decisionale</Concept> può prevedere un numero, rispondendo in ogni foglia la media dei dati che ci arrivano. E un albero segue bene il calo dei giorni caldi, purché li abbia visti.

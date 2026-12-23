@@ -1,0 +1,7 @@
+name:
+  it: Dati di test
+  en: Test set
+reminder:
+  it: "I dati tenuti da parte. Il modello non li usa per imparare: servono a misurare quanto sbaglia su dati nuovi."
+  en: "The data held back. The model does not learn from them: they measure how often it is wrong on new data."
+home: che-cos-e-un-modello

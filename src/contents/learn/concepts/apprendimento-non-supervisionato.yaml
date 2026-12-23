@@ -1,0 +1,7 @@
+name:
+  it: Apprendimento non supervisionato
+  en: Unsupervised learning
+reminder:
+  it: "Cercare una struttura in dati senza etichette, per esempio dei gruppi. Nessuna risposta giusta dice se il risultato è corretto."
+  en: "Looking for structure in data without labels, such as groups. No right answer says whether the result is correct."
+home: k-means

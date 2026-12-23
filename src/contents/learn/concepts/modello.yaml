@@ -1,0 +1,7 @@
+name:
+  it: Modello
+  en: Model
+reminder:
+  it: "Una regola che riceve le caratteristiche di un dato e restituisce una risposta. Contiene uno o più numeri da scegliere: i parametri."
+  en: "A rule that takes the features of a data point and returns an answer. It holds one or more numbers left to choose: its parameters."
+home: che-cos-e-un-modello

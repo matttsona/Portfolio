@@ -1,0 +1,7 @@
+name:
+  it: Minimo locale
+  en: Local minimum
+reminder:
+  it: "Un fondo della curva dell’errore: tutto intorno si sale, ma altrove può esserci un fondo più basso."
+  en: "A bottom of the error curve: everything around it is higher, but there may be a lower bottom elsewhere."
+home: discesa-del-gradiente

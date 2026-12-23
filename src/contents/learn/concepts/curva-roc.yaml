@@ -1,0 +1,7 @@
+name:
+  it: Curva ROC
+  en: ROC curve
+reminder:
+  it: "Il richiamo contro la quota di falsi allarmi, un punto per ogni soglia. Mostra tutte le scelte possibili di un modello."
+  en: "Recall against the share of false alarms, one point for each threshold. It shows all the choices a model offers."
+home: tipi-di-errore

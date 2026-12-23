@@ -1,0 +1,7 @@
+name:
+  it: Albero di ricerca
+  en: Search tree
+reminder:
+  it: "Tutte le strade che una ricerca può prendere, disegnate come rami: ogni nodo dice che cosa resta da fare."
+  en: "All the roads a search can take, drawn as branches: each node says what is left to do."
+home: fatti-e-regole

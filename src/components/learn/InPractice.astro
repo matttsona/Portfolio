@@ -1,0 +1,25 @@
+---
+// "In pratica": the libraries for the lesson's task (Library.astro inside), then a few lines of real code. `checked`:
+// the day versions, status and links were verified on the official sources.
+import { learn, learnDate } from "../../i18n/pages/learn";
+import Localized from "../manifest/Localized.astro";
+
+interface Props {
+  checked: string;
+}
+---
+
+<div class="practice">
+  <slot />
+  <p class="checked"><Localized {...learn("practice.checked")} /> <Localized {...learnDate(Astro.props.checked)} />.</p>
+</div>
+
+<style>
+  .practice {
+    margin: 1.5rem 0;
+  }
+  .checked {
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+</style>

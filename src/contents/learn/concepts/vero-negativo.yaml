@@ -1,0 +1,7 @@
+name:
+  it: Vero negativo
+  en: True negative
+reminder:
+  it: "Il modello ha detto «negativo», e ha ragione: escluso, com’era giusto."
+  en: "The model said “negative”, and it is right: cleared, as it should be."
+home: tipi-di-errore

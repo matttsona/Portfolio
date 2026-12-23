@@ -1,0 +1,440 @@
+import model from "./model.ts?raw";
+
+<LessonTitle id="albero-decisionale" /> ended on a flaw: take away a few data, and the tree changes. In this lesson you see how many shaky trees can give one answer, and a steadier one. You also find out when it is worth it, because it is not always.
+
+## A crowd of unsure voters
+
+Let us leave trees aside for a moment. Three people answer a yes-or-no question. Each is right 7 times out of 10, and answers without hearing the others. The answer given by at least two of the three wins. How often is it the right one?
+
+There are eight possible cases. To know how often a case comes up, you multiply: all three are right 0.7 × 0.7 × 0.7 = 0.343, that is 343 times out of 1000.
+
+<Demo id="tre" title="Three voters, eight cases" manual>
+Each row is a case, with its calculation. The rows in bold are those where the majority is right. The slider changes how often each voter is right.
+</Demo>
+
+Alone, each of them is right 700 times out of 1000. Together they reach 784. Nobody has got any better: when one is wrong, the other two often make up for it.
+
+<Exercise id="worse" kind="goal" demo="tre" goal="worse">
+A majority does not always help. Find a value where it does worse than a single person.
+
+  <p slot="explain">Any value below 5 will do. If each voter is wrong more often than right, voting reinforces the mistake. At 5 out of 10 nothing changes: three coins know no more than one.</p>
+</Exercise>
+
+<Exercise id="three" kind="number" answer={0.648} tolerance={0.0006}>
+Now each voter is right 6 times out of 10. How often is the majority of three right? Answer with a number from 0 to 1, by hand or with the demo.
+
+  <p slot="explain">All three right: 0.6 × 0.6 × 0.6 = 0.216. Two right and one wrong: 0.6 × 0.6 × 0.4 = 0.144, and any of the three can be the wrong one, so 3 × 0.144 = 0.432. In all, 0.648.</p>
+</Exercise>
+
+With more voters the advantage grows. If each is right 6 times out of 10, the majority is right in 64.8% of cases with 3 voters, in 75.3% with 11 and in 97.9% with 101. The first to prove it was the Marquis de Condorcet, in 1785, with the juries of courts in mind.
+
+There is a condition, though: the errors must be independent, meaning that one person’s mistake must not make another’s more likely.
+
+<Demo id="folla" title="Two hundred questions to the crowd">
+Each voter is right 6 times out of 10: the thin line. The solid line is how often the majority has been right so far, the dashed one is the calculation. The answers are drawn at random, always the same ones. Then make some voters copy.
+</Demo>
+
+With 11 voters who copy the first one 5 times out of 10, the calculation drops from 75.3% to 61.5%: hardly better than one alone.
+
+<Exercise
+  id="copies" kind="choice"
+  options={[
+    { id: "sixty", text: "About 60 times out of 100", right: true },
+    { id: "all", text: "Nearly always: there are 101 of them", why: "They count as 101 only if each one answers independently." },
+    { id: "half", text: "About 50 times out of 100", why: "The copied answer is not random: it is the first voter’s." },
+  ]}
+>
+101 voters, each able to be right 6 times out of 10. This time they all copy the first one. How often is the majority right?
+
+  <p slot="explain">The majority always says what the first voter says, and the first voter is right 6 times out of 10. A hundred copies of an opinion are worth one opinion.</p>
+</Exercise>
+
+So this is the plan: many models that vote, as long as they do not all make the same errors. A group of models that answer together is called an <Term id="ensemble">ensemble</Term>, a French word that means “together”.
+
+## Different trees from the same data
+
+The data are those of the previous lesson: 1,046 passengers of the Titanic, whose sex, class, age and relatives aboard we know. There is a real person behind every row, and most of them died. The split is the same too: 523 people for <Concept id="dati-di-addestramento">training</Concept>, 261 for <Concept id="dati-di-validazione">validation</Concept>, 262 for the test. Source: “Data obtained from http://hbiostat.org/data courtesy of the Vanderbilt University Department of Biostatistics.”
+
+From the same data the algorithm always builds the same tree. A hundred copies of one tree are the voters who copy. We need different trees, but the training passengers are always the same.
+
+The trick is to give each tree a different draw of the same people. It works like this: you pick a person at random, write them on a list, and put them back among the others. You repeat this as many times as there are people. Some come out two or three times, others never. This is called drawing with replacement, or a <Term id="bootstrap">bootstrap</Term>.
+
+<Demo id="estrazione" title="Twelve draws among twelve people">
+These are the twelve passengers of the previous lesson. Each small square is one time the person came out; at the bottom are the numbers in the order of the draw. The slider moves on to the draw of another tree.
+</Demo>
+
+In the first draw number 2 comes out four times, and five people never do. The tree that grows on that list will give person 2 a lot of weight, and will know nothing about those five. The next tree will have a different list, and other quirks.
+
+### How many are left out
+
+How many people are missing, as a rule? It can be worked out. Follow one person in a group of `n`.
+
+- In one draw they come out once in `n`. So the probability of not coming out is 1 − 1/`n`.
+- To be left out they must not come out in the first draw, nor in the second, and so on for all `n` draws. The probabilities are multiplied, as with the three voters.
+
+With 2 people that is 1/2 × 1/2 = 0.25.
+
+<Exercise id="outside" kind="number" answer={0.2963} tolerance={0.006}>
+Try with 3 people and 3 draws. What is the probability that one of them never comes out?
+
+  <p slot="explain">One draw misses them 2 times out of 3. There are three draws: 2/3 × 2/3 × 2/3 = 8/27, about 0.296.</p>
+</Exercise>
+
+<Formula
+  words="The probability of being left out is that of not coming out in one draw, multiplied by itself as many times as there are draws."
+  legend={[
+    { symbol: "P", sign: "P", text: "the probability that a given person never comes out" },
+    { symbol: "n", sign: "n", text: "how many people there are. There are just as many draws" },
+    { symbol: "miss", sign: "1 − 1/n", text: "the probability of not coming out in a single draw" },
+    { symbol: "times", sign: "ⁿ", text: "the small raised n means: multiply it by itself, so that there are n factors" },
+  ]}
+>
+  <math display="block"><mi data-symbol="P">P</mi><mo>=</mo><msup><mrow data-symbol="miss"><mo>(</mo><mn>1</mn><mo>−</mo><mfrac><mn>1</mn><mi data-symbol="n">n</mi></mfrac><mo>)</mo></mrow><mi data-symbol="times">n</mi></msup></math>
+</Formula>
+
+<Demo id="fuori" title="How many are left out, as the group grows" manual>
+Each dot is a group of a different size. Move the slider and see where the row of dots levels off.
+</Demo>
+
+The number rises quickly and stops just under 0.37: with 10 people it is 0.349, with 523 it is 0.368. In a large group about 37 people in 100 are left out, and 63 come out, some of them more than once. Keep these two numbers in mind: they will be back.
+
+## Few questions to choose from
+
+Drawing the people is not enough. Let us grow a hundred trees on the 523 training passengers, each on its own draw: all one hundred start with “a woman?”. The gain of that question is so high that it always wins, and the trees remain close relatives.
+
+The second idea is to take away choice. At each node some <Concept id="caratteristica">features</Concept> are drawn at random, and only those may ask the question. We have four, and draw two. At the next node, we draw again.
+
+<Demo id="nodi" title="Two features for each node">
+These are the first three levels of a tree of the forest; it goes on below. The four rows are the features: those that were drawn show their best question and its <Concept id="guadagno">gain</Concept>.
+</Demo>
+
+Now, of the hundred trees, 41 start with sex, 37 with class and 22 with relatives. Sometimes the best question is forbidden, and the tree asks a worse one. That is a price worth paying if the trees become less alike in return. How much it really helps depends on the data.
+
+<Exercise
+  id="offered" kind="choice"
+  options={[
+    { id: "woman", text: "“A woman?”", why: "It has the highest gain, but sex was not drawn: this node cannot ask it." },
+    { id: "age", text: "“Age ≥ 13.5?”", right: true },
+    { id: "none", text: "None: it waits for a node with sex", why: "The algorithm does not wait: it uses the best of what it has." },
+  ]}
+>
+At a node, age and relatives are drawn. The gains would be: “a woman?” 0.15, “age ≥ 13.5?” 0.04, “relatives ≥ 1.5?” 0.02. What does the node ask?
+
+  <p slot="explain">The best question among those allowed wins: age. “A woman?” may be asked further down, when sex is drawn.</p>
+</Exercise>
+
+Now for the two names. Drawing the data for each tree and letting the trees vote is called <Term id="bagging">bagging</Term>. If the features are drawn at each node as well, the model is a <Term id="foresta-casuale">random forest</Term>. The trees grow all the way down, with no pruning.
+
+<Deepen title="How many features for each node">
+
+How many to draw is a <Concept id="iperparametro">hyperparameter</Concept>: you choose it. The default in scikit-learn is the square root of the number of features, meaning the number that gives it when multiplied by itself. With 4 it is 2, with 100 it is 10.
+
+Drawing few makes the trees more different, but each one weaker. Drawing many does the opposite. With our passengers the benefit does not show: on the validation set the forest makes 63 errors with one feature for each node, 65 with two, 64 with three and 66 with all four.
+
+If neither of the two features drawn brings a gain, our code draws another. Scikit-learn is a little different: it looks further only if the drawn ones cannot split the group at all.
+
+</Deepen>
+
+## The forest votes
+
+A new passenger goes down all the trees, one by one. Each tree gives its answer, and the most common one wins.
+
+A sum is enough to count the votes. Whoever says “survived” is worth +1, whoever says “died” is worth −1. If the sum ends up above zero, there are more of the former.
+
+<Formula
+  words="S is the sum of the votes of all the trees. If it is greater than zero, the forest answers “survived”; otherwise “died”."
+  legend={[
+    { symbol: "S", sign: "S", text: "the sum of the votes" },
+    { symbol: "sum", sign: "Σ", text: "read “sigma”, a Greek S. It means: add up everything that follows" },
+    { symbol: "i", sign: "i", text: "the number of the tree: it starts at 1 (below the sign) and goes up to B (above)" },
+    { symbol: "B", sign: "B", text: "how many trees there are" },
+    { symbol: "vote", sign: "hᵢ(x)", text: "the vote of tree i: +1 or −1. In brackets is x, the passenger to be judged" },
+  ]}
+>
+  <math display="block"><mi data-symbol="S">S</mi><mo>=</mo><munderover><mo data-symbol="sum">∑</mo><mrow><mi data-symbol="i">i</mi><mo>=</mo><mn>1</mn></mrow><mi data-symbol="B">B</mi></munderover><mrow data-symbol="vote"><msub><mi>h</mi><mi>i</mi></msub><mo>(</mo><mi>x</mi><mo>)</mo></mrow></math>
+</Formula>
+
+With five trees voting +1, −1, −1, +1, −1 the sum is −1, and the answer is “died”. In a tie, S = 0, we answer “died” as well, as in the leaves.
+
+<Demo id="voti" title="A hundred trees, a hundred votes">
+At the top is the tree that is voting, with the passenger’s way down it. Each cell is a vote. Change the passenger and see when the trees agree and when they do not.
+</Demo>
+
+The votes also tell you how sure the forest is. For a woman of 30 in 1st class, with no relatives aboard, 100 votes out of 100 say “survived”.
+
+<Exercise id="split" kind="goal" demo="voti" goal="split">
+Find a passenger who divides the forest: from 45 to 55 votes for each answer, once all the trees have voted.
+
+  <p slot="explain">For example a boy of 5 in 2nd class, with no relatives aboard: 49 to 51. The training set holds few such passengers or none, and each tree guesses in its own way.</p>
+</Exercise>
+
+## How many trees it takes
+
+Let us watch the forest grow, and count its errors on the 261 people of the validation set, whom no tree has seen.
+
+<Demo id="curva" title="One more tree at each step">
+Each small circle is a tree by itself. The line is the vote of all the trees so far. With the slider you repeat it all on another draw of the data.
+</Demo>
+
+Alone, a tree of the forest makes 68 errors on average: 51 the best, 82 the worst. The forest of 100 makes 65. After the first few trees the line swings less and less, and then it hardly moves.
+
+A single draw can mislead, so we made a hundred, as in the previous lesson. The average validation error is 25.8% with 1 tree, 24.4% with 3, 23.6% with 10 and 23.3% with 100.
+
+<Exercise
+  id="more" kind="choice"
+  options={[
+    { id: "zero", text: "It falls almost to zero", why: "Voting removes the errors that trees make by chance. Those they all make together stay." },
+    { id: "same", text: "It stays more or less there, and takes ten times as long", right: true },
+    { id: "up", text: "It rises again: too many trees cause overfitting", why: "One more tree is only one more vote: it does not make the others any more complicated." },
+  ]}
+>
+A forest of 100 trees is wrong 24% of the time, and that has not moved for a while. You add another 900. What happens?
+
+  <p slot="explain">Each new tree weighs less and less: one vote in 1,000 counts far less than one vote in 10. Adding trees does not bring <Concept id="overfitting">overfitting</Concept>: that depends on how deep each tree is. The cost is time.</p>
+</Exercise>
+
+## Those who were not there are the judges
+
+Each tree has left out about 37 people in 100. It has never seen them: it can be judged on those very people, without setting more data aside.
+
+Now turn it round, and take a person from the training set. Let only the trees that did not have them in their draw vote, and compare that vote with their label. Do it for everyone: the share of wrong answers is the <Term id="errore-out-of-bag">out-of-bag error</Term>. The bag is the draw.
+
+<Demo id="fuori-sacco" title="Twelve people, fifteen trees">
+One row for each person, one column for each tree. Where the cell is dotted the person was in the draw, and the tree does not vote. S and D are the votes; the solid cells are wrong. On the right, the count and the result.
+</Demo>
+
+With 100 trees the out-of-bag error is 141 out of 523, or 27.0%. On the validation set the same forest is wrong 24.9% of the time. Over the hundred draws the two measures are nearly the same on average: 23.3% and 23.3%.
+
+<Exercise
+  id="judge" kind="choice"
+  options={[
+    { id: "survived", text: "Survived, 5 votes to 2", why: "You also counted the trees that had already seen that person." },
+    { id: "died", text: "Died, 2 votes to 1", right: true },
+    { id: "nobody", text: "Nothing: they were in four draws out of seven", why: "Three trees are left that have never seen them, and that is enough for a vote." },
+  ]}
+>
+A person is in the draws of trees 1, 2, 4 and 5. The seven trees, in order, would say: S, S, D, S, S, D, S. What is the out-of-bag vote?
+
+  <p slot="explain">Only trees 3, 6 and 7 vote: D, D, S. “Died” wins. The other four might remember the person’s label, and their vote proves nothing.</p>
+</Exercise>
+
+## The code
+
+The animations use the functions below. First the settings, which you can change.
+
+- `trees` is the number of trees, `tried` how many features are drawn at each node.
+- `maxDepth` is the most questions in a row. At 30 there is no limit: our deepest tree has 22.
+- `seed` is the <Concept id="seme">seed</Concept>: with the same number the draws are always the same. We kept 1, the first. Further on you also find the averages over a hundred draws, so as not to depend on it.
+
+<CodePanel
+  demo="codice" title="The settings" source={model} region="settings"
+  params={[
+    { name: "trees", min: 1, max: 100, whole: true, label: "Trees", hint: "trees is a whole number from 1 to 100." },
+    { name: "tried", min: 1, max: 4, whole: true, label: "Features for each node", hint: "tried is a whole number from 1 to 4." },
+    { name: "maxDepth", min: 1, max: 30, whole: true, label: "Questions in a row", hint: "maxDepth is a whole number from 1 to 30." },
+    { name: "seed", min: 1, max: 1000, whole: true, label: "Seed", hint: "seed is a whole number from 1 to 1000." },
+  ]}
+/>
+
+<Demo id="codice" title="The forest with your settings">
+The solid line is the validation errors, the dashed one the out-of-bag errors. Change the settings in the panel above or with the sliders: the forest grows again.
+</Demo>
+
+<Exercise id="limit" kind="goal" demo="codice" goal="limit">
+There are 141 out-of-bag errors. Bring them below 120 by changing only the most questions in a row.
+
+  <p slot="explain">With at most 4, 5 or 6 questions they are 119, 113 and 119. Shorter trees cannot learn single people by heart. The lowest is with 5: keep it in mind for the final test.</p>
+</Exercise>
+
+The draw. `random(n)` gives a random number from 0 to `n` − 1, which is a person’s place in the list. The same place can come out more than once.
+
+<CodePanel demo="codice" title="The draw" source={model} region="draw" symbols={{ n: "n" }} />
+
+The question of a node. `shuffled` shuffles the features, and `slice(0, tried)` takes the first ones. `sort` puts them back in order. `bestAmong` looks for the question with the highest gain, as in the previous lesson, but only among those. The `while` loop comes into play if none brings a gain: it then adds another feature.
+
+<CodePanel demo="codice" title="The question among few features" source={model} region="some" />
+
+A tree. `drawn.map((place) => people[place])` swaps each place drawn for the person who is there. `growRandom` is the growth you know, with the function above instead of the full search.
+
+<CodePanel demo="codice" title="A tree of the forest" source={model} region="one" />
+
+The forest is a list of trees.
+
+<CodePanel demo="codice" title="The forest" source={model} region="forest" symbols={{ trees: "B", i: "i" }} />
+
+The vote, as in the formula. `S += …` adds what follows to `S`. `condition ? 1 : -1` reads: 1 if the condition is true, otherwise −1.
+
+<CodePanel demo="codice" title="The vote" source={model} region="vote" symbols={{ S: "S", x: "vote", predict: "vote" }} />
+
+## The final test
+
+The 262 people of the <Concept id="dati-di-test">test</Concept> set are the same as in the previous lesson, and so are the trees we compare with. We did not choose the settings by looking at the test: 100 trees and 2 features for each node are scikit-learn’s defaults, and the seed is 1.
+
+| Model | Errors on the test | Average over a hundred draws |
+| --- | --- | --- |
+| Whole tree | 47 out of 262 | 24.6% |
+| Pruned tree | 40 out of 262 | 20.0% |
+| Forest, whole trees | 50 out of 262 | 23.1% |
+
+The forest loses. On average it does better than the whole tree, but the <Concept id="potatura">pruned</Concept> tree makes fewer errors. Why?
+
+Take a woman of 50 in 1st class, with no relatives aboard. There are 59 women from 1st class in the training set, and 56 of them survived. Yet the forest answers “died”, 63 votes to 37. One of the three who died was 50 and had no relatives aboard, and 62 of those 63 trees had her in their draw. Each whole tree goes down as far as the single person, and learns her by heart. Since a person ends up in about 63 draws out of 100, the majority remembers the same thing. It is a shared error, and voting does not remove it.
+
+The remedy is to stop the trees from going down that far. How far is up to the out-of-bag error: 125 with 3 questions in a row, 113 with 5, 131 with 10. We choose 5 by looking only at the out-of-bag error. But take care: we turn to a limit after seeing the test. So the next result is worth a little less than a first exam. Look at the average over a hundred draws too.
+
+| Model | Errors on the test | Average over a hundred draws |
+| --- | --- | --- |
+| Pruned tree | 40 out of 262 | 20.0% |
+| Forest, with the limit chosen by the out-of-bag error | 38 out of 262 | 19.9% |
+
+On this draw the forest wins by 2 errors, which may be chance. On average it is a tie. The reason lies in the data: there are four features, and one of them, sex, counts far more than the others. There is little to discover by putting many points of view together. Forests are at their best with tens or hundreds of features, each holding a small piece of information.
+
+### A steadier answer
+
+But the question we started from was another one: does the answer change less when a few data change? Let us repeat the trial of the previous lesson: we take one person in ten out of the training set, ten times over, and count how many answers change.
+
+<Demo id="stabile" title="Ten times without a tenth of the data">
+Each cell is a person of the test set, and it fills up if the answer differs from the one at the start. On the left the pruned tree, on the right the forest with the limit of 5 questions. The answers were worked out beforehand, with the functions on this page.
+</Demo>
+
+On average 13.1 answers out of 262 change with the tree and 7.3 with the forest. Over twenty different draws the averages are 10.8 and 7.1. The forest does change, but it is steadier: here, that is what you gain from it.
+
+### What is lost
+
+A pruned tree can be read, with some patience. Our forest of whole trees has 10,798 questions. You can follow a passenger down every tree, but no single rule explains the answer: the explanation is “63 trees said so”.
+
+<Exercise
+  id="which" kind="choice"
+  options={[
+    { id: "forest", text: "The forest: it makes fewer errors", why: "The difference is 1 in 500, and may be chance. In exchange you lose the explanation." },
+    { id: "tree", text: "The tree", right: true },
+    { id: "more", text: "A forest with more trees", why: "It would be even harder to explain, and its errors would be about the same." },
+  ]}
+>
+A bank must explain to every customer why it turned down a loan. On 500 trial customers, a tree with 8 leaves makes 61 errors, a forest 60. Which one do you choose?
+
+  <p slot="explain">When the errors are almost equal, the other need decides: being able to say which questions led to that no. A small tree does it. If the forest made 30 errors, the choice would be harder.</p>
+</Exercise>
+
+<Deepen title="Which features matter, and why to be careful">
+
+You cannot read the forest, but you can ask it which features it used most. <Term id="importanza-delle-caratteristiche">Feature importance</Term> is measured in two ways.
+
+The first adds up the gains of the questions on each feature, weighted by how many people get there, and brings them to a total of 100. The second takes the validation data and shuffles one column: each person is given, say, somebody else’s age. If the errors go up a lot, that column was useful. We shuffled twenty times and took the average.
+
+| Column | Gains | Extra errors |
+| --- | --- | --- |
+| Sex | 29.8 | 39.7 |
+| Class | 12.8 | 16.5 |
+| Age | 45.7 | 2.3 |
+| Relatives | 11.7 | 5.0 |
+
+The two ways disagree. Going by the gains, age matters most; yet shuffling it brings only 2.3 extra errors on 261 people.
+
+To see which is right we added a fifth column with no meaning: a random number from 1 to 75. Then we grew another forest.
+
+| Column | Gains | Extra errors |
+| --- | --- | --- |
+| Sex | 24.4 | 42.4 |
+| Age | 28.1 | 1.4 |
+| Random number | 27.5 | −5.3 |
+
+Going by the gains, the random number matters more than sex. The reason is that a column with many different values offers many thresholds, and at the bottom of a whole tree there is almost always one that separates the last two people. That gain is memory, not knowledge. Shuffling the column on new data gives the trick away: the errors even go down.
+
+Two warnings hold for the second way as well. If two features say almost the same thing, shuffling one does little harm, because the other remains: both look useless. And important to the model does not mean the cause of what happened.
+
+</Deepen>
+
+<Deepen title="The forest and the validation data">
+
+The pruned tree needed the 261 people of the validation set to decide what to cut. The forest did not: the out-of-bag error was enough. So it could learn from them too, and have 784 people instead of 523.
+
+We tried it, with the same limit of 5 questions: on the test it makes 40 errors instead of 38. More data did not help here. We report it all the same, because showing only the trials that worked is a way of misleading.
+
+</Deepen>
+
+## In practice
+
+<InPractice checked="2026-12-23">
+
+<Library name="Random decision forests" url="https://doi.org/10.1109/ICDAR.1995.598994" kind="founding" task="Many trees, each on part of the features. Tin Kam Ho, 1995.">
+
+Each tree sees all the people, but only some of the features, drawn before it starts. The trials were on handwritten digits.
+
+</Library>
+
+<Library name="Bagging" url="https://doi.org/10.1007/BF00058655" kind="founding" task="Many models, each on a draw with replacement, and a vote. Leo Breiman, 1996.">
+
+The name joins “bootstrap aggregating”: putting together models born from bootstrap draws. It works with unstable models, such as trees. With those that are already stable it does little.
+
+</Library>
+
+<Library name="Random forests" url="https://doi.org/10.1023/A:1010933404324" kind="founding" task="The two ideas together, with the features drawn at each node. Leo Breiman, 2001.">
+
+It is the method of this lesson. The paper shows that the error depends on two things: how good each tree is, and how alike the trees are.
+
+</Library>
+
+<Library name="scikit-learn" url="https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.RandomForestClassifier.html" kind="today" status="active" version="1.10.0" task="Python library for models that learn from tables of data.">
+
+Choose a forest when you have many features, want a good result with little tuning and do not have to explain every answer.
+
+</Library>
+
+Unless you tell it otherwise, `RandomForestClassifier` grows 100 trees (`n_estimators=100`), draws the people (`bootstrap=True`) and tries the square root of the number of features at each node (`max_features="sqrt"`). It does not limit the depth (`max_depth=None`) and does not work out the out-of-bag error (`oob_score=False`): you have to ask for it.
+
+Here are the twelve passengers in Python. Each person is a list: woman, class, age.
+
+```python
+from sklearn.ensemble import RandomForestClassifier
+
+x = [[1, 1, 35], [1, 1, 58], [1, 2, 24], [1, 2, 30],
+     [1, 3, 22], [1, 3, 37], [0, 3, 6], [0, 1, 36],
+     [0, 1, 36], [0, 2, 30], [0, 3, 21], [0, 3, 40]]
+y = [1, 1, 1, 1, 1, 0, 1, 1, 0, 0, 0, 0]
+
+model = RandomForestClassifier(oob_score=True, random_state=1)
+model.fit(x, y)
+
+print(len(model.estimators_))            # 100
+print(model.predict([[0, 1, 8]]))        # [1]
+print(model.predict_proba([[0, 1, 8]]))  # [[0.43316667 0.56683333]]
+print(model.oob_score_)                  # 0.4166666666666667
+```
+
+`estimators_` is the list of trees. For a boy of 8 in 1st class the answer is 1, survived, but without much confidence: 0.57 against 0.43. `oob_score_` is the share of right answers, not of errors: only 5 out of 12. With twelve people a forest does not have enough to learn from.
+
+The code does not run on this page. We ran it on 23 December 2026 with scikit-learn 1.10.0 and Python 3.13: the comments show the results.
+
+We also tried our 523 passengers, with twenty different seeds. With its defaults scikit-learn makes 48.2 errors on the test on average, from 44 to 53; our forest makes 50. With `max_depth=5` it makes 38.0 on average; ours 38.
+
+<Deepen title="One difference from our code">
+
+Scikit-learn does not count votes. Each tree gives a probability, the share of survivors in the leaf the passenger reaches, and the forest takes the average. So a leaf with 9 survivors out of 10 weighs more than one with 6 out of 10, while in a vote they are worth the same.
+
+With whole trees most leaves have a single label: about 8 in 10 on our data. The probabilities are nearly always 0 or 1, and the two ways give similar results.
+
+</Deepen>
+
+</InPractice>
+
+## Where it comes from, where it leads
+
+| Method | Errors on the test | Answers that change |
+| --- | --- | --- |
+| Pruned tree | 40 out of 262 | 10.8 |
+| Forest with the limit | 38 out of 262 | 7.1 |
+
+The last column says how many answers change when a tenth of the data is taken away, on average over the twenty draws. The tree, though, can be read; the forest cannot.
+
+The decision tree chooses its questions from the data, but depends on a few people. The forest puts many trees to the vote: errors that differ cancel out, shared ones stay.
+
+A single tree is still the better choice when the answer has to be explained, when the features are few and one dominates, as here, or when the model has to fit on a sheet of paper. In any case grow the tree as well: if the forest does not beat it, you have your answer.
+
+### What to read now
+
+Here we counted errors as if they were all equal. Often they are not: if you have not read it yet, go to <LessonTitle id="tipi-di-errore" />, in the course <CourseTitle of="tipi-di-errore" />.
+
+### How the method evolves
+
+In a forest each tree grows by itself, and none of them knows what the others got wrong. The next idea puts them in a row: each new tree, a small one, learns to correct the errors of those before it. That is <Concept id="gradient-boosting">gradient boosting</Concept>, described by Jerome Friedman in 2001. The lesson <LessonTitle id="gradient-boosting" />, in the course <CourseTitle of="gradient-boosting" />, will cover it.

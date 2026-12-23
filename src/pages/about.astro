@@ -1,0 +1,7 @@
+---
+// A route of its own (links, reload, no JS, search engines): the home, with the About panel already
+// open. The panel itself is in the layout (Layout.astro opens it on this path), so its content lives once.
+import Home from "../components/Home.astro";
+---
+
+<Home titleKey="about.title" descriptionKey="about.description" />

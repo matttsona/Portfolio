@@ -1,0 +1,7 @@
+name:
+  it: Regressione
+  en: Regression
+reminder:
+  it: "Il compito in cui la risposta da prevedere è un numero, come quante bici si noleggeranno, e non una categoria."
+  en: "The task in which the answer to predict is a number, such as how many bikes will be rented, and not a category."
+home: regressione-lineare

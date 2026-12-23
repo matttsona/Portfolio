@@ -1,0 +1,15 @@
+---
+import Layout from "../../../layouts/Layout.astro";
+import StorySymbol from "../../../components/manifest/StorySymbol.astro";
+import { MANIFEST_IDS, type ManifestId } from "../../../contents/manifest.config";
+
+export function getStaticPaths() {
+  return MANIFEST_IDS.map((id) => ({ params: { id } }));
+}
+
+const { id } = Astro.params as { id: ManifestId };
+---
+
+<Layout titleKey={`manifest.${id}.title`} descriptionKey={`manifest.${id}.description`} scroller>
+  <StorySymbol id={id} />
+</Layout>

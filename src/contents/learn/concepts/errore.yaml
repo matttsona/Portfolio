@@ -1,0 +1,7 @@
+name:
+  it: Errore
+  en: Error
+reminder:
+  it: "Quanto sbaglia un modello: il numero di previsioni diverse dall’etichetta, o la loro quota sul totale."
+  en: "How much a model gets wrong: the number of predictions that differ from the label, or their share of the total."
+home: che-cos-e-un-modello

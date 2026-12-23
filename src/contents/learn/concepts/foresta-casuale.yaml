@@ -1,0 +1,7 @@
+name:
+  it: Foresta casuale
+  en: Random forest
+reminder:
+  it: "Tanti alberi decisionali che votano. Ognuno cresce su una sua estrazione dei dati, e a ogni nodo sceglie fra poche caratteristiche prese a caso."
+  en: "Many decision trees that vote. Each grows on its own draw from the data, and at every node it chooses among a few features taken at random."
+home: foresta-casuale

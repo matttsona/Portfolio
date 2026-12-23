@@ -1,0 +1,76 @@
+---
+// "Go deeper": proofs, variants and longer code, closed until asked for. The next lesson never needs it.
+// Its own headings start at "####". Open in one language, it is open in the other (scripts/learn/deepen.ts).
+import { learn } from "../../i18n/pages/learn";
+import Localized from "../manifest/Localized.astro";
+
+interface Props {
+  title: string;
+  /** Something else than going deeper: only the title. */
+  plain?: boolean;
+}
+const { title, plain = false } = Astro.props;
+---
+
+<details class="deepen" data-deepen>
+  <summary>{!plain && <span class="label"><Localized {...learn("deepen")} /></span>}<span class="title">{title}</span></summary>
+  <div class="inside"><slot /></div>
+</details>
+
+<style>
+  .deepen {
+    margin: 2rem 0;
+    border-block: 1px solid var(--line);
+  }
+  /* Two in a row share a line. */
+  .deepen + :global(.deepen) {
+    margin-top: calc(-2rem - 1px);
+  }
+  summary {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 1rem;
+    padding: 0.875rem 2.5rem 0.875rem 0;
+    list-style: none;
+    cursor: pointer;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  /* A plus, and a minus once open. */
+  summary::before,
+  summary::after {
+    content: "";
+    position: absolute;
+    top: 1.625rem;
+    right: 0.625rem;
+    width: 13px;
+    height: 1px;
+    background: var(--foreground);
+  }
+  summary::after {
+    transform: rotate(90deg);
+  }
+  [open] > summary::after {
+    display: none;
+  }
+  .label {
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+  .title {
+    font-weight: 700;
+  }
+  summary:hover .title {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .inside {
+    padding-block: 0.5rem 1.5rem;
+  }
+  .inside > :global(:last-child) {
+    margin-bottom: 0;
+  }
+</style>

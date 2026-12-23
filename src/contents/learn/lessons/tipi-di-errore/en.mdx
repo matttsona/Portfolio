@@ -1,0 +1,503 @@
+import model from "./model.ts?raw";
+
+Two models make the same number of errors. Are they equally good? In this lesson you look at whom they get wrong, not only how often. The model is one you already know, a rule with a single threshold: what is new is how it is judged.
+
+## Try it by hand
+
+Today’s data are real blood tests. They come from 608 people: 533 blood donors and 75 patients with hepatitis C, a liver disease caused by a virus. We use one measurement for each of them, AST: a substance found mainly in the liver, and usually scarce in the blood. When the liver suffers, more of it gets into the blood. It is measured in units per litre, written U/L.
+
+This is an exercise, not a diagnosis. AST can rise for other reasons too, such as damage to the muscles, and in some of the patients it stays normal. In real life the virus is looked for with tests made for it.
+
+We split the people into two halves with a random draw, always the same one because it starts from a fixed <Concept id="seme">seed</Concept>, the number 1. Each half has 304 people. The first is for learning. The second is kept aside and is for judging, as <Concept id="valutazione">evaluation</Concept> requires: we start here from the second, which holds 266 donors and 38 patients.
+
+The first model to judge is the laziest of all: it tells everyone “no, not a patient”.
+
+<Demo id="a-mano" title="A model that always says no" manual>
+Each mark is a person, placed at their AST: donors above the middle line, patients below. Beyond 120 the marks stand side by side, not to scale. The people the model gets wrong stand out. Then switch to “With the line” and drag it, or use the slider: whoever is to the right of it, or right on it, gets a yes.
+</Demo>
+
+<Exercise id="never" kind="number" answer={87.5} tolerance={0.1} unit="%">
+The model that always says no gives 266 right answers out of 304. What percentage is that? Divide 266 by 304 and multiply by 100.
+
+  <p slot="explain">266 / 304 × 100 = 87.5%. It looks like a good result, and yet the model has looked at no measurement and found no patient. That 87.5% only says how many of the people are donors.</p>
+</Exercise>
+
+The share of right answers is called <Term id="accuratezza">accuracy</Term>. Here it misleads, because the patients are few: 38 out of 304. When one label is much rarer than the other we speak of <Term id="classi-sbilanciate">imbalanced classes</Term>: whoever always gives the most common label looks good for free. That is why it is worth keeping as a <Concept id="modello-di-riferimento">baseline</Concept>. A model that does not beat it is of no use; one that beats it may still have a serious flaw.
+
+Now use the line. At 100 the model makes 27 errors: it says yes to 1 donor and no to 26 patients.
+
+<Exercise id="same" kind="goal" demo="a-mano" goal="same">
+Find another line, below 60, that makes 27 errors as well. Then compare whom it gets wrong.
+
+  <p slot="explain">There are two: at 38 and at 40. At 38 the 27 errors are 21 donors the model says yes to and 6 patients it says no to. At 100 they were 1 and 26. The number is the same, the people are not.</p>
+</Exercise>
+
+<Exercise
+  id="which" kind="choice"
+  options={[
+    { id: "same", text: "It makes no difference: both make 27 errors", why: "The total is the same, but one finds 32 patients out of 38 and the other 12." },
+    { id: "low", text: "The line at 38", right: true },
+    { id: "high", text: "The line at 100", why: "It troubles a single donor, but tells 26 patients out of 38 that there is nothing to check." },
+  ]}
+>
+Whoever gets a yes is offered a second, more exact test. Whoever gets a no is offered nothing. Which line would you use?
+
+  <p slot="explain">With the line at 38, 21 donors have one more test, and then learn that they are well. With the line at 100, 26 patients go home without knowing. In this case the second error weighs more. In another case it could be the other way round: it depends on what happens after the answer.</p>
+</Exercise>
+
+## Four outcomes, not two
+
+“Right” and “wrong” are not enough: different errors need different names. First you decide what you are looking for. The label to be found is the <Term id="classe-positiva">positive class</Term>: here, the patients. When the model says “positive” it means “what I am looking for is here”. It is not praise, and it is not good news.
+
+Every outcome has a name of two words. Read it like this:
+
+- The second word is the model’s answer: positive or negative.
+- The first word says whether that answer is true or false.
+
+Here are the four names. Beside each there is an everyday word, the one used in the figures.
+
+- <Term id="vero-positivo">True positive</Term>, TP: it said positive, and that is true. A patient found.
+- <Term id="falso-positivo">False positive</Term>, FP: it said positive, and that is false. A donor flagged by mistake, a false alarm.
+- <Term id="vero-negativo">True negative</Term>, TN: it said negative, and that is true. A donor cleared, as it should be.
+- <Term id="falso-negativo">False negative</Term>, FN: it said negative, and that is false. A patient missed.
+
+The name does not say who the person is, but you can work it out. “False negative”: the model said negative and it is wrong, so the person is a patient.
+
+The table with the four counts is called a <Term id="matrice-di-confusione">confusion matrix</Term>, because it shows which labels the model confuses. In the figure it has the same shape as the drawing above it: donors on top and patients below, negatives left of the threshold and positives right of it.
+
+<Demo id="caselle" title="Everyone in their own cell">
+These are twelve real people, 9 donors and 3 patients, chosen so that some of them are near the border. Press “Play”, or go one step at a time: each person moves from the drawing down to their cell. Then move the threshold and see who changes place.
+</Demo>
+
+With the threshold at 40 the cells hold 7 cleared, 2 false alarms, 1 missed and 2 found. They always add up to 12: nobody is in two cells, nobody is left out.
+
+<Exercise id="none" kind="goal" demo="caselle" goal="noneMissed">
+Move the threshold until no patient is missed any more. What happens to the false alarms?
+
+  <p slot="explain">The missed patient is at 35.6: to find them the threshold has to come down to 35. But one donor is at 35.8, and now gets a yes too. The false alarms go from 2 to 3.</p>
+</Exercise>
+
+<Exercise
+  id="name" kind="choice"
+  options={[
+    { id: "tp", text: "True positive", why: "The second word is the model’s answer, and the model said negative." },
+    { id: "fp", text: "False positive", why: "“False” is right, but the second word is the model’s answer: negative." },
+    { id: "tn", text: "True negative", why: "“Negative” is right, but the answer is not true: the person is a patient." },
+    { id: "fn", text: "False negative", right: true },
+  ]}
+>
+Threshold 40. A person has an AST of 31 and is a patient. Which outcome is it?
+
+  <p slot="explain">31 is below 40: the model says negative, and that is the second word. The person is a patient, so the answer is false, and that is the first. False negative: missed.</p>
+</Exercise>
+
+<Exercise
+  id="smoke" kind="choice"
+  options={[
+    { id: "tp", text: "True positive", why: "It went off, so “positive”. But there is no fire." },
+    { id: "fp", text: "False positive", right: true },
+    { id: "tn", text: "True negative", why: "“Negative” would mean that the alarm stayed silent." },
+    { id: "fn", text: "False negative", why: "That is the other way round: a real fire, and a silent alarm." },
+  ]}
+>
+A different problem. A smoke detector looks for fires: the positive class is “fire”. You burn the toast and the detector goes off. Which outcome is it?
+
+  <p slot="explain">It went off: positive. There is no fire: false. It is a false alarm in the plainest sense of the words. The opposite error, the false negative, is a fire with the detector silent.</p>
+</Exercise>
+
+<Exercise
+  id="who" kind="choice"
+  options={[
+    { id: "patient", text: "A patient", why: "If they were a patient, “positive” would be true." },
+    { id: "donor", text: "A donor", right: true },
+    { id: "unknown", text: "There is no way to know", why: "There is: you have the model’s answer, and you know whether it is true." },
+  ]}
+>
+Back to the blood tests. All you know about a person is that they are a false positive. Who are they?
+
+  <p slot="explain">The model said positive, that is “patient”, and that is false. So they are a donor.</p>
+</Exercise>
+
+## Three questions, three measures
+
+First we need a model to judge. It learns as in the first lesson: on the half of the people meant for learning we try every whole threshold from 20 to 120, and keep the one with the fewest errors. The result is 53 U/L, with 10 errors out of 304.
+
+On the 304 people kept aside, threshold 53 makes 19 errors, half as many as the model that always says no. These are the cells: 262 cleared, 4 false alarms, 15 missed, 23 found. The same four cells answer three different questions.
+
+1. Of all the answers, how many are right? That is accuracy.
+2. When the model says positive, how often is it right? That is <Term id="precisione">precision</Term>.
+3. Of the patients there are, how many does it find? That is <Term id="richiamo">recall</Term>. In medicine it is called sensitivity.
+
+Precision and recall start from the same cell, the found, and divide it by two different groups. Precision looks at the column of those who got a yes. Recall looks at the row of the patients.
+
+<Demo id="misure" title="Each measure looks at its own cells" manual>
+Choose a measure. The dark cells go above the line of the fraction; below the line go the dark ones together with the grey ones. The measure does not look at the others. Move the threshold and read the calculation.
+</Demo>
+
+<Formula
+  words="Accuracy is the number of right answers divided by the number of all the answers."
+  legend={[
+    { symbol: "tp", sign: "TP", text: "true positives: the patients found. Here 23" },
+    { symbol: "tn", sign: "TN", text: "true negatives: the donors cleared. Here 262" },
+    { symbol: "all", sign: "N", text: "all the answers: TP + TN + FP + FN. Here 23 + 262 + 4 + 15 = 304" },
+  ]}
+>
+  <math display="block"><mtext>accuracy</mtext><mo>=</mo><mfrac><mrow><mi data-symbol="tp">TP</mi><mo>+</mo><mi data-symbol="tn">TN</mi></mrow><mi data-symbol="all">N</mi></mfrac></math>
+</Formula>
+
+With the threshold at 53: (23 + 262) / 304 = 285 / 304, or 93.8%.
+
+<Formula
+  words="Precision is the number of patients found divided by all the times the model said positive."
+  legend={[
+    { symbol: "tp", sign: "TP", text: "the found" },
+    { symbol: "fp", sign: "FP", text: "the false alarms. Together with the found they are every “positive” the model gave" },
+  ]}
+>
+  <math display="block"><mtext>precision</mtext><mo>=</mo><mfrac><mi data-symbol="tp">TP</mi><mrow><mi data-symbol="tp">TP</mi><mo>+</mo><mi data-symbol="fp">FP</mi></mrow></mfrac></math>
+</Formula>
+
+With the threshold at 53: 23 / (23 + 4) = 23 / 27, or 85.2%.
+
+<Formula
+  words="Recall is the number of patients found divided by all the patients there are."
+  legend={[
+    { symbol: "tp", sign: "TP", text: "the found" },
+    { symbol: "fn", sign: "FN", text: "the missed. Together with the found they are all the patients" },
+  ]}
+>
+  <math display="block"><mtext>recall</mtext><mo>=</mo><mfrac><mi data-symbol="tp">TP</mi><mrow><mi data-symbol="tp">TP</mi><mo>+</mo><mi data-symbol="fn">FN</mi></mrow></mfrac></math>
+</Formula>
+
+With the threshold at 53: 23 / (23 + 15) = 23 / 38, or 60.5%.
+
+Now the flaw shows. The model is right almost 94 times out of 100, but it misses 15 patients out of 38. Accuracy hid it, recall shows it. For the model that always says no, recall is 0 / 38 = 0.
+
+<Exercise id="all" kind="goal" demo="misure" goal="all">
+Bring recall to 100%. Then choose “Precision” and see what it cost.
+
+  <p slot="explain">One patient has an AST of 16.7: to find them the threshold has to come down to 16 or less. At 16 the model says positive to almost everyone: 38 patients and 256 donors. Precision is 38 / 294, or 12.9%. Perfect recall on its own is easy: just always say yes.</p>
+</Exercise>
+
+<Exercise id="recall" kind="number" answer={40} unit="%">
+A filter looks for spam in 100 messages. Found: 8. False alarms: 2. Missed: 12. Cleared: 78. What is the recall, as a percentage?
+
+  <p slot="explain">The spam messages are 8 + 12 = 20, and the filter finds 8 of them: 8 / 20 = 40%. Precision is another matter: 8 / (8 + 2) = 80%. And accuracy is (8 + 78) / 100 = 86%.</p>
+</Exercise>
+
+<Exercise
+  id="measure" kind="choice"
+  options={[
+    { id: "accuracy", text: "Accuracy", why: "There are many good messages: accuracy stays high even if some of them end up in the spam." },
+    { id: "precision", text: "Precision", right: true },
+    { id: "recall", text: "Recall", why: "Recall looks at how much spam you find, and does not notice the good messages you lose." },
+  ]}
+>
+In your mail, a good message that ends up in the spam is a real problem; a little spam in the inbox is only a nuisance. Which measure do you want close to 100%?
+
+  <p slot="explain">A good message in the spam is a false positive. The measure that falls as false positives grow is precision: when the filter says “spam”, you want it to be right.</p>
+</Exercise>
+
+## The threshold moves
+
+So far the threshold stood still, and we judged. If we want to choose a different one, we go back to the other half of the people, the one meant for learning: choosing by looking at the data kept aside would use them up, and the final judgement would be too generous. The lines you compared earlier, on the half kept aside, were there to show how errors are counted: for a real model the choice is made here. This half has 267 donors and 37 patients.
+
+As the threshold rises, people pass from the right to the left. If it is a donor, that is one false alarm fewer. If it is a patient, that is one more missed. One error turns into the other.
+
+<Demo id="curva" title="One error falls, the other rises">
+The threshold rises from 20 to 120, one unit at a time, and the curve is drawn below. The solid line is precision, the dashed one recall. Choose “The two errors” to see the people instead: the line of the false alarms enters the drawing once it is down to 100.
+</Demo>
+
+Compare two thresholds. At 53 there are 1 false alarm and 9 missed; at 31 there are 51 and 1. Going down from 53 to 31 finds 8 more patients and costs 50 more false alarms. Neither is “the” right threshold: as long as you use this single measurement, what you gain on one side you pay for on the other.
+
+The two curves differ in one thing. As the threshold rises, recall can only fall or stay where it is, because the patients on the right can only become fewer. Precision usually rises, but now and then it takes a step back: from 53 to 54 one patient is lost and no false alarm, and it goes from 96.6% to 96.4%.
+
+<Exercise
+  id="raise" kind="choice"
+  options={[
+    { id: "fpup", text: "False positives increase", why: "The opposite: with a higher threshold the donors who get a yes can only become fewer or stay the same." },
+    { id: "fndown", text: "False negatives decrease", why: "The opposite: some patient may end up below the new threshold." },
+    { id: "recall", text: "Recall cannot increase", right: true },
+    { id: "precision", text: "Precision is sure to increase", why: "Usually it does, but not always: if a patient is lost and no false alarm, it falls." },
+  ]}
+>
+You raise the threshold. What is always true?
+
+  <p slot="explain">Raising the threshold moves no patient from “negative” to “positive”. The found stay the same or decrease, and the number of patients does not change: recall cannot rise.</p>
+</Exercise>
+
+<Deepen title="The ROC curve and the area under it">
+
+Recall says how many patients you find. Another share says how many donors you flag by mistake: FP / (FP + TN). Medicine uses what is left to reach 100%, specificity: the donors cleared divided by all the donors. Put the first share along the horizontal axis and recall along the vertical one, mark a point for each threshold, join the points: that is the <Term id="curva-roc">ROC curve</Term>. The letters stand for “receiver operating characteristic”. It was born with radar, where the receiver had to tell a signal from noise.
+
+<Demo id="roc" title="All the thresholds in one curve" manual>
+Move the threshold on the 304 people kept aside. At the bottom left the model always says no, at the top right always yes. A model that guesses at random would be on the dashed diagonal; a perfect one would pass through the top left corner.
+</Demo>
+
+The area under the curve is called <Term id="auc">AUC</Term>. Here it is 0.94. It has a simple meaning: pick a patient and a donor at random; the AUC is the probability that the patient’s AST is the higher one, with a tie counting as half. Guessing would give 0.5, perfection 1.
+
+The AUC judges the measurement, not a threshold: it does not say which one to choose. It also stays the same when ill people become rare, and then it can look excellent while precision is low. When the positive class is rare, look at precision and recall as well.
+
+</Deepen>
+
+## What an error costs
+
+To choose a threshold you have to say how much each error weighs. The <Term id="costo-errore">cost of an error</Term> is a number you set: for example, one missed patient weighs as much as 10 false alarms. It need not be money. The data do not say it: it is for those who know the consequences to decide, and for a medical test that is certainly not whoever writes the code, alone.
+
+<Formula
+  words="The total cost of a threshold is the number of missed patients times the cost of one, plus the number of false alarms times the cost of one."
+  legend={[
+    { symbol: "C", sign: "C", text: "the total cost of that threshold" },
+    { symbol: "fn", sign: "FN", text: "how many are missed with that threshold" },
+    { symbol: "cfn", sign: "c₁", text: "what one missed patient costs" },
+    { symbol: "fp", sign: "FP", text: "how many false alarms there are with that threshold" },
+    { symbol: "cfp", sign: "c₂", text: "what one false alarm costs" },
+  ]}
+>
+  <math display="block"><mi data-symbol="C">C</mi><mo>=</mo><mi data-symbol="fn">FN</mi><mo>×</mo><msub data-symbol="cfn"><mi>c</mi><mn>1</mn></msub><mo>+</mo><mi data-symbol="fp">FP</mi><mo>×</mo><msub data-symbol="cfp"><mi>c</mi><mn>2</mn></msub></math>
+</Formula>
+
+The algorithm is the one of the first lesson, with a single difference: it compares the cost instead of the number of errors. If both costs are 1, you get the old count of the errors back.
+
+<Demo id="costi" title="You decide how much each error weighs">
+Move the two costs: the search runs again on the people meant for learning, and the circle marks the threshold that costs least. Go back to the start to watch it work. At the end, below the sentence, there is the same threshold on the people kept aside.
+</Demo>
+
+With a missed patient weighing 10 and a false alarm weighing 1, the chosen threshold is 31: it costs 1 × 10 + 51 × 1 = 61. Now the judgement on the 304 people kept aside, beside the threshold that made the fewest errors:
+
+| t | FP | FN | Errors | Cost |
+| --- | --- | --- | --- | --- |
+| 53 | 4 | 15 | 19 | 154 |
+| 31 | 58 | 2 | 60 | 78 |
+
+Threshold 31 makes three times as many errors and costs half as much. “It makes more errors” and “it is worse” are not the same sentence.
+
+<Exercise id="high" kind="goal" demo="costi" goal="high">
+Find two costs for which the chosen threshold is above 53. Think first about which error has to weigh more.
+
+  <p slot="explain">The false alarm has to weigh more. With a missed patient at 1 and a false alarm at 20 the threshold rises to 61: no false alarms and 14 missed. It makes sense when a yes sets something heavy in motion, and whoever is missed will have another chance.</p>
+</Exercise>
+
+<Exercise
+  id="cost" kind="choice"
+  options={[
+    { id: "a", text: "Model A", right: true },
+    { id: "b", text: "Model B", why: "It makes fewer errors, 10 against 23. But 8 of them are of the kind that weighs 5." },
+    { id: "same", text: "It makes no difference", why: "The two total costs are different: work them both out." },
+  ]}
+>
+A miss costs 5, a false alarm 1. Model A has 3 misses and 20 false alarms, model B 8 misses and 2 false alarms. Which costs less?
+
+  <p slot="explain">A costs 3 × 5 + 20 × 1 = 35. B costs 8 × 5 + 2 × 1 = 42. With equal costs B would win, 10 errors against 23.</p>
+</Exercise>
+
+## F1, a single number
+
+Sometimes the costs are not known and there are many models to compare: a single number is handy. The plain average of precision and recall will not do. A model with 100% precision and 10% recall would get 55%, and it finds one patient in ten.
+
+The <Term id="punteggio-f1">F1 score</Term> is a stricter average, called the harmonic mean: if one of the two values is low, it stays low too.
+
+<Formula
+  words="F1 is twice the product of precision and recall, divided by their sum."
+  legend={[
+    { symbol: "F1", sign: "F₁", text: "read “F one”. It goes from 0 to 1, that is from 0% to 100%" },
+    { symbol: "P", sign: "P", text: "precision" },
+    { symbol: "R", sign: "R", text: "recall" },
+  ]}
+>
+  <math display="block"><msub data-symbol="F1"><mi>F</mi><mn>1</mn></msub><mo>=</mo><mfrac><mrow><mn>2</mn><mo>×</mo><mi data-symbol="P">P</mi><mo>×</mo><mi data-symbol="R">R</mi></mrow><mrow><mi data-symbol="P">P</mi><mo>+</mo><mi data-symbol="R">R</mi></mrow></mfrac></math>
+</Formula>
+
+<Demo id="f1" title="An average that is not easily fooled" manual>
+Move precision and recall and compare the last two bars. When the two values are equal, so are the two averages; the further apart they are, the more F1 lags behind.
+</Demo>
+
+<Exercise id="half" kind="goal" demo="f1" goal="half">
+Leave precision at 100%. How much recall does F1 need to reach at least 50%?
+
+  <p slot="explain">It needs 34%: 2 × 100 × 34 / 134 is about 50.7. The plain average reached 50% with a recall of zero.</p>
+</Exercise>
+
+A single number does hide something, though. Here are two thresholds on the 304 people kept aside:
+
+| Measure | t = 38 | t = 53 |
+| --- | --- | --- |
+| Precision | 60.4% | 85.2% |
+| Recall | 84.2% | 60.5% |
+| F1 | 70.3% | 70.8% |
+
+F1 is almost the same, the models are opposites: one misses 6 patients, the other 15. F1 gives precision and recall the same weight, which may not be yours. And it never looks at the true negatives. Use it for a first comparison, then go back to the four cells.
+
+## When ill people are rare
+
+Among the 304 people kept aside there are 125 patients in every 1000, because whoever collected the data put donors and patients together. In the world about 47 million people live with hepatitis C, according to the World Health Organization: about 6 in every 1000. What happens to the same model where few people are ill?
+
+Keep the model as it is: it always finds the same share of the ill and flags by mistake the same share of the healthy. All that changes is how many there are of each. This is an assumption, to be checked in real life: the ill may be different too, for instance less severely ill.
+
+<Demo id="rara" title="A thousand people, the same model" manual>
+Each mark is a person. First come those the model says positive to: the found, then the false alarms. Lower the number of ill people and watch how this group changes. The counts are rounded to whole people.
+</Demo>
+
+With threshold 38 and 125 ill people in 1000, precision is about 60%: 105 found and 69 false alarms. With 10 ill people in 1000 the found are 8 and the false alarms 78: precision falls to 9.3%. The model has not become worse. There are more healthy people, and with them more chances to be wrong.
+
+With 10 ill people in 1000, whoever always says no is right 99 times out of 100, and is of no use at all.
+
+<Exercise id="few" kind="goal" demo="rara" goal="few">
+Keep the threshold at 38 and find how many ill people in 1000 bring precision below 10%.
+
+  <p slot="explain">With 10 ill people, or with 5, fewer than one in ten of the people flagged is ill. This is why a test given to everyone usually serves to decide who will have a second one, not to give a final answer.</p>
+</Exercise>
+
+<Exercise
+  id="base" kind="choice"
+  options={[
+    { id: "ninety", text: "About 90 out of 100", why: "90% is the recall: how many of the ill get a yes. The question is how many yeses come from ill people." },
+    { id: "fifty", text: "About 50 out of 100", why: "Count the people: 990 are healthy, and 10% of 990 is much more than 9." },
+    { id: "eight", text: "About 8 out of 100", right: true },
+  ]}
+>
+A test finds 9 ill people out of 10 and flags by mistake 10 healthy ones out of 100. It is given to 1000 people, of whom 10 are ill. Of those who get a yes, how many are really ill?
+
+  <p slot="explain">The ill people found are 9. The healthy are 990, and 10% of them get a yes: 99. That makes 108 yeses, 9 of them right: 9 / 108, about 8%. Many people answer 90, because they take recall for precision.</p>
+</Exercise>
+
+## The code
+
+Three pieces of TypeScript, the same ones the animations use. The first counts the four outcomes. The people are in two lists, as in the first lesson: `x` the measurements, `y` the labels, 1 for a patient and 0 for a donor. The cells are named after their initials: `tp` stands for true positive, `fp` for false positive, `fn` for false negative, `tn` for true negative.
+
+- `{ tp: 0, fp: 0, fn: 0, tn: 0 }` holds four numbers together, each with a name. `cells.tp` is the first.
+- `for (…)` repeats the lines between the curly brackets, once per person: `i` starts from 0 and `i++` adds 1 to it each time round. In the same way `cells.tp++` adds 1 to that cell.
+- `const positive = x[i] >= t` keeps an answer, true or false: does the model say positive?
+- `y[i] === 1` asks whether the label is 1, that is whether it is a patient.
+- `&&` reads “and”: it is true when both sides are true.
+- `!` reads “not”: `!patient` is true when the person is not a patient.
+
+<CodePanel demo="codice" title="The four outcomes" source={model} region="outcomes" symbols={{ tp: "tp", fp: "fp", fn: "fn", tn: "tn" }} />
+
+The second piece is two divisions, with the sign `/`. `cells: Cells` says that the function takes the four cells.
+
+<CodePanel demo="codice" title="Precision and recall" source={model} region="measures" symbols={{ tp: "tp", fp: "fp", fn: "fn" }} />
+
+What if the model never says positive? Precision becomes 0 / 0, a division that has no result. JavaScript returns `NaN`, “not a number”. That is fair: if the model never said positive, the question “how often was it right?” has no answer.
+
+The third is the search for the threshold. `missed` is the cost of a missed patient, `alarm` that of a false alarm. The asterisk is multiplication. `Infinity` is larger than any number, so the first threshold tried takes the place at once. `t <= 120` reads “t less than or equal to 120”. You know the rest: `best` is the best so far, `function*` and `yield` hand over one step at a time.
+
+<CodePanel
+  demo="codice" title="The threshold that costs least" source={model} region="choose" symbols={{ cost: "C" }}
+  params={[
+    { name: "x", least: 12, most: 12, min: 5, max: 120, label: "AST of the twelve people", hint: "x takes 12 numbers between 5 and 120, separated by commas." },
+    { name: "y", least: 12, most: 12, min: 0, max: 1, whole: true, label: "Labels", hint: "y takes 12 labels, 0 or 1, separated by commas." },
+    { name: "missed", min: 1, max: 100, label: "Cost of a missed patient", hint: "It takes a number between 1 and 100." },
+    { name: "alarm", min: 1, max: 100, label: "Cost of a false alarm", hint: "It takes a number between 1 and 100." },
+  ]}
+/>
+
+<Demo id="codice" title="The code on the twelve people">
+Change the costs or the measurements in the panel above: the search starts again and shows the result. With 10 and 1 the threshold is 32; set `missed` to 1 and it becomes 43.
+</Demo>
+
+## Exercises
+
+<Exercise
+  id="luggage" kind="choice"
+  options={[
+    { id: "accuracy", text: "99.9% accuracy", why: "Forbidden items are very rare: whoever never stops anybody gets there too." },
+    { id: "precision", text: "95% precision", why: "It says that the model is right when it flags a bag, not how many items it misses." },
+    { id: "recall", text: "99% recall", right: true },
+  ]}
+>
+A model looks for forbidden items in luggage. A bag that is flagged gets opened and checked by hand, in a minute. Which of these results reassures you most?
+
+  <p slot="explain">Here the serious error is the item that gets through, a false negative; a needless check costs a minute. Recall says how many of the forbidden items are found: 99 out of 100.</p>
+</Exercise>
+
+<Exercise id="precision" kind="number" answer={75} unit="%">
+A model looks at 200 pieces made in a factory and searches for the faulty ones. It flags 12: of these, 9 really are faulty. It does not flag another 6 faulty pieces. What is the precision, as a percentage?
+
+  <p slot="explain">Precision looks only at the flagged pieces: 9 / 12 = 75%. The 6 missed ones are needed for recall: 9 / (9 + 6) = 60%.</p>
+</Exercise>
+
+<Exercise
+  id="claim" kind="choice"
+  options={[
+    { id: "yes", text: "Yes, 99% speaks for itself", why: "Try working out the accuracy of a model that always says no." },
+    { id: "no", text: "No: that is what always saying no would get", right: true },
+    { id: "size", text: "Yes, but only if there are many customers", why: "With more customers the 99% is measured better, but it still says the same thing." },
+  ]}
+>
+You are offered a model that finds fraud among card payments. “99% accuracy,” says the seller. In your data 1 payment in 100 is a fraud. Is that enough for you?
+
+  <p slot="explain">With one fraud in every 100 payments, a model that always says no already has 99%. Ask for the confusion matrix, or for precision and recall on the frauds, measured on data the model has not seen.</p>
+</Exercise>
+
+## In practice
+
+<InPractice checked="2026-12-23">
+
+<Library name="Kent, Berry, Luehrs and Perry" url="https://doi.org/10.1002/asi.5090060209" kind="founding" task="Judging a search for documents. 1955.">
+
+Precision and recall were not born with machine learning, but in libraries: of what the search returned, how much was useful? And of what was useful, how much did it return? The idea of the two shares is in this article; the word “precision” came later.
+
+</Library>
+
+<Library name="van Rijsbergen, Information Retrieval" url="https://www.dcs.gla.ac.uk/Keith/Chapter.7/Ch.7.html" kind="founding" task="Putting precision and recall together in one measure. 1979.">
+
+Chapter 7 defines a measure called E. F1 is 1 minus E, when precision and recall count the same; the measure also lets you give one of them more weight. The book can be read online for free.
+
+</Library>
+
+<Library name="scikit-learn" url="https://scikit-learn.org/stable/modules/model_evaluation.html" kind="today" status="active" version="1.10.0" task="All the measures of this lesson, and more, in Python.">
+
+The functions are in `sklearn.metrics`. Unless you say otherwise, the positive class is the label 1: always check that it is the one you are looking for.
+
+</Library>
+
+Here are the twelve people with the threshold at 40. `[1 if v >= 40 else 0 for v in x]` builds a list: for each value `v` of `x` it writes 1 if it is at least 40, otherwise 0. `[0] * 12` is a list of twelve zeros: the model that always says no.
+
+```python
+from sklearn.metrics import confusion_matrix, precision_score, recall_score
+
+x = [35.6, 48.4, 95.4, 19.4, 22, 24.8, 27.8, 31.9, 35.8, 26.4, 42.3, 52.6]
+y = [1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+says = [1 if v >= 40 else 0 for v in x]
+
+print(confusion_matrix(y, says))  # [[7 2]
+                                  #  [1 2]]
+print(precision_score(y, says))   # 0.5
+print(recall_score(y, says))      # 0.6666666666666666
+
+never = [0] * 12
+print(precision_score(y, never))  # 0.0, with a warning
+```
+
+The code does not run in this page. We ran it on 23 December 2026 with scikit-learn 1.10.0 and Python 3.13: the comments give the results. The matrix is laid out like ours: a row for each label, a column for each answer, 0 first and then 1. Other books and programs turn it round: always read the headings.
+
+The last line is the 0 / 0 case. Scikit-learn returns 0 and warns that precision is not defined, because there is no “positive” at all. The parameter that decides this is `zero_division`, which starts out as `"warn"`.
+
+<Deepen title="Choosing the threshold with scikit-learn">
+
+Many models do not answer yes or no: they give a probability, and scikit-learn answers yes when it is above 0.5. Its guide warns that this value often does not suit the problem. Since version 1.5, `TunedThresholdClassifierCV` looks for the threshold by itself, with <Concept id="validazione-incrociata">cross-validation</Concept> in 5 parts.
+
+Unless you say otherwise, it looks for the threshold with the highest “balanced accuracy”: the average of the recall on the positives and the recall on the negatives. It does not know your costs. To use them you have to write a function that works them out, turn it into a scorer with `make_scorer`, saying that a lower value is better (`greater_is_better=False`), and pass it as `scoring`.
+
+</Deepen>
+
+</InPractice>
+
+## Where it comes from, where it leads
+
+In the first lesson an error counted 1, whoever it was about. With two species of penguin, almost equally common, that was enough. Here you have seen when it is not: when the classes are imbalanced, or when one error weighs more than the other.
+
+| Question | What to look at |
+| --- | --- |
+| Are the classes similar in size, and do the errors weigh the same? | Accuracy |
+| Is a false alarm expensive? | Precision |
+| Is a miss expensive? | Recall |
+| Do you know how much each error weighs? | The total cost |
+| Do you only need to compare many models quickly? | F1, then the four cells |
+
+The cells do not depend on the model: they work the same way for one threshold and for a network with millions of parameters. And they should always be counted on data kept aside: a model that is <Concept id="overfitting">overfitting</Concept> can have perfect cells on the data it has already seen.
+
+### How the method evolves
+
+With a single measurement, finding more patients means accepting more false alarms. To improve both you need more information: other measurements, other questions. That is what a <Concept id="albero-decisionale">decision tree</Concept> does, in the lesson <LessonTitle id="albero-decisionale" /> of the course <CourseTitle of="albero-decisionale" />.

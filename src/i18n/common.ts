@@ -1,0 +1,31 @@
+export const it = {
+  "common.skip": "Vai al contenuto",
+  "common.navigation": "Navigazione principale",
+  "common.home": "Matteo Sonaglioni — Home",
+  "common.back": "Torna indietro",
+  "common.about": "CHI SONO",
+  "common.contact": "CONTATTAMI",
+  "common.social.linkedin": "Profilo LinkedIn di Matteo Sonaglioni (nuova scheda)",
+  "common.social.github": "Profilo GitHub di Matteo Sonaglioni (nuova scheda)",
+  "common.theme.light": "Attiva il tema chiaro",
+  "common.theme.dark": "Attiva il tema scuro",
+  "common.language": "Switch to English",
+  "common.language.changed": "Lingua impostata su italiano",
+  "common.close": "Chiudi",
+};
+
+export const en: Record<keyof typeof it, string> = {
+  "common.skip": "Skip to content",
+  "common.navigation": "Main navigation",
+  "common.home": "Matteo Sonaglioni — Home",
+  "common.back": "Go back",
+  "common.about": "ABOUT",
+  "common.contact": "CONTACT",
+  "common.social.linkedin": "Matteo Sonaglioni on LinkedIn (opens in a new tab)",
+  "common.social.github": "Matteo Sonaglioni on GitHub (opens in a new tab)",
+  "common.theme.light": "Switch to light theme",
+  "common.theme.dark": "Switch to dark theme",
+  "common.language": "Passa all'italiano",
+  "common.language.changed": "Language set to English",
+  "common.close": "Close",
+};

@@ -1,0 +1,7 @@
+name:
+  it: Errore out-of-bag
+  en: Out-of-bag error
+reminder:
+  it: "La stima dell’errore di una foresta in cui ogni dato è giudicato solo dagli alberi che non l’avevano nella loro estrazione."
+  en: "The estimate of a forest’s error in which each item is judged only by the trees that did not have it in their draw."
+home: foresta-casuale

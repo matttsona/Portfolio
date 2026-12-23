@@ -1,0 +1,5 @@
+name: { it: Kernel, en: Kernel }
+reminder:
+  it: "Una piccola griglia di pesi che scorre sull'immagine. In ogni posizione moltiplica, somma e scrive un numero."
+  en: "A small grid of weights that slides over the image. In each position it multiplies, adds and writes one number."
+home: kernel

@@ -1,0 +1,101 @@
+---
+chapter: pci
+title: "Il test dell'eco: l'indice di complessità perturbativa (PCI)"
+summary: "L'indice di complessità perturbativa (PCI), informalmente il test dell'eco, stimola la corteccia con un impulso magnetico e misura quanto sia complessa la risposta elettrica. È stato validato come metodo nei pazienti con danno cerebrale. Non è stato dimostrato che funzioni sugli organoidi cerebrali, e la soglia umana non si trasferisce a una piastra in automatico."
+priority: foundational
+tags: [pci, indice-di-complessita-perturbativa, test-dell-eco, tms-eeg, disturbi-della-coscienza, in-vitro, organoidi]
+related: [consciousness-dilemma, epistemic-status, iit, oscillations]
+version: "0.1"
+updatedAt: 2026-12-17
+status: draft
+part: 2
+---
+
+*I modelli di questa parte sono tra i migliori paradigmi teorici oggi disponibili per pensare alla mente, all'informazione e al calcolo. Nessuno è scientificamente dimostrato, alcuni sono fortemente contestati e nessuno può dirci con certezza se un dato tessuto vivente possa provare qualcosa.*
+
+**Stato delle prove: consolidato.** Validato come metodo nei pazienti, ma la sua applicazione agli organoidi non è stata dimostrata.
+
+Tra le idee della Parte II, questa è la più vicina a una misura che le cliniche usano già. In questo manifesto si chiama "test dell'eco", con il nome tecnico accanto: indice di complessità perturbativa, o PCI. L'immagine è semplice. Si colpisce il cervello una volta e si ascolta l'eco. Un cervello cosciente tende a rispondere con una risposta lunga, varia e ampiamente diffusa. Un cervello nel sonno profondo, o sotto anestesia, tende a rispondere con una risposta breve e locale, oppure con un unico schema che si ripete. L'indice trasforma questa differenza in un numero.
+
+La riga di stato vale per il metodo nelle persone. Non vale per le colture viventi. Questo capitolo dice dove passa il confine, e corregge un'affermazione facile da ripetere: che nessuno abbia applicato il test fuori dal cervello umano.
+
+## L'idea in parole semplici
+
+La maggior parte delle misure della coscienza dipende da ciò che una persona fa o dice. Il PCI no. Pone alla corteccia una domanda fisica: quando se ne disturba una piccola parte, quanto è ricca la risposta?
+
+I passaggi sono questi.
+
+1. **Stimolare.** Una bobina sul cuoio capelluto invia un impulso di stimolazione magnetica transcranica (TMS) a un'area corticale scelta.
+2. **Registrare.** Una cuffia di elettrodi registra la risposta elettrica del cervello con l'elettroencefalografia (EEG). I due passaggi insieme si chiamano TMS-EEG.
+3. **Ricostruire.** Il segnale registrato viene trasformato in un'attività stimata sulla corteccia, e un test statistico conserva solo la risposta riproducibile tra gli impulsi, scartando il rumore.
+4. **Comprimere.** Il risultato è ridotto a uno schema di uni e zeri nello spazio e nel tempo, e una misura di compressione, la complessità di Lempel-Ziv, valuta quanto sia difficile comprimerlo. Uno schema che si ripete o resta locale si comprime facilmente e ottiene un valore basso. Uno schema vario che si estende su più aree ottiene un valore alto.
+
+Lavazza e Massimini descrivono l'indice come ispirato direttamente al postulato principale della teoria dell'informazione integrata (capitolo 13), e il manifesto lo legge come l'idea che un sistema cosciente sia insieme integrato e differenziato, con molte parti che rispondono in modi diversi. Il PCI però non è Φ. È una misura empirica di una risposta, ed è utile che la teoria sia giusta o no.
+
+## Gli articoli chiave
+
+**Massimini e colleghi, 2005.** "Breakdown of cortical effective connectivity during sleep", *Science* 309, 2228–2232 (30 settembre 2005). Gli autori hanno abbinato la TMS all'EEG ad alta densità. Nella veglia tranquilla, a una risposta iniziale nel punto di stimolazione seguivano onde di attività che raggiungevano aree collegate a diversi centimetri di distanza. Nel sonno non-REM la risposta iniziale era più forte ma si spegneva in fretta e non si propagava oltre il punto di stimolazione. Gli autori hanno suggerito che lo svanire della coscienza in alcune fasi del sonno possa essere legato a un crollo della connettività effettiva corticale. L'articolo non ha ancora un indice, ed è l'osservazione su cui l'indice è stato costruito. Gli autori di questo manifesto hanno letto l'abstract (Crossref, Europe PMC), e non il testo integrale.
+
+**Casali e colleghi, 2013.** "A theoretically based index of consciousness independent of sensory processing and behavior", *Science Translational Medicine* 5(198), 198ra105 (14 agosto 2013). L'articolo propone il PCI. Gli autori lo hanno messo alla prova in persone sane sveglie, durante il sogno, nel sonno non-REM e sotto sedazione con midazolam, xeno o propofol, e in pazienti usciti dal coma. Il PCI ha seguito il livello di coscienza nei singoli individui e ha identificato i pazienti che avevano recuperato una coscienza minima. L'ultima frase dell'abstract dice che potrebbe servire a determinare in modo oggettivo il livello di coscienza al letto del paziente. Abstract letto, non il testo integrale.
+
+**Casarotto e colleghi, 2016.** "Stratification of unresponsive patients by an independently validated index of brain complexity", *Annals of Neurology* 80(5), 718–729. Lo studio ha prima validato il PCI in un gruppo di riferimento di 150 controlli sani e persone con danno cerebrale che potevano riferire se fossero coscienti, e poi ha applicato una soglia a pazienti che non potevano farlo. Abstract e testo integrale aperto letti in parte tramite uno strumento di recupero.
+
+**Dettagli del metodo.** Sinitsyn e colleghi, *Brain Sciences* 10(12), 917 (2020), una replicazione indipendente su 24 pazienti, descrive la procedura per intero. Gli autori di questo manifesto hanno letto in parte il testo integrale aperto tramite uno strumento di recupero.
+
+Gli articoli che riguardano la questione degli organoidi sono discussi più sotto: Lavazza e Massimini (2018), D'Andola e colleghi (2018), Colombi e colleghi (2021), Kosik (2024) e Parodi e colleghi (2026).
+
+## Che cosa prevede e come si mette alla prova
+
+Il PCI prevede uno schema. Dovrebbe essere alto quando una persona è cosciente, sveglia o in sogno, e basso quando la coscienza si perde, come nel sonno profondo, nell'anestesia o nello stato vegetativo. Lo prevede senza chiedere alla persona di fare nulla.
+
+**La soglia.** Casarotto e colleghi hanno ricavato una soglia con l'analisi delle curve ROC nel gruppo di riferimento. L'abstract non riporta il numero, ma i Risultati del testo integrale aperto sì: una soglia empirica, chiamata PCI*, di 0,31, con sensibilità e specificità del 100% in quel gruppo. Gli autori la presentano come soglia operativa e non come confine assoluto tra coscienza e incoscienza. Sinitsyn e colleghi (2020) usano la stessa soglia e la attribuiscono a Casarotto. In alcuni riassunti secondari compare una cifra di 0,40. Nell'articolo di Casarotto è il valore mediano nei pazienti in stato di minima coscienza, e non una soglia.
+
+**Come si usa il metodo nei pazienti.** Nella procedura di Sinitsyn, una bobina a farfalla (a figura di otto) viene guidata sulla corteccia frontale superiore e parietale e regolata per indurre almeno 120 volt al metro sulla superficie corticale. Un amplificatore a 60 canali compatibile con la TMS registra l'EEG. Si analizza la risposta da 8 a 300 millisecondi dopo l'impulso, e se l'attività stimata non è statisticamente significativa il PCI è posto a zero. Il valore riportato per un paziente è il più alto tra i siti stimolati.
+
+## Prove e critiche
+
+**Che cosa mostra.** In Casarotto e colleghi, la soglia ha separato le condizioni coscienti da quelle non coscienti con sensibilità e specificità del 100% nel gruppo di riferimento di 150 persone. Ha individuato il 94,7% dei pazienti in stato di minima coscienza (38 pazienti). Su 43 pazienti in stato vegetativo, 9 avevano valori alti, sovrapposti al riferimento cosciente. Gli autori suggeriscono che questo sottogruppo "possa conservare una capacità di coscienza che non si esprime nel comportamento" (traduzione nostra). È un'interpretazione, e lo studio non può confermarla, perché quei pazienti non potevano riferire.
+
+**Perché lo si dice consolidato.** L'indice è stato proposto nel 2013, validato in modo indipendente dal comportamento delle persone nel 2016 e replicato su un campione indipendente. Sinitsyn e colleghi (2020), al Research Center of Neurology di Mosca, hanno studiato 24 pazienti con grave danno cerebrale, con due coautori in comune con il gruppo originale di Milano. Il loro abstract riporta una sensibilità del 92% per i pazienti in stato di minima coscienza, e l'articolo dice di aver replicato con successo la capacità del PCI di distinguere i pazienti con sindrome della veglia non responsiva (UWS) da quelli in stato di minima coscienza (MCS). Lo stesso articolo riporta che quattro pazienti UWS (36%) avevano valori di alta complessità, il che, dice, potrebbe suggerire una capacità di coscienza nascosta. Poggia su risultati ripetuti nel contesto per cui è stato progettato: corteccia umana, TMS-EEG, adulti.
+
+**Critiche e limiti.**
+
+- **Richiede un'attrezzatura TMS-EEG e personale addestrato.** Kosik osserva la dipendenza dalla TMS. La procedura comporta anche scelte di elaborazione, come la soglia statistica. Esiste una replicazione indipendente (Sinitsyn 2020, sopra). Casarotto e colleghi scrivono che i valori assoluti del PCI dipendono dal protocollo di acquisizione e di analisi. Le fonti aperte non valutano l'affidabilità tra molti laboratori.
+- **Misura il livello della risposta, non il suo contenuto.** Un valore alto dice che la corteccia risponde in modo ricco. Non dice che cosa, se qualcosa, venga vissuto. È la lettura del manifesto sulla struttura del test, in linea con il titolo dell'articolo del 2013.
+- **Legami con l'IIT.** Tononi, un sostenitore dell'IIT, è coautore degli articoli del 2005, del 2013 e del 2016. Lavazza e Massimini descrivono il PCI come ispirato al postulato principale dell'IIT. Il capitolo 13 riferisce che nel 2025 una previsione chiave dell'IIT è stata messa in discussione. Questo non annulla la validazione clinica, che poggia sui pazienti e non sulla teoria. Significa però che la spiegazione del perché il PCI funzioni resta aperta.
+- **Un valore alto in un paziente non responsivo è un motivo per una valutazione più attenta, e non prova la consapevolezza.**
+
+## Che cosa implicherebbe per gli organoidi
+
+Vanno tenute separate due affermazioni. La prima è che nessuno abbia misurato la complessità della risposta in vitro. È falsa. La seconda è che nessuno abbia dimostrato che il PCI, come si usa nei pazienti, dica qualcosa sull'esperienza in una coltura vivente. Per quanto gli autori hanno trovato, è vera.
+
+**Che cosa è stato fatto in vitro.** Ogni voce è stata controllata sull'abstract o sul testo aperto dell'articolo.
+
+- **Fettine di corteccia.** D'Andola e colleghi (*Cerebral Cortex* 28(7), 2018) hanno adattato il PCI a fettine di corteccia di furetto stimolate elettricamente, chiamando la misura "slice PCI" (sPCI). Ridurre la bistabilità con noradrenalina e carbacolo l'ha aumentato (0,184 contro 0,103 nello stato di oscillazione lenta spontanea).
+- **Colture corticali di ratto.** Colombi e colleghi (*Brain Sciences* 11(11), 1453, 2021) hanno applicato il PCI a colture di ratto coltivate per cinque-sette settimane su matrici di 60 elettrodi. Hanno usato l'attività di scarica e impulsi elettrici. Il carbacolo ha aumentato il PCI del 22% (p = 0,023), e gli autori hanno ipotizzato che un esperimento fosse anomalo. Senza di esso l'aumento era dell'11% e non significativo (p = 0,067). L'articolo è impostato attorno alla coscienza e non afferma che le colture siano coscienti. Gli autori suggeriscono che le colture potrebbero aiutare a trovare i requisiti minimi della complessità collegata alla coscienza.
+- **Neurosferoidi umani.** Parodi e colleghi (*APL Bioengineering* 10, 036104, 2026) hanno costruito colture tridimensionali da cellule staminali umane e hanno valutato nell'abstract la "complessità perturbativa". Il loro preprint precedente su bioRxiv, non sottoposto a revisione tra pari, afferma che il PCI è stato calcolato per colture bidimensionali, neurosferoidi e registrazioni di ratto in vivo. Sono neurosferoidi, e non organoidi cerebrali. Nel preprint, il modello 3D con soli neuroni eccitatori aveva un PCI più alto della coltura 2D, e il modello misto mostrava un lieve aumento non significativo.
+
+**Per gli organoidi cerebrali veri e propri,** gli autori non hanno trovato alcun articolo che riporti il PCI. Le ricerche sono state fatte in questa sessione, e un articolo recente o non indicizzato potrebbe essere sfuggito. Kosik (*Patterns*, 2024) dice che la TMS rende il PCI difficile da applicare a un organoide, che oggi non ci sono dati del genere, e che una riformulazione del metodo con una matrice a griglia, nota informalmente come "zap and zip", potrebbe eliminare la necessità della TMS. Lavazza e Massimini (2018) avevano proposto in linea di principio che il PCI potesse essere usato sugli organoidi cerebrali.
+
+**Perché la soglia umana non si trasferisce.** La soglia di 0,31 è stata ricavata da risposte EEG del cuoio capelluto a impulsi magnetici in persone che potevano dire se fossero coscienti. Casarotto e colleghi stessi scrivono che i valori assoluti del PCI dipendono necessariamente dal protocollo di acquisizione e di analisi. Le versioni in vitro usano scariche e stimolazione elettrica, con statistiche diverse. Colombi e colleghi hanno adattato la procedura, e hanno usato meno prove perché le colture danno un rapporto segnale-rumore più alto. Una coltura con un valore alto in vitro avrebbe una risposta insolitamente complessa, e nulla di più è stabilito. Il capitolo 3 (3.4) conta le misure convalidate di attività integrata tra i segnali di allarme che attivano doveri. Un valore di PCI in vitro non è ancora una misura convalidata di quel tipo, e quindi da solo non attiva quel dovere.
+
+## Uso corretto e uso improprio
+
+**Uso corretto.**
+
+- Citare il PCI come un modo validato di stratificare i pazienti non responsivi, e come indicatore candidato per le colture una volta che una versione in vitro sia validata rispetto a qualcosa.
+- Dire quale versione si intende: TMS-EEG nelle persone, oppure un adattamento elettrico in fettine e colture.
+- Usare i valori di complessità in vitro per confrontare condizioni nella stessa preparazione, come fanno gli articoli su fettine e colture.
+
+**Uso improprio.**
+
+- Applicare la soglia di 0,31 a una piastra e chiamare il risultato "cosciente" o "non cosciente".
+- Dire "il test dell'eco mostra che gli organoidi non sono coscienti", perché nessun test validato sull'uomo è stato eseguito su di essi. Lo stesso vale al contrario.
+- Trattare un valore alto come prova di esperienza, o uno basso come prova della sua assenza. Nei pazienti gli autori lo presentano come stratificazione.
+- Presentare come vero che "nessun articolo applica il PCI in vitro". L'affermazione che regge è più stretta: nessuno lo applica agli organoidi cerebrali con un legame validato con l'esperienza.
+
+## Stato epistemico
+
+**Stato delle prove: consolidato.** Validato come metodo nei pazienti, ma la sua applicazione agli organoidi non è stata dimostrata.
+
+L'etichetta consolidato copre il metodo nelle persone, sulla base di tre articoli (due letti come abstract, la validazione del 2016 anche nel testo integrale aperto) e di una replicazione indipendente letta in parte. Non copre le colture. Per queste le prove sono una manciata di studi su fettine, colture di ratto e neurosferoidi che usano versioni adattate, e nessuno pretende di mostrare un'esperienza. L'affermazione negativa sugli organoidi cerebrali poggia sulle ricerche fatte in questa sessione e sulla dichiarazione di Kosik, e un articolo sfuggito a queste ricerche cambierebbe la frase. Wikipedia e riassunti senza fonte non sono stati usati come base. Questa etichetta è un giudizio editoriale di un'IA e non è stata rivista da un esperto indipendente.

@@ -1,0 +1,7 @@
+name:
+  it: Grafo
+  en: Graph
+reminder:
+  it: "Un insieme di posti e di collegamenti fra coppie di posti. Una rete di strade è un grafo, e anche le posizioni di un gioco lo sono."
+  en: "A set of places and of links between pairs of places. A road network is a graph, and so are the positions of a game."
+home: ricerca

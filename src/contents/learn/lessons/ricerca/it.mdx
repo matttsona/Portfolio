@@ -1,0 +1,444 @@
+import model from "./model.ts?raw";
+import "./tables.css";
+
+Prolog prova le strade nell’ordine in cui le trova: prende la prima, e se è chiusa <Concept id="backtracking">torna all’ultimo bivio</Concept>. Quando arriva, non sa se la strada è buona, e se i bivi sono tanti può perdersi a lungo. In questa lezione la domanda è una sola: in che ordine conviene guardare? Cinque risposte, provate tutte sulla stessa mappa.
+
+## Prova a mano
+
+La mappa è inventata: dieci posti, quindici strade, e su ogni strada i suoi chilometri. Vuoi andare dal Borgo al Rifugio, a piedi. La mappa è in scala, ma le strade fanno curve che qui non si vedono: per questo una strada può essere più lunga di quanto sembra.
+
+<Demo id="a-mano" title="Dal Borgo al Rifugio" manual>
+Scegli dove andare con i pulsanti. I chilometri si sommano da soli, e puoi sempre tornare indietro di un passo.
+</Demo>
+
+<Exercise id="best" kind="goal" demo="a-mano" goal="best">
+Arriva al Rifugio con meno chilometri possibile.
+
+  <p slot="explain">Il minimo è 17 km: Fonte, Pozzo, Ponte, Rifugio. Per esserne sicuro hai dovuto confrontare più strade, e forse una l’hai scartata a occhio perché andava dalla parte sbagliata. Sono le due cose che insegneremo alla macchina.</p>
+</Exercise>
+
+## Una lista di posti da guardare
+
+Posti e collegamenti fra coppie di posti: un disegno così si chiama <Term id="grafo">grafo</Term>. Nei manuali i posti sono i nodi e i collegamenti gli archi.
+
+Una macchina non vede la mappa intera. Sa solo quali strade escono dal posto che sta guardando. Così tiene una lista dei posti che ha trovato e non ha ancora guardato: è la <Term id="frontiera">frontiera</Term>. All’inizio contiene solo la partenza. Poi si ripetono sempre gli stessi passi:
+
+1. Prendi il primo posto della lista. Se è l’arrivo, hai finito.
+2. Guarda dove portano le sue strade.
+3. Metti nella lista i posti a cui portano, tranne quelli già presi.
+
+Tutti i metodi di questa lezione fanno così. Cambia una cosa sola: in che ordine sta la lista.
+
+- <Term id="ricerca-in-profondita">Ricerca in profondità</Term>: i posti nuovi vanno in cima. Si segue una strada finché si può, come fa Prolog. In più, qui prendiamo nota dei posti già presi, per non girare in tondo: Prolog da solo non lo fa.
+- <Term id="ricerca-in-ampiezza">Ricerca in ampiezza</Term>: i posti nuovi vanno in fondo. Prima si guardano tutti i posti a una strada dalla partenza, poi quelli a due, e così via.
+
+<Demo id="cieche" title="In cima o in fondo alla lista">
+Vai avanti un passo alla volta. Sotto o accanto alla mappa c’è la lista: il primo in alto sarà il prossimo. I numeri nei cerchi dicono in che ordine i posti sono stati presi. Poi cambia metodo.
+</Demo>
+
+In profondità la macchina arriva dopo 6 posti, ma con una strada di 29 km. In ampiezza guarda tutti e 10 i posti e trova una strada di 23 km. Nessuna delle due è quella da 17.
+
+<Exercise
+  id="next" kind="choice"
+  options={[
+    { id: "new", text: "Lago", why: "I posti nuovi vanno in fondo: prima tocca a chi era già nella lista. In cima andrebbero con la ricerca in profondità." },
+    { id: "old", text: "Torre", right: true },
+    { id: "near", text: "Quello più vicino all’arrivo", why: "La ricerca in ampiezza non sa dov’è l’arrivo: guarda solo l’ordine della lista." },
+  ]}
+>
+Ricerca in ampiezza. Nella lista ci sono, in quest’ordine, Mulino, Torre e Ponte. Prendi Mulino, e da lì trovi Lago. Chi si prende dopo?
+
+  <p slot="explain">Lago va in fondo, dopo Torre e Ponte. La lista è diventata Torre, Ponte, Lago, e si prende il primo.</p>
+</Exercise>
+
+<Exercise
+  id="fewest" kind="choice"
+  options={[
+    { id: "km", text: "Quella con meno chilometri", why: "I chilometri non li ha mai guardati: ne ha trovata una da 23, e ce n’è una da 17." },
+    { id: "roads", text: "Quella con meno strade da percorrere", right: true },
+    { id: "none", text: "Nessuna in particolare", why: "Va per giri: prima i posti a una strada, poi a due, poi a tre. Qualcosa lo garantisce." },
+  ]}
+>
+Fra tutte le strade per arrivare, quale trova di sicuro la ricerca in ampiezza?
+
+  <p slot="explain">Prima di guardare un posto a quattro strade dalla partenza ha guardato tutti quelli a tre. Quindi arriva con il minor numero di strade, qui quattro. Anche quella da 17 km ne ha quattro: per lei sono pari, e tiene la prima trovata.</p>
+</Exercise>
+
+## Quanto crescono le strade
+
+Con dieci posti si può guardare tutto. Ma l’<Concept id="albero-di-ricerca">albero di ricerca</Concept>, che raccoglie tutte le strade possibili, cresce in fretta. Se da ogni posto si aprono 3 strade nuove, dopo due passi le strade sono 3 × 3 = 9, dopo tre 27. Il numero che si moltiplica è il <Term id="ramificazione">fattore di ramificazione</Term>. Dopo 10 passi siamo a 59.049 strade, dopo 20 a quasi 3 miliardi e mezzo.
+
+<Exercise id="grow" kind="number" answer={81}>
+Da ogni posto si aprono 3 strade nuove. Quante sono le strade dopo 4 passi?
+
+  <p slot="explain">3 × 3 × 3 × 3 = 81. Con un passo in più diventano 243: l’ultimo passo, da solo, pesa più di tutti quelli prima messi insieme.</p>
+</Exercise>
+
+Non succede solo con le strade vere. Nel gioco delle otto tessere, un quadrato di 3 per 3 con un buco, ogni posizione è un «posto» e ogni mossa una «strada». Le posizioni raggiungibili le abbiamo contate tutte, partendo da quella in ordine con il buco in un angolo:
+
+| Mosse | Posizioni a quella distanza | In tutto, fin lì |
+| --- | --- | --- |
+| 5 | 20 | 51 |
+| 10 | 286 | 706 |
+| 20 | 16.993 | 54.802 |
+| 31 | 2 | 181.440 |
+
+Oltre 31 mosse non c’è più niente. Crescono meno di 3 volte a mossa, perché tanti ordini diversi di mosse portano alla stessa posizione, e la nostra lista la conta una volta. Ma 181.440 sono già molte, per un gioco che sta in una mano.
+
+## Contare i chilometri
+
+Finora la lista ignorava i chilometri. Mettiamola in ordine con quelli: davanti sta il posto meno lontano dalla partenza, lungo la strada trovata. È l’<Term id="dijkstra">algoritmo di Dijkstra</Term>, dal nome di chi lo pubblicò nel 1959. Nei manuali di intelligenza artificiale si chiama anche ricerca a costo uniforme.
+
+C’è una novità. Un posto che sta già nella lista può essere ritrovato per una strada più corta. Allora si tiene quella, e il posto risale.
+
+<Demo id="costo" title="Sempre il meno lontano dalla partenza">
+A ogni passo la frase scrive le somme: i chilometri fino al posto preso, più quelli della strada nuova. Guarda che cosa succede a Torre quando si passa da Pozzo.
+</Demo>
+
+Trova la strada da 17 km, ed è sicuramente la più corta. Quando un posto viene preso, tutti gli altri della lista sono almeno altrettanto lontani. Una strada diversa dovrebbe passare da uno di loro, e andando avanti i chilometri non calano. Vale perché nessuna strada ha una lunghezza negativa.
+
+<Exercise
+  id="stop" kind="choice"
+  options={[
+    { id: "sure", text: "Perché da Lago si potrebbe ancora arrivare con meno di 17 km", right: true },
+    { id: "all", text: "Perché bisogna guardare tutti i posti", why: "No: Passo resta nella lista, e non viene mai guardato." },
+    { id: "order", text: "Perché Lago è stato trovato prima", why: "Conta la distanza dalla partenza, non chi è arrivato prima nella lista." },
+  ]}
+>
+Quando si guarda Ponte, il Rifugio entra nella lista con 17 km. Nella lista c’è anche Lago, con 16. Perché non ci si ferma subito?
+
+  <p slot="explain">Se da Lago al Rifugio ci fosse una strada lunga meno di 1 km, vincerebbe quella. Bisogna guardare: la strada è di 7 km, 16 + 7 = 23, e il 17 resta. Per questo si finisce quando l’arrivo si prende dalla lista, non quando ci entra.</p>
+</Exercise>
+
+## Una stima di quanto manca
+
+Dijkstra guarda 9 posti su 10, e molti sono dalla parte sbagliata: si allarga in tutte le direzioni, perché non sa dov’è l’arrivo. Tu, a occhio, lo sapevi. Diamo alla macchina un’indicazione: la distanza in linea d’aria, quella che farebbe un uccello, arrotondata per difetto ai chilometri interi.
+
+Una stima di quanto manca, facile da calcolare, si chiama <Term id="euristica">euristica</Term>, da una parola greca che vuol dire «trovare». Si può usare in due modi.
+
+- <Term id="golosa">Ricerca golosa</Term>: davanti sta il posto con la stima più bassa. Guarda solo avanti, e non conta la strada fatta.
+- <Term id="a-star">A\*</Term>, che si legge «A star», cioè «A stella»: davanti sta il posto con la somma più bassa fra strada fatta e stima.
+
+<Demo id="stima" title="Solo la stima, o la somma">
+Accanto a ogni nome, dopo il segno ≈, c’è la stima. Segui prima la ricerca golosa, poi A\*. Con A\* ogni riga della lista ha la sua somma: chilometri fatti + stima.
+</Demo>
+
+La ricerca golosa guarda 5 posti soltanto, ma si fa attirare da Torre, che in linea d’aria è vicina, e finisce su una strada di 25 km. A\* ne guarda 6 e trova quella da 17: la stessa di Dijkstra, con 3 posti in meno.
+
+<Exercise
+  id="which" kind="choice"
+  options={[
+    { id: "a", text: "Quello con 3 km fatti e stima 12", why: "3 + 12 = 15. È il meno lontano dalla partenza: lo prenderebbe Dijkstra." },
+    { id: "b", text: "Quello con 7 km fatti e stima 6", right: true },
+    { id: "c", text: "Quello con 14 km fatti e stima 2", why: "14 + 2 = 16. Ha la stima più bassa: lo prenderebbe la ricerca golosa." },
+  ]}
+>
+Nella lista ci sono tre posti. Quale prende A\*?
+
+  <p slot="explain">7 + 6 = 13, contro 15 e 16. Non è il più vicino alla partenza e nemmeno il più vicino all’arrivo: è quello che, secondo la stima, promette la strada più corta.</p>
+</Exercise>
+
+## La formula
+
+La somma di A\* si scrive con tre lettere. La `n` indica un posto qualunque, ed è l’iniziale di «nodo».
+
+<Demo id="segni" title="Ogni lettera al suo posto" manual>
+Scegli un posto. La linea spessa è la strada fatta, quella tratteggiata la linea d’aria. Poi tocca una lettera nella formula qui sotto: si accende anche qui.
+</Demo>
+
+<Formula
+  words="La somma di un posto è la strada fatta per arrivarci, più la stima di quella che manca."
+  legend={[
+    { symbol: "f", sign: "f(n)", text: "si legge «f di n»: la somma, il numero che mette in ordine la lista" },
+    { symbol: "g", sign: "g(n)", text: "i chilometri dalla partenza a n, lungo la strada trovata. È un numero certo" },
+    { symbol: "h", sign: "h(n)", text: "la stima dei chilometri da n all’arrivo. La h viene da «heuristic», euristica" },
+  ]}
+>
+  <math display="block"><mrow data-symbol="f"><mi>f</mi><mo>(</mo><mi>n</mi><mo>)</mo></mrow><mo>=</mo><mrow data-symbol="g"><mi>g</mi><mo>(</mo><mi>n</mi><mo>)</mo></mrow><mo>+</mo><mrow data-symbol="h"><mi>h</mi><mo>(</mo><mi>n</mi><mo>)</mo></mrow></math>
+</Formula>
+
+Togli un pezzo e ritrovi gli altri metodi: solo `g` è Dijkstra, solo `h` è la ricerca golosa.
+
+<Exercise
+  id="zero" kind="choice"
+  options={[
+    { id: "greedy", text: "Come la ricerca golosa", why: "Quella guarda solo la stima. Qui invece la stima non dice niente." },
+    { id: "dijkstra", text: "Come Dijkstra", right: true },
+    { id: "broken", text: "Non trova più l’arrivo", why: "La lista funziona lo stesso: `f` è ancora un numero, uguale a `g`." },
+  ]}
+>
+Non hai nessuna idea di quanto manca, e scrivi `h` = 0 per tutti i posti. Come si comporta A\*?
+
+  <p slot="explain">`f` = `g` + 0: la lista è in ordine di strada fatta. A\* senza stima è Dijkstra. Il risultato resta giusto, ma si guardano più posti.</p>
+</Exercise>
+
+## Quando la stima esagera
+
+A\* si fida della stima. Se la stima di un posto è troppo alta, quel posto resta in fondo alla lista, e la strada più corta può passare proprio di lì. Per essere sicuri del risultato c’è una condizione.
+
+<Formula
+  words="Per ogni posto, la stima non supera la distanza vera dall’arrivo."
+  legend={[
+    { symbol: "h", sign: "h(n)", text: "la stima da n all’arrivo" },
+    { symbol: "true", sign: "h*(n)", text: "si legge «h asterisco di n»: la distanza vera da n all’arrivo, per la strada più corta. Di solito non la conosciamo" },
+  ]}
+>
+  <math display="block"><mrow data-symbol="h"><mi>h</mi><mo>(</mo><mi>n</mi><mo>)</mo></mrow><mo>≤</mo><mrow data-symbol="true"><msup><mi>h</mi><mo>*</mo></msup><mo>(</mo><mi>n</mi><mo>)</mo></mrow></math>
+</Formula>
+
+Una stima così si dice <Term id="ammissibile">ammissibile</Term>. La linea d’aria lo è sempre, perché nessuna strada è più corta di una linea dritta. Nella figura rompiamo la regola apposta.
+
+<Demo id="troppo" title="Una stima gonfiata">
+Sposta il cursore: la stima di ogni posto viene moltiplicata per quel numero. Con 1 è quella giusta, con 0 non c’è stima.
+</Demo>
+
+<Exercise id="worse" kind="goal" demo="troppo" goal="worse">
+Trova un numero con cui A\* arriva per una strada più lunga di 17 km.
+
+  <p slot="explain">Con 3 e con 4 la strada diventa di 25 km. Con 3 Pozzo vale 8 + 3 × 8 = 32, Torre 13 + 3 × 6 = 31: si prende Torre, e la strada buona resta in lista. Con 2 il risultato è ancora giusto, e si guarda un posto in meno: è andata bene, ma nessuno lo garantiva.</p>
+</Exercise>
+
+<Exercise
+  id="time" kind="choice"
+  options={[
+    { id: "average", text: "Chilometri in linea d’aria divisi per la velocità media", why: "Su un’autostrada si va più veloci della media: il tempo vero può essere più basso della stima." },
+    { id: "top", text: "Chilometri in linea d’aria divisi per la velocità massima permessa", right: true },
+    { id: "last", text: "I minuti che ci ha messo l’ultimo automobilista", why: "Forse ha trovato traffico: la strada più rapida potrebbe richiedere meno." },
+  ]}
+>
+Ora non cerchi la strada più corta ma la più rapida, in auto. Quale stima dei minuti che mancano è ammissibile?
+
+  <p slot="explain">Strada dritta e velocità massima: chi rispetta i limiti non può metterci meno. La stima sarà spesso troppo bassa, e va bene: troppo bassa fa guardare più posti, troppo alta può far sbagliare strada.</p>
+</Exercise>
+
+<Deepen title="Perché una stima ammissibile basta">
+
+Immagina che A\* prenda l’arrivo per una strada di 20 km, mentre ne esiste una da 17. Qui supponi che A\* possa riprendere un posto, quando scopre una strada più corta per arrivarci. La strada da 17 comincia dalla partenza, quindi nella lista c’è ancora un suo posto: il primo, lungo di lei, che aspetta di essere preso. Per quel posto `g` è la parte già fatta e `h`, che non esagera, vale al massimo la parte che manca: la somma non supera 17. Ma allora stava davanti all’arrivo, che ha 20 + 0, e toccava a lui. L’arrivo non può essere preso per primo.
+
+Con la stima moltiplicata per `w` resta una garanzia più debole. È dimostrata anche per le ricerche che, come la nostra, non riprendono un posto, se la stima di partenza è coerente (la condizione spiegata qui sotto; la linea d’aria lo è): la strada trovata è lunga al massimo `w` volte la più corta. Con 3 il limite è 3 × 17 = 51 km, e ne abbiamo trovata una da 25. Chi ha fretta spesso accetta lo scambio.
+
+</Deepen>
+
+<Deepen title="La condizione in più della nostra versione">
+
+La nostra lista non riprende mai un posto già preso. Così serve una condizione un po’ più forte, che si chiama coerenza: fra due posti collegati la stima non deve calare più dei chilometri della strada che li unisce.
+
+Ecco un caso in cui la stima è ammissibile ma non coerente. Le strade sono A–B di 1 km, A–C di 3, B–C di 1, C–D di 3, e si va da A a D. Le stime sono 4 per B, 0 per tutti gli altri. Nessuna esagera. Eppure da B a C si fa 1 km e la stima cala di 4. A\* prende C con 3 km, prima di B; poi prende B, e scopre che per C ne bastano 2, ma ormai C è preso. Trova 6 km invece di 5.
+
+I rimedi sono due. Il primo è riaprire un posto quando si scopre una strada più corta per arrivarci: così basta che la stima sia ammissibile. Il secondo è usare una stima coerente, e la linea d’aria lo è: facendo 5 km non ci si può avvicinare di più di 5.
+
+</Deepen>
+
+## Cinque metodi, una mappa
+
+| Metodo | Chi prende prima | Che cosa garantisce |
+| --- | --- | --- |
+| In profondità | l’ultimo trovato | una strada, se c’è |
+| In ampiezza | il primo trovato | il minor numero di strade da percorrere |
+| Dijkstra | il meno lontano dalla partenza | meno chilometri di tutte |
+| Golosa | la stima più bassa | una strada, se c’è |
+| A\* | la somma più bassa | meno chilometri di tutte, se la stima non esagera |
+
+Valgono su una mappa con un numero finito di posti, prendendo nota di quelli già visti. Per Dijkstra e A\*, inoltre, nessuna lunghezza può essere negativa. E il nostro A\*, che non riprende un posto, chiede una cosa in più: da un posto a quello vicino, la stima non deve calare più dei chilometri della strada. La linea d’aria la rispetta. Ora la mappa è tua.
+
+<Demo id="mappa" title="Cambia la mappa">
+Tocca una strada, oppure scegline una dall’elenco: puoi accorciarla, allungarla o chiuderla. Una strada non diventa mai più corta della linea d’aria. Puoi spostare anche la partenza e l’arrivo. I cinque risultati si aggiornano subito; tocca un metodo per rivederne i passi.
+</Demo>
+
+<Exercise id="lucky" kind="goal" demo="mappa" goal="lucky">
+Cambia la mappa finché anche la ricerca golosa trova la strada più corta.
+
+  <p slot="explain">Una via è chiudere Fonte–Torre: senza quella tentazione la ricerca golosa va da Fonte a Pozzo e poi a Ponte. Non sbaglia sempre. Solo che non lo promette, e da sola non può accorgersene.</p>
+</Exercise>
+
+<Deepen title="La memoria, e una terza via">
+
+La ricerca in profondità ha un pregio che la mappa piccola nasconde. Se non prende nota dei posti già visti, deve ricordare solo la strada in cui si trova e i bivi lasciati aperti: poca memoria, anche quando le strade sono miliardi. La ricerca in ampiezza deve tenere in lista un giro intero di posti.
+
+Si possono unire i pregi: cercare in profondità ma fermandosi a 1 passo, poi ricominciare fermandosi a 2, poi a 3. Sembra uno spreco, ma se le strade si moltiplicano per 3, circa due terzi del lavoro stanno nell’ultimo giro. In inglese si chiama «<En>iterative deepening</En>».
+
+</Deepen>
+
+## Il codice
+
+Le figure usano una sola funzione di ricerca. TypeScript e i suoi segni sono spiegati riga per riga nella lezione <LessonTitle id="che-cos-e-un-modello" />; qui basta riconoscere le idee. La prima funzione, `rank`, dà a ogni posto il numero con cui la lista si ordina: il più basso sta davanti.
+
+- `method` è il nome del metodo, `g` la strada fatta, `h` la stima.
+- `round` conta quanti posti sono stati presi. Chi è trovato dopo ha un numero più alto: con il segno meno davanti, `-round`, va in cima.
+- `if` esegue ciò che segue solo se la condizione è vera, `===` chiede se due cose sono uguali, `return` consegna il risultato. L’ultima riga vale per A\*.
+- `weight` è il peso della stima: normalmente 1. `*` è la moltiplicazione.
+
+<CodePanel
+  demo="citta" title="Cinque metodi in cinque righe" source={model} region="rank" symbols={{ g: "g", h: "h" }}
+  params={[{ name: "weight", min: 0, max: 5, whole: true, label: "Peso della stima", hint: "Il peso è un numero intero fra 0 e 5." }]}
+/>
+
+Il numero che puoi cambiare qui sopra vale per A\* nella figura della prossima sezione: prova 3, e guarda quanti incroci bastano e quanti metri in più costa.
+
+<Deepen title="La ricerca intera">
+
+- `list` è la frontiera, `taken` l’insieme dei posti già presi. `entry` prepara una riga della lista: il posto, da dove ci si arriva, `g`, `h` e il numero di `rank`.
+- `while` ripete finché la condizione è vera: qui, finché nella lista c’è qualcosa.
+- `list.shift()` toglie il primo della lista e lo consegna: è il posto preso.
+- `yield` consegna un passo alla figura, e poi la ricerca riprende da lì.
+- `for` passa in rassegna le strade che escono dal posto preso. `!taken.has(to)` si legge «se non è già stato preso».
+
+<CodePanel demo="citta" title="La ricerca" source={model} region="search" />
+
+`insert` mette una riga al suo posto. Se il posto era già nella lista con un numero più basso o uguale, resta com’era; altrimenti la riga vecchia si toglie. Poi quella nuova entra prima della prima riga con un numero più alto.
+
+<CodePanel demo="citta" title="Il posto nella lista" source={model} region="insert" />
+
+</Deepen>
+
+## Le strade di una città vera
+
+Queste sono le strade dentro le mura di Lucca: 472 posti, fra incroci e vicoli ciechi, e 658 tratti di strada. Le lunghezze sono in metri, curve comprese; la stima è la linea d’aria. Il codice è quello di prima, senza una riga in più.
+
+<Demo id="citta" title="A piedi dentro le mura di Lucca">
+Avvia, e guarda da che parte si allarga la ricerca. Alla velocità 4× dura pochi secondi. Poi cambia metodo, partenza o arrivo.
+</Demo>
+
+Dati delle strade: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, licenza ODbL, scaricati il 23 dicembre 2026. Abbiamo tenuto le strade con un nome, aperte a chi va a piedi; la rete che ne abbiamo ricavato ha la stessa licenza.
+
+Da Porta San Donato a Porta Elisa, da un capo all’altro della città:
+
+| Metodo | Metri | Incroci guardati |
+| --- | --- | --- |
+| In profondità | 9721 | 207 |
+| In ampiezza | 2519 | 337 |
+| Dijkstra | 1762 | 462 |
+| Golosa | 1894 | 39 |
+| A\* | 1762 | 212 |
+
+La strada in ampiezza ha pochi tratti, 19, ma lunghi: per buona parte segue le mura. A\* trova la stessa strada di Dijkstra guardando meno della metà degli incroci. Quanto fa risparmiare dipende dalla stima: qui la linea d’aria è di 1422 metri contro 1762 veri, e più la stima si avvicina al vero, meno posti si guardano.
+
+<Exercise
+  id="choose" kind="choice"
+  options={[
+    { id: "greedy", text: "La ricerca golosa: 132 metri in più e molti meno incroci", why: "Per una passeggiata andrebbe bene. Ma qui la strada più corta va garantita, e in altre mappe la differenza può essere molto più grande." },
+    { id: "astar", text: "A\*", right: true },
+    { id: "breadth", text: "La ricerca in ampiezza, che ha meno tratti", why: "Meno tratti non vuol dire meno metri: qui ne fa 757 in più." },
+  ]}
+>
+Un servizio di consegne a piedi paga a metro, e vuole la strada più corta di sicuro. Quale metodo gli consigli?
+
+  <p slot="explain">Solo Dijkstra e A\* garantiscono la strada più corta, e A\* la trova con meno lavoro, perché la linea d’aria non esagera mai.</p>
+</Exercise>
+
+<Deepen title="Quanto vale una stima buona: le otto tessere">
+
+Prendiamo una delle due posizioni più lontane, a 31 mosse da quella in ordine. Due stime facili, tutte e due ammissibili:
+
+- Quante tessere sono fuori posto. Ognuna richiede almeno una mossa.
+- Per ogni tessera, quante righe e quante colonne la separano dal suo posto, tutto sommato. Una mossa sposta una tessera di un solo passo.
+
+| Stima | Posizioni guardate |
+| --- | --- |
+| nessuna | 181.440 |
+| tessere fuori posto | circa 144.000 |
+| righe e colonne | circa 20.000 |
+
+La seconda stima non è mai più bassa della prima, e il risultato si vede. I numeri esatti dipendono da come si risolvono le parità nella lista.
+
+</Deepen>
+
+## In pratica
+
+<InPractice checked="2026-12-23">
+
+<Library name="L’algoritmo di Dijkstra" url="https://doi.org/10.1007/BF01386390" kind="founding" task="La strada più corta fra due punti di una rete. Edsger Dijkstra, 1959.">
+
+Tre pagine in tutto, e due problemi risolti. L’altro è come collegare tutti i punti con meno filo possibile.
+
+</Library>
+
+<Library name="A*" url="https://doi.org/10.1109/TSSC.1968.300136" kind="founding" task="La strada più corta con l’aiuto di una stima. Peter Hart, Nils Nilsson e Bertram Raphael, 1968.">
+
+Nacque allo Stanford Research Institute, dove si costruiva [Shakey](https://www.computerhistory.org/revolution/artificial-intelligence-robotics/13/289), il primo robot mobile capace di ragionare sulle proprie azioni. Serviva a fargli trovare la strada.
+
+</Library>
+
+<Library name="NetworkX" url="https://networkx.org/" kind="today" status="active" version="3.7" task="Grafi in Python: cammini, reti, misure.">
+
+È la scelta più semplice per imparare e per reti non enormi. Senza una stima, `astar_path` usa 0, cioè diventa Dijkstra.
+
+</Library>
+
+<Library name="GraphHopper" url="https://github.com/graphhopper/graphhopper" kind="today" status="active" version="11.1" task="Un motore per calcolare percorsi sulle mappe di OpenStreetMap, in Java.">
+
+Contiene Dijkstra e A\*, anche partendo insieme dai due capi. Per rispondere in fretta su un paese intero prepara prima delle scorciatoie, con un metodo che si chiama «<En>contraction hierarchies</En>».
+
+</Library>
+
+<Library name="Recast Navigation" url="https://github.com/recastnavigation/recastnavigation" kind="today" status="active" version="1.6.0" task="Far muovere i personaggi dei videogiochi, in C++.">
+
+Divide il pavimento in poligoni e cerca fra quelli con A\*. Nel suo codice la stima è la linea d’aria moltiplicata per 0,999, quindi un filo più bassa.
+
+</Library>
+
+Ecco la nostra mappa in Python, un linguaggio molto usato per lavorare con i dati. `import` prende una <Concept id="libreria">libreria</Concept>. In `places` ci sono i posti con le loro due coordinate, in `roads` le strade. `def` definisce una funzione: qui è la stima, e `math.dist` calcola la linea d’aria fra due punti. Le righe con `graph` costruiscono il grafo, `astar_path` cerca, `print` mostra il risultato. Quello che segue `#` è un commento.
+
+```python
+import math
+import networkx as nx
+
+places = {
+    "Borgo": (0, 3), "Rifugio": (12, 4),
+    "Mulino": (5, 6), "Ponte": (7, 4),
+    "Fonte": (2, 0), "Passo": (10, 1),
+    "Torre": (6, 1), "Pozzo": (4, 3),
+    "Cava": (1, 6), "Lago": (10, 6),
+}
+roads = [
+    ("Rifugio", "Passo", 4),
+    ("Passo", "Torre", 8),
+    ("Pozzo", "Cava", 6),
+    ("Mulino", "Cava", 4),
+    ("Mulino", "Lago", 5),
+    ("Ponte", "Lago", 4),
+    ("Torre", "Pozzo", 3),
+    ("Fonte", "Torre", 9),
+    ("Borgo", "Cava", 8),
+    ("Ponte", "Pozzo", 4),
+    ("Borgo", "Fonte", 4),
+    ("Rifugio", "Ponte", 5),
+    ("Rifugio", "Lago", 7),
+    ("Ponte", "Passo", 6),
+    ("Fonte", "Pozzo", 4),
+]
+
+def estimate(a, b):
+    return math.dist(places[a], places[b])
+
+graph = nx.Graph()
+graph.add_weighted_edges_from(roads)
+
+road = nx.astar_path(graph, "Borgo", "Rifugio", heuristic=estimate)
+print(road)  # ['Borgo', 'Fonte', 'Pozzo', 'Ponte', 'Rifugio']
+print(nx.path_weight(graph, road, "weight"))  # 17
+```
+
+L’abbiamo eseguito il 23 dicembre 2026 con NetworkX 3.7 e Python 3.13. Qui la stima ha i decimali; il risultato è lo stesso.
+
+</InPractice>
+
+## Da dove viene, dove porta
+
+Prolog cercava alla cieca. Hai visto che basta cambiare l’ordine di una lista per avere una garanzia, e che una stima, se non esagera, fa risparmiare lavoro senza togliere niente al risultato.
+
+| Domanda | Senza stima | Con una stima |
+| --- | --- | --- |
+| Che cosa serve | solo la mappa | qualcuno che sappia stimare quanto manca |
+| Che cosa guarda | tutto intorno | verso l’arrivo |
+| Esempio | Dijkstra | A\* |
+
+Il limite è proprio la stima. Per le strade c’è la linea d’aria, l’ha pensata una persona e funziona. Per altri problemi nessuno sa scriverne una buona.
+
+### Da leggere adesso
+
+Con questa lezione finisce il corso <CourseTitle of="ricerca" />. La prossima è la prima del corso <CourseTitle of="albero-decisionale" />. Fin qui le regole, i chilometri e le stime li abbiamo dati noi: da lì in poi i numeri si ricavano dagli esempi.
+
+### Come si evolve il metodo
+
+Negli scacchi o nella dama c’è un avversario, e la strada non la scegli da solo: a ogni bivio tuo ne segue uno suo. Si cerca lo stesso, ma supponendo che l’altro scelga sempre ciò che per te è peggio. Anche lì le posizioni sono troppe per guardarle tutte, e serve una stima di chi è in vantaggio. Per molto tempo l’hanno scritta le persone. Oggi, nei programmi più forti, la stima si impara dai dati.

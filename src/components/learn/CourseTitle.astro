@@ -1,0 +1,13 @@
+---
+// The course a lesson is in, named in a text by its present title: <CourseTitle of="albero-decisionale" />.
+import { getCatalogue } from "../../contents/learn/query";
+import { named } from "../../i18n/pages/learn";
+import Localized from "../manifest/Localized.astro";
+
+interface Props {
+  of: string;
+}
+const { course } = (await getCatalogue()).title(Astro.props.of);
+---
+
+<Localized {...named(course.title)} />

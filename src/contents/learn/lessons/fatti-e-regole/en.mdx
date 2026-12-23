@@ -1,0 +1,607 @@
+import model from "./model.ts?raw";
+import "./tables.css";
+
+The models so far learn from examples. This time there are none: you tell the machine a few facts and a few rules, and it reasons. We do it in <Term id="prolog">Prolog</Term>, a language born in Marseille in 1972. You do not write the steps to take: you write what you know, then ask questions. You need no programming at all: we start from scratch, one line at a time.
+
+## Try it by hand
+
+Our world is made of five rivers and two seas, all of them in Italy. About each river we know one thing: where it flows. The Adda and the Ticino also pass through a lake, but only where they end counts here.
+
+<Demo id="a-mano" title="Answer with the sentences you have" manual>
+There are six true sentences and a question. Touch the sentences you need for the answer, and their arrows light up on the map. Then go on to the other question.
+</Demo>
+
+<Exercise id="into" kind="goal" demo="a-mano" goal="into">
+Choose the question “What flows into the Po?” and switch on only the sentences that give an answer.
+
+  <p slot="explain">They are 3 and 4: the Adda and the Ticino. You went through the sentences one by one and kept those that end with “into the Po”. Prolog does the same.</p>
+</Exercise>
+
+<Exercise id="sea" kind="goal" demo="a-mano" goal="sea">
+Now the question “Does the Brembo’s water reach the Adriatic?”. Switch on the sentences you need to say yes, and no others.
+
+  <p slot="explain">You need 1, 3 and 5: from the Brembo to the Adda, from the Adda to the Po, from the Po to the Adriatic. No sentence answers on its own.</p>
+</Exercise>
+
+That second answer was written nowhere. You worked it out by putting three sentences in a row. Let us see what a machine needs to do the same.
+
+## Facts and questions
+
+The sentence “the Adda flows into the Po” is written like this in Prolog:
+
+```prolog
+flows(adda, po).
+```
+
+It is a <Term id="fatto">fact</Term>: something we state as true. Here are its pieces.
+
+- `flows` is the <Term id="predicato">predicate</Term>, the name of the relation. You choose the name.
+- `adda` and `po`, in brackets and separated by a comma, are its arguments. Their order matters: `flows(po, adda)` would say that the Po flows into the Adda.
+- `adda` and `po` are <Term id="costante">constants</Term>, the names of precise things. They start with a lower-case letter, even though rivers take a capital in English.
+- The full stop closes the line. Without it, Prolog does not know that the fact is over.
+
+Prolog has no idea what a river is. To it, `flows`, `adda` and `po` are just names, equal to one another or different. The meaning is yours.
+
+A program is a list of lines like this one. Once you have it, you can ask a <Term id="domanda">query</Term>, a question written after the sign `?-`:
+
+```prolog
+?- flows(adda, po).
+```
+
+Read it as “is it true that the Adda flows into the Po?”. Prolog answers `true` if it can prove it, and `false` if it cannot.
+
+To ask “what?” or “where?” you need a <Term id="variabile">variable</Term>, a place to be filled. You can tell it by its capital letter:
+
+```prolog
+?- flows(X, po).
+```
+
+“Which `X` flows into the Po?” Prolog answers `X = adda`. Press the `;` key and it looks for another answer: it finds `X = ticino`.
+
+<Demo id="domande" title="One question, six lines">
+Choose a question and go forward one step at a time. Prolog compares it with the lines of the program, from the first to the last. Next to each line stays the outcome: ✓ if it matches, ✗ if it does not.
+</Demo>
+
+<Exercise
+  id="write" kind="choice"
+  options={[
+    { id: "good", text: "`flows(oglio, po).`", right: true },
+    { id: "capital", text: "`flows(Oglio, po).`", why: "With its capital, `Oglio` is a variable: the line would say that anything at all flows into the Po." },
+    { id: "order", text: "`flows(po, oglio).`", why: "The order is swapped: here the Po flows into the Oglio." },
+    { id: "stop", text: "`flows(oglio, po)`", why: "The full stop at the end is missing." },
+  ]}
+>
+The Oglio is another river that flows into the Po. Which line tells Prolog so?
+
+  <p slot="explain">Names in lower case, in the same order as the other facts, and the full stop at the end: `flows(oglio, po).`</p>
+</Exercise>
+
+<Exercise
+  id="ask" kind="choice"
+  options={[
+    { id: "from", text: "`?- flows(X, serio).`", why: "This one asks what flows into the Serio." },
+    { id: "to", text: "`?- flows(serio, X).`", right: true },
+    { id: "small", text: "`?- flows(serio, x).`", why: "A lower-case `x` is a constant: Prolog would look for a place whose name is x." },
+  ]}
+>
+You want to know where the Serio flows. Which question do you ask?
+
+  <p slot="explain">The Serio is known and comes first; the place is to be found, so a variable stands there. The answer is `X = adda`.</p>
+</Exercise>
+
+<Exercise id="how-many" kind="number" answer={2}>
+Look at the six facts. How many answers does `?- flows(X, adda).` give?
+
+  <p slot="explain">Two: `X = brembo`, from line 1, and `X = serio`, from line 2. They come in this order, which is the order of the lines.</p>
+</Exercise>
+
+## When two expressions match
+
+Comparing the question with a line has a name: <Term id="unificazione">unification</Term>. It goes piece by piece, from left to right, by three rules.
+
+1. Two predicates match if they have the same name and the same number of arguments, and if the arguments then match one by one.
+2. Two constants match only if they are equal.
+3. A free variable, one that has no value yet, matches anything. From then on it stands for that thing, in every other place where it appears too.
+
+<Demo id="unificazione" title="Two expressions, piece by piece">
+Choose a pair, or write your own in the two boxes. Each step compares one pair of pieces. If one does not work, it stops there: the two expressions do not match.
+</Demo>
+
+The fourth pair puts the third rule to work. In `flows(X, X)` there is a single `X`: if it stands for `adda` in the first place, it stands for `adda` in the second too. And `adda` is not `po`.
+
+<Exercise
+  id="clash" kind="choice"
+  options={[
+    { id: "both", text: "`flows(X, adriatic)` and `flows(po, Y)`", why: "They match: `X` takes `po`, `Y` takes `adriatic`." },
+    { id: "same", text: "`flows(X, po)` and `flows(ticino, X)`", right: true },
+    { id: "free", text: "`flows(X, Y)` and `flows(Z, po)`", why: "They match: `X` and `Z` become the same thing, still to be found, and `Y` takes `po`." },
+  ]}
+>
+Which pair does not match? Read the same letter in the two expressions as the same variable.
+
+  <p slot="explain">In the first place `X` takes `ticino`. In the second, `po` is compared with `X`, which is `ticino` by now: two different constants.</p>
+</Exercise>
+
+<Exercise
+  id="itself" kind="choice"
+  options={[
+    { id: "all", text: "All the rivers", why: "Each place would need a value of its own, but there is only one variable." },
+    { id: "none", text: "`false`", right: true },
+    { id: "first", text: "`X = brembo`", why: "Line 1 is `flows(brembo, adda)`: `X` cannot stand for brembo and adda at once." },
+  ]}
+>
+What does Prolog answer to `?- flows(X, X).`, with the six facts?
+
+  <p slot="explain">The question asks what flows into itself. In every line the two arguments differ, so none matches: `false`.</p>
+</Exercise>
+
+<Deepen title="A variable that contains itself">
+
+An argument can itself be a name with its own arguments in brackets, as in the last pair of the figure. Then a strange pair can turn up: `X` and `day(X)`. If `X` stood for `day(X)`, there would be another `X` inside it, and then another, without end.
+
+The engine of this page, the program that answers the questions, checks that the variable is not inside the value it is about to take; if it is, the two expressions do not match. The check is called the “occurs check”. SWI-Prolog, the Prolog we meet later in this lesson, normally skips it and accepts the endless value. To have it, there is a predicate made for that, `unify_with_occurs_check`. Write the two expressions in the boxes of the figure to see what happens here.
+
+</Deepen>
+
+## A rule
+
+Back to the Brembo. Before writing a rule, it helps to say it aloud:
+
+> The water of X reaches Z if X flows into Y and Y flows into Z.
+
+In Prolog it is almost the same:
+
+```prolog
+reaches(X, Z) :- flows(X, Y), flows(Y, Z).
+```
+
+- `:-` is read “if”.
+- The comma between two conditions is read “and”. The one inside the brackets only separates the arguments.
+- `X`, `Y` and `Z` are variables, and the rule holds for any value. `Y` appears twice: it has to be the same place.
+- The full stop closes the line, as in the facts.
+
+A <Term id="regola">rule</Term> has two parts. To the left of `:-` is the head, the conclusion. To the right is the body, the conditions. Its variables live only in that line: the `X` of another rule is another `X`.
+
+Nobody wrote the fact `reaches(brembo, po)`. Yet Prolog can now prove it, with `Y` equal to `adda`.
+
+<Exercise
+  id="aloud" kind="choice"
+  options={[
+    { id: "same", text: "X and Y meet if they flow into the same place", right: true },
+    { id: "chain", text: "X and Y meet if X flows into Y", why: "`flows(X, Y)` would be enough for that. Here there is a third place, `Z`." },
+    { id: "third", text: "X and Y meet if Z flows into both", why: "`Z` comes second: it is where the water ends up, not where it starts." },
+  ]}
+>
+Read this rule aloud: `meets(X, Y) :- flows(X, Z), flows(Y, Z).` What does it say?
+
+  <p slot="explain">“X and Y meet if X flows into Z and Y flows into Z.” The `Z` is the same in both conditions: the same place. The Brembo and the Serio, for example, meet in the Adda.</p>
+</Exercise>
+
+<Exercise
+  id="two-steps" kind="choice"
+  options={[
+    { id: "one", text: "`?- reaches(adda, po).`", why: "The Adda gets to the Po in a single step, and the rule asks for two." },
+    { id: "two", text: "`?- reaches(serio, po).`", right: true },
+    { id: "three", text: "`?- reaches(brembo, adriatic).`", why: "From the Brembo to the Adriatic there are three steps, and the rule takes two." },
+  ]}
+>
+The program has the six facts and the `reaches` rule. Which question does it answer with `true`?
+
+  <p slot="explain">The Serio flows into the Adda and the Adda into the Po: two steps, as the rule wants. The other two are true in reality, but this rule cannot prove them. We put that right shortly.</p>
+</Exercise>
+
+## How Prolog looks for the answer
+
+Something still to be proved is called a <Term id="obiettivo">goal</Term>. At the start the goal is the question. Then Prolog keeps repeating the same steps:
+
+1. It takes the first of the goals still to be proved.
+2. It goes through the program from the top and uses the first line that matches. If it is a fact, the goal is settled. If it is a rule, the body takes the goal’s place.
+3. If no goal is left, it has found an answer.
+4. If no line matches, it is a dead end.
+
+At step 2 several lines may match. That is a fork, which manuals call a <Term id="bivio">choice point</Term>: Prolog takes the first line and makes a note of the others. At a dead end, or when you want another answer, it goes back to the last fork and tries the next line. This going back is called <Term id="backtracking">backtracking</Term>.
+
+The roads form a <Term id="albero-di-ricerca">search tree</Term>. In the figure, each row of the tree is a point in the search: it shows the goals that are left, and the number in the little box says which line of the program was used. The further right a row is, the longer the road.
+
+<Demo id="albero" title="What reaches the Adriatic in two steps?">
+The tree grows next to the program. ✗ is a dead end, ✓ an answer. The program lines with a dotted edge are those still to be tried. When you have finished, change the question.
+</Demo>
+
+Next to `Y` there is a small number, `Y₁`. The variables of a rule are new each time the rule is used, and the number keeps them apart from those of another use.
+
+There are two answers: first `X = adda`, then `X = ticino`. The Brembo is missing, because it takes three steps.
+
+<Exercise id="closed" kind="number" answer={4}>
+In the search for `reaches(X, adriatic)`, how many dead ends does Prolog meet?
+
+  <p slot="explain">Four: those that start from the Brembo, the Serio, the Po and the Tiber. The other two, from the Adda and the Ticino, get to an answer. Prolog does not know in advance which ones are good: it tries them all.</p>
+</Exercise>
+
+<Exercise
+  id="swap" kind="choice"
+  options={[
+    { id: "nothing", text: "Nothing changes", why: "The answers are the same, but Prolog reads the lines from the top." },
+    { id: "order", text: "The same answers, but the Ticino comes first", right: true },
+    { id: "only", text: "Only the Ticino is an answer", why: "The Adda is still among the facts, and backtracking gets to it." },
+  ]}
+>
+You move `flows(ticino, po).` to the top of the program. What changes in the answers to `?- reaches(X, adriatic).`?
+
+  <p slot="explain">Prolog tries the lines in the order they are written: the first road is now the Ticino’s, and the first answer becomes `X = ticino`. Then, going back to the forks, it finds the Adda too.</p>
+</Exercise>
+
+## A rule that uses itself
+
+Our rule takes two steps, no more and no fewer. You could write one for each distance, but one more river and they would not be enough. There is a better way to say it:
+
+> The water of X reaches Z if X flows into Z. Or else, if X flows into Y and the water of Y reaches Z.
+
+```prolog
+reaches(X, Z) :- flows(X, Z).
+reaches(X, Z) :- flows(X, Y), reaches(Y, Z).
+```
+
+Two lines with the same head are read as an “or”. The second uses `reaches` to explain `reaches`: this is <Term id="ricorsione">recursion</Term>. It does not run in circles, because the problem gets smaller each time: it starts again from `Y`, one step further down. And the first line closes the matter when a single step is left. Let us call the first line “direct” and the second “recursive”.
+
+<Demo id="ordine" title="Same logic, four orders">
+The question is always `reaches(brembo, adriatic)`. Follow the search as it is first. Then put the recursive line at line 7, or change its first goal, and watch what the tree does. After 24 steps we stop it ourselves.
+</Demo>
+
+To logic the order does not matter: “A and B” is the same as “B and A”. To Prolog it does, because it decides what to look at first.
+
+| At line 7 | First goal of the recursive line | What happens |
+| --- | --- | --- |
+| the direct line | `flows` | it answers and ends |
+| the recursive line | `flows` | it answers and ends |
+| the direct line | `reaches` | it answers, then never ends |
+| the recursive line | `reaches` | it does not answer and never ends |
+
+<Exercise id="silent" kind="goal" demo="ordine" goal="silent">
+Find the combination in which no answer ever comes, and follow its first steps.
+
+  <p slot="explain">It is the one with the recursive line first, and `reaches` as its first goal. To prove `reaches`, Prolog must first prove another `reaches`, and for that yet another. It never gets to look at the facts.</p>
+</Exercise>
+
+<Exercise
+  id="advice" kind="choice"
+  options={[
+    { id: "near", text: "First the goal settled by the facts, then the one that uses the rule again", right: true },
+    { id: "far", text: "First the goal that uses the rule again, then the facts", why: "That is the case that never ends: when the rule calls itself, it does not know where to start from yet." },
+    { id: "any", text: "It makes no difference: only the logic counts", why: "The true answers are the same, but in two cases out of four the search never ends." },
+  ]}
+>
+In what order is it best to write the goals of a recursive rule?
+
+  <p slot="explain">`flows(X, Y)` gives `Y` a precise value, one step further down. Only then does the rule call itself, and on a smaller problem.</p>
+</Exercise>
+
+<Deepen title="What the real SWI-Prolog does when it never ends">
+
+It goes on until the memory it has allowed itself runs out: 1 GB, unless told otherwise. Then it stops and reports an error. Our page counts the steps and stops much earlier.
+
+Even the rule in the right order may never end, if the facts form a circle: with `flows(a, b).` and `flows(b, a).` you go round for ever. It does not happen with rivers; with the streets of a town it does. SWI-Prolog has a remedy called “tabling”: write `:- table reaches/2.` at the top of the program, and Prolog keeps a table of the questions already open instead of starting them again. `reaches/2` means “the predicate `reaches` with 2 arguments”.
+
+</Deepen>
+
+## What “no” means
+
+Ask the program whether the Oglio flows into the Po:
+
+```prolog
+?- flows(oglio, po).
+```
+
+It answers `false`. But the Oglio really does flow into the Po: we are the ones who did not write it.
+
+<Exercise
+  id="false" kind="choice"
+  options={[
+    { id: "world", text: "The Oglio does not flow into the Po", why: "Prolog does not know the world, only the program." },
+    { id: "proof", text: "With what is written here I cannot prove it", right: true },
+    { id: "error", text: "I do not know the word “oglio”", why: "It has no list of known words: it compared `oglio` with every line, and none matches." },
+  ]}
+>
+What does that `false` really mean?
+
+  <p slot="explain">`false` means “cannot be proved”. It becomes a “no” only if everything needed is written in the program.</p>
+</Exercise>
+
+The assumption that the facts written down are all there are is called the <Term id="mondo-chiuso">closed world</Term>. Sometimes it is reasonable. If a train is not in the timetable, there is no such train. Sometimes it is dangerous. If a patient’s file says nothing about allergies, perhaps nobody asked.
+
+Prolog also lets you use “no” inside a rule, with the sign `\+`, read “it cannot be proved that”. It is useful for exceptions:
+
+```prolog
+bird(blackbird).
+bird(penguin).
+bird(ostrich).
+flightless(penguin).
+flies(X) :- bird(X), \+ flightless(X).
+```
+
+The last line says: X flies if it is a bird and if it cannot be proved that it is flightless. This is called <Term id="negazione">negation as failure</Term>: `\+` succeeds when the proof fails.
+
+<Exercise
+  id="ostrich" kind="choice"
+  options={[
+    { id: "yes", text: "`true`", right: true },
+    { id: "no", text: "`false`", why: "Ostriches do not fly, but the program does not say so." },
+    { id: "unknown", text: "It says it does not know", why: "Prolog has no “I don’t know”: it proves something or it does not." },
+  ]}
+>
+With this program, what does Prolog answer to `?- flies(ostrich).`?
+
+  <p slot="explain">The ostrich is a bird, and `flightless(ostrich)` cannot be proved: so it flies. Something missing has turned into an answer that is confident and wrong. Adding `flightless(ostrich).` is enough, but somebody has to notice.</p>
+</Exercise>
+
+One case is different. If no line at all is about a predicate, for example because you typed `flwos`, SWI-Prolog does not answer `false`: it reports an error. It is usually a typing mistake.
+
+## The formula
+
+Behind a rule there is a sentence of logic. You need three signs.
+
+- `∀` is read “for every”. `∀X` means “whatever X may be”.
+- `∧` is read “and”: both things are true.
+- `→` is read “then”: if what is on the left is true, so is what is on the right.
+
+<Demo id="segni" title="Every sign in its place" manual>
+Choose three places for X, Y and Z, and see what the two conditions say. Then touch a sign in the formula below: the piece of the rule that corresponds to it lights up too.
+</Demo>
+
+<Formula
+  words="For every X, Y and Z: if X flows into Y and Y flows into Z, then the water of X reaches Z."
+  legend={[
+    { symbol: "forall", sign: "∀", text: "“for every”. Prolog does not write it: it is understood for all the variables of the line" },
+    { symbol: "first", sign: "(X, Y)", text: "flows(X, Y), the first condition: the first goal of the body" },
+    { symbol: "and", sign: "∧", text: "“and”: the comma between the two goals" },
+    { symbol: "second", sign: "(Y, Z)", text: "flows(Y, Z), the second condition, with the same Y" },
+    { symbol: "arrow", sign: "→", text: "“then”: it is :- read the other way round. Logic writes the conditions first, Prolog the conclusion" },
+    { symbol: "then", sign: "(X, Z)", text: "reaches(X, Z), the conclusion: the head of the rule" },
+  ]}
+>
+  <math display="block"><mtable columnalign="left"><mtr><mtd><mo data-symbol="forall">∀</mo><mi>X</mi><mo data-symbol="forall">∀</mo><mi>Y</mi><mo data-symbol="forall">∀</mo><mi>Z</mi></mtd></mtr><mtr><mtd><mo stretchy="false">(</mo><mrow data-symbol="first"><mi>flows</mi><mo>(</mo><mi>X</mi><mo>,</mo><mi>Y</mi><mo>)</mo></mrow></mtd></mtr><mtr><mtd><mo data-symbol="and">∧</mo><mrow data-symbol="second"><mi>flows</mi><mo>(</mo><mi>Y</mi><mo>,</mo><mi>Z</mi><mo>)</mo></mrow></mtd></mtr><mtr><mtd><mo data-symbol="arrow">→</mo><mrow data-symbol="then"><mi>reaches</mi><mo>(</mo><mi>X</mi><mo>,</mo><mi>Z</mi><mo>)</mo></mrow><mo stretchy="false">)</mo></mtd></mtr></mtable></math>
+</Formula>
+
+A rule with as many conditions as you like, joined by “and”, and at most one conclusion is called a <Term id="horn">Horn clause</Term>, after the logician Alfred Horn. The facts and rules you have seen so far, without `\+`, all have this form.
+
+<Exercise id="to-sea" kind="goal" demo="segni" goal="sea">
+In the figure, set Z to `adriatic` and find an X and a Y for which the rule concludes something.
+
+  <p slot="explain">`Y` has to be `po`, the only one that flows into the Adriatic. For `X`, both `adda` and `ticino` will do: they are the two answers the tree found.</p>
+</Exercise>
+
+<Exercise
+  id="silence" kind="choice"
+  options={[
+    { id: "false", text: "That `reaches(X, Z)` is false", why: "It could be true by another road: the Adda gets to the Po in a single step." },
+    { id: "nothing", text: "Nothing", right: true },
+    { id: "true", text: "That `reaches(X, Z)` is true all the same", why: "The conclusion is guaranteed only when both conditions are true." },
+  ]}
+>
+One of the two conditions is false. What does the rule say about `reaches(X, Z)`?
+
+  <p slot="explain">“If it rains, the road is wet” says nothing about a sunny day: the road may be wet for another reason. The rule speaks only when its conditions are true.</p>
+</Exercise>
+
+<Deepen title="“For every Y” or “there is a Y”?">
+
+Aloud you would say: the water of X reaches Z if there is a place Y in between. The formula says “for every Y”. They are the same thing. “Whatever Y you take, if it fits, then X reaches Z” and “if there is at least one Y that fits, then X reaches Z” promise the conclusion in the same cases. This works because `Y` appears only in the conditions.
+
+</Deepen>
+
+## Write your own program
+
+Now it is your turn. The engine that answers is a small Prolog written for this lesson, the same one as in the figures above.
+
+<Demo id="programma" title="Your program">
+Change the lines, add some, write a question. The answers come at once; with the controls you can watch the search again step by step. If a line cannot be read, the text below says which one and why, and the last good program stays at work. After 200 steps the search stops.
+</Demo>
+
+<Exercise id="oglio" kind="goal" demo="programma" goal="oglio">
+Tell the program that the Oglio flows into the Po. Then ask `reaches(oglio, adriatic)`.
+
+  <p slot="explain">One line is enough: `flows(oglio, po).` You do not have to write that the Oglio’s water reaches the Adriatic: the rule works it out on its own.</p>
+</Exercise>
+
+<Exercise id="meets" kind="goal" demo="programma" goal="meets">
+Add the rule `meets(X, Y)`: X and Y meet if they flow into the same place. Try it with the question `meets(brembo, X)`.
+
+  <p slot="explain">The rule is `meets(X, Y) :- flows(X, Z), flows(Y, Z).` It answers `brembo` first and then `serio`. The Brembo is there because nobody said that the two rivers must be different. To say so you add a third goal, `X \= Y`, read “X does not match Y”. It goes last, when X and Y already have a value.</p>
+</Exercise>
+
+In the box you can also use `>=`, `>`, `<` and `=<` to compare two whole numbers. `>=` is our ≥, and `=<` is ≤.
+
+<Deepen title="The heart of the engine, in TypeScript">
+
+This is the function that compares two expressions. TypeScript, the language of this site, is explained line by line in the lesson <LessonTitle id="che-cos-e-un-modello" />; here it is enough to recognise the three rules of unification.
+
+- `left` and `right` are the two expressions, `known` the values already given to variables. `filled` puts those values in their place.
+- The first `if` recognises the same variable on both sides.
+- The second is the third rule: the free variable takes the value facing it. `holds` is the check that it does not contain itself.
+- The third is the case in which the names or the number of arguments differ: `null` means “they do not match”. For the engine, a constant is a name with zero arguments.
+- The `for` loop compares the arguments, one by one, with this same function: recursion again. `||` is read “or”, `&&` is read “and”.
+
+<CodePanel demo="unificazione" title="Comparing two expressions" source={model} region="match" />
+
+</Deepen>
+
+<Deepen title="What is missing compared with a real Prolog">
+
+There is much more to Prolog. Lists are written in square brackets, as in `[adda, po, adriatic]`. `N is 2 + 3` does sums. The sign `!`, called the cut, throws away the forks still open. With lists and recursion you can write any program, not only questions about a list of facts.
+
+</Deepen>
+
+## Where hand-written rules stop
+
+With rivers, rules work well: the facts are few and certain, and the reasoning is clear. Let us try the penguins of the first lesson. There was a rule written by hand: if the flipper is 200 mm or longer it is a Gentoo, otherwise it is an Adélie. In Prolog that takes two lines, where `L` is the length:
+
+```prolog
+adelie(X) :- flipper(X, L), L < 200.
+gentoo(X) :- flipper(X, L), L >= 200.
+```
+
+The person who wrote them looks at the 179 penguins of 2007 and 2008, and adds an exception for every penguin they get wrong. The measurements are real, and our engine answers for each penguin. The 2009 birds, which come later, show whether the corrections really help.
+
+<Demo id="pinguini" title="One exception after another">
+Each step adds an exception, highlighted in the program. At the top you can read the errors on the earlier penguins and on the new ones.
+</Demo>
+
+The first three exceptions help. The fourth does not: at 208 mm there is one Adélie, but there are also 6 Gentoos. No rule that looks only at the flipper can be right about all seven.
+
+| Rule | Lines | Errors out of 179 | Errors on the 95 new ones |
+| --- | --- | --- | --- |
+| Written by hand, 200 mm | 2 | 4 | 5 |
+| With three exceptions | 6 | 1 | 3 |
+| With four exceptions | 7 | 6 | 4 |
+| A single number, learned from data: 206 mm | 2 | 1 | 2 |
+
+Three limits of hand-written rules show up here.
+
+- They grow. Every odd case asks for a line, and 2009 brings Adélies of 201, 203 and 210 mm that no exception had foreseen.
+- They clash. A new line can contradict the old ones, and Prolog gives no warning.
+- They cannot cope with noise. Two animals of different species can have the same measurement, and the rules know only yes and no.
+
+<Exercise
+  id="both" kind="choice"
+  options={[
+    { id: "adelie", text: "Only `adelie`, because the new line is more precise", why: "Prolog does not know what “more precise” means: every line counts as much as the others." },
+    { id: "gentoo", text: "Only `gentoo`, because that line comes first", why: "The order decides which answer comes first, not which one holds." },
+    { id: "both", text: "Both species", right: true },
+  ]}
+>
+To the two rules we started from, you add only `adelie(X) :- flipper(X, 202).` A penguin has a flipper of 202 mm. Which species does Prolog prove?
+
+  <p slot="explain">202 is at least 200, so `gentoo` can be proved. The new line proves `adelie` as well. The two conclusions contradict each other, but no rule tells Prolog that a penguin has only one species. That is why the figure has `\+ exception(L)`.</p>
+</Exercise>
+
+<Exercise
+  id="job" kind="choice"
+  options={[
+    { id: "discount", text: "Applying the discounts set out in a regulation", right: true },
+    { id: "hand", text: "Recognising handwritten digits", why: "Try to say in words what a 4 looks like, for every hand that writes one: the exceptions never end." },
+    { id: "spam", text: "Recognising unwanted emails", why: "They keep changing precisely to get round the rules." },
+  ]}
+>
+For which job would you write the rules by hand?
+
+  <p slot="explain">A regulation is already made of rules, written by someone and the same for everyone. What you need is to apply them without mistakes and to be able to say why. In the other two cases nobody can state the rules, but there are examples: it is better to learn from those.</p>
+</Exercise>
+
+The last row of the table comes from <Concept id="apprendimento">learning</Concept>: the data chose the number. The step that joins the two worlds is a <Concept id="albero-decisionale">decision tree</Concept>: a set of “if… then…” rules that nobody wrote, because they are learned from examples. You read them like today’s, but if the data change they are worked out again.
+
+## In practice
+
+<InPractice checked="2026-12-23">
+
+<Library name="Resolution" url="https://doi.org/10.1145/321250.321253" kind="founding" task="A single step of reasoning, suited to a machine. John Alan Robinson, 1965.">
+
+This is the paper unification comes from. The two authors of Prolog write that their language is in essence a theorem prover in Robinson’s style: a program that looks for proofs by his method.
+
+</Library>
+
+<Library name="Prolog" url="https://doi.org/10.1145/154766.155362" kind="founding" task="The first system, in Marseille, in the autumn of 1972. Alain Colmerauer and Philippe Roussel.">
+
+It was meant for talking to a machine in French. The link is to the story as they told it themselves, in 1993.
+
+</Library>
+
+<Library name="Logic as a programming language" url="https://www.doc.ic.ac.uk/~rak/papers/IFIP%2074.pdf" kind="founding" task="Reading a rule as a procedure: to prove the head, prove the body. Robert Kowalski, 1974.">
+
+This is the double reading of this lesson: the same line is a true sentence and a way of searching.
+
+</Library>
+
+<Library name="MYCIN" url="https://people.dbmi.columbia.edu/shortliffe/Buchanan-Shortliffe-1984/Chapter-32.pdf" kind="founding" task="About 500 rules for choosing an antibiotic. Stanford, 1970s.">
+
+This is the <Term id="sistema-esperto">expert system</Term> everybody quotes: a program that answers in one precise field, using rules drawn from people who are experts in it. It was written in Lisp, another language, not in Prolog. In a test on ten cases of meningitis, eight specialists judged 65% of its prescriptions acceptable; for the five specialist doctors it was compared with, the average was 55.5%. On the wards, though, it was never used routinely: its own authors say so.
+
+</Library>
+
+<Library name="SWI-Prolog" url="https://www.swi-prolog.org/" kind="today" status="active" version="11.0.4" task="A complete, free Prolog for every system.">
+
+This is the one to install to go further. To try it without installing anything there is [SWISH](https://swish.swi-prolog.org/), its version in the browser.
+
+</Library>
+
+<Library name="clingo" url="https://potassco.org/" kind="today" status="active" version="5.8.3" task="Rules written the same way, for problems with many combinations: shifts, timetables, configurations.">
+
+It does not start from the question, as Prolog does: it works out everything that follows from the facts. The order of the lines does not matter, and our rule ends in all four cases. It can be used from Python too.
+
+</Library>
+
+<Library name="CodeQL" url="https://codeql.github.com/docs/ql-language-reference/about-the-ql-language/" kind="today" status="active" task="Finding security flaws in code by asking it questions.">
+
+Its language is based on Datalog, a relative of Prolog often used for querying stores of data. The recursive rules are the ones you have seen here.
+
+</Library>
+
+<Library name="Drools" url="https://kie.apache.org/" kind="today" status="active" version="10.2.0" task="A business rule engine in Java: discounts, permissions, applications.">
+
+The rules are kept outside the rest of the program, so they can be changed without rewriting it. It is part of the Apache KIE project, which the Apache foundation still has in incubation.
+
+</Library>
+
+With SWI-Prolog you save the program in a file, for example `rivers.pl`, open it with `swipl rivers.pl` and ask your questions. What follows `%` is a comment: Prolog ignores it.
+
+```prolog
+% rivers.pl
+flows(brembo, adda).
+flows(serio, adda).
+flows(adda, po).
+flows(ticino, po).
+flows(po, adriatic).
+flows(tiber, tyrrhenian).
+
+reaches(X, Z) :- flows(X, Z).
+reaches(X, Z) :- flows(X, Y), reaches(Y, Z).
+
+% Then, at the prompt ?- type:
+% reaches(X, adriatic).
+```
+
+We have not run this file with SWI-Prolog. The engine of this page, which follows the rules described in its manual, answers in the order `po`, `brembo`, `serio`, `adda`, `ticino`.
+
+The next one we did run, on 23 December 2026, with clingo 5.8.3 and Python 3.13. Python is a language widely used for working with data, and `import` takes a <Concept id="libreria">library</Concept>. The program is between triple quotes, with `#show` choosing what to display. `add` hands it to clingo, and `ground` puts the places where the variables are. The lines with `with` and `for` go through the solutions, and `print` shows them. The rule is deliberately written in the order that sends Prolog round for ever.
+
+```python
+import clingo
+
+program = """
+flows(brembo, adda).  flows(serio, adda).  flows(adda, po).
+flows(ticino, po).  flows(po, adriatic).  flows(tiber, tyrrhenian).
+reaches(X, Z) :- reaches(Y, Z), flows(X, Y).
+reaches(X, Z) :- flows(X, Z).
+to_sea(X) :- reaches(X, adriatic).
+#show to_sea/1.
+"""
+
+control = clingo.Control()
+control.add("base", [], program)
+control.ground([("base", [])])
+with control.solve(yield_=True) as models:
+    for model in models:
+        print(*sorted(str(fact) for fact in model.symbols(shown=True)))
+
+# to_sea(adda) to_sea(brembo) to_sea(po) to_sea(serio) to_sea(ticino)
+```
+
+</InPractice>
+
+## Where it comes from, where it leads
+
+You have seen two ways of making a machine answer.
+
+| Question | Rules we write | Rules learned from data |
+| --- | --- | --- |
+| What it takes | someone who can state them | examples with their <Concept id="etichetta">label</Concept> |
+| Why that answer | you can read it in the search tree | it depends on the model |
+| Faced with an odd case | an exception to write | an error to measure |
+
+Neither has replaced the other. Written rules are still the right choice when somebody has already decided them, and when every answer has to be accounted for.
+
+### What to read now
+
+The next lesson is <LessonTitle id="ricerca" />, in the same course, <CourseTitle of="ricerca" />. Prolog tries the roads in the order it finds them, and when there are millions of them that is not enough: there you see how to choose which one to look at first.
+
+### How the method evolves
+
+Rules that nobody writes, because the data choose them: that is the <Concept id="albero-decisionale">decision tree</Concept>, in the course <CourseTitle of="albero-decisionale" />.

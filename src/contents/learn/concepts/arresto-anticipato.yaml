@@ -1,0 +1,7 @@
+name:
+  it: Arresto anticipato
+  en: Early stopping
+reminder:
+  it: "Si smette di imparare quando l’errore sui dati di validazione non scende più da un po’, e si torna al punto in cui era più basso."
+  en: "Learning stops when the error on the validation set has not gone down for a while, and you go back to where it was lowest."
+home: gradient-boosting

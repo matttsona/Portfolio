@@ -1,0 +1,7 @@
+name:
+  it: Richiamo
+  en: Recall
+reminder:
+  it: "Di tutti quelli che dovevi trovare, quanti ne trova il modello: veri positivi divisi per tutti quelli che ci sono. In medicina si chiama sensibilità."
+  en: "Of all those there were to find, how many the model finds: true positives divided by all there are. In medicine it is called sensitivity."
+home: tipi-di-errore

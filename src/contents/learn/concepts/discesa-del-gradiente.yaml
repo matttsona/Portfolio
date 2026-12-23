@@ -1,0 +1,7 @@
+name:
+  it: Discesa del gradiente
+  en: Gradient descent
+reminder:
+  it: "Un modo di rendere piccolo l’errore un passo alla volta: si guarda da che parte scende e ci si sposta un po’, poi si ripete."
+  en: "A way to make the error small one step at a time: look which way it goes down, move a little, then repeat."
+home: discesa-del-gradiente

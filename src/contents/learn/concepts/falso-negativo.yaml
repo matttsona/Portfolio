@@ -1,0 +1,7 @@
+name:
+  it: Falso negativo
+  en: False negative
+reminder:
+  it: "Il modello ha detto «negativo», e ha torto: uno di quelli che cercavi è sfuggito."
+  en: "The model said “negative”, and it is wrong: one of those you were looking for has been missed."
+home: tipi-di-errore

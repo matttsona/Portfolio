@@ -1,0 +1,7 @@
+name:
+  it: Intercetta
+  en: Intercept
+reminder:
+  it: "La risposta di una retta quando la misura vale 0."
+  en: "A line’s answer when the measurement is 0."
+home: regressione-lineare

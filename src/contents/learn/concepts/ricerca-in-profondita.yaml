@@ -1,0 +1,7 @@
+name:
+  it: Ricerca in profondità
+  en: Depth-first search
+reminder:
+  it: "Guarda sempre il posto trovato per ultimo: segue una strada fino in fondo prima di provarne un’altra."
+  en: "It always looks at the place found last: it follows one road to its end before trying another."
+home: ricerca

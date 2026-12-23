@@ -1,0 +1,62 @@
+/*
+  The first load's intro (scripts/intro.ts). The layer is in every page but shows only while the head's
+  script (scripts/intro-bootstrap.ts) has put data-intro on the root, so without JS it never does.
+  --intro-cover is the layer's background: this plate and the canvas that takes over from it both use it
+  (the canvas reads the plate's computed background and text colours). Both carry the page's grain over it
+  (--grain; scripts/grain.ts on the canvas), on the same pixels as the page under them.
+*/
+.intro {
+  --intro-cover: var(--background);
+  /* The lamp's light, as the harbour's (HarbourHub.astro); read by the script, no outline is drawn. */
+  outline-color: color-mix(in srgb, var(--foreground) 62%, #e0a040);
+  display: none;
+}
+:root[data-theme="light"] .intro {
+  outline-color: #e67a00;
+}
+
+:root[data-intro] .intro {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 9001;
+  overflow: clip;
+  color: var(--foreground);
+  background: var(--grain) var(--intro-cover);
+  image-rendering: pixelated;
+  /* The way out if the script never comes, or breaks: gone by itself within 2 s, clicks included. */
+  animation: intro-give-up 0s linear 1.9s forwards;
+}
+/* Playing: the canvas inside covers, and the page shows where its dots have gone. */
+:root[data-intro="playing"] .intro {
+  background: none;
+  /* As above, if the frames stall: past the longest it can take, a late scene included. */
+  animation: intro-give-up-playing 0s linear 8s forwards;
+}
+/* The page shows through: what is there can be used, though the last dots are still going. */
+:root[data-intro] .intro[data-open] {
+  pointer-events: none;
+}
+
+@keyframes intro-give-up {
+  to {
+    visibility: hidden;
+  }
+}
+@keyframes intro-give-up-playing {
+  to {
+    visibility: hidden;
+  }
+}
+
+.intro-cover {
+  position: absolute;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-intro] .intro {
+    display: none;
+  }
+}

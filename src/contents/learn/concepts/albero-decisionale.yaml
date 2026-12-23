@@ -1,0 +1,7 @@
+name:
+  it: Albero decisionale
+  en: Decision tree
+reminder:
+  it: "Un modello che fa una domanda alla volta, ognuna con una soglia. La risposta decide la domanda seguente."
+  en: "A model that asks one question at a time, each with a threshold. The answer decides the next question."
+home: albero-decisionale

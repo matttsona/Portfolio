@@ -1,0 +1,89 @@
+---
+// A page-level button in the navbar controls' family: sharp corners, a 1px --line border, a mono uppercase
+// label. It has no plate, so the page's grain runs on through it: never put it over text. Hover inverts
+// the ink and steps up 2px, a press steps down. An <a> when given `href`, else a <button>. The slot is the label, and it stays the accessible
+// name when a page shows the button as its icon only.
+interface Props {
+  href?: string;
+  icon?: "up" | "left";
+  class?: string;
+  target?: string;
+  rel?: string;
+  [attribute: `data-${string}`]: string | boolean | undefined;
+}
+const { href, icon, class: className, ...attributes } = Astro.props;
+const Tag = href ? "a" : "button";
+// 16px grid, drawn with square caps and mitred joins: the same sharp corners as the plate.
+const ARROWS = {
+  up: "M8 13.5V3M3.5 7.5 8 3l4.5 4.5",
+  left: "M13.5 8H3M7.5 3.5 3 8l4.5 4.5",
+} as const;
+---
+
+<Tag class:list={["page-button", className]} href={href} type={href ? undefined : "button"} tabindex="0" {...attributes}>
+  {
+    icon && (
+      <svg class="page-button__icon" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" aria-hidden="true">
+        <path d={ARROWS[icon]} />
+      </svg>
+    )
+  }
+  <span class="page-button__label"><slot /></span>
+</Tag>
+
+<style>
+  .page-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    box-sizing: border-box;
+    min-width: 44px;
+    min-height: 44px;
+    margin: 0;
+    padding: 0 14px;
+    border: 1px solid var(--line);
+    border-radius: 0;
+    background: transparent;
+    color: var(--foreground);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color 200ms var(--ease-out),
+      border-color 200ms var(--ease-out),
+      color 200ms var(--ease-out),
+      transform 200ms var(--ease-out);
+  }
+  .page-button__icon {
+    flex: none;
+  }
+  @media (hover: hover) {
+    .page-button:hover {
+      border-color: var(--foreground);
+      background: var(--foreground);
+      color: var(--background);
+      transform: translateY(-2px);
+    }
+  }
+  .page-button:active {
+    transform: translateY(1px);
+    transition-duration: 60ms;
+  }
+  /* The ring shows at once (outline is never transitioned). */
+  .page-button:focus-visible {
+    outline: 2px solid var(--foreground);
+    outline-offset: 3px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .page-button {
+      transition: none;
+    }
+  }
+</style>

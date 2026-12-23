@@ -1,0 +1,7 @@
+name:
+  it: "A*"
+  en: "A*"
+reminder:
+  it: "Una ricerca che guarda per primo il posto con la somma più bassa fra strada fatta e stima di quella che manca. Se la stima non esagera mai, trova la strada più corta."
+  en: "A search that first looks at the place with the lowest sum of the road walked and the estimate of what is left. If the estimate never exceeds the truth, it finds the shortest road."
+home: ricerca

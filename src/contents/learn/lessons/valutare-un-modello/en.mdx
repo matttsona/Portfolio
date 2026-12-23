@@ -1,0 +1,518 @@
+import model from "./model.ts?raw";
+
+A model will be used on data nobody has yet. How often will it be wrong? Those data are not here today, and still an honest estimate is possible. In this lesson you learn how to make one, and see in how many ways you can fool yourself.
+
+## Try it by hand
+
+The penguins of <LessonTitle id="che-cos-e-un-modello" /> are back, with another question: can you tell from its weight whether a penguin is female or male? We know the right label: the researchers established the sex of each penguin with a DNA test, from a drop of blood.
+
+Start with twelve Adélie penguins, six females and six males. Males are usually heavier, but not always. This time you may cut the weights into as many pieces as you like, wherever you like. In each piece the rule answers with the more common sex among the twelve; in a draw, it answers female.
+
+<Demo id="a-mano" title="A rule as detailed as you like" manual>
+Females are above the middle line, males below it. Add or remove a cut with the buttons, or by touching the drawing. Where the paper is dotted, the rule answers male. The marks that stand out are the penguins you get wrong.
+</Demo>
+
+<Exercise id="zero" kind="goal" demo="a-mano" goal="zero">
+Find a rule that is never wrong on the twelve penguins.
+
+  <p slot="explain">It takes at least 5 cuts: 3200, 3412.5, 3625, 3787.5 and 3875 g. With those, every piece holds penguins of a single sex, and there are no errors.</p>
+</Exercise>
+
+No errors: it looks like the perfect rule. Now choose “40 new ones”, under the drawing. They are forty more Adélies, and you did not look at them while cutting. Then remove every cut except the one at 3625 g, and compare.
+
+| Rule | On the 12 | On the 40 new ones |
+| --- | --- | --- |
+| Five cuts | 0 errors | 10 errors |
+| One cut, at 3625 g | 2 errors | 4 errors |
+
+<Exercise
+  id="detail" kind="choice"
+  options={[
+    { id: "few", text: "Five cuts are still too few: with more cuts it would be wrong less often", why: "On the twelve penguins it already makes no errors: more cuts teach it nothing new." },
+    { id: "chance", text: "It has also learned details that hold only for those twelve", right: true },
+    { id: "odd", text: "The forty new penguins are strange ones", why: "They come from the same islands and the same years. With the simple rule there are only 4 errors on them." },
+  ]}
+>
+Why does the rule with five cuts do worse on the new penguins?
+
+  <p slot="explain">Among the twelve there is a male of 3325 g, light by chance. The rule has given him a piece all of his own, from 3200 to 3412.5 g, and answers male there. But of the 21 Adélies in the study that weigh from 3200 to 3412.5 g, he is the only male.</p>
+</Exercise>
+
+<Deepen title="Is it always like this?">
+
+No. We repeated the trial 1000 times, each time with another twelve and another forty penguins. The rule with no errors did worse than the one with a single cut 336 times, and better 162 times. The other 502 times they made the same number of errors, often because one cut was already enough to reach zero.
+
+On average the first gets 8.0 new penguins out of 40 wrong, the second 7.5. It is a tendency, not a law: our twelve show it more strongly than usual.
+
+</Deepen>
+
+## A model with a knob
+
+Let an algorithm do the cutting. The rule is simple: intervals all of the same width, from 2500 to 6500 g. One number is left to decide, how many intervals. We call it `m`, and you can think of it as a knob: a small `m` gives a coarse model, a large `m` a very fine one.
+
+A number like this is called a <Term id="iperparametro">hyperparameter</Term>. What sets it apart from <Concept id="parametro">parameters</Concept> is who chooses it. The data find the answer of each interval, during learning. How many intervals to use is up to you, beforehand.
+
+There are now 333 penguins, of all three species: Adélie, chinstrap and Gentoo. They are the ones whose weight and sex are both known, 165 females and 168 males. We drew lots and made three groups:
+
+- 200 to learn from;
+- 66 to compare the positions of the knob;
+- 67 put away. For now nobody looks at them, not even you.
+
+Learning goes from one interval to the next. In each it counts how many of the 200 are female and how many male, and answers like the majority.
+
+<Demo id="impara" title="What each interval learns">
+Press “Play” and follow the interval marked above and below. The dots appear where the model has learned to answer male. Then move the knob: the learning starts over.
+</Demo>
+
+With 8 intervals the model is wrong on 48 of the 200 penguins it learned from, or 24%. The drawing shows why one cut is not enough: Gentoo females weigh more than the males of the other two species. As the weight goes up you meet females first, then males, then females again, and males again.
+
+<Exercise id="inside" kind="number" answer={5}>
+An interval holds 5 females and 19 males. How many errors does the model make there, on the penguins it learned from?
+
+  <p slot="explain">Most of them are male, so the model answers male for all 24. It gets the 5 females wrong.</p>
+</Exercise>
+
+<Deepen title="When an interval is empty, or a draw">
+
+With many intervals, some may hold no penguin at all, or as many females as males. The model has to answer anyway: it uses the more common sex among all the penguins it learned from. If that is a draw too, it answers female. It is a convention, like the one that settled ties between thresholds in the previous lesson.
+
+</Deepen>
+
+## Two errors, two curves
+
+How many intervals are best? Turn the knob from 1 to 128, doubling each time. At each position the model learns again from the 200 penguins, and then we count its errors twice.
+
+- The training error is the one on the 200 penguins it learned from, the <Concept id="dati-di-addestramento">training set</Concept>.
+- The validation error is the one on the 66 kept out. A group used like this, to compare several versions of a model, is called the <Term id="dati-di-validazione">validation set</Term>.
+
+The two groups differ in size, so we compare percentages: the errors divided by the number of penguins judged.
+
+<Demo id="manopola" title="The errors as the knob turns">
+At the top are the 66 new penguins, over the model’s answers; the buttons show the 200 already seen instead. Below, each step adds two points: the training error, on the dashed line, and the validation error, on the solid one. Stop at 16 and then at 128, and see how the dotted areas change.
+</Demo>
+
+The dashed line only ever goes down: from 49% with one interval to 18.5% with 128. The more pieces it has, the better the model copies the data it has seen. The solid line goes down until 16 intervals, to 13.6%, and then climbs with ups and downs to 24.2%.
+
+At the two ends the model is wrong for opposite reasons.
+
+- <Term id="underfitting">Underfitting</Term>: the model is too simple. With 1 or 2 intervals it cannot describe the weights, and it is often wrong on both groups.
+- <Term id="overfitting">Overfitting</Term>: the model has learned chance as well. With 128 intervals each is about 31 g wide. In 40 of them there are one or two penguins, and a single odd penguin is enough to decide the answer; in 55 there are none. The training error keeps going down, the error on new penguins does not. This is what happened to your five cuts.
+
+In between is what we are after: <Term id="generalizzazione">generalisation</Term>, which means answering well on data never seen before.
+
+<Exercise
+  id="pair" kind="choice"
+  options={[
+    { id: "under", text: "Training 48%, validation 50%", why: "It is often wrong everywhere: that is underfitting." },
+    { id: "good", text: "Training 21%, validation 22%", why: "The two errors are close and low: the model generalises." },
+    { id: "over", text: "Training 3%, validation 31%", right: true },
+  ]}
+>
+Three models for the same problem. Which one is overfitting?
+
+  <p slot="explain">The sign is the gap between the two errors: on the data already seen the error is almost zero, on new data it is ten times as large. The model remembers, but it has not understood.</p>
+</Exercise>
+
+One detail is odd. With 16 intervals the validation error, 13.6%, is lower than the training error, 22.5%. Usually it is the other way round. Keep the doubt: we settle it shortly.
+
+## Who may look at what
+
+Why three groups, if data the model has not seen are enough to know how often it is wrong? Because choosing the knob is a way of learning too.
+
+You look at eight validation errors and keep the lowest. That error is low partly because the model is good, and partly because you picked it for being low. Present it as an estimate of the future and you promise too much. You need a group that has decided nothing: the <Concept id="dati-di-test">test set</Concept>, the 67 penguins put away.
+
+- Training, 200 penguins: the algorithm uses them to learn, at each position of the knob.
+- Validation, 66 penguins: you use them to choose the knob, at each comparison.
+- Test, 67 penguins: nobody uses them until the end. Once only, when all is chosen.
+
+The test is opened once. If you dislike the result and so change the model and try it again on the same 67, those penguins are choosing along with you: they have become a validation set.
+
+<Exercise
+  id="whose" kind="choice"
+  options={[
+    { id: "test", text: "The one with the fewest test errors: it is the most honest estimate", why: "It was honest as long as it decided nothing. Once you choose by looking at it, it no longer is." },
+    { id: "training", text: "The one with the fewest training errors", why: "The greatest depth would win, the one that copies the data best." },
+    { id: "validation", text: "The one with the fewest validation errors, then the test, once only", right: true },
+  ]}
+>
+The depth of a tree, how many questions it can ask in a row, is a knob. You try ten depths, and for each you have three errors: training, validation and test. Which one do you choose?
+
+  <p slot="explain">Validation chooses, the test measures. No group can do both jobs well.</p>
+</Exercise>
+
+<Deepen title="How far you can fool yourself, in numbers">
+
+We repeated everything 1000 times, with new draws each time. The lowest validation error among the eight positions was 22.1% on average. The same models, on the test penguins, were wrong 25.0% of the time on average: almost 3 points of illusion.
+
+We also tried cheating, by choosing the knob on the test itself. The error goes from 23.2% down to 22.6%. The effect is weak here, because only eight positions compete. It grows with the number of attempts: among hundreds of models, some will do well on those 67 penguins by sheer luck.
+
+</Deepen>
+
+<Deepen title="A choice of ours, to be declared">
+
+The intervals start at 2500 g. It is a round number, but we did not choose it blindly: we also tried 2400 and 2600, and with 2500 the curves are easier to read.
+
+It matters a good deal. With 2500 there is a border between two intervals at 3750 and at 4500 g, where females and males take over from each other. Over the same 1000 repeats the mean error on the test is 23.2%; starting from 2400 g it is 27.9%, from 2600 g 27.4%, and the preferred knob is not always 16.
+
+To choose, we looked at all the data, test included: exactly what this lesson advises against. In a lesson it helps you see the effect. In real work, where the intervals start should also be chosen on the validation set alone.
+
+</Deepen>
+
+## One split is luck
+
+Back to the doubt. The 66 validation penguins came out of a draw. What would another draw have changed?
+
+A computer draws lots starting from a number, the <Term id="seme">seed</Term>. The same seed always gives the same draw, so anyone can redo our sums. So far we have used seed 1.
+
+<Demo id="sorteggi" title="Ten draws, ten curves">
+At each step the 266 penguins outside the test are split again into 200 and 66, and the model starts from scratch. The thick curve belongs to the current draw, the thin ones to those before. The ring marks the lowest point.
+</Demo>
+
+With 16 intervals the validation errors range from 9 to 19 out of 66: from 13.6% to 28.8%. The model is made in the same way every time: only who ends up in which group changes. Our 13.6% was the luckiest draw of the ten. The choice of the knob is steadier: the lowest point is at 16 in eight draws out of ten.
+
+There is a remedy: let every penguin have a turn as judge. Split the 266 into 5 groups and go through 5 rounds. In each round one group judges and the other four teach. By the end every penguin has judged exactly once, a model that had never seen it. Then take the mean of the five errors.
+
+This is called <Term id="validazione-incrociata">cross-validation</Term>. The number of groups is written `k`: here `k` is 5.
+
+<Demo id="giri" title="Five rounds, each with a different judge">
+At the top you see only the penguins judging in this round, over the answers learned from the others. Below is the board: in each row the full group judges, the empty ones teach.
+</Demo>
+
+With 16 intervals the five errors are 18.5%, 18.9%, 17.0%, 24.5% and 22.6%. Their mean is 20.3%. Notice how far apart they are, too: from 17.0% to 24.5%. That gives you an idea of how much luck still counts.
+
+<Exercise id="mean" kind="number" answer={21} unit="%">
+Three rounds of cross-validation, with groups of the same size, give these errors: 20%, 26% and 17%. What is the estimate?
+
+  <p slot="explain">(20 + 26 + 17) / 3 = 63 / 3 = 21. The 17% on its own would be too good a promise.</p>
+</Exercise>
+
+Now go through the five rounds at each position of the knob, and keep the one with the lowest mean.
+
+<Demo id="scelta" title="The knob chosen with five rounds">
+Each cross is the error of one round, each square the mean of the five. The ring marks the lowest mean found so far.
+</Demo>
+
+The winner is `m` = 16, with 20.3%. With 8 intervals the mean is 24.8%, with 32 it is 23.3%. Towards the right the crosses spread out: with 128 intervals one round is at 22.6% and another at 44.4%. A model that is too fine depends heavily on which penguins it has seen.
+
+The mean changes with the draw as well, but much less. With seeds from 1 to 10 it goes from 20.3% to 22.5%, while the single split went from 13.6% to 28.8%.
+
+<Deepen title="Why 5 rounds">
+
+With more rounds each model learns from more penguins, and the estimate comes closer to that of the final model. The price is learning more times. The scikit-learn guide usually recommends 5 or 10 rounds: here, with 16 intervals, they give 20.3% and 20.8%.
+
+At the extreme every penguin is a group of its own, and there are 266 rounds. The result is 21.1%. This version is called leave-one-out, and it can play tricks: with a single interval it is wrong 100% of the time. The 266 penguins are 133 females and 133 males: take one away, and the majority is always the other sex.
+
+</Deepen>
+
+## The formula
+
+Three formulas, and you almost know the first already. Two things change from the previous lesson: the error becomes a share, and the rounds get a letter of their own.
+
+- `n` is how many penguins are judged in a round, and `i` is one of them.
+- `k` is how many rounds there are, and `j` is one of them.
+- `m` is the knob: how many intervals.
+- A share is a part of the total: 10 errors out of 54 are 10 / 54 = 0.185, or 18.5%.
+
+<Demo id="simboli" title="Every symbol in its place" manual>
+Choose a round, a penguin and the knob, and read the numbers the symbols take. The ring marks the penguin. Then touch a symbol in the formulas below: it lights up here too.
+</Demo>
+
+The first is the error of a round.
+
+<Formula
+  words="The error of round j is the number of penguins it gets wrong, divided by how many were judged."
+  legend={[
+    { symbol: "e", sign: "eⱼ", text: "read “e sub j”: the error of round j, a share between 0 and 1" },
+    { symbol: "n", sign: "n", text: "how many penguins are judged in the round: 53 or 54. The fraction bar reads “divided by”: 1/n in front of the sum means dividing it by n" },
+    { symbol: "sum", sign: "Σ", text: "the summation sign: here i goes from 1 to n" },
+    { symbol: "bracket", sign: "[ ]", text: "worth 1 if what is written inside is true, 0 if it is false" },
+    { symbol: "yhat", sign: "ŷᵢ", text: "the model’s answer for penguin i: 0 female, 1 male" },
+    { symbol: "y", sign: "yᵢ", text: "its label: 0 or 1. The sign ≠ reads “different from”" },
+  ]}
+>
+  <math display="block"><msub data-symbol="e"><mi>e</mi><mi>j</mi></msub><mo>=</mo><mfrac><mn>1</mn><mi data-symbol="n">n</mi></mfrac><munderover><mo data-symbol="sum">∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi data-symbol="n">n</mi></munderover><mrow><mo data-symbol="bracket">[</mo><msub data-symbol="yhat"><mover accent="true"><mi>y</mi><mo>^</mo></mover><mi>i</mi></msub><mo>≠</mo><msub data-symbol="y"><mi>y</mi><mi>i</mi></msub><mo data-symbol="bracket">]</mo></mrow></math>
+</Formula>
+
+The second is the mean of the rounds.
+
+<Formula
+  words="The estimate for knob m is the sum of the errors of the k rounds, divided by k."
+  legend={[
+    { symbol: "cv", sign: "CV(m)", text: "the cross-validation estimate with m intervals. The letters come from “cross-validation”" },
+    { symbol: "k", sign: "k", text: "how many rounds there are: here 5" },
+    { symbol: "e", sign: "eⱼ", text: "the error of round j" },
+    { symbol: "m", sign: "m", text: "the knob: how many intervals" },
+  ]}
+>
+  <math display="block"><mrow data-symbol="cv"><mi>CV</mi><mo>(</mo><mi data-symbol="m">m</mi><mo>)</mo></mrow><mo>=</mo><mfrac><mn>1</mn><mi data-symbol="k">k</mi></mfrac><munderover><mo data-symbol="sum">∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi data-symbol="k">k</mi></munderover><msub data-symbol="e"><mi>e</mi><mi>j</mi></msub></math>
+</Formula>
+
+With `m` = 16, written out in full: (0.185 + 0.189 + 0.170 + 0.245 + 0.226) / 5 = 0.203.
+
+The third is the choice of the knob, and it looks like the one for the threshold.
+
+<Formula
+  words="Of the positions tried, the chosen one has the lowest estimate."
+  legend={[
+    { symbol: "best", sign: "m*", text: "read “m star”: the chosen position. Here it is 16" },
+    { symbol: "argmin", sign: "argmin", text: "the m that gives the lowest value of what follows, among those tried: 1, 2, 4 and so on up to 128" },
+    { symbol: "cv", sign: "CV(m)", text: "the estimate with m intervals" },
+  ]}
+>
+  <math display="block"><msup data-symbol="best"><mi>m</mi><mo>*</mo></msup><mo>=</mo><munder><mi data-symbol="argmin" mathvariant="normal">argmin</mi><mi>m</mi></munder><mrow data-symbol="cv"><mi>CV</mi><mo>(</mo><mi>m</mi><mo>)</mo></mrow></math>
+</Formula>
+
+<Exercise id="share" kind="number" answer={15} unit="%">
+In one round the model judges 80 penguins and gets 12 wrong. What is its error, as a percentage?
+
+  <p slot="explain">12 / 80 = 0.15, or 15%. Without dividing, 12 errors would tell you nothing: out of 20 penguins they would be many, out of 1000 very few.</p>
+</Exercise>
+
+## The code
+
+The animations use these functions. You know many of the signs from the previous lesson: `return`, `for`, `if`, `const`, `===` and `!==`, `x[i]`. The new ones are explained before each panel.
+
+A penguin here holds two numbers: `p.x` is its weight, `p.y` its label. `Penguin[]` is a list of penguins.
+
+The first function tells which interval a weight falls in. Intervals are counted from 0.
+
+- `/` divides and `*` multiplies.
+- `Math.floor` drops the decimals: 6.8 becomes 6.
+- Try 4200 g and 16 intervals: (4200 − 2500) / 4000 = 0.425; times 16 is 6.8; the interval is number 6, the seventh.
+
+<CodePanel demo="codice" title="Which interval" source={model} region="interval" symbols={{ m: "m" }} />
+
+The second one learns. For each interval `b` it takes the penguins that fall in it and writes the majority’s answer in the list `answers`.
+
+- `seen.filter((p) => …)` keeps only the penguins `p` for which what follows the arrow `=>` is true.
+- `[]` is an empty list, and `push` adds an element at the end.
+- `majority` counts the females and the males of a group and gives the more common answer. The second value, `usual` here, is the answer in a draw.
+
+<CodePanel demo="codice" title="Learning" source={model} region="learn" symbols={{ m: "m", answers: "yhat" }} />
+
+The third is the first formula: it counts the errors and divides.
+
+- `for (const p of judged)` takes the penguins to be judged one at a time.
+- `answers.length` is how long the list is: one answer per interval, so `m`.
+
+<CodePanel demo="codice" title="The error of a group" source={model} region="error" symbols={{ m: "m", answers: "yhat", errorShare: "e" }} />
+
+The last one goes through the rounds.
+
+- `shuffle` mixes the penguins, starting from the seed.
+- `%` gives the remainder of a division: `7 % 5` is 2. With `k` equal to 5 the remainders are 0, 1, 2, 3, 4, 0, 1 and so on: it is like dealing cards to five players. The penguin in place `i` goes to group `i % k`.
+- In round `j` the penguins of group `j` judge, and all the others teach. The code counts rounds from 0.
+- `yield` hands over the result of a round and waits for the next.
+
+<CodePanel
+  demo="codice" title="Cross-validation" source={model} region="rounds" symbols={{ m: "m", k: "k", errorShare: "e" }}
+  params={[
+    { name: "m", min: 1, max: 200, whole: true, label: "How many intervals", hint: "m takes a whole number from 1 to 200." },
+    { name: "k", min: 2, max: 10, whole: true, label: "How many rounds", hint: "k takes a whole number from 2 to 10." },
+    { name: "seed", min: 1, max: 9999, whole: true, label: "Seed of the draw", hint: "seed takes a whole number from 1 to 9999." },
+  ]}
+/>
+
+<Demo id="codice" title="The code with your numbers">
+Change `m`, `k` or `seed` in the panel above: the rounds start again and the result is here at once. With the controls you can go through them one at a time.
+</Demo>
+
+<Exercise id="luck" kind="goal" demo="codice" goal="luck">
+Leave `m` = 16 and `k` = 5, and change only `seed`. Find a seed that takes the mean to 22% or more.
+
+  <p slot="explain">There are two among the first ten seeds: 2, with 22.5%, and 5, with 22.2%. The way of building the model and the penguins are the same. A gap of a point or two between two models may be nothing more than this: another draw.</p>
+</Exercise>
+
+<Deepen title="How a computer shuffles">
+
+Each penguin gets a ticket with a number, and then they line up by number. The first ticket comes from the seed: multiply it by 48271, divide by 2147483647 and keep the remainder. Each ticket gives the next one in the same way.
+
+The numbers look random, but the seed fixes them all. We did not pick the two large numbers: they belong to `minstd_rand`, a generator of the C++ language, recommended by Park, Miller and Stockmeyer in 1993.
+
+- `sort` lines them up from the smallest ticket to the largest.
+- `map` takes just the penguin out of each pair.
+
+<CodePanel demo="codice" title="The draw" source={model} region="shuffle" />
+
+</Deepen>
+
+<Deepen title="The majority function">
+
+`group.filter((p) => p.y === 1).length` counts the males: it keeps the penguins labelled 1 and looks at how many there are. The rest are females. If the two counts are equal it returns `tie`, the answer settled for a draw.
+
+<CodePanel demo="codice" title="The majority" source={model} region="majority" />
+
+</Deepen>
+
+## The final answer
+
+The knob is chosen: 16 intervals. Now the model can learn from all 266 penguins that took part in the choice, leaving nobody out. This is what it learns: female up to 3750 g, male from there to 4500, female up to 5000, male beyond.
+
+The 67 of the test are left. It is time to open it, once only.
+
+<Demo id="prova" title="The test, opened once">
+The 67 penguins arrive one at a time. The model no longer learns, it only answers. Under the drawing are its errors, and those of a rule that always answers female.
+</Demo>
+
+The model gets 17 penguins out of 67 wrong, or 25.4%. The cross-validation estimate was 20.3%. The gap is not a fault: 67 penguins are few, and the estimate that wins out of eight tends to be a little optimistic, by less than a point on average.
+
+Is 25.4% a lot or a little? On its own you cannot tell. Compare it with the laziest rule there is: always give the most common label among the data used for learning. This is called a <Term id="modello-di-riferimento">baseline</Term>. Here females and males are level, 133 each, and by our convention it answers female. It is wrong 35 times out of 67, or 52.2%. Our model makes half as many errors: weight really does tell you something.
+
+And how far can you trust that 25.4%? We repeated everything from scratch 1000 times, each time drawing other penguins for the test and for the rounds. In more than 900 cases out of 1000 the final error stayed between 15% and 31%. The chosen knob was 16 in 962 cases.
+
+So the opening question can be answered like this:
+
+> On new penguins from these islands the model will be wrong about one time in four. With so few data the number is uncertain: it could be one in seven, or almost one in three. A guess would be wrong one time in two.
+
+All this work is the <Term id="valutazione">evaluation</Term> of a model: estimating how often it will be wrong on new data, and saying how sure the estimate is. It holds for data like those collected. For penguins from another part of the world, or weighed in another season, none of these numbers is guaranteed.
+
+<Exercise
+  id="base" kind="choice"
+  options={[
+    { id: "good", text: "Yes, it is wrong only one time in ten", why: "Compare it with always answering “healthy”: how often is that wrong?" },
+    { id: "bad", text: "No, a rule that always answers “healthy” is wrong less often", right: true },
+    { id: "unknown", text: "You cannot tell without the training error", why: "The error was already measured on new plants. A comparison is missing, and you have the data for it." },
+  ]}
+>
+Out of 100 plants, 92 are healthy and 8 are sick. A model tells the state of new plants with a 10% error. Is that a good result?
+
+  <p slot="explain">Always answering “healthy” gets only the 8 sick ones wrong: 8%, less than 10%. But that rule never finds a sick plant. When a label is rare, counting errors is not enough: that is the subject of the next lesson.</p>
+</Exercise>
+
+## Exercises
+
+<Exercise
+  id="bug" kind="choice"
+  options={[
+    { id: "judged", text: "`const judged = mixed.filter((p, i) => i % k === j);`", why: "It is right: group `j` judges." },
+    { id: "seen", text: "`const seen = mixed;`", right: true },
+    { id: "learn", text: "`const answers = learn(seen, m);`", why: "It is right: it learns from the penguins in `seen`. The trouble is who is in there." },
+    { id: "error", text: "`const error = errorShare(judged, answers);`", why: "It is right: it measures the error on the penguins that judge." },
+  ]}
+>
+In each round the model must learn from all the penguins except those that judge it. In this version one line is wrong, and the error comes out too low.
+
+```ts
+for (let j = 0; j < k; j++) {
+  const judged = mixed.filter((p, i) => i % k === j);
+  const seen = mixed;
+  const answers = learn(seen, m);
+  const error = errorShare(judged, answers);
+}
+```
+
+What each sign means:
+
+- `for` repeats the lines between the braces, with `j` going from 0 to `k` minus 1.
+- `mixed` is the list of all the penguins, shuffled.
+- `filter` keeps those for which what follows `=>` is true. The penguin in place `i` is in group `i % k`.
+- `learn(seen, m)` learns from the penguins in `seen`, with `m` intervals.
+- `errorShare(judged, answers)` is the share of errors on the penguins in `judged`.
+
+Which line is wrong?
+
+  <p slot="explain">`seen` holds all the penguins, including the ones that judge afterwards: the model already knows the answers. It should have been `mixed.filter((p, i) => i % k !== j)`, everyone except group `j`. With 128 intervals the true mean is 32.7%; with this line it would look like 18.1%.</p>
+</Exercise>
+
+<Exercise
+  id="leak" kind="choice"
+  options={[
+    { id: "same", text: "It will be about 5%: it is a validation error", why: "Validation holds if the judges are really new. Here many judges have a twin in the training set." },
+    { id: "higher", text: "It will be higher than 5%", right: true },
+    { id: "lower", text: "It will be lower: there are twice as many data", why: "There are twice as many measurements, not penguins. The second weighing says almost the same as the first." },
+  ]}
+>
+Each penguin was weighed twice, on two days close together. The weighings are shuffled and split at random between training and validation. A very fine model has a validation error of 5%. What do you expect on penguins never weighed before?
+
+  <p slot="explain">Many penguins end up in both groups, one weighing on each side. The model recognises them instead of understanding. Split the penguins, not the weighings: all the measurements of a penguin go to the same side.</p>
+</Exercise>
+
+## In practice
+
+<InPractice checked="2026-12-23">
+
+In a <Concept id="libreria">library</Concept> such as scikit-learn these steps are ready to use. The idea had been around for some time; two statisticians, in the same years, made it a general method.
+
+<Library name="Cross-Validatory Choice and Assessment of Statistical Predictions" url="https://doi.org/10.1111/j.2517-6161.1974.tb00994.x" kind="founding" task="Choosing a model and assessing it with cross-validation. M. Stone, 1974.">
+
+The title holds together the two jobs of this lesson: choice and assessment.
+
+</Library>
+
+<Library name="The Predictive Sample Reuse Method with Applications" url="https://doi.org/10.1080/01621459.1975.10479865" kind="founding" task="Using the same data again, in turn, to judge predictions. Seymour Geisser, 1975.">
+
+The question is the same: how to judge a method by how well it predicts, with only the data you have.
+
+</Library>
+
+<Library name="scikit-learn" url="https://scikit-learn.org/stable/modules/cross_validation.html" kind="today" status="active" version="1.10.0" task="train_test_split splits the data, cross_val_score goes through the rounds, GridSearchCV chooses the knob.">
+
+Its guide recommends the same path: the test put aside, cross-validation on the rest, the test at the end.
+
+</Library>
+
+Here is the whole path in Python, on the same 333 penguins. In place of the intervals there is a tree, and the knob is its depth: how many questions it can ask in a row, as in the previous lesson. `read_csv` reads the table, `dropna` removes the penguins whose sex is missing. `cv=5` is the five rounds. `random_state` is the seed.
+
+```python
+import pandas as pd
+from sklearn.model_selection import GridSearchCV, train_test_split
+from sklearn.tree import DecisionTreeClassifier
+
+penguins = pd.read_csv("penguins.csv").dropna(subset=["sex"])
+x, y = penguins[["body_mass_g"]], penguins["sex"]
+
+x_rest, x_test, y_rest, y_test = train_test_split(
+    x, y, test_size=67, random_state=1)
+
+knob = {"max_depth": [1, 2, 3, 4, 5, 6, 7, 8]}
+search = GridSearchCV(DecisionTreeClassifier(), knob, cv=5)
+search.fit(x_rest, y_rest)
+
+print(search.best_params_)            # {'max_depth': 3}
+print(1 - search.best_score_)         # 0.237
+print(1 - search.score(x_test, y_test))  # 0.194
+```
+
+Scikit-learn counts right answers, not errors: `1 -` turns one into the other. `GridSearchCV` tries each depth with the five rounds, keeps the best and learns again from all the data it was given.
+
+This code does not run in the page. We ran it on 23 December 2026 with scikit-learn 1.10.0 and Python 3.13; the results in the comments are rounded. The file comes from [palmerpenguins](https://allisonhorst.github.io/palmerpenguins/). The draw is not ours, and the test went better than the rounds: 13 errors out of 67. That happens too.
+
+<Deepen title="When the groups talk to each other">
+
+<Term id="fuga-di-dati">Data leakage</Term> is information that gets into the learning and that you would not have when the time comes to answer. The model looks excellent until you really use it. Three common cases:
+
+- The same subject in two groups, like the penguins weighed twice in the exercise.
+- A calculation made before splitting. For example, subtracting from each weight the mean of all the penguins, test included: the mean carries something of the test with it.
+- A feature that holds the answer. For example a penguin’s name, if it was chosen once the sex was known.
+
+The scikit-learn guide gives a simple rule: split first, then do everything else. In cross-validation this applies to each round: the calculations are redone with only the data that teach in that round. In scikit-learn `Pipeline` takes care of it, by tying the preparatory calculations and the model together.
+
+</Deepen>
+
+<Deepen title="One difference from our rounds">
+
+`GridSearchCV` with `cv=5` does not shuffle the data, and when the labels are categories it gives every group the same proportions of them. Our groups come from the draw alone. With females and males almost level, it changes little.
+
+To check our sums we gave scikit-learn our own five groups: at all eight positions of the knob the errors are identical.
+
+</Deepen>
+
+</InPractice>
+
+## Where it comes from, where it leads
+
+Three ways to answer the opening question, for the same model with 16 intervals:
+
+- The training error says 22.5%. It is worth little: the model has already seen those penguins.
+- A single split says 13.6%. That is worth little too: other draws take it up to 28.8%.
+- Five rounds say 20.3%. This is worth more: every penguin judges once.
+
+With everything chosen, the test said 25.4%. Five rounds cost five learnings for each position of the knob. For models that take hours or days to learn the price is high, and a single split, with plenty of data, is often the sensible choice.
+
+### What to read now
+
+The next lesson is <LessonTitle id="tipi-di-errore" />, here in the course <CourseTitle of="tipi-di-errore" />. So far all errors have counted the same. But taking a sick plant for a healthy one is not like the opposite.
+
+### How the method evolves
+
+The model with intervals was here to show the knob clearly. It cuts the axis into equal parts, without looking at the data. The step forward is to let the data decide where to cut: that is what a <Concept id="albero-decisionale">decision tree</Concept> does, and you find it later on, in the course <CourseTitle of="albero-decisionale" />. Evaluation, instead, stays the same: split, rounds and test go with every model you will meet.

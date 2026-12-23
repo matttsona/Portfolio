@@ -1,0 +1,7 @@
+name:
+  it: K-means
+  en: K-means
+reminder:
+  it: "Divide i dati in k gruppi, ognuno intorno a un centro. Assegna ogni punto al centro più vicino, sposta ogni centro nella media del suo gruppo, e ripete finché nulla cambia."
+  en: "Divides data into k groups, each around a centre. It assigns every point to the nearest centre, moves every centre to the mean of its group, and repeats until nothing changes."
+home: k-means

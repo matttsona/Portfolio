@@ -1,0 +1,98 @@
+---
+// The last part of every lesson: the words it has defined, in the order it met them, each with its definition and a
+// link to the point that explains it; then the signs of its formulas. Nothing is written here: the words come from the
+// concepts and from lesson.yaml (contents/learn/catalogue.ts), the signs from the legends of the text.
+import type { Lesson } from "../../contents/learn/catalogue";
+import { ANCHORS, formulaSigns } from "../../contents/learn/sections";
+import { learn } from "../../i18n/pages/learn";
+import Deepen from "./Deepen.astro";
+
+interface Props {
+  lesson: Lesson;
+  locale: "it" | "en";
+  /** The lesson's text in this language, as HTML. */
+  text: string;
+}
+const { lesson, locale, text } = Astro.props;
+const at = ANCHORS[locale];
+const signs = formulaSigns(text);
+---
+
+<p>{learn("recap.how")[locale]}</p>
+<dl>
+  {
+    lesson.terms.map(({ id, name, definition }) => (
+      <div id={`${at.definition}-${id}`}>
+        <dt><a href={`#${at.term}-${id}`}>{name[locale]}</a></dt>
+        <dd>{definition[locale]}</dd>
+      </div>
+    ))
+  }
+</dl>
+{
+  signs.length > 0 && (
+    <Deepen title={learn("recap.signs")[locale]} plain>
+      <dl class="signs">
+        {signs.map(({ symbol, sign, text }) => (
+          <div id={`${at.definition}-sign.${symbol}`}>
+            <dt><a href={`#${at.sign}-${symbol}`} set:html={sign} /></dt>
+            <dd set:html={text} />
+          </div>
+        ))}
+      </dl>
+    </Deepen>
+  )
+}
+
+<style>
+  dl {
+    margin: 0;
+  }
+  dl > div {
+    display: grid;
+    gap: 0 1.5rem;
+    padding-block: 0.75rem;
+    border-top: 1px solid var(--line);
+    scroll-margin-top: 5rem;
+  }
+  dl > div:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+  /* Where the reader has come back to: a line of ink beside it. */
+  dl > div:target {
+    box-shadow: -0.75rem 0 0 var(--background), calc(-0.75rem - 2px) 0 0 var(--foreground);
+  }
+  dt {
+    font-weight: 700;
+  }
+  dt {
+    line-height: 1.55;
+  }
+  dd {
+    max-width: 68ch;
+    margin: 0;
+    font-size: 1.0625rem;
+    line-height: 1.55;
+  }
+  .signs > div {
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    align-items: baseline;
+    padding-block: 0.5rem;
+  }
+  .signs > div:is(:first-child, :last-child) {
+    border-block-width: 0;
+  }
+  .signs dt {
+    font-family: "Cambria Math", "STIX Two Math", math, serif;
+    font-size: 1.25rem;
+    font-style: italic;
+    font-weight: 400;
+    white-space: nowrap;
+  }
+  @media (min-width: 768px) {
+    dl:not(.signs) > div {
+      grid-template-columns: 12rem minmax(0, 1fr);
+      align-items: baseline;
+    }
+  }
+</style>

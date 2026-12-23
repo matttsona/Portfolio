@@ -1,0 +1,604 @@
+---
+import Sun03 from "./icons/Sun03.astro";
+import Moon02 from "./icons/Moon02.astro";
+import Rewind from "./icons/Rewind.astro";
+import LinkedIn from "./icons/LinkedIn.astro";
+import GitHub from "./icons/GitHub.astro";
+import { routes, isHomePath, isAboutPath } from "../config/routes";
+import { contactEmail } from "../config/contact";
+import { socialProfiles } from "../config/social";
+import { localize, t } from "../i18n";
+
+interface Props {
+  pathname: string;
+}
+const { pathname } = Astro.props;
+const isHome = isHomePath(pathname);
+const isAbout = isAboutPath(pathname);
+// BACK compare solo nelle pagine "normali": su /about la X prende il suo posto.
+const hasBack = !isHome && !isAbout;
+---
+
+<header
+  class="navbar"
+  transition:persist="site-navbar"
+  transition:animate="none"
+>
+  <nav
+    class:list={["navbar-grid", { "has-back": hasBack }]}
+    data-about={isAbout ? "open" : "closed"}
+    {...localize("common.navigation", "aria-label")}
+  >
+    <span class="nav-third-divider" aria-hidden="true"></span>
+    <div class="nav-brand">
+      <a
+        href={routes.home}
+        data-astro-prefetch={import.meta.env.DEV ? "false" : "load"}
+        tabindex="0"
+        class="nav-control nav-home"
+        {...localize("common.home", "aria-label")}
+      >
+        <span class="brand-full" aria-hidden="true">HOME</span>
+      </a>
+      <div class="nav-socials">
+        <a
+          href={socialProfiles.linkedIn}
+          target="_blank"
+          rel="noopener noreferrer"
+          tabindex="0"
+          class="nav-control social-control linkedin-control"
+          {...localize("common.social.linkedin", "aria-label")}
+        >
+          <LinkedIn />
+        </a>
+        <a
+          href={socialProfiles.github}
+          target="_blank"
+          rel="noopener noreferrer"
+          tabindex="0"
+          class="nav-control social-control github-control"
+          {...localize("common.social.github", "aria-label")}
+        >
+          <GitHub />
+        </a>
+      </div>
+      <div class="nav-about-slot">
+        <!--
+          Un solo link persistente: href, etichetta e icona li aggiorna
+          navigation.ts (setAboutOpen). Chiuso -> /about, aperto -> home.
+          Niente prefetch: con JS About si apre sopra la pagina, senza rete.
+        -->
+        <a
+          id="nav-about"
+          aria-controls="about-panel"
+          aria-expanded={isAbout ? "true" : "false"}
+          href={isAbout ? routes.home : routes.about}
+          tabindex="0"
+          class="nav-control about-control"
+        >
+          <span
+            class="about-label"
+            aria-hidden={isAbout ? "true" : "false"}
+            {...localize("common.about")}>{t("common.about")}</span
+          >
+          <span
+            class="about-close"
+            role="img"
+            aria-hidden={isAbout ? "false" : "true"}
+            {...localize("common.close", "aria-label")}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="22"
+              height="22"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <path d="M5 5l14 14M19 5L5 19"></path>
+            </svg>
+          </span>
+        </a>
+      </div>
+    </div>
+    <div class="nav-right">
+      <button
+        class="nav-control theme-control"
+        id="theme-toggle"
+        type="button"
+        tabindex="0"
+        disabled
+        {...localize("common.theme.light", "aria-label")}
+        aria-pressed="true"
+      >
+        <span class="theme-icon-wrapper" aria-hidden="true">
+          <span class="icon-sun"><Sun03 /></span>
+          <span class="icon-moon"><Moon02 /></span>
+        </span>
+      </button>
+      <button
+        type="button"
+        tabindex="0"
+        disabled
+        class="nav-control language-control"
+        lang="en"
+        {...localize("common.language", "aria-label")}
+      >
+        <span data-language="it" class="active" aria-hidden="true">IT</span>
+        <span class="language-separator" aria-hidden="true">/</span>
+        <span data-language="en" aria-hidden="true">EN</span>
+      </button>
+      <div class="nav-back-slot">
+        <a
+          id="nav-back"
+          href={routes.home}
+          tabindex="0"
+          class="nav-control back-control"
+          hidden={!hasBack}
+          {...localize("common.back", "aria-label")}
+        >
+          <span aria-hidden="true"><Rewind /></span>
+        </a>
+      </div>
+      <div class="nav-contact-slot">
+        <a
+          href={`mailto:${contactEmail}`}
+          tabindex="0"
+          class="nav-control contact-control"
+        >
+          <span {...localize("common.contact")}>{t("common.contact")}</span>
+        </a>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<style>
+  /* =====================================
+     NAVBAR
+  ===================================== */
+
+  .navbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: var(--nav-height);
+    padding-inline: var(--page-gutter);
+    z-index: 1002;
+    pointer-events: none;
+    background: transparent;
+    transition: background-color 300ms var(--ease-out);
+  }
+
+  .navbar::before,
+  .navbar::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 1px;
+    background: var(--line);
+    pointer-events: none;
+  }
+
+  .navbar::before {
+    top: var(--nav-row-height);
+    bottom: auto;
+  }
+
+  /*
+    Written every frame by about-panel.ts while the panel moves. Non-inherited,
+    so the write restyles only the rule that opts in, not every nav control.
+  */
+  @property --about-rule-bottom {
+    syntax: "*";
+    inherits: false;
+  }
+
+  @property --about-rule-middle {
+    syntax: "*";
+    inherits: false;
+  }
+
+  .navbar::after {
+    --about-rule-bottom: inherit;
+    /*
+      The social row owns its own bottom edge; this rule starts beyond it, or
+      beyond the About panel's front. It never retreats past the right column:
+      on narrow viewports the panel slides under CONTACT, whose edge stays drawn.
+    */
+    clip-path: inset(0 0 0 min(
+      calc(var(--page-gutter) + var(--about-rule-bottom, var(--nav-side-width))),
+      calc(100% - var(--page-gutter) - var(--nav-side-width))
+    ));
+  }
+
+  .nav-third-divider {
+    clip-path: inset(0 0 0 calc(var(--page-gutter) + var(--about-rule-middle, var(--nav-side-width))));
+    position: absolute;
+    /* Same pixel row as the social row's bottom border, which it continues. */
+    top: calc(var(--nav-row-height) * 2 - 1px);
+    left: calc(-1 * var(--page-gutter));
+    /* Stop at CONTACT's container: the right side has a fixed width. */
+    right: var(--nav-side-width);
+    height: 1px;
+    background: var(--line);
+    /* The full divider follows non-home navigation; social borders stay visible. */
+    opacity: var(--nav-back-progress);
+    pointer-events: none;
+  }
+
+  /* =====================================
+     NAVBAR GRID
+  ===================================== */
+
+  .navbar-grid {
+    position: relative;
+    /*
+      --nav-side-width e --nav-control-width ora vivono su :root (global.css):
+      il pannello About, fuori dalla navbar, deve allinearsi ai suoi bordi.
+    */
+    --nav-back-progress: 0;
+    --nav-back-width: calc(var(--nav-control-width) * var(--nav-back-progress));
+    display: flex;
+    align-items: stretch;
+    justify-content: space-between;
+    width: 100%;
+    height: 100%;
+  }
+
+  .navbar-grid.has-back {
+    --nav-back-progress: 1;
+  }
+
+  .nav-brand {
+    display: flex;
+    flex-direction: column;
+    flex: 0 0 var(--nav-side-width);
+    width: var(--nav-side-width);
+  }
+
+  .nav-right {
+    flex: 0 0 var(--nav-side-width);
+    width: var(--nav-side-width);
+    display: grid;
+    /* The language column absorbs the space freed or taken by BACK. */
+    grid-template-columns: var(--nav-control-width) 1fr var(--nav-back-width);
+    grid-template-rows: var(--nav-row-height) calc(var(--nav-row-height) * 2);
+    height: 100%;
+  }
+
+  .nav-about-slot {
+    width: 100%;
+    height: var(--nav-row-height);
+    border-right: 1px solid var(--line);
+  }
+
+  .nav-back-slot {
+    grid-area: 1 / 3;
+    min-width: 0;
+    height: var(--nav-row-height);
+    overflow: hidden;
+  }
+
+  .nav-socials {
+    transform-origin: top center;
+    overflow: hidden;
+    border-bottom: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    height: var(--nav-row-height);
+  }
+
+  .nav-contact-slot {
+    grid-area: 2 / 1 / 3 / -1;
+    display: grid;
+    min-width: 0;
+    height: 100%;
+    padding: 8px;
+    border-left: 1px solid var(--line);
+  }
+
+  /* =====================================
+     NAV CONTROLS
+  ===================================== */
+
+  .nav-control {
+    pointer-events: auto;
+    --control-foreground: var(--foreground);
+    --control-hover-foreground: var(--foreground);
+    --control-hover-background: var(--control-hover);
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: var(--nav-row-height);
+    flex: 0 0 auto;
+    width: var(--nav-control-width);
+    min-width: var(--nav-control-width);
+    padding: 0;
+    color: var(--control-foreground);
+    background: transparent;
+    border: none;
+    border-left: 1px solid var(--line);
+    cursor: pointer;
+    overflow: hidden;
+    isolation: isolate;
+    transition:
+      color 280ms var(--ease-out),
+      background-color 280ms var(--ease-out);
+  }
+
+  .nav-control[hidden] {
+    display: none;
+  }
+
+  .nav-control::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--control-hover-background);
+    border-radius: 4px;
+    transform: scale(0);
+    transform-origin: center;
+    transition: transform 360ms var(--ease-smooth);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .nav-control:not(:disabled):hover::before {
+      transform: scale(1);
+    }
+    .nav-control:not(:disabled):hover {
+      color: var(--control-hover-foreground);
+    }
+  }
+
+  .nav-control:focus-visible::before,
+  .nav-control:not(:disabled):active::before {
+    transform: scale(1);
+  }
+
+  .nav-control:focus-visible,
+  .nav-control:not(:disabled):active {
+    color: var(--control-hover-foreground);
+  }
+
+  .nav-control:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -5px;
+  }
+
+  .about-control,
+  .contact-control {
+    width: 100%;
+    min-width: 0;
+    font-family: "Lato", sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+
+  .theme-control,
+  .language-control {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .theme-control {
+    grid-area: 1 / 1;
+  }
+  .language-control {
+    grid-area: 1 / 2;
+  }
+
+  .contact-control {
+    --control-foreground: var(--button-foreground);
+    --control-hover-foreground: var(--button-foreground);
+    --control-hover-background: var(--button-hover);
+    min-height: 44px;
+    height: 100%;
+    padding: 8px 12px;
+    border-left: 0;
+    border-radius: 6px;
+    font-weight: 900;
+    background: var(--button-background);
+  }
+
+  .contact-control::before {
+    border-radius: inherit;
+  }
+
+  .social-control {
+    width: 100%;
+    min-width: 0;
+    background: transparent;
+  }
+
+  .social-control:last-child {
+    border-right: 1px solid var(--line);
+  }
+
+  /* =====================================
+     ABOUT <-> CLOSE
+     Same persistent link; an instant swap keeps both directions free of fades.
+  ===================================== */
+
+  .about-label {
+    display: block;
+  }
+
+  .about-control {
+    /* This edge belongs to the button, never simultaneously to the social row. */
+    border-bottom: 1px solid var(--line);
+  }
+
+  .navbar-grid[data-about="open"] .about-control {
+    --control-foreground: var(--button-foreground);
+    --control-hover-foreground: var(--button-foreground);
+    --control-hover-background: var(--button-hover);
+    background: var(--button-background);
+    color: var(--button-foreground);
+    transition: none;
+  }
+
+  .navbar-grid[data-about="open"] .about-control::before { border-radius: 0; }
+
+  .about-close {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    visibility: hidden;
+  }
+
+  .navbar-grid[data-about="open"] .about-label {
+    visibility: hidden;
+  }
+
+  .navbar-grid[data-about="open"] .about-close {
+    visibility: visible;
+  }
+
+  /* =====================================
+     HOME
+  ===================================== */
+
+  .nav-home {
+    width: 100%;
+    min-width: 0;
+    border-right: 1px solid var(--line);
+  }
+
+  .brand-full {
+    font-family: "Lato", sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  /* =====================================
+     THEME ICON
+  ===================================== */
+
+  .theme-icon-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 21px;
+    height: 21px;
+  }
+
+  .icon-sun,
+  .icon-moon {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition:
+      opacity 300ms ease,
+      transform 450ms var(--ease-smooth);
+  }
+
+  .icon-sun {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+  }
+
+  .icon-moon {
+    opacity: 0;
+    transform: rotate(-35deg) scale(0.65);
+  }
+
+  :global([data-theme="dark"]) .icon-sun {
+    opacity: 0;
+    transform: rotate(35deg) scale(0.65);
+  }
+
+  :global([data-theme="dark"]) .icon-moon {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+  }
+
+  /* =====================================
+     LANGUAGE SWITCH
+  ===================================== */
+
+  .language-control {
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    letter-spacing: 0.08em;
+  }
+
+  .language-control span {
+    opacity: 0.75;
+    transition: opacity 200ms ease;
+  }
+
+  .language-control span.active {
+    opacity: 1;
+    font-weight: 700;
+  }
+
+  .language-separator {
+    opacity: 0.75;
+  }
+
+  /* =====================================
+     MOBILE
+  ===================================== */
+
+  @media (max-width: 600px) {
+    /* --nav-side-width / --nav-control-width sono ridefiniti su :root in global.css */
+    .brand-full {
+      font-size: 10px;
+    }
+
+    .language-control {
+      gap: 4px;
+    }
+  }
+
+  /* Side columns narrower than 160px: keep both labels inside their cells. */
+  @media (max-width: 351px) {
+    .language-control {
+      gap: 2px;
+      font-size: 12px;
+      letter-spacing: 0.04em;
+    }
+
+    .contact-control {
+      padding-inline: 6px;
+      font-size: 13px;
+      letter-spacing: 0.02em;
+    }
+  }
+
+  /* =====================================
+     REDUCED MOTION
+  ===================================== */
+
+  @media (prefers-reduced-motion: reduce) {
+    .nav-control,
+    .nav-control::before,
+    .nav-control span,
+    .icon-sun,
+    .icon-moon,
+    .theme-icon-wrapper {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+</style>

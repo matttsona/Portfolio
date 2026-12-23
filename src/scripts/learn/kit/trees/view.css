@@ -1,0 +1,211 @@
+/* The marks and the trees of view.ts, inside the stage of a demo. */
+.person {
+  display: inline-block;
+  box-sizing: border-box;
+  flex: none;
+  width: 11px;
+  height: 11px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+}
+.person.survived {
+  background: currentColor;
+}
+.people-key span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+/* The tree with its groups inside. */
+.demo .tree,
+.demo .silhouette {
+  position: relative;
+}
+.demo :is(.tree, .silhouette) svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  overflow: visible;
+}
+.demo .edge {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+.demo .edge.strong {
+  stroke: var(--foreground);
+  stroke-width: 2px;
+}
+.demo .silhouette .edge.strong {
+  stroke-width: 1.25px;
+}
+.demo .edge.gone {
+  stroke: var(--line);
+}
+.demo .node {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 11rem;
+  padding: 0 1px;
+  transform: translateX(-50%);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  text-align: center;
+}
+.demo .node > * {
+  background: var(--background);
+}
+.demo .node .side {
+  padding: 0 0.25rem;
+  color: var(--muted);
+}
+.demo .marks {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px;
+  padding: 2px;
+}
+.demo .node .g {
+  padding: 1px 2px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.demo .node .share + .g {
+  white-space: normal;
+}
+.demo .node .question {
+  padding: 0 3px;
+}
+.demo .node .answer {
+  min-width: 1.75em;
+  padding: 1px 4px;
+  border: 1px solid currentColor;
+}
+.demo .node[data-now] :is(.marks, .share) {
+  z-index: 1;
+  margin-bottom: 2px;
+  outline: 2px solid var(--foreground);
+  outline-offset: 1px;
+}
+.demo .node[data-back] {
+  color: var(--muted);
+}
+.demo .node[data-apart] .question {
+  background: var(--foreground);
+  color: var(--background);
+}
+.demo .node .share {
+  width: min(100% - 4px, 4rem);
+  height: 10px;
+  border: 1px solid currentColor;
+  background: linear-gradient(currentColor 0 0) 0 0 / var(--share) 100% no-repeat var(--background);
+}
+@keyframes tree-born {
+  from {
+    opacity: 0;
+    translate: 0 -1.5rem;
+  }
+}
+@keyframes tree-judged {
+  from {
+    opacity: 0;
+    scale: 0.7;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .demo .node.born {
+    animation: tree-born 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .demo .node.judged :is(.question, .answer) {
+    animation: tree-judged 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+}
+.demo .silhouette .dot {
+  position: absolute;
+  width: 13px;
+  height: 13px;
+  border: 2px solid var(--foreground);
+  border-radius: 50%;
+  background: var(--background);
+  transform: translate(-50%, -50%);
+}
+.demo .figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  margin: 0.75rem 0 0;
+  font-size: 1.0625rem;
+  font-variant-numeric: tabular-nums;
+}
+.demo .person-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+}
+.demo .pick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  margin-top: 0.75rem;
+}
+.demo .pick select {
+  min-height: 44px;
+  padding: 0 0.75rem;
+  border: 1px solid var(--muted);
+  border-radius: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font: inherit;
+  font-size: 1rem;
+}
+@media (max-width: 767.98px) {
+  .demo .stage.stage.stage .demo-key {
+    gap: 0 1rem;
+    margin-bottom: 0.75rem;
+    font-size: 0.8125rem;
+  }
+  /* The name of a slider beside it: more of the drawing stays on screen. */
+  .demo .stage.stage.stage .inline .demo-slider > span,
+  .demo .stage.stage.stage .demo-slider.inline > span {
+    flex: none;
+  }
+  .demo .stage.stage.stage :is(.demo-slider.inline, .inline .demo-slider) input {
+    flex: 1 1 4rem;
+  }
+  .demo .stage.stage.stage :is(.demo-slider.inline, .inline .demo-slider) {
+    margin-top: 0.25rem;
+  }
+  .demo .stage.stage.stage .demo-choice.tight {
+    margin-top: 0.5rem;
+  }
+  .demo .stage.stage.stage .demo-choice.tight legend {
+    margin-bottom: 0.125rem;
+  }
+  .demo .node {
+    font-size: 0.75rem;
+  }
+  .demo .marks .person {
+    width: 9px;
+    height: 9px;
+  }
+  .demo .stage.stage.stage .demo-choice.tight label {
+    min-width: 2.75rem;
+    padding-inline: 0.625rem;
+    font-size: 0.875rem;
+  }
+}
+@media (max-width: 359.98px) {
+  .demo .node {
+    font-size: 0.6875rem;
+  }
+  .demo .stage.stage.stage .demo-choice.tight label {
+    padding-inline: 0.4375rem;
+    font-size: 0.8125rem;
+  }
+}

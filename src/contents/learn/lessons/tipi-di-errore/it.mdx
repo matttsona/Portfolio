@@ -1,0 +1,503 @@
+import model from "./model.ts?raw";
+
+Due modelli fanno lo stesso numero di errori. Sono bravi uguale? In questa lezione guardi chi sbagliano, non solo quante volte. Il modello è quello che conosci già, una regola con una sola soglia: quello che cambia è il modo di giudicarlo.
+
+## Prova a mano
+
+I dati di oggi sono esami del sangue veri. Vengono da 608 persone: 533 donatori di sangue e 75 pazienti con l’epatite C, una malattia del fegato causata da un virus. Di ognuno usiamo una sola misura, l’AST: una sostanza che sta soprattutto nel fegato e che di solito nel sangue è poca. Se il fegato soffre, nel sangue ne passa di più. Si misura in unità per litro, scritte U/L.
+
+È un esercizio, non una diagnosi. L’AST può salire anche per altre ragioni, per esempio un danno ai muscoli, e in una parte dei pazienti resta normale. Nella realtà il virus si cerca con esami fatti apposta.
+
+Abbiamo diviso le persone in due metà con un sorteggio, sempre lo stesso perché parte da un <Concept id="seme">seme</Concept> fisso, il numero 1. Ogni metà ha 304 persone. La prima serve per imparare. La seconda resta da parte e serve per giudicare, come vuole la <Concept id="valutazione">valutazione</Concept>: qui cominciamo da questa, che contiene 266 donatori e 38 pazienti.
+
+Il primo modello da giudicare è il più pigro di tutti: a chiunque risponde «no, non è un paziente».
+
+<Demo id="a-mano" title="Un modello che dice sempre no" manual>
+Ogni segno è una persona, messa al valore della sua AST: i donatori sopra la riga di mezzo, i pazienti sotto. Oltre 120 i segni sono affiancati, senza scala. In evidenza ci sono le persone che il modello sbaglia. Poi passa a «Con la linea» e trascinala, o usa il cursore: chi sta a destra, o proprio sopra, riceve un sì.
+</Demo>
+
+<Exercise id="never" kind="number" answer={87.5} tolerance={0.1} unit="%">
+Il modello che dice sempre no dà 266 risposte giuste su 304. Quante sono, in percentuale? Dividi 266 per 304 e moltiplica per 100.
+
+  <p slot="explain">266 / 304 × 100 = 87,5%. Sembra un buon risultato, eppure il modello non ha guardato nessuna misura e non ha trovato nessun paziente. L’87,5% dice solo quanti sono i donatori.</p>
+</Exercise>
+
+La quota di risposte giuste si chiama <Term id="accuratezza">accuratezza</Term>, in inglese «<En>accuracy</En>». Qui inganna perché i pazienti sono pochi, 38 su 304. Quando un’etichetta è molto più rara dell’altra si parla di <Term id="classi-sbilanciate">classi sbilanciate</Term>: chi risponde sempre l’etichetta più comune fa bella figura gratis. Per questo conviene averlo come <Concept id="modello-di-riferimento">modello di riferimento</Concept>. Un modello che non lo batte non serve; uno che lo batte può avere ancora un grosso difetto.
+
+Ora usa la linea. A 100 il modello fa 27 errori: risponde sì a 1 donatore e no a 26 pazienti.
+
+<Exercise id="same" kind="goal" demo="a-mano" goal="same">
+Trova un’altra linea, sotto 60, che faccia anche lei 27 errori. Poi confronta chi sbaglia.
+
+  <p slot="explain">Ce ne sono due: a 38 e a 40. A 38 i 27 errori sono 21 donatori a cui il modello risponde sì e 6 pazienti a cui risponde no. A 100 erano 1 e 26. Il numero è lo stesso, le persone no.</p>
+</Exercise>
+
+<Exercise
+  id="which" kind="choice"
+  options={[
+    { id: "same", text: "È indifferente: fanno 27 errori tutte e due", why: "Il totale è uguale, ma uno trova 32 pazienti su 38 e l’altro 12." },
+    { id: "low", text: "La linea a 38", right: true },
+    { id: "high", text: "La linea a 100", why: "Disturba un solo donatore, ma a 26 pazienti su 38 dice che non c’è niente da controllare." },
+  ]}
+>
+A chi riceve un sì si propone un secondo esame, più preciso. A chi riceve un no, niente. Quale linea useresti?
+
+  <p slot="explain">Con la linea a 38 un secondo esame in più tocca a 21 donatori, che poi sapranno di stare bene. Con la linea a 100, 26 pazienti tornano a casa senza saperlo. In questo caso il secondo errore pesa di più. In un altro caso potrebbe essere il contrario: dipende da che cosa succede dopo la risposta.</p>
+</Exercise>
+
+## Quattro esiti, non due
+
+«Giusto» e «sbagliato» non bastano: servono nomi diversi per errori diversi. Prima si decide che cosa si cerca. L’etichetta da trovare è la <Term id="classe-positiva">classe positiva</Term>: qui, i pazienti. Se il modello dice «positivo» intende «c’è quello che cerco». Non è un complimento, e non è una buona notizia.
+
+Ogni esito ha un nome di due parole. Leggilo così:
+
+- La seconda parola è la risposta del modello: positivo o negativo.
+- La prima parola dice se quella risposta è vera o falsa.
+
+Ecco i quattro nomi. Accanto a ognuno c’è una parola di tutti i giorni, che ritrovi nelle figure.
+
+- <Term id="vero-positivo">Vero positivo</Term>, VP: ha detto positivo, ed è vero. Un paziente trovato.
+- <Term id="falso-positivo">Falso positivo</Term>, FP: ha detto positivo, ed è falso. Un donatore segnalato per errore, un falso allarme.
+- <Term id="vero-negativo">Vero negativo</Term>, VN: ha detto negativo, ed è vero. Un donatore escluso, com’era giusto.
+- <Term id="falso-negativo">Falso negativo</Term>, FN: ha detto negativo, ed è falso. Un paziente sfuggito.
+
+Nel nome non c’è scritto chi è la persona, ma si ricava. «Falso negativo»: il modello ha detto negativo e ha torto, quindi la persona è un paziente.
+
+La tabella con i quattro conti si chiama <Term id="matrice-di-confusione">matrice di confusione</Term>, perché mostra quali etichette il modello confonde. Nella figura ha la stessa forma del disegno che le sta sopra: donatori in alto e pazienti in basso, negativi a sinistra della soglia e positivi a destra.
+
+<Demo id="caselle" title="Ognuno nella sua casella">
+Sono dodici persone vere, 9 donatori e 3 pazienti, scelte in modo che qualcuno stia vicino al confine. Premi «Avvia», oppure vai avanti un passo alla volta: ogni persona scende dal disegno alla sua casella. Poi sposta la soglia e guarda chi cambia posto.
+</Demo>
+
+Con la soglia a 40 le caselle sono 7 esclusi, 2 falsi allarmi, 1 sfuggito e 2 trovati. La somma fa sempre 12: nessuno sta in due caselle, nessuno resta fuori.
+
+<Exercise id="none" kind="goal" demo="caselle" goal="noneMissed">
+Sposta la soglia finché non sfugge più nessun paziente. Che cosa succede ai falsi allarmi?
+
+  <p slot="explain">Il paziente sfuggito ha 35,6: per trovarlo la soglia deve scendere a 35. Ma un donatore ha 35,8, e adesso riceve un sì anche lui. I falsi allarmi passano da 2 a 3.</p>
+</Exercise>
+
+<Exercise
+  id="name" kind="choice"
+  options={[
+    { id: "tp", text: "Vero positivo", why: "La seconda parola è la risposta del modello, e il modello ha detto negativo." },
+    { id: "fp", text: "Falso positivo", why: "«Falso» è giusto, ma la seconda parola è la risposta del modello: negativo." },
+    { id: "tn", text: "Vero negativo", why: "«Negativo» è giusto, ma la risposta non è vera: la persona è un paziente." },
+    { id: "fn", text: "Falso negativo", right: true },
+  ]}
+>
+Soglia 40. Una persona ha l’AST a 31 ed è un paziente. Che esito è?
+
+  <p slot="explain">31 non arriva a 40: il modello dice negativo, e questa è la seconda parola. La persona è un paziente, quindi la risposta è falsa, e questa è la prima. Falso negativo: sfuggito.</p>
+</Exercise>
+
+<Exercise
+  id="smoke" kind="choice"
+  options={[
+    { id: "tp", text: "Vero positivo", why: "Ha suonato, quindi «positivo». Ma l’incendio non c’è." },
+    { id: "fp", text: "Falso positivo", right: true },
+    { id: "tn", text: "Vero negativo", why: "«Negativo» vorrebbe dire che l’allarme è rimasto zitto." },
+    { id: "fn", text: "Falso negativo", why: "Sarebbe il contrario: un incendio vero, e l’allarme zitto." },
+  ]}
+>
+Cambiamo problema. Un rilevatore di fumo cerca gli incendi: la classe positiva è «incendio». Bruci il pane tostato e il rilevatore suona. Che esito è?
+
+  <p slot="explain">Ha suonato: positivo. L’incendio non c’è: falso. È un falso allarme nel senso più comune della parola. L’errore opposto, il falso negativo, è un incendio con il rilevatore zitto.</p>
+</Exercise>
+
+<Exercise
+  id="who" kind="choice"
+  options={[
+    { id: "patient", text: "Un paziente", why: "Se fosse un paziente, «positivo» sarebbe vero." },
+    { id: "donor", text: "Un donatore", right: true },
+    { id: "unknown", text: "Non si può sapere", why: "Si può: hai la risposta del modello e sai se è vera." },
+  ]}
+>
+Torniamo agli esami del sangue. Di una persona sai solo che è un falso positivo. Chi è?
+
+  <p slot="explain">Il modello ha detto positivo, cioè «paziente», ed è falso. Quindi è un donatore.</p>
+</Exercise>
+
+## Tre domande, tre misure
+
+Prima serve un modello da giudicare. Lo facciamo imparare come nella prima lezione: sulla metà delle persone che serve per imparare proviamo tutte le soglie intere da 20 a 120 e teniamo quella che fa meno errori. Esce 53 U/L, con 10 errori su 304.
+
+Sulle 304 persone tenute da parte la soglia 53 fa 19 errori, la metà del modello che dice sempre no. Le caselle sono queste: 262 esclusi, 4 falsi allarmi, 15 sfuggiti, 23 trovati. Le stesse quattro caselle rispondono a tre domande diverse.
+
+1. Di tutte le risposte, quante sono giuste? È l’accuratezza.
+2. Quando il modello dice positivo, quante volte ha ragione? È la <Term id="precisione">precisione</Term>, in inglese «<En>precision</En>».
+3. Dei pazienti che ci sono, quanti ne trova? È il <Term id="richiamo">richiamo</Term>, in inglese «<En>recall</En>». In medicina si chiama sensibilità.
+
+Precisione e richiamo partono dalla stessa casella, i trovati, e la dividono per due gruppi diversi. La precisione guarda la colonna di chi ha ricevuto un sì. Il richiamo guarda la riga dei pazienti.
+
+<Demo id="misure" title="Ogni misura guarda le sue caselle" manual>
+Scegli una misura. Le caselle scure stanno sopra la linea della frazione; sotto la linea ci sono quelle scure insieme a quelle grigie. Le altre la misura non le guarda. Muovi la soglia e leggi il calcolo.
+</Demo>
+
+<Formula
+  words="L’accuratezza è il numero di risposte giuste diviso per il numero di tutte le risposte."
+  legend={[
+    { symbol: "tp", sign: "VP", text: "veri positivi: i pazienti trovati. Qui 23" },
+    { symbol: "tn", sign: "VN", text: "veri negativi: i donatori esclusi. Qui 262" },
+    { symbol: "all", sign: "N", text: "tutte le risposte: VP + VN + FP + FN. Qui 23 + 262 + 4 + 15 = 304" },
+  ]}
+>
+  <math display="block"><mtext>accuratezza</mtext><mo>=</mo><mfrac><mrow><mi data-symbol="tp">VP</mi><mo>+</mo><mi data-symbol="tn">VN</mi></mrow><mi data-symbol="all">N</mi></mfrac></math>
+</Formula>
+
+Con la soglia a 53: (23 + 262) / 304 = 285 / 304, il 93,8%.
+
+<Formula
+  words="La precisione è il numero di pazienti trovati diviso per tutte le volte che il modello ha detto positivo."
+  legend={[
+    { symbol: "tp", sign: "VP", text: "i trovati" },
+    { symbol: "fp", sign: "FP", text: "i falsi allarmi. Insieme ai trovati sono tutti i «positivo» del modello" },
+  ]}
+>
+  <math display="block"><mtext>precisione</mtext><mo>=</mo><mfrac><mi data-symbol="tp">VP</mi><mrow><mi data-symbol="tp">VP</mi><mo>+</mo><mi data-symbol="fp">FP</mi></mrow></mfrac></math>
+</Formula>
+
+Con la soglia a 53: 23 / (23 + 4) = 23 / 27, l’85,2%.
+
+<Formula
+  words="Il richiamo è il numero di pazienti trovati diviso per tutti i pazienti che ci sono."
+  legend={[
+    { symbol: "tp", sign: "VP", text: "i trovati" },
+    { symbol: "fn", sign: "FN", text: "gli sfuggiti. Insieme ai trovati sono tutti i pazienti" },
+  ]}
+>
+  <math display="block"><mtext>richiamo</mtext><mo>=</mo><mfrac><mi data-symbol="tp">VP</mi><mrow><mi data-symbol="tp">VP</mi><mo>+</mo><mi data-symbol="fn">FN</mi></mrow></mfrac></math>
+</Formula>
+
+Con la soglia a 53: 23 / (23 + 15) = 23 / 38, il 60,5%.
+
+Adesso il difetto si vede. Il modello ha ragione quasi 94 volte su 100, ma lascia sfuggire 15 pazienti su 38. L’accuratezza lo nascondeva, il richiamo lo mostra. Per il modello che dice sempre no il richiamo è 0 / 38 = 0.
+
+<Exercise id="all" kind="goal" demo="misure" goal="all">
+Porta il richiamo al 100%. Poi scegli «Precisione» e guarda quanto è costato.
+
+  <p slot="explain">Un paziente ha l’AST a 16,7: per trovarlo la soglia deve scendere a 16 o meno. A 16 il modello dice positivo a quasi tutti: 38 pazienti e 256 donatori. La precisione è 38 / 294, il 12,9%. Un richiamo perfetto, da solo, si ottiene rispondendo sempre sì.</p>
+</Exercise>
+
+<Exercise id="recall" kind="number" answer={40} unit="%">
+Un filtro cerca lo spam in 100 messaggi. Trovati: 8. Falsi allarmi: 2. Sfuggiti: 12. Esclusi: 78. Quanto vale il richiamo, in percentuale?
+
+  <p slot="explain">I messaggi di spam sono 8 + 12 = 20, e il filtro ne trova 8: 8 / 20 = 40%. La precisione è un’altra cosa: 8 / (8 + 2) = 80%. E l’accuratezza è (8 + 78) / 100 = 86%.</p>
+</Exercise>
+
+<Exercise
+  id="measure" kind="choice"
+  options={[
+    { id: "accuracy", text: "L’accuratezza", why: "I messaggi buoni sono tanti: l’accuratezza resta alta anche se qualcuno finisce nello spam." },
+    { id: "precision", text: "La precisione", right: true },
+    { id: "recall", text: "Il richiamo", why: "Il richiamo guarda quanto spam trovi, e non si accorge dei messaggi buoni persi." },
+  ]}
+>
+Nella tua posta un messaggio buono finito nello spam è un guaio; un po’ di spam in arrivo è solo una noia. Quale misura vuoi vedere vicina al 100%?
+
+  <p slot="explain">Un messaggio buono nello spam è un falso positivo. La misura che scende quando i falsi positivi crescono è la precisione: vuoi che, quando il filtro dice «spam», abbia ragione.</p>
+</Exercise>
+
+## La soglia si sposta
+
+Finora la soglia era ferma, e noi giudicavamo. Se vogliamo sceglierne una diversa si torna sull’altra metà delle persone, quella che serve per imparare: scegliere guardando i dati tenuti da parte li consumerebbe, e il giudizio finale sarebbe troppo generoso. Le linee che hai confrontato prima, sulla metà tenuta da parte, servivano a capire come si contano gli errori: per un modello vero la scelta si fa qui. In questa metà ci sono 267 donatori e 37 pazienti.
+
+Quando la soglia sale, qualcuno passa da destra a sinistra. Se è un donatore, è un falso allarme in meno. Se è un paziente, è uno sfuggito in più. Un errore diventa l’altro.
+
+<Demo id="curva" title="Un errore scende, l’altro sale">
+La soglia sale da 20 a 120, un’unità alla volta, e la curva si disegna sotto. La linea continua è la precisione, quella tratteggiata il richiamo. Scegli «I due errori» per vedere al loro posto le persone: la linea dei falsi allarmi entra nel disegno quando scende a 100.
+</Demo>
+
+Confronta due soglie. A 53 ci sono 1 falso allarme e 9 sfuggiti; a 31 ce ne sono 51 e 1. Scendere da 53 a 31 fa trovare 8 pazienti in più e costa 50 falsi allarmi in più. Nessuna delle due è «la» soglia giusta: finché si usa questa sola misura, ciò che guadagni da una parte lo paghi dall’altra.
+
+C’è una differenza fra le due curve. Se la soglia sale, il richiamo può solo scendere o restare fermo, perché i pazienti a destra possono solo diminuire. La precisione di solito sale, ma ogni tanto fa un passo indietro: da 53 a 54 si perde un paziente e nessun falso allarme, e passa dal 96,6% al 96,4%.
+
+<Exercise
+  id="raise" kind="choice"
+  options={[
+    { id: "fpup", text: "I falsi positivi aumentano", why: "Al contrario: con una soglia più alta i donatori che ricevono un sì possono solo diminuire o restare gli stessi." },
+    { id: "fndown", text: "I falsi negativi diminuiscono", why: "Al contrario: qualche paziente può finire sotto la soglia nuova." },
+    { id: "recall", text: "Il richiamo non può aumentare", right: true },
+    { id: "precision", text: "La precisione aumenta di sicuro", why: "Di solito sì, ma non sempre: se si perde un paziente e nessun falso allarme, scende." },
+  ]}
+>
+Alzi la soglia. Che cosa è sempre vero?
+
+  <p slot="explain">Alzando la soglia nessun paziente passa da «negativo» a «positivo». I trovati restano uguali o calano, e il numero dei pazienti non cambia: il richiamo non può salire.</p>
+</Exercise>
+
+<Deepen title="La curva ROC e l’area sotto la curva">
+
+Il richiamo dice quanti pazienti trovi. Un’altra quota dice quanti donatori segnali per errore: FP / (FP + VN). In medicina si usa la quota che manca per arrivare al 100%, la specificità: i donatori esclusi divisi per tutti i donatori. Metti la prima quota in orizzontale e il richiamo in verticale, segna un punto per ogni soglia, unisci i punti: è la <Term id="curva-roc">curva ROC</Term>. La sigla viene da «<En>receiver operating characteristic</En>» ed è nata con i radar, dove il ricevitore doveva distinguere un segnale dal rumore.
+
+<Demo id="roc" title="Tutte le soglie in una curva" manual>
+Muovi la soglia sulle 304 persone tenute da parte. In basso a sinistra il modello dice sempre no, in alto a destra sempre sì. Un modello che tira a caso starebbe sulla diagonale tratteggiata; uno perfetto passerebbe per l’angolo in alto a sinistra.
+</Demo>
+
+L’area sotto la curva si chiama <Term id="auc">AUC</Term>, «<En>area under the curve</En>». Qui vale 0,94. Ha un significato semplice: prendi a caso un paziente e un donatore; l’AUC è la probabilità che l’AST del paziente sia più alta, e un pareggio conta mezzo. A caso sarebbe 0,5, alla perfezione 1.
+
+L’AUC giudica la misura, non una soglia: non dice quale scegliere. Inoltre non cambia se i malati diventano rari, e in quel caso può sembrare ottima mentre la precisione è bassa. Quando la classe positiva è rara conviene guardare anche precisione e richiamo.
+
+</Deepen>
+
+## Quanto costa un errore
+
+Per scegliere una soglia bisogna dire quanto pesa ogni errore. Il <Term id="costo-errore">costo di un errore</Term> è un numero che dai tu: per esempio, uno sfuggito pesa quanto 10 falsi allarmi. Non deve essere per forza denaro. I dati non lo dicono: lo decide chi conosce le conseguenze, e nel caso di un esame medico non è certo chi scrive il codice da solo.
+
+<Formula
+  words="Il costo totale di una soglia è il numero di sfuggiti per il costo di uno sfuggito, più il numero di falsi allarmi per il costo di un falso allarme."
+  legend={[
+    { symbol: "C", sign: "C", text: "il costo totale di quella soglia" },
+    { symbol: "fn", sign: "FN", text: "quanti sfuggiti ci sono con quella soglia" },
+    { symbol: "cfn", sign: "c₁", text: "quanto costa uno sfuggito" },
+    { symbol: "fp", sign: "FP", text: "quanti falsi allarmi ci sono con quella soglia" },
+    { symbol: "cfp", sign: "c₂", text: "quanto costa un falso allarme" },
+  ]}
+>
+  <math display="block"><mi data-symbol="C">C</mi><mo>=</mo><mi data-symbol="fn">FN</mi><mo>×</mo><msub data-symbol="cfn"><mi>c</mi><mn>1</mn></msub><mo>+</mo><mi data-symbol="fp">FP</mi><mo>×</mo><msub data-symbol="cfp"><mi>c</mi><mn>2</mn></msub></math>
+</Formula>
+
+L’algoritmo è quello della prima lezione, con una sola differenza: al posto del numero di errori confronta il costo. Se i due costi sono uguali a 1, ritrovi il vecchio conto degli errori.
+
+<Demo id="costi" title="Decidi tu quanto pesa ogni errore">
+Muovi i due costi: la ricerca si ripete sulle persone che servono per imparare, e il cerchio segna la soglia che costa meno. Torna all’inizio per vederla lavorare. Alla fine, sotto la frase, c’è la stessa soglia sulle persone tenute da parte.
+</Demo>
+
+Con uno sfuggito che pesa 10 e un falso allarme che pesa 1, la soglia scelta è 31: costa 1 × 10 + 51 × 1 = 61. Ora il giudizio sulle 304 persone tenute da parte, accanto alla soglia che faceva meno errori:
+
+| t | FP | FN | Errori | Costo |
+| --- | --- | --- | --- | --- |
+| 53 | 4 | 15 | 19 | 154 |
+| 31 | 58 | 2 | 60 | 78 |
+
+La soglia 31 fa il triplo degli errori e costa la metà. «Fa più errori» e «è peggiore» non sono la stessa frase.
+
+<Exercise id="high" kind="goal" demo="costi" goal="high">
+Trova due costi per cui la soglia scelta supera 53. Pensa prima a quale errore deve pesare di più.
+
+  <p slot="explain">Deve pesare di più il falso allarme. Con uno sfuggito a 1 e un falso allarme a 20 la soglia sale a 61: nessun falso allarme e 14 sfuggiti. Ha senso quando un sì mette in moto qualcosa di pesante, e chi sfugge avrà un’altra occasione.</p>
+</Exercise>
+
+<Exercise
+  id="cost" kind="choice"
+  options={[
+    { id: "a", text: "Il modello A", right: true },
+    { id: "b", text: "Il modello B", why: "Fa meno errori, 10 contro 23. Ma 8 dei suoi sono del tipo che pesa 5." },
+    { id: "same", text: "È indifferente", why: "I due costi totali sono diversi: calcolali tutti e due." },
+  ]}
+>
+Uno sfuggito costa 5, un falso allarme 1. Il modello A ha 3 sfuggiti e 20 falsi allarmi, il modello B 8 sfuggiti e 2 falsi allarmi. Quale costa meno?
+
+  <p slot="explain">A costa 3 × 5 + 20 × 1 = 35. B costa 8 × 5 + 2 × 1 = 42. Con costi uguali vincerebbe B, 10 errori contro 23.</p>
+</Exercise>
+
+## F1, un numero solo
+
+A volte i costi non si conoscono e i modelli da confrontare sono tanti: fa comodo un numero solo. Fare la media di precisione e richiamo non va bene. Un modello con precisione 100% e richiamo 10% avrebbe il 55%, e trova un paziente su dieci.
+
+Il <Term id="punteggio-f1">punteggio F1</Term> è una media più severa, detta media armonica: se uno dei due valori è basso, resta basso anche lei.
+
+<Formula
+  words="F1 è due volte il prodotto di precisione e richiamo, diviso per la loro somma."
+  legend={[
+    { symbol: "F1", sign: "F₁", text: "si legge «effe uno». Va da 0 a 1, cioè dallo 0% al 100%" },
+    { symbol: "P", sign: "P", text: "la precisione" },
+    { symbol: "R", sign: "R", text: "il richiamo" },
+  ]}
+>
+  <math display="block"><msub data-symbol="F1"><mi>F</mi><mn>1</mn></msub><mo>=</mo><mfrac><mrow><mn>2</mn><mo>×</mo><mi data-symbol="P">P</mi><mo>×</mo><mi data-symbol="R">R</mi></mrow><mrow><mi data-symbol="P">P</mi><mo>+</mo><mi data-symbol="R">R</mi></mrow></mfrac></math>
+</Formula>
+
+<Demo id="f1" title="Una media che non si lascia ingannare" manual>
+Muovi precisione e richiamo e confronta le ultime due barre. Se i due valori sono uguali, anche le due medie lo sono; più si allontanano, più F1 resta indietro.
+</Demo>
+
+<Exercise id="half" kind="goal" demo="f1" goal="half">
+Lascia la precisione al 100%. Quanto richiamo serve perché F1 arrivi almeno al 50%?
+
+  <p slot="explain">Serve il 34%: 2 × 100 × 34 / 134 fa circa 50,7. La media semplice arrivava al 50% con un richiamo di zero.</p>
+</Exercise>
+
+Un numero solo però nasconde qualcosa. Ecco due soglie sulle 304 persone tenute da parte:
+
+| Misura | Soglia 38 | Soglia 53 |
+| --- | --- | --- |
+| Precisione | 60,4% | 85,2% |
+| Richiamo | 84,2% | 60,5% |
+| F1 | 70,3% | 70,8% |
+
+L’F1 è quasi uguale, i modelli sono opposti: uno lascia sfuggire 6 pazienti, l’altro 15. F1 dà lo stesso peso a precisione e richiamo, e non è detto che sia il tuo. Inoltre non guarda mai i veri negativi. Usalo per un primo confronto, e poi torna alle quattro caselle.
+
+## Quando i malati sono rari
+
+Fra le 304 persone tenute da parte i pazienti sono 125 ogni 1000, perché chi ha raccolto i dati ha messo insieme donatori e pazienti. Nel mondo vivono con l’epatite C circa 47 milioni di persone, secondo l’Organizzazione mondiale della sanità: circa 6 ogni 1000. Che cosa succede allo stesso modello se lo si usa dove i malati sono pochi?
+
+Tieni fermo il modello: trova sempre la stessa quota di malati e segnala per errore la stessa quota di sani. Cambia solo quanti sono gli uni e gli altri. È un’ipotesi, e nella realtà va controllata: anche i malati possono essere diversi, per esempio più lievi.
+
+<Demo id="rara" title="Mille persone, lo stesso modello" manual>
+Ogni segno è una persona. Per prime ci sono quelle a cui il modello dice positivo: i trovati, poi i falsi allarmi. Diminuisci i malati e guarda come cambia questo gruppo. I conti sono arrotondati a persone intere.
+</Demo>
+
+Con la soglia 38 e 125 malati su 1000 la precisione è circa il 60%: 105 trovati e 69 falsi allarmi. Con 10 malati su 1000 i trovati sono 8 e i falsi allarmi 78: la precisione scende al 9,3%. Il modello non è peggiorato. Sono aumentati i sani, e con loro le occasioni di sbagliare.
+
+Con 10 malati su 1000 chi risponde sempre no ha ragione 99 volte su 100, e non serve a niente.
+
+<Exercise id="few" kind="goal" demo="rara" goal="few">
+Tieni la soglia a 38 e trova quanti malati ogni 1000 fanno scendere la precisione sotto il 10%.
+
+  <p slot="explain">Con 10 malati, o con 5, su dieci persone segnalate meno di una è malata. Per questo un esame fatto a tutti serve di solito a decidere chi ne farà un secondo, non a dare una risposta definitiva.</p>
+</Exercise>
+
+<Exercise
+  id="base" kind="choice"
+  options={[
+    { id: "ninety", text: "Circa 90 su 100", why: "90% è il richiamo: quanti malati ricevono un sì. La domanda è quanti sì vengono da malati." },
+    { id: "fifty", text: "Circa 50 su 100", why: "Conta le persone: i sani sono 990, e il 10% di 990 è molto più di 9." },
+    { id: "eight", text: "Circa 8 su 100", right: true },
+  ]}
+>
+Un esame trova 9 malati su 10 e segnala per errore 10 sani su 100. Lo fanno 1000 persone, di cui 10 malate. Fra chi riceve un sì, quanti sono davvero malati?
+
+  <p slot="explain">I malati trovati sono 9. I sani sono 990, e il 10% riceve un sì: 99. In tutto 108 sì, di cui 9 giusti: 9 / 108, circa l’8%. Molti rispondono 90 perché scambiano il richiamo con la precisione.</p>
+</Exercise>
+
+## Il codice
+
+Tre pezzi di TypeScript, gli stessi delle animazioni. Il primo conta i quattro esiti. Le persone sono in due liste, come nella prima lezione: `x` le misure, `y` le etichette, 1 per un paziente e 0 per un donatore. I nomi delle caselle sono le sigle inglesi: `tp` sta per «<En>true positive</En>», `fp` per «<En>false positive</En>», `fn` per «<En>false negative</En>», `tn` per «<En>true negative</En>».
+
+- `{ tp: 0, fp: 0, fn: 0, tn: 0 }` tiene insieme quattro numeri con un nome. `cells.tp` è il primo.
+- `for (…)` ripete le righe fra parentesi graffe, una volta per persona: `i` parte da 0 e a ogni giro `i++` aggiunge 1. Allo stesso modo `cells.tp++` aggiunge 1 a quella casella.
+- `const positive = x[i] >= t` conserva una risposta, vero o falso: il modello dice positivo?
+- `y[i] === 1` chiede se l’etichetta è 1, cioè se è un paziente.
+- `&&` si legge «e»: è vero se sono vere tutte e due le parti.
+- `!` si legge «non»: `!patient` è vero quando la persona non è un paziente.
+
+<CodePanel demo="codice" title="I quattro esiti" source={model} region="outcomes" symbols={{ tp: "tp", fp: "fp", fn: "fn", tn: "tn" }} />
+
+Il secondo pezzo sono due divisioni, con il segno `/`. `cells: Cells` dice che la funzione riceve le quattro caselle.
+
+<CodePanel demo="codice" title="Precisione e richiamo" source={model} region="measures" symbols={{ tp: "tp", fp: "fp", fn: "fn" }} />
+
+Che cosa succede se il modello non dice mai positivo? La precisione diventa 0 / 0, una divisione che non ha risultato. JavaScript restituisce `NaN`, «<En>not a number</En>»: non è un numero. È corretto: se il modello non ha mai detto positivo, la domanda «quante volte aveva ragione?» non ha risposta.
+
+Il terzo è la ricerca della soglia. `missed` è il costo di uno sfuggito, `alarm` quello di un falso allarme. L’asterisco è la moltiplicazione. `Infinity` è più grande di ogni numero: così la prima soglia provata prende subito il posto. `t <= 120` si legge «t minore o uguale a 120». Il resto lo conosci: `best` è la migliore finora, `function*` e `yield` consegnano un passo alla volta.
+
+<CodePanel
+  demo="codice" title="La soglia che costa meno" source={model} region="choose" symbols={{ cost: "C" }}
+  params={[
+    { name: "x", least: 12, most: 12, min: 5, max: 120, label: "AST delle dodici persone", hint: "In x servono 12 numeri fra 5 e 120, separati da virgole; per i decimali usa il punto." },
+    { name: "y", least: 12, most: 12, min: 0, max: 1, whole: true, label: "Etichette", hint: "In y servono 12 etichette, 0 oppure 1, separate da virgole." },
+    { name: "missed", min: 1, max: 100, label: "Costo di uno sfuggito", hint: "Serve un numero fra 1 e 100." },
+    { name: "alarm", min: 1, max: 100, label: "Costo di un falso allarme", hint: "Serve un numero fra 1 e 100." },
+  ]}
+/>
+
+<Demo id="codice" title="Il codice sulle dodici persone">
+Cambia i costi o le misure nel riquadro qui sopra: la ricerca riparte e mostra il risultato. Con 10 e 1 la soglia è 32; metti `missed` a 1 e diventa 43.
+</Demo>
+
+## Esercizi
+
+<Exercise
+  id="luggage" kind="choice"
+  options={[
+    { id: "accuracy", text: "Accuratezza 99,9%", why: "Gli oggetti vietati sono rarissimi: ci arriva anche chi non ferma mai nessuno." },
+    { id: "precision", text: "Precisione 95%", why: "Dice che quando suona ha ragione, non quanti oggetti gli sfuggono." },
+    { id: "recall", text: "Richiamo 99%", right: true },
+  ]}
+>
+Un modello cerca oggetti vietati nei bagagli. Una valigia segnalata viene aperta e controllata a mano, in un minuto. Quale di questi risultati ti rassicura di più?
+
+  <p slot="explain">Qui l’errore grave è l’oggetto che passa, un falso negativo; un controllo inutile costa un minuto. Il richiamo dice quanti oggetti vietati vengono trovati: 99 su 100.</p>
+</Exercise>
+
+<Exercise id="precision" kind="number" answer={75} unit="%">
+Un modello guarda 200 pezzi usciti da una fabbrica e cerca quelli difettosi. Ne segnala 12: di questi, 9 sono difettosi davvero. Altri 6 pezzi difettosi non li segnala. Quanto vale la precisione, in percentuale?
+
+  <p slot="explain">La precisione guarda solo i pezzi segnalati: 9 / 12 = 75%. I 6 sfuggiti servono per il richiamo: 9 / (9 + 6) = 60%.</p>
+</Exercise>
+
+<Exercise
+  id="claim" kind="choice"
+  options={[
+    { id: "yes", text: "Sì, il 99% parla da solo", why: "Prova a calcolare l’accuratezza di chi risponde sempre no." },
+    { id: "no", text: "No: è quello che fa chi risponde sempre no", right: true },
+    { id: "size", text: "Sì, ma solo se i clienti sono tanti", why: "Con più clienti il 99% è misurato meglio, ma dice sempre la stessa cosa." },
+  ]}
+>
+Ti propongono un modello che trova le truffe fra i pagamenti con carta. «Accuratezza del 99%», dice il venditore. Nei tuoi dati le truffe sono 1 su 100. Ti basta?
+
+  <p slot="explain">Con una truffa ogni 100 pagamenti, chi risponde sempre no ha già il 99%. Chiedi la matrice di confusione, oppure precisione e richiamo sulle truffe, misurati su dati che il modello non ha visto.</p>
+</Exercise>
+
+## In pratica
+
+<InPractice checked="2026-12-23">
+
+<Library name="Kent, Berry, Luehrs e Perry" url="https://doi.org/10.1002/asi.5090060209" kind="founding" task="Giudicare una ricerca di documenti. 1955.">
+
+Precisione e richiamo non nascono con il machine learning, ma nelle biblioteche: di ciò che la ricerca ha restituito, quanto era utile? E di ciò che era utile, quanto ha restituito? L’idea delle due quote è in questo articolo; la parola «precisione» arrivò dopo.
+
+</Library>
+
+<Library name="van Rijsbergen, Information Retrieval" url="https://www.dcs.gla.ac.uk/Keith/Chapter.7/Ch.7.html" kind="founding" task="Mettere insieme precisione e richiamo in una misura sola. 1979.">
+
+Il capitolo 7 definisce una misura chiamata E. F1 è 1 meno E, quando precisione e richiamo contano uguale; la misura permette anche di dare più peso a uno dei due. Il libro si legge gratis in rete.
+
+</Library>
+
+<Library name="scikit-learn" url="https://scikit-learn.org/stable/modules/model_evaluation.html" kind="today" status="active" version="1.10.0" task="Tutte le misure di questa lezione, e altre, in Python.">
+
+Le funzioni stanno in `sklearn.metrics`. Se non dici altro, la classe positiva è l’etichetta 1: controlla sempre che sia quella che cerchi.
+
+</Library>
+
+Ecco le dodici persone con la soglia a 40. `[1 if v >= 40 else 0 for v in x]` costruisce una lista: per ogni valore `v` di `x` scrive 1 se è almeno 40, altrimenti 0. `[0] * 12` è una lista di dodici zeri: il modello che dice sempre no.
+
+```python
+from sklearn.metrics import confusion_matrix, precision_score, recall_score
+
+x = [35.6, 48.4, 95.4, 19.4, 22, 24.8, 27.8, 31.9, 35.8, 26.4, 42.3, 52.6]
+y = [1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+says = [1 if v >= 40 else 0 for v in x]
+
+print(confusion_matrix(y, says))  # [[7 2]
+                                  #  [1 2]]
+print(precision_score(y, says))   # 0.5
+print(recall_score(y, says))      # 0.6666666666666666
+
+never = [0] * 12
+print(precision_score(y, never))  # 0.0, con un avviso
+```
+
+Il codice non gira in questa pagina. L’abbiamo eseguito il 23 dicembre 2026 con scikit-learn 1.10.0 e Python 3.13: i commenti riportano i risultati. La matrice ha la stessa disposizione della nostra: una riga per etichetta, una colonna per risposta, prima lo 0 e poi l’1. Altri libri e programmi la girano: leggi sempre le intestazioni.
+
+L’ultima riga è il caso 0 / 0. Scikit-learn restituisce 0 e avvisa che la precisione non è definita, perché non c’è nessun «positivo». A decidere è il parametro `zero_division`, che di partenza vale `"warn"`, cioè «avvisa».
+
+<Deepen title="Scegliere la soglia con scikit-learn">
+
+Molti modelli non rispondono sì o no: danno una probabilità, e scikit-learn risponde sì se supera 0,5. La sua guida avverte che quel valore spesso non è adatto. Dalla versione 1.5 `TunedThresholdClassifierCV` cerca la soglia da sola, con una <Concept id="validazione-incrociata">validazione incrociata</Concept> in 5 parti.
+
+Se non dici altro, cerca la soglia con la «<En>balanced accuracy</En>» più alta: la media fra il richiamo sui positivi e quello sui negativi. I tuoi costi non li conosce. Per usarli devi scrivere una funzione che li calcola, trasformarla con `make_scorer`, dicendo che un valore più basso è migliore (`greater_is_better=False`), e passarla come `scoring`.
+
+</Deepen>
+
+</InPractice>
+
+## Da dove viene, dove porta
+
+Nella prima lezione un errore valeva 1, chiunque riguardasse. Con due specie di pinguini, quasi altrettanto numerose, bastava. Qui hai visto quando non basta: se le classi sono sbilanciate, o se un errore pesa più dell’altro.
+
+| Domanda | Che cosa guardare |
+| --- | --- |
+| Le classi sono simili e gli errori pesano uguale? | L’accuratezza |
+| Un falso allarme costa caro? | La precisione |
+| Uno sfuggito costa caro? | Il richiamo |
+| Sai quanto pesa ogni errore? | Il costo totale |
+| Devi solo confrontare tanti modelli in fretta? | F1, poi le quattro caselle |
+
+Le caselle non dipendono dal modello: servono allo stesso modo per una soglia e per una rete con milioni di parametri. E vanno sempre contate su dati tenuti da parte: un modello in <Concept id="overfitting">overfitting</Concept> può avere caselle perfette sui dati che ha già visto.
+
+### Come si evolve il metodo
+
+Con una sola misura, per trovare più pazienti devi accettare più falsi allarmi. Per migliorare tutti e due serve più informazione: altre misure, altre domande. È quello che fa un <Concept id="albero-decisionale">albero decisionale</Concept>, nella lezione <LessonTitle id="albero-decisionale" /> del corso <CourseTitle of="albero-decisionale" />.

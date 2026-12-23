@@ -1,0 +1,78 @@
+// Page-scoped behaviours: mounted on the swapped-in page, destroyed before the next swap.
+// app.ts owns the lifecycle; each feature owns its timelines, triggers, observers and listeners.
+import { mountAdrift } from "./adrift";
+import { mountHarbour } from "./hub/harbour/scene";
+import { mountAskAi } from "./learn/ask-ai";
+import { mountConceptCards } from "./learn/concept-card";
+import { mountDeepen } from "./learn/deepen";
+import { mountDemos } from "./learn/demos";
+import { mountProgress } from "./learn/progress";
+import { mountTables } from "./learn/tables";
+import { mountBackToTop } from "./manifest/back-to-top";
+import { mountJumps } from "./manifest/jump";
+import { mountReadingReveal } from "./manifest/reading-reveal";
+import { mountScrollRail } from "./manifest/scroll-rail";
+import { mountStorySymbol } from "./manifest/symbol/symbol";
+import { mountTocTracker } from "./manifest/toc-tracker";
+import { mountScrollMemory } from "./scroll-memory";
+import { mountSmoothScroll } from "./smooth-scroll";
+
+export interface PageFeature {
+  readonly root: HTMLElement;
+  destroy(): void;
+}
+
+type MountFeature = (root: HTMLElement) => PageFeature;
+
+/** selector → mount. Every element matching a selector gets its own feature instance. */
+const FEATURES: ReadonlyArray<readonly [selector: string, mount: MountFeature]> = [
+  ["[data-harbour]", mountHarbour],
+  ["[data-adrift]", mountAdrift],
+  ["[data-story-symbol]", mountStorySymbol],
+  ["[data-reading]", mountReadingReveal],
+  ["[data-page-scroller]", mountScrollMemory],
+  ["[data-page-scroller]", mountSmoothScroll],
+  ["[data-page-scroller]", mountJumps],
+  ["[data-page-scroller]", mountScrollRail],
+  ["[data-reading]", mountTocTracker],
+  ["[data-learn]", mountTocTracker],
+  ["[data-back-to-top]", mountBackToTop],
+  ["[data-learn]", mountDemos],
+  // Before the cards: a term inside a block gets the focus back once the block is open.
+  ["[data-learn]", mountDeepen],
+  ["[data-learn]", mountConceptCards],
+  ["[data-learn]", mountTables],
+  ["[data-ask]", mountAskAi],
+  ["[data-progress]", mountProgress],
+];
+
+const active: { mount: MountFeature; feature: PageFeature }[] = [];
+
+/** One that fails costs itself: the others, and the page change under way, go on. */
+function guarded<T>(run: () => T): T | undefined {
+  try {
+    return run();
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+/** Idempotent per (feature, root), also when the mount failed: page-load after after-swap does not mount twice. */
+export function mountPageFeatures(doc: Document): void {
+  // A root that left the document without a swap (e.g. HMR) must not keep its triggers.
+  for (let i = active.length - 1; i >= 0; i--) {
+    if (active[i].feature.root.isConnected) continue;
+    const [{ feature }] = active.splice(i, 1);
+    guarded(() => feature.destroy());
+  }
+  for (const [selector, mount] of FEATURES) {
+    for (const root of doc.querySelectorAll<HTMLElement>(selector)) {
+      if (active.some((entry) => entry.mount === mount && entry.feature.root === root)) continue;
+      active.push({ mount, feature: guarded(() => mount(root)) ?? { root, destroy() {} } });
+    }
+  }
+}
+
+export function destroyPageFeatures(): void {
+  for (const { feature } of active.splice(0).reverse()) guarded(() => feature.destroy());
+}

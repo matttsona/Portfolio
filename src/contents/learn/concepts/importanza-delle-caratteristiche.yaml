@@ -1,0 +1,7 @@
+name:
+  it: Importanza delle caratteristiche
+  en: Feature importance
+reminder:
+  it: "Un numero che dice quanto un modello si serve di una caratteristica. Dipende da come lo si misura, e non dice le cause."
+  en: "A number that says how much a model relies on a feature. It depends on how it is measured, and it does not tell you causes."
+home: foresta-casuale

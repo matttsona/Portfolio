@@ -1,0 +1,7 @@
+name:
+  it: Logaritmo in base 2
+  en: Base-2 logarithm
+reminder:
+  it: "Quante volte devi dimezzare un numero per arrivare a 1. Il logaritmo in base 2 di 8 è 3: 8, 4, 2, 1."
+  en: "How many times you have to halve a number to reach 1. The base-2 logarithm of 8 is 3: 8, 4, 2, 1."
+home: albero-decisionale

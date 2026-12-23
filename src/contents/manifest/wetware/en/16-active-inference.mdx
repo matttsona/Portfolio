@@ -1,0 +1,116 @@
+---
+chapter: active-inference
+title: "Active Inference: the Free-Energy Principle and Surprise Minimisation"
+summary: "The free-energy principle says that living systems act to keep their sensory states within expected bounds, which in technical terms means minimising surprise. It has been tested on cultured neurons, and it is influential, but even its supporters note that it can be hard to refute. A short note on psychedelics covers a hypothesis that has no clinical or organoid application."
+priority: foundational
+tags: [active-inference, free-energy-principle, surprise-minimisation, falsifiability, dishbrain, in-vitro, psychedelics, rebus]
+related: [consciousness-dilemma, epistemic-status, oscillations, dynamical-systems, rpe-dopamine, synthesis]
+version: "0.1"
+updatedAt: 2026-12-17
+status: draft
+part: 2
+---
+
+*The models in this part are among the best theoretical paradigms available today for thinking about mind, information and computation. None is scientifically proven, some are strongly contested, and none can tell us with certainty whether a given piece of living tissue can feel anything.*
+
+**Evidence status: contested.** An influential paradigm that is hard to falsify.
+
+The free-energy principle is the idea behind the DishBrain experiment, which chapters 1 and 3 describe. Cortical Labs' team gave neurons in a dish predictable stimulation when they hit a ball and unpredictable stimulation when they missed, and the cultures got better at hitting. The design came from this principle. This chapter explains the principle in plain words, reads the experiment through it, reports the one test on cultured neurons that its own authors call a validation, and sets out the criticisms.
+
+Popular accounts sometimes call the idea "chaos aversion". That phrase is colloquial. The technical term is surprise minimisation, and surprise has a precise meaning, given below. This chapter uses the technical term.
+
+## The idea in plain words
+
+Karl Friston's 2010 review says that any self-organising system in equilibrium with its environment must minimise its free energy. In his words, the principle is a mathematical formulation of how adaptive systems resist a natural tendency to disorder.
+
+Three terms carry the idea.
+
+- **Surprise.** In information theory, how unlikely an outcome is, given what the system expects. Formally it is the negative logarithm of the outcome's probability. It is not an emotion, although Friston notes that a fish out of water would be in a surprising state "both emotionally and mathematically". It depends on the agent: what surprises one agent may not surprise another.
+- **Free energy.** A quantity that bounds surprise from above. A system cannot measure surprise directly, but it can compute a bound on it, so minimising free energy is the way it keeps surprise low.
+- **Active inference.** The system can reduce free energy in two ways. It can change its internal model so that it predicts its input better, which is perception and learning. Or it can act on the world so that its input matches what it predicts. Friston writes that agents can change sensory input by acting on the world, so that it conforms to expectations.
+
+On this view a living system keeps its sensory states within the narrow range that defines it. A fish should stay in water. The theory is meant to cover perception, action and learning with a single quantity.
+
+## Key papers
+
+**Friston, 2010.** "The free-energy principle: a unified brain theory?", *Nature Reviews Neuroscience* 11(2), 127–138 (published online 13 January 2010). A review that places several brain theories within the free-energy framework. Its abstract says that the same quantity keeps emerging, value or its complement, surprise. Early in the text it says that, although the principle has been portrayed as a unified brain theory, its capacity to unify different perspectives "has yet to be established". The authors of this manifesto read the abstract and the opening sections of the review in text extracted from the author's PDF copy, and searched the rest for specific terms. They did not read it all.
+
+**Kagan and colleagues, 2022.** "In vitro neurons learn and exhibit sentience when embodied in a simulated game-world", *Neuron* 110(23), 3952–3969.e8 (7 December 2022). The DishBrain study. It uses the free-energy principle, and active inference, as its stated framework. Friston is its last author.
+
+- When the paddle hit the ball, the culture received a predictable stimulus, delivered across all electrodes at once at 100 Hz for 100 milliseconds. When it missed, it received an unpredictable stimulus (150 mV at 5 Hz for four seconds), and the ball restarted in a random direction.
+- The authors expected neurons to act to avoid unpredictable input. Mouse and human cortical cultures lengthened their rallies over time. Controls did not: media only, no stimulation, a simulation, and non-neural cells. The authors say that information alone was not enough and that feedback was required.
+- Information entropy of the responses fell during gameplay and rose after random feedback, and the authors used this as a proxy for surprise.
+- The authors say their results are not conclusive. They note that simply minimising entropy, the average surprise they measured, may be an overly simplified account of adaptive behaviour, because active inference also concerns the surprise expected after an action, and that future work should explore a generative model. They also describe the result in terms of plasticity, with predictable stimulation stabilising connections and unpredictable stimulation destabilising them.
+
+The authors of this manifesto read the abstract and the text through the early methods on the open PMC copy, through a fetch tool, about 100,000 of 171,000 characters. The tool summarised the text.
+
+**Isomura, Kotani, Jimbo and Friston, 2023.** "Experimental validation of the free-energy principle with in vitro neural networks", *Nature Communications* 14, 4547 (7 August 2023). Friston, the author of the 2010 review, is one of the four authors.
+
+- The authors cultured rat cortical neurons on microelectrode arrays, aged 18 to 83 days in vitro. They gave the networks electrical stimuli made by mixing two hidden sources, over 100 training sessions. The networks learned to respond selectively to each source.
+- Drugs that raise or lower excitability, bicuculline and diazepam, disrupted the learning. The authors read this as a shift in the network's prior beliefs.
+- They fitted a network model, and report that estimated synaptic connectivity followed a free-energy landscape. From the first 10 sessions the model predicted later synaptic strengths and responses, with an error that the authors report as under 4% for synaptic strengths.
+- Their introduction states that "the free-energy principle is sometimes considered to be experimentally irrefutable", in the sense that it can describe any observed biological data. Their reply is that one can examine its predictive validity by asking whether it predicts a system's responses. They add that showing a mapping exists is not enough as empirical validation.
+- The authors list their own limits. The link between the physiological equations and the free-energy equations "has not been fully established". The model is a single layer with a simple structure. Drug effects on priors are inferred indirectly, and some groups had six or seven experiments. The work is in vitro, and tests on behaviour are left for later.
+
+The authors of this manifesto read the paper from the title through the methods, through a fetch tool, about 100,000 of 139,000 characters, and not the supplement.
+
+**A hypothesis about psychedelics.** Carhart-Harris and Friston, "REBUS and the Anarchic Brain", *Pharmacological Reviews* 71(3), 316–344 (2019), combine the free-energy principle with an earlier hypothesis about brain entropy and name the result REBUS, "relaxed beliefs under psychedelics". The proposal is that classic psychedelics relax the precision weighting of high-level beliefs, so that bottom-up signals can revise them more freely, and the authors extend this to rigid beliefs in mental illness. This is a hypothesis only. The authors propose ways to test it, mark some claims as speculative, and stress that a safe setting is essential because the process can be destabilising. It is not a clinical or medical indication, and this manifesto recommends no substance or treatment. The authors of this manifesto found no source linking the model to organoids, and make no such link. They read the abstract, the introduction and sections II.A to II.F, not the conclusions.
+
+## What it predicts and how it is tested
+
+The principle is general. Applied to a particular system, with a particular model, it produces predictions. Isomura and colleagues state the test this way: build the model from the cultured network's responses, then check whether it predicts the network's later behaviour. In their data, it did, within the error they report.
+
+The Kagan design is a different kind of test. It predicts that a culture will change its behaviour so as to avoid unpredictable feedback. The result is consistent with that. The authors themselves say it is not conclusive, and they describe plasticity mechanisms that could implement it. Other accounts, such as learning from reward, were not tested against it.
+
+Two points about testing apply to both.
+
+- **The model comes first.** A test needs a specific model of the system. A result supports that model, and it supports the principle only as far as the model was derived from it rather than fitted to the data.
+- **Prediction matters more than description.** Describing data afterwards in free-energy terms is easy, and critics point to it. Predicting a later outcome from earlier data is a stronger test.
+
+## Evidence and criticism
+
+**Supporting evidence.** Two experiments on cultured neurons are consistent with the framework: Kagan and colleagues (2022) and Isomura and colleagues (2023). The second is the stronger, because it predicts later data from earlier data. Friston, the author of the 2010 review, is a co-author of both. The authors of this manifesto did not look for independent replications.
+
+**The falsifiability problem.** The sources disagree here, and both views are given.
+
+- *The principle is hard to refute.* Isomura and colleagues write that it is sometimes considered experimentally irrefutable, and Sun and Firestone (2020) argue that the self-prediction reply to the dark-room problem risks explaining any behaviour. The manifesto's chapter 12 uses the same passage to show that a theory can admit its critics' point.
+- *The demand for falsifiability is misplaced.* Mel Andrews, in *Biology & Philosophy* 36, article 30 (2021), writes that critiques have focused on lack of empirical support and a failure to produce falsifiable predictions. Andrews argues that both positive and negative evaluations have been largely in error. On this account the principle designates a model structure, to which various construals are added, and demands that it be falsifiable "rest on a category error". Only the abstract was read, from the publisher's page.
+
+The two views do not exclude each other. One asks whether the principle makes testable claims, and the other says tests apply to models built on it. Which is right cannot be settled here. This manifesto takes the cautious reading: ask of any claim whether it came from a specific model and a prediction, as Isomura and colleagues require.
+
+**Other criticisms.**
+
+- **Biological grounding.** Fiorillo's 2010 comment on Friston's review argues that the approach lacks a biophysical grounding, and proposes a "neurocentric" alternative. Friston replied in the same journal (online 14 July 2010), saying that the approach is grounded explicitly on imperatives for biophysical systems, and that the mapping from causes to sensations is many-to-one, which is why inference has to be probabilistic. The authors read Friston's reply in full, in the author copy on his university page. Fiorillo's comment was seen only as quoted there and in its PubMed record, so his argument is described through the reply.
+- **The dark room problem.** Sun and Firestone, *Trends in Cognitive Sciences* 24(5), 346–348 (2020), describe the worry, raised against predictive-processing theories of which this is one, that a system that minimises prediction error could stay in a dark, silent room where nothing surprises it. They discuss replies: curiosity, and the reply that agents predict that they do not linger in dark rooms. Their own concern is that this last reply risks explaining any behaviour, which is the falsifiability problem again. Replies appeared in the same journal volume, and only their titles were seen. The Sun and Firestone text was read in full.
+
+## What it would imply for organoids
+
+Three implications follow, and none is about whether a culture feels.
+
+First, the principle is general. Friston's review applies it to any self-organising system in equilibrium with its environment. That is a manifesto-side reading: if the principle holds, a bacterium would also minimise free energy, so doing so is not a sign of experience. A culture that reduces surprise has shown that it adapts. Chapter 3 draws the same line for the word "sentience" as the DishBrain paper uses it.
+
+Second, the design of such experiments carries a welfare question. A design built on this principle gives a culture predictable input for success and unpredictable input for failure. Whether the unpredictable input is unpleasant for the culture is unknown. The principle gives no answer. It describes a system that moves away from unpredictability. It does not say what that is like, if anything. That question belongs to the welfare provisions of Part I, and the principle cannot answer it.
+
+Third, the framework could organise future measurements, such as a culture's model estimated from its responses, as in Isomura and colleagues. That would describe how a tissue adapts. It would not indicate experience unless a separate argument connected the two.
+
+## Right use and misuse
+
+**Right use.**
+
+- Say "surprise minimisation", define surprise as a probability, and say what the model is.
+- Report a result as consistent with the framework, and name the mechanisms and limits the authors give.
+- State the falsifiability question openly, and give the paper's own caveat.
+
+**Misuse.**
+
+- Writing "chaos aversion" as if the neurons disliked disorder in the everyday sense. The technical quantity is not an emotion.
+- Treating an organoid that reduces surprise as thereby feeling something, or as having a goal.
+- Citing "validation" in the title of Isomura and colleagues as proof of the principle in general. The test concerns one preparation and one model.
+- Using the principle to justify unpredictable stimulation designs on the ground that "the culture is only minimising surprise".
+- Citing REBUS as support for using psychedelics, or as saying anything about organoids.
+
+## Epistemic status
+
+**Evidence status: contested.** An influential paradigm that is hard to falsify.
+
+The label rests on four points. The principle is influential and has been tested on cultured neurons, in two studies that this chapter read in part, through a fetch tool. Friston, the author of the 2010 review, is a co-author of both. Its supporters and critics disagree about whether it can be falsified, and the answer may depend on whether the principle or a specific model is meant. And no source read here connects it to experience in organoids. The psychedelic paragraph is a hypothesis in a review, and is not supported by organoid evidence. Fiorillo's comment was seen only as quoted in Friston's reply, and the replies to Sun and Firestone were not read. The label is an AI's editorial judgement and has not been reviewed by an independent expert.

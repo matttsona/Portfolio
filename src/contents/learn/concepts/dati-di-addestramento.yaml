@@ -1,0 +1,7 @@
+name:
+  it: Dati di addestramento
+  en: Training set
+reminder:
+  it: "I dati da cui il modello impara: l’algoritmo li usa per scegliere i parametri."
+  en: "The data the model learns from: the algorithm uses them to choose the parameters."
+home: che-cos-e-un-modello

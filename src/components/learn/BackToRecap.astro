@@ -1,0 +1,33 @@
+---
+// From a word or a sign back to its definition at the end of the lesson. Shown only beside the one the reader has come
+// to from there (:target), by the rule of whoever holds it: Term.astro, Formula.astro.
+import { learn } from "../../i18n/pages/learn";
+import Localized from "../manifest/Localized.astro";
+
+interface Props {
+  to: string;
+}
+---
+
+<a class="to-recap" data-term-back={Astro.props.to}><Localized {...learn("recap.back")} /></a>
+
+<style>
+  .to-recap {
+    display: none;
+    margin-inline: 0.625em 0.25em;
+    padding: 0.125em 0.5em 0.1875em;
+    border: 1px solid var(--foreground);
+    font-size: 0.8125em;
+    font-weight: 400;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .to-recap:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .to-recap::before {
+    content: "\21A9\FE0E\A0";
+    content: "\21A9\FE0E\A0" / "";
+  }
+</style>

@@ -1,0 +1,84 @@
+title:
+  it: Cercare una strada
+  en: Finding a way
+summary:
+  it: Provare tutte le strade costa troppo. In che ordine guardarle, e come scegliere quella che promette di più.
+  en: Trying every road costs too much. In what order to look at them, and how to pick the most promising one.
+status: published
+version: 1
+minutes: 30
+explains:
+  - grafo
+  - frontiera
+  - ricerca-in-profondita
+  - ricerca-in-ampiezza
+  - dijkstra
+  - euristica
+  - a-star
+terms:
+  ramificazione:
+    name:
+      it: Fattore di ramificazione
+      en: Branching factor
+    definition:
+      it: "Quante strade nuove si aprono, in media, da ogni posto. È il numero che si moltiplica a ogni passo."
+      en: "How many new roads open, on average, from each place. It is the number that multiplies at every step."
+  golosa:
+    name:
+      it: Ricerca golosa
+      en: Greedy search
+    definition:
+      it: "Guarda per primo il posto con la stima più bassa, senza contare la strada già fatta. È rapida, ma non promette la strada più corta."
+      en: "It first looks at the place with the lowest estimate, without counting the road already walked. It is quick, but does not promise the shortest road."
+  ammissibile:
+    name:
+      it: Stima ammissibile
+      en: Admissible estimate
+    definition:
+      it: "Una stima che non supera mai la distanza vera dall’arrivo. Può essere più bassa, mai più alta."
+      en: "An estimate that never exceeds the true distance to the goal. It may be lower, never higher."
+needs:
+  - fatti-e-regole
+evolvesFrom: fatti-e-regole
+sources:
+  - title: "OpenStreetMap: copyright and licence (ODbL)"
+    url: https://www.openstreetmap.org/copyright
+    kind: dataset
+    checked: 2026-12-23
+  - title: "A note on two problems in connexion with graphs (Dijkstra, 1959)"
+    url: https://doi.org/10.1007/BF01386390
+    kind: paper
+    checked: 2026-12-23
+  - title: "A Formal Basis for the Heuristic Determination of Minimum Cost Paths (Hart, Nilsson, Raphael, 1968)"
+    url: https://doi.org/10.1109/TSSC.1968.300136
+    kind: paper
+    checked: 2026-12-23
+  - title: "Shakey (Computer History Museum)"
+    url: https://www.computerhistory.org/revolution/artificial-intelligence-robotics/13/289
+    kind: docs
+    checked: 2026-12-23
+  - title: "ARA*: Anytime A* with Provable Bounds on Sub-Optimality (Likhachev, Gordon, Thrun, 2003)"
+    url: https://proceedings.neurips.cc/paper_files/paper/2003/file/ee8fe9093fbbb687bef15a38facc44d2-Paper.pdf
+    kind: paper
+    checked: 2026-12-23
+  - title: "A089473: configurations of the 8-puzzle at each number of moves (OEIS)"
+    url: https://oeis.org/A089473
+    kind: dataset
+    checked: 2026-12-23
+  - title: "astar_path, NetworkX 3.7 documentation"
+    url: https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.shortest_paths.astar.astar_path.html
+    kind: docs
+    checked: 2026-12-23
+  - title: "GraphHopper, repository"
+    url: https://github.com/graphhopper/graphhopper
+    kind: docs
+    checked: 2026-12-23
+  - title: "Recast Navigation, repository"
+    url: https://github.com/recastnavigation/recastnavigation
+    kind: docs
+    checked: 2026-12-23
+  - title: "Introducing NNUE Evaluation (Stockfish, 2020)"
+    url: https://stockfishchess.org/blog/2020/introducing-nnue-evaluation/
+    kind: docs
+    checked: 2026-12-23
+checked: 2026-12-23

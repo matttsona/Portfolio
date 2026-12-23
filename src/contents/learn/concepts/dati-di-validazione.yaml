@@ -1,0 +1,7 @@
+name:
+  it: Dati di validazione
+  en: Validation set
+reminder:
+  it: "I dati su cui confronti più versioni di un modello, per scegliere la migliore. Il modello non impara da loro."
+  en: "The data you use to compare several versions of a model and choose the best. The model does not learn from them."
+home: valutare-un-modello

@@ -1,0 +1,94 @@
+---
+// A question for Claude about this lesson. No official source says that a claude.ai web address can carry a prompt
+// (checked 2026-12-22: only the desktop app’s claude:// links are documented), so the text is copied and the chat
+// opened: scripts/learn/ask-ai.ts. The text is on the page, whole, before anything happens; it holds the lesson’s
+// title, its topic, the language and what the reader typed. Without JavaScript it is there to copy by hand.
+import type { Lesson } from "../../contents/learn/catalogue";
+import { learn } from "../../i18n/pages/learn";
+import Localized from "../manifest/Localized.astro";
+import PageButton from "../manifest/PageButton.astro";
+
+interface Props {
+  lesson: Lesson;
+}
+const { title, summary } = Astro.props.lesson;
+const prompt = {
+  it: `Sto studiando una lezione introduttiva sull’intelligenza artificiale.\nTitolo: ${title.it}\nArgomento: ${summary.it}\nRispondi in italiano.`,
+  en: `I am studying an introductory lesson on artificial intelligence.\nTitle: ${title.en}\nTopic: ${summary.en}\nAnswer in English.`,
+};
+---
+
+<section class="after" aria-labelledby="lesson-ask" data-ask>
+  <h2 id="lesson-ask"><Localized {...learn("ask.title")} /></h2>
+  <div class="field">
+    <label for="lesson-question"><Localized {...learn("ask.question")} /></label>
+    <textarea id="lesson-question" rows="3" maxlength="1000" autocomplete="off" data-ask-question></textarea>
+  </div>
+  <p class="label"><Localized {...learn("ask.copied")} /></p>
+  <p class="prompt" data-locale="it" data-ask-prompt>{prompt.it}<span data-ask-typed="La mia domanda: "></span></p>
+  <p class="prompt" data-locale="en" data-ask-prompt>{prompt.en}<span data-ask-typed="My question: "></span></p>
+  <p class="note"><Localized {...learn("ask.note")} /></p>
+  <PageButton href="https://claude.ai/new" target="_blank" rel="noopener noreferrer" data-ask-go>
+    <span class="with-script"><Localized {...learn("ask.go")} /></span><span class="without-script"><Localized {...learn("ask.goPlain")} /></span>
+  </PageButton>
+  <p class="status" role="status">
+    <span data-ask-status="done" hidden><Localized {...learn("ask.done")} /></span>
+    <span data-ask-status="failed" hidden><Localized {...learn("ask.failed")} /></span>
+  </p>
+</section>
+
+<style>
+  .field,
+  .prompt,
+  .note {
+    max-width: 68ch;
+  }
+  label,
+  .label {
+    display: block;
+    margin: 0 0 0.5rem;
+    font-weight: 700;
+  }
+  textarea {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0 0 1.5rem;
+    padding: 0.75rem 0.875rem;
+    border: 1px solid var(--muted);
+    border-radius: 0;
+    background: transparent;
+    color: var(--foreground);
+    font-size: 1rem;
+    line-height: 1.5;
+    resize: vertical;
+  }
+  .prompt {
+    margin: 0 0 1rem;
+    padding: 0.875rem 1rem;
+    border-left: 1px solid var(--muted);
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+  .note {
+    margin: 0 0 1.25rem;
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+  .status {
+    min-height: 1lh;
+    margin: 0.875rem 0 0;
+  }
+  .without-script {
+    display: none;
+  }
+  @media (scripting: none) {
+    .field,
+    .with-script {
+      display: none;
+    }
+    .without-script {
+      display: inline;
+    }
+  }
+</style>

@@ -1,0 +1,155 @@
+---
+// A formula: first in words, then in signs (MathML, in the slot), then what each sign stands for. An element
+// with data-symbol="k" in the MathML, the legend entry "k", the code and the drawing light up together
+// (scripts/learn/kit/symbols.ts); the legend entries are buttons, for the keyboard and for a thumb.
+import { localize, t } from "../../i18n";
+import BackToRecap from "./BackToRecap.astro";
+
+interface Props {
+  /** The whole formula as a sentence, before any sign. */
+  words: string;
+  /** Every symbol of the formula, in order: its sign (Unicode: "xᵢ", "ŷ") and what it is, in words. */
+  legend: { symbol: string; sign: string; text: string }[];
+}
+const { words, legend } = Astro.props;
+---
+
+<div class="formula" role="group" {...localize("learnKit.formula", "aria-label")}>
+  <p class="label" aria-hidden="true" {...localize("learnKit.formula")}>{t("learnKit.formula")}</p>
+  <p class="words">{words}</p>
+  <div class="signs"><slot /></div>
+  <ul class="legend" {...localize("learnKit.legend", "aria-label")}>
+    {
+      legend.map(({ symbol, sign, text }) => (
+        <li>
+          <button type="button" data-symbol={symbol} data-sign aria-pressed="false">
+            <span class="sign">{sign}</span>
+            <span>{text}</span>
+          </button>
+          <BackToRecap to={`sign.${symbol}`} />
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<style>
+  .formula {
+    margin: 2.5rem 0;
+    border: 1px solid var(--line);
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+  .formula .label {
+    margin: 0;
+    padding: 1.25rem 1.25rem 0.5rem;
+    color: var(--muted);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+  .formula .words {
+    max-width: 68ch;
+    margin: 0;
+    padding: 0 1.25rem;
+    font-size: 1.0625rem;
+  }
+  .formula .signs {
+    padding: 1.5rem 1.25rem;
+    overflow-x: auto;
+    font-size: clamp(1.375rem, 1.1rem + 1.4vw, 1.875rem);
+    line-height: 1.2;
+  }
+  /* A font with the signs that grow, and room between the cells of a case by case. */
+  .formula .signs :global(math) {
+    font-family: "Cambria Math", "STIX Two Math", math, serif;
+  }
+  .formula .signs :global(mtd) {
+    padding: 0.2em 0.35em;
+  }
+  .formula .signs :global([data-symbol]) {
+    padding: 0.1em 0.15em;
+    cursor: pointer;
+  }
+  .formula .legend {
+    /* (A lesson's lists stop at the length of its lines.) */
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .formula .legend li {
+    margin: 0;
+    border-top: 1px solid var(--line);
+  }
+  .formula .legend button {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    align-items: baseline;
+    width: 100%;
+    min-height: 44px;
+    margin: 0;
+    padding: 0.625rem 1.25rem;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+  }
+  /* Come to from the definitions at the end of the lesson. */
+  .formula .legend button {
+    scroll-margin-top: 5rem;
+  }
+  .formula .legend button:target {
+    box-shadow: inset 3px 0 0 var(--foreground);
+  }
+  .formula .legend button:target + :global(.to-recap) {
+    display: block;
+    width: fit-content;
+    margin: 0;
+    padding: 0.25rem 1.25rem 0.75rem;
+  }
+  .formula .sign {
+    font-family: "Cambria Math", "STIX Two Math", math, serif;
+    font-size: 1.25rem;
+    font-style: italic;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .formula .legend button:focus-visible {
+    outline: 2px solid var(--foreground);
+    outline-offset: -2px;
+  }
+  /* Lit: the ink and the paper change places. The same mark in the code (CodePanel) and in a drawing's key. */
+  :global([data-learn] [data-symbol][data-lit]) {
+    background: var(--foreground);
+    color: var(--background);
+  }
+  .formula .legend button[data-lit] {
+    background: var(--foreground);
+  }
+  .formula .legend button[data-lit]:focus-visible {
+    outline-color: var(--background);
+    outline-offset: -4px;
+  }
+  @media (max-width: 767.98px) {
+    .formula .label {
+      padding: 1rem 1rem 0.5rem;
+    }
+    .formula .words {
+      padding: 0 1rem;
+    }
+    .formula .signs {
+      padding: 1.25rem 0.5rem;
+    }
+    .formula .legend button {
+      grid-template-columns: 4.125rem minmax(0, 1fr);
+      padding-inline: 1rem;
+    }
+    .formula .sign {
+      font-size: 1.125rem;
+    }
+  }
+</style>

@@ -1,0 +1,7 @@
+name:
+  it: Validazione incrociata
+  en: Cross-validation
+reminder:
+  it: "Dividere i dati in k gruppi e fare k giri: in ognuno un gruppo giudica il modello che ha imparato dagli altri. Si guarda la media dei k errori."
+  en: "Splitting the data into k groups and going through k rounds: in each, one group judges the model learned from the others. What counts is the mean of the k errors."
+home: valutare-un-modello

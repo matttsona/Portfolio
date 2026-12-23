@@ -1,0 +1,7 @@
+name:
+  it: Deviazione standard
+  en: Standard deviation
+reminder:
+  it: "La distanza tipica dei valori dalla loro media: la radice della media dei quadrati delle distanze. Ha la stessa unità dei valori."
+  en: "The typical distance of the values from their mean: the root of the mean of the squared distances. It has the same unit as the values."
+home: k-means

@@ -1,0 +1,48 @@
+---
+// The page of one lesson (/learn/ai/<course>/<lesson>). What a lesson's text can use is in `components`.
+import { getCatalogue, getLessonTexts } from "../../contents/learn/query";
+import type { LessonId } from "../../contents/learn/schema";
+import Layout from "../../layouts/Layout.astro";
+import BodyH3 from "../manifest/BodyH3.astro";
+import BodyH4 from "../manifest/BodyH4.astro";
+import AskAi from "./AskAi.astro";
+import CodePanel from "./CodePanel.astro";
+import Concept from "./Concept.astro";
+import CourseTitle from "./CourseTitle.astro";
+import Deepen from "./Deepen.astro";
+import Demo from "./Demo.astro";
+import En from "./En.astro";
+import Exercise from "./Exercise.astro";
+import Formula from "./Formula.astro";
+import InPractice from "./InPractice.astro";
+import LessonLayout from "./LessonLayout.astro";
+import LessonNav from "./LessonNav.astro";
+import LessonTitle from "./LessonTitle.astro";
+import Library from "./Library.astro";
+import Lineage from "./Lineage.astro";
+import Sources from "./Sources.astro";
+import Term from "./Term.astro";
+import UsedBy from "./UsedBy.astro";
+
+interface Props {
+  id: LessonId;
+}
+const { id } = Astro.props;
+const lesson = (await getCatalogue()).lesson(id);
+const { it, en } = await getLessonTexts(id);
+// Only the sections ("##") keep an id, given by the layout: the smaller headings of the two languages could clash.
+const components = { h3: BodyH3, h4: BodyH4, Concept, Demo, Deepen, En, Formula, CodePanel, Exercise, InPractice, Library, Term, LessonTitle, CourseTitle };
+const title = { it: `${lesson.title.it} | Matteo Sonaglioni`, en: `${lesson.title.en} | Matteo Sonaglioni` };
+---
+
+<Layout title={title} description={lesson.summary} scroller>
+  <LessonLayout lesson={lesson}>
+    <it.Content slot="it" components={components} />
+    <en.Content slot="en" components={components} />
+    <AskAi lesson={lesson} />
+    <Sources lesson={lesson} />
+    <UsedBy lesson={lesson} />
+    <Lineage lesson={lesson} />
+    <LessonNav lesson={lesson} />
+  </LessonLayout>
+</Layout>

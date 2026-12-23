@@ -1,0 +1,5 @@
+title: { it: Basi, en: Basics }
+description: { it: Regole che imparano dai dati., en: Rules that learn from data. }
+position: 1
+lessons: [regola, errore, foglia, vecchia]
+moved: [kernel]

@@ -1,0 +1,7 @@
+name:
+  it: Accuratezza
+  en: Accuracy
+reminder:
+  it: "La quota di risposte giuste su tutte le risposte. Se una classe è rara può essere alta anche per un modello che non la trova mai."
+  en: "The share of right answers among all answers. When a class is rare it can be high even for a model that never finds it."
+home: tipi-di-errore

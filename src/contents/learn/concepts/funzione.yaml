@@ -1,0 +1,7 @@
+name:
+  it: Funzione
+  en: Function
+reminder:
+  it: "Un pezzo di codice con un nome: riceve dei valori e restituisce un risultato."
+  en: "A piece of code with a name: it takes some values and returns a result."
+home: che-cos-e-un-modello

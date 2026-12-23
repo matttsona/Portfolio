@@ -1,0 +1,7 @@
+name:
+  it: Generalizzazione
+  en: Generalisation
+reminder:
+  it: "La capacità di un modello di rispondere bene su dati che non ha mai visto."
+  en: "How well a model answers on data it has never seen."
+home: valutare-un-modello

@@ -1,0 +1,52 @@
+---
+// The lesson's sources, each with the day it was last checked.
+import type { Lesson } from "../../contents/learn/catalogue";
+import { learn, learnDate } from "../../i18n/pages/learn";
+import Localized from "../manifest/Localized.astro";
+
+interface Props {
+  lesson: Lesson;
+}
+const { sources } = Astro.props.lesson;
+---
+
+{
+  sources.length > 0 && (
+    <section class="after" aria-labelledby="lesson-sources">
+      <h2 id="lesson-sources"><Localized {...learn("sources")} /></h2>
+      <ul>
+        {sources.map(({ title, lang, url, kind, checked }) => (
+          <li>
+            <a href={url} target="_blank" rel="noopener noreferrer" lang={lang}>{title}</a>
+            <span class="meta"><Localized {...learn(`kind.${kind}`)} />, <Localized {...learn("checked")} /> <Localized {...learnDate(checked)} /></span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+<style>
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    display: grid;
+    gap: 0.125rem;
+    justify-items: start;
+    padding-block: 0.625rem;
+    line-height: 1.5;
+  }
+  a {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    overflow-wrap: anywhere;
+  }
+  .meta {
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+</style>

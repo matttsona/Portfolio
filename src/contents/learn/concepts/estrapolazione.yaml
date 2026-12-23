@@ -1,0 +1,7 @@
+name:
+  it: Estrapolazione
+  en: Extrapolation
+reminder:
+  it: "Usare un modello su valori fuori da quelli con cui ha imparato. Risponde lo stesso, ma nessun dato sostiene la risposta."
+  en: "Using a model on values outside those it learned from. It answers all the same, but no data support the answer."
+home: regressione-lineare

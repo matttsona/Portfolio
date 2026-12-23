@@ -1,0 +1,7 @@
+name:
+  it: Residuo
+  en: Residual
+reminder:
+  it: "Il valore vero meno quello previsto. È positivo se il modello ha risposto troppo poco, negativo se ha risposto troppo."
+  en: "The true value minus the predicted one. It is positive if the model answered too little, negative if it answered too much."
+home: regressione-lineare

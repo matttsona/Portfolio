@@ -1,0 +1,7 @@
+name:
+  it: Radice dell’errore quadratico medio (RMSE)
+  en: Root mean squared error (RMSE)
+reminder:
+  it: "Si fa la media dei quadrati dei residui, poi la radice quadrata. Ha la stessa unità di ciò che si prevede, e gli errori grandi pesano di più."
+  en: "Take the mean of the squared residuals, then the square root. It has the same unit as what is predicted, and large errors weigh more."
+home: regressione-lineare

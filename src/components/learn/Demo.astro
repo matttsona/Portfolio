@@ -1,0 +1,16 @@
+---
+// A demo in a lesson's text: <Demo id="threshold" title="…">What it shows and what to do.</Demo>, for the module
+// lessons/<lesson>/demos/threshold/index.ts. `manual`: something to try by hand, with no steps. It is the kit's frame;
+// the short id is what the build checks (contents/learn/checks.ts).
+import DemoFrame from "./DemoFrame.astro";
+
+interface Props {
+  id: string;
+  title: string;
+  manual?: boolean;
+}
+const { id, title, manual } = Astro.props;
+if (!title) throw new Error(`<Demo id="${id}">: the title is missing`);
+---
+
+<DemoFrame demo={`${Astro.params.lesson}/${id}`} title={title} manual={manual}><slot /></DemoFrame>

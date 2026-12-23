@@ -1,0 +1,568 @@
+import model from "./model.ts?raw";
+
+Finora ogni esempio aveva la sua risposta: la specie del pinguino, le bici noleggiate. Qui le risposte non ci sono. Hai solo misure, e una domanda: ci sono dei gruppi? In questa lezione li cerca un metodo che si chiama k-means, con due mosse ripetute. Nessuno potrà dirti «giusto» o «sbagliato», e questo cambia anche il modo di leggere il risultato.
+
+## Prova a mano
+
+Ecco dodici pinguini veri, misurati in Antartide. Di ognuno abbiamo due numeri, arrotondati al millimetro: la lunghezza della pinna e quella del becco. La specie qualcuno l’aveva annotata, ma noi la nascondiamo.
+
+| Pinguino | Pinna, mm | Becco, mm |
+| --- | --- | --- |
+| 1 | 187 | 36 |
+| 2 | 190 | 39 |
+| 3 | 195 | 36 |
+| 4 | 185 | 39 |
+| 5 | 193 | 35 |
+| 6 | 217 | 46 |
+| 7 | 218 | 48 |
+| 8 | 230 | 52 |
+| 9 | 212 | 49 |
+| 10 | 228 | 56 |
+| 11 | 221 | 48 |
+| 12 | 228 | 51 |
+
+Vogliamo dividerli in due gruppi. Ogni gruppo ha un <Term id="centro">centro</Term>, un punto che lo rappresenta, e ogni pinguino va con il centro più vicino. Metti tu i due centri.
+
+<Demo id="a-mano" title="Due centri fra dodici pinguini" manual>
+Ogni segno è un pinguino: più è a destra, più la pinna è lunga; più è in alto, più è lungo il becco. I due dischi numerati sono i centri. Trascinali, o usa i cursori. Il filo unisce ogni pinguino al suo centro, e la forma dice in che gruppo è finito.
+</Demo>
+
+<Exercise id="low" kind="goal" demo="a-mano" goal="low">
+Porta il totale sotto 450. Il totale scende quando i fili si accorciano.
+
+  <p slot="explain">Un centro va in mezzo ai cinque pinguini con la pinna corta, l’altro in mezzo ai sette con la pinna lunga. Il totale più basso è 426, con i centri a (190; 37) e (222; 50). Fra poco vedrai che sono due medie.</p>
+</Exercise>
+
+Qui manca qualcosa a cui eri abituato: l’<Concept id="etichetta">etichetta</Concept>. I due modi di imparare hanno un nome.
+
+- <Term id="apprendimento-supervisionato">Apprendimento supervisionato</Term>: gli esempi hanno l’etichetta, cioè la risposta giusta. Il modello confronta e si corregge. Fin qui, nel corso, è sempre stato così.
+- <Term id="apprendimento-non-supervisionato">Apprendimento non supervisionato</Term>: le etichette non ci sono. Si cerca una struttura nei dati, e nessuna risposta giusta dice se è quella buona.
+
+Cercare gruppi è il caso più comune del secondo tipo. Si chiama <Term id="clustering">clustering</Term>, dall’inglese «<En>cluster</En>», cioè «grappolo»: dividere i dati in modo che quelli dello stesso gruppo si somiglino.
+
+<Exercise
+  id="which" kind="choice"
+  options={[
+    { id: "price", text: "Prevedere il prezzo di una casa, da mille case già vendute", why: "Il prezzo pagato è l’etichetta: per ogni casa venduta la risposta giusta si conosce." },
+    { id: "songs", text: "Dividere mille canzoni in dieci gruppi simili, dal ritmo e dal volume", right: true },
+    { id: "spam", text: "Riconoscere la posta indesiderata, da messaggi già segnati a mano", why: "I segni messi a mano sono etichette." },
+  ]}
+>
+Quale di questi compiti è non supervisionato?
+
+  <p slot="explain">Per le canzoni nessuno ha scritto il gruppo giusto. Il programma ne propone dieci, e sta a te capire se hanno un senso.</p>
+</Exercise>
+
+## Il quadrato della distanza
+
+Che cosa vuol dire «vicino», con due misure? Prendi la differenza fra le pinne e quella fra i becchi. Fai il quadrato di tutte e due, e somma.
+
+Il pinguino (195; 36) e il centro (190; 37) distano 5 mm in pinna e 1 mm in becco. Il quadrato della distanza è 5 × 5 + 1 × 1 = 26. È il teorema di Pitagora: 26 è il quadrato del filo teso fra i due punti. Nel disegno un millimetro è lungo uguale nelle due direzioni, quindi il filo più corto è davvero la distanza più piccola.
+
+Il totale somma questi quadrati, uno per pinguino. Somiglia alla <Concept id="minimi-quadrati">somma dei quadrati</Concept> della retta, ma qui la distanza è dal centro del gruppo. Si chiama <Term id="inerzia">inerzia</Term>; noi continueremo a dire «totale». Più è basso, più i gruppi sono stretti intorno ai loro centri.
+
+<Exercise id="distance" kind="number" answer={41}>
+Un pinguino è a (193; 35), un centro a (197; 40). Quanto vale il quadrato della distanza?
+
+  <p slot="explain">Le differenze sono 4 in pinna e 5 in becco: 4 × 4 + 5 × 5 = 16 + 25 = 41.</p>
+</Exercise>
+
+## Due mosse, ripetute
+
+A mano hai spostato i centri guardando il disegno. <Term id="k-means">K-means</Term> ci arriva da solo. La `k` è il numero di gruppi, che scegli tu; «<En>means</En>» vuol dire «medie».
+
+1. Prendi `k` centri di partenza, per esempio `k` punti estratti a caso.
+2. Assegna: ogni punto va al centro più vicino.
+3. Sposta: ogni centro va alla media del suo gruppo.
+4. Ripeti dal passo 2, finché nessun punto cambia gruppo.
+
+Partiamo apposta da una posizione cattiva: i due centri sono tutti e due fra le pinne lunghe, uno accanto all’altro.
+
+<Demo id="passi" title="Ogni distanza, ogni media">
+Nel primo giro i pinguini si presentano uno alla volta; nei seguenti tutti insieme, e il cerchio segna chi cambia gruppo. I quadratini vuoti sono le partenze, la linea è la strada fatta da ogni centro. Sotto trovi le distanze al quadrato e i totali. Poi riprova con la partenza «Lontani».
+</Demo>
+
+Nel primo giro il centro 1 prende dieci pinguini, il centro 2 solo due. Le medie però sono 204,6 e 229 mm di pinna: il centro 1 si è mosso verso sinistra. Nel giro seguente tre pinguini si trovano più vicini al centro 2, e cambiano gruppo. E così via.
+
+| Giro | Dopo «assegna» | Dopo «sposta» |
+| --- | --- | --- |
+| 1 | 8875 | 2700,5 |
+| 2 | 1846,35 | 1266 |
+| 3 | 786 | 426 |
+| 4 | 426 | nessuno cambia: fine |
+
+Sono i due gruppi che avevi trovato a mano. Con la partenza «Lontani» bastano due giri, e il risultato è lo stesso.
+
+## Perché si ferma
+
+Leggi i totali della tabella nell’ordine: non salgono mai. Non è fortuna.
+
+- Quando assegni, i centri stanno fermi. Ogni punto sceglie il quadrato più piccolo fra quelli possibili, quindi il suo pezzo di totale può solo scendere o restare uguale.
+- Quando sposti, i gruppi stanno fermi. La media è il punto con la somma dei quadrati più bassa, quindi anche qui il totale può solo scendere o restare uguale.
+
+Finché qualcosa cambia, il totale scende. Allora una divisione già lasciata non può tornare, perché aveva un totale più alto. E i modi di dividere dodici punti in due gruppi sono tanti, ma non infiniti. Prima o poi l’algoritmo si ferma.
+
+Attenzione a che cosa abbiamo detto. Si ferma sempre, ma non sempre nel posto migliore. Ci torneremo.
+
+<Exercise
+  id="rise" kind="choice"
+  options={[
+    { id: "normal", text: "È normale: ogni tanto il totale risale", why: "Nessuna delle due mosse può alzarlo." },
+    { id: "start", text: "La partenza era sfortunata", why: "Una cattiva partenza può portare a un totale finale alto, ma non a una risalita." },
+    { id: "bug", text: "C’è un errore nel programma", right: true },
+  ]}
+>
+Un programma scrive il totale dopo ogni mossa: 900, 640, 655. Che cosa ne pensi?
+
+  <p slot="explain">Il totale non può salire, né quando si assegna né quando si sposta. È un controllo utile: se vedi una risalita, da qualche parte il codice sbaglia.</p>
+</Exercise>
+
+<Deepen title="Perché proprio la media">
+
+Prendi le cinque pinne corte: 187, 190, 195, 185 e 193. La media è 190. I quadrati delle distanze da 190 sono 9 + 0 + 25 + 25 + 9 = 68.
+
+Sposta il centro a 192: 25 + 4 + 9 + 49 + 1 = 88. Sono 20 in più, cioè 5 punti per 2 × 2. Non è un caso: per qualunque centro,
+
+> somma dei quadrati = somma dalla media + numero di punti × quadrato dello spostamento
+
+L’ultimo pezzo non è mai negativo, ed è zero solo sulla media. Il motivo è che le distanze dalla media, con il loro segno, si annullano: −3 + 0 + 5 − 5 + 3 = 0. Per i becchi vale lo stesso, e i due conti si sommano.
+
+Con una distanza diversa dal quadrato, la media non sarebbe più il punto giusto. Quadrati e medie vanno insieme.
+
+</Deepen>
+
+<Deepen title="Un centro senza punti">
+
+Se un centro parte lontano da tutti, può restare senza pinguini, e la media di nessun numero non esiste. Il nostro codice in quel caso lo lascia dov’è. Puoi provarlo più avanti, nel riquadro del codice, con le partenze 205 e 200 per la pinna, 46 e 60 per il becco.
+
+Altri programmi spostano il centro vuoto sul punto più lontano dal proprio centro. È quello che fa scikit-learn.
+
+</Deepen>
+
+## La formula
+
+I segni sono pochi, e le lettere sono le iniziali delle parole.
+
+- `pᵢ` è il punto numero `i`, con le sue due misure insieme.
+- `gᵢ` è il gruppo in cui sta quel punto: un numero da 1 a `k`.
+- `c` è un centro, con le sue due misure. `c` con una `g` in basso è il centro del gruppo `g`.
+- `‖p − c‖²` è il quadrato della distanza fra `p` e `c`: il conto che hai fatto prima. Le doppie sbarre si leggono «distanza», e il ² dice di farne il quadrato.
+- `argmin` e Σ li conosci: «quello a cui corrisponde il valore più basso», e la somma.
+
+<Demo id="simboli" title="Ogni simbolo al suo posto" manual>
+Scegli un pinguino e guarda il suo centro. Il tratteggio è la differenza in pinna e in becco, la linea piena la distanza. Poi tocca un simbolo nelle formule qui sotto: si accende anche in questo disegno.
+</Demo>
+
+La prima formula è la mossa «assegna».
+
+<Formula
+  words="Il gruppo del punto i è quello del centro da cui il quadrato della distanza è più piccolo."
+  legend={[
+    { symbol: "g", sign: "gᵢ", text: "il gruppo a cui va il punto i" },
+    { symbol: "argmin", sign: "argmin", text: "fra tutti i gruppi g, quello con il valore più basso di ciò che segue" },
+    { symbol: "p", sign: "pᵢ", text: "il punto i: la pinna e il becco del pinguino i" },
+    { symbol: "c", sign: "c con g", text: "il centro del gruppo g" },
+    { symbol: "d", sign: "‖ ‖²", text: "il quadrato della distanza: differenza in pinna al quadrato, più differenza in becco al quadrato" },
+  ]}
+>
+  <math display="block" style="font-size: min(1em, 5.4vw)"><msub data-symbol="g"><mi>g</mi><mi>i</mi></msub><mo>=</mo><munder><mi data-symbol="argmin" mathvariant="normal">argmin</mi><mi>g</mi></munder><msup data-symbol="d"><mrow><mo>‖</mo><msub data-symbol="p"><mi>p</mi><mi>i</mi></msub><mo>−</mo><msub data-symbol="c"><mi>c</mi><mi>g</mi></msub><mo>‖</mo></mrow><mn>2</mn></msup></math>
+</Formula>
+
+La seconda è la mossa «sposta».
+
+<Formula
+  words="Il centro del gruppo g è la somma dei punti di quel gruppo, divisa per quanti sono."
+  legend={[
+    { symbol: "c", sign: "c con g", text: "il nuovo centro del gruppo g" },
+    { symbol: "n", sign: "n con g", text: "quanti punti ci sono nel gruppo g. 1 diviso n, davanti alla somma, è come dividere la somma per n" },
+    { symbol: "g", sign: "gᵢ = g", text: "sotto la somma: si prendono solo i punti i che stanno nel gruppo g" },
+    { symbol: "p", sign: "pᵢ", text: "il punto i. Si sommano le pinne fra loro e i becchi fra loro" },
+  ]}
+>
+  <math display="block"><msub data-symbol="c"><mi>c</mi><mi>g</mi></msub><mo>=</mo><mfrac><mn>1</mn><msub data-symbol="n"><mi>n</mi><mi>g</mi></msub></mfrac><munder><mo>∑</mo><mrow data-symbol="g"><msub><mi>g</mi><mi>i</mi></msub><mo>=</mo><mi>g</mi></mrow></munder><msub data-symbol="p"><mi>p</mi><mi>i</mi></msub></math>
+</Formula>
+
+La terza è il totale, quello che le due mosse abbassano.
+
+<Formula
+  words="Il totale è la somma, su tutti i punti, del quadrato della distanza dal centro del proprio gruppo."
+  legend={[
+    { symbol: "T", sign: "T", text: "il totale dei quadrati, cioè l’inerzia" },
+    { symbol: "sum", sign: "Σ", text: "la somma su tutti i punti, da 1 a 12" },
+    { symbol: "d", sign: "‖ ‖²", text: "il quadrato della distanza" },
+    { symbol: "p", sign: "pᵢ", text: "il punto i" },
+    { symbol: "c", sign: "c con gᵢ", text: "il centro del gruppo in cui sta il punto i" },
+  ]}
+>
+  <math display="block" style="font-size: min(1em, 5.4vw)"><mi data-symbol="T">T</mi><mo>=</mo><munder><mo data-symbol="sum">∑</mo><mi>i</mi></munder><msup data-symbol="d"><mrow><mo>‖</mo><msub data-symbol="p"><mi>p</mi><mi>i</mi></msub><mo>−</mo><msub data-symbol="c"><mi>c</mi><msub><mi>g</mi><mi>i</mi></msub></msub><mo>‖</mo></mrow><mn>2</mn></msup></math>
+</Formula>
+
+Alla fine, sui dodici pinguini: 10 + 4 + 26 + 29 + 13 + 41 + 20 + 68 + 101 + 72 + 5 + 37 = 426. Nei libri trovi spesso `x` per i punti e la lettera greca μ, «mu», per i centri. Il conto è lo stesso.
+
+## Il codice
+
+Le animazioni usano queste funzioni. La prima fa il quadrato della distanza. Un punto ha due numeri, `x` e `y`. Scrivi `p.x` per prendere la `x` di `p`: è la pinna. Con `p.y` prendi il becco. Qui `y` non è un’etichetta, è solo la seconda misura.
+
+<CodePanel demo="codice" title="Il quadrato della distanza" source={model} region="squared" symbols={{ p: "p", c: "c", squared: "d" }} />
+
+La seconda è «assegna». Parte dal primo centro, che nel codice ha il numero 0. Poi guarda gli altri, e ogni volta che ne trova uno più vicino lo tiene in `best`. A pari distanza resta il primo trovato.
+
+<CodePanel demo="codice" title="Il centro più vicino" source={model} region="nearest" symbols={{ p: "p", best: "g", squared: "d" }} />
+
+La terza è «sposta», per un gruppo solo. Passa da tutti i punti, somma quelli del gruppo `g` e li conta in `n`. Il segno `===` chiede se due valori sono uguali. Se il gruppo è vuoto, il centro resta dov’era: `old`.
+
+<CodePanel demo="codice" title="La media di un gruppo" source={model} region="centre" symbols={{ points: "p", n: "n" }} />
+
+L’ultima mette insieme le due mosse.
+
+- `[...start]` è una copia della lista delle partenze: i centri si muoveranno, le partenze no.
+- `points.map(() => -1)` prepara una lista lunga come i punti, piena di −1: nessuno ha ancora un gruppo.
+- `while (changed)` ripete le righe fra graffe finché `changed` è vero. A ogni giro lo si mette a falso, e torna vero se almeno un punto cambia gruppo. Il segno `!==` vuol dire «diverso da».
+- `function*` e `yield` servono all’animazione, per fermarsi dopo ogni mossa.
+
+<CodePanel demo="codice" title="K-means" source={model} region="means" symbols={{ points: "p", centres: "c", groups: "g" }} />
+
+Questi sono i dati. Le prime due liste sono i pinguini, le ultime due i centri di partenza: lo stesso posto nelle due liste è lo stesso punto.
+
+<CodePanel
+  demo="codice" title="I dodici punti e le partenze" source={model} region="data"
+  params={[
+    { name: "flipper", least: 12, most: 12, min: 180, max: 234, label: "Pinne", hint: "In flipper servono 12 numeri fra 180 e 234, separati da virgole." },
+    { name: "bill", least: 12, most: 12, min: 32, max: 58, label: "Becchi", hint: "In bill servono 12 numeri fra 32 e 58, separati da virgole." },
+    { name: "startFlipper", least: 1, most: 4, min: 180, max: 234, label: "Pinne dei centri di partenza", hint: "In startFlipper servono da 1 a 4 numeri fra 180 e 234, separati da virgole." },
+    { name: "startBill", least: 1, most: 4, min: 32, max: 60, label: "Becchi dei centri di partenza", hint: "In startBill servono da 1 a 4 numeri fra 32 e 60, separati da virgole." },
+  ]}
+/>
+
+<Demo id="codice" title="Il codice sui tuoi punti">
+Cambia i numeri nel riquadro: i gruppi si ricalcolano subito. Se le due liste delle partenze hanno lunghezze diverse, contano solo i centri completi. Il tratteggio è il confine fra un gruppo e l’altro, dove due centri sono alla stessa distanza.
+</Demo>
+
+<Exercise id="three" kind="goal" demo="codice" goal="three">
+Aggiungi un terzo centro di partenza e arriva a un totale sotto 150. Serve un numero in più in tutte e due le liste delle partenze.
+
+  <p slot="explain">Per esempio 187 per la pinna e 36 per il becco. I sette pinguini con la pinna lunga si dividono in quattro e tre, e il totale scende da 426 a 145,42.</p>
+</Exercise>
+
+## La scala decide
+
+Passiamo a tutti i pinguini con le due misure: 342. Proviamo con tre gruppi; perché tre, lo discutiamo più avanti. Le misure sono in millimetri. E se qualcuno avesse scritto il becco in centimetri? I pinguini sarebbero gli stessi.
+
+<Demo id="scala" title="Gli stessi pinguini, scritti in tre modi" manual>
+Il disegno è sempre in millimetri; cambia soltanto che cosa legge l’algoritmo. Le linee sono i confini fra i gruppi. Guarda come si inclinano quando il becco passa in centimetri.
+</Demo>
+
+In centimetri il becco diventa un numero dieci volte più piccolo, e il suo quadrato cento volte. Quasi non conta più: i confini diventano verticali, e a decidere è la pinna. Ventotto pinguini cambiano gruppo per un’unità di misura.
+
+I millimetri non sono la scelta «giusta». Anche lì la pinna pesa di più, perché varia di più. Un rimedio lo conosci: la <Concept id="scala-comune">scala comune</Concept>. Da ogni misura togli la media, poi dividi per la <Term id="deviazione-standard">deviazione standard</Term>, cioè la distanza tipica dalla media. È la radice della media dei quadrati delle distanze.
+
+- La pinna ha media 200,92 mm e deviazione standard 14,04.
+- Il becco ha media 43,92 mm e deviazione standard 5,45.
+
+Un pinguino con la pinna di 215 mm è a (215 − 200,92) / 14,04, circa 1: una distanza tipica sopra la media. Adesso le due misure pesano allo stesso modo, in qualunque unità fossero scritte. Anche questa è una scelta: hai deciso tu che contano uguale.
+
+<Exercise
+  id="scale" kind="choice"
+  options={[
+    { id: "age", text: "L’età", why: "Fra 20 e 80 anni la differenza più grande è 60, e il suo quadrato 3600. Per la spesa si arriva a milioni." },
+    { id: "spend", text: "La spesa", right: true },
+    { id: "both", text: "Tutte e due allo stesso modo", why: "K-means confronta i numeri così come sono. Quelli della spesa sono molto più grandi, quindi pesano molto di più." },
+  ]}
+>
+Un negozio divide i clienti in gruppi con due misure: l’età, fra 20 e 80 anni, e la spesa in un anno, fra 100 e 5000 euro. Non mette niente su una scala comune. Che cosa decide i gruppi?
+
+  <p slot="explain">Due clienti possono distare migliaia di euro, ma al massimo 60 anni. Con i quadrati la spesa copre tutto, e l’età quasi non conta.</p>
+</Exercise>
+
+## Tre gruppi, e poi le specie
+
+Ora l’algoritmo sulla scala comune. I tre centri partono da tre pinguini estratti a caso. Il <Concept id="seme">seme</Concept> dell’estrazione è fisso: con lo stesso numero di sorteggio, ogni lettore vede la stessa cosa.
+
+<Demo id="vero" title="Trecentoquarantadue pinguini">
+Vai avanti fino alla fine, poi cambia il sorteggio e guarda se i gruppi restano gli stessi. Solo alla fine scegli «Specie»: scopri la risposta che l’algoritmo non ha mai visto, con la tabella dei conti.
+</Demo>
+
+I venti sorteggi portano tutti alla stessa divisione, con totale 157,82. E scoprendo le specie si vede che i tre gruppi ci somigliano molto.
+
+| Gruppo | Più presente | Altri |
+| --- | --- | --- |
+| Pinna corta, becco corto | 146 Adelia | 5 |
+| Pinna corta, becco lungo | 59 antartici | 5 |
+| Pinna lunga, becco lungo | 122 papua | 5 |
+
+In ogni gruppo una specie è in netta maggioranza: ci stanno 327 pinguini su 342. In millimetri, senza scala comune, sarebbero stati 287.
+
+Fermati su due cose. La prima: questo controllo qui è possibile solo perché qualcuno le specie le aveva annotate. In un caso vero la tabella non c’è: se avessi le etichette, useresti un metodo supervisionato. La seconda: i gruppi trovati non sono «la verità». K-means non ha scoperto le specie. Ha trovato tre zone in cui le misure si addensano, e in questi dati le zone seguono le specie quasi ovunque. Con altre due misure i gruppi sarebbero stati altri.
+
+## Quando la partenza inganna
+
+Torniamo ai dodici pinguini, con tre centri. Questa volta partono tutti e tre fra le pinne corte.
+
+<Demo id="partenze" title="Tre centri, dove vuoi tu">
+Il risultato è già calcolato. I quadratini vuoti sono le partenze: trascinali, o usa i cursori, e l’algoritmo riparte. Torna indietro con i comandi per rivedere la strada.
+</Demo>
+
+<Exercise id="best" kind="goal" demo="partenze" goal="best">
+Trova una partenza che porti il totale a 145,42.
+
+  <p slot="explain">Metti un centro fra le pinne corte e due fra quelle lunghe. Oppure prova a caso: partendo da tre pinguini diversi, 140 terne su 220 arrivano lì.</p>
+</Exercise>
+
+Con la partenza iniziale il totale si ferma a 371,83. Due centri si dividono i cinque pinguini di sinistra, uno solo deve bastare per i sette di destra. Nessun pinguino ha un centro più vicino del suo, e ogni centro è già nella media: le due mosse non cambiano più niente. È un <Concept id="minimo-locale">minimo locale</Concept>, come quelli della discesa del gradiente.
+
+I rimedi sono due, e si usano insieme.
+
+- Ripetere da più partenze, e tenere il totale più basso.
+- Partire meglio, con <Term id="k-means-plus-plus">k-means++</Term>. Il primo centro è un punto a caso. Ogni altro centro è ancora un punto a caso, ma chi è lontano dai centri già scelti ha più probabilità: in proporzione al quadrato della distanza dal più vicino.
+
+Per vederlo servono più gruppi. Questi punti li abbiamo costruiti noi, con un sorteggio dal seme fisso: nove isole da dodici punti.
+
+<Demo id="sorteggi" title="Nove isole, nove centri">
+Muovi il cursore per cambiare il sorteggio, e confronta i due modi di partire. I quadratini vuoti sono le partenze, i dischi i centri arrivati. Il totale più basso è 28,64: quando è molto più alto, cerca l’isola divisa in due e le isole che si dividono un centro.
+</Demo>
+
+Abbiamo fatto mille sorteggi per ogni modo. Partendo a caso si arriva al totale migliore 122 volte su 1000. Con k-means++, 617. Con k-means++ ripetuto cinque volte, tenendo il migliore, 993.
+
+<Exercise id="chance" kind="number" answer={75} unit="%">
+K-means++ ha già scelto il primo centro. Restano tre punti, e i quadrati delle loro distanze da quel centro sono 1, 4 e 15. Con quale probabilità il secondo centro sarà il terzo punto?
+
+  <p slot="explain">La somma è 1 + 4 + 15 = 20. Il terzo punto ha 15 / 20 = 0,75, cioè il 75%. Gli altri hanno il 5% e il 20%: possono uscire lo stesso, ma è più raro.</p>
+</Exercise>
+
+<Deepen title="Che cosa promette k-means++">
+
+Il vantaggio non è sempre così grande. Sui 342 pinguini con quattro gruppi, il totale arriva entro l’1% dal migliore 419 volte su 1000 partendo a caso, e 457 con k-means++. I gruppi lì si toccano, e una partenza vale quasi l’altra.
+
+C’è però una garanzia, dimostrata nell’articolo del 2007. In media, sui sorteggi, il totale di k-means++ non supera mai un certo multiplo del migliore possibile: 8 × (ln k + 2) volte, dove ln è un <Concept id="logaritmo">logaritmo</Concept> e cresce molto piano. È un limite largo, ma vale per qualunque insieme di dati. Con la partenza a caso una garanzia così non c’è.
+
+Trovare con certezza la divisione migliore, invece, è un problema difficile anche con due soli gruppi: con molti punti e molte misure nessuno conosce un modo rapido.
+
+</Deepen>
+
+## Gruppi che k-means non vede
+
+Qui il problema non è la partenza. Questi punti li abbiamo costruiti con due gruppi evidenti, e di ogni caso prendiamo la soluzione migliore di venti partenze.
+
+<Demo id="forme" title="Due gruppi che vedi anche tu" manual>
+Guarda prima i gruppi come li abbiamo fatti, poi quelli di k-means. Nella frase confronta i due totali.
+</Demo>
+
+In tutti e tre i casi il totale di k-means è più basso di quello dei gruppi veri. L’algoritmo ha fatto bene il suo lavoro: è il voto che non premia quello che vedi tu. Sommare quadrati intorno a un centro vuol dire preferire gruppi tondi e di larghezza simile.
+
+- Due strisce lunghe vengono tagliate a metà: gli estremi di una striscia sono troppo lontani dal suo centro.
+- L’anello ha il centro nel vuoto, proprio dove sta il disco. Un confine dritto non può separarli.
+- Il gruppo grande perde un pezzo. Il totale scende se quei punti passano al centro del gruppo piccolo.
+
+### Un numero copiato male
+
+L’ottavo dei dodici pinguini ha la pinna di 230 mm. Immagina che chi copia i dati scambi due cifre e scriva 320. È un <Concept id="valore-anomalo">valore anomalo</Concept>, e i quadrati gli danno un peso enorme.
+
+<Demo id="lontano" title="Un pinguino che si allontana" manual>
+Muovi la pinna dell’ottavo pinguino verso destra. I due centri sono sempre i migliori possibili, scelti fra tutte le coppie di partenza. Guarda dove va il centro 2.
+</Demo>
+
+<Exercise id="alone" kind="goal" demo="lontano" goal="alone">
+Allontana il pinguino finché si prende un centro tutto per sé.
+
+  <p slot="explain">Succede da 280 mm in su. Lasciarlo nel gruppo costerebbe più che unire tutti gli altri undici. Con 320 il gruppo delle pinne corte e quello delle lunghe diventano uno solo, per colpa di un numero.</p>
+</Exercise>
+
+Prima di cercare gruppi, guarda i dati. Un punto lontanissimo va capito: è un errore da correggere, o un caso vero da studiare a parte?
+
+## Quanti gruppi?
+
+Finora `k` l’abbiamo scelto noi. Il totale non può scegliere al posto nostro: con più centri scende sempre, e con un centro per ogni punto arriva a zero. Ci sono due aiuti.
+
+Il primo è il <Term id="gomito">gomito</Term>. Si disegna il totale per ogni `k`, e si cerca il punto in cui la curva piega: prima ogni gruppo in più toglie molto, dopo toglie poco.
+
+Il secondo è la <Term id="silhouette">silhouette</Term>. Per ogni punto si fanno due medie, con la distanza vera e non con il suo quadrato:
+
+- `a` è la distanza media dagli altri punti del suo gruppo;
+- `b` è la distanza media dai punti del gruppo più vicino fra gli altri.
+
+Il voto è (`b` − `a`) diviso per il più grande dei due. Vicino a 1 il punto è ben dentro il suo gruppo; vicino a 0 è sul confine; sotto zero starebbe meglio dall’altra parte. Poi si fa la media su tutti i punti.
+
+<Exercise id="score" kind="number" answer={0.75}>
+Un punto dista in media 2 dai compagni di gruppo, e 8 dai punti del gruppo più vicino. Quanto vale la sua silhouette?
+
+  <p slot="explain">(8 − 2) / 8 = 6 / 8 = 0,75. Il punto è molto più vicino ai suoi che agli altri.</p>
+</Exercise>
+
+<Demo id="quanti" title="Da uno a sei gruppi" manual>
+Cambia il numero di gruppi. Nel grafico i cerchi sono il totale, come parte di quello con un gruppo solo; i triangoli sono la silhouette media. Poi scegli «A caso»: sono 342 punti sparsi in un quadrato, senza nessun gruppo.
+</Demo>
+
+I pinguini:
+
+| Gruppi | Totale | Silhouette |
+| --- | --- | --- |
+| 1 | 100% |  |
+| 2 | 36,1% | 0,543 |
+| 3 | 23,1% | 0,522 |
+| 4 | 17,4% | 0,507 |
+| 5 | 13,4% | 0,435 |
+
+I punti a caso:
+
+| Gruppi | Totale | Silhouette |
+| --- | --- | --- |
+| 1 | 100% |  |
+| 2 | 60,5% | 0,371 |
+| 3 | 36,5% | 0,405 |
+| 4 | 23,6% | 0,421 |
+| 5 | 19,9% | 0,387 |
+
+Leggi la tabella dei pinguini. Il gomito è a 2, forse a 3. La silhouette più alta è a 2. Le specie però sono 3: con due gruppi, 23 pinguini antartici finiscono con gli Adelia e 45 con i papua. Nessuno dei due aiuti ha sbagliato il conto. Rispondono a un’altra domanda: quanto sono compatti e separati i gruppi, non quante specie ci sono.
+
+Ora quella dei punti a caso. I gruppi non ci sono, eppure k-means ne trova quanti ne chiedi, con confini netti. La silhouette sceglie pure un vincitore, 4, con 0,421. K-means risponde sempre: che i gruppi esistano lo stai supponendo tu.
+
+<Exercise
+  id="howmany" kind="choice"
+  options={[
+    { id: "three", text: "Tre, perché la silhouette è la più alta", why: "È la più alta fra quelle provate, ma 0,38 è un voto che prendono anche i punti sparsi a caso." },
+    { id: "none", text: "Forse nessuno: prima controllerei se i gruppi ci sono", right: true },
+    { id: "more", text: "Più di sei: con altri gruppi il totale scende ancora", why: "Il totale scende sempre, fino a zero. Da solo non dice niente." },
+  ]}
+>
+Su dati nuovi, con due misure, provi da 2 a 6 gruppi. Il totale scende senza un gomito, e la silhouette è sempre fra 0,35 e 0,38; la più alta è con 3. Quanti gruppi ci sono?
+
+  <p slot="explain">Voti così li hai appena visti su punti senza gruppi. Un buon controllo è ripetere tutto su punti sparsi a caso, e su una parte dei dati: se i gruppi cambiano ogni volta, non fidarti. E spesso decide l’uso: quante taglie puoi produrre, quanti messaggi diversi puoi scrivere.</p>
+</Exercise>
+
+## Esercizi
+
+<Exercise
+  id="bug" kind="choice"
+  options={[
+    { id: "if", text: "`if (groups[i] === g) {`", why: "È giusta: prende solo i punti del gruppo `g`." },
+    { id: "add", text: "`x = x + points[i].x;`", why: "È giusta: somma le pinne dei punti del gruppo." },
+    { id: "divide", text: "`return { x: x / points.length, y: y / points.length };`", right: true },
+  ]}
+>
+Questa funzione deve dare il centro del gruppo `g`. Con un gruppo solo funziona. Con due, i centri finiscono molto lontano da tutti i pinguini, verso lo zero.
+
+```ts
+function centreOf(points: Point[], groups: number[], g: number) {
+  let x = 0;
+  let y = 0;
+  for (let i = 0; i < points.length; i++) {
+    if (groups[i] === g) {
+      x = x + points[i].x;
+      y = y + points[i].y;
+    }
+  }
+  return { x: x / points.length, y: y / points.length };
+}
+```
+
+Che cosa vuol dire ogni segno:
+
+- `let` dà un nome a un valore che potrà cambiare; `=` gli assegna ciò che sta a destra.
+- `for` ripete le righe fra graffe, una volta per ogni punto; `points.length` è quanti sono i punti in tutto.
+- `groups[i]` è il gruppo del punto `i`, e `===` chiede se è uguale a `g`. Se sì, `if` esegue le righe fra graffe.
+- `+` è la somma, `/` la divisione, `return` consegna il risultato.
+
+Quale riga è sbagliata?
+
+  <p slot="explain">Somma solo i punti del gruppo, ma divide per tutti. Bisogna contare anche quanti sono nel gruppo, e dividere per quel numero. Con un gruppo solo i due numeri coincidono, e l’errore non si vede.</p>
+</Exercise>
+
+<Exercise
+  id="claim" kind="choice"
+  options={[
+    { id: "proof", text: "Sì: l’algoritmo si è fermato, quindi i quattro tipi sono quelli", why: "K-means si ferma sempre. Vuol dire che le due mosse non cambiano più niente, non che il risultato sia vero." },
+    { id: "accuracy", text: "Sì, se l’accuratezza è alta", why: "Senza etichette l’accuratezza non si può calcolare: non c’è una risposta giusta con cui confrontare." },
+    { id: "asked", text: "No: quattro è il numero che ha chiesto", right: true },
+  ]}
+>
+Un collega usa k-means con `k` = 4 e annuncia: «L’algoritmo ha dimostrato che esistono quattro tipi di clienti». Ha ragione?
+
+  <p slot="explain">Con `k` = 5 ne avrebbe trovati cinque. Può dire: «Ho diviso i clienti in quattro gruppi con queste misure, e la divisione mi è utile per questo motivo». È un’affermazione più piccola, e si può controllare.</p>
+</Exercise>
+
+## In pratica
+
+<InPractice checked="2026-12-23">
+
+<Library name="Lloyd, Least Squares Quantization in PCM" url="https://doi.org/10.1109/TIT.1982.1056489" kind="founding" task="Le due mosse, per trasmettere un segnale con pochi livelli. Stuart Lloyd, scritto nel 1957 e pubblicato nel 1982.">
+
+Lloyd lavorava ai Bell Laboratories. Non cercava gruppi: doveva scegliere pochi valori con cui arrotondare un segnale, perdendo il meno possibile. Una nota dell’articolo dice che riproduce quasi parola per parola una bozza del luglio 1957, fatta circolare fra i colleghi. Per questo il metodo si chiama anche «algoritmo di Lloyd».
+
+</Library>
+
+<Library name="MacQueen, Some Methods for Classification" url="https://projecteuclid.org/euclid.bsmsp/1200512992" kind="founding" task="Il nome «k-means». James MacQueen, 1967.">
+
+La sua versione legge un punto alla volta, e sposta subito la media del gruppo che lo riceve. Descrive anche le due mosse di questa lezione, che attribuisce a Edward Forgy e Robert Jennrich, e avverte già che il risultato dipende dalla partenza.
+
+</Library>
+
+<Library name="Arthur e Vassilvitskii, k-means++" url="https://theory.stanford.edu/~sergei/papers/kMeansPP-soda.pdf" kind="founding" task="La partenza a caso, ma con probabilità diverse. David Arthur e Sergei Vassilvitskii, 2007.">
+
+Cambia solo il primo passo, e nei loro esperimenti migliora sia il risultato sia la velocità.
+
+</Library>
+
+<Library name="scikit-learn" url="https://scikit-learn.org/stable/modules/generated/sklearn.cluster.KMeans.html" kind="today" status="active" version="1.10.0" task="KMeans: il metodo di questa lezione, per tabelle di dati.">
+
+Parte da solo con una variante di k-means++. Attenzione a `n_init`, il numero di partenze: se non lo scrivi, con k-means++ ne fa una sola. Quando i dati sono molti c’è `MiniBatchKMeans`, più veloce e di solito poco meno preciso.
+
+</Library>
+
+<Library name="Faiss" url="https://github.com/facebookresearch/faiss" kind="today" status="active" version="1.16.1" task="Cercare e raggruppare milioni di liste di numeri, anche su scheda grafica.">
+
+Da scegliere quando scikit-learn non basta più. Contiene anche <En>e-means</En>, una variante descritta in un articolo del novembre 2026, non ancora rivisto da altri. Tra chi l’ha scritto ci sono alcuni autori della libreria. Sposta i centri dopo ogni blocco di punti, a <Concept id="mini-batch">mini-batch</Concept>, senza aspettare di averli letti tutti. Nelle loro prove, su grandi raccolte di liste di numeri che descrivono per esempio immagini o testi, arriva a totali più bassi in molte meno letture dei dati. È recente: prima di fidarti, confrontala sui tuoi.
+
+</Library>
+
+Ecco i dodici pinguini in Python. `n_clusters` è `k`, `random_state` il seme. `labels_` sono i gruppi trovati, `cluster_centers_` i centri, `inertia_` il totale.
+
+```python
+from sklearn.cluster import KMeans
+
+penguins = [
+    [187, 36], [190, 39], [195, 36], [185, 39], [193, 35], [217, 46],
+    [218, 48], [230, 52], [212, 49], [228, 56], [221, 48], [228, 51],
+]
+
+model = KMeans(n_clusters=2, n_init=10, random_state=0)
+model.fit(penguins)
+
+print(model.labels_)            # [1 1 1 1 1 0 0 0 0 0 0 0]
+print(model.cluster_centers_)   # [[222.  50.] [190.  37.]]
+print(model.inertia_)           # 426.0
+print(model.predict([[200, 40]]))  # [1]
+```
+
+Il codice non gira in questa pagina. L’abbiamo eseguito il 23 dicembre 2026 con scikit-learn 1.10.0 e Python 3.13. I numeri dei gruppi sono solo nomi: qui le pinne corte sono il gruppo 1, e con un altro seme potrebbero essere lo 0. L’ultima riga chiede dove va un pinguino nuovo, (200; 40): al centro più vicino.
+
+Prima di `KMeans` di solito si mette `StandardScaler`, che porta le misure sulla scala comune. Con quello, sui 342 pinguini, scikit-learn trova gli stessi tre gruppi e lo stesso totale, 157,82.
+
+I dati sono «palmerpenguins», pubblicati con licenza CC0.
+
+</InPractice>
+
+## Da dove viene, dove porta
+
+Con le etichette potevi contare gli errori. Senza, resta un voto che scegli tu, e il metodo trova quello che il voto premia.
+
+| Decidi tu | Che cosa cambia |
+| --- | --- |
+| Le misure | Che cosa vuol dire somigliarsi |
+| La scala | Quanto pesa ogni misura |
+| Il numero di gruppi | Quanti ne troverai, sempre |
+| Le partenze | A quale divisione ti fermi |
+
+Raggruppare persone è un uso delicato. Immagina una banca che divide i clienti per quartiere e abitudini di spesa, chiama un gruppo «a rischio» e rifiuta il prestito a chi ci finisce dentro: giudica una persona per chi le somiglia, con un’etichetta che nessuno ha verificato.
+
+### Da leggere adesso
+
+Con questa lezione finisce il corso <CourseTitle of="k-means" />. Se vuoi ripassare, scegli <LessonTitle id="discesa-del-gradiente" />: anche lì una regola semplice, ripetuta, abbassa un numero e può fermarsi nel fondo sbagliato. È anche il punto da cui partono le reti neurali.
+
+### Come si evolve il metodo
+
+Due metodi rispondono ai limiti che hai visto.
+
+- Il clustering gerarchico non chiede `k` all’inizio. Parte con ogni punto da solo, unisce i due gruppi più vicini, e continua finché ne resta uno. Alla fine hai un albero di unioni, e scegli dove tagliarlo. Con molti punti costa caro.
+- DBSCAN, del 1996, cerca le zone fitte. Un gruppo cresce finché intorno ai suoi punti, entro un certo raggio, ce ne sono abbastanza altri. Così segue anche strisce e anelli, e lascia fuori i punti isolati. Al posto di `k` devi scegliere il raggio: con quello adatto ritrova tutti e tre i nostri casi costruiti, con uno sbagliato li spezza o li fonde.
+
+E l’idea di «vicino» torna dove non te l’aspetti. Anche una parola si può trasformare in una lista di numeri, centinaia invece di due, in modo che parole usate in modo simile abbiano liste vicine. La distanza è quella di questa lezione, con più differenze da sommare.

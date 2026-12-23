@@ -1,0 +1,6 @@
+/learn/ai/base/regola
+/learn/ai/base/errore
+/learn/ai/base/kernel
+/learn/ai/base/vecchia
+/learn/ai/visione/kernel
+/learn/ai/visione/bordi

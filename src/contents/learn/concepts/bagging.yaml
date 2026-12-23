@@ -1,0 +1,7 @@
+name:
+  it: Bagging
+  en: Bagging
+reminder:
+  it: "Far crescere tanti modelli, ognuno su una sua estrazione bootstrap degli stessi dati, e farli votare."
+  en: "Growing many models, each on its own bootstrap draw from the same data, and letting them vote."
+home: foresta-casuale

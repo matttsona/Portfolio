@@ -1,0 +1,182 @@
+---
+// /learn/ai: the courses in order, each with its lessons. Planned lessons are named, not linked; the ones already
+// seen are marked by scripts/learn/progress.ts. A lesson's title goes to its page and comes back (data-lesson-title,
+// scripts/learn/course-passage.ts).
+import { getCatalogue } from "../../contents/learn/query";
+import { learn, named } from "../../i18n/pages/learn";
+import Layout from "../../layouts/Layout.astro";
+import Localized from "../manifest/Localized.astro";
+
+const { courses } = await getCatalogue();
+const [name, description] = [learn("name"), learn("description")];
+const title = { it: `${name.it} | Matteo Sonaglioni`, en: `${name.en} | Matteo Sonaglioni` };
+---
+
+<Layout title={title} description={description} scroller>
+  <div class="overview" data-progress>
+    <header>
+      <h1><Localized {...name} /></h1>
+      <Localized as="p" class="lead" {...description} />
+    </header>
+    {
+      courses.map((course) => (
+        <section class="course" aria-labelledby={`course-${course.id}`}>
+          <div class="about">
+            <h2 id={`course-${course.id}`}><Localized {...named(course.title)} /></h2>
+            <Localized as="p" {...course.description} />
+          </div>
+          <ol>
+            {course.lessons.map((lesson) => (
+              <li class:list={["lesson", { planned: !lesson.url }]} data-pressed-whole>
+                <span class="n">{lesson.number}</span>
+                <div>
+                  <h3>{lesson.url ? <a href={lesson.url} data-lesson-title={lesson.id}><Localized {...named(lesson.title)} /></a> : <Localized {...named(lesson.title)} />}</h3>
+                  <Localized as="p" {...lesson.summary} />
+                  <p class="facts">
+                    {!lesson.url && <Localized {...learn("planned")} />}
+                    {lesson.url && <span>{lesson.minutes} <Localized {...learn("minutes")} /></span>}
+                    {lesson.status === "draft" && <Localized {...learn("draft")} />}
+                    {lesson.url && <span class="seen" data-seen={lesson.id} data-version={lesson.version} hidden><Localized {...learn("seen")} /></span>}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ))
+    }
+  </div>
+</Layout>
+
+<style>
+  .overview {
+    padding: 3rem clamp(1rem, 3vw, 3rem) 5rem;
+    line-height: 1.6;
+  }
+  h1 {
+    margin: 0 0 1rem;
+    font-size: clamp(2rem, 1.4rem + 2.4vw, 3rem);
+    font-weight: 400;
+    line-height: 1.1;
+  }
+  .overview :global(.lead) {
+    max-width: 60ch;
+    margin: 0 0 3rem;
+    font-size: 1.1875rem;
+    text-wrap: pretty;
+  }
+  .course {
+    padding-block: 2.5rem;
+    border-top: 1px solid var(--line);
+  }
+  h2 {
+    margin: 0 0 0.75rem;
+    font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+    font-weight: 400;
+    line-height: 1.2;
+  }
+  .about :global(p) {
+    max-width: 44ch;
+    margin: 0 0 1rem;
+    color: var(--muted);
+  }
+  ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .lesson {
+    position: relative;
+    display: grid;
+    grid-template-columns: 2ch minmax(0, 1fr);
+    gap: 0 1.25rem;
+    padding-block: 1.25rem;
+  }
+  .lesson + .lesson {
+    border-top: 1px solid var(--line);
+  }
+  .n {
+    color: var(--muted);
+    font-size: 1.1875rem;
+    font-variant-numeric: tabular-nums;
+  }
+  h3 {
+    margin: 0 0 0.25rem;
+    font-size: 1.1875rem;
+    font-weight: 700;
+  }
+  /* The whole row is the link. */
+  h3 a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  h3 a:focus-visible {
+    outline: none;
+  }
+  h3 a:focus-visible::after {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+  /* Back from a lesson whose title was not on screen: its row shows for a moment which one it was. */
+  .lesson[data-left]::before {
+    content: "";
+    position: absolute;
+    inset: 0 -0.75rem;
+    border-left: 2px solid var(--foreground);
+    background: color-mix(in srgb, var(--foreground) 7%, transparent);
+    opacity: 0;
+    pointer-events: none;
+    animation: lesson-left 1.8s var(--ease-out) 1;
+  }
+  @keyframes lesson-left {
+    0%,
+    45% {
+      opacity: 1;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .lesson[data-left]::before {
+      content: none;
+    }
+  }
+  .lesson:hover h3 a {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+  }
+  .lesson :global(p) {
+    max-width: 60ch;
+    margin: 0;
+  }
+  .planned h3 {
+    font-weight: 400;
+  }
+  .planned,
+  .facts {
+    color: var(--muted);
+  }
+  .lesson .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.25rem;
+    margin-top: 0.375rem;
+    font-size: 0.9375rem;
+  }
+  .seen {
+    color: var(--foreground);
+  }
+  .seen[hidden] {
+    display: none;
+  }
+  @media (min-width: 1100px) {
+    .course {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+      gap: 0 4rem;
+    }
+    .lesson:first-child {
+      padding-top: 0.25rem;
+    }
+  }
+</style>

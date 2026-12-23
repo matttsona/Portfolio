@@ -1,0 +1,12 @@
+---
+// As src/pages/learn/[area].astro.
+import CourseOverview from "../../../../../../../src/components/learn/CourseOverview.astro";
+import { isOpen } from "../../../../../../../src/contents/learn/catalogue";
+import { getCatalogue } from "../../../../../../../src/contents/learn/query";
+
+export async function getStaticPaths() {
+  return isOpen(await getCatalogue()) ? [{ params: { area: "ai" } }] : [];
+}
+---
+
+<CourseOverview />

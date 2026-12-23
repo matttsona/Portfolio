@@ -1,0 +1,62 @@
+title:
+  it: La foresta casuale
+  en: The random forest
+summary:
+  it: Tanti alberi diversi che votano, per non dipendere dalle stranezze di uno solo.
+  en: Many different trees that vote, so as not to depend on the quirks of a single one.
+status: published
+version: 1
+minutes: 35
+explains:
+  - ensemble
+  - bootstrap
+  - bagging
+  - foresta-casuale
+  - errore-out-of-bag
+  - importanza-delle-caratteristiche
+needs:
+  - albero-decisionale
+  - valutare-un-modello
+evolvesFrom: albero-decisionale
+sources:
+  - title: "titanic3, Vanderbilt Biostatistics Datasets (Thomas Cason, Frank E. Harrell Jr.)"
+    url: https://hbiostat.org/data/
+    kind: dataset
+    checked: 2026-12-23
+  - title: "Random decision forests (Ho, 1995)"
+    url: https://doi.org/10.1109/ICDAR.1995.598994
+    kind: paper
+    checked: 2026-12-23
+  - title: "Bagging predictors (Breiman, 1996)"
+    url: https://doi.org/10.1007/BF00058655
+    kind: paper
+    checked: 2026-12-23
+  - title: "Random Forests (Breiman, 2001)"
+    url: https://doi.org/10.1023/A:1010933404324
+    kind: paper
+    checked: 2026-12-23
+  - title: "Random Forests (Leo Breiman and Adele Cutler)"
+    url: https://www.stat.berkeley.edu/~breiman/RandomForests/cc_home.htm
+    kind: docs
+    checked: 2026-12-23
+  - title: "Bias in random forest variable importance measures (Strobl, Boulesteix, Zeileis, Hothorn, 2007)"
+    url: https://doi.org/10.1186/1471-2105-8-25
+    kind: paper
+    checked: 2026-12-23
+  - title: "Greedy function approximation: A gradient boosting machine (Friedman, 2001)"
+    url: https://doi.org/10.1214/aos/1013203451
+    kind: paper
+    checked: 2026-12-23
+  - title: "Jury Theorems, Stanford Encyclopedia of Philosophy"
+    url: https://plato.stanford.edu/entries/jury-theorems/
+    kind: docs
+    checked: 2026-12-23
+  - title: "Ensembles, scikit-learn 1.10.0 User Guide"
+    url: https://scikit-learn.org/stable/modules/ensemble.html
+    kind: docs
+    checked: 2026-12-23
+  - title: "RandomForestClassifier, scikit-learn 1.10.0"
+    url: https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.RandomForestClassifier.html
+    kind: docs
+    checked: 2026-12-23
+checked: 2026-12-23

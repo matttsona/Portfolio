@@ -1,0 +1,7 @@
+name:
+  it: Nodo
+  en: Node
+reminder:
+  it: "Un punto dell’albero in cui arriva un gruppo di dati. O fa una domanda, e il gruppo si divide in due, o è una foglia e dà la risposta."
+  en: "A point of the tree reached by a group of data. It either asks a question, and the group splits in two, or it is a leaf and gives the answer."
+home: albero-decisionale

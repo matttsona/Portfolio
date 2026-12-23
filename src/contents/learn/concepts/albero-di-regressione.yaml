@@ -1,0 +1,7 @@
+name:
+  it: Albero di regressione
+  en: Regression tree
+reminder:
+  it: "Un albero decisionale che risponde con un numero: in ogni foglia, la media dei dati di addestramento che ci sono finiti."
+  en: "A decision tree that answers with a number: in each leaf, the mean of the training data that ended up there."
+home: gradient-boosting

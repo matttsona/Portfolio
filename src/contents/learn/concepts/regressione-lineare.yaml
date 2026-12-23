@@ -1,0 +1,7 @@
+name:
+  it: Regressione lineare
+  en: Linear regression
+reminder:
+  it: "Un modello che prevede un numero con una retta: moltiplica la misura per la pendenza e aggiunge l’intercetta."
+  en: "A model that predicts a number with a straight line: it multiplies the measurement by the slope and adds the intercept."
+home: regressione-lineare

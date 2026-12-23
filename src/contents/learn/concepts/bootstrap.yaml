@@ -1,0 +1,7 @@
+name:
+  it: Bootstrap
+  en: Bootstrap
+reminder:
+  it: "Estrarre dai dati tanti elementi quanti sono, rimettendo ogni volta quello uscito. Alcuni escono più volte, circa 37 su 100 mai."
+  en: "Drawing from the data as many items as there are, putting each one back after it comes out. Some come out several times, about 37 in 100 never."
+home: foresta-casuale

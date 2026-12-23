@@ -1,0 +1,7 @@
+name:
+  it: Algoritmo di Dijkstra
+  en: Dijkstra’s algorithm
+reminder:
+  it: "Guarda sempre il posto meno lontano dalla partenza. Trova la strada più corta, se nessuna lunghezza è negativa."
+  en: "It always looks at the place nearest to the start. It finds the shortest road, as long as no length is negative."
+home: ricerca

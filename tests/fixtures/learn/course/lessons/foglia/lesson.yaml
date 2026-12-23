@@ -1,0 +1,6 @@
+title: { it: L'albero decisionale, en: The decision tree }
+summary: { it: "Molte soglie, una dopo l'altra.", en: "Many thresholds, one after the other." }
+status: planned
+needs: [errore]
+evolvesFrom: regola
+explains: [foresta]

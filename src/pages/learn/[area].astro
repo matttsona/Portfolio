@@ -1,0 +1,13 @@
+---
+// /learn/ai. A route with a parameter, because a page at a fixed address is always built: this one exists only while
+// the course has a lesson to read.
+import CourseOverview from "../../components/learn/CourseOverview.astro";
+import { isOpen } from "../../contents/learn/catalogue";
+import { getCatalogue } from "../../contents/learn/query";
+
+export async function getStaticPaths() {
+  return isOpen(await getCatalogue()) ? [{ params: { area: "ai" } }] : [];
+}
+---
+
+<CourseOverview />

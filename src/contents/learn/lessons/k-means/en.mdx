@@ -1,0 +1,568 @@
+import model from "./model.ts?raw";
+
+So far every example came with its answer: the penguin’s species, the bikes rented. Here there are no answers. You have only measures, and a question: are there groups? In this lesson a method called k-means looks for them, with two moves repeated. Nobody will be able to tell you “right” or “wrong”, and that also changes how you read the result.
+
+## Try it by hand
+
+Here are twelve real penguins, measured in Antarctica. For each we have two numbers, rounded to the millimetre: the length of the flipper and that of the bill. Somebody did write down the species, but we are hiding it.
+
+| Penguin | Flipper, mm | Bill, mm |
+| --- | --- | --- |
+| 1 | 187 | 36 |
+| 2 | 190 | 39 |
+| 3 | 195 | 36 |
+| 4 | 185 | 39 |
+| 5 | 193 | 35 |
+| 6 | 217 | 46 |
+| 7 | 218 | 48 |
+| 8 | 230 | 52 |
+| 9 | 212 | 49 |
+| 10 | 228 | 56 |
+| 11 | 221 | 48 |
+| 12 | 228 | 51 |
+
+We want to divide them into two groups. Each group has a <Term id="centro">centre</Term>, a point that stands for it, and each penguin goes with the nearest centre. You place the two centres.
+
+<Demo id="a-mano" title="Two centres among twelve penguins" manual>
+Each mark is a penguin: further right, a longer flipper; higher up, a longer bill. The two numbered discs are the centres. Drag them, or use the sliders. The thread joins each penguin to its centre, and the shape tells you which group it landed in.
+</Demo>
+
+<Exercise id="low" kind="goal" demo="a-mano" goal="low">
+Bring the total below 450. The total goes down as the threads get shorter.
+
+  <p slot="explain">One centre goes in the middle of the five penguins with short flippers, the other in the middle of the seven with long ones. The lowest total is 426, with the centres at (190, 37) and (222, 50). You will soon see that these are two means.</p>
+</Exercise>
+
+Something you were used to is missing: the <Concept id="etichetta">label</Concept>. The two ways of learning have names.
+
+- <Term id="apprendimento-supervisionato">Supervised learning</Term>: the examples have a label, the right answer. The model compares and corrects itself. So far, in this course, it has always been like that.
+- <Term id="apprendimento-non-supervisionato">Unsupervised learning</Term>: there are no labels. You look for structure in the data, and no right answer says whether it is the good one.
+
+Looking for groups is the most common case of the second kind. It is called <Term id="clustering">clustering</Term>: dividing the data so that those in the same group, or cluster, are alike.
+
+<Exercise
+  id="which" kind="choice"
+  options={[
+    { id: "price", text: "Predicting the price of a house, from a thousand houses already sold", why: "The price paid is the label: for every house sold the right answer is known." },
+    { id: "songs", text: "Dividing a thousand songs into ten groups of similar ones, by tempo and loudness", right: true },
+    { id: "spam", text: "Recognising junk mail, from messages already marked by hand", why: "Marks made by hand are labels." },
+  ]}
+>
+Which of these tasks is unsupervised?
+
+  <p slot="explain">For the songs nobody has written down the right group. The program proposes ten, and it is up to you to see whether they make sense.</p>
+</Exercise>
+
+## The square of the distance
+
+What does “near” mean, with two measures? Take the difference between the flippers and the one between the bills. Square them both, and add up.
+
+The penguin (195, 36) and the centre (190, 37) are 5 mm apart in flipper and 1 mm in bill. The square of the distance is 5 × 5 + 1 × 1 = 26. This is Pythagoras’ theorem: 26 is the square of the thread stretched between the two points. In the drawing a millimetre is equally long in both directions, so the shorter thread really is the smaller distance.
+
+The total adds up these squares, one for each penguin. It resembles the line’s <Concept id="minimi-quadrati">sum of squares</Concept>, but here the distance is from the centre of the group. It is called <Term id="inerzia">inertia</Term>; we will go on saying “total”. The lower it is, the more tightly the groups sit around their centres.
+
+<Exercise id="distance" kind="number" answer={41}>
+A penguin is at (193, 35), a centre at (197, 40). What is the square of the distance?
+
+  <p slot="explain">The differences are 4 in flipper and 5 in bill: 4 × 4 + 5 × 5 = 16 + 25 = 41.</p>
+</Exercise>
+
+## Two moves, repeated
+
+By hand you moved the centres while looking at the drawing. <Term id="k-means">K-means</Term> gets there by itself. The `k` is the number of groups, which you choose; the “means” are the averages.
+
+1. Take `k` starting centres, for example `k` points drawn at random.
+2. Assign: each point goes to the nearest centre.
+3. Shift: each centre goes to the mean of its group.
+4. Repeat from step 2, until no point changes group.
+
+We start from a bad position on purpose: the two centres are both among the long flippers, one next to the other.
+
+<Demo id="passi" title="Every distance, every mean">
+In the first round the penguins come forward one at a time; in the next ones all together, and a ring marks those that change group. The empty squares are the starts, the line is the way each centre has gone. Below are the squared distances and the totals. Then try again with the start “Apart”.
+</Demo>
+
+In the first round centre 1 takes ten penguins, centre 2 only two. The means, though, are 204.6 and 229 mm of flipper: centre 1 has moved left. In the next round three penguins find themselves nearer to centre 2, and change group. And so on.
+
+| Round | After “assign” | After “shift” |
+| --- | --- | --- |
+| 1 | 8875 | 2700.5 |
+| 2 | 1846.35 | 1266 |
+| 3 | 786 | 426 |
+| 4 | 426 | nobody changes: the end |
+
+These are the two groups you had found by hand. With the start “Apart” two rounds are enough, and the result is the same.
+
+## Why it stops
+
+Read the totals of the table in order: they never go up. This is not luck.
+
+- When you assign, the centres stand still. Each point picks the smallest square of those available, so its piece of the total can only go down or stay the same.
+- When you shift, the groups stand still. The mean is the point with the lowest sum of squares, so here too the total can only go down or stay the same.
+
+As long as something changes, the total goes down. So a division already left behind cannot come back, because it had a higher total. And the ways of dividing twelve points into two groups are many, but not endless. Sooner or later the algorithm stops.
+
+Mind what we have said. It always stops, but not always in the best place. We will come back to that.
+
+<Exercise
+  id="rise" kind="choice"
+  options={[
+    { id: "normal", text: "That is normal: now and then the total goes back up", why: "Neither of the two moves can raise it." },
+    { id: "start", text: "The start was unlucky", why: "A bad start can lead to a high final total, but not to a rise." },
+    { id: "bug", text: "There is a mistake in the program", right: true },
+  ]}
+>
+A program prints the total after each move: 900, 640, 655. What do you make of it?
+
+  <p slot="explain">The total cannot go up, neither when assigning nor when shifting. It is a useful check: if you see a rise, the code is wrong somewhere.</p>
+</Exercise>
+
+<Deepen title="Why the mean, of all points">
+
+Take the five short flippers: 187, 190, 195, 185 and 193. The mean is 190. The squared distances from 190 are 9 + 0 + 25 + 25 + 9 = 68.
+
+Move the centre to 192: 25 + 4 + 9 + 49 + 1 = 88. That is 20 more, which is 5 points times 2 × 2. It is no accident: for any centre,
+
+> sum of squares = sum from the mean + number of points × square of the shift
+
+The last piece is never negative, and it is zero only at the mean. The reason is that the distances from the mean, with their signs, cancel out: −3 + 0 + 5 − 5 + 3 = 0. The same holds for the bills, and the two sums are added together.
+
+With a distance other than the square, the mean would no longer be the right point. Squares and means go together.
+
+</Deepen>
+
+<Deepen title="A centre with no points">
+
+If a centre starts far from everybody, it may be left without penguins, and the mean of no numbers does not exist. In that case our code leaves it where it is. You can try it further on, in the code panel, with the starts 205 and 200 for the flipper, 46 and 60 for the bill.
+
+Other programs move the empty centre to the point that is farthest from its own centre. That is what scikit-learn does.
+
+</Deepen>
+
+## The formula
+
+There are few signs, and the letters are the initials of the words.
+
+- `pᵢ` is point number `i`, with its two measures together.
+- `gᵢ` is the group that point is in: a number from 1 to `k`.
+- `c` is a centre, with its two measures. `c` with a small `g` below is the centre of group `g`.
+- `‖p − c‖²` is the square of the distance between `p` and `c`: the calculation you did before. The double bars are read “distance”, and the ² says to square it.
+- `argmin` and Σ you know: “the one with the lowest value”, and the sum.
+
+<Demo id="simboli" title="Every symbol in its place" manual>
+Choose a penguin and look at its centre. The dashes are the differences in flipper and in bill, the solid line is the distance. Then touch a symbol in the formulas below: it lights up in this drawing too.
+</Demo>
+
+The first formula is the move “assign”.
+
+<Formula
+  words="The group of point i is that of the centre from which the square of the distance is smallest."
+  legend={[
+    { symbol: "g", sign: "gᵢ", text: "the group point i goes to" },
+    { symbol: "argmin", sign: "argmin", text: "among all the groups g, the one with the lowest value of what follows" },
+    { symbol: "p", sign: "pᵢ", text: "point i: the flipper and the bill of penguin i" },
+    { symbol: "c", sign: "c with g", text: "the centre of group g" },
+    { symbol: "d", sign: "‖ ‖²", text: "the square of the distance: difference in flipper squared, plus difference in bill squared" },
+  ]}
+>
+  <math display="block" style="font-size: min(1em, 5.4vw)"><msub data-symbol="g"><mi>g</mi><mi>i</mi></msub><mo>=</mo><munder><mi data-symbol="argmin" mathvariant="normal">argmin</mi><mi>g</mi></munder><msup data-symbol="d"><mrow><mo>‖</mo><msub data-symbol="p"><mi>p</mi><mi>i</mi></msub><mo>−</mo><msub data-symbol="c"><mi>c</mi><mi>g</mi></msub><mo>‖</mo></mrow><mn>2</mn></msup></math>
+</Formula>
+
+The second is the move “shift”.
+
+<Formula
+  words="The centre of group g is the sum of the points of that group, divided by how many they are."
+  legend={[
+    { symbol: "c", sign: "c with g", text: "the new centre of group g" },
+    { symbol: "n", sign: "n with g", text: "how many points are in group g. 1 over n, in front of the sum, is the same as dividing the sum by n" },
+    { symbol: "g", sign: "gᵢ = g", text: "under the sum: only the points i that are in group g are taken" },
+    { symbol: "p", sign: "pᵢ", text: "point i. Flippers are added to flippers and bills to bills" },
+  ]}
+>
+  <math display="block"><msub data-symbol="c"><mi>c</mi><mi>g</mi></msub><mo>=</mo><mfrac><mn>1</mn><msub data-symbol="n"><mi>n</mi><mi>g</mi></msub></mfrac><munder><mo>∑</mo><mrow data-symbol="g"><msub><mi>g</mi><mi>i</mi></msub><mo>=</mo><mi>g</mi></mrow></munder><msub data-symbol="p"><mi>p</mi><mi>i</mi></msub></math>
+</Formula>
+
+The third is the total, the one the two moves bring down.
+
+<Formula
+  words="The total is the sum, over all the points, of the square of the distance from the centre of their own group."
+  legend={[
+    { symbol: "T", sign: "T", text: "the total of the squares, that is the inertia" },
+    { symbol: "sum", sign: "Σ", text: "the sum over all the points, from 1 to 12" },
+    { symbol: "d", sign: "‖ ‖²", text: "the square of the distance" },
+    { symbol: "p", sign: "pᵢ", text: "point i" },
+    { symbol: "c", sign: "c with gᵢ", text: "the centre of the group point i is in" },
+  ]}
+>
+  <math display="block" style="font-size: min(1em, 5.4vw)"><mi data-symbol="T">T</mi><mo>=</mo><munder><mo data-symbol="sum">∑</mo><mi>i</mi></munder><msup data-symbol="d"><mrow><mo>‖</mo><msub data-symbol="p"><mi>p</mi><mi>i</mi></msub><mo>−</mo><msub data-symbol="c"><mi>c</mi><msub><mi>g</mi><mi>i</mi></msub></msub><mo>‖</mo></mrow><mn>2</mn></msup></math>
+</Formula>
+
+At the end, on the twelve penguins: 10 + 4 + 26 + 29 + 13 + 41 + 20 + 68 + 101 + 72 + 5 + 37 = 426. Books often write `x` for the points and the Greek letter μ, “mu”, for the centres. The calculation is the same.
+
+## The code
+
+The animations use these functions. The first works out the square of the distance. A point has two numbers, `x` and `y`. You write `p.x` to take the `x` of `p`: it is the flipper. With `p.y` you take the bill. Here `y` is not a label, it is just the second measure.
+
+<CodePanel demo="codice" title="The square of the distance" source={model} region="squared" symbols={{ p: "p", c: "c", squared: "d" }} />
+
+The second is “assign”. It starts from the first centre, which is number 0 in the code. Then it looks at the others, and each time it finds a nearer one it keeps it in `best`. When two are equally far, the first one found stays.
+
+<CodePanel demo="codice" title="The nearest centre" source={model} region="nearest" symbols={{ p: "p", best: "g", squared: "d" }} />
+
+The third is “shift”, for a single group. It goes through all the points, adds up those of group `g` and counts them in `n`. The sign `===` asks whether two values are equal. If the group is empty, the centre stays where it was: `old`.
+
+<CodePanel demo="codice" title="The mean of a group" source={model} region="centre" symbols={{ points: "p", n: "n" }} />
+
+The last one puts the two moves together.
+
+- `[...start]` is a copy of the list of starts: the centres will move, the starts will not.
+- `points.map(() => -1)` prepares a list as long as the points, full of −1: nobody has a group yet.
+- `while (changed)` repeats the lines between braces as long as `changed` is true. Each round sets it to false, and it becomes true again if at least one point changes group. The sign `!==` means “different from”.
+- `function*` and `yield` are there for the animation, to pause after each move.
+
+<CodePanel demo="codice" title="K-means" source={model} region="means" symbols={{ points: "p", centres: "c", groups: "g" }} />
+
+These are the data. The first two lists are the penguins, the last two the starting centres: the same place in the two lists is the same point.
+
+<CodePanel
+  demo="codice" title="The twelve points and the starts" source={model} region="data"
+  params={[
+    { name: "flipper", least: 12, most: 12, min: 180, max: 234, label: "Flippers", hint: "flipper needs 12 numbers between 180 and 234, separated by commas." },
+    { name: "bill", least: 12, most: 12, min: 32, max: 58, label: "Bills", hint: "bill needs 12 numbers between 32 and 58, separated by commas." },
+    { name: "startFlipper", least: 1, most: 4, min: 180, max: 234, label: "Flippers of the starting centres", hint: "startFlipper needs 1 to 4 numbers between 180 and 234, separated by commas." },
+    { name: "startBill", least: 1, most: 4, min: 32, max: 60, label: "Bills of the starting centres", hint: "startBill needs 1 to 4 numbers between 32 and 60, separated by commas." },
+  ]}
+/>
+
+<Demo id="codice" title="The code on your points">
+Change the numbers in the panel: the groups are worked out again at once. If the two lists of starts have different lengths, only the complete centres count. The dashes are the border between one group and the next, where two centres are equally far.
+</Demo>
+
+<Exercise id="three" kind="goal" demo="codice" goal="three">
+Add a third starting centre and reach a total below 150. It takes one more number in both lists of starts.
+
+  <p slot="explain">For example 187 for the flipper and 36 for the bill. The seven penguins with long flippers split into four and three, and the total drops from 426 to 145.42.</p>
+</Exercise>
+
+## The scale decides
+
+Let us move on to all the penguins with both measures: 342. We try three groups; why three, we discuss later. The measures are in millimetres. What if somebody had written the bill in centimetres? The penguins would be the same.
+
+<Demo id="scala" title="The same penguins, written in three ways" manual>
+The drawing is always in millimetres; only what the algorithm reads changes. The lines are the borders between the groups. Watch how they tilt when the bill goes to centimetres.
+</Demo>
+
+In centimetres the bill becomes a number ten times smaller, and its square a hundred times. It hardly counts any more: the borders turn vertical, and the flipper decides. Twenty-eight penguins change group because of a unit of measure.
+
+Millimetres are not the “right” choice. There too the flipper weighs more, because it varies more. You know one remedy: the <Concept id="scala-comune">common scale</Concept>. From each measure take away the mean, then divide by the <Term id="deviazione-standard">standard deviation</Term>, the typical distance from the mean. It is the root of the mean of the squared distances.
+
+- The flipper has mean 200.92 mm and standard deviation 14.04.
+- The bill has mean 43.92 mm and standard deviation 5.45.
+
+A penguin with a flipper of 215 mm is at (215 − 200.92) / 14.04, about 1: one typical distance above the mean. Now the two measures weigh the same, whatever unit they were written in. This too is a choice: you decided that they count equally.
+
+<Exercise
+  id="scale" kind="choice"
+  options={[
+    { id: "age", text: "Age", why: "Between 20 and 80 years the largest difference is 60, and its square 3600. For spending it runs into millions." },
+    { id: "spend", text: "Spending", right: true },
+    { id: "both", text: "Both in the same way", why: "K-means compares the numbers as they are. Those for spending are much larger, so they weigh much more." },
+  ]}
+>
+A shop divides its customers into groups by two measures: age, between 20 and 80 years, and spending in a year, between 100 and 5000 euros. It puts nothing on a common scale. What decides the groups?
+
+  <p slot="explain">Two customers can be thousands of euros apart, but 60 years at most. With squares, spending covers everything and age hardly counts.</p>
+</Exercise>
+
+## Three groups, and then the species
+
+Now the algorithm on the common scale. The three centres start from three penguins drawn at random. The <Concept id="seme">seed</Concept> of the draw is fixed: with the same draw number, every reader sees the same thing.
+
+<Demo id="vero" title="Three hundred and forty-two penguins">
+Go forward to the end, then change the draw and see whether the groups stay the same. Only at the end choose “Species”: you uncover the answer the algorithm has never seen, with the table of the counts.
+</Demo>
+
+The twenty draws all lead to the same division, with total 157.82. And once the species are uncovered, the three groups turn out to look a lot like them.
+
+| Group | Most common | Others |
+| --- | --- | --- |
+| Short flipper, short bill | 146 Adélies | 5 |
+| Short flipper, long bill | 59 chinstraps | 5 |
+| Long flipper, long bill | 122 Gentoos | 5 |
+
+In each group one species has a clear majority: these hold 327 penguins out of 342. In millimetres, without a common scale, it would have been 287.
+
+Pause on two things. First: this check is possible here only because somebody had written the species down. In a real case there is no such table: if you had the labels, you would use a supervised method. Second: the groups found are not “the truth”. K-means has not discovered the species. It has found three areas where the measures crowd together, and in these data the areas follow the species almost everywhere. With two other measures the groups would have been different.
+
+## When the start misleads
+
+Back to the twelve penguins, with three centres. This time all three start among the short flippers.
+
+<Demo id="partenze" title="Three centres, wherever you like">
+The result is already worked out. The empty squares are the starts: drag them, or use the sliders, and the algorithm runs again. Go back with the controls to see the way it took.
+</Demo>
+
+<Exercise id="best" kind="goal" demo="partenze" goal="best">
+Find a start that brings the total to 145.42.
+
+  <p slot="explain">Put one centre among the short flippers and two among the long ones. Or try at random: starting from three different penguins, 140 triples out of 220 get there.</p>
+</Exercise>
+
+From the first start the total stops at 371.83. Two centres share the five penguins on the left, and a single one has to do for the seven on the right. No penguin has a centre nearer than its own, and each centre is already at its mean: the two moves change nothing more. It is a <Concept id="minimo-locale">local minimum</Concept>, like those of gradient descent.
+
+There are two remedies, used together.
+
+- Repeat from several starts, and keep the lowest total.
+- Start better, with <Term id="k-means-plus-plus">k-means++</Term>. The first centre is a point at random. Each further centre is still a point at random, but those far from the centres already chosen have a higher chance: in proportion to the squared distance from the nearest one.
+
+It takes more groups to see it. We built these points ourselves, with a draw from a fixed seed: nine islands of twelve points.
+
+<Demo id="sorteggi" title="Nine islands, nine centres">
+Move the slider to change the draw, and compare the two ways of starting. The empty squares are the starts, the discs the centres on arrival. The lowest total is 28.64: when it is much higher, look for the island cut in two and the islands that share a centre.
+</Demo>
+
+We made a thousand draws for each way. Starting at random you reach the best total 122 times out of 1000. With k-means++, 617. With k-means++ repeated five times, keeping the best, 993.
+
+<Exercise id="chance" kind="number" answer={75} unit="%">
+K-means++ has already chosen the first centre. Three points are left, and their squared distances from that centre are 1, 4 and 15. What is the chance that the second centre will be the third point?
+
+  <p slot="explain">The sum is 1 + 4 + 15 = 20. The third point has 15 / 20 = 0.75, that is 75%. The others have 5% and 20%: they can still come up, but more rarely.</p>
+</Exercise>
+
+<Deepen title="What k-means++ promises">
+
+The advantage is not always so large. On the 342 penguins with four groups, the total comes within 1% of the best 419 times out of 1000 starting at random, and 457 with k-means++. The groups there touch, and one start is almost as good as another.
+
+There is a guarantee, though, proved in the 2007 paper. On average over the draws, the total of k-means++ never exceeds a certain multiple of the best possible: 8 × (ln k + 2) times, where ln is a <Concept id="logaritmo">logarithm</Concept> and grows very slowly. It is a loose limit, but it holds for any set of data. A random start has no such guarantee.
+
+Finding the best division with certainty is a hard problem even with only two groups: with many points and many measures nobody knows a fast way.
+
+</Deepen>
+
+## Groups k-means does not see
+
+Here the start is not the problem. We built these points with two evident groups, and for each case we take the best of twenty starts.
+
+<Demo id="forme" title="Two groups you can see too" manual>
+Look first at the groups as we made them, then at those of k-means. Compare the two totals in the sentence.
+</Demo>
+
+In all three cases the total of k-means is lower than that of the true groups. The algorithm has done its job well: it is the score that does not reward what you see. Adding up squares around a centre means preferring round groups of similar width.
+
+- Two long strips are cut in half: the ends of a strip are too far from its centre.
+- The ring has its centre in the empty middle, right where the disc is. No straight border can separate them.
+- The large group loses a piece. The total goes down if those points move to the centre of the small group.
+
+### One number copied wrong
+
+The eighth of the twelve penguins has a flipper of 230 mm. Imagine that whoever copies the data swaps two digits and writes 320. It is an <Concept id="valore-anomalo">outlier</Concept>, and squares give it an enormous weight.
+
+<Demo id="lontano" title="A penguin moving away" manual>
+Move the flipper of the eighth penguin to the right. The two centres are always the best possible, chosen among all the pairs of starts. Watch where centre 2 goes.
+</Demo>
+
+<Exercise id="alone" kind="goal" demo="lontano" goal="alone">
+Move the penguin away until it takes a centre all to itself.
+
+  <p slot="explain">It happens from 280 mm up. Leaving it in the group would cost more than joining all the other eleven. With 320 the group of the short flippers and that of the long ones become one, because of a single number.</p>
+</Exercise>
+
+Before looking for groups, look at the data. A point very far away has to be understood: is it a mistake to correct, or a real case to study on its own?
+
+## How many groups?
+
+So far we have chosen `k` ourselves. The total cannot choose for us: with more centres it always goes down, and with one centre for each point it reaches zero. There are two aids.
+
+The first is the <Term id="gomito">elbow</Term>. You draw the total for each `k`, and look for the point where the curve bends: before it each extra group takes away a lot, after it little.
+
+The second is the <Term id="silhouette">silhouette</Term>. For each point you take two means, with the true distance and not its square:
+
+- `a` is the mean distance from the other points of its group;
+- `b` is the mean distance from the points of the nearest of the other groups.
+
+The score is (`b` − `a`) divided by the larger of the two. Close to 1 the point is well inside its group; close to 0 it is on the border; below zero it would be better off on the other side. Then you take the mean over all the points.
+
+<Exercise id="score" kind="number" answer={0.75}>
+A point is on average 2 away from its group mates, and 8 from the points of the nearest group. What is its silhouette?
+
+  <p slot="explain">(8 − 2) / 8 = 6 / 8 = 0.75. The point is much nearer to its own than to the others.</p>
+</Exercise>
+
+<Demo id="quanti" title="From one to six groups" manual>
+Change the number of groups. In the chart the discs are the total, as a share of the total with a single group; the triangles are the mean silhouette. Then choose “At random”: these are 342 points scattered over a square, with no groups at all.
+</Demo>
+
+The penguins:
+
+| Groups | Total | Silhouette |
+| --- | --- | --- |
+| 1 | 100% |  |
+| 2 | 36.1% | 0.543 |
+| 3 | 23.1% | 0.522 |
+| 4 | 17.4% | 0.507 |
+| 5 | 13.4% | 0.435 |
+
+The random points:
+
+| Groups | Total | Silhouette |
+| --- | --- | --- |
+| 1 | 100% |  |
+| 2 | 60.5% | 0.371 |
+| 3 | 36.5% | 0.405 |
+| 4 | 23.6% | 0.421 |
+| 5 | 19.9% | 0.387 |
+
+Read the table of the penguins. The elbow is at 2, perhaps at 3. The highest silhouette is at 2. Yet the species are 3: with two groups, 23 chinstrap penguins end up with the Adélies and 45 with the Gentoos. Neither aid has made a mistake. They answer another question: how compact and separate the groups are, not how many species there are.
+
+Now the table of the random points. There are no groups, and yet k-means finds as many as you ask for, with sharp borders. The silhouette even picks a winner, 4, with 0.421. K-means always answers: that the groups exist is something you are assuming.
+
+<Exercise
+  id="howmany" kind="choice"
+  options={[
+    { id: "three", text: "Three, because the silhouette is the highest", why: "It is the highest of those tried, but 0.38 is a score that points scattered at random get too." },
+    { id: "none", text: "Perhaps none: first I would check whether there are groups", right: true },
+    { id: "more", text: "More than six: with more groups the total still goes down", why: "The total always goes down, all the way to zero. By itself it says nothing." },
+  ]}
+>
+On new data, with two measures, you try from 2 to 6 groups. The total goes down without an elbow, and the silhouette is always between 0.35 and 0.38; the highest is with 3. How many groups are there?
+
+  <p slot="explain">You have just seen scores like these on points without groups. A good check is to repeat everything on points scattered at random, and on a part of the data: if the groups change every time, do not trust them. And often the use decides: how many sizes you can produce, how many different messages you can write.</p>
+</Exercise>
+
+## Exercises
+
+<Exercise
+  id="bug" kind="choice"
+  options={[
+    { id: "if", text: "`if (groups[i] === g) {`", why: "It is right: it takes only the points of group `g`." },
+    { id: "add", text: "`x = x + points[i].x;`", why: "It is right: it adds up the flippers of the points in the group." },
+    { id: "divide", text: "`return { x: x / points.length, y: y / points.length };`", right: true },
+  ]}
+>
+This function should give the centre of group `g`. With a single group it works. With two, the centres end up very far from all the penguins, towards zero.
+
+```ts
+function centreOf(points: Point[], groups: number[], g: number) {
+  let x = 0;
+  let y = 0;
+  for (let i = 0; i < points.length; i++) {
+    if (groups[i] === g) {
+      x = x + points[i].x;
+      y = y + points[i].y;
+    }
+  }
+  return { x: x / points.length, y: y / points.length };
+}
+```
+
+What each sign means:
+
+- `let` gives a name to a value that may change; `=` gives it what is on the right.
+- `for` repeats the lines between braces, once for each point; `points.length` is how many points there are in all.
+- `groups[i]` is the group of point `i`, and `===` asks whether it is equal to `g`. If so, `if` runs the lines between braces.
+- `+` is addition, `/` division, `return` hands over the result.
+
+Which line is wrong?
+
+  <p slot="explain">It adds up only the points of the group, but divides by all of them. It should also count how many are in the group, and divide by that number. With a single group the two numbers are the same, and the mistake does not show.</p>
+</Exercise>
+
+<Exercise
+  id="claim" kind="choice"
+  options={[
+    { id: "proof", text: "Yes: the algorithm stopped, so those are the four types", why: "K-means always stops. It means that the two moves change nothing more, not that the result is true." },
+    { id: "accuracy", text: "Yes, if the accuracy is high", why: "Without labels accuracy cannot be worked out: there is no right answer to compare with." },
+    { id: "asked", text: "No: four is the number they asked for", right: true },
+  ]}
+>
+A colleague uses k-means with `k` = 4 and announces: “The algorithm has proved that there are four types of customer.” Are they right?
+
+  <p slot="explain">With `k` = 5 they would have found five. They can say: “I divided the customers into four groups by these measures, and the division is useful to me for this reason.” It is a smaller claim, and it can be checked.</p>
+</Exercise>
+
+## In practice
+
+<InPractice checked="2026-12-23">
+
+<Library name="Lloyd, Least Squares Quantization in PCM" url="https://doi.org/10.1109/TIT.1982.1056489" kind="founding" task="The two moves, to transmit a signal with few levels. Stuart Lloyd, written in 1957 and published in 1982.">
+
+Lloyd worked at Bell Laboratories. He was not looking for groups: he had to choose a few values to round a signal to, losing as little as possible. A note in the paper says that it reproduces almost word for word a draft of July 1957, passed around among colleagues. This is why the method is also called “Lloyd’s algorithm”.
+
+</Library>
+
+<Library name="MacQueen, Some Methods for Classification" url="https://projecteuclid.org/euclid.bsmsp/1200512992" kind="founding" task="The name “k-means”. James MacQueen, 1967.">
+
+This version reads one point at a time, and at once shifts the mean of the group that receives it. The paper also describes the two moves of this lesson, credits them to Edward Forgy and Robert Jennrich, and already warns that the result depends on the start.
+
+</Library>
+
+<Library name="Arthur and Vassilvitskii, k-means++" url="https://theory.stanford.edu/~sergei/papers/kMeansPP-soda.pdf" kind="founding" task="The random start, but with different chances. David Arthur and Sergei Vassilvitskii, 2007.">
+
+It changes only the first step, and in their experiments it improves both the result and the speed.
+
+</Library>
+
+<Library name="scikit-learn" url="https://scikit-learn.org/stable/modules/generated/sklearn.cluster.KMeans.html" kind="today" status="active" version="1.10.0" task="KMeans: the method of this lesson, for tables of data.">
+
+It starts with a variant of k-means++ by itself. Mind `n_init`, the number of starts: if you leave it out, with k-means++ it makes only one. When the data are many there is `MiniBatchKMeans`, faster and usually only a little less precise.
+
+</Library>
+
+<Library name="Faiss" url="https://github.com/facebookresearch/faiss" kind="today" status="active" version="1.16.1" task="Searching and grouping millions of lists of numbers, on a graphics card too.">
+
+The one to choose when scikit-learn is no longer enough. It also contains e-means, a variant described in a paper of November 2026 that others have not yet reviewed. Some of the library’s authors are among those who wrote it. It moves the centres after each block of points, in <Concept id="mini-batch">mini-batches</Concept>, without waiting to have read them all. In their tests, on large collections of lists of numbers describing for example images or texts, it reaches lower totals in far fewer readings of the data. It is recent: before trusting it, compare it on your own.
+
+</Library>
+
+Here are the twelve penguins in Python. `n_clusters` is `k`, `random_state` the seed. `labels_` are the groups found, `cluster_centers_` the centres, `inertia_` the total.
+
+```python
+from sklearn.cluster import KMeans
+
+penguins = [
+    [187, 36], [190, 39], [195, 36], [185, 39], [193, 35], [217, 46],
+    [218, 48], [230, 52], [212, 49], [228, 56], [221, 48], [228, 51],
+]
+
+model = KMeans(n_clusters=2, n_init=10, random_state=0)
+model.fit(penguins)
+
+print(model.labels_)            # [1 1 1 1 1 0 0 0 0 0 0 0]
+print(model.cluster_centers_)   # [[222.  50.] [190.  37.]]
+print(model.inertia_)           # 426.0
+print(model.predict([[200, 40]]))  # [1]
+```
+
+The code does not run in this page. We ran it on 23 December 2026 with scikit-learn 1.10.0 and Python 3.13. The numbers of the groups are only names: here the short flippers are group 1, and with another seed they could be 0. The last line asks where a new penguin goes, (200, 40): to the nearest centre.
+
+Before `KMeans` one usually puts `StandardScaler`, which brings the measures to the common scale. With it, on the 342 penguins, scikit-learn finds the same three groups and the same total, 157.82.
+
+The data are “palmerpenguins”, published under the CC0 licence.
+
+</InPractice>
+
+## Where it comes from, where it leads
+
+With labels you could count the mistakes. Without them you are left with a score that you choose, and the method finds what the score rewards.
+
+| You decide | What changes |
+| --- | --- |
+| The measures | What being alike means |
+| The scale | How much each measure weighs |
+| The number of groups | How many you will find, always |
+| The starts | Which division you stop at |
+
+Grouping people is a delicate use. Imagine a bank that divides its customers by neighbourhood and spending habits, calls one group “at risk” and refuses a loan to whoever falls in it: it judges a person by those who resemble them, with a label nobody has checked.
+
+### What to read now
+
+This lesson ends the course <CourseTitle of="k-means" />. If you want to go over something again, choose <LessonTitle id="discesa-del-gradiente" />: there too a simple rule, repeated, brings a number down and can stop at the wrong bottom. It is also the point neural networks start from.
+
+### How the method evolves
+
+Two methods answer the limits you have seen.
+
+- Hierarchical clustering does not ask for `k` at the start. It begins with each point on its own, joins the two nearest groups, and goes on until one is left. In the end you have a tree of joins, and you choose where to cut it. With many points it is costly.
+- DBSCAN, from 1996, looks for crowded areas. A group grows as long as its points have enough others around them, within a certain radius. So it follows strips and rings too, and leaves out isolated points. Instead of `k` you have to choose the radius: with a suitable one it recovers all three of the cases we built, with a wrong one it breaks them up or merges them.
+
+And the idea of “near” returns where you would not expect it. A word too can be turned into a list of numbers, hundreds instead of two, so that words used in similar ways have lists close to each other. The distance is the one of this lesson, with more differences to add up.

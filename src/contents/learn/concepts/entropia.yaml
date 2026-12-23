@@ -1,0 +1,7 @@
+name:
+  it: Entropia
+  en: Entropy
+reminder:
+  it: "Un’altra misura di quanto un gruppo è mescolato, in bit. Vale 0 se tutti hanno la stessa etichetta; con due etichette arriva a 1, quando sono metà e metà."
+  en: "Another measure of how mixed a group is, in bits. It is 0 when everyone has the same label; with two labels it reaches 1, when they are half and half."
+home: albero-decisionale

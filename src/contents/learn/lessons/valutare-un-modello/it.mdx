@@ -1,0 +1,518 @@
+import model from "./model.ts?raw";
+
+Un modello servirà su dati che nessuno ha ancora. Quanto spesso sbaglierà? Oggi quei dati non ci sono, eppure una stima onesta si può fare. In questa lezione impari come, e vedi in quanti modi ci si può illudere.
+
+## Prova a mano
+
+Ritrovi i pinguini della lezione <LessonTitle id="che-cos-e-un-modello" />, con un’altra domanda: dal peso si capisce se un pinguino è femmina o maschio? L’etichetta giusta la conosciamo: i ricercatori hanno stabilito il sesso di ogni pinguino con un’analisi del DNA, da una goccia di sangue.
+
+Comincia da dodici pinguini di Adelia, sei femmine e sei maschi. I maschi di solito pesano di più, ma non sempre. Questa volta puoi tagliare l’asse dei pesi in quanti pezzi vuoi, dove vuoi. In ogni pezzo la regola risponde il sesso più frequente fra i dodici; se sono pari, risponde femmina.
+
+<Demo id="a-mano" title="Una regola dettagliata quanto vuoi" manual>
+Le femmine sono sopra la riga di mezzo, i maschi sotto. Aggiungi o togli un taglio con i pulsanti, oppure toccando il disegno. Dove c’è la trama di puntini la regola risponde maschio. In evidenza ci sono i pinguini che sbagli.
+</Demo>
+
+<Exercise id="zero" kind="goal" demo="a-mano" goal="zero">
+Trova una regola che sui dodici pinguini non sbaglia mai.
+
+  <p slot="explain">Servono almeno 5 tagli: 3200, 3412,5, 3625, 3787,5 e 3875 g. Con quelli ogni pezzo contiene pinguini di un sesso solo, e gli errori sono zero.</p>
+</Exercise>
+
+Zero errori: sembra la regola perfetta. Ora scegli «40 nuovi», sotto il disegno. Sono altri quaranta Adelia, che non hai guardato mentre tagliavi. Poi togli tutti i tagli tranne quello a 3625 g, e confronta.
+
+| Regola | Sui 12 | Sui 40 nuovi |
+| --- | --- | --- |
+| Cinque tagli | 0 errori | 10 errori |
+| Un taglio, a 3625 g | 2 errori | 4 errori |
+
+<Exercise
+  id="detail" kind="choice"
+  options={[
+    { id: "few", text: "Cinque tagli sono ancora pochi: con più tagli sbaglierebbe meno", why: "Sui dodici pinguini è già a zero errori: altri tagli non le insegnano niente di nuovo." },
+    { id: "chance", text: "Ha imparato anche particolari che valgono solo per quei dodici", right: true },
+    { id: "odd", text: "I quaranta nuovi sono pinguini strani", why: "Vengono dalle stesse isole e dagli stessi anni. Con la regola semplice gli errori su di loro sono solo 4." },
+  ]}
+>
+Perché la regola con cinque tagli va peggio sui pinguini nuovi?
+
+  <p slot="explain">Fra i dodici c’è un maschio di 3325 g, leggero per caso. La regola gli ha dedicato un pezzo tutto suo, fra 3200 e 3412,5 g, e lì risponde maschio. Ma fra i 21 Adelia dello studio che pesano da 3200 a 3412,5 g lui è l’unico maschio.</p>
+</Exercise>
+
+<Deepen title="Va sempre così?">
+
+No. Abbiamo rifatto la prova 1000 volte, ogni volta con altri dodici e altri quaranta pinguini. La regola senza errori è andata peggio di quella con un taglio solo 336 volte, e meglio 162. Le altre 502 volte hanno fatto gli stessi errori, spesso perché un taglio bastava già per arrivare a zero.
+
+In media la prima sbaglia 8,0 pinguini nuovi su 40, la seconda 7,5. È una tendenza, non una legge: i nostri dodici la mostrano più forte del solito.
+
+</Deepen>
+
+## Un modello con una manopola
+
+Facciamo tagliare l’asse a un algoritmo. La regola è semplice: intervalli tutti uguali, da 2500 a 6500 g. Resta un numero da decidere, quanti intervalli. Lo chiamiamo `m`, e puoi pensarlo come una manopola: con `m` piccolo il modello è grossolano, con `m` grande è minuzioso.
+
+Un numero così si chiama <Term id="iperparametro">iperparametro</Term>. La differenza dai <Concept id="parametro">parametri</Concept> è chi lo sceglie. Le risposte dei singoli intervalli le trovano i dati, durante l’apprendimento. Quanti intervalli usare lo fissi tu, prima.
+
+Ora i pinguini sono 333, di tutte e tre le specie: Adelia, pigoscelidi antartici e papua. Sono quelli di cui si conoscono sia il peso sia il sesso, 165 femmine e 168 maschi. Li abbiamo sorteggiati in tre gruppi:
+
+- 200 per imparare;
+- 66 per confrontare le posizioni della manopola;
+- 67 messi via. Per ora non li guarda nessuno, nemmeno tu.
+
+L’apprendimento passa da un intervallo all’altro. In ognuno conta quante femmine e quanti maschi ci sono fra i 200, e risponde come la maggioranza.
+
+<Demo id="impara" title="Che cosa impara ogni intervallo">
+Premi «Avvia» e segui l’intervallo segnato sopra e sotto. La trama compare dove il modello ha imparato a rispondere maschio. Poi sposta la manopola: l’apprendimento ricomincia da capo.
+</Demo>
+
+Con 8 intervalli il modello sbaglia 48 dei 200 pinguini con cui ha imparato, il 24%. Il disegno spiega perché un taglio solo non basta: le femmine di papua pesano più dei maschi delle altre due specie. Salendo di peso si incontrano prima femmine, poi maschi, poi ancora femmine e ancora maschi.
+
+<Exercise id="inside" kind="number" answer={5}>
+In un intervallo ci sono 5 femmine e 19 maschi. Quanti errori fa lì il modello, sui pinguini con cui ha imparato?
+
+  <p slot="explain">La maggioranza è di maschi, quindi il modello risponde maschio a tutti e 24. Sbaglia le 5 femmine.</p>
+</Exercise>
+
+<Deepen title="Quando un intervallo è vuoto, o pari">
+
+Con molti intervalli capita che in uno non ci sia nessun pinguino, o che femmine e maschi siano pari. Il modello deve rispondere comunque: usa il sesso più frequente fra tutti i pinguini con cui ha imparato. Se anche in tutto sono pari, risponde femmina. È una convenzione, come quella che decideva le soglie pari nella lezione precedente.
+
+</Deepen>
+
+## Due errori, due curve
+
+Quanti intervalli conviene usare? Giriamo la manopola da 1 a 128, raddoppiando ogni volta. A ogni posizione il modello impara di nuovo dai 200 pinguini, e poi contiamo gli errori due volte.
+
+- L’errore di addestramento è quello sui 200 pinguini con cui ha imparato, i <Concept id="dati-di-addestramento">dati di addestramento</Concept>.
+- L’errore di validazione è quello sui 66 tenuti fuori. Un gruppo usato così, per confrontare più versioni di un modello, si chiama <Term id="dati-di-validazione">dati di validazione</Term>, in inglese «<En>validation set</En>».
+
+I due gruppi hanno grandezze diverse, quindi confrontiamo le percentuali: gli errori divisi per il numero di pinguini giudicati.
+
+<Demo id="manopola" title="Gli errori mentre la manopola gira">
+In alto ci sono i 66 pinguini nuovi, sopra le risposte del modello; con i pulsanti puoi vedere i 200 già visti. In basso ogni passo aggiunge due punti: l’errore di addestramento, sulla linea tratteggiata, e quello di validazione, sulla linea piena. Fermati a 16 e poi a 128, e guarda come cambia la trama.
+</Demo>
+
+La linea tratteggiata scende sempre: dal 49% con un intervallo al 18,5% con 128. Più pezzi ha, meglio il modello ricopia i dati che ha visto. La linea piena scende fino a 16 intervalli, al 13,6%, e poi risale fra alti e bassi, fino al 24,2%.
+
+A sinistra e a destra il modello sbaglia per due motivi opposti.
+
+- <Term id="underfitting">Underfitting</Term>: il modello è troppo semplice. Con 1 o 2 intervalli non può descrivere i pesi, e sbaglia molto su tutti e due i gruppi.
+- <Term id="overfitting">Overfitting</Term>: il modello ha imparato anche il caso. Con 128 intervalli ognuno è largo circa 31 g. In 40 di loro cadono uno o due pinguini, e basta un pinguino insolito a decidere la risposta; in 55 non cade nessuno. L’errore di addestramento continua a scendere, quello sui pinguini nuovi no. È quello che è successo ai tuoi cinque tagli.
+
+In mezzo c’è quello che cerchiamo: la <Term id="generalizzazione">generalizzazione</Term>, cioè rispondere bene su dati mai visti.
+
+<Exercise
+  id="pair" kind="choice"
+  options={[
+    { id: "under", text: "Addestramento 48%, validazione 50%", why: "Sbaglia molto dappertutto: è underfitting." },
+    { id: "good", text: "Addestramento 21%, validazione 22%", why: "I due errori sono vicini e bassi: il modello generalizza." },
+    { id: "over", text: "Addestramento 3%, validazione 31%", right: true },
+  ]}
+>
+Tre modelli per lo stesso problema. Quale è in overfitting?
+
+  <p slot="explain">Il segnale è la distanza fra i due errori: sui dati già visti l’errore è quasi zero, su quelli nuovi è dieci volte tanto. Il modello ricorda, ma non ha capito.</p>
+</Exercise>
+
+Un particolare stona. Con 16 intervalli l’errore di validazione, 13,6%, è più basso di quello di addestramento, 22,5%. Di solito succede il contrario. Tieni il dubbio: fra poco lo sciogliamo.
+
+## Chi può guardare che cosa
+
+Perché tre gruppi, se per sapere quanto sbaglia un modello bastano dati che non ha visto? Perché anche scegliere la manopola è un modo di imparare.
+
+Guardi otto errori di validazione e tieni il più basso. Quell’errore è basso in parte perché il modello è buono, in parte perché l’hai scelto proprio in quanto basso. Se lo racconti come stima del futuro, prometti troppo. Serve un gruppo che non abbia deciso niente: i <Concept id="dati-di-test">dati di test</Concept>, i 67 pinguini messi via.
+
+- Addestramento, 200 pinguini: li usa l’algoritmo per imparare, a ogni posizione della manopola.
+- Validazione, 66 pinguini: li usi tu per scegliere la manopola, a ogni confronto.
+- Test, 67 pinguini: non li usa nessuno, fino alla fine. Una volta sola, a scelte fatte.
+
+Il test si apre una volta. Se il risultato non ti piace e allora cambi il modello e lo riprovi sugli stessi 67, quei pinguini stanno scegliendo insieme a te: sono diventati dati di validazione.
+
+<Exercise
+  id="whose" kind="choice"
+  options={[
+    { id: "test", text: "Quella con meno errori sul test: è la stima più onesta", why: "Era onesta finché non decideva niente. Se scegli guardandola, non lo è più." },
+    { id: "training", text: "Quella con meno errori di addestramento", why: "Vincerebbe la profondità più grande, quella che ricopia meglio i dati." },
+    { id: "validation", text: "Quella con meno errori di validazione, poi il test una volta sola", right: true },
+  ]}
+>
+La profondità di un albero, cioè quante domande può fare in fila, è una manopola. Provi dieci profondità, e per ognuna hai tre errori: addestramento, validazione e test. Quale scegli?
+
+  <p slot="explain">La validazione sceglie, il test misura. Nessun gruppo può fare bene tutti e due i lavori.</p>
+</Exercise>
+
+<Deepen title="Quanto ci si illude, in numeri">
+
+Abbiamo rifatto tutto 1000 volte, ogni volta con altri sorteggi. L’errore di validazione più basso fra le otto posizioni è stato in media del 22,1%. Gli stessi modelli, sui pinguini di test, hanno sbagliato in media il 25,0%: quasi 3 punti di illusione.
+
+Abbiamo anche provato a barare, scegliendo la manopola direttamente sul test. L’errore scende dal 23,2% al 22,6%. Qui l’effetto è debole, perché le posizioni in gara sono solo otto. Cresce con il numero di tentativi: fra centinaia di modelli, qualcuno andrà bene su quei 67 pinguini per pura fortuna.
+
+</Deepen>
+
+<Deepen title="Una scelta nostra, da dichiarare">
+
+Gli intervalli partono da 2500 g. È un numero tondo, ma non l’abbiamo scelto alla cieca: abbiamo provato anche 2400 e 2600, e con 2500 le curve si leggono meglio.
+
+Cambia parecchio. Con 2500 il confine fra due intervalli cade a 3750 e a 4500 g, dove femmine e maschi si danno il cambio. Sulle stesse 1000 ripetizioni l’errore medio sul test è il 23,2%; partendo da 2400 g è il 27,9%, da 2600 g il 27,4%, e la manopola preferita non è sempre 16.
+
+Per scegliere abbiamo guardato tutti i dati, test compreso: è proprio ciò che questa lezione sconsiglia. In una lezione serve a vedere meglio il fenomeno. In un lavoro vero anche l’inizio degli intervalli andrebbe scelto con i soli dati di validazione.
+
+</Deepen>
+
+## Una divisione sola è fortuna
+
+Torniamo al dubbio di prima. I 66 pinguini di validazione sono usciti da un sorteggio. Con un altro, che cosa sarebbe cambiato?
+
+Il computer sorteggia partendo da un numero, il <Term id="seme">seme</Term>. Lo stesso seme dà sempre lo stesso sorteggio, così chiunque può rifare i nostri conti. Finora abbiamo usato il seme 1.
+
+<Demo id="sorteggi" title="Dieci sorteggi, dieci curve">
+A ogni passo i 266 pinguini fuori dal test vengono divisi di nuovo in 200 e 66, e il modello ricomincia da capo. La curva spessa è quella del sorteggio in corso, quelle sottili sono le precedenti. Il cerchio segna il punto più basso.
+</Demo>
+
+Con 16 intervalli gli errori di validazione vanno da 9 a 19 su 66: dal 13,6% al 28,8%. Il modo di costruire il modello è sempre lo stesso: cambia solo chi è capitato in quale gruppo. Il nostro 13,6% era il sorteggio più fortunato dei dieci. La scelta della manopola è più stabile: il minimo è a 16 in otto sorteggi su dieci.
+
+Un rimedio c’è: far passare tutti i pinguini dal ruolo di giudice, a turno. Si dividono i 266 in 5 gruppi e si fanno 5 giri. A ogni giro un gruppo giudica e gli altri quattro insegnano. Alla fine ogni pinguino ha giudicato una volta sola, un modello che non lo aveva mai visto. Poi si fa la media dei cinque errori.
+
+Si chiama <Term id="validazione-incrociata">validazione incrociata</Term>, in inglese «<En>cross-validation</En>». I gruppi si contano con la lettera `k`: qui `k` è 5.
+
+<Demo id="giri" title="Cinque giri, ognuno con un giudice diverso">
+In alto vedi solo i pinguini che giudicano in questo giro, sopra le risposte imparate dagli altri. In basso c’è il tabellone: in ogni riga il gruppo pieno giudica, quelli vuoti insegnano.
+</Demo>
+
+Con 16 intervalli i cinque errori sono 18,5%, 18,9%, 17,0%, 24,5% e 22,6%. La media è 20,3%. Guarda anche quanto sono lontani fra loro: dal 17,0% al 24,5%. È un’idea di quanto conta ancora la fortuna.
+
+<Exercise id="mean" kind="number" answer={21} unit="%">
+Tre giri di validazione incrociata, con gruppi uguali, danno questi errori: 20%, 26% e 17%. Qual è la stima?
+
+  <p slot="explain">(20 + 26 + 17) / 3 = 63 / 3 = 21. Il 17% da solo sarebbe una promessa troppo bella.</p>
+</Exercise>
+
+Ora facciamo i cinque giri a ogni posizione della manopola, e teniamo quella con la media più bassa.
+
+<Demo id="scelta" title="La manopola scelta con cinque giri">
+Ogni crocetta è l’errore di un giro, ogni quadrato la media dei cinque. Il cerchio segna la media più bassa trovata finora.
+</Demo>
+
+Vince `m` = 16, con il 20,3%. Con 8 intervalli la media è 24,8%, con 32 è 23,3%. A destra le crocette si allargano: con 128 intervalli un giro va al 22,6% e un altro al 44,4%. Un modello troppo minuzioso dipende molto da quali pinguini ha visto.
+
+Anche la media cambia con il sorteggio, ma molto meno. Con i semi da 1 a 10 va dal 20,3% al 22,5%, mentre la divisione sola andava dal 13,6% al 28,8%.
+
+<Deepen title="Perché proprio 5 giri">
+
+Con più giri ogni modello impara da più pinguini, e la stima somiglia di più a quella del modello finale. In cambio bisogna imparare più volte. La guida di scikit-learn consiglia di solito 5 o 10 giri: qui, con 16 intervalli, danno 20,3% e 20,8%.
+
+All’estremo ogni pinguino è un gruppo a sé, e i giri sono 266. Il risultato è 21,1%. Questa versione si chiama «<En>leave-one-out</En>», «lasciane fuori uno», e può fare scherzi: con un solo intervallo sbaglia il 100% delle volte. I 266 pinguini sono 133 femmine e 133 maschi: se ne togli uno, la maggioranza è sempre dell’altro sesso.
+
+</Deepen>
+
+## La formula
+
+Tre formule, e la prima la conosci quasi già. Rispetto alla lezione precedente cambiano due cose: l’errore diventa una quota, e i giri hanno una loro lettera.
+
+- `n` è il numero di pinguini giudicati in un giro, e `i` indica uno di loro.
+- `k` è il numero dei giri, e `j` indica uno di loro.
+- `m` è la manopola: quanti intervalli.
+- Una quota è una parte del totale: 10 errori su 54 fanno 10 / 54 = 0,185, cioè il 18,5%.
+
+<Demo id="simboli" title="Ogni simbolo al suo posto" manual>
+Scegli un giro, un pinguino e la manopola, e leggi i numeri che prendono i simboli. Il cerchio segna il pinguino. Poi tocca un simbolo nelle formule qui sotto: si accende anche qui.
+</Demo>
+
+La prima è l’errore di un giro.
+
+<Formula
+  words="L’errore del giro j è il numero di pinguini sbagliati, diviso per quanti ne sono stati giudicati."
+  legend={[
+    { symbol: "e", sign: "eⱼ", text: "si legge «e con j»: l’errore del giro j, una quota fra 0 e 1" },
+    { symbol: "n", sign: "n", text: "quanti pinguini sono giudicati nel giro: 53 o 54. La riga di frazione si legge «diviso»: 1/n davanti alla somma vuol dire dividerla per n" },
+    { symbol: "sum", sign: "Σ", text: "il segno della somma: qui i va da 1 a n" },
+    { symbol: "bracket", sign: "[ ]", text: "vale 1 se quello che c’è scritto dentro è vero, 0 se è falso" },
+    { symbol: "yhat", sign: "ŷᵢ", text: "la risposta del modello per il pinguino i: 0 femmina, 1 maschio" },
+    { symbol: "y", sign: "yᵢ", text: "la sua etichetta: 0 o 1. Il segno ≠ si legge «diverso da»" },
+  ]}
+>
+  <math display="block"><msub data-symbol="e"><mi>e</mi><mi>j</mi></msub><mo>=</mo><mfrac><mn>1</mn><mi data-symbol="n">n</mi></mfrac><munderover><mo data-symbol="sum">∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi data-symbol="n">n</mi></munderover><mrow><mo data-symbol="bracket">[</mo><msub data-symbol="yhat"><mover accent="true"><mi>y</mi><mo>^</mo></mover><mi>i</mi></msub><mo>≠</mo><msub data-symbol="y"><mi>y</mi><mi>i</mi></msub><mo data-symbol="bracket">]</mo></mrow></math>
+</Formula>
+
+La seconda è la media dei giri.
+
+<Formula
+  words="La stima per la manopola m è la somma degli errori dei k giri, divisa per k."
+  legend={[
+    { symbol: "cv", sign: "CV(m)", text: "la stima della validazione incrociata con m intervalli. Le lettere vengono da «cross-validation»" },
+    { symbol: "k", sign: "k", text: "quanti sono i giri: qui 5" },
+    { symbol: "e", sign: "eⱼ", text: "l’errore del giro j" },
+    { symbol: "m", sign: "m", text: "la manopola: quanti intervalli" },
+  ]}
+>
+  <math display="block"><mrow data-symbol="cv"><mi>CV</mi><mo>(</mo><mi data-symbol="m">m</mi><mo>)</mo></mrow><mo>=</mo><mfrac><mn>1</mn><mi data-symbol="k">k</mi></mfrac><munderover><mo data-symbol="sum">∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi data-symbol="k">k</mi></munderover><msub data-symbol="e"><mi>e</mi><mi>j</mi></msub></math>
+</Formula>
+
+Con `m` = 16, scritta per intero: (0,185 + 0,189 + 0,170 + 0,245 + 0,226) / 5 = 0,203.
+
+La terza è la scelta della manopola, e somiglia a quella della soglia.
+
+<Formula
+  words="Fra le posizioni provate, quella scelta ha la stima più bassa."
+  legend={[
+    { symbol: "best", sign: "m*", text: "si legge «m asterisco»: la posizione scelta. Qui è 16" },
+    { symbol: "argmin", sign: "argmin", text: "la m a cui corrisponde il valore più basso di ciò che segue, fra quelle provate: 1, 2, 4 e così via fino a 128" },
+    { symbol: "cv", sign: "CV(m)", text: "la stima con m intervalli" },
+  ]}
+>
+  <math display="block"><msup data-symbol="best"><mi>m</mi><mo>*</mo></msup><mo>=</mo><munder><mi data-symbol="argmin" mathvariant="normal">argmin</mi><mi>m</mi></munder><mrow data-symbol="cv"><mi>CV</mi><mo>(</mo><mi>m</mi><mo>)</mo></mrow></math>
+</Formula>
+
+<Exercise id="share" kind="number" answer={15} unit="%">
+In un giro il modello giudica 80 pinguini e ne sbaglia 12. Qual è il suo errore, in percentuale?
+
+  <p slot="explain">12 / 80 = 0,15, cioè il 15%. Senza dividere, 12 errori non direbbero niente: su 20 pinguini sarebbero tanti, su 1000 pochissimi.</p>
+</Exercise>
+
+## Il codice
+
+Le animazioni usano queste funzioni. Molti segni li conosci dalla lezione precedente: `return`, `for`, `if`, `const`, `===` e `!==`, `x[i]`. Quelli nuovi li trovi prima di ogni riquadro.
+
+Un pinguino qui tiene insieme due numeri: `p.x` è il suo peso, `p.y` la sua etichetta. `Penguin[]` è una lista di pinguini.
+
+La prima funzione dice in quale intervallo cade un peso. Gli intervalli si contano da 0.
+
+- `/` divide e `*` moltiplica.
+- `Math.floor` toglie i decimali: 6,8 diventa 6.
+- Prova con 4200 g e 16 intervalli: (4200 − 2500) / 4000 = 0,425; per 16 fa 6,8; l’intervallo è il numero 6, cioè il settimo.
+
+<CodePanel demo="codice" title="In quale intervallo" source={model} region="interval" symbols={{ m: "m" }} />
+
+La seconda impara. Per ogni intervallo `b` prende i pinguini che ci cadono e scrive nella lista `answers` la risposta della maggioranza.
+
+- `seen.filter((p) => …)` tiene solo i pinguini `p` per cui è vero ciò che segue la freccia `=>`.
+- `[]` è una lista vuota, e `push` le aggiunge un elemento in fondo.
+- `majority` conta femmine e maschi di un gruppo e dà la risposta più frequente. Il secondo valore, qui `usual`, è la risposta in caso di parità.
+
+<CodePanel demo="codice" title="L’apprendimento" source={model} region="learn" symbols={{ m: "m", answers: "yhat" }} />
+
+La terza è la prima formula: conta gli errori e divide.
+
+- `for (const p of judged)` prende un pinguino alla volta fra quelli da giudicare.
+- `answers.length` è la lunghezza della lista: una risposta per intervallo, quindi `m`.
+
+<CodePanel demo="codice" title="L’errore di un gruppo" source={model} region="error" symbols={{ m: "m", answers: "yhat", errorShare: "e" }} />
+
+L’ultima fa i giri.
+
+- `shuffle` mescola i pinguini partendo dal seme.
+- `%` dà il resto di una divisione: `7 % 5` è 2. Con `k` uguale a 5 i resti sono 0, 1, 2, 3, 4, 0, 1 e così via: è come dare le carte a cinque giocatori. Il pinguino al posto `i` va nel gruppo `i % k`.
+- Nel giro `j` i pinguini del gruppo `j` giudicano, tutti gli altri insegnano. Il codice conta i giri da 0.
+- `yield` consegna il risultato di un giro e aspetta il successivo.
+
+<CodePanel
+  demo="codice" title="La validazione incrociata" source={model} region="rounds" symbols={{ m: "m", k: "k", errorShare: "e" }}
+  params={[
+    { name: "m", min: 1, max: 200, whole: true, label: "Quanti intervalli", hint: "In m serve un numero intero fra 1 e 200." },
+    { name: "k", min: 2, max: 10, whole: true, label: "Quanti giri", hint: "In k serve un numero intero fra 2 e 10." },
+    { name: "seed", min: 1, max: 9999, whole: true, label: "Seme del sorteggio", hint: "In seed serve un numero intero fra 1 e 9999." },
+  ]}
+/>
+
+<Demo id="codice" title="Il codice con i tuoi numeri">
+Cambia `m`, `k` o `seed` nel riquadro qui sopra: i giri ricominciano e qui trovi subito il risultato. Con i comandi puoi rivederli uno alla volta.
+</Demo>
+
+<Exercise id="luck" kind="goal" demo="codice" goal="luck">
+Lascia `m` = 16 e `k` = 5, e cambia solo `seed`. Trova un seme con cui la media arriva almeno al 22%.
+
+  <p slot="explain">Fra i primi dieci semi ce ne sono due: 2, con il 22,5%, e 5, con il 22,2%. Il modello e i pinguini sono gli stessi. Un punto o due di differenza fra due modelli possono essere solo questo: un altro sorteggio.</p>
+</Exercise>
+
+<Deepen title="Come mescola il computer">
+
+Ogni pinguino riceve un biglietto con un numero, e poi ci si mette in fila per numero. Il primo biglietto si ricava dal seme: lo si moltiplica per 48271, si divide per 2147483647 e si tiene il resto. Ogni biglietto dà il successivo nello stesso modo.
+
+I numeri sembrano a caso ma sono fissati dal seme. I due numeri grandi non li abbiamo scelti noi: sono quelli del generatore `minstd_rand` del linguaggio C++, proposto da Park, Miller e Stockmeyer nel 1993.
+
+- `sort` mette in fila dal biglietto più piccolo al più grande.
+- `map` prende da ogni coppia solo il pinguino.
+
+<CodePanel demo="codice" title="Il sorteggio" source={model} region="shuffle" />
+
+</Deepen>
+
+<Deepen title="La funzione majority">
+
+`group.filter((p) => p.y === 1).length` conta i maschi: tiene quelli con etichetta 1 e guarda quanti sono. Le femmine sono gli altri. Se i due numeri sono uguali restituisce `tie`, la risposta decisa per la parità.
+
+<CodePanel demo="codice" title="La maggioranza" source={model} region="majority" />
+
+</Deepen>
+
+## La risposta finale
+
+La manopola è scelta: 16 intervalli. Adesso il modello può imparare da tutti i 266 pinguini che hanno partecipato alla scelta, senza tenerne fuori nessuno. Ecco che cosa impara: femmina fino a 3750 g, maschio da lì a 4500, femmina fino a 5000, maschio oltre.
+
+Restano i 67 del test. È il momento di aprirlo, una volta sola.
+
+<Demo id="prova" title="Il test, aperto una volta">
+I 67 pinguini arrivano uno alla volta. Il modello non impara più, risponde soltanto. Sotto il disegno trovi i suoi errori e quelli di una regola che risponde sempre femmina.
+</Demo>
+
+Il modello sbaglia 17 pinguini su 67, il 25,4%. La stima della validazione incrociata era 20,3%. La differenza non è un guasto: 67 pinguini sono pochi, e la stima che vince fra otto tende a essere un po’ ottimista, in media di meno di un punto.
+
+Il 25,4% è tanto o poco? Da solo non lo sai. Confrontalo con la regola più pigra possibile: rispondere sempre l’etichetta più frequente fra i dati usati per imparare. Si chiama <Term id="modello-di-riferimento">modello di riferimento</Term>, in inglese «<En>baseline</En>». Qui femmine e maschi sono pari, 133 e 133, e per la nostra convenzione risponde femmina. Sbaglia 35 volte su 67, il 52,2%. Il nostro modello fa la metà degli errori: dal peso qualcosa si capisce davvero.
+
+E quanto ti puoi fidare di quel 25,4%? Abbiamo ripetuto tutto da capo 1000 volte, sorteggiando ogni volta altri pinguini per il test e per i giri. In più di 900 casi su 1000 l’errore finale è rimasto fra il 15% e il 31%. La manopola scelta è stata 16 in 962 casi.
+
+Quindi la risposta alla domanda iniziale si può dire così:
+
+> Su pinguini nuovi di queste isole il modello sbaglierà circa una volta su quattro. Con così pochi dati il numero è incerto: potrebbe essere una su sette, o quasi una su tre. Tirando a indovinare sarebbe una su due.
+
+Tutto questo lavoro è la <Term id="valutazione">valutazione</Term> di un modello: stimare quanto sbaglierà su dati nuovi, e dire quanto è sicura la stima. Vale per dati simili a quelli raccolti. Su pinguini di un’altra parte del mondo, o pesati in un’altra stagione, nessuno di questi numeri è garantito.
+
+<Exercise
+  id="base" kind="choice"
+  options={[
+    { id: "good", text: "Sì, sbaglia solo una volta su dieci", why: "Confrontalo con chi risponde sempre «sana»: quanto sbaglia?" },
+    { id: "bad", text: "No, una regola che risponde sempre «sana» sbaglia meno", right: true },
+    { id: "unknown", text: "Non si può dire senza conoscere l’errore di addestramento", why: "L’errore è già misurato su piante nuove. Manca un confronto, e i dati per farlo ci sono." },
+  ]}
+>
+Su 100 piante, 92 sono sane e 8 malate. Un modello riconosce lo stato di piante nuove con il 10% di errori. È un buon risultato?
+
+  <p slot="explain">Rispondere sempre «sana» sbaglia solo le 8 malate: l’8%, meno del 10%. Quella regola però non trova mai una pianta malata. Quando un’etichetta è rara, contare gli errori non basta: è il tema della prossima lezione.</p>
+</Exercise>
+
+## Esercizi
+
+<Exercise
+  id="bug" kind="choice"
+  options={[
+    { id: "judged", text: "`const judged = mixed.filter((p, i) => i % k === j);`", why: "È giusta: giudica il gruppo `j`." },
+    { id: "seen", text: "`const seen = mixed;`", right: true },
+    { id: "learn", text: "`const answers = learn(seen, m);`", why: "È giusta: impara dai pinguini di `seen`. Il problema è chi c’è dentro." },
+    { id: "error", text: "`const error = errorShare(judged, answers);`", why: "È giusta: misura l’errore sui pinguini che giudicano." },
+  ]}
+>
+In ogni giro il modello deve imparare da tutti i pinguini tranne quelli che lo giudicano. In questa versione una riga è sbagliata, e l’errore viene troppo basso.
+
+```ts
+for (let j = 0; j < k; j++) {
+  const judged = mixed.filter((p, i) => i % k === j);
+  const seen = mixed;
+  const answers = learn(seen, m);
+  const error = errorShare(judged, answers);
+}
+```
+
+Che cosa vuol dire ogni segno:
+
+- `for` ripete le righe fra parentesi graffe, con `j` che va da 0 fino a `k` meno 1.
+- `mixed` è la lista di tutti i pinguini, mescolati.
+- `filter` tiene quelli per cui è vero ciò che segue `=>`. Il pinguino al posto `i` è nel gruppo `i % k`.
+- `learn(seen, m)` impara dai pinguini `seen`, con `m` intervalli.
+- `errorShare(judged, answers)` è la quota di errori sui pinguini `judged`.
+
+Quale riga è sbagliata?
+
+  <p slot="explain">`seen` contiene tutti i pinguini, anche quelli che poi giudicano: il modello conosce già le risposte. Doveva essere `mixed.filter((p, i) => i % k !== j)`, tutti tranne il gruppo `j`. Con 128 intervalli la media vera è 32,7%; con questa riga sembrerebbe 18,1%.</p>
+</Exercise>
+
+<Exercise
+  id="leak" kind="choice"
+  options={[
+    { id: "same", text: "Sarà circa il 5%: è un errore di validazione", why: "La validazione vale se chi giudica è davvero nuovo. Qui molti giudici hanno un gemello fra i dati di addestramento." },
+    { id: "higher", text: "Sarà più alto del 5%", right: true },
+    { id: "lower", text: "Sarà più basso: ci sono il doppio dei dati", why: "Le misure sono il doppio, i pinguini no. La seconda pesata dice quasi le stesse cose della prima." },
+  ]}
+>
+Ogni pinguino è stato pesato due volte, in due giorni vicini. Le pesate vengono mescolate e divise a caso fra addestramento e validazione. Un modello molto minuzioso ha il 5% di errore di validazione. Che cosa ti aspetti su pinguini mai pesati prima?
+
+  <p slot="explain">Molti pinguini finiscono in tutti e due i gruppi, una pesata di qua e una di là. Il modello li riconosce invece di capire. Bisogna dividere i pinguini, non le pesate: tutte le misure dello stesso pinguino dalla stessa parte.</p>
+</Exercise>
+
+## In pratica
+
+<InPractice checked="2026-12-23">
+
+In <Concept id="libreria">una libreria</Concept> come scikit-learn questi passi sono già pronti. L’idea circolava già da tempo; due statistici, negli stessi anni, ne fecero un metodo generale.
+
+<Library name="Cross-Validatory Choice and Assessment of Statistical Predictions" url="https://doi.org/10.1111/j.2517-6161.1974.tb00994.x" kind="founding" task="Scegliere un modello e valutarlo con la validazione incrociata. M. Stone, 1974.">
+
+Il titolo tiene insieme i due lavori di questa lezione: la scelta e la valutazione.
+
+</Library>
+
+<Library name="The Predictive Sample Reuse Method with Applications" url="https://doi.org/10.1080/01621459.1975.10479865" kind="founding" task="Riusare gli stessi dati, a turno, per giudicare le previsioni. Seymour Geisser, 1975.">
+
+La domanda è la stessa: come giudicare un metodo da quanto prevede bene, con i soli dati che hai.
+
+</Library>
+
+<Library name="scikit-learn" url="https://scikit-learn.org/stable/modules/cross_validation.html" kind="today" status="active" version="1.10.0" task="train_test_split divide i dati, cross_val_score fa i giri, GridSearchCV sceglie la manopola.">
+
+La sua guida consiglia lo stesso percorso: il test da parte, la validazione incrociata sul resto, il test alla fine.
+
+</Library>
+
+Ecco il percorso intero in Python, sugli stessi 333 pinguini. Al posto degli intervalli c’è un albero, e la manopola è la sua profondità: quante domande può fare in fila, come nella lezione precedente. `read_csv` legge la tabella, `dropna` toglie i pinguini di cui manca il sesso. `cv=5` sono i cinque giri. `random_state` è il seme.
+
+```python
+import pandas as pd
+from sklearn.model_selection import GridSearchCV, train_test_split
+from sklearn.tree import DecisionTreeClassifier
+
+penguins = pd.read_csv("penguins.csv").dropna(subset=["sex"])
+x, y = penguins[["body_mass_g"]], penguins["sex"]
+
+x_rest, x_test, y_rest, y_test = train_test_split(
+    x, y, test_size=67, random_state=1)
+
+knob = {"max_depth": [1, 2, 3, 4, 5, 6, 7, 8]}
+search = GridSearchCV(DecisionTreeClassifier(), knob, cv=5)
+search.fit(x_rest, y_rest)
+
+print(search.best_params_)            # {'max_depth': 3}
+print(1 - search.best_score_)         # 0.237
+print(1 - search.score(x_test, y_test))  # 0.194
+```
+
+Scikit-learn conta le risposte giuste, non gli errori: `1 -` passa dalle une agli altri. `GridSearchCV` prova ogni profondità con i cinque giri, tiene la migliore e impara di nuovo da tutti i dati ricevuti.
+
+Il codice non gira in questa pagina. L’abbiamo eseguito il 23 dicembre 2026 con scikit-learn 1.10.0 e Python 3.13; nei commenti i risultati sono arrotondati. Il file viene da [palmerpenguins](https://allisonhorst.github.io/palmerpenguins/). Il sorteggio è diverso dal nostro, e il test è andato meglio dei giri: 13 errori su 67. Capita anche questo.
+
+<Deepen title="Quando i dati si parlano fra i gruppi">
+
+La <Term id="fuga-di-dati">fuga di dati</Term>, in inglese «<En>data leakage</En>», è un’informazione che entra nell’apprendimento e che al momento di rispondere non avresti. Il modello sembra ottimo, finché non lo usi davvero. Tre casi frequenti:
+
+- Lo stesso soggetto in due gruppi, come i pinguini pesati due volte dell’esercizio.
+- Un calcolo fatto prima di dividere. Per esempio togliere a ogni peso la media di tutti i pinguini, test compreso: la media porta con sé qualcosa del test.
+- Una caratteristica che contiene la risposta. Per esempio il nome dato a un pinguino, se è stato scelto dopo averne saputo il sesso.
+
+La guida di scikit-learn dà una regola semplice: prima dividi, poi fai tutto il resto. Per la validazione incrociata vale a ogni giro: i calcoli si rifanno con i soli dati che insegnano in quel giro. In scikit-learn se ne occupa `Pipeline`, che lega insieme i calcoli preparatori e il modello.
+
+</Deepen>
+
+<Deepen title="Una differenza dai nostri giri">
+
+`GridSearchCV` con `cv=5` non mescola i dati, e quando le etichette sono categorie fa in modo che ogni gruppo ne contenga le stesse proporzioni. I nostri gruppi invece escono solo dal sorteggio. Con femmine e maschi quasi pari cambia poco.
+
+Per controllare i nostri conti abbiamo dato a scikit-learn i nostri stessi cinque gruppi: per tutte e otto le posizioni della manopola gli errori sono identici.
+
+</Deepen>
+
+</InPractice>
+
+## Da dove viene, dove porta
+
+Tre modi di rispondere alla domanda iniziale, sullo stesso modello con 16 intervalli:
+
+- L’errore di addestramento dice 22,5%. Vale poco: il modello ha già visto quei pinguini.
+- Una divisione sola dice 13,6%. Vale poco anche questo: con altri sorteggi arriva al 28,8%.
+- I cinque giri dicono 20,3%. Vale di più: ogni pinguino giudica una volta.
+
+A scelte fatte, il test ha detto 25,4%. I cinque giri costano cinque apprendimenti per ogni posizione della manopola. Con modelli che imparano in ore o giorni il prezzo è alto, e una divisione sola, ma con molti dati, è spesso la scelta ragionevole.
+
+### Da leggere adesso
+
+La prossima lezione è <LessonTitle id="tipi-di-errore" />, qui nel corso <CourseTitle of="tipi-di-errore" />. Finora tutti gli errori hanno contato uguale. Ma scambiare una pianta malata per sana non è come il contrario.
+
+### Come si evolve il metodo
+
+Il modello a intervalli qui serviva a vedere bene la manopola. Taglia l’asse in parti uguali, senza guardare i dati. Il passo avanti è lasciare che siano i dati a decidere dove tagliare: lo fa <Concept id="albero-decisionale">l’albero decisionale</Concept>, che trovi più avanti, nel corso <CourseTitle of="albero-decisionale" />. La valutazione invece non cambia: divisione, giri e test li userai con ogni modello che incontrerai.

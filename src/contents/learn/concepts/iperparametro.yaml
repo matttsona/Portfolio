@@ -1,0 +1,7 @@
+name:
+  it: Iperparametro
+  en: Hyperparameter
+reminder:
+  it: "Un numero del modello che i dati di addestramento non scelgono: lo fissi prima di imparare, come quanti intervalli usare."
+  en: "A number of the model that the training set does not choose: you set it before learning, like how many intervals to use."
+home: valutare-un-modello

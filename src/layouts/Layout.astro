@@ -1,0 +1,61 @@
+---
+import { ClientRouter } from "astro:transitions";
+import About from "../components/About.astro";
+import Navbar from "../components/Navbar.astro";
+import { isAboutPath } from "../config/routes";
+import { defaultLocale, localize, t, type Locale, type MessageKey } from "../i18n";
+import introBootstrap from "../scripts/intro-bootstrap.ts?raw";
+import themeBootstrap from "../scripts/theme-bootstrap.ts?raw";
+import "../styles/global.css";
+import "../styles/about-panel.css";
+import "../styles/intro.css";
+
+interface Props {
+  titleKey?: MessageKey;
+  descriptionKey?: MessageKey;
+  /** The page's own title and description, when they are content and not in the dictionaries. */
+  title?: Record<Locale, string>;
+  description?: Record<Locale, string>;
+  /** The page scrolls inside a container below the navbar instead of the document. */
+  scroller?: boolean;
+}
+const { titleKey = "home.title", descriptionKey = "home.description", title, description, scroller = false } = Astro.props;
+/** Bindings for preferences/language.ts, as localize() makes for the dictionaries' keys. */
+const own = (text: Record<Locale, string>, attribute?: string) => ({ "data-own-it": text.it, "data-own-en": text.en, ...(attribute && { [attribute]: text[defaultLocale] }) });
+// The first load's intro (scripts/intro.ts): on every page but /404. The test build leaves it out unless a
+// test asks for it (sessionStorage "__playIntro").
+const noIntro = titleKey === "notFound.title";
+const testGate = import.meta.env.MODE === "test" ? 'if (!sessionStorage.getItem("__playIntro")) sessionStorage.setItem("portfolio-intro", "off");' : undefined;
+---
+
+<!doctype html>
+<html lang={defaultLocale} data-theme="dark" transition:animate="none">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" {...(description ? own(description, "content") : localize(descriptionKey, "content"))} />
+    <meta name="theme-color" content="#171717" />
+    <script is:inline set:html={themeBootstrap} />
+    {testGate && <script is:inline set:html={testGate} />}
+    <script is:inline data-no-intro={noIntro ? "" : undefined} set:html={introBootstrap} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title {...(title ? own(title) : localize(titleKey))}>{title?.[defaultLocale] ?? t(titleKey)}</title>
+    <ClientRouter fallback="swap" />
+    <script src="../scripts/intro.ts"></script>
+    <script src="../scripts/app.ts"></script>
+  </head>
+  <body transition:animate="none">
+    <div class="intro" aria-hidden="true"></div>
+    <a class="skip-link" href="#main-content" tabindex="0" {...localize("common.skip")}>{t("common.skip")}</a>
+    <Navbar pathname={Astro.url.pathname} />
+    <!-- About opens over every page, outside main: the page under it dithers out, never the panel.
+         Open (here on /about), main is inert, as about-panel.ts keeps it. -->
+    <About open={isAboutPath(Astro.url.pathname)} />
+    <div class="site-frame">
+      <main id="main-content" class="site-content" tabindex="-1" inert={isAboutPath(Astro.url.pathname)} data-page-scroller={scroller ? "" : undefined}>
+        <slot />
+      </main>
+    </div>
+    <span id="language-announcement" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></span>
+  </body>
+</html>

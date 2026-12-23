@@ -1,0 +1,14 @@
+---
+// The demo kit at its limits (tests/learn-kit.spec.ts), in the test build only (astro.config.mjs).
+import Layout from "../../../src/layouts/Layout.astro";
+import En from "./lessons/edges/en.mdx";
+import It from "./lessons/edges/it.mdx";
+---
+
+<Layout titleKey="home.title" descriptionKey="home.description" scroller>
+  <article data-learn style="max-width: 60rem; margin-inline: auto; padding: 2rem 1rem 6rem">
+    <h1>Limiti</h1>
+    <div class="body" data-locale="it"><It /></div>
+    <div class="body" data-locale="en"><En /></div>
+  </article>
+</Layout>

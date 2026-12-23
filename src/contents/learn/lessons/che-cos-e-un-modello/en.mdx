@@ -1,0 +1,398 @@
+import model from "./model.ts?raw";
+
+A model is a rule that takes a measurement and gives an answer. In this lesson you build a small but real one: first you choose its number yourself, then you let the data choose it. School arithmetic is all you need.
+
+## Try it by hand
+
+Between 2007 and 2009 a team of researchers measured penguins on three islands in Antarctica. For each bird they recorded the species and, with a ruler, the length of one flipper in millimetres. We use two of the species: the Adélie penguin and the Gentoo penguin, whose flippers are usually longer.
+
+The task is to tell the species from the flipper length alone. Twelve penguins are enough to start with, six of each species. The measurements are real; we picked birds close to the border between the two species, where mistakes are easy to make. Later on we use them all.
+
+<Demo id="a-mano" title="Separate the two species with a line" manual>
+Each mark is a penguin, placed at the length of its flipper: Adélies above the middle line, Gentoos below it. Drag the vertical line, or use the slider. Any bird to the right of the line, or exactly on it, counts as a Gentoo. The marks that stand out are the penguins you get wrong.
+</Demo>
+
+<Exercise id="best" kind="goal" demo="a-mano" goal="best">
+Put the line where you get as few penguins wrong as possible.
+
+  <p slot="explain">The lowest count is 1 error, with the line between 203 and 207 mm. Zero is out of reach: one Adélie and one Gentoo both measure 208 mm, and no line can put them on opposite sides.</p>
+</Exercise>
+
+Three words that come back throughout the course:
+
+- <Term id="dato">Data point</Term>: one recorded observation. Here, a penguin.
+- <Term id="caratteristica">Feature</Term>: a measured property of the data point, the one you decide with. Here, the flipper length.
+- <Term id="etichetta">Label</Term>: the right answer, already known. Here, the species the researchers wrote down.
+
+You could count your mistakes because every penguin came with its label.
+
+## From a rule to a model
+
+Someone who knows penguins might write the rule like this:
+
+> If the flipper is 200 mm or longer, it is a Gentoo. Otherwise it is an Adélie.
+
+On our twelve penguins this rule is wrong twice. A person picked the 200, by eye. Now take the number out and put a letter in its place:
+
+> If the flipper is `t` mm or longer, it is a Gentoo. Otherwise it is an Adélie.
+
+The letter `t` is short for <Term id="soglia">threshold</Term>, the value where the answer changes. The shape of the rule is settled; its number is still open. Set `t` to 200 and you have the first rule again; set it to 190 and you have a different one.
+
+- <Term id="modello">Model</Term>: a rule that takes features and returns an answer, with one or more numbers left to choose.
+- <Term id="parametro">Parameter</Term>: each of those numbers. This model has just one, `t`.
+- <Term id="previsione">Prediction</Term>: the model’s answer for one data point. The word is used even when nothing about the future is involved.
+
+<Exercise
+  id="edge" kind="choice"
+  options={[
+    { id: "gentoo", text: "Gentoo", right: true },
+    { id: "adelie", text: "Adélie", why: "The rule says “`t` mm or longer”, and that includes 205." },
+    { id: "none", text: "None: it is right on the edge", why: "The model always answers, even for a penguin on the border." },
+  ]}
+>
+The threshold is `t` = 205. A penguin arrives with a flipper of exactly 205 mm. What is the prediction?
+
+  <p slot="explain">205 equals `t`, and the rule puts equal values on the Gentoo side. Whoever writes the model makes that choice once, and then sticks to it.</p>
+</Exercise>
+
+## Measuring the error
+
+To choose `t` you need a way to compare two thresholds. The most direct one is to count the wrong predictions: for each penguin, look at the model’s answer and at the label, and add 1 if they differ. The total is the <Term id="errore">error</Term> of that threshold.
+
+The animation uses the sign ≥, read “greater than or equal to”. “202 ≥ 200?” asks whether 202 is at least 200, and the answer is yes.
+
+<Demo id="errore" title="Counting errors, one penguin at a time">
+Press “Play”, or go forward one step at a time. The circle marks the penguin being checked, and every comparison stays written under the drawing. Then move the threshold: the count starts over.
+</Demo>
+
+<Exercise id="count" kind="number" answer={2}>
+Four penguins: an Adélie of 191 mm, an Adélie of 206 mm, a Gentoo of 203 mm and a Gentoo of 214 mm. The threshold is 204.5 mm. How many errors does the model make?
+
+  <p slot="explain">206 ≥ 204.5, so the model says Gentoo, but the bird is an Adélie. 203 falls short of 204.5, so the model says Adélie, but the bird is a Gentoo. The other two are right. That makes 1 + 1 = 2.</p>
+</Exercise>
+
+## Learning from data
+
+Trying many thresholds and keeping the best is repetitive work, well suited to an <Term id="algoritmo">algorithm</Term>: a sequence of exact steps that a computer can carry out. Ours goes like this:
+
+1. Sort the lengths.
+2. Take the point halfway between one length and the next as the threshold.
+3. Count the errors of that threshold.
+4. If there are fewer than any found so far, keep this threshold in place of the old one.
+5. Repeat from step 2 with the next pair, up to the last.
+
+<Demo id="ricerca" title="Searching for the best threshold">
+The threshold being tried is at the top. The chart below it gains one point at each step: the lower the point, the fewer errors that threshold made. The circle marks the best one found so far, written t\*. Under the sentence are the twelve comparisons of the step.
+</Demo>
+
+This search is called <Term id="apprendimento">learning</Term>: finding the parameter values that make the error on the data small. The algorithm was given only the lengths and the labels, and it chose 204.5 mm, with 1 error. The handwritten 200 made 2.
+
+Now the same steps on every penguin measured in 2007 and 2008: 99 Adélies and 80 Gentoos, 179 in all. There are now 46 thresholds to try. The 2009 penguins stay aside; we need them soon.
+
+<Demo id="tutti" title="The same algorithm on 179 penguins">
+Each mark is still one penguin: those of the same length are stacked. Press play and watch the curve go down and then climb again. At 4× speed the search takes a few seconds.
+</Demo>
+
+The learned threshold is 206 mm, and it gets 1 penguin out of 179 wrong: an Adélie with a 208 mm flipper. At 200 mm there would have been 4 errors.
+
+<Deepen title="Why the halfway points are enough">
+
+Take two neighbouring lengths among the twelve penguins, 202 and 207 mm. Whether the threshold is 203, 204.5 or 206.9, the penguins to the left of the line are the same, so the errors are the same too. The count changes only when the line passes a penguin, which means one try per gap is enough.
+
+Of all the thresholds in a gap, the halfway point leaves the same margin on both sides.
+
+The search tries only the thresholds halfway between two neighbouring lengths. One before the first penguin or after the last would give every bird the same answer, and we are looking for a line that separates. It is a choice, and it has a price: on other data, one of those thresholds could make fewer errors. If all twelve labels said Gentoo, the search would learn 187 mm, with 1 error, while a threshold of 183 mm would make none. With our penguins this does not happen.
+
+</Deepen>
+
+<Deepen title="What happens when two thresholds tie">
+
+Step 4 says “if there are fewer”, so with equal errors the threshold found first stays. It does happen. If you learn from the 2007 and 2009 penguins, thresholds 202.5 and 205 mm both make 2 errors, and the algorithm keeps 202.5. The data do not say which is preferable: it is a convention, and it has to be stated.
+
+</Deepen>
+
+<Deepen title="What the search costs">
+
+Every threshold looks at every penguin: 46 thresholds times 179 penguins is 8234 comparisons. Double the penguins, and the different lengths with them, and the comparisons become about four times as many.
+
+There is a better way. Once the lengths are sorted, moving the line past one penguin changes the answer for that penguin only: adjust the count by 1 instead of starting over. Each penguin is then looked at once.
+
+</Deepen>
+
+## The formula
+
+A formula says the same things in less space. First, two conventions.
+
+- Species become numbers: 0 for Adélie, 1 for Gentoo.
+- The penguins are numbered from 1 to 12. The letter `i` stands for any one of them: when `i` is 3, we mean the third.
+
+Four signs are needed straight away, and they come back in the formulas:
+
+- `x` is the flipper length.
+- `y` is the label.
+- `ŷ`, “y hat”, is the prediction.
+- `E(t)`, “E of t”, is the error: how many penguins the threshold `t` gets wrong.
+
+<Demo id="simboli" title="Every symbol in its place" manual>
+Choose a penguin and a threshold, and read the numbers the symbols take. Then tap a symbol in the formulas below: it lights up in this drawing too.
+</Demo>
+
+The first formula is the model.
+
+<Formula
+  words="The prediction for penguin i is 1 if its flipper is at least t long; otherwise it is 0."
+  legend={[
+    { symbol: "yhat", sign: "ŷᵢ", text: "read “y hat i”: the prediction for penguin i. The hat tells it apart from the true label, which is y" },
+    { symbol: "x", sign: "xᵢ", text: "the flipper length of penguin i, in mm" },
+    { symbol: "t", sign: "t", text: "the threshold: the parameter" },
+  ]}
+>
+  <math display="block"><msub data-symbol="yhat"><mover accent="true"><mi>y</mi><mo>^</mo></mover><mi>i</mi></msub><mo>=</mo><mrow><mo stretchy="true">{'{'}</mo><mtable columnalign="left"><mtr><mtd><mn>1</mn></mtd><mtd><mtext>if </mtext><msub data-symbol="x"><mi>x</mi><mi>i</mi></msub><mo>≥</mo><mi data-symbol="t">t</mi></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mtext>otherwise</mtext></mtd></mtr></mtable></mrow></math>
+</Formula>
+
+The second is the error count.
+
+<Formula
+  words="The error of threshold t is the number of penguins whose prediction and label differ."
+  legend={[
+    { symbol: "E", sign: "E(t)", text: "read “E of t”: the error, which depends on the threshold t" },
+    { symbol: "sum", sign: "Σ", text: "sigma, the sign for a sum: i starts at 1 and goes up to n, and each time you add what is on the right" },
+    { symbol: "n", sign: "n", text: "how many penguins there are: 12 here" },
+    { symbol: "bracket", sign: "[ ]", text: "equals 1 if what is written inside is true, 0 if it is false" },
+    { symbol: "yhat", sign: "ŷᵢ", text: "the prediction for penguin i" },
+    { symbol: "y", sign: "yᵢ", text: "its label: 0 or 1. The sign ≠ is read “not equal to”" },
+  ]}
+>
+  <math display="block"><mrow data-symbol="E"><mi>E</mi><mo>(</mo><mi>t</mi><mo>)</mo></mrow><mo>=</mo><munderover><mo data-symbol="sum">∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi data-symbol="n">n</mi></munderover><mrow><mo data-symbol="bracket">[</mo><msub data-symbol="yhat"><mover accent="true"><mi>y</mi><mo>^</mo></mover><mi>i</mi></msub><mo>≠</mo><msub data-symbol="y"><mi>y</mi><mi>i</mi></msub><mo data-symbol="bracket">]</mo></mrow></math>
+</Formula>
+
+With `t` = 200 on the twelve penguins, the sum written out is 0 + 0 + 0 + 0 + 1 + 1 + 0 + 0 + 0 + 0 + 0 + 0 = 2. The two 1s are the Adélies of 202 and 208 mm.
+
+The third is learning.
+
+<Formula
+  words="Of the thresholds tried, the learned one has the smallest error."
+  legend={[
+    { symbol: "best", sign: "t*", text: "read “t star”: the learned threshold" },
+    { symbol: "argmin", sign: "argmin", text: "the t that gives the lowest value of what follows, among the halfway thresholds. Here the lowest error is 1, and the t that gives it is 204.5" },
+    { symbol: "E", sign: "E(t)", text: "the error of threshold t" },
+  ]}
+>
+  <math display="block"><msup data-symbol="best"><mi>t</mi><mo>*</mo></msup><mo>=</mo><munder><mi data-symbol="argmin" mathvariant="normal">argmin</mi><mi>t</mi></munder><mrow data-symbol="E"><mi>E</mi><mo>(</mo><mi>t</mi><mo>)</mo></mrow></math>
+</Formula>
+
+The thresholds tried are those halfway between two neighbouring lengths, and only those. A threshold outside all the penguins does not take part, even if it made fewer errors. When errors are equal, the first one found wins.
+
+## The code
+
+The animations you have seen run on these three functions. A <Term id="funzione">function</Term> is a piece of code with a name: it takes some values, written in brackets, and returns a result. The language is TypeScript, which the site translates into JavaScript, the language of browsers.
+
+The first function is the model.
+
+- `export` lets other files use the function. After `function` comes its name, `predict`.
+- The curly brackets hold the instructions of the function. A semicolon ends each instruction.
+- `x: number` reads “x is a number”: the type of a value comes after the colon.
+- `return` hands back the result.
+- `x >= t ? 1 : 0` is a question with two answers: if `x` is greater than or equal to `t` the result is 1, otherwise 0. The sign `>=` is our ≥.
+
+<CodePanel demo="codice" title="The model" source={model} region="predict" symbols={{ x: "x", t: "t", predict: "yhat" }} />
+
+The second counts the errors. The `for` loop does the work of the Σ sign.
+
+- `number[]` is a list of numbers. `x[i]` is the item in place `i`, and `x.length` is how many items there are. Code counts from 0: the first one is `x[0]`.
+- `let errors = 0` creates a value that is allowed to change, and starts it at 0.
+- `for (let i = 0; i < x.length; i++)` repeats the lines inside the curly brackets, once per penguin. It reads: start with `i` equal to 0, go on while `i` is less than (`<`) `x.length`, and on each round `i++` adds 1 to `i`.
+- `if (…)` carries out what follows only if the condition in brackets is true.
+- `errors = errors + 1` adds 1 to the count.
+
+Code has four signs that look alike and do different things. Only the first one changes a value; the other three ask a question, and the answer is true or false.
+
+- `=` assigns: it puts the value on the right into what is on the left. After `errors = 0` the count is 0.
+- `==` asks whether two values are equal. If their types differ, it may convert them first: `1 == "1"` is true.
+- `===` asks whether they are equal, without converting anything: `1 === "1"` is false.
+- `!==` is the opposite of `===`: it asks whether they are different. `1 !== "1"` is true.
+
+Quotation marks hold a text: `"1"` is the written character 1, not the number 1. With `==`, JavaScript turns that text into a number and then compares. With `===` it sees a number and a text, two different types, and says no straight away.
+
+Here we only ever compare numbers with numbers, so both signs would give the same answer. We use `===` and `!==` because they compare the values as they are: if a text slipped in among the numbers, no hidden conversion would cover up the mistake.
+
+<CodePanel demo="codice" title="Counting the errors" source={model} region="errors" symbols={{ x: "x", y: "y", t: "t", predict: "yhat", errors: "E" }} />
+
+The third is learning, with the twelve penguins in two lists: `x` for the lengths, `y` for the labels. The same place in both lists is the same penguin.
+
+- `const` gives a value a name.
+- `{ t: 0, errors: x.length + 1 }` holds two numbers together, each with its name: here the curly brackets hold data. `best` contains the best threshold and its errors.
+- The dot takes one of the two: `best.t` is the threshold, `best.errors` its errors. It starts from an impossible count, 13 errors out of 12, so the first threshold tried replaces it straight away.
+- `for (const t of midpoints(x))` takes, one at a time, the thresholds halfway between neighbouring lengths, prepared by the function `midpoints`.
+- The asterisk in `function*` marks a function that pauses at every `yield` and hands over the values written beside it: that is how the animation can show one step at a time.
+
+<CodePanel
+  demo="codice" title="Learning" source={model} region="learn" symbols={{ x: "x", y: "y", t: "t", errors: "E", best: "best" }}
+  params={[
+    { name: "x", least: 12, most: 12, min: 182, max: 225, whole: true, label: "Flipper lengths", hint: "x needs 12 whole numbers from 182 to 225, separated by commas, and not all the same." },
+    { name: "y", least: 12, most: 12, min: 0, max: 1, whole: true, label: "Labels", hint: "y needs 12 labels, each 0 or 1, separated by commas." },
+  ]}
+/>
+
+<Demo id="codice" title="The code on your own data">
+Change a length in the `x` box, or drag a penguin here, left or right. The algorithm starts over and shows the result at once. Use the controls to go through the steps again on the new data.
+</Demo>
+
+<Exercise id="move" kind="goal" demo="codice" goal="moved">
+Move a penguin until the learned threshold is no longer 204.5 mm.
+
+  <p slot="explain">The learned threshold sits halfway between two neighbouring lengths, 202 and 207 mm at the start. A penguin far from the border can move about on its own side and nothing changes. The threshold shifts if you move one of the two neighbours: with 204 in place of 202 it becomes 205.5. It also shifts if you bring another penguin in between them. The penguins near the border decide.</p>
+</Exercise>
+
+<Deepen title="The midpoints function">
+
+- `new Set(x)` drops the duplicates. The three dots `...` turn what is left back into a list.
+- `sort` puts the values in order. `(a, b) => a - b` is a small function without a name: to the left of the arrow `=>` are the values it takes, to the right is the result. It tells `sort` to go from smallest to largest.
+- `const middles = []` creates an empty list, and `push` adds an item at the end. The sign `/` is division.
+- The loop stops at the last value but one, because each value is paired with the next.
+
+<CodePanel demo="codice" title="The halfway points" source={model} region="midpoints" />
+
+</Deepen>
+
+## Penguins it has never seen
+
+A model is there to answer about new data. The error on the 179 penguins cannot tell you how that will go, because the threshold was chosen precisely to make few mistakes on them.
+
+That is why the 95 penguins of 2009 stayed aside: the algorithm never used them. We held back the last year because in real life new data come after the data you already have. The data used for learning are called the <Term id="dati-di-addestramento">training set</Term>, and the data held back are the <Term id="dati-di-test">test set</Term>.
+
+<Demo id="mai-visti" title="The learned threshold meets new penguins">
+The 2009 penguins arrive one at a time. The threshold is fixed at 206 mm: the model is no longer learning here, only answering. At the end, compare the two counts under the drawing.
+</Demo>
+
+On the 95 new penguins the model is wrong twice, or 2.1% of the time: a Gentoo of 203 mm and an Adélie of 210 mm. On the training set it was wrong once out of 179, or 0.6%. The error on new data is often higher, and it is the one that matters once the model is in use. With so few errors, though, treat the difference with caution.
+
+Now try holding back another year. Without 2007 the learned threshold is 206.5 mm, and it gets every new penguin right. Without 2008 it is 202.5 mm, with 2 errors out of 96. The result also depends on which data are left out: how to deal with that is the subject of <Concept id="valutazione">evaluation</Concept>.
+
+## Exercises
+
+<Exercise id="learn" kind="number" answer={200} unit="mm">
+Four penguins: two Adélies of 188 and 196 mm, two Gentoos of 204 and 215 mm. Which threshold does the algorithm learn?
+
+  <p slot="explain">There are three thresholds to try: 192, 200 and 209.5 mm. At 192 the 196 mm Adélie is wrong, at 209.5 the 204 mm Gentoo is. At 200 there are no errors.</p>
+</Exercise>
+
+<Exercise
+  id="bug" kind="choice"
+  options={[
+    { id: "start", text: "`let errors = 0;`", why: "This one is right: the count has to start from zero." },
+    { id: "loop", text: "`for (let i = 0; i < x.length; i++) {`", why: "This one is right: it visits every penguin, from place 0 to the last." },
+    { id: "compare", text: "`if (predict(x[i], t) === y[i]) errors = errors + 1;`", right: true },
+    { id: "return", text: "`return errors;`", why: "This one is right: it hands back the count once the loop is over." },
+  ]}
+>
+`countErrors` has to count the errors: how many times the prediction differs from the label. One line of this version is wrong, and the algorithm learns 187 mm, one of the worst thresholds.
+
+```ts
+function countErrors(x: number[], y: number[], t: number) {
+  let errors = 0;
+  for (let i = 0; i < x.length; i++) {
+    if (predict(x[i], t) === y[i]) errors = errors + 1;
+  }
+  return errors;
+}
+```
+
+What each sign means:
+
+- `let` creates a value, and `=` assigns to it what is on the right.
+- `for` repeats the lines inside the curly brackets: `i` starts at 0, goes on while it is less than (`<`) `x.length`, which is how many penguins there are, and on each round `i++` adds 1.
+- `predict(x[i], t)` is the prediction for penguin `i`, and `y[i]` is its label.
+- `if` carries out what follows only if the condition in brackets is true. `===` asks whether two values are equal.
+- `return` hands back the result.
+
+Read one line at a time and ask whether it does what counting errors needs. Which line is wrong?
+
+  <p slot="explain">The sign `===` asks whether the prediction and the label are equal: the function adds 1 when the model is right, so it counts the right answers. The algorithm looks for the lowest number and finds the threshold with the fewest: 187 mm, with 7 right answers and 5 errors. It should be `!==`, “not equal to”.</p>
+</Exercise>
+
+<Exercise
+  id="trust" kind="choice"
+  options={[
+    { id: "first", text: "The first", why: "Its zero errors are on the data it learned from." },
+    { id: "second", text: "The second", right: true },
+    { id: "same", text: "It makes no difference", why: "On the 95 new penguins the gap is 6 errors." },
+  ]}
+>
+Two models learned from the same 179 penguins. The first makes 0 errors on those and 9 on the 95 held back. The second makes 2 and 3. Which one would you use on next year’s penguins?
+
+  <p slot="explain">Next year’s penguins will be new to both. The best estimate comes from the data held back: 3 errors against 9.</p>
+</Exercise>
+
+## In practice
+
+<InPractice checked="2026-12-22">
+
+A <Term id="libreria">library</Term> is code already written by others, to use in your own. Today’s is for Python, a programming language widely used for working with data.
+
+<Library name="1R" url="https://doi.org/10.1023/A:1022631118932" kind="founding" task="A rule on a single feature. Robert Holte, 1993.">
+
+The name comes from “1-rule”. It makes a useful first yardstick. On most of the datasets Holte studied, the best of these rules was as accurate as those of the majority of the systems he compared it with.
+
+</Library>
+
+<Library name="CART" url="https://doi.org/10.1201/9781315139470" kind="founding" task="Trees of two-way questions, each with a threshold. Breiman, Friedman, Olshen and Stone, 1984.">
+
+The initials are the title’s, “Classification and Regression Trees”: trees that choose a category, like the species here, or estimate a number. It is the book behind the method scikit-learn still uses today, in an optimised version.
+
+</Library>
+
+<Library name="scikit-learn" url="https://scikit-learn.org/stable/modules/tree.html" kind="today" status="active" version="1.10.0" task="Python library for models that learn from tables of data.">
+
+The <Term id="profondita">depth</Term> of a tree is how many questions it can ask in a row. With depth 1 there is a single question, with a single threshold: this lesson’s model, ready to use.
+
+</Library>
+
+Here are the twelve penguins in Python. The first line takes the model from the library. `max_depth` is the depth, `fit` is learning, `predict` is prediction, and `print` shows a result. What follows `#` is a comment: Python ignores it. Each length has brackets of its own because a data point can have several features. `* 6` repeats what is in the square brackets six times.
+
+```python
+from sklearn.tree import DecisionTreeClassifier
+
+x = [[184], [190], [193], [197], [202], [208],
+     [207], [208], [210], [215], [218], [222]]
+y = ["Adelie"] * 6 + ["Gentoo"] * 6
+
+model = DecisionTreeClassifier(max_depth=1)
+model.fit(x, y)
+
+print(model.tree_.threshold[0])       # 204.5
+print(model.predict([[200], [206]]))  # ['Adelie' 'Gentoo']
+```
+
+This code does not run in the page. We ran it on 22 December 2026 with scikit-learn 1.10.0 and Python 3.13: the comments show the results. On the 179 penguins of 2007 and 2008 it learns 206 mm, like our algorithm, and makes the same 2 errors on 2009.
+
+<Deepen title="Two differences from our code">
+
+To choose the threshold, scikit-learn does not count errors: by default it uses the <Concept id="indice-di-gini">Gini index</Concept>, which measures how mixed a group is. With two species, a group all of one species has index 0; one split in half has 0.5, the highest. Scikit-learn looks for the threshold that leaves the two groups least mixed, and each group weighs as much as the penguins it holds. Here both criteria choose the same threshold; on other data they can disagree.
+
+The border differs too. Our model puts a penguin exactly as long as the threshold with the Gentoos, scikit-learn puts it on the other side. With thresholds halfway between two measurements this is rare.
+
+</Deepen>
+
+</InPractice>
+
+## Where it comes from, where it leads
+
+The same question about the same 95 penguins of 2009, with two ways of choosing the number:
+
+| Method | Who chooses the number | Errors |
+| --- | --- | --- |
+| Handwritten rule, 200 mm | a person | 5 out of 95 |
+| Learned threshold, 206 mm | the 2007 and 2008 data | 2 out of 95 |
+
+The handwritten rule needs no data, and it is still the right choice when the number is already settled, by a regulation for example. The learned threshold needs labelled examples, but it can be worked out again when the data change.
+
+Both look at a single measurement, and both give the same answer for two penguins with the same flipper.
+
+### What to read now
+
+The next lesson is <LessonTitle id="valutare-un-modello" />, here in the course <CourseTitle of="valutare-un-modello" />. It starts from the question left open: how to know today how often the model will be wrong on data it has not seen yet.
+
+### How the method evolves
+
+This is another matter, and it comes later. The method evolves by asking several questions in a row, about other measurements too, such as the bill or the weight: it becomes a <Concept id="albero-decisionale">decision tree</Concept>. It is treated in the course <CourseTitle of="albero-decisionale" />.

@@ -1,0 +1,9 @@
+title: { it: Kernel, en: Kernel }
+summary: { it: "Nove pesi che scorrono su un'immagine.", en: "Nine weights sliding over an image." }
+status: published
+version: 1
+minutes: 15
+explains: [kernel]
+needs: [regola, errore]
+sources: [{ title: "Esempio", url: "https://example.org/", kind: docs, checked: 2026-12-22 }]
+checked: 2026-12-22

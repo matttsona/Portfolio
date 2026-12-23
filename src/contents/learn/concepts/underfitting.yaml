@@ -1,0 +1,7 @@
+name:
+  it: Underfitting
+  en: Underfitting
+reminder:
+  it: "Un modello troppo semplice per quello che i dati contengono: sbaglia molto sia sui dati con cui ha imparato sia su quelli nuovi."
+  en: "A model too simple for what the data hold: it is often wrong both on the data it learned from and on new data."
+home: valutare-un-modello

@@ -1,0 +1,99 @@
+Un'introduzione prima della prima sezione, in una riga.
+
+## Perché serve un numero
+
+Una misura da sola non dice niente. Serve un confronto: due gruppi, una linea in mezzo, e qualcuno che controlli quante volte la linea sbaglia.
+
+Prendi le lunghezze una per volta e chiediti da che parte cadono. Quasi tutte stanno dove te le aspetti; poche, vicino al confine, no.
+
+Quelle poche sono la parte interessante. Se sposti la linea per accontentarne una, spesso ne perdi un'altra: è un compromesso, e si può contare.
+
+<Demo id="soglia" title="Sposta la linea" manual>Trascina la linea e guarda quanti punti restano dalla parte sbagliata.</Demo>
+
+<Exercise id="best" kind="goal" demo="soglia" goal="best">
+Porta la soglia dove gli errori sono al massimo due.
+
+  <p slot="explain">Fra 196 e 204 mm le due specie si sovrappongono.</p>
+</Exercise>
+
+Il conto è semplice: per ogni posizione della linea si scrive quanti punti restano dalla parte sbagliata, e si tiene la posizione con il numero più basso.
+
+Una misura da sola non dice niente. Serve un confronto: due gruppi, una linea in mezzo, e qualcuno che controlli quante volte la linea sbaglia.
+
+Prendi le lunghezze una per volta e chiediti da che parte cadono. Quasi tutte stanno dove te le aspetti; poche, vicino al confine, no.
+
+### Un caso vicino al confine
+
+Prendi le lunghezze una per volta e chiediti da che parte cadono. Quasi tutte stanno dove te le aspetti; poche, vicino al confine, no.
+
+Quelle poche sono la parte interessante. Se sposti la linea per accontentarne una, spesso ne perdi un'altra: è un compromesso, e si può contare.
+
+Il conto è semplice: per ogni posizione della linea si scrive quanti punti restano dalla parte sbagliata, e si tiene la posizione con il numero più basso.
+
+| Lunghezza | Specie | Previsione |
+| --- | --- | --- |
+| 181 mm | Adelia | Adelia |
+| 210 mm | Papua | Papua |
+
+## Nota
+
+La soglia si scrive `t`. Più avanti un <Concept id="kernel">kernel</Concept>, che è una griglia di soglie e pesi, farà lo stesso su un'immagine; in questa lezione la <Term id="soglia">soglia</Term> è una sola, e l'<Concept id="foresta" /> ne userà molte.
+
+Una misura da sola non dice niente. Serve un confronto: due gruppi, una linea in mezzo, e qualcuno che controlli quante volte la linea sbaglia.
+
+Prendi le lunghezze una per volta e chiediti da che parte cadono. Quasi tutte stanno dove te le aspetti; poche, vicino al confine, no.
+
+Quelle poche sono la parte interessante. Se sposti la linea per accontentarne una, spesso ne perdi un'altra: è un compromesso, e si può contare.
+
+Il conto è semplice: per ogni posizione della linea si scrive quanti punti restano dalla parte sbagliata, e si tiene la posizione con il numero più basso.
+
+<Deepen title="Perché bastano i punti di mezzo">
+
+Fra due valori vicini il conto degli errori non cambia, quindi basta provare un punto per ogni intervallo: il <Term id="mezzo">punto di mezzo</Term>.
+
+</Deepen>
+
+<Deepen title="Che cosa succede in caso di parità">
+
+Si tiene la prima soglia trovata. È una scelta, e va dichiarata. Lo stesso vale per un <Concept id="kernel">kernel</Concept>, che in inglese si dice <En>kernel</En>.
+
+</Deepen>
+
+## Il codice
+
+La funzione riceve le misure e restituisce la soglia. Il <Concept id="kernel" /> userà la stessa idea.
+
+```ts
+function fit(xs: number[], labels: boolean[]): number {
+  let best = { t: xs[0], errors: Infinity };
+  for (const t of midpoints(xs)) { // one candidate per gap
+    const errors = xs.filter((x, i) => x >= t !== labels[i]).length;
+    if (errors < best.errors) best = { t, errors };
+  }
+  return best.t;
+}
+```
+
+Quelle poche sono la parte interessante. Se sposti la linea per accontentarne una, spesso ne perdi un'altra: è un compromesso, e si può contare.
+
+Il conto è semplice: per ogni posizione della linea si scrive quanti punti restano dalla parte sbagliata, e si tiene la posizione con il numero più basso.
+
+Una misura da sola non dice niente. Serve un confronto: due gruppi, una linea in mezzo, e qualcuno che controlli quante volte la linea sbaglia.
+
+## In pratica
+
+<InPractice checked="2026-12-22">
+
+<Library name="1R" url="https://doi.org/10.1023/A:1022631118932" kind="founding" task="Una regola su una sola caratteristica." paper="https://doi.org/10.1023/A:1022631118932">
+
+Da provare per prima: se basta, non serve altro.
+
+</Library>
+
+<Library name="scikit-learn" url="https://scikit-learn.org/stable/" kind="today" status="active" version="1.x" task="Alberi decisionali, anche di profondità 1.">
+
+Quando i dati stanno in una tabella.
+
+</Library>
+
+</InPractice>

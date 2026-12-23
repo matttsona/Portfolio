@@ -1,0 +1,45 @@
+---
+// A lesson named from another place: a link, or "coming soon" while it is only planned. Once the reader has seen
+// it, scripts/learn/progress.ts shows the mark.
+import { getCatalogue } from "../../contents/learn/query";
+import type { LessonLink } from "../../contents/learn/catalogue";
+import { learn, named } from "../../i18n/pages/learn";
+import Localized from "../manifest/Localized.astro";
+
+interface Props {
+  lesson: LessonLink;
+}
+const { id, title, url } = Astro.props.lesson;
+const version = (await getCatalogue()).lesson(id).version;
+---
+
+<span class="ref">
+  {url ? <a href={url}><Localized {...named(title)} /></a> : <Localized {...named(title)} />}
+  {url ? <span class="tag" data-seen={id} data-version={version} hidden><Localized {...learn("seen")} /></span> : <Localized class="tag" {...learn("planned")} />}
+</span>
+
+<style>
+  .ref {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.75rem;
+  }
+  a {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+  .ref :global(.tag) {
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+  .tag[hidden] {
+    display: none;
+  }
+  @media (pointer: coarse) {
+    a {
+      padding-block: 0.6rem;
+    }
+  }
+</style>

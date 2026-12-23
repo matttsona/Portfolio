@@ -1,0 +1,7 @@
+name:
+  it: Apprendimento supervisionato
+  en: Supervised learning
+reminder:
+  it: "Imparare da esempi che hanno l’etichetta, cioè la risposta giusta. Il modello può confrontare con quella ogni sua previsione."
+  en: "Learning from examples that carry a label, the right answer. The model can check each of its predictions against it."
+home: k-means
