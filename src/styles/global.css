@@ -504,6 +504,12 @@ html:has(.about-panel:not([aria-hidden="true"])) .back-to-top {
   transform-origin: 0 0;
 }
 
+/* While it waits for the new page it goes over what is left of this one: on paper of its own. */
+.passage__title[data-waiting] > span {
+  background: var(--background);
+  box-shadow: 0 0 0 0.13em var(--background);
+}
+
 /* The page's own title meanwhile: there for whoever reads the page with other means, and never lost. */
 [data-in-flight] {
   opacity: 0;

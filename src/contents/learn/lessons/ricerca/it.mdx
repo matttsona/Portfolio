@@ -116,21 +116,21 @@ Dijkstra guarda 9 posti su 10, e molti sono dalla parte sbagliata: si allarga in
 
 Una stima di quanto manca, facile da calcolare, si chiama <Term id="euristica">euristica</Term>, da una parola greca che vuol dire «trovare». Si può usare in due modi.
 
-- <Term id="golosa">Ricerca golosa</Term>: davanti sta il posto con la stima più bassa. Guarda solo avanti, e non conta la strada fatta.
+- <Term id="golosa">Ricerca <En>greedy</En></Term>, cioè «golosa»: davanti sta il posto con la stima più bassa. Guarda solo avanti, e non conta la strada fatta.
 - <Term id="a-star">A\*</Term>, che si legge «A star», cioè «A stella»: davanti sta il posto con la somma più bassa fra strada fatta e stima.
 
 <Demo id="stima" title="Solo la stima, o la somma">
-Accanto a ogni nome, dopo il segno ≈, c’è la stima. Segui prima la ricerca golosa, poi A\*. Con A\* ogni riga della lista ha la sua somma: chilometri fatti + stima.
+Accanto a ogni nome, dopo il segno ≈, c’è la stima. Segui prima la ricerca <En>greedy</En>, poi A\*. Con A\* ogni riga della lista ha la sua somma: chilometri fatti + stima.
 </Demo>
 
-La ricerca golosa guarda 5 posti soltanto, ma si fa attirare da Torre, che in linea d’aria è vicina, e finisce su una strada di 25 km. A\* ne guarda 6 e trova quella da 17: la stessa di Dijkstra, con 3 posti in meno.
+La ricerca <En>greedy</En> guarda 5 posti soltanto, ma si fa attirare da Torre, che in linea d’aria è vicina, e finisce su una strada di 25 km. A\* ne guarda 6 e trova quella da 17: la stessa di Dijkstra, con 3 posti in meno.
 
 <Exercise
   id="which" kind="choice"
   options={[
     { id: "a", text: "Quello con 3 km fatti e stima 12", why: "3 + 12 = 15. È il meno lontano dalla partenza: lo prenderebbe Dijkstra." },
     { id: "b", text: "Quello con 7 km fatti e stima 6", right: true },
-    { id: "c", text: "Quello con 14 km fatti e stima 2", why: "14 + 2 = 16. Ha la stima più bassa: lo prenderebbe la ricerca golosa." },
+    { id: "c", text: "Quello con 14 km fatti e stima 2", why: "14 + 2 = 16. Ha la stima più bassa: lo prenderebbe la ricerca greedy." },
   ]}
 >
 Nella lista ci sono tre posti. Quale prende A\*?
@@ -157,12 +157,12 @@ Scegli un posto. La linea spessa è la strada fatta, quella tratteggiata la line
   <math display="block"><mrow data-symbol="f"><mi>f</mi><mo>(</mo><mi>n</mi><mo>)</mo></mrow><mo>=</mo><mrow data-symbol="g"><mi>g</mi><mo>(</mo><mi>n</mi><mo>)</mo></mrow><mo>+</mo><mrow data-symbol="h"><mi>h</mi><mo>(</mo><mi>n</mi><mo>)</mo></mrow></math>
 </Formula>
 
-Togli un pezzo e ritrovi gli altri metodi: solo `g` è Dijkstra, solo `h` è la ricerca golosa.
+Togli un pezzo e ritrovi gli altri metodi: solo `g` è Dijkstra, solo `h` è la ricerca <En>greedy</En>.
 
 <Exercise
   id="zero" kind="choice"
   options={[
-    { id: "greedy", text: "Come la ricerca golosa", why: "Quella guarda solo la stima. Qui invece la stima non dice niente." },
+    { id: "greedy", text: "Come la ricerca greedy", why: "Quella guarda solo la stima. Qui invece la stima non dice niente." },
     { id: "dijkstra", text: "Come Dijkstra", right: true },
     { id: "broken", text: "Non trova più l’arrivo", why: "La lista funziona lo stesso: `f` è ancora un numero, uguale a `g`." },
   ]}
@@ -236,7 +236,7 @@ I rimedi sono due. Il primo è riaprire un posto quando si scopre una strada pi�
 | In profondità | l’ultimo trovato | una strada, se c’è |
 | In ampiezza | il primo trovato | il minor numero di strade da percorrere |
 | Dijkstra | il meno lontano dalla partenza | meno chilometri di tutte |
-| Golosa | la stima più bassa | una strada, se c’è |
+| <En>Greedy</En> | la stima più bassa | una strada, se c’è |
 | A\* | la somma più bassa | meno chilometri di tutte, se la stima non esagera |
 
 Valgono su una mappa con un numero finito di posti, prendendo nota di quelli già visti. Per Dijkstra e A\*, inoltre, nessuna lunghezza può essere negativa. E il nostro A\*, che non riprende un posto, chiede una cosa in più: da un posto a quello vicino, la stima non deve calare più dei chilometri della strada. La linea d’aria la rispetta. Ora la mappa è tua.
@@ -246,9 +246,9 @@ Tocca una strada, oppure scegline una dall’elenco: puoi accorciarla, allungarl
 </Demo>
 
 <Exercise id="lucky" kind="goal" demo="mappa" goal="lucky">
-Cambia la mappa finché anche la ricerca golosa trova la strada più corta.
+Cambia la mappa finché anche la ricerca <En>greedy</En> trova la strada più corta.
 
-  <p slot="explain">Una via è chiudere Fonte–Torre: senza quella tentazione la ricerca golosa va da Fonte a Pozzo e poi a Ponte. Non sbaglia sempre. Solo che non lo promette, e da sola non può accorgersene.</p>
+  <p slot="explain">Una via è chiudere Fonte–Torre: senza quella tentazione la ricerca <En>greedy</En> va da Fonte a Pozzo e poi a Ponte. Non sbaglia sempre. Solo che non lo promette, e da sola non può accorgersene.</p>
 </Exercise>
 
 <Deepen title="La memoria, e una terza via">
@@ -308,7 +308,7 @@ Da Porta San Donato a Porta Elisa, da un capo all’altro della città:
 | In profondità | 9721 | 207 |
 | In ampiezza | 2519 | 337 |
 | Dijkstra | 1762 | 462 |
-| Golosa | 1894 | 39 |
+| <En>Greedy</En> | 1894 | 39 |
 | A\* | 1762 | 212 |
 
 La strada in ampiezza ha pochi tratti, 19, ma lunghi: per buona parte segue le mura. A\* trova la stessa strada di Dijkstra guardando meno della metà degli incroci. Quanto fa risparmiare dipende dalla stima: qui la linea d’aria è di 1422 metri contro 1762 veri, e più la stima si avvicina al vero, meno posti si guardano.
@@ -316,7 +316,7 @@ La strada in ampiezza ha pochi tratti, 19, ma lunghi: per buona parte segue le m
 <Exercise
   id="choose" kind="choice"
   options={[
-    { id: "greedy", text: "La ricerca golosa: 132 metri in più e molti meno incroci", why: "Per una passeggiata andrebbe bene. Ma qui la strada più corta va garantita, e in altre mappe la differenza può essere molto più grande." },
+    { id: "greedy", text: "La ricerca greedy: 132 metri in più e molti meno incroci", why: "Per una passeggiata andrebbe bene. Ma qui la strada più corta va garantita, e in altre mappe la differenza può essere molto più grande." },
     { id: "astar", text: "A\*", right: true },
     { id: "breadth", text: "La ricerca in ampiezza, che ha meno tratti", why: "Meno tratti non vuol dire meno metri: qui ne fa 757 in più." },
   ]}

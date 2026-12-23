@@ -1,0 +1,73 @@
+---
+// How data are shared out: one bar, a piece for each group as long as its share, and the key under it.
+// <Split parts={[{ name: "Addestramento", count: 200, what: "il modello impara" }, …]} />: at most three groups.
+interface Props {
+  parts: { name: string; count: number; what: string }[];
+}
+const { parts } = Astro.props;
+const total = parts.reduce((sum, { count }) => sum + count, 0);
+---
+
+<div class="split">
+  <div class="bar" aria-hidden="true">{parts.map(({ count }) => <span style={`flex-grow: ${count}`}><b>{Math.round((count / total) * 100)}%</b></span>)}</div>
+  <ul>
+    {parts.map(({ name, count, what }) => (
+      <li><i aria-hidden="true"></i><span><b>{name}</b>: {count}, {Math.round((count / total) * 100)}%. {what}</span></li>
+    ))}
+  </ul>
+</div>
+
+<style>
+  .split {
+    margin: 1.75rem 0;
+  }
+  .bar {
+    display: flex;
+    border: 1px solid var(--foreground);
+    font-weight: 700;
+    line-height: 3.5rem;
+    text-align: center;
+  }
+  .bar span {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .bar span + span {
+    border-left: 1px solid var(--foreground);
+  }
+  /* Ink, dots, paper: told apart without colours. */
+  .bar span:first-child,
+  li:first-child i {
+    background: var(--foreground);
+    color: var(--background);
+  }
+  .bar span:nth-child(2),
+  li:nth-child(2) i {
+    background: radial-gradient(currentColor 1px, transparent 1.2px) 0 0 / 5px 5px;
+  }
+  /* (The figure over the dots stands on paper.) */
+  .bar span:nth-child(2) b {
+    padding: 0.125rem 0.25rem;
+    background: var(--background);
+  }
+  .split ul {
+    display: grid;
+    gap: 0.375rem;
+    max-width: none;
+    margin: 0.875rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .split li {
+    display: flex;
+    align-items: baseline;
+    gap: 0.625rem;
+    margin: 0;
+  }
+  .split i {
+    flex: 0 0 0.875rem;
+    height: 0.875rem;
+    border: 1px solid var(--foreground);
+    transform: translateY(0.0625rem);
+  }
+</style>

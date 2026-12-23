@@ -5,6 +5,7 @@ import { getCatalogue } from "../../contents/learn/query";
 import type { LessonLink } from "../../contents/learn/catalogue";
 import { learn, named } from "../../i18n/pages/learn";
 import Localized from "../manifest/Localized.astro";
+import Marks from "./Marks.astro";
 
 interface Props {
   lesson: LessonLink;
@@ -15,7 +16,7 @@ const version = (await getCatalogue()).lesson(id).version;
 
 <span class="ref">
   {url ? <a href={url}><Localized {...named(title)} /></a> : <Localized {...named(title)} />}
-  {url ? <span class="tag" data-seen={id} data-version={version} hidden><Localized {...learn("seen")} /></span> : <Localized class="tag" {...learn("planned")} />}
+  {url ? <span class="tag"><Marks lesson={id} version={version} /></span> : <Localized class="tag" {...learn("planned")} />}
 </span>
 
 <style>
@@ -34,8 +35,10 @@ const version = (await getCatalogue()).lesson(id).version;
     color: var(--muted);
     font-size: 0.875rem;
   }
-  .tag[hidden] {
-    display: none;
+  .tag {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0 0.75rem;
   }
   @media (pointer: coarse) {
     a {

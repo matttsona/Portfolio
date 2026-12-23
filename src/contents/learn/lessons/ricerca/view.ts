@@ -32,7 +32,7 @@ export const walk = ({ method, start, goal, lengths, weight }: Scene) => search(
 
 export const words = {
   it: {
-    depth: "In profondità", breadth: "In ampiezza", cost: "Dijkstra", greedy: "Golosa", astar: "A*",
+    depth: "In profondità", breadth: "In ampiezza", cost: "Dijkstra", greedy: "Greedy", astar: "A*",
     method: "Metodo", start: "Partenza", goal: "Arrivo", map: "La mappa: i posti, le strade e i loro chilometri",
     from: "da {place}", km: "{g} km", guess: "stima {h}", sum: "{g} + {h} = {f}", heavy: "{g} + {w} × {h} = {f}",
     taken: "Preso", list: "Lista", empty: "vuota", more: "e altri {n}",

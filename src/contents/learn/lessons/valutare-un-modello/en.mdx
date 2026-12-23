@@ -85,6 +85,16 @@ How many intervals are best? Turn the knob from 1 to 128, doubling each time. At
 - The training error is the one on the 200 penguins it learned from, the <Concept id="dati-di-addestramento">training set</Concept>.
 - The validation error is the one on the 66 kept out. A group used like this, to compare several versions of a model, is called the <Term id="dati-di-validazione">validation set</Term>.
 
+With the 67 penguins put aside, the split is complete.
+
+<Split parts={[
+  { name: "Training", count: 200, what: "The model learns." },
+  { name: "Validation", count: 66, what: "You choose the knob." },
+  { name: "Test", count: 67, what: "Opened at the end, once only." },
+]} />
+
+This is what is done almost every time a model is trained. The proportions change: besides 60/20/20, common ones are 70/15/15 and 80/10/10. With millions of examples, 1% each may be enough for validation and test: that is still thousands of cases. With few data, instead, the groups take turns at validation: you will see it later in this lesson.
+
 The two groups differ in size, so we compare percentages: the errors divided by the number of penguins judged.
 
 <Demo id="manopola" title="The errors as the knob turns">
@@ -162,7 +172,7 @@ To choose, we looked at all the data, test included: exactly what this lesson ad
 
 Back to the doubt. The 66 validation penguins came out of a draw. What would another draw have changed?
 
-A computer draws lots starting from a number, the <Term id="seme">seed</Term>. The same seed always gives the same draw, so anyone can redo our sums. So far we have used seed 1.
+A computer draws lots starting from a number, the <Term id="seme">seed</Term>. The calculation is deterministic: the same seed always gives the same draw, so anyone can redo our sums. So far we have used seed 1. How the numbers come out of the seed is further down, in “How a computer shuffles”, and more generally in Wikipedia’s article [Random seed](https://en.wikipedia.org/wiki/Random_seed).
 
 <Demo id="sorteggi" title="Ten draws, ten curves">
 At each step the 266 penguins outside the test are split again into 200 and 66, and the model starts from scratch. The thick curve belongs to the current draw, the thin ones to those before. The ring marks the lowest point.

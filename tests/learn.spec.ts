@@ -419,6 +419,33 @@ test("a lesson is seen once its end has been reached", async ({ page }) => {
   await expect(page.locator('.needs [data-seen="errore"]')).toBeHidden();
 });
 
+test("a lesson is completed once every exercise has been answered right; until then the index counts them", async ({ page }) => {
+  const url = "/learn/ai/fondamenti/che-cos-e-un-modello", row = page.locator("li.lesson").first();
+  await open(page, url);
+  const ids = await page.locator("[data-exercise]").evaluateAll((all) => [...new Set((all as HTMLElement[]).map(({ dataset }) => dataset.exercise!))]);
+  const choice = page.locator('[data-locale="it"] [data-exercise][data-kind="choice"]').first(), last = (await choice.getAttribute("data-exercise"))!;
+  // (All the others, on another day.)
+  await page.evaluate(([right, of]) => localStorage.setItem("portfolio-learn-exercises", JSON.stringify({ "che-cos-e-un-modello": { version: 1, of, right } })), [ids.filter((id) => id !== last), ids.length] as const);
+  await open(page, "/learn/ai");
+  await expect(row.getByText("esercizi giusti:")).toBeVisible();
+  await expect(row.locator("[data-count]")).toHaveText(`${ids.length - 1}/${ids.length}`);
+  await expect(row.locator("[data-seen]")).toBeHidden();
+  await open(page, url);
+  await expect(page.locator('[data-locale="it"] [data-solved-before]:not([hidden]) > span')).toHaveCount(ids.length - 1);
+  // A wrong answer changes nothing, and the right one may come after it.
+  for (const answer of ["wrong", "right"]) {
+    await expect(choice.locator("[data-solved-before] > span")).toBeHidden();
+    await choice.locator(`label:has([data-answer="${answer}"])`).first().click();
+    await choice.getByRole("button", { name: "Controlla" }).click();
+    await expect(choice.locator(`[data-verdict="${answer}"]`)).toBeVisible();
+  }
+  await open(page, "/learn/ai");
+  await expect(row.locator("[data-seen]")).toHaveText(/completata/);
+  await expect(row.getByText("completata")).toBeVisible();
+  await expect(row.getByText("vista")).toBeHidden();
+  await expect(row.locator("[data-solved]")).toBeHidden();
+});
+
 for (const [name, spoil] of [
   ["blocked", () => Object.defineProperty(window, "localStorage", { get() { throw new DOMException("blocked", "SecurityError"); } })],
   ["spoilt", () => localStorage.getItem("portfolio-learn") ?? localStorage.setItem("portfolio-learn", "{oops")],

@@ -85,6 +85,16 @@ Quanti intervalli conviene usare? Giriamo la manopola da 1 a 128, raddoppiando o
 - L’errore di addestramento è quello sui 200 pinguini con cui ha imparato, i <Concept id="dati-di-addestramento">dati di addestramento</Concept>.
 - L’errore di validazione è quello sui 66 tenuti fuori. Un gruppo usato così, per confrontare più versioni di un modello, si chiama <Term id="dati-di-validazione">dati di validazione</Term>, in inglese «<En>validation set</En>».
 
+Con i 67 pinguini messi via, la divisione è completa.
+
+<Split parts={[
+  { name: "Addestramento", count: 200, what: "Il modello impara." },
+  { name: "Validazione", count: 66, what: "Tu scegli la manopola." },
+  { name: "Test", count: 67, what: "Si apre alla fine, una volta sola." },
+]} />
+
+Si fa così quasi sempre quando si addestra un modello. Le proporzioni cambiano: oltre a 60/20/20 si usano spesso 70/15/15 e 80/10/10. Con milioni di esempi, alla validazione e al test può bastare l’1% ciascuno: sono comunque migliaia di casi. Con pochi dati, invece, la validazione si fa a turno: lo vedi più avanti in questa lezione.
+
 I due gruppi hanno grandezze diverse, quindi confrontiamo le percentuali: gli errori divisi per il numero di pinguini giudicati.
 
 <Demo id="manopola" title="Gli errori mentre la manopola gira">
@@ -162,7 +172,7 @@ Per scegliere abbiamo guardato tutti i dati, test compreso: è proprio ciò che 
 
 Torniamo al dubbio di prima. I 66 pinguini di validazione sono usciti da un sorteggio. Con un altro, che cosa sarebbe cambiato?
 
-Il computer sorteggia partendo da un numero, il <Term id="seme">seme</Term>. Lo stesso seme dà sempre lo stesso sorteggio, così chiunque può rifare i nostri conti. Finora abbiamo usato il seme 1.
+Il computer sorteggia partendo da un numero, il <Term id="seme">seme</Term>, in inglese «<En>seed</En>». Il calcolo è deterministico: lo stesso seme dà sempre lo stesso sorteggio, così chiunque può rifare i nostri conti. Finora abbiamo usato il seme 1. Come si passa dal seme ai numeri lo trovi più sotto, in «Come mescola il computer», e in generale nella voce [Numeri pseudo-casuali](https://it.wikipedia.org/wiki/Numeri_pseudo-casuali) di Wikipedia.
 
 <Demo id="sorteggi" title="Dieci sorteggi, dieci curve">
 A ogni passo i 266 pinguini fuori dal test vengono divisi di nuovo in 200 e 66, e il modello ricomincia da capo. La curva spessa è quella del sorteggio in corso, quelle sottili sono le precedenti. Il cerchio segna il punto più basso.

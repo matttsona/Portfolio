@@ -3,19 +3,18 @@
 // words of the one stand and comes to rest on the words of the other, each at its own size, however the lines break.
 //
 // Each word goes by itself, in two weights one over the other: its old one fades as the new one comes. Before the new
-// page is there nobody knows where its title is: until then this one only leans that way, and then it goes, with the
-// speed it has. (A spring, solved exactly: no time to be fixed beforehand, and no jump when the goal changes.)
+// page is there nobody knows where its title is: until then this one leans that way, further and further but slower and
+// slower, so that it never stands still; and then it goes, with the speed it has. (A spring, solved exactly: no time to
+// be fixed beforehand, and no jump when the goal changes.)
 import type { Traveller } from "../manifest/passage-paper";
 import { clamp01, scrollerNow } from "../manifest/passage-stage";
 
-/** 1/s: how quick the spring is. It is there, to the eye, in about ten times its inverse. */
-const QUICK = 24;
-/** How much of the way it leans before the new page is there. */
-const LEAN = 0.24;
+/** How much of the way it leans before the new page is there: at once, and as the wait goes on (in so many seconds). */
+const LEAN = 0.24, MOST = 0.75, PATIENT = 1.6;
 /** px: nearer than this it has arrived. */
 const NEAR = 0.3;
 /** px: from here on what it goes over may show, it is past it by the time that can be read. */
-const PAST = 24;
+const PAST = 48;
 /** Its place on the new page may move while it goes there (a font): it follows, this many times at most. */
 const FOLLOWS = 3;
 /** Seconds: it fades where its place is out of sight. */
@@ -81,6 +80,7 @@ export class TitleFlight implements Traveller {
   private way = 0;
   private speed = 0;
   private aim = LEAN;
+  private waited = 0;
   private follows = 0;
   /** The words that stay side by side, from line to line, go together: for each, the first of them. */
   private leads: number[];
@@ -93,13 +93,15 @@ export class TitleFlight implements Traveller {
   private text: HTMLElement | null = null;
 
   /** Null where the title cannot be taken up word by word. `lean`: where it may be going, the corner and the size of its letters. */
-  static of(title: Element, id: string, lean: (now: Place) => { x: number; y: number; size: number }): TitleFlight | null {
+  static of(title: Element, id: string, quick: number, lean: (now: Place) => { x: number; y: number; size: number }): TitleFlight | null {
     const text = shownIn(title), words = text && wordsOf(text);
-    return words ? new TitleFlight(text, words, id, lean) : null;
+    return words ? new TitleFlight(text, words, id, quick, lean) : null;
   }
 
-  private constructor(text: HTMLElement, words: { word: string; place: Place }[], private readonly id: string, lean: (now: Place) => { x: number; y: number; size: number }) {
+  /** `quick`, 1/s: how quick the spring is. It is there, to the eye, in about ten times its inverse. */
+  private constructor(text: HTMLElement, words: { word: string; place: Place }[], private readonly id: string, private readonly quick: number, lean: (now: Place) => { x: number; y: number; size: number }) {
     this.element.className = "passage__title";
+    this.element.dataset.waiting = "";
     this.words = words.map(({ word }) => word);
     this.from = words.map(({ place }) => place);
     const [first] = this.from, goal = lean(first), scale = goal.size / first.size;
@@ -123,9 +125,10 @@ export class TitleFlight implements Traveller {
       if (!this.fading) this.landed = true;
       return;
     }
-    const off = this.way - this.aim, push = this.speed + QUICK * off, left = Math.exp(-QUICK * seconds);
+    if (this.aim < 1) this.aim = LEAN + (MOST - LEAN) * (1 - Math.exp(-(this.waited += seconds) / PATIENT));
+    const off = this.way - this.aim, push = this.speed + this.quick * off, left = Math.exp(-this.quick * seconds);
     this.way = this.aim + (off + push * seconds) * left;
-    this.speed = (this.speed - push * QUICK * seconds) * left;
+    this.speed = (this.speed - push * this.quick * seconds) * left;
     if (this.aim === 1 && this.farthest() * (1 - this.way) < NEAR) return this.arrive();
     this.draw();
   }
@@ -150,7 +153,7 @@ export class TitleFlight implements Traveller {
   /** From where it is, at the speed it has. */
   private head(to: Place[]): void {
     const now = this.from.map((_, i) => this.at(i)), before = this.reach(this.from, this.to);
-    this.speed = Math.min(QUICK / 2, (this.speed * before) / Math.max(1, this.reach(now, to)));
+    this.speed = Math.min(this.quick / 2, (this.speed * before) / Math.max(1, this.reach(now, to)));
     const last = to.length - 1, more = down(to, last) - down(now, last);
     [this.down, this.across] = more > 0 ? [early, late] : [late, early];
     this.leads = [];
@@ -159,6 +162,7 @@ export class TitleFlight implements Traveller {
     this.to = to;
     this.way = 0;
     this.aim = 1;
+    delete this.element.dataset.waiting;
   }
 
   private arrive(): void {

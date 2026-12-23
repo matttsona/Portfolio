@@ -10,8 +10,8 @@ import { BAND, gate, LONGEST, PATIENCE, SEEN, SETTLING, settledPage, stage, type
 const COVERED = 0.9;
 /** The same where the paper opens again, and the page is swapped with it as it is then; the first of the new page is there as soon as it is. */
 const CHANGE = 0.78, FIRST = 1.2;
-/** With the new page still on its way, this much of the paper is laid and no more: there is always something to see. */
-const WAITING = 0.5;
+/** With the new page still on its way, this much of the paper is laid; then, slower and slower (in so many seconds), up to that much and no more: there is always something to see, and something that moves. */
+const WAITING = 0.5, MOST = 0.7, PATIENT = 1.6;
 
 /** What covers the page being left by itself. */
 export interface Light {
@@ -48,11 +48,13 @@ export interface Paper {
   next?: { ready: Promise<void>; most: number };
   light?: Light;
   traveller?: Traveller;
+  /** It is over, however it went. */
+  over?(): void;
 }
 
-export function underPaper(event: TransitionBeforePreparationEvent, { covers, opens, way = 1, hidden = false, next, light, traveller }: Paper): Passage {
+export function underPaper(event: TransitionBeforePreparationEvent, { covers, opens, way = 1, hidden = false, next, light, traveller, over }: Paper): Passage {
   let state: "covering" | "arriving" | "opening" = "covering";
-  let phase = hidden ? 1 : 0, arrived = false, waited = 0;
+  let phase = hidden ? 1 : 0, arrived = false, waited = 0, late = 0;
   const lay = () => set.cover.sweep(set.paper, phase, way, (set.view.bottom - set.view.top) * BAND);
 
   /** The phase with its front at the traveller's heels. */
@@ -71,7 +73,8 @@ export function underPaper(event: TransitionBeforePreparationEvent, { covers, op
     if (state === "covering") {
       if (opens && !light && arrived && phase >= CHANGE) return set.open();
       const before = phase;
-      if (!light) phase = Math.min(arrived ? 1 : Math.max(phase, WAITING), phase + passed / covers);
+      if (!arrived && phase >= WAITING) late += passed;
+      if (!light) phase = Math.min(arrived ? 1 : Math.max(phase, MOST - (MOST - WAITING) * Math.exp(-late / PATIENT)), phase + passed / covers);
       if (phase !== before) lay();
       if (arrived && (light ? light.covered() : !opens && phase >= COVERED)) set.open();
       return;
@@ -98,6 +101,7 @@ export function underPaper(event: TransitionBeforePreparationEvent, { covers, op
   const set = stage(event, tick, (y) => state === "arriving" || (state === "opening" && !seen(y)), () => {
     light?.release();
     traveller?.release();
+    over?.();
   });
   set.layer.append(set.cover.element);
   if (traveller) set.layer.append(traveller.element);

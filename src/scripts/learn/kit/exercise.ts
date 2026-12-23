@@ -1,6 +1,7 @@
 // The exercises (Exercise.astro). An exercise is in the page once for each language, under one id: whatever is
 // answered in one is in the other, an option by its id. Each version then judges the answer by its own solution.
-// Checked here, in the page; nothing is kept or sent.
+// Checked here, in the page; nothing is sent, and what is kept is only which ones were answered right (../progress.ts).
+import { SOLVED } from "./exercise-event";
 import { isNear, parseNumber } from "./format";
 import { endVerdict, playVerdict } from "./verdict-motion";
 
@@ -77,6 +78,7 @@ export function bindExercises(root: HTMLElement, askGoal: Goal, onError: (error:
         if (signal.aborted) return;
         const { height } = form.getBoundingClientRect();
         tell(twin, verdict);
+        if (twin === form && verdict === "right") form.dispatchEvent(new Event(SOLVED, { bubbles: true }));
         // (The other language gets the result, and nothing to watch.)
         if (twin === form && height && (verdict === "right" || verdict === "wrong")) playVerdict(form, verdict, answerOf(form), height);
       });

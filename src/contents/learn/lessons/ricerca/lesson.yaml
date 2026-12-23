@@ -25,10 +25,10 @@ terms:
       en: "How many new roads open, on average, from each place. It is the number that multiplies at every step."
   golosa:
     name:
-      it: Ricerca golosa
+      it: Ricerca greedy
       en: Greedy search
     definition:
-      it: "Guarda per primo il posto con la stima più bassa, senza contare la strada già fatta. È rapida, ma non promette la strada più corta."
+      it: "Greedy vuol dire «golosa». Guarda per primo il posto con la stima più bassa, senza contare la strada già fatta. È rapida, ma non promette la strada più corta."
       en: "It first looks at the place with the lowest estimate, without counting the road already walked. It is quick, but does not promise the shortest road."
   ammissibile:
     name:

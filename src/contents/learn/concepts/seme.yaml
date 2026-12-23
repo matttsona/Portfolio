@@ -2,6 +2,6 @@ name:
   it: Seme
   en: Seed
 reminder:
-  it: "Il numero da cui parte un sorteggio fatto dal computer. Con lo stesso seme il sorteggio si ripete identico."
+  it: "In inglese «seed». Il numero da cui parte un sorteggio fatto dal computer. Con lo stesso seme il sorteggio si ripete identico."
   en: "The number a computer’s random draw starts from. With the same seed the draw comes out identical."
 home: valutare-un-modello

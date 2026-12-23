@@ -170,7 +170,7 @@ test("the texts: how the roads grow", () => {
 test("the texts: Lucca's table", () => {
   const [start, goal] = [MARKS["porta-san-donato"], MARKS["porta-elisa"]];
   const results = METHODS.map((method) => resultOf(search(streetsFrom, (place) => flight(place, goal), start, goal, method)));
-  const names = { it: ["In profondità", "In ampiezza", "Dijkstra", "Golosa", "A\\*"], en: ["Depth first", "Breadth first", "Dijkstra", "Greedy", "A\\*"] };
+  const names = { it: ["In profondità", "In ampiezza", "Dijkstra", "<En>Greedy</En>", "A\\*"], en: ["Depth first", "Breadth first", "Dijkstra", "Greedy", "A\\*"] };
   const table = (locale: "it" | "en") => results.map(({ length, looked }, i) => `| ${names[locale][i]} | ${length} | ${looked} |`);
   said(table("it"), table("en"));
   assert.equal(results[1].road.length - 1, 19);

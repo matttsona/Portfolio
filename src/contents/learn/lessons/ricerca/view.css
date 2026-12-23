@@ -306,7 +306,7 @@
 .demo .way-row .gate {
   min-width: 4.5rem;
 }
-.demo .way-row button[aria-disabled="true"] {
+.demo :is(.way-row, .way-exits) button[aria-disabled="true"] {
   border-color: var(--line);
   color: var(--muted);
   font-weight: 400;

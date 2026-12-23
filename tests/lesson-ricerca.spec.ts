@@ -60,6 +60,10 @@ test("the demos the reader changes, and the exercises that ask for them", async 
   };
   let demo = await ready(page, "a-mano");
   await goal("best", async () => {
+    // The way back has its own place, the first, whatever there is beside it.
+    const back = demo.locator(".way-exits button").first();
+    await expect(back).toHaveText("Un passo indietro");
+    await expect(back).toHaveAttribute("aria-disabled", "true");
     for (const name of ["Cava", "Un passo indietro", "Fonte", "Pozzo", "Ponte", "Rifugio"]) await demo.getByRole("button", { name }).click();
   });
   await expect(say(demo)).toHaveText("Sei arrivato: Rifugio. In tutto 4 + 4 + 4 + 5 = 17 km.");
@@ -73,12 +77,12 @@ test("the demos the reader changes, and the exercises that ask for them", async 
 
   demo = await ready(page, "mappa");
   const row = (name: string) => demo.locator(".way-results label", { hasText: name });
-  await expect(row("Golosa")).toContainText("25 km");
+  await expect(row("Greedy")).toContainText("25 km");
   await goal("lucky", async () => {
     await demo.locator("select").nth(2).selectOption({ label: "Fonte – Torre" });
     await demo.getByRole("button", { name: "Chiudi" }).click();
   });
-  await expect(row("Golosa")).toContainText("17 km");
+  await expect(row("Greedy")).toContainText("17 km");
   await demo.getByRole("button", { name: "Riapri" }).click();
   await demo.getByRole("button", { name: "Un km in più" }).click();
   await expect(demo.locator("output").first()).toHaveText("10 km");

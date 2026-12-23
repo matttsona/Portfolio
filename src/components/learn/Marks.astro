@@ -1,0 +1,41 @@
+---
+// What the reader has done of a lesson, written by scripts/learn/progress.ts: "seen", or "completed" once every
+// exercise has been answered right; and how many have, while some are missing. Out of sight until it has something to say.
+import { learn } from "../../i18n/pages/learn";
+import Localized from "../manifest/Localized.astro";
+
+interface Props {
+  lesson: string;
+  version: number;
+}
+const { lesson, version } = Astro.props;
+---
+
+<span class="mark" data-seen={lesson} data-version={version} hidden>
+  <span data-mark="seen"><Localized {...learn("seen")} /></span>
+  <span data-mark="completed" hidden><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2.5 9.5 7 14 15.5 4" /></svg><Localized {...learn("completed")} /></span>
+</span>
+<span class="count" data-solved={lesson} data-version={version} hidden><Localized {...learn("solved")} /> <span data-count></span></span>
+
+<style>
+  .mark {
+    color: var(--right);
+    font-weight: 700;
+  }
+  .count {
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  svg {
+    display: inline-block;
+    width: 0.8em;
+    height: 0.8em;
+    margin-right: 0.375em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+  }
+  [hidden] {
+    display: none;
+  }
+</style>

@@ -29,15 +29,20 @@ export default defineDemo({
       if (shown === path) return;
       const had = choices.contains(document.activeElement);
       shown = path;
+      const wasBack = document.activeElement?.className === "back";
       const button = (text: string, next: number[], className = "") => {
         const el = Object.assign(element("button", className, text), { type: "button" });
         el.addEventListener("click", () => store.set({ path: next.join() }), { signal });
         return el;
       };
       const ahead = here === GOAL ? [] : exits(here).filter(({ to }) => !places.includes(to));
-      choices.replaceChildren(...ahead.map(({ to, length }) => button(t("km", { name: nameOf(context, to), km: length }), [...places, to])), ...(places.length > 1 ? [button(t("back"), places.slice(0, -1), "back")] : []));
-      // (The button pressed is gone: the keyboard goes on from the first.)
-      if (had) choices.querySelector("button")?.focus({ preventScroll: true });
+      // The way back is always there and always first: it stays under the finger, whatever the exits.
+      const back = button(t("back"), places.length > 1 ? places.slice(0, -1) : places, "back");
+      if (places.length === 1) back.setAttribute("aria-disabled", "true");
+      const onward = ahead.map(({ to, length }) => button(t("km", { name: nameOf(context, to), km: length }), [...places, to]));
+      choices.replaceChildren(back, ...onward);
+      // (The button pressed is gone: the keyboard goes on from the one in its place, or from the first way on.)
+      if (had) (wasBack && places.length > 1 ? back : onward[0] ?? back).focus({ preventScroll: true });
     };
   },
   say(context) {

@@ -199,6 +199,27 @@ test("the swap at the end cannot be seen", async ({ page, browserName }) => {
   expect(off).toBeLessThan(ink * 0.1);
 });
 
+test("a slow lesson: the title never stands still while it waits, and its chapters are all there at the end", async ({ page }) => {
+  await open(page, INDEX);
+  await titleAt(page, SECOND).evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await page.waitForTimeout(350);
+  const release = await hold(page, SECOND);
+  // (A browser just started may draw nothing for a second: it is to be drawing.)
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+  await titleAt(page, SECOND).evaluate((el: HTMLElement) => el.click());
+  const top = () => page.locator(".passage__title > span").first().evaluate((el) => el.getBoundingClientRect().top);
+  await page.waitForTimeout(400);
+  for (let i = 0, last = await top(); i < 4; i++) {
+    await page.waitForTimeout(300);
+    const now = await top();
+    expect(Math.abs(now - last), `after ${i + 1} waits`).toBeGreaterThan(1);
+    last = now;
+  }
+  release();
+  await on(page, SECOND);
+  await expect(page.locator("[data-folded]")).toHaveCount(0);
+});
+
 test("the language switched in between: the other words come back", async ({ page }) => {
   await open(page, INDEX);
   await titleAt(page, SECOND).click();
