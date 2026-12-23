@@ -1,0 +1,7 @@
+name:
+  it: Sigmoide
+  en: Sigmoid
+reminder:
+  it: "La curva a S che porta un numero qualsiasi fra 0 e 1. A 0 vale un mezzo."
+  en: "The S-shaped curve that brings any number between 0 and 1. At 0 it is one half."
+home: regressione-logistica

@@ -1,0 +1,44 @@
+title:
+  it: "I vicini più vicini: KNN"
+  en: "The nearest neighbours: KNN"
+summary:
+  it: Rispondere come i casi più simili già visti. Senza imparare nulla prima, purché si sappia dire che cosa vuol dire «simile».
+  en: Answering as the most similar cases already seen do. With nothing to learn first, as long as you can say what “similar” means.
+status: published
+version: 1
+minutes: 40
+explains:
+  - knn
+  - distanza-euclidea
+  - maledizione-della-dimensionalita
+  - distanza-di-jaccard
+needs:
+  - valutare-un-modello
+  - discesa-del-gradiente
+  - naive-bayes
+sources:
+  - title: "palmerpenguins, CC0 1.0 (Horst, Hill, Gorman)"
+    url: https://github.com/allisonhorst/palmerpenguins
+    kind: dataset
+    checked: 2026-12-23
+  - title: "SMS Spam Collection v.1, CC BY 4.0 (Almeida, Gómez Hidalgo, UCI Machine Learning Repository, 2011)"
+    url: https://doi.org/10.24432/C5CC84
+    kind: dataset
+    checked: 2026-12-23
+  - title: "Discriminatory Analysis. Nonparametric Discrimination: Consistency Properties (Fix, Hodges, 1951, reprinted 1989)"
+    url: https://doi.org/10.2307/1403797
+    kind: paper
+    checked: 2026-12-23
+  - title: "Nearest neighbor pattern classification (Cover, Hart, 1967)"
+    url: https://doi.org/10.1109/TIT.1967.1053964
+    kind: paper
+    checked: 2026-12-23
+  - title: "The Distribution of the Flora in the Alpine Zone (Jaccard, 1912)"
+    url: https://doi.org/10.1111/j.1469-8137.1912.tb05611.x
+    kind: paper
+    checked: 2026-12-23
+  - title: "KNeighborsClassifier, scikit-learn 1.10.0 documentation"
+    url: https://scikit-learn.org/stable/modules/generated/sklearn.neighbors.KNeighborsClassifier.html
+    kind: docs
+    checked: 2026-12-23
+checked: 2026-12-23

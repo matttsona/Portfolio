@@ -1,0 +1,351 @@
+import model from "./model.ts?raw";
+
+La <Concept id="regressione-logistica">regressione logistica</Concept> cerca dei pesi. Questo metodo non cerca niente: tiene da parte i casi già visti e, quando ne arriva uno nuovo, guarda i più simili e risponde come loro. Si chiama <Term id="knn">KNN</Term>, dall’inglese «<En>k-nearest neighbours</En>», i k vicini più vicini.
+
+Sembra troppo semplice per funzionare. Funziona, ma tutto dipende da una domanda: simile in che senso?
+
+## Prova a mano
+
+Dodici pinguini di tre specie, già riconosciuti da chi li ha misurati. Di ognuno sappiamo quanto è lunga la pinna e quanto il becco. Il cerchio è un pinguino nuovo: di che specie è?
+
+<Demo id="a-mano" title="Dimmi con chi stai" manual>
+Trascina il cerchio, o usa i cursori. I fili portano ai vicini più vicini, e la risposta è la specie che fra loro compare di più. Poi cambia quanti vicini ascoltare.
+</Demo>
+
+<Exercise id="split" kind="goal" demo="a-mano" goal="split">
+Trova un punto in cui 1 vicino e 5 vicini danno risposte diverse.
+
+  <p slot="explain">Per esempio pinna 195 e becco 47. Il più vicino è un Chinstrap, a un solo millimetro. Ma fra i cinque più vicini gli Adelia sono tre. Nessuna delle due risposte è sbagliata in partenza: quanti vicini ascoltare è una scelta, e fra poco vedremo come farla.</p>
+</Exercise>
+
+## Quanto è lontano
+
+Sul disegno la distanza è la lunghezza del filo. Per calcolarla bastano le due differenze. Dal pinguino nuovo (200; 45) all’Adelia (203; 41) ci sono 3 mm di pinna e 4 mm di becco. Le differenze si elevano al quadrato e si sommano: 3 × 3 + 4 × 4 = 25. La distanza è la radice quadrata, 5 mm. È il teorema di Pitagora.
+
+<Formula
+  words="Il quadrato della distanza è la differenza in pinna al quadrato, più la differenza in becco al quadrato."
+  legend={[
+    { symbol: "d", sign: "d", text: "la distanza fra i due pinguini" },
+    { symbol: "p", sign: "p", text: "il pinguino nuovo: pₓ è la sua pinna, pᵧ il suo becco" },
+    { symbol: "q", sign: "q", text: "un pinguino già noto: qₓ la pinna, qᵧ il becco" },
+  ]}
+>
+  <math display="block"><mtable><mtr><mtd style="text-align: left"><msup data-symbol="d"><mi>d</mi><mn>2</mn></msup><mo form="infix">=</mo></mtd></mtr><mtr><mtd style="text-align: left"><mo form="prefix">(</mo><msub data-symbol="p"><mi>p</mi><mi>x</mi></msub><mo form="infix">−</mo><msub data-symbol="q"><mi>q</mi><mi>x</mi></msub><msup><mo form="postfix">)</mo><mn>2</mn></msup></mtd></mtr><mtr><mtd style="text-align: left"><mo form="infix">+</mo><mo form="prefix">(</mo><msub data-symbol="p"><mi>p</mi><mi>y</mi></msub><mo form="infix">−</mo><msub data-symbol="q"><mi>q</mi><mi>y</mi></msub><msup><mo form="postfix">)</mo><mn>2</mn></msup></mtd></mtr></mtable></math>
+</Formula>
+
+Con più misure si aggiunge un quadrato per ognuna. Si chiama <Term id="distanza-euclidea">distanza euclidea</Term>. Per sapere chi è più vicino la radice non serve: chi ha il quadrato più piccolo ha anche la distanza più piccola.
+
+<Exercise id="hand" kind="number" answer={26} tolerance={0.01}>
+Il pinguino nuovo è a (200; 45), un Chinstrap a (195; 46). Quanto vale il quadrato della distanza?
+
+  <p slot="explain">5 × 5 + 1 × 1 = 26. È appena più lontano dell’Adelia di prima, che era a 25.</p>
+</Exercise>
+
+<Exercise
+  id="even" kind="choice"
+  options={[
+    { id: "slow", text: "Perché con 4 il calcolo è più lento", why: "Le distanze da calcolare sono le stesse: dodici in ogni caso." },
+    { id: "tie", text: "Perché 4 voti possono finire 2 a 2", right: true },
+    { id: "far", text: "Perché il quarto vicino è sempre troppo lontano", why: "Dipende da dove sta il pinguino nuovo." },
+  ]}
+>
+Devi scegliere fra due specie. Perché conviene un k dispari, come 3 o 5, invece di 4?
+
+  <p slot="explain">Con due risposte possibili un numero dispari di voti non può finire pari. Con tre specie il pareggio può capitare comunque: qui, in quel caso, vince la specie che ha il vicino più vicino.</p>
+</Exercise>
+
+## Il righello conta
+
+Ora 274 pinguini veri. Altri 68 li teniamo da parte per la fine. Il pinguino da indovinare è un Chinstrap, con la pinna di 185 mm e il becco di 47.
+
+Che cosa succede se qualcuno ha scritto il becco in centimetri? Il pinguino è lo stesso. Per il metodo no: vede solo numeri, e 4,7 al posto di 47 rende le differenze di becco dieci volte più piccole.
+
+<Demo id="scala" title="Stessi pinguini, altri vicini" manual>
+Cambia come è scritto il becco e guarda dove finiscono i cinque fili.
+</Demo>
+
+In centimetri i vicini si scelgono quasi solo per la pinna, e gli errori passano da 13 a 33. Il rimedio lo hai visto con la discesa del gradiente: la <Concept id="scala-comune">scala comune</Concept>. Da ogni misura si toglie la media e si divide per la <Concept id="deviazione-standard">deviazione standard</Concept>, così tutte pesano in modo simile. Qui millimetri e scala comune danno gli stessi 13 errori, ma è un caso: le due misure variavano già in modo confrontabile.
+
+<Exercise
+  id="grams" kind="choice"
+  options={[
+    { id: "both", text: "Pinna e peso contano uguale", why: "Una differenza di 10 mm e una di 500 g entrano nel conto come 10 e 500." },
+    { id: "mass", text: "Quasi solo il peso", right: true },
+    { id: "flipper", text: "Quasi solo la pinna", why: "Guarda i quadrati: 10 × 10 contro 500 × 500." },
+  ]}
+>
+Accanto alla pinna in millimetri aggiungi il peso in grammi, da 2700 a 6300, senza cambiare scala. Che cosa decide chi è vicino?
+
+  <p slot="explain">Una differenza tipica di 500 grammi pesa 250.000, una di 10 mm pesa 100. La pinna sparisce, e nessun messaggio di errore ti avverte.</p>
+</Exercise>
+
+## Quanti vicini
+
+Proviamo tutti i punti del piano e coloriamo ogni zona con la risposta che riceverebbe. Con k = 1 basta un pinguino fuori posto per creare un’isola tutta sua. Con tanti vicini il confine diventa liscio, poi troppo liscio.
+
+<Demo id="confine" title="La mappa delle risposte" manual>
+Muovi il cursore da 1 a 151 vicini. La trama dello sfondo dice la risposta in ogni punto: nessuna per gli Adelia, leggera per i Chinstrap, fitta per i papua.
+</Demo>
+
+<Exercise id="flat" kind="goal" demo="confine" goal="flat">
+Trova un k con più di 40 errori in validazione incrociata.
+
+  <p slot="explain">Con 101 vicini gli errori sono 46, con 151 sono 58. I Chinstrap sono solo 55: quando i vicini sono tanti, vengono messi in minoranza anche a casa loro. È <Concept id="underfitting">underfitting</Concept>.</p>
+</Exercise>
+
+<Exercise
+  id="self" kind="choice"
+  options={[
+    { id: "best", text: "Che k = 1 è la scelta migliore", why: "In validazione gli errori sono 15. Zero è il conto sui pinguini che il metodo ha già." },
+    { id: "itself", text: "Niente: ogni pinguino è il vicino di sé stesso", right: true },
+    { id: "bug", text: "Che c’è un errore nel codice", why: "Il conto è giusto. È la domanda che è inutile." },
+  ]}
+>
+Con k = 1 gli errori sui 274 pinguini tenuti sono 0. Che cosa ti dice?
+
+  <p slot="explain">A distanza 0 da un pinguino già noto c’è lui, con la sua etichetta. Per questo k si sceglie con la <Concept id="validazione-incrociata">validazione incrociata</Concept>, che giudica ogni pinguino usando solo gli altri.</p>
+</Exercise>
+
+In validazione, da 3 a 31 vicini, gli errori sono sempre fra 9 e 14: differenze così piccole non dicono quale k è il migliore. Dicono che la scelta, in quella zona, non è delicata. Sui 68 pinguini tenuti da parte gli errori sono 3 con qualunque k fino a 51.
+
+## Le colonne inutili
+
+Con due misure il disegno aiuta. E con venti? Verrebbe da pensare che più cose si sanno, meglio è. Aggiungiamo accanto a pinna e becco delle colonne di numeri tirati a caso: non dicono niente sulla specie, ma entrano nella distanza come le altre.
+
+<Demo id="colonne" title="Tutti ugualmente lontani" manual>
+Muovi il cursore da 0 a 100 colonne inutili. La linea continua sono gli errori con 5 vicini, quella tratteggiata dice quanto è lontano il più vicino, rispetto alla distanza media.
+</Demo>
+
+<Exercise id="third" kind="goal" demo="colonne" goal="third">
+Aggiungi colonne finché il metodo sbaglia più di un pinguino su tre.
+
+  <p slot="explain">Con 50 colonne gli errori sono il 36,2%, contro il 4,7% di partenza. Il pinguino più vicino, che prima stava al 6% della distanza media, ora sta al 76%: è quasi lontano come tutti gli altri, e «vicino» non vuol dire più molto.</p>
+</Exercise>
+
+È la <Term id="maledizione-della-dimensionalita">maledizione della dimensionalità</Term>. Un <Concept id="albero-decisionale">albero</Concept> può ignorare una colonna inutile, la regressione logistica può darle peso zero. KNN no: ogni colonna conta sempre. Bisogna scegliere prima quali tenere.
+
+## Messaggi vicini
+
+Torniamo ai messaggi delle ultime due lezioni: 4070 da tenere, 1017 da parte, 300 parole nel <Concept id="vocabolario">vocabolario</Concept>. Qui non ci sono millimetri. Quanto è lontano un messaggio da un altro?
+
+La prima idea è contare le parole diverse, cioè quelle che stanno in un messaggio solo. Provala.
+
+<Demo id="parole" title="I cinque messaggi più vicini" manual>
+Scrivi un messaggio in inglese. Sotto ci sono i cinque più vicini, con le loro parole del vocabolario: del resto del messaggio non teniamo nulla. Poi cambia distanza.
+</Demo>
+
+<Exercise id="caught" kind="goal" demo="parole" goal="caught">
+Fai in modo che la risposta sia «spam».
+
+  <p slot="explain">Basta lasciare il messaggio com’è e passare alla quota non in comune: tre dei cinque più vicini sono spam. Contando le parole diverse, due dei primi cinque hanno una parola sola, «<En>a</En>».</p>
+</Exercise>
+
+Il guaio della prima distanza è che un messaggio cortissimo è vicino a tutti. Ha poche parole, quindi poche parole diverse. E i messaggi corti sono quasi tutti buoni, mentre gli spam sono più lunghi.
+
+La seconda distanza guarda la quota: delle parole che compaiono in almeno uno dei due, quante non sono in comune? Va da 0, stesse parole, a 1, nessuna in comune. È la <Term id="distanza-di-jaccard">distanza di Jaccard</Term>.
+
+<Formula
+  words="La distanza è 1 meno le parole in comune, diviso le parole che stanno in almeno uno dei due messaggi."
+  legend={[
+    { symbol: "d", sign: "d", text: "la distanza fra i messaggi A e B, da 0 a 1" },
+    { symbol: "both", sign: "A∩B", text: "le parole in comune: stanno in A e anche in B" },
+    { symbol: "any", sign: "A∪B", text: "tutte le parole: stanno in A, in B o in entrambi" },
+    { symbol: "bars", sign: "| |", text: "quante sono" },
+  ]}
+>
+  <math display="block"><mi data-symbol="d">d</mi><mo>=</mo><mn>1</mn><mo>−</mo><mfrac><mrow data-symbol="both"><mo data-symbol="bars" stretchy="false">|</mo><mi>A</mi><mo>∩</mo><mi>B</mi><mo data-symbol="bars" stretchy="false">|</mo></mrow><mrow data-symbol="any"><mo data-symbol="bars" stretchy="false">|</mo><mi>A</mi><mo>∪</mo><mi>B</mi><mo data-symbol="bars" stretchy="false">|</mo></mrow></mfrac></math>
+</Formula>
+
+<Exercise id="jaccard" kind="number" answer={0.6} tolerance={0.001}>
+Un messaggio ha le parole «<En>win free phone now</En>», un altro «<En>free now call</En>». Quanto vale la distanza di Jaccard?
+
+  <p slot="explain">In comune sono 2, «<En>free</En>» e «<En>now</En>». In tutto sono 5. La distanza è 1 − 2 / 5 = 0,6.</p>
+</Exercise>
+
+<Demo id="prova" title="Due distanze, stessi messaggi" manual>
+Gli errori in validazione incrociata sui 4070 messaggi, con le due distanze. Muovi il cursore da 1 a 51 vicini.
+</Demo>
+
+<Exercise id="best" kind="goal" demo="prova" goal="best">
+Trova un k con meno errori possibile, con la quota non in comune.
+
+  <p slot="explain">Con 5 e con 7 vicini gli errori sono 109. Con l’altra distanza sono 302 e 316, e con 51 vicini passano 469 spam su 476: il metodo risponde «buono» quasi a tutti. Stesso metodo, stessi dati: è cambiata solo l’idea di «vicino».</p>
+</Exercise>
+
+A parità di errori prendiamo 7: con più voti la risposta dipende meno da un singolo messaggio. Sui 1017 tenuti da parte gli errori sono 21, cioè 5 buoni bloccati e 16 spam sfuggiti. <Concept id="naive-bayes">Naive Bayes</Concept> ne faceva 18, la regressione logistica 22. Sono numeri troppo vicini per dire chi vince: ci vuole un confronto fatto meglio.
+
+## Quanto costa rispondere
+
+Gli altri metodi faticano prima e rispondono in un attimo. KNN fa il contrario: prima non fa niente, e a ogni domanda rilegge tutto.
+
+<Exercise id="count" kind="number" answer={4070000} tolerance={1}>
+Tieni 4070 messaggi. Ne arrivano 1000 nuovi. Quante distanze devi calcolare in tutto? Scrivi il numero senza punti.
+
+  <p slot="explain">1000 × 4070 = 4.070.000. La regressione logistica, per ogni messaggio, somma solo i pesi delle sue parole: una decina di numeri.</p>
+</Exercise>
+
+<Exercise
+  id="delete" kind="choice"
+  options={[
+    { id: "again", text: "Rifare tutto l’addestramento", why: "Non c’è stato nessun addestramento: ci sono solo i casi tenuti." },
+    { id: "row", text: "Togliere i suoi messaggi dall’elenco", right: true },
+    { id: "nothing", text: "Niente: il modello non contiene i suoi dati", why: "KNN contiene proprio i dati, uno per uno." },
+  ]}
+>
+Una persona chiede di cancellare i suoi messaggi. Che cosa devi fare con KNN?
+
+  <p slot="explain">Togli le righe, e dalla risposta dopo non contano più. È il lato buono di un metodo che tiene tutto. Quello cattivo è lo stesso: chi ha il modello ha anche i dati di tutti.</p>
+</Exercise>
+
+## Il codice
+
+Quattro pezzi di TypeScript, gli stessi delle animazioni. Il primo calcola il quadrato della distanza. Un punto ha due numeri: `p.x` è la pinna, `p.y` il becco.
+
+<CodePanel demo="codice" title="Il quadrato della distanza" source={model} region="squared" symbols={{ p: "p", q: "q" }} />
+
+Il secondo trova i vicini.
+
+- `known.map(…)` fa un elenco nuovo: per ogni pinguino noto, il suo numero `i` e quanto è lontano, `far`.
+- `list.sort(…)` mette in ordine, dal più vicino al più lontano.
+- `list.slice(0, k)` tiene i primi `k`.
+
+<CodePanel
+  demo="codice" title="I vicini più vicini" source={model} region="nearest" symbols={{ p: "p", q: "q" }}
+  params={[
+    { name: "flipper", min: 182, max: 214, label: "Pinna del pinguino nuovo", hint: "Serve un numero fra 182 e 214." },
+    { name: "bill", min: 36, max: 54, label: "Becco del pinguino nuovo", hint: "Serve un numero fra 36 e 54, con il punto per i decimali." },
+    { name: "k", min: 1, max: 12, whole: true, label: "Quanti vicini", hint: "Serve un numero intero fra 1 e 12." },
+  ]}
+/>
+
+Il terzo conta i voti. `labels` sono le specie dei vicini, dalla più vicina. `labels.filter(…)` tiene solo quelle uguali, e `.length` dice quante sono. `best` cambia solo se un’altra specie ha più voti: a parità resta quella del vicino più vicino.
+
+<CodePanel demo="codice" title="Il voto" source={model} region="vote" />
+
+<Demo id="codice" title="Dodici distanze e un voto">
+Prima le distanze, una alla volta. Poi l’ordine, poi il voto. Cambia i tre valori nel riquadro del codice.
+</Demo>
+
+L’ultimo è la distanza di Jaccard, usata per i messaggi. `a` e `b` sono le parole dei due messaggi, scritte come numeri.
+
+<CodePanel demo="codice" title="La distanza fra messaggi" source={model} region="difference" />
+
+## Esercizi
+
+<Exercise
+  id="rare" kind="choice"
+  options={[
+    { id: "half", text: "Circa metà", why: "Conta quanti voti può avere «guasto», al massimo." },
+    { id: "none", text: "Nessuno", right: true },
+    { id: "all", text: "Tutti, se sono abbastanza simili fra loro", why: "Anche se i 10 guasti fossero tutti fra i vicini, sarebbero 10 voti su 25." },
+  ]}
+>
+Tieni 1000 macchine: 990 sane e 10 guaste. Con k = 25 e il voto a maggioranza, quanti guasti nuovi puoi riconoscere?
+
+  <p slot="explain">Per vincere servono 13 voti, e i guasti noti sono solo 10. Con una classe rara k deve restare piccolo, oppure si guarda la quota dei vicini e si sceglie una <Concept id="soglia">soglia</Concept> più bassa.</p>
+</Exercise>
+
+<Exercise
+  id="when" kind="choice"
+  options={[
+    { id: "wide", text: "Mille colonne, quasi tutte inutili", why: "È il caso peggiore: ogni colonna entra nella distanza." },
+    { id: "phone", text: "Milioni di casi, e la risposta deve arrivare subito da un orologio", why: "Bisognerebbe portarsi dietro tutti i casi e rileggerli ogni volta." },
+    { id: "few", text: "Poche misure sensate, e un confine dalla forma strana", right: true },
+  ]}
+>
+In quale situazione KNN è una buona scelta?
+
+  <p slot="explain">Non suppone nessuna forma per il confine, quindi può seguire curve e isole. In cambio vuole poche misure buone, sulla stessa scala, e abbastanza casi vicini a ogni punto.</p>
+</Exercise>
+
+## Scheda tecnica
+
+| Voce | KNN |
+| --- | --- |
+| Ipotesi | Casi vicini hanno la stessa risposta, e la distanza scelta misura la somiglianza che conta |
+| Obiettivo | Nessuno: non c’è un costo da rendere piccolo |
+| Costo | Prima, solo la memoria: tutti i casi. A ogni risposta, una distanza per ogni caso, più l’ordinamento |
+| Garanzie | Con moltissimi casi, un solo vicino sbaglia al massimo il doppio del minimo possibile |
+| Iperparametri | k e la distanza, scelti con la validazione |
+| Quando fallisce | Colonne inutili o su scale diverse, tante dimensioni, classi rare con k grande |
+
+## In pratica
+
+<InPractice checked="2026-12-23">
+
+<Library name="Fix e Hodges, Discriminatory Analysis" url="https://doi.org/10.2307/1403797" kind="founding" task="Classificare senza supporre nessuna forma per i dati. Rapporto del 1951, ristampato nel 1989.">
+
+L’idea di guardare i casi più vicini, scritta per la scuola di medicina aeronautica dell’aviazione americana.
+
+</Library>
+
+<Library name="Cover e Hart, Nearest Neighbor Pattern Classification" url="https://doi.org/10.1109/TIT.1967.1053964" kind="founding" task="Quanto può sbagliare un solo vicino. 1967.">
+
+Dimostra la garanzia della scheda: con infiniti casi, al massimo il doppio dell’errore minimo.
+
+</Library>
+
+<Library name="scikit-learn" url="https://scikit-learn.org/stable/modules/generated/sklearn.neighbors.KNeighborsClassifier.html" kind="today" status="active" version="1.10.0" task="KNN pronto da usare, in Python.">
+
+`n_neighbors` è k, e di base vale 5. Per non rileggere sempre tutti i casi può disporli in un albero, che con poche colonne salta quelli lontani.
+
+</Library>
+
+<Library name="Faiss" url="https://github.com/facebookresearch/faiss" kind="today" status="active" version="1.16.1" task="Cercare i più vicini fra milioni di casi.">
+
+Fa la ricerca esatta, oppure una approssimata: rischia di perdere qualche vicino e in cambio è molto più veloce.
+
+</Library>
+
+I dodici pinguini dell’inizio, con scikit-learn. Il secondo modello mette prima le misure su scala comune.
+
+```python
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+x = [[185, 37], [190, 42], [191, 39], [200, 42], [194, 46], [203, 41],
+     [195, 46], [197, 52], [201, 52], [203, 51], [208, 44], [210, 42]]
+y = ["Adelie"] * 6 + ["Chinstrap"] * 4 + ["Gentoo"] * 2
+
+model = KNeighborsClassifier(n_neighbors=3)
+model.fit(x, y)
+print(model.predict([[200, 45], [195, 47]]))      # ['Adelie' 'Chinstrap']
+print(model.kneighbors([[200, 45]])[0].round(2))  # [[3.   5.   5.1]]
+
+scaled = make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=3))
+scaled.fit(x, y)
+print(scaled.predict([[200, 45], [195, 47]]))     # ['Adelie' 'Chinstrap']
+```
+
+Il codice non gira in questa pagina. L’abbiamo eseguito il 23 dicembre 2026 con scikit-learn 1.10.0 e Python 3.13.
+
+<Deepen title="Vicini per prevedere un numero">
+
+Se la risposta è un numero, come il prezzo di una casa, al posto del voto si fa la media dei k vicini. Si può anche far contare di più chi è più vicino, dando a ognuno un peso che cala con la distanza: vale per la media e vale per il voto.
+
+C’è un limite: una media di casi visti non può uscire dai valori visti. KNN non sa prolungare una tendenza, a differenza della <Concept id="regressione-lineare">regressione lineare</Concept>.
+
+</Deepen>
+
+<Deepen title="Perché un solo vicino sbaglia al massimo il doppio">
+
+Immagina che in un certo punto del piano il 90% dei pinguini sia Adelia e il 10% Chinstrap. La risposta migliore possibile è «Adelia», e sbaglia il 10% delle volte: di meno non si può.
+
+Se i casi noti sono tantissimi, il vicino più vicino sta praticamente nello stesso punto. Anche lui è Adelia 9 volte su 10. Il metodo sbaglia quando il vicino e il pinguino nuovo sono diversi: 0,9 × 0,1 + 0,1 × 0,9 = 0,18. È meno del doppio di 0,10. Con due specie il conto è sempre 2 × e × (1 − e), dove e è l’errore minimo, e quindi non supera mai 2 × e.
+
+Con pochi casi la garanzia non vale: il vicino può essere lontano, e quindi parlare di un altro punto.
+
+</Deepen>
+
+</InPractice>
+
+## Da dove viene, dove porta
+
+KNN è il metodo che dipende di più da una scelta fatta prima di cominciare: che cosa vuol dire «simile». Con la distanza giusta sta accanto a metodi più complicati, con quella sbagliata si lascia sfuggire quasi tutti gli spam.
+
+### Come si evolve il metodo
+
+La distanza la si può anche imparare. Molti sistemi di oggi trasformano una frase o un’immagine in un elenco di numeri, fatto in modo che cose simili finiscano vicine. Poi cercano i vicini, proprio come qui: succede nei motori di ricerca e nei suggerimenti di prodotti.
+
+La stessa idea di distanza funziona anche senza etichette: invece di chiedere «di che specie è?», si chiede «quali stanno insieme?». Lo racconta la lezione <LessonTitle id="k-means" />.

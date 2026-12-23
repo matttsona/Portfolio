@@ -1,0 +1,77 @@
+/* The lesson's own marks, inside the stage of its demos (view.ts). */
+.demo .stage p.sides {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 2rem;
+  margin: 0 0 0.625rem;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.demo .stage p.sides:not(:first-child) {
+  margin-top: 1rem;
+}
+.demo .stage canvas {
+  margin-bottom: 0.875rem;
+}
+.demo :is(.stage, .more) p.figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  margin: 0.75rem 0;
+  font-variant-numeric: tabular-nums;
+}
+.demo .stage p.fraction {
+  margin: 0.75rem 0;
+  font-size: 1.125rem;
+  font-variant-numeric: tabular-nums;
+}
+/* Probabilities as bars on one scale. */
+.demo .bars {
+  display: grid;
+  grid-template-columns: minmax(0, 11rem) minmax(0, 1fr) 4rem;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin: 0 0 1rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+}
+.demo .bars i {
+  display: block;
+  height: 14px;
+  border: 1px solid var(--muted);
+  background: linear-gradient(var(--muted) 0 0) no-repeat 0 0 / calc(var(--value) * 1%) 100%;
+}
+.demo .bars i.strong {
+  border-color: var(--foreground);
+  background-image: linear-gradient(var(--foreground) 0 0);
+}
+.demo .bars b {
+  text-align: end;
+}
+@media (max-width: 767.98px) {
+  .demo .bars {
+    grid-template-columns: minmax(0, 7.5rem) minmax(0, 1fr) 3.5rem;
+    gap: 0.625rem 0.75rem;
+    font-size: 0.9375rem;
+  }
+}
+/* Many words to choose from: on the phone they stand on rows of four, all in sight. */
+@media (max-width: 767.98px) {
+  .demo[data-demo] .stage[data-demo-stage] .demo-choice div:has(> :nth-child(4)) {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1px;
+    width: 100%;
+    padding: 1px;
+    border: 0;
+  }
+  .demo[data-demo] .stage[data-demo-stage] .demo-choice div:has(> :nth-child(4)) label {
+    min-width: 0;
+    padding-inline: 0.25rem;
+    border: 0;
+    box-shadow: 0 0 0 1px var(--line);
+    line-height: 1.2;
+    text-align: center;
+  }
+}

@@ -1,0 +1,7 @@
+name:
+  it: Regressione logistica
+  en: Logistic regression
+reminder:
+  it: "Un modello che risponde a un sì o un no con una probabilità: somma le misure, ognuna con il suo peso, e porta il totale fra 0 e 1."
+  en: "A model that answers a yes or no with a probability: it adds up the measures, each with its weight, and brings the total between 0 and 1."
+home: regressione-logistica

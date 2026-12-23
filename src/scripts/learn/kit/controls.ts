@@ -67,11 +67,11 @@ export function bindControls(frame: HTMLElement, stepper: Stepper<unknown>, loca
 type TextKey<T> = { [K in keyof T]: T[K] extends string ? K : never }[keyof T];
 type NumberKey<T> = { [K in keyof T]: T[K] extends number ? K : never }[keyof T];
 
-/** A labelled slider on a number of the store. Returns the element and what brings it up to date. */
+/** A labelled slider on a number of the store. `show`: what is written beside it, when the number is only a notch. Returns the element and what brings it up to date. */
 export function createSlider<T extends object, S, K extends string>(
   context: DemoContext<T, S, K>,
   key: NumberKey<T> & string,
-  { label, min, max, step = 1, symbol }: { label: string; min: number; max: number; step?: number; symbol?: string },
+  { label, min, max, step = 1, symbol, show = (value) => context.number(value) }: { label: string; min: number; max: number; step?: number; symbol?: string; show?(value: number): string },
 ): { element: HTMLElement; update(): void } {
   const element = document.createElement("label");
   const name = document.createElement("span"), input = document.createElement("input"), value = document.createElement("output");
@@ -86,8 +86,8 @@ export function createSlider<T extends object, S, K extends string>(
     update() {
       const now = context.store.get()[key] as number;
       if (input.valueAsNumber !== now) input.value = String(now);
-      value.textContent = context.number(now);
-      input.setAttribute("aria-valuetext", context.number(now));
+      value.textContent = show(now);
+      input.setAttribute("aria-valuetext", show(now));
     },
   };
 }

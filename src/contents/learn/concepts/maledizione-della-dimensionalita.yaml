@@ -1,0 +1,7 @@
+name:
+  it: Maledizione della dimensionalità
+  en: Curse of dimensionality
+reminder:
+  it: "Con tante colonne tutti i casi finiscono quasi ugualmente lontani, e «vicino» perde significato."
+  en: "With many columns all the cases end up almost equally far, and “near” loses its meaning."
+home: knn

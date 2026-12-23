@@ -1,0 +1,7 @@
+name:
+  it: Calibrazione
+  en: Calibration
+reminder:
+  it: "Quanto le probabilità di un modello corrispondono ai fatti: se dice 90%, deve avere ragione circa 9 volte su 10."
+  en: "How well a model’s probabilities match the facts: if it says 90%, it should be right about 9 times in 10."
+home: naive-bayes

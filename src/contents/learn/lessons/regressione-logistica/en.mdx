@@ -1,0 +1,398 @@
+import model from "./model.ts?raw";
+
+<Concept id="naive-bayes">Naive Bayes</Concept> finds the weight of each word on its own, by counting. In this lesson the weights are found all together, by going down the error. The result is a probability you can trust more, and a model that takes any measure, not only words. It is called <Term id="regressione-logistica">logistic regression</Term>.
+
+## Try it by hand
+
+The messages are the same as in the lesson <LessonTitle id="naive-bayes" />: 4070 to learn from, 1017 set aside. But this time we do not look at the words. We count the digits, from 0 to 9. Spam has many of them: numbers to call, prizes, prices.
+
+Among the 3048 messages with no digits at all, 33 are spam: 1.1%. Among the 236 with 16 digits or more, 235 are: 99.6%. In between the share goes up, but not evenly: slowly, then quickly, then slowly again.
+
+<Demo id="a-mano" title="A curve over the squares" manual>
+Each square is a group of messages: across, how many digits they have; upwards, how many of them are spam. Move the curve with the two sliders until it passes close to all of them. The circle is the point where the curve says 50%.
+</Demo>
+
+<Exercise id="close" kind="goal" demo="a-mano" goal="close">
+Bring the average distance below 6 points.
+
+  <p slot="explain">For example with the half-way point at 5 and the steepness at 0.8: the distance is 4 points. You have found two numbers, the position and the steepness. Soon the calculation will find them.</p>
+</Exercise>
+
+## Why a straight line is not enough
+
+You already know how to find a straight line, with <Concept id="minimi-quadrati">least squares</Concept>: write 1 for spam and 0 for good, and draw it through the points. But look at what it answers when there are many digits.
+
+<Demo id="retta" title="The line leaves the edges" manual>
+Move the slider and read the answer. Then switch to the S curve. The dashed lines are 50% and 100%.
+</Demo>
+
+<Exercise id="over" kind="goal" demo="retta" goal="over">
+Find a number of digits for which the line answers more than 100%.
+
+  <p slot="explain">From 21 digits up. At 30 it says 143.1%. A <Concept id="probabilita">probability</Concept> is between 0 and 1, and sooner or later a line leaves that range, on one side and on the other.</p>
+</Exercise>
+
+The S curve never leaves it. It is called the <Term id="sigmoide">sigmoid</Term>: it takes any number at all, even a negative one, and brings it between 0 and 1.
+
+You already know the idea. In Naive Bayes you added up the pushes and went back to the probability through the ratio between spam and good messages. Here it is the same, with two differences. First, the total comes from a straight line: a weight for the number of digits, plus a starting point. Second, instead of doublings you count multiplications by e, a fixed number of about 2.718. With e the sums of the descent come out simpler.
+
+<Formula
+  words="The total is the weight times the measure, plus the starting point. The probability is 1 divided by 1 plus e raised to minus the total."
+  legend={[
+    { symbol: "z", sign: "z", text: "the total: above 0 spam is more likely, below 0 good" },
+    { symbol: "w", sign: "w", text: "the weight: how much each unit of the measure pushes" },
+    { symbol: "x", sign: "x", text: "the measure. Here the number of digits" },
+    { symbol: "b", sign: "b", text: "the starting point: the total when the measure is 0" },
+    { symbol: "p", sign: "p", text: "the probability that it is spam" },
+    { symbol: "e", sign: "e", text: "about 2.718" },
+  ]}
+>
+  <math display="block"><mtable><mtr><mtd style="text-align: left"><mi data-symbol="z">z</mi><mo form="infix">=</mo><mi data-symbol="w">w</mi><mi data-symbol="x">x</mi><mo form="infix">+</mo><mi data-symbol="b">b</mi></mtd></mtr><mtr><mtd style="text-align: left"><mi data-symbol="p">p</mi><mo form="infix">=</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>+</mo><msup><mi data-symbol="e">e</mi><mrow><mo form="prefix">−</mo><mi data-symbol="z">z</mi></mrow></msup></mrow></mfrac></mtd></mtr></mtable></math>
+</Formula>
+
+When z is 0, e raised to 0 is 1, and the probability is 1 / 2. That is why 50% falls where w × x + b = 0, that is at x = −b / w.
+
+<Exercise id="halfway" kind="number" answer={8} tolerance={0.01}>
+A model has w = 0.5 and b = −4. With how many digits does it answer exactly 50%?
+
+  <p slot="explain">The total must be 0: 0.5 × 8 − 4 = 0. With the formula: −(−4) / 0.5 = 8.</p>
+</Exercise>
+
+## What an answer costs
+
+To go down you need an error to make small. Counting the mistakes is not enough: saying 51% or 99% to a message that is spam would be the same, while the second answer is much better.
+
+So look at the probability the model gave to the true answer. If it was close to 1, the cost is almost 0. If it was close to 0, the model was sure of the wrong thing, and the cost is very high. The calculation uses the <Term id="logaritmo-naturale">natural logarithm</Term>, written ln: it says how many times you multiply by e. It is the same tool as the <Concept id="logaritmo">base-2 logarithm</Concept>, with e in place of 2.
+
+<Demo id="costo" title="Being sure, and wrong" manual>
+Choose what the message really is, then move the probability given by the model. The curve is the cost.
+</Demo>
+
+<Exercise id="dear" kind="goal" demo="costo" goal="dear">
+The message is good. Find an answer that costs at least 3.
+
+  <p slot="explain">From 96% spam up. The true answer was left with 4%, and −ln(0.04) is 3.22. With 99% the cost goes up to 4.61; with a cautious 50% it would have been 0.69.</p>
+</Exercise>
+
+The mean of these costs over all the messages is called <Term id="entropia-incrociata">cross-entropy</Term>, or log loss.
+
+<Formula
+  words="The mean cost is the mean, over all the messages, of minus the logarithm of the probability given to the true answer."
+  legend={[
+    { symbol: "C", sign: "C", text: "the mean cost, to be made as small as possible" },
+    { symbol: "n", sign: "n", text: "how many messages there are. Here 4070" },
+    { symbol: "sum", sign: "∑", text: "add up over all the messages. It is the Greek S" },
+    { symbol: "right", sign: "qᵢ", text: "the probability given to the true answer of message i: p if it is spam, 1 − p if it is good" },
+  ]}
+>
+  <math display="block"><mi data-symbol="C">C</mi><mo>=</mo><mo form="prefix">−</mo><mfrac><mn>1</mn><mi data-symbol="n">n</mi></mfrac><munder><mo data-symbol="sum">∑</mo><mi>i</mi></munder><mi mathvariant="normal">ln</mi><mo>⁡</mo><msub data-symbol="right"><mi>q</mi><mi>i</mi></msub></math>
+</Formula>
+
+<Exercise
+  id="bold" kind="choice"
+  options={[
+    { id: "a", text: "A, which was wrong only once", why: "Count the mistakes, but look at how sure it was: −ln(0.01) alone is 4.61." },
+    { id: "b", text: "B, which was wrong twice", right: true },
+    { id: "same", text: "They are equal", why: "Work out the costs: the probabilities given to the true answer are very different." },
+  ]}
+>
+Three messages. To the true answer model A gave 90%, 90% and 1%. Model B gave 90%, 45% and 45%. Which has the lower mean cost?
+
+  <p slot="explain">The sum for A is about 4.8: 0.11 twice, plus 4.61. For B it is about 1.7: 0.11, plus 0.80 twice. Being slightly wrong costs little, being sure of something false costs a great deal.</p>
+</Exercise>
+
+<Deepen title="Why the logarithm">
+
+For each message there is a probability given to the true answer. If the messages are independent, the probability that they all turned out as they did is the product of these probabilities. It is the <Concept id="verosimiglianza">likelihood</Concept> of the curve: the best curve is the one that makes it largest.
+
+Multiplying 4070 numbers smaller than 1 gives a result too small for the computer. The logarithm turns the product into a sum. Then you put a minus in front, so that the number to make large becomes a cost to make small.
+
+And the square of the difference, as with the straight line? It can be done, but when the model is very sure and wrong the slope becomes almost zero, and the descent stops just where it would be needed most. With the logarithm the slope stays large, and the cost has a single bottom, with no <Concept id="minimo-locale">local minima</Concept>.
+
+</Deepen>
+
+## Going down
+
+No formula gives w and b at once. But you already know what to do: <Concept id="discesa-del-gradiente">gradient descent</Concept>. You start from w = 0 and b = 0, look which way the cost goes down, and take a step.
+
+The slope is surprisingly simple. For each message take the difference between the answer and the truth, p − y, where y is 1 for spam and 0 for good. For w you multiply it by the measure, for b you leave it as it is. Then you take the mean. It is the same rule as for the straight line, except for a 2 that is absorbed by the rate: only the way the answer is worked out has changed.
+
+<Formula
+  words="The slope for the weight is the mean, over all the messages, of the answer minus the truth, times the measure. At each step the weight moves the opposite way."
+  legend={[
+    { symbol: "slope", sign: "s", text: "the slope of the cost for the weight" },
+    { symbol: "n", sign: "n", text: "how many messages there are" },
+    { symbol: "sum", sign: "∑", text: "add up over all the messages" },
+    { symbol: "p", sign: "pᵢ", text: "the answer for message i" },
+    { symbol: "y", sign: "yᵢ", text: "the truth: 1 if it is spam, 0 if it is good" },
+    { symbol: "x", sign: "xᵢ", text: "the measure of message i" },
+    { symbol: "rate", sign: "η", text: "the learning rate. It is the Greek letter eta" },
+    { symbol: "w", sign: "w", text: "the weight. The arrow means “becomes”" },
+  ]}
+>
+  <math display="block"><mtable><mtr><mtd style="text-align: left"><mi data-symbol="slope">s</mi><mo form="infix">=</mo><mfrac><mn>1</mn><mi data-symbol="n">n</mi></mfrac><munder><mo data-symbol="sum">∑</mo><mi>i</mi></munder><mo form="prefix">(</mo><msub data-symbol="p"><mi>p</mi><mi>i</mi></msub><mo form="infix">−</mo><msub data-symbol="y"><mi>y</mi><mi>i</mi></msub><mo form="postfix">)</mo><msub data-symbol="x"><mi>x</mi><mi>i</mi></msub></mtd></mtr><mtr><mtd style="text-align: left"><mi data-symbol="w">w</mi><mo form="infix">←</mo><mi data-symbol="w">w</mi><mo form="infix">−</mo><mi data-symbol="rate">η</mi><mi data-symbol="slope">s</mi></mtd></mtr></mtable></math>
+</Formula>
+
+<Demo id="discesa" title="The curve takes its place">
+At each step the calculation uses all the 4070 messages. The digits are counted in tens, to have a handy scale. Watch the curve bend and the cost go down, then try another rate.
+</Demo>
+
+With a <Concept id="tasso-di-apprendimento">rate</Concept> of 8 the cost starts from 0.693, which is what you pay for always saying 50%, and after 60 steps it is at 0.107. If you go on it stops at w = 6.82 for every ten digits and b = −4.09: 50% falls at 6 digits.
+
+<Exercise id="up" kind="goal" demo="discesa" goal="up">
+Find a rate for which, at least once, the cost goes up instead of down.
+
+  <p slot="explain">From 22 up the first step is so long that the cost goes past 0.693. Here the descent then recovers, because there is a single bottom. It is not a rule: with other data it may keep jumping from one side to the other.</p>
+</Exercise>
+
+## Reading a weight
+
+The weight is 0.682 for each digit. One more digit multiplies the ratio between spam and good messages by e raised to 0.682, or 1.98: it almost doubles. This holds everywhere along the curve, and it is why the weights of logistic regression can be put into words.
+
+Be careful: it is the ratio that doubles, not the probability. From 50% one more digit takes you to 66%, from 99% to 99.5%.
+
+<Exercise id="eight" kind="number" answer={88.9} tolerance={0.5} unit="%">
+A message is at 50%: one spam for every good message. Suppose each digit exactly doubles the ratio. With 3 more digits, what is the probability of spam, as a percentage?
+
+  <p slot="explain">The ratio becomes 2 × 2 × 2 = 8 spam for every good message. The probability is 8 / (8 + 1), about 88.9%.</p>
+</Exercise>
+
+On the 1017 messages set aside this single measure makes 26 errors: 7 good ones blocked and 19 spam let through. Naive Bayes, with 300 words, made 18.
+
+## Many measures together
+
+With more measures nothing changes: one weight for each, and the total is the sum. For words the measure is 1 if the word is there, 0 if it is not. With the 300 words of the <Concept id="vocabolario">vocabulary</Concept> there are 300 weights, plus the starting point.
+
+The difference from Naive Bayes is that the weights are found together. Each one settles with the others in mind. An extreme case is enough to see it: the same word written more than once in the vocabulary.
+
+<Demo id="copie" title="The same word, counted more than once" manual>
+“call” is in 327 messages, 190 of them spam. Add copies: they bring no new information. See whose answer changes.
+</Demo>
+
+<Exercise id="sure" kind="goal" demo="copie" goal="sure">
+With how many copies does Naive Bayes go past 99%?
+
+  <p slot="explain">3 are enough: 99.35%. The true share is always 58.1%. Logistic regression splits the same weight among the copies, and the sum does not change. Real words are not exact copies, but those that often go together behave a little like this.</p>
+</Exercise>
+
+Now the real descent, with all the 300 words.
+
+<Demo id="parole" title="Three hundred weights moving together">
+The dashed line is the share of errors on the messages the model learns from, the solid one on the messages set aside. Below, five of the 300 weights: “he” goes below zero, “you” stays close to zero.
+</Demo>
+
+After 400 steps there are 15 errors on the messages set aside. It is tempting to stop here, but that would be cheating: the choice has to be made without looking at those messages. And the descent is not over: the weight of “txt” is still growing. How far does it go?
+
+## A brake on the weights
+
+The answer is: possibly very far. If a word is found only in spam, the cost always goes down a little when its weight grows, and there is no point at which to stop. The model becomes extremely sure of details that do not hold in new messages. It is <Concept id="overfitting">overfitting</Concept>.
+
+The remedy is to charge for the weights too: to the cost you add the sum of their squares, multiplied by a number you choose. A weight grows only if it saves more than it costs. This is called <Term id="regolarizzazione">regularization</Term>.
+
+<Formula
+  words="The cost to make small is the sum of the costs of the messages, plus half the brake times the sum of the squares of the weights."
+  legend={[
+    { symbol: "sum", sign: "∑", text: "the first is a sum over the messages i, the second over the weights j" },
+    { symbol: "right", sign: "qᵢ", text: "the probability given to the true answer of message i" },
+    { symbol: "alpha", sign: "α", text: "the brake: 0 means no brake, the larger it is the smaller the weights stay" },
+    { symbol: "w", sign: "wⱼ", text: "the weight of word j. The starting point b does not pay" },
+  ]}
+>
+  <math display="block"><mtable><mtr><mtd style="text-align: left"><mo form="prefix">−</mo><munder><mo data-symbol="sum">∑</mo><mi>i</mi></munder><mi mathvariant="normal">ln</mi><mo>⁡</mo><msub data-symbol="right"><mi>q</mi><mi>i</mi></msub></mtd></mtr><mtr><mtd style="text-align: left"><mo form="infix">+</mo><mfrac><mi data-symbol="alpha">α</mi><mn>2</mn></mfrac><munder><mo data-symbol="sum">∑</mo><mi>j</mi></munder><msubsup data-symbol="w"><mi>w</mi><mi>j</mi><mn>2</mn></msubsup></mtd></mtr></mtable></math>
+</Formula>
+
+How much brake? It is a <Concept id="iperparametro">hyperparameter</Concept>, and it is chosen with <Concept id="validazione-incrociata">cross-validation</Concept>: the 4070 messages are split into five parts, and in turn you judge on the one the model has not seen. The 1017 set aside stay out until the end.
+
+<Demo id="freno" title="Too much, too little" manual>
+Ten values of the brake, from 0.001 to 100. With a loose brake the model knows the messages it learns from almost by heart. See what happens to the solid line.
+</Demo>
+
+<Exercise id="best" kind="goal" demo="freno" goal="best">
+Find the brake with the fewest errors in cross-validation.
+
+  <p slot="explain">It is α = 0.3, with 89 errors. At 0.001 there are only 4 errors on the messages already seen, but 167 in validation, and the largest weight reaches 27.4. At 100 the weights are so small that the model can no longer make up its mind: 344.</p>
+</Exercise>
+
+<Exercise
+  id="zero" kind="choice"
+  options={[
+    { id: "good", text: "It is excellent: 4 errors out of 4070", why: "It has already seen those messages. In validation there are 167 errors." },
+    { id: "over", text: "It has learnt by heart: the brake is too loose", right: true },
+    { id: "under", text: "It is too simple: the brake is too tight", why: "With too tight a brake it would get the messages already seen wrong too." },
+  ]}
+>
+A model makes 4 errors on the messages it has learnt from and 167 in validation, with very large weights. What do you think?
+
+  <p slot="explain">The gap between the two numbers is the sign of overfitting. Huge weights are the trace it leaves in logistic regression.</p>
+</Exercise>
+
+## The final test
+
+Once the brake is chosen, you look at the 1017 messages set aside. One more column says how many errors you should expect, if the model’s probabilities were right.
+
+| Model | Good ones blocked | Spam let through | Errors | Errors expected |
+| --- | --- | --- | --- | --- |
+| Naive Bayes, 300 words | 9 | 9 | 18 | 8 |
+| Logistic, 300 words, α = 0.3 | 11 | 11 | 22 | 23 |
+| Logistic, 300 words and digits, α = 1 | 4 | 5 | 9 | 19 |
+
+Two things to notice. With the same words logistic regression does not beat Naive Bayes: 22 errors against 18 are almost the same, and another draw could turn them round. But its probabilities are far more honest: it promised 23 and makes 22. It is the <Concept id="calibrazione">calibration</Concept> Naive Bayes lacked.
+
+The third row is the real advantage. The number of digits comes in beside the words like any other column, and the errors go from 22 to 9. Here the model is even too cautious: it expected 19. In that case the brake, chosen again with validation, is 1.
+
+<Exercise
+  id="why" kind="choice"
+  options={[
+    { id: "always", text: "Because logistic regression is always better", why: "With the words alone it made 22 errors against 18." },
+    { id: "info", text: "Because the digits bring information the words did not have", right: true },
+    { id: "steps", text: "Because it took more steps down", why: "Both logistic models reached the bottom. What changes is what they see." },
+  ]}
+>
+Why is the third row so much better than the second?
+
+  <p slot="explain">The vocabulary holds only letters: to it, a phone number does not exist. A good measure is often worth more than a more complicated model.</p>
+</Exercise>
+
+## The code
+
+Three pieces of TypeScript, the same as in the animations. The first is the sigmoid: `Math.exp(-z)` is e raised to −z.
+
+<CodePanel demo="codice" title="The sigmoid" source={model} region="sigmoid" symbols={{ z: "z" }} />
+
+The second works out the two slopes. The measures are in the list `x`, the truths in the list `y`.
+
+- `let` creates a value that can change; `const` one that does not.
+- `for (…)` repeats the lines for each message: `i` starts from 0 and grows by 1.
+- `x[i]` is the measure of message number `i`.
+- `slopeW += …` adds to `slopeW` what is on the right.
+- At the end you divide by `x.length`, which says how many messages there are.
+
+<CodePanel demo="codice" title="The slopes" source={model} region="slopes" symbols={{ p: "p", w: "w", b: "b" }} />
+
+The third is the descent. `w -= rate * slopeW` takes a piece of the slope away from `w`. `yield` hands over the two numbers at each step, so that the animation can show them.
+
+<CodePanel
+  demo="codice" title="The descent" source={model} region="learn" symbols={{ w: "w", b: "b", rate: "rate" }}
+  params={[
+    { name: "x", least: 8, most: 8, min: 0, max: 30, label: "Digits of the eight messages", hint: "x needs 8 numbers between 0 and 30, separated by commas." },
+    { name: "y", least: 8, most: 8, min: 0, max: 1, whole: true, label: "Labels", hint: "y needs 8 labels, 0 or 1, separated by commas." },
+    { name: "rate", min: 0.001, max: 1, label: "Learning rate", hint: "It needs a number between 0.001 and 1." },
+    { name: "steps", min: 1, max: 2000, whole: true, label: "Number of steps", hint: "It needs a whole number between 1 and 2000." },
+  ]}
+/>
+
+<Demo id="codice" title="Eight messages">
+These are eight made-up messages. Turn the last 0 of `y` into a 1: spam and good messages are now perfectly apart, and the curve gets steeper and steeper without stopping. That is why the brake is needed.
+</Demo>
+
+## Exercises
+
+<Exercise
+  id="question" kind="choice"
+  options={[
+    { id: "price", text: "How much a house will cost", why: "It is any number, not a yes or no: here linear regression is right." },
+    { id: "return", text: "Whether a customer will be back within a month", right: true },
+    { id: "groups", text: "Which groups the customers fall into, without labels", why: "With no right answers to learn from you need clustering." },
+  ]}
+>
+For which question would you use logistic regression?
+
+  <p slot="explain">It answers a yes or no with a probability. The name is misleading: it is called regression, but it is for choosing a class.</p>
+</Exercise>
+
+<Exercise
+  id="length" kind="choice"
+  options={[
+    { id: "yes", text: "Yes: you only have to find the right weights", why: "With a single weight the curve can only go up or only go down." },
+    { id: "no", text: "No: the curve goes up or down, it does not do both", right: true },
+    { id: "more", text: "Yes, with more messages", why: "The limit is the shape of the curve, not the amount of data." },
+  ]}
+>
+Instead of the digits take the length. Among messages of 140 to 159 characters spam is 248 out of 478. Among those shorter than 40 it is 7 out of 1223, and among those of 200 or more 0 out of 82. Can logistic regression, with length alone, follow this shape?
+
+  <p slot="explain">Spam is in the middle: neither short nor very long. A sigmoid cannot go up and then down. You can help it with one more column, such as “between 140 and 159: yes or no”, or use a <Concept id="albero-decisionale">tree</Concept>, which splits into ranges by itself.</p>
+</Exercise>
+
+<Exercise
+  id="threshold" kind="choice"
+  options={[
+    { id: "raise", text: "Answer “spam” only above 90%", right: true },
+    { id: "lower", text: "Answer “spam” already above 10%", why: "This way more good messages are blocked." },
+    { id: "learn", text: "Learn again with more steps", why: "The probabilities may stay the same: it is the decision that has to move." },
+  ]}
+>
+Blocking a good message is much worse than letting a spam one through. The model’s probabilities can be trusted. What do you change?
+
+  <p slot="explain">The model gives a probability, the <Concept id="soglia">threshold</Concept> is up to you. 50% is right only if the two errors weigh the same: you saw it in the lesson <LessonTitle id="tipi-di-errore" />.</p>
+</Exercise>
+
+## Technical card
+
+| Entry | Logistic regression |
+| --- | --- |
+| Assumptions | The logarithm of the ratio between the classes is a sum: each measure always pushes the same way |
+| Goal | The lowest cross-entropy, plus the brake on the weights |
+| Cost | Each step reads all the data once: messages times measures. To answer, one sum |
+| Guarantees | The cost has a single bottom. With the brake there is one solution and the weights do not grow for ever |
+| Hyperparameters | The brake α, chosen with validation. Rate and number of steps, if you write the descent yourself |
+| When it fails | When a measure helps only within a range, or two measures count only together. It wants a <Concept id="scala-comune">common scale</Concept> |
+
+## In practice
+
+<InPractice checked="2026-12-23">
+
+<Library name="Berkson, Application of the Logistic Function to Bio-Assay" url="https://doi.org/10.1080/01621459.1944.10500699" kind="founding" task="What share responds to a certain dose of a substance. 1944.">
+
+The same S curve, with the dose in place of the digits. The word “logit”, the name of the total z, comes from this article.
+
+</Library>
+
+<Library name="Cox, The Regression Analysis of Binary Sequences" url="https://doi.org/10.1111/j.2517-6161.1958.tb00292.x" kind="founding" task="Explaining yes or no answers with other measures. 1958.">
+
+It takes the method out of the laboratories: any series of yes and no, with any measure beside it.
+
+</Library>
+
+<Library name="scikit-learn" url="https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LogisticRegression.html" kind="today" status="active" version="1.10.0" task="Logistic regression with the brake already in place, in Python.">
+
+The brake is there even if you do not ask for it: `alpha` is 1. Before version 1.10 people used `C`, which is 1 divided by `alpha`; today it is deprecated and will be removed in 1.14. Many examples online still use `C`.
+
+</Library>
+
+The same eight messages as in the box, with scikit-learn. The double brackets in `x` are there because each message is a row, which can hold many measures.
+
+```python
+from sklearn.linear_model import LogisticRegression
+
+x = [[0], [0], [1], [2], [4], [6], [11], [14]]
+y = [0, 0, 0, 0, 1, 0, 1, 1]
+
+model = LogisticRegression(alpha=1.0)
+model.fit(x, y)
+
+print(model.coef_, model.intercept_)              # [[0.50472344]] [-2.97813294]
+print(model.predict([[3], [12]]))                 # [0 1]
+print(model.predict_proba([[3], [12]])[:, 1].round(3))  # [0.188 0.956]
+```
+
+The code does not run in this page. We ran it on 23 December 2026 with scikit-learn 1.10.0 and Python 3.13. The results of the brake and of the final test come from the same library.
+
+<Deepen title="More than two classes">
+
+If there are three or more possible answers, each gets its own weights and its own total. Then you raise e to each total and divide by the sum of them all: out come positive numbers that add up to 1. This function is called <Term id="softmax">softmax</Term>, and with two classes it goes back to being the sigmoid. It is also the last step of many networks that choose among several answers.
+
+</Deepen>
+
+</InPractice>
+
+## Where it comes from, where it leads
+
+Logistic regression puts three lessons together: the straight line, which makes the total; the ratio of Naive Bayes, which turns it into a probability; gradient descent, which finds the weights.
+
+It is often the point of reference when the data are in a table and the answer is a yes or no: fast, explainable, with sensible probabilities.
+
+### How the method evolves
+
+The total is always a sum, and a sum cannot say “this measure counts only if that other one is there too”. One way past the limit is to put many logistic regressions side by side, and use their answers as measures for yet another one. It is the idea of a network of artificial neurons.
+
+Another way is not to look for weights at all: for a new message you look at the most similar ones already seen, and answer as they do.

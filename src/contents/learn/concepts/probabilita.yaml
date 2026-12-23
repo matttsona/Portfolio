@@ -1,0 +1,7 @@
+name:
+  it: Probabilità
+  en: Probability
+reminder:
+  it: "Un numero fra 0 e 1 che dice quanto ci si aspetta che una cosa accada. 0 è mai, 1 è sempre, 0,134 è circa 13 volte su 100."
+  en: "A number between 0 and 1 that says how much you expect something to happen. 0 is never, 1 is always, 0.134 is about 13 times in 100."
+home: probabilita-e-bayes

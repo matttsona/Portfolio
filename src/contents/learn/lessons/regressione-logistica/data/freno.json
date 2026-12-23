@@ -1,0 +1,89 @@
+{
+  "source": "https://doi.org/10.24432/C5CC84",
+  "licence": "CC BY 4.0",
+  "title": "SMS Spam Collection v.1",
+  "authors": "Tiago Almeida, José María Gómez Hidalgo (2011), UCI Machine Learning Repository",
+  "paper": "https://doi.org/10.1145/2034691.2034742",
+  "checked": "2026-12-23",
+  "sha256": "7d039a24a6083ed9ef0f806ebad56bbb976e3aeb8de05669173bfdc4996c239d",
+  "kept": "Results of scikit-learn 1.10.0 (LogisticRegression, lbfgs) on the 4070 messages learnt from in the lesson Naive Bayes. For each brake (alpha): the errors on those messages, the errors in each of five rounds of cross-validation, the largest weight. Then, on the 1017 set aside, the brake chosen by cross-validation: the outcomes, and the errors to be expected if the probabilities were right.",
+  "brakes": [
+    {
+      "alpha": 100,
+      "learnt": 306,
+      "folds": [69, 73, 59, 67, 76],
+      "largest": 0.74
+    },
+    {
+      "alpha": 30,
+      "learnt": 152,
+      "folds": [33, 41, 29, 33, 41],
+      "largest": 1.21
+    },
+    {
+      "alpha": 10,
+      "learnt": 110,
+      "folds": [19, 26, 21, 26, 31],
+      "largest": 1.63
+    },
+    {
+      "alpha": 3,
+      "learnt": 81,
+      "folds": [17, 24, 17, 18, 26],
+      "largest": 2.13
+    },
+    {
+      "alpha": 1,
+      "learnt": 59,
+      "folds": [17, 25, 12, 16, 23],
+      "largest": 3.14
+    },
+    {
+      "alpha": 0.3,
+      "learnt": 47,
+      "folds": [13, 23, 14, 18, 21],
+      "largest": 4.59
+    },
+    {
+      "alpha": 0.1,
+      "learnt": 35,
+      "folds": [15, 25, 15, 20, 27],
+      "largest": 6.24
+    },
+    {
+      "alpha": 0.03,
+      "learnt": 25,
+      "folds": [23, 25, 19, 21, 32],
+      "largest": 8.49
+    },
+    {
+      "alpha": 0.01,
+      "learnt": 15,
+      "folds": [28, 27, 24, 23, 36],
+      "largest": 12.43
+    },
+    {
+      "alpha": 0.001,
+      "learnt": 4,
+      "folds": [36, 39, 28, 24, 40],
+      "largest": 27.39
+    }
+  ],
+  "aside": {
+    "words": {
+      "alpha": 0.3,
+      "TP": 100,
+      "FP": 11,
+      "FN": 11,
+      "expected": 23.3
+    },
+    "wordsAndDigits": {
+      "alpha": 1,
+      "validation": 64,
+      "TP": 106,
+      "FP": 4,
+      "FN": 5,
+      "expected": 19.4
+    }
+  }
+}

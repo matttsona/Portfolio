@@ -429,12 +429,13 @@ test("a page that fails gives the index back, whole, and leaves the rest to the 
   // (Playwright cannot ask a page that is being left: it writes down by itself how it was.)
   await page.evaluate((url) => {
     const link = document.querySelector<HTMLElement>(`a[href="${url}"]`)!;
-    const watch = () => {
-      if (document.querySelector(".passage")) sessionStorage.setItem("was", "flying");
-      else if (sessionStorage.getItem("was") === "flying") return sessionStorage.setItem("was", `whole ${document.querySelectorAll("[data-in-flight]").length}`);
-      requestAnimationFrame(watch);
-    };
-    requestAnimationFrame(watch);
+    // (Not frame by frame: WebKit may draw no more of them once the browser's own load has begun.)
+    new MutationObserver((_, watch) => {
+      if (document.querySelector(".passage")) return sessionStorage.setItem("was", "flying");
+      if (sessionStorage.getItem("was") !== "flying") return;
+      sessionStorage.setItem("was", `whole ${document.querySelectorAll("[data-in-flight]").length}`);
+      watch.disconnect();
+    }).observe(document, { childList: true, subtree: true });
     link.click();
   }, SECOND);
   await expect.poll(() => asked).toBe(2);

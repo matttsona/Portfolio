@@ -1,0 +1,7 @@
+name:
+  it: Indipendenza
+  en: Independence
+reminder:
+  it: "Due cose sono indipendenti quando saperne una non cambia la probabilità dell’altra. Solo allora le due probabilità si possono moltiplicare così come sono."
+  en: "Two things are independent when knowing one does not change the probability of the other. Only then can the two probabilities be multiplied as they are."
+home: probabilita-e-bayes

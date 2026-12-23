@@ -1,0 +1,7 @@
+name:
+  it: Logaritmo naturale
+  en: Natural logarithm
+reminder:
+  it: "Quante volte moltiplichi per e, circa 2,718, per arrivare a un numero. Si scrive ln."
+  en: "How many times you multiply by e, about 2.718, to reach a number. It is written ln."
+home: regressione-logistica

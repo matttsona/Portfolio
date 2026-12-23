@@ -1,0 +1,7 @@
+name:
+  it: Distanza euclidea
+  en: Euclidean distance
+reminder:
+  it: "La lunghezza del filo teso fra due punti: la radice della somma delle differenze al quadrato."
+  en: "The length of the thread stretched between two points: the root of the sum of the squared differences."
+home: knn

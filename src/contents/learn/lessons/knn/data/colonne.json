@@ -1,0 +1,13 @@
+{
+  "source": "https://github.com/allisonhorst/palmerpenguins/blob/main/inst/extdata/penguins.csv",
+  "licence": "CC0 1.0",
+  "title": "palmerpenguins: Palmer Archipelago (Antarctica) penguin data",
+  "authors": "Allison Horst, Alison Hill, Kristen Gorman; data by Kristen Gorman and Palmer Station Antarctica LTER",
+  "paper": "https://doi.org/10.1371/journal.pone.0090081",
+  "checked": "2026-12-23",
+  "sha256": "f204db2c753b0937caac3cb35258562c14f073e4bbc76be24b4c51ce22767a93",
+  "kept": "Results of useless() in penguins.ts, the mean of the draws with seeds 1 to 20: with so many random columns beside the two measures, the errors on 274 penguins in cross-validation (five neighbours), and the distance of the nearest penguin as a share of the mean distance.",
+  "counts": [0, 1, 2, 3, 5, 10, 20, 50, 100],
+  "errors": [13, 14.65, 17.85, 23, 30.9, 48.65, 71.1, 99.3, 116],
+  "near": [0.056, 0.1269, 0.1989, 0.2593, 0.36, 0.5067, 0.6363, 0.7607, 0.8305]
+}

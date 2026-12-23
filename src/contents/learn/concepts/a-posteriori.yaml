@@ -1,0 +1,7 @@
+name:
+  it: Probabilità a posteriori
+  en: Posterior probability
+reminder:
+  it: "Quanto è probabile una risposta dopo aver visto l’indizio. In inglese «posterior»."
+  en: "How likely an answer is after seeing the clue. “Posterior” for short."
+home: probabilita-e-bayes

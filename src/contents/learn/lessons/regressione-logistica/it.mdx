@@ -1,0 +1,398 @@
+import model from "./model.ts?raw";
+
+<Concept id="naive-bayes">Naive Bayes</Concept> trova il peso di ogni parola per conto suo, contando. In questa lezione i pesi si trovano tutti insieme, scendendo lungo l’errore. Il risultato è una probabilità di cui ci si può fidare di più, e un modello che accetta qualunque misura, non solo parole. Si chiama <Term id="regressione-logistica">regressione logistica</Term>.
+
+## Prova a mano
+
+I messaggi sono gli stessi della lezione <LessonTitle id="naive-bayes" />: 4070 per imparare, 1017 tenuti da parte. Ma stavolta non guardiamo le parole. Contiamo le cifre, da 0 a 9. Gli spam ne hanno tante: numeri da chiamare, premi, prezzi.
+
+Fra i 3048 messaggi senza nessuna cifra gli spam sono 33, l’1,1%. Fra i 236 con 16 cifre o più sono 235, il 99,6%. In mezzo la quota sale, ma non in modo regolare: piano, poi in fretta, poi di nuovo piano.
+
+<Demo id="a-mano" title="Una curva sopra i quadrati" manual>
+Ogni quadrato è un gruppo di messaggi: in orizzontale quante cifre hanno, in verticale quanti sono spam. Sposta la curva con i due cursori finché passa vicino a tutti. Il cerchio è il punto in cui la curva dice 50%.
+</Demo>
+
+<Exercise id="close" kind="goal" demo="a-mano" goal="close">
+Porta la distanza media sotto i 6 punti.
+
+  <p slot="explain">Per esempio con il punto a metà a 5 e la ripidità a 0,8: la distanza è 4 punti. Hai trovato due numeri, la posizione e la ripidità. Fra poco li troverà il calcolo.</p>
+</Exercise>
+
+## Perché non basta una retta
+
+Una retta la sai già trovare, con i <Concept id="minimi-quadrati">minimi quadrati</Concept>: scrivi 1 per spam e 0 per buono, e la fai passare fra i punti. Ma guarda che cosa risponde quando le cifre sono tante.
+
+<Demo id="retta" title="La retta esce dai bordi" manual>
+Muovi il cursore e leggi la risposta. Poi passa alla curva a S. Le linee tratteggiate sono il 50% e il 100%.
+</Demo>
+
+<Exercise id="over" kind="goal" demo="retta" goal="over">
+Trova un numero di cifre per cui la retta risponde più del 100%.
+
+  <p slot="explain">Da 21 cifre in su. A 30 dice 143,1%. Una <Concept id="probabilita">probabilità</Concept> sta fra 0 e 1, e una retta prima o poi esce, da una parte e dall’altra.</p>
+</Exercise>
+
+La curva a S invece non esce mai. Si chiama <Term id="sigmoide">sigmoide</Term>, e prende un numero qualsiasi, anche negativo, e lo porta fra 0 e 1.
+
+L’idea la conosci già. In Naive Bayes sommavi le spinte e tornavi alla probabilità passando dal rapporto fra spam e buoni. Qui è lo stesso, con due differenze. Primo, il totale si calcola con una retta: un peso per il numero di cifre, più un punto di partenza. Secondo, invece dei raddoppi si contano le moltiplicazioni per e, un numero fisso che vale circa 2,718. Con e i conti della discesa vengono più semplici.
+
+<Formula
+  words="Il totale è il peso per la misura, più il punto di partenza. La probabilità è 1 diviso 1 più e elevato a meno il totale."
+  legend={[
+    { symbol: "z", sign: "z", text: "il totale: sopra 0 è più probabile spam, sotto 0 buono" },
+    { symbol: "w", sign: "w", text: "il peso, dall’inglese «weight»: quanto spinge ogni unità della misura" },
+    { symbol: "x", sign: "x", text: "la misura. Qui il numero di cifre" },
+    { symbol: "b", sign: "b", text: "il punto di partenza: il totale quando la misura è 0" },
+    { symbol: "p", sign: "p", text: "la probabilità che sia spam" },
+    { symbol: "e", sign: "e", text: "circa 2,718" },
+  ]}
+>
+  <math display="block"><mtable><mtr><mtd style="text-align: left"><mi data-symbol="z">z</mi><mo form="infix">=</mo><mi data-symbol="w">w</mi><mi data-symbol="x">x</mi><mo form="infix">+</mo><mi data-symbol="b">b</mi></mtd></mtr><mtr><mtd style="text-align: left"><mi data-symbol="p">p</mi><mo form="infix">=</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>+</mo><msup><mi data-symbol="e">e</mi><mrow><mo form="prefix">−</mo><mi data-symbol="z">z</mi></mrow></msup></mrow></mfrac></mtd></mtr></mtable></math>
+</Formula>
+
+Quando z è 0, e elevato a 0 fa 1, e la probabilità è 1 / 2. Per questo il 50% cade dove w × x + b = 0, cioè a x = −b / w.
+
+<Exercise id="halfway" kind="number" answer={8} tolerance={0.01}>
+Un modello ha w = 0,5 e b = −4. Con quante cifre risponde esattamente 50%?
+
+  <p slot="explain">Il totale deve essere 0: 0,5 × 8 − 4 = 0. Con la formula: −(−4) / 0,5 = 8.</p>
+</Exercise>
+
+## Quanto costa una risposta
+
+Per scendere serve un errore da rendere piccolo. Contare gli sbagli non basta: dire 51% o 99% a un messaggio che è spam sarebbe uguale, mentre la seconda risposta è molto migliore.
+
+Guarda allora quale probabilità il modello ha dato alla risposta vera. Se era vicina a 1, il costo è quasi 0. Se era vicina a 0, il modello era sicuro della cosa sbagliata, e il costo è altissimo. Il conto usa il <Term id="logaritmo-naturale">logaritmo naturale</Term>, scritto ln: dice quante volte moltiplichi per e. È lo stesso strumento del <Concept id="logaritmo">logaritmo in base 2</Concept>, con e al posto di 2.
+
+<Demo id="costo" title="Essere sicuri e sbagliare" manual>
+Scegli che cos’è davvero il messaggio, poi muovi la probabilità detta dal modello. La curva è il costo.
+</Demo>
+
+<Exercise id="dear" kind="goal" demo="costo" goal="dear">
+Il messaggio è buono. Trova una risposta che costa almeno 3.
+
+  <p slot="explain">Dal 96% di spam in su. Alla risposta vera restava il 4%, e −ln(0,04) fa 3,22. Con un 99% il costo sale a 4,61; con un prudente 50% sarebbe stato 0,69.</p>
+</Exercise>
+
+La media di questi costi su tutti i messaggi si chiama <Term id="entropia-incrociata">entropia incrociata</Term>, in inglese «<En>cross-entropy</En>» o «<En>log loss</En>».
+
+<Formula
+  words="Il costo medio è la media, su tutti i messaggi, di meno il logaritmo della probabilità data alla risposta vera."
+  legend={[
+    { symbol: "C", sign: "C", text: "il costo medio, da rendere più piccolo possibile" },
+    { symbol: "n", sign: "n", text: "quanti sono i messaggi. Qui 4070" },
+    { symbol: "sum", sign: "∑", text: "somma su tutti i messaggi. È la S greca" },
+    { symbol: "right", sign: "qᵢ", text: "la probabilità data alla risposta vera del messaggio i: p se è spam, 1 − p se è buono" },
+  ]}
+>
+  <math display="block"><mi data-symbol="C">C</mi><mo>=</mo><mo form="prefix">−</mo><mfrac><mn>1</mn><mi data-symbol="n">n</mi></mfrac><munder><mo data-symbol="sum">∑</mo><mi>i</mi></munder><mi mathvariant="normal">ln</mi><mo>⁡</mo><msub data-symbol="right"><mi>q</mi><mi>i</mi></msub></math>
+</Formula>
+
+<Exercise
+  id="bold" kind="choice"
+  options={[
+    { id: "a", text: "A, che ha sbagliato una volta sola", why: "Conta gli sbagli, ma guarda quanto era sicuro: −ln(0,01) da solo fa 4,61." },
+    { id: "b", text: "B, che ha sbagliato due volte", right: true },
+    { id: "same", text: "È uguale", why: "Calcola i costi: le probabilità date alla risposta vera sono molto diverse." },
+  ]}
+>
+Tre messaggi. Alla risposta vera il modello A ha dato 90%, 90% e 1%. Il modello B 90%, 45% e 45%. Quale ha il costo medio più basso?
+
+  <p slot="explain">La somma di A è circa 4,8: 0,11 due volte, più 4,61. Quella di B circa 1,7: 0,11, più 0,80 due volte. Sbagliare di poco costa poco, essere sicuri di una cosa falsa costa moltissimo.</p>
+</Exercise>
+
+<Deepen title="Perché proprio il logaritmo">
+
+Per ogni messaggio c’è una probabilità data alla risposta vera. Se i messaggi sono indipendenti, la probabilità che siano andati tutti come sono andati è il prodotto di queste probabilità. È la <Concept id="verosimiglianza">verosimiglianza</Concept> della curva: la curva migliore è quella che la rende più grande.
+
+Moltiplicare 4070 numeri minori di 1 dà un risultato troppo piccolo per il computer. Il logaritmo trasforma il prodotto in somma. Poi si mette un meno davanti, così il numero da rendere grande diventa un costo da rendere piccolo.
+
+E il quadrato della differenza, come nella retta? Si può fare, ma quando il modello è molto sicuro e sbaglia la pendenza diventa quasi zero, e la discesa si ferma proprio dove servirebbe di più. Con il logaritmo la pendenza resta grande, e il costo ha un fondo solo, senza <Concept id="minimo-locale">minimi locali</Concept>.
+
+</Deepen>
+
+## Scendere
+
+Nessuna formula dà subito w e b. Ma sai già come fare: la <Concept id="discesa-del-gradiente">discesa del gradiente</Concept>. Si parte da w = 0 e b = 0, si guarda da che parte il costo scende, si fa un passo.
+
+La pendenza è sorprendentemente semplice. Per ogni messaggio prendi la differenza fra la risposta e la verità, p − y, dove y è 1 per spam e 0 per buono. Per w la moltiplichi per la misura, per b la lasci com’è. Poi fai la media. È la stessa regola della retta, tranne un 2 che si perde nel tasso: cambia solo il modo in cui si calcola la risposta.
+
+<Formula
+  words="La pendenza rispetto al peso è la media, su tutti i messaggi, della risposta meno la verità, per la misura. A ogni passo il peso si sposta dalla parte opposta."
+  legend={[
+    { symbol: "slope", sign: "s", text: "la pendenza del costo rispetto al peso" },
+    { symbol: "n", sign: "n", text: "quanti sono i messaggi" },
+    { symbol: "sum", sign: "∑", text: "somma su tutti i messaggi" },
+    { symbol: "p", sign: "pᵢ", text: "la risposta per il messaggio i" },
+    { symbol: "y", sign: "yᵢ", text: "la verità: 1 se è spam, 0 se è buono" },
+    { symbol: "x", sign: "xᵢ", text: "la misura del messaggio i" },
+    { symbol: "rate", sign: "η", text: "il tasso di apprendimento. È la lettera greca «eta»" },
+    { symbol: "w", sign: "w", text: "il peso. La freccia vuol dire «diventa»" },
+  ]}
+>
+  <math display="block"><mtable><mtr><mtd style="text-align: left"><mi data-symbol="slope">s</mi><mo form="infix">=</mo><mfrac><mn>1</mn><mi data-symbol="n">n</mi></mfrac><munder><mo data-symbol="sum">∑</mo><mi>i</mi></munder><mo form="prefix">(</mo><msub data-symbol="p"><mi>p</mi><mi>i</mi></msub><mo form="infix">−</mo><msub data-symbol="y"><mi>y</mi><mi>i</mi></msub><mo form="postfix">)</mo><msub data-symbol="x"><mi>x</mi><mi>i</mi></msub></mtd></mtr><mtr><mtd style="text-align: left"><mi data-symbol="w">w</mi><mo form="infix">←</mo><mi data-symbol="w">w</mi><mo form="infix">−</mo><mi data-symbol="rate">η</mi><mi data-symbol="slope">s</mi></mtd></mtr></mtable></math>
+</Formula>
+
+<Demo id="discesa" title="La curva prende posto">
+A ogni passo il calcolo usa tutti i 4070 messaggi. Le cifre sono contate a decine, per avere una scala comoda. Guarda la curva piegarsi e il costo scendere, poi prova un altro tasso.
+</Demo>
+
+Con un <Concept id="tasso-di-apprendimento">tasso</Concept> di 8 il costo parte da 0,693, che è quello di chi dice sempre 50%, e dopo 60 passi è a 0,107. Continuando si ferma a w = 6,82 ogni dieci cifre e b = −4,09: il 50% cade a 6 cifre.
+
+<Exercise id="up" kind="goal" demo="discesa" goal="up">
+Trova un tasso per cui, almeno una volta, il costo sale invece di scendere.
+
+  <p slot="explain">Dal 22 in su il primo passo è così lungo che il costo supera 0,693. Qui poi la discesa si riprende, perché il fondo è uno solo. Non è una regola: con altri dati può continuare a saltare da una parte all’altra.</p>
+</Exercise>
+
+## Leggere un peso
+
+Il peso è 0,682 per ogni cifra. Una cifra in più moltiplica il rapporto fra spam e buoni per e elevato a 0,682, cioè 1,98: quasi raddoppia. Vale ovunque lungo la curva, e per questo i pesi della regressione logistica si possono raccontare a parole.
+
+Attenzione: raddoppia il rapporto, non la probabilità. Dal 50% una cifra in più porta al 66%, dal 99% porta al 99,5%.
+
+<Exercise id="eight" kind="number" answer={88.9} tolerance={0.5} unit="%">
+Un messaggio è al 50%: uno spam per ogni messaggio buono. Fai finta che ogni cifra raddoppi esattamente il rapporto. Con 3 cifre in più, qual è la probabilità di spam, in percentuale?
+
+  <p slot="explain">Il rapporto diventa 2 × 2 × 2 = 8 spam per ogni messaggio buono. La probabilità è 8 / (8 + 1), circa 88,9%.</p>
+</Exercise>
+
+Sui 1017 messaggi tenuti da parte questa sola misura fa 26 errori: 7 buoni bloccati e 19 spam sfuggiti. Naive Bayes, con 300 parole, ne faceva 18.
+
+## Tante misure insieme
+
+Con più misure non cambia niente: un peso per ognuna, e il totale è la somma. Per le parole la misura è 1 se la parola c’è, 0 se non c’è. Con le 300 parole del <Concept id="vocabolario">vocabolario</Concept> i pesi sono 300, più il punto di partenza.
+
+La differenza da Naive Bayes è che i pesi si trovano insieme. Ognuno si sistema tenendo conto degli altri. Per vederlo basta un caso estremo: la stessa parola scritta più volte nel vocabolario.
+
+<Demo id="copie" title="La stessa parola, contata più volte" manual>
+«<En>call</En>» (chiama) è in 327 messaggi, 190 spam. Aumenta le copie: non aggiungono nessuna informazione nuova. Guarda chi cambia risposta.
+</Demo>
+
+<Exercise id="sure" kind="goal" demo="copie" goal="sure">
+Con quante copie Naive Bayes supera il 99%?
+
+  <p slot="explain">Ne bastano 3: 99,35%. La quota vera è sempre 58,1%. La regressione logistica divide lo stesso peso fra le copie, e la somma non cambia. Le parole vere non sono copie esatte, ma quelle che vanno spesso insieme si comportano un po’ così.</p>
+</Exercise>
+
+Ora la discesa vera, con tutte e 300 le parole.
+
+<Demo id="parole" title="Trecento pesi che si muovono insieme">
+La linea tratteggiata è la quota di errori sui messaggi su cui il modello impara, quella continua sui messaggi tenuti da parte. Sotto, cinque dei 300 pesi: «<En>he</En>» (lui) scende sotto zero, «<En>you</En>» (tu) resta vicino a zero.
+</Demo>
+
+Dopo 400 passi gli errori sui messaggi tenuti da parte sono 15. Verrebbe voglia di fermarsi qui, ma sarebbe barare: la scelta va fatta senza guardare quei messaggi. E la discesa non è finita: il peso di «<En>txt</En>» sta ancora crescendo. Fino a dove arriva?
+
+## Un freno ai pesi
+
+La risposta è: anche molto lontano. Se una parola compare solo negli spam, il costo scende sempre un po’ se il suo peso cresce, e non c’è un punto in cui fermarsi. Il modello diventa sicurissimo di particolari che nei messaggi nuovi non valgono. È <Concept id="overfitting">overfitting</Concept>.
+
+Il rimedio è far pagare anche i pesi: al costo si aggiunge la somma dei loro quadrati, moltiplicata per un numero che scegli tu. Un peso cresce solo se fa risparmiare più di quanto costa. Si chiama <Term id="regolarizzazione">regolarizzazione</Term>.
+
+<Formula
+  words="Il costo da rendere piccolo è la somma dei costi dei messaggi, più metà del freno per la somma dei quadrati dei pesi."
+  legend={[
+    { symbol: "sum", sign: "∑", text: "la prima è una somma sui messaggi i, la seconda sui pesi j" },
+    { symbol: "right", sign: "qᵢ", text: "la probabilità data alla risposta vera del messaggio i" },
+    { symbol: "alpha", sign: "α", text: "il freno: 0 vuol dire nessun freno, più è grande più i pesi restano piccoli" },
+    { symbol: "w", sign: "wⱼ", text: "il peso della parola j. Il punto di partenza b non paga" },
+  ]}
+>
+  <math display="block"><mtable><mtr><mtd style="text-align: left"><mo form="prefix">−</mo><munder><mo data-symbol="sum">∑</mo><mi>i</mi></munder><mi mathvariant="normal">ln</mi><mo>⁡</mo><msub data-symbol="right"><mi>q</mi><mi>i</mi></msub></mtd></mtr><mtr><mtd style="text-align: left"><mo form="infix">+</mo><mfrac><mi data-symbol="alpha">α</mi><mn>2</mn></mfrac><munder><mo data-symbol="sum">∑</mo><mi>j</mi></munder><msubsup data-symbol="w"><mi>w</mi><mi>j</mi><mn>2</mn></msubsup></mtd></mtr></mtable></math>
+</Formula>
+
+Quanto freno? È un <Concept id="iperparametro">iperparametro</Concept>, e si sceglie con la <Concept id="validazione-incrociata">validazione incrociata</Concept>: i 4070 messaggi si dividono in cinque parti, e a turno si giudica su quella che il modello non ha visto. I 1017 tenuti da parte restano fuori fino alla fine.
+
+<Demo id="freno" title="Troppo, troppo poco" manual>
+Dieci valori del freno, da 0,001 a 100. Con un freno debole il modello conosce quasi a memoria i messaggi su cui impara. Guarda che cosa succede alla linea continua.
+</Demo>
+
+<Exercise id="best" kind="goal" demo="freno" goal="best">
+Trova il freno con meno errori in validazione incrociata.
+
+  <p slot="explain">È α = 0,3, con 89 errori. A 0,001 gli errori sui messaggi già visti sono solo 4, ma in validazione 167, e il peso più grande arriva a 27,4. A 100 i pesi sono così piccoli che il modello non riesce più a decidere: 344.</p>
+</Exercise>
+
+<Exercise
+  id="zero" kind="choice"
+  options={[
+    { id: "good", text: "È ottimo: 4 errori su 4070", why: "Quei messaggi li ha già visti. In validazione gli errori sono 167." },
+    { id: "over", text: "Ha imparato a memoria: il freno è troppo debole", right: true },
+    { id: "under", text: "È troppo semplice: il freno è troppo forte", why: "Con un freno troppo forte sbaglierebbe anche sui messaggi già visti." },
+  ]}
+>
+Un modello fa 4 errori sui messaggi su cui ha imparato e 167 in validazione, con pesi molto grandi. Che cosa pensi?
+
+  <p slot="explain">La distanza fra i due numeri è il segnale dell’overfitting. I pesi enormi sono la traccia che lascia nella regressione logistica.</p>
+</Exercise>
+
+## La prova finale
+
+Una volta scelto il freno, si guardano i 1017 messaggi tenuti da parte. Una colonna in più dice quanti errori ci si dovrebbe aspettare, se le probabilità del modello fossero giuste.
+
+| Modello | Buoni bloccati | Spam sfuggiti | Errori | Errori attesi |
+| --- | --- | --- | --- | --- |
+| Naive Bayes, 300 parole | 9 | 9 | 18 | 8 |
+| Logistica, 300 parole, α = 0,3 | 11 | 11 | 22 | 23 |
+| Logistica, 300 parole e cifre, α = 1 | 4 | 5 | 9 | 19 |
+
+Due cose da notare. Con le stesse parole la regressione logistica non batte Naive Bayes: 22 errori contro 18 sono quasi uguali, e con un altro sorteggio potrebbe andare al contrario. Ma le sue probabilità sono molto più oneste: ne prometteva 23 e ne fa 22. È la <Concept id="calibrazione">calibrazione</Concept> che a Naive Bayes mancava.
+
+La terza riga è il vero vantaggio. Il numero di cifre entra accanto alle parole come una colonna qualsiasi, e gli errori scendono da 22 a 9. Qui il modello è perfino troppo prudente: se ne aspettava 19. In quel caso il freno, scelto di nuovo con la validazione, è 1.
+
+<Exercise
+  id="why" kind="choice"
+  options={[
+    { id: "always", text: "Perché la regressione logistica è sempre migliore", why: "Con le sole parole faceva 22 errori contro 18." },
+    { id: "info", text: "Perché le cifre portano un’informazione che le parole non avevano", right: true },
+    { id: "steps", text: "Perché ha fatto più passi di discesa", why: "Tutti e due i modelli logistici sono arrivati al fondo. Cambia quello che vedono." },
+  ]}
+>
+Perché la terza riga è tanto migliore della seconda?
+
+  <p slot="explain">Nel vocabolario ci sono solo lettere: un numero di telefono, per lui, non esiste. Spesso una misura buona vale più di un modello più complicato.</p>
+</Exercise>
+
+## Il codice
+
+Tre pezzi di TypeScript, gli stessi delle animazioni. Il primo è la sigmoide: `Math.exp(-z)` è e elevato a −z.
+
+<CodePanel demo="codice" title="La sigmoide" source={model} region="sigmoid" symbols={{ z: "z" }} />
+
+Il secondo calcola le due pendenze. Le misure sono nella lista `x`, le verità nella lista `y`.
+
+- `let` crea un valore che può cambiare; `const` uno che non cambia.
+- `for (…)` ripete le righe per ogni messaggio: `i` parte da 0 e cresce di 1.
+- `x[i]` è la misura del messaggio numero `i`.
+- `slopeW += …` aggiunge a `slopeW` ciò che sta a destra.
+- Alla fine si divide per `x.length`, che dice quanti sono i messaggi.
+
+<CodePanel demo="codice" title="Le pendenze" source={model} region="slopes" symbols={{ p: "p", w: "w", b: "b" }} />
+
+Il terzo è la discesa. `w -= rate * slopeW` toglie a `w` un pezzo della pendenza. `yield` consegna i due numeri a ogni passo, così l’animazione può mostrarli.
+
+<CodePanel
+  demo="codice" title="La discesa" source={model} region="learn" symbols={{ w: "w", b: "b", rate: "rate" }}
+  params={[
+    { name: "x", least: 8, most: 8, min: 0, max: 30, label: "Cifre degli otto messaggi", hint: "In x servono 8 numeri fra 0 e 30, separati da virgole." },
+    { name: "y", least: 8, most: 8, min: 0, max: 1, whole: true, label: "Etichette", hint: "In y servono 8 etichette, 0 oppure 1, separate da virgole." },
+    { name: "rate", min: 0.001, max: 1, label: "Tasso di apprendimento", hint: "Serve un numero fra 0.001 e 1, con il punto." },
+    { name: "steps", min: 1, max: 2000, whole: true, label: "Numero di passi", hint: "Serve un numero intero fra 1 e 2000." },
+  ]}
+/>
+
+<Demo id="codice" title="Otto messaggi">
+Sono otto messaggi inventati. Porta l’ultimo 0 di `y` a 1: spam e buoni si separano perfettamente, e la curva diventa sempre più ripida senza fermarsi. È il motivo per cui serve il freno.
+</Demo>
+
+## Esercizi
+
+<Exercise
+  id="question" kind="choice"
+  options={[
+    { id: "price", text: "Quanto costerà una casa", why: "È un numero qualsiasi, non un sì o un no: qui va bene la regressione lineare." },
+    { id: "return", text: "Se un cliente tornerà entro un mese", right: true },
+    { id: "groups", text: "In quali gruppi si dividono i clienti, senza etichette", why: "Senza risposte giuste da cui imparare serve il clustering." },
+  ]}
+>
+Per quale domanda useresti la regressione logistica?
+
+  <p slot="explain">Risponde a un sì o un no con una probabilità. Il nome inganna: si chiama regressione, ma serve a scegliere una classe.</p>
+</Exercise>
+
+<Exercise
+  id="length" kind="choice"
+  options={[
+    { id: "yes", text: "Sì: basta trovare i pesi giusti", why: "Con un solo peso la curva può solo salire oppure solo scendere." },
+    { id: "no", text: "No: la curva sale o scende, non fa tutte e due le cose", right: true },
+    { id: "more", text: "Sì, con più messaggi", why: "Il limite è la forma della curva, non la quantità di dati." },
+  ]}
+>
+Al posto delle cifre prendi la lunghezza. Fra i messaggi da 140 a 159 caratteri gli spam sono 248 su 478. Fra i più corti di 40 sono 7 su 1223, e fra quelli da 200 in su 0 su 82. La regressione logistica, con la sola lunghezza, può seguire questa forma?
+
+  <p slot="explain">Gli spam stanno in mezzo: né corti né lunghissimi. Una sigmoide non può salire e poi scendere. Si può aiutarla con una colonna in più, per esempio «fra 140 e 159: sì o no», oppure usare un <Concept id="albero-decisionale">albero</Concept>, che divide in intervalli da solo.</p>
+</Exercise>
+
+<Exercise
+  id="threshold" kind="choice"
+  options={[
+    { id: "raise", text: "Rispondere «spam» solo sopra il 90%", right: true },
+    { id: "lower", text: "Rispondere «spam» già sopra il 10%", why: "Così i messaggi buoni bloccati aumentano." },
+    { id: "learn", text: "Imparare di nuovo con più passi", why: "Le probabilità possono restare le stesse: è la decisione che va spostata." },
+  ]}
+>
+Bloccare un messaggio buono è molto peggio che lasciar passare uno spam. Le probabilità del modello sono affidabili. Che cosa cambi?
+
+  <p slot="explain">Il modello dà una probabilità, la <Concept id="soglia">soglia</Concept> la scegli tu. Il 50% va bene solo se i due errori pesano uguale: lo hai visto nella lezione <LessonTitle id="tipi-di-errore" />.</p>
+</Exercise>
+
+## Scheda tecnica
+
+| Voce | Regressione logistica |
+| --- | --- |
+| Ipotesi | Il logaritmo del rapporto fra le classi è una somma: ogni misura spinge sempre dalla stessa parte |
+| Obiettivo | L’entropia incrociata più bassa, più il freno sui pesi |
+| Costo | Ogni passo legge tutti i dati una volta: messaggi per misure. Per rispondere, una somma |
+| Garanzie | Il costo ha un fondo solo. Con il freno la soluzione è una e i pesi non crescono all’infinito |
+| Iperparametri | Il freno α, scelto con la validazione. Tasso e numero di passi, se la discesa la scrivi tu |
+| Quando fallisce | Se una misura aiuta solo in un intervallo, o se due misure contano solo insieme. Vuole una <Concept id="scala-comune">scala comune</Concept> |
+
+## In pratica
+
+<InPractice checked="2026-12-23">
+
+<Library name="Berkson, Application of the Logistic Function to Bio-Assay" url="https://doi.org/10.1080/01621459.1944.10500699" kind="founding" task="Quale quota risponde a una certa dose di una sostanza. 1944.">
+
+La stessa curva a S, con la dose al posto delle cifre. Da questo articolo viene la parola «logit», il nome del totale z.
+
+</Library>
+
+<Library name="Cox, The Regression Analysis of Binary Sequences" url="https://doi.org/10.1111/j.2517-6161.1958.tb00292.x" kind="founding" task="Spiegare risposte sì o no con altre misure. 1958.">
+
+Porta il metodo fuori dai laboratori: qualunque serie di sì e no, con qualunque misura accanto.
+
+</Library>
+
+<Library name="scikit-learn" url="https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LogisticRegression.html" kind="today" status="active" version="1.10.0" task="Regressione logistica con il freno già inserito, in Python.">
+
+Il freno c’è anche se non lo chiedi: `alpha` vale 1. Prima della versione 1.10 si usava `C`, che è 1 diviso `alpha`; oggi è sconsigliato e verrà tolto nella 1.14. Molti esempi in rete usano ancora `C`.
+
+</Library>
+
+Gli stessi otto messaggi del riquadro, con scikit-learn. Le doppie parentesi in `x` servono perché ogni messaggio è una riga, che può avere molte misure.
+
+```python
+from sklearn.linear_model import LogisticRegression
+
+x = [[0], [0], [1], [2], [4], [6], [11], [14]]
+y = [0, 0, 0, 0, 1, 0, 1, 1]
+
+model = LogisticRegression(alpha=1.0)
+model.fit(x, y)
+
+print(model.coef_, model.intercept_)              # [[0.50472344]] [-2.97813294]
+print(model.predict([[3], [12]]))                 # [0 1]
+print(model.predict_proba([[3], [12]])[:, 1].round(3))  # [0.188 0.956]
+```
+
+Il codice non gira in questa pagina. L’abbiamo eseguito il 23 dicembre 2026 con scikit-learn 1.10.0 e Python 3.13. I risultati del freno e della prova finale vengono dalla stessa libreria.
+
+<Deepen title="Più di due classi">
+
+Se le risposte possibili sono tre o più, si dà a ognuna i suoi pesi e il suo totale. Poi si eleva e a ciascun totale e si divide per la somma di tutti: vengono numeri positivi che insieme fanno 1. Questa funzione si chiama <Term id="softmax">softmax</Term>, e con due classi torna a essere la sigmoide. È anche l’ultimo passaggio di molte reti che scelgono fra più risposte.
+
+</Deepen>
+
+</InPractice>
+
+## Da dove viene, dove porta
+
+La regressione logistica mette insieme tre lezioni: la retta, che fa il totale; il rapporto di Naive Bayes, che lo trasforma in probabilità; la discesa del gradiente, che trova i pesi.
+
+È spesso il punto di riferimento quando i dati stanno in una tabella e la risposta è un sì o un no: veloce, spiegabile, con probabilità sensate.
+
+### Come si evolve il metodo
+
+Il totale è sempre una somma, e una somma non sa dire «questa misura conta solo se c’è anche quell’altra». Un modo di superare il limite è mettere molte regressioni logistiche una accanto all’altra, e usare le loro risposte come misure per un’altra ancora. È l’idea di una rete di neuroni artificiali.
+
+Un’altra strada è non cercare pesi: per un messaggio nuovo si guardano quelli più simili già visti, e si risponde come loro.

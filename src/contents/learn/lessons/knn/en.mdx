@@ -1,0 +1,351 @@
+import model from "./model.ts?raw";
+
+<Concept id="regressione-logistica">Logistic regression</Concept> looks for weights. This method looks for nothing: it keeps the cases already seen and, when a new one comes, looks at the most similar and answers as they do. It is called <Term id="knn">KNN</Term>, short for k-nearest neighbours.
+
+It seems too simple to work. It does work, but everything hangs on one question: similar in what sense?
+
+## Try it by hand
+
+Twelve penguins of three species, already recognised by the people who measured them. For each we know how long the flipper is and how long the bill. The circle is a new penguin: which species is it?
+
+<Demo id="a-mano" title="Tell me who you are with" manual>
+Drag the circle, or use the sliders. The threads lead to the nearest neighbours, and the answer is the species found most often among them. Then change how many neighbours to listen to.
+</Demo>
+
+<Exercise id="split" kind="goal" demo="a-mano" goal="split">
+Find a point where 1 neighbour and 5 neighbours give different answers.
+
+  <p slot="explain">For example flipper 195 and bill 47. The nearest is a Chinstrap, just one millimetre away. But among the five nearest three are Adélies. Neither answer is wrong from the start: how many neighbours to listen to is a choice, and we will soon see how to make it.</p>
+</Exercise>
+
+## How far it is
+
+In the drawing the distance is the length of the thread. To work it out you only need the two differences. From the new penguin (200, 45) to the Adélie (203, 41) there are 3 mm of flipper and 4 mm of bill. The differences are squared and added up: 3 × 3 + 4 × 4 = 25. The distance is the square root, 5 mm. It is Pythagoras’ theorem.
+
+<Formula
+  words="The square of the distance is the difference in flipper squared, plus the difference in bill squared."
+  legend={[
+    { symbol: "d", sign: "d", text: "the distance between the two penguins" },
+    { symbol: "p", sign: "p", text: "the new penguin: pₓ is its flipper, pᵧ its bill" },
+    { symbol: "q", sign: "q", text: "a known penguin: qₓ the flipper, qᵧ the bill" },
+  ]}
+>
+  <math display="block"><mtable><mtr><mtd style="text-align: left"><msup data-symbol="d"><mi>d</mi><mn>2</mn></msup><mo form="infix">=</mo></mtd></mtr><mtr><mtd style="text-align: left"><mo form="prefix">(</mo><msub data-symbol="p"><mi>p</mi><mi>x</mi></msub><mo form="infix">−</mo><msub data-symbol="q"><mi>q</mi><mi>x</mi></msub><msup><mo form="postfix">)</mo><mn>2</mn></msup></mtd></mtr><mtr><mtd style="text-align: left"><mo form="infix">+</mo><mo form="prefix">(</mo><msub data-symbol="p"><mi>p</mi><mi>y</mi></msub><mo form="infix">−</mo><msub data-symbol="q"><mi>q</mi><mi>y</mi></msub><msup><mo form="postfix">)</mo><mn>2</mn></msup></mtd></mtr></mtable></math>
+</Formula>
+
+With more measures you add one square for each. It is called <Term id="distanza-euclidea">Euclidean distance</Term>. To know who is nearer you do not need the root: whoever has the smaller square also has the smaller distance.
+
+<Exercise id="hand" kind="number" answer={26} tolerance={0.01}>
+The new penguin is at (200, 45), a Chinstrap at (195, 46). What is the square of the distance?
+
+  <p slot="explain">5 × 5 + 1 × 1 = 26. It is only just farther than the Adélie before, which was at 25.</p>
+</Exercise>
+
+<Exercise
+  id="even" kind="choice"
+  options={[
+    { id: "slow", text: "Because with 4 the calculation is slower", why: "The distances to work out are the same: twelve in any case." },
+    { id: "tie", text: "Because 4 votes can end 2 to 2", right: true },
+    { id: "far", text: "Because the fourth neighbour is always too far", why: "It depends on where the new penguin is." },
+  ]}
+>
+You have to choose between two species. Why is an odd k better, such as 3 or 5, rather than 4?
+
+  <p slot="explain">With two possible answers an odd number of votes cannot end in a tie. With three species a tie can happen anyway: here, in that case, the species with the nearest neighbour wins.</p>
+</Exercise>
+
+## The ruler matters
+
+Now 274 real penguins. We set another 68 aside for the end. The penguin to guess is a Chinstrap, with a flipper of 185 mm and a bill of 47.
+
+What happens if someone has written the bill in centimetres? The penguin is the same. Not for the method: it sees only numbers, and 4.7 in place of 47 makes the differences in bill ten times smaller.
+
+<Demo id="scala" title="Same penguins, other neighbours" manual>
+Change how the bill is written and see where the five threads go.
+</Demo>
+
+In centimetres the neighbours are chosen almost only by the flipper, and the errors go from 13 to 33. You saw the remedy with gradient descent: the <Concept id="scala-comune">common scale</Concept>. From each measure you take away the mean and divide by the <Concept id="deviazione-standard">standard deviation</Concept>, so that they all weigh about the same. Here millimetres and common scale give the same 13 errors, but that is luck: the two measures already varied by comparable amounts.
+
+<Exercise
+  id="grams" kind="choice"
+  options={[
+    { id: "both", text: "Flipper and body mass count the same", why: "A difference of 10 mm and one of 500 g go into the sum as 10 and 500." },
+    { id: "mass", text: "Almost only the body mass", right: true },
+    { id: "flipper", text: "Almost only the flipper", why: "Look at the squares: 10 × 10 against 500 × 500." },
+  ]}
+>
+Beside the flipper in millimetres you add the body mass in grams, from 2700 to 6300, without changing scale. What decides who is near?
+
+  <p slot="explain">A typical difference of 500 grams weighs 250,000, one of 10 mm weighs 100. The flipper vanishes, and no error message warns you.</p>
+</Exercise>
+
+## How many neighbours
+
+Let us try every point of the plane and colour each area with the answer it would get. With k = 1 a single penguin out of place is enough to make an island of its own. With many neighbours the border becomes smooth, then too smooth.
+
+<Demo id="confine" title="The map of the answers" manual>
+Move the slider from 1 to 151 neighbours. The texture of the background tells the answer in each point: none for Adélies, light for Chinstraps, dense for Gentoos.
+</Demo>
+
+<Exercise id="flat" kind="goal" demo="confine" goal="flat">
+Find a k with more than 40 errors in cross-validation.
+
+  <p slot="explain">With 101 neighbours there are 46 errors, with 151 there are 58. There are only 55 Chinstraps: when the neighbours are many, they are outvoted even at home. It is <Concept id="underfitting">underfitting</Concept>.</p>
+</Exercise>
+
+<Exercise
+  id="self" kind="choice"
+  options={[
+    { id: "best", text: "That k = 1 is the best choice", why: "In validation there are 15 errors. Zero is the count on the penguins the method already has." },
+    { id: "itself", text: "Nothing: each penguin is its own neighbour", right: true },
+    { id: "bug", text: "That there is a mistake in the code", why: "The count is right. It is the question that is useless." },
+  ]}
+>
+With k = 1 the errors on the 274 penguins kept are 0. What does that tell you?
+
+  <p slot="explain">At distance 0 from a known penguin there is the penguin itself, with its label. That is why k is chosen with <Concept id="validazione-incrociata">cross-validation</Concept>, which judges each penguin using only the others.</p>
+</Exercise>
+
+In validation, from 3 to 31 neighbours, there are always between 9 and 14 errors: differences this small do not say which k is best. They say that in that range the choice is not a delicate one. On the 68 penguins set aside there are 3 errors with any k up to 51.
+
+## Useless columns
+
+With two measures the drawing helps. And with twenty? You might think that the more you know, the better. Beside flipper and bill let us add columns of numbers drawn at random: they say nothing about the species, but they go into the distance like the others.
+
+<Demo id="colonne" title="All equally far" manual>
+Move the slider from 0 to 100 useless columns. The solid line is the errors with 5 neighbours, the dashed one says how far the nearest is, compared with the mean distance.
+</Demo>
+
+<Exercise id="third" kind="goal" demo="colonne" goal="third">
+Add columns until the method is wrong on more than one penguin in three.
+
+  <p slot="explain">With 50 columns the errors are 36.2%, against 4.7% at the start. The nearest penguin, which used to be at 6% of the mean distance, is now at 76%: it is almost as far as all the others, and “near” no longer means much.</p>
+</Exercise>
+
+It is the <Term id="maledizione-della-dimensionalita">curse of dimensionality</Term>. A <Concept id="albero-decisionale">tree</Concept> can ignore a useless column, logistic regression can give it a weight of zero. KNN cannot: every column always counts. You have to choose beforehand which ones to keep.
+
+## Near messages
+
+Back to the messages of the last two lessons: 4070 to keep, 1017 set aside, 300 words in the <Concept id="vocabolario">vocabulary</Concept>. Here there are no millimetres. How far is one message from another?
+
+The first idea is to count the different words, those that are in one message only. Try it.
+
+<Demo id="parole" title="The five nearest messages" manual>
+Write a message in English. Below are the five nearest, with their words of the vocabulary: we keep nothing else of the message. Then change the distance.
+</Demo>
+
+<Exercise id="caught" kind="goal" demo="parole" goal="caught">
+Make the answer “spam”.
+
+  <p slot="explain">You only have to leave the message as it is and switch to the share not in common: three of the five nearest are spam. Counting the different words, two of the first five have a single word, “a”.</p>
+</Exercise>
+
+The trouble with the first distance is that a very short message is near to everything. It has few words, so few different words. And short messages are almost all good, while spam is longer.
+
+The second distance looks at the share: of the words found in at least one of the two, how many are not in common? It goes from 0, the same words, to 1, none in common. It is the <Term id="distanza-di-jaccard">Jaccard distance</Term>.
+
+<Formula
+  words="The distance is 1 minus the words in common, divided by the words that are in at least one of the two messages."
+  legend={[
+    { symbol: "d", sign: "d", text: "the distance between messages A and B, from 0 to 1" },
+    { symbol: "both", sign: "A∩B", text: "the words in common: they are in A and also in B" },
+    { symbol: "any", sign: "A∪B", text: "all the words: they are in A, in B or in both" },
+    { symbol: "bars", sign: "| |", text: "how many there are" },
+  ]}
+>
+  <math display="block"><mi data-symbol="d">d</mi><mo>=</mo><mn>1</mn><mo>−</mo><mfrac><mrow data-symbol="both"><mo data-symbol="bars" stretchy="false">|</mo><mi>A</mi><mo>∩</mo><mi>B</mi><mo data-symbol="bars" stretchy="false">|</mo></mrow><mrow data-symbol="any"><mo data-symbol="bars" stretchy="false">|</mo><mi>A</mi><mo>∪</mo><mi>B</mi><mo data-symbol="bars" stretchy="false">|</mo></mrow></mfrac></math>
+</Formula>
+
+<Exercise id="jaccard" kind="number" answer={0.6} tolerance={0.001}>
+One message has the words “win free phone now”, another “free now call”. What is the Jaccard distance?
+
+  <p slot="explain">2 are in common, “free” and “now”. In all there are 5. The distance is 1 − 2 / 5 = 0.6.</p>
+</Exercise>
+
+<Demo id="prova" title="Two distances, same messages" manual>
+The errors in cross-validation on the 4070 messages, with the two distances. Move the slider from 1 to 51 neighbours.
+</Demo>
+
+<Exercise id="best" kind="goal" demo="prova" goal="best">
+Find a k with as few errors as possible, with the share not in common.
+
+  <p slot="explain">With 5 and with 7 neighbours there are 109 errors. With the other distance there are 302 and 316, and with 51 neighbours 469 spam out of 476 get through: the method answers “good” to almost everybody. Same method, same data: only the idea of “near” has changed.</p>
+</Exercise>
+
+With equal errors we take 7: with more votes the answer depends less on a single message. On the 1017 set aside there are 21 errors, that is 5 good ones blocked and 16 spam let through. <Concept id="naive-bayes">Naive Bayes</Concept> made 18, logistic regression 22. These numbers are too close to say who wins: it takes a better comparison.
+
+## What an answer costs
+
+The other methods work hard first and answer in an instant. KNN does the opposite: first it does nothing, and at every question it reads everything again.
+
+<Exercise id="count" kind="number" answer={4070000} tolerance={1}>
+You keep 4070 messages. 1000 new ones arrive. How many distances do you have to work out in all? Write the number without commas.
+
+  <p slot="explain">1000 × 4070 = 4,070,000. Logistic regression, for each message, only adds up the weights of its words: about ten numbers.</p>
+</Exercise>
+
+<Exercise
+  id="delete" kind="choice"
+  options={[
+    { id: "again", text: "Do all the training again", why: "There was no training: there are only the cases kept." },
+    { id: "row", text: "Take their messages out of the list", right: true },
+    { id: "nothing", text: "Nothing: the model does not hold their data", why: "KNN holds the data themselves, one by one." },
+  ]}
+>
+Someone asks for their messages to be deleted. What do you have to do with KNN?
+
+  <p slot="explain">You take the rows out, and from the next answer on they no longer count. It is the good side of a method that keeps everything. The bad side is the same: whoever has the model also has everybody’s data.</p>
+</Exercise>
+
+## The code
+
+Four pieces of TypeScript, the same as in the animations. The first works out the square of the distance. A point has two numbers: `p.x` is the flipper, `p.y` the bill.
+
+<CodePanel demo="codice" title="The square of the distance" source={model} region="squared" symbols={{ p: "p", q: "q" }} />
+
+The second finds the neighbours.
+
+- `known.map(…)` makes a new list: for each known penguin, its number `i` and how far it is, `far`.
+- `list.sort(…)` puts it in order, from the nearest to the farthest.
+- `list.slice(0, k)` keeps the first `k`.
+
+<CodePanel
+  demo="codice" title="The nearest neighbours" source={model} region="nearest" symbols={{ p: "p", q: "q" }}
+  params={[
+    { name: "flipper", min: 182, max: 214, label: "Flipper of the new penguin", hint: "It needs a number between 182 and 214." },
+    { name: "bill", min: 36, max: 54, label: "Bill of the new penguin", hint: "It needs a number between 36 and 54." },
+    { name: "k", min: 1, max: 12, whole: true, label: "How many neighbours", hint: "It needs a whole number between 1 and 12." },
+  ]}
+/>
+
+The third counts the votes. `labels` are the species of the neighbours, from the nearest. `labels.filter(…)` keeps only the equal ones, and `.length` says how many there are. `best` changes only if another species has more votes: in a tie the nearest neighbour’s stays.
+
+<CodePanel demo="codice" title="The vote" source={model} region="vote" />
+
+<Demo id="codice" title="Twelve distances and a vote">
+First the distances, one at a time. Then the order, then the vote. Change the three values in the code box.
+</Demo>
+
+The last is the Jaccard distance, used for the messages. `a` and `b` are the words of the two messages, written as numbers.
+
+<CodePanel demo="codice" title="The distance between messages" source={model} region="difference" />
+
+## Exercises
+
+<Exercise
+  id="rare" kind="choice"
+  options={[
+    { id: "half", text: "About half", why: "Count how many votes “faulty” can get, at most." },
+    { id: "none", text: "None", right: true },
+    { id: "all", text: "All of them, if they are similar enough to each other", why: "Even if the 10 faulty ones were all among the neighbours, they would be 10 votes out of 25." },
+  ]}
+>
+You keep 1000 machines: 990 sound and 10 faulty. With k = 25 and a majority vote, how many new faults can you recognise?
+
+  <p slot="explain">It takes 13 votes to win, and there are only 10 known faults. With a rare class k has to stay small, or you look at the share of the neighbours and choose a lower <Concept id="soglia">threshold</Concept>.</p>
+</Exercise>
+
+<Exercise
+  id="when" kind="choice"
+  options={[
+    { id: "wide", text: "A thousand columns, almost all useless", why: "It is the worst case: every column goes into the distance." },
+    { id: "phone", text: "Millions of cases, and a watch has to answer at once", why: "It would have to carry all the cases and read them again every time." },
+    { id: "few", text: "A few sensible measures, and a border with an odd shape", right: true },
+  ]}
+>
+In which situation is KNN a good choice?
+
+  <p slot="explain">It assumes no shape for the border, so it can follow curves and islands. In return it wants a few good measures, on the same scale, and enough cases near every point.</p>
+</Exercise>
+
+## Technical card
+
+| Entry | KNN |
+| --- | --- |
+| Assumptions | Near cases have the same answer, and the distance chosen measures the likeness that matters |
+| Goal | None: there is no cost to make small |
+| Cost | Beforehand, only the memory: all the cases. At each answer, one distance for every case, plus the sorting |
+| Guarantees | With a huge number of cases, a single neighbour is wrong at most twice as often as the least possible |
+| Hyperparameters | k and the distance, chosen with validation |
+| When it fails | Useless columns or different scales, many dimensions, rare classes with a large k |
+
+## In practice
+
+<InPractice checked="2026-12-23">
+
+<Library name="Fix and Hodges, Discriminatory Analysis" url="https://doi.org/10.2307/1403797" kind="founding" task="Classifying without assuming any shape for the data. A report of 1951, reprinted in 1989.">
+
+The idea of looking at the nearest cases, written for the School of Aviation Medicine of the United States Air Force.
+
+</Library>
+
+<Library name="Cover and Hart, Nearest Neighbor Pattern Classification" url="https://doi.org/10.1109/TIT.1967.1053964" kind="founding" task="How wrong a single neighbour can be. 1967.">
+
+It proves the guarantee in the card: with infinitely many cases, at most twice the least possible error.
+
+</Library>
+
+<Library name="scikit-learn" url="https://scikit-learn.org/stable/modules/generated/sklearn.neighbors.KNeighborsClassifier.html" kind="today" status="active" version="1.10.0" task="KNN ready to use, in Python.">
+
+`n_neighbors` is k, and is 5 unless you say otherwise. So as not to read all the cases every time it can arrange them in a tree, which with few columns skips the far ones.
+
+</Library>
+
+<Library name="Faiss" url="https://github.com/facebookresearch/faiss" kind="today" status="active" version="1.16.1" task="Searching for the nearest among millions of cases.">
+
+It does the exact search, or an approximate one: it may miss a few neighbours and in return is much faster.
+
+</Library>
+
+The twelve penguins of the beginning, with scikit-learn. The second model first puts the measures on a common scale.
+
+```python
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+x = [[185, 37], [190, 42], [191, 39], [200, 42], [194, 46], [203, 41],
+     [195, 46], [197, 52], [201, 52], [203, 51], [208, 44], [210, 42]]
+y = ["Adelie"] * 6 + ["Chinstrap"] * 4 + ["Gentoo"] * 2
+
+model = KNeighborsClassifier(n_neighbors=3)
+model.fit(x, y)
+print(model.predict([[200, 45], [195, 47]]))      # ['Adelie' 'Chinstrap']
+print(model.kneighbors([[200, 45]])[0].round(2))  # [[3.   5.   5.1]]
+
+scaled = make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=3))
+scaled.fit(x, y)
+print(scaled.predict([[200, 45], [195, 47]]))     # ['Adelie' 'Chinstrap']
+```
+
+The code does not run in this page. We ran it on 23 December 2026 with scikit-learn 1.10.0 and Python 3.13.
+
+<Deepen title="Neighbours to predict a number">
+
+If the answer is a number, like the price of a house, instead of voting you take the mean of the k neighbours. You can also make the nearer ones count more, giving each a weight that falls with the distance: it works for the mean and for the vote.
+
+There is a limit: a mean of cases seen cannot leave the range of the values seen. KNN cannot carry a trend on, unlike <Concept id="regressione-lineare">linear regression</Concept>.
+
+</Deepen>
+
+<Deepen title="Why a single neighbour is wrong at most twice as often">
+
+Imagine that at a certain point of the plane 90% of the penguins are Adélies and 10% Chinstraps. The best possible answer is “Adélie”, and it is wrong 10% of the time: you cannot do better.
+
+If there is a huge number of known cases, the nearest neighbour is practically at the same point. It too is an Adélie 9 times out of 10. The method is wrong when the neighbour and the new penguin differ: 0.9 × 0.1 + 0.1 × 0.9 = 0.18. It is less than twice 0.10. With two species the result is always 2 × e × (1 − e), where e is the least possible error, so it never goes past 2 × e.
+
+With few cases the guarantee does not hold: the neighbour may be far away, and so speak of another point.
+
+</Deepen>
+
+</InPractice>
+
+## Where it comes from, where it leads
+
+KNN is the method that depends most on a choice made before starting: what “similar” means. With the right distance it stands beside more complicated methods, with the wrong one it lets almost all the spam through.
+
+### How the method evolves
+
+The distance itself can be learnt. Many of today’s systems turn a sentence or an image into a list of numbers, made so that similar things end up near each other. Then they look for the neighbours, just as here: it happens in search engines and in product suggestions.
+
+The same idea of distance works without labels too: instead of asking “which species is it?”, you ask “which ones belong together?”. The lesson <LessonTitle id="k-means" /> tells that story.

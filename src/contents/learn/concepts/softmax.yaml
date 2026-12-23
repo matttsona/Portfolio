@@ -1,0 +1,7 @@
+name:
+  it: Softmax
+  en: Softmax
+reminder:
+  it: "La sigmoide per più di due risposte: trasforma i totali in probabilità che insieme fanno 1."
+  en: "The sigmoid for more than two answers: it turns the totals into probabilities that add up to 1."
+home: regressione-logistica

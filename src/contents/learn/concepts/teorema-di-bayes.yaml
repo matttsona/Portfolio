@@ -1,0 +1,7 @@
+name:
+  it: Teorema di Bayes
+  en: Bayes’ theorem
+reminder:
+  it: "La regola per aggiornare una probabilità con un indizio: a priori per verosimiglianza, diviso per quanto è probabile l’indizio in tutto."
+  en: "The rule for updating a probability with a clue: prior times likelihood, divided by how probable the clue is overall."
+home: probabilita-e-bayes

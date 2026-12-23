@@ -1,0 +1,7 @@
+name:
+  it: Vocabolario
+  en: Vocabulary
+reminder:
+  it: "La lista fissa delle parole che un modello conosce. Le altre, per lui, non esistono."
+  en: "The fixed list of the words a model knows. The others, to the model, do not exist."
+home: naive-bayes

@@ -13,3 +13,7 @@
 /learn/ai/machine-learning/foresta-casuale
 /learn/ai/machine-learning/gradient-boosting
 /learn/ai/machine-learning/k-means
+/learn/ai/fondamenti/probabilita-e-bayes
+/learn/ai/machine-learning/naive-bayes
+/learn/ai/machine-learning/regressione-logistica
+/learn/ai/machine-learning/knn

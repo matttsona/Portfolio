@@ -1,0 +1,366 @@
+import model from "./model.ts?raw";
+
+Nella lezione <LessonTitle id="probabilita-e-bayes" /> una parola bastava per cambiare idea su un messaggio. Qui usi tutte le parole insieme, e costruisci un filtro antispam che funziona. Lungo la strada incontri tre problemi veri: una parola mai vista, numeri troppo piccoli per il computer, e un filtro troppo sicuro di sé.
+
+## Prova a mano
+
+I dati sono gli stessi SMS in inglese. Nella raccolta però alcuni messaggi compaiono più volte. Se lo stesso messaggio servisse sia per imparare sia per giudicare, sarebbe una <Concept id="fuga-di-dati">fuga di dati</Concept>: il filtro lo riconoscerebbe perché l’ha già visto. Quindi teniamo ogni messaggio una volta sola, e ne restano 5087. Un sorteggio con <Concept id="seme">seme</Concept> 1 ne mette da parte 1017 per la prova finale. Dagli altri 4070 si impara: 476 sono spam e 3594 buoni.
+
+Per molte parole conviene un modo di contare un po’ diverso: il rapporto. Con 476 spam e 3594 buoni ci sono 476 / 3594 = 0,132 spam per ogni messaggio buono, cioè uno ogni 7 o 8.
+
+Ogni parola ha il suo rapporto. «<En>free</En>» (gratis) è nel 23,7% degli spam e nell’1,1% dei buoni: è 20,8 volte più frequente fra gli spam. Quando la leggi, moltiplichi per 20,8. «<En>home</En>» (casa) è più frequente fra i buoni: moltiplichi per 0,118, e il rapporto scende.
+
+<Demo id="a-mano" title="Componi un messaggio" manual>
+Accendi e spegni le parole. Sotto ognuna c’è il numero per cui moltiplica: sopra 1 spinge verso spam, sotto 1 verso buono. La linea a metà della barra è il 50%.
+</Demo>
+
+Per tornare dal rapporto alla <Concept id="probabilita">probabilità</Concept>, dividi il rapporto per sé stesso più 1. Se ci sono 3 spam per ogni messaggio buono, gli spam sono 3 su 4: 3 / (3 + 1) = 0,75. È il <Concept id="teorema-di-bayes">teorema di Bayes</Concept> scritto in un altro modo, e i risultati sono gli stessi.
+
+<Exercise id="back" kind="goal" demo="a-mano" goal="back">
+Lascia accesa «<En>free</En>» e aggiungi parole finché il messaggio torna probabilmente buono, sotto il 50%.
+
+  <p slot="explain">Basta «<En>ok</En>», oppure «<En>home</En>», oppure «<En>me</En>». Con «<En>free</En>» il rapporto è 2,76, e «<En>ok</En>» moltiplica per 0,156: arrivi a 0,43, meno di uno spam per ogni messaggio buono.</p>
+</Exercise>
+
+<Exercise id="ratio" kind="number" answer={90} unit="%">
+Un messaggio arriva a un rapporto di 9 spam per ogni messaggio buono. Qual è la probabilità di spam, in percentuale?
+
+  <p slot="explain">9 / (9 + 1) = 0,9, cioè il 90%: su dieci messaggi così, nove sono spam e uno è buono.</p>
+</Exercise>
+
+## Una parola dopo l’altra
+
+Ecco il metodo con un messaggio intero. Lo abbiamo inventato noi, come tutti i messaggi che leggi in questa lezione. Si parte da 0,132 e si moltiplica, una parola alla volta.
+
+<Demo id="parole" title="Leggere un messaggio, una parola alla volta">
+A sinistra la parola, poi il numero per cui moltiplica, a destra il rapporto fin lì. Cambia messaggio: in uno, «<En>call</En>» (chiama) spinge verso spam e le altre parole riportano indietro.
+</Demo>
+
+Moltiplicare così è lecito solo a una condizione: l’<Concept id="indipendenza">indipendenza</Concept> delle parole, fra gli spam da soli e fra i buoni da soli. Hai già visto che non è vera: «<En>free</En>» e «<En>call</En>» vanno spesso insieme. Il metodo lo sa, e fa finta di niente. Per questo si chiama <Term id="naive-bayes">Naive Bayes</Term>, dove «<En>naive</En>» vuol dire ingenuo.
+
+<Formula
+  words="Il rapporto fra spam e buoni, dopo aver letto il messaggio, è il rapporto di partenza moltiplicato, per ogni parola, per quante volte la parola è più frequente fra gli spam che fra i buoni."
+  legend={[
+    { symbol: "after", sign: "R", text: "il rapporto dopo aver letto: quanti spam per ogni messaggio buono" },
+    { symbol: "start", sign: "R₀", text: "il rapporto di partenza. Qui 476 / 3594 = 0,132" },
+    { symbol: "product", sign: "∏", text: "moltiplica fra loro tutti i valori, uno per ogni parola w. È la P greca, di prodotto" },
+    { symbol: "inspam", sign: "P(w|S)", text: "quanto spesso la parola w compare fra gli spam" },
+    { symbol: "ingood", sign: "P(w|B)", text: "quanto spesso compare fra i buoni" },
+  ]}
+>
+  <math display="block"><mi data-symbol="after">R</mi><mo>=</mo><msub data-symbol="start"><mi>R</mi><mn>0</mn></msub><mo>×</mo><munder><mo data-symbol="product">∏</mo><mi>w</mi></munder><mfrac><mrow data-symbol="inspam"><mi>P</mi><mo>(</mo><mi>w</mi><mo>|</mo><mi>S</mi><mo>)</mo></mrow><mrow data-symbol="ingood"><mi>P</mi><mo>(</mo><mi>w</mi><mo>|</mo><mi>B</mi><mo>)</mo></mrow></mfrac></math>
+</Formula>
+
+<Exercise
+  id="naive" kind="choice"
+  options={[
+    { id: "order", text: "Che l’ordine delle parole sia sempre lo stesso", why: "L’ordine non entra nel calcolo: «chiama me» e «me chiama» danno lo stesso risultato." },
+    { id: "indep", text: "Che, dentro ogni gruppo, una parola non dica niente sulle altre", right: true },
+    { id: "same", text: "Che spam e buoni usino le stesse parole", why: "Al contrario: il metodo funziona perché le usano in quantità diverse." },
+  ]}
+>
+Che cosa dà per vero Naive Bayes, anche quando non lo è?
+
+  <p slot="explain">È l’indipendenza dentro ogni gruppo. Permette di contare una parola alla volta, invece di tutte le combinazioni possibili.</p>
+</Exercise>
+
+## La parola mai vista
+
+Prova con «<En>he won a prize</En>» (lui ha vinto un premio). Nei messaggi da cui impariamo, «<En>he</En>» non compare mai fra gli spam, e «<En>prize</En>» mai fra i buoni. Una frequenza di 0 cancella tutto il resto, perché qualunque numero moltiplicato per 0 fa 0. Qui succede da tutte e due le parti, e il risultato è 0 / 0.
+
+Il rimedio è semplice: fai finta di aver visto qualche messaggio in più. In ogni gruppo aggiungi un messaggio che contiene la parola e uno che non la contiene. Nessuna frequenza è più 0, e nessuna è più 1.
+
+<Demo id="zero" title="Un messaggio inventato per parte" manual>
+La tabella dice quanto spesso ogni parola compare nei due gruppi. Con 0 messaggi inventati ci sono due zeri. Muovi il cursore: lo stesso numero di messaggi si aggiunge a chi ha la parola e a chi non ce l’ha.
+</Demo>
+
+Si chiama <Term id="lisciamento">lisciamento di Laplace</Term>, in inglese «<En>Laplace smoothing</En>». Con un messaggio inventato per parte, «<En>prize</En>» fra i buoni passa da 0 a (0 + 1) / (3594 + 2), circa lo 0,03%. Raro, ma non impossibile.
+
+<Formula
+  words="La frequenza corretta è il numero di messaggi con la parola, più quelli inventati, diviso per il numero di messaggi del gruppo più due volte quelli inventati."
+  legend={[
+    { symbol: "freq", sign: "f", text: "la frequenza corretta della parola in un gruppo" },
+    { symbol: "having", sign: "n", text: "quanti messaggi del gruppo contengono la parola" },
+    { symbol: "messages", sign: "N", text: "quanti messaggi ha il gruppo" },
+    { symbol: "extra", sign: "α", text: "quanti messaggi inventi per parte. Si legge «alfa». Di solito 1" },
+  ]}
+>
+  <math display="block"><mi data-symbol="freq">f</mi><mo>=</mo><mfrac><mrow><mi data-symbol="having">n</mi><mo>+</mo><mi data-symbol="extra">α</mi></mrow><mrow><mi data-symbol="messages">N</mi><mo>+</mo><mn>2</mn><mi data-symbol="extra">α</mi></mrow></mfrac></math>
+</Formula>
+
+Sotto c’è 2α perché i messaggi inventati sono di due tipi, con la parola e senza.
+
+<Exercise id="answer" kind="goal" demo="zero" goal="answer">
+Qual è il numero più piccolo di messaggi inventati per parte che dà una risposta?
+
+  <p slot="explain">Ne basta 1. Il risultato è spam al 99,05%: «<En>prize</En>» e «<En>won</En>» pesano più di «<En>he</En>». Qui però contano solo le parole presenti: fra poco vedrai che manca ancora qualcosa.</p>
+</Exercise>
+
+<Exercise id="smooth" kind="number" answer={10} unit="%">
+Un gruppo ha 8 messaggi, e una parola non compare in nessuno. Con un messaggio inventato per parte, quanto vale la frequenza corretta, in percentuale?
+
+  <p slot="explain">(0 + 1) / (8 + 2) = 1 / 10, il 10%. Con 8 messaggi la correzione si sente molto; con 3594 quasi per niente. È giusto: chi ha visto poco deve essere più prudente.</p>
+</Exercise>
+
+## Anche ciò che manca è un indizio
+
+Finora hai guardato le parole che ci sono. Ma quasi un quarto degli spam contiene «<En>free</En>» e quattro su dieci «<En>call</En>». Se in un messaggio non ci sono né l’una né l’altra, e nemmeno «<En>txt</En>», «<En>win</En>», «<En>prize</En>», è un po’ più probabile che sia buono.
+
+Serve una lista fissa di parole, il <Term id="vocabolario">vocabolario</Term>: qui le 300 più comuni nei messaggi da cui si impara. Per ogni messaggio il filtro le scorre tutte. Se la parola c’è, usa la sua frequenza nei due gruppi. Se non c’è, usa quanto spesso manca: 1 meno la frequenza.
+
+Resta un problema pratico. Moltiplicare 300 numeri più piccoli di 1 dà risultati minuscoli: per uno dei nostri messaggi, 65 zeri dopo la virgola prima di trovare una cifra. Con vocabolari più grandi si scende sotto il numero più piccolo che il computer sa scrivere, e il prodotto diventa 0.
+
+La soluzione è sommare invece di moltiplicare. Al posto di «per quanto moltiplica» conta quante volte raddoppia: moltiplicare per 8 è raddoppiare 3 volte, e dimezzare è −1. Questo numero è il <Concept id="logaritmo">logaritmo in base 2</Concept>. Se ogni parola dà una spinta, le spinte si sommano. Totale sopra 0: più probabilmente spam. Sotto 0: più probabilmente buono.
+
+<Demo id="cammino" title="Trecento parole, trecento spinte">
+La linea parte da −2,92, perché gli spam sono pochi. Ogni parola del vocabolario la sposta: i quadrati sono le parole presenti nel messaggio, tutto il resto sono parole assenti. Se vuoi, aumenta la velocità.
+</Demo>
+
+«<En>Free tonight</En>» (libero stasera) è un messaggio da amico. Contando solo le due parole presenti il filtro direbbe spam, al 58%. Le parole che mancano sono 298, e da sole spingono di −6,85: la risposta scende all’1,2%.
+
+<Exercise
+  id="push" kind="choice"
+  options={[
+    { id: "three", text: "3 volte più frequente", why: "3 è il numero di raddoppi, non il numero per cui moltiplica." },
+    { id: "eight", text: "8 volte più frequente", right: true },
+    { id: "six", text: "6 volte più frequente", why: "Raddoppia tre volte partendo da 1: 2, 4, 8." },
+  ]}
+>
+Una parola ha una spinta di +3. Quanto è più frequente fra gli spam che fra i buoni?
+
+  <p slot="explain">Tre raddoppi: 2 × 2 × 2 = 8. Una spinta di −3 vorrebbe dire 8 volte meno frequente.</p>
+</Exercise>
+
+<Exercise id="sum" kind="number" answer={80} unit="%">
+Un messaggio parte da −1 e riceve tre spinte: +4, −2 e +1. Qual è la probabilità di spam, in percentuale?
+
+  <p slot="explain">Il totale è −1 + 4 − 2 + 1 = 2. Due raddoppi fanno un rapporto di 4, e 4 / (4 + 1) = 80%.</p>
+</Exercise>
+
+## La prova sui messaggi tenuti da parte
+
+Adesso il filtro legge i 1017 messaggi che non ha mai visto: 111 spam e 906 buoni. Risponde «spam» quando la probabilità è almeno il 50%. Sono le quattro caselle della <Concept id="matrice-di-confusione">matrice di confusione</Concept>.
+
+<Demo id="prova" title="1017 messaggi mai visti" manual>
+Le caselle piene sono gli errori. Cambia che cosa conta il filtro, poi prova ad aumentare i messaggi inventati.
+</Demo>
+
+<Exercise id="fewer" kind="goal" demo="prova" goal="fewer">
+Porta gli errori sotto 20.
+
+  <p slot="explain">Bisogna contare anche le parole assenti, con pochi messaggi inventati. Con 1 per parte gli errori sono 18. Con troppi messaggi inventati le frequenze diventano tutte simili, e il filtro non distingue più niente.</p>
+</Exercise>
+
+| Che cosa conta | Buoni bloccati | Spam sfuggiti | Precisione | Richiamo |
+| --- | --- | --- | --- | --- |
+| Solo le parole presenti | 55 | 1 | 66,7% | 99,1% |
+| Anche quelle assenti | 9 | 9 | 91,9% | 91,9% |
+
+Un filtro che lascia passare tutto avrebbe l’89,1% di risposte giuste e non fermerebbe nessuno spam. Il nostro arriva al 98,2%. Contando solo le parole presenti sfugge un solo spam, ma ogni tre messaggi bloccati uno è buono: per la posta di qualcuno è inaccettabile.
+
+Un altro sorteggio darebbe numeri un po’ diversi. Con i semi da 2 a 5 i buoni bloccati vanno da 2 a 6, e gli spam sfuggiti da 15 a 19.
+
+## Il tuo messaggio
+
+Scrivi quello che vuoi, in inglese. Il filtro usa solo le sue 300 parole; le altre non le conosce.
+
+<Demo id="scrivi" title="Prova a ingannarlo" manual>
+Sotto la barra ci sono le sei spinte più forti: a destra verso spam, a sinistra verso buono. Il messaggio resta in questa pagina, non viene spedito.
+</Demo>
+
+<Exercise id="sneak" kind="goal" demo="scrivi" goal="sneak">
+Scrivi un messaggio che contiene «<En>win</En>» e «<En>free</En>» e che il filtro lascia passare.
+
+  <p slot="explain">Per esempio «<En>did you win a free one? ok see you later</En>»: 0,86%. Le parole di tutti i giorni bilanciano le altre. Chi manda spam lo sa: per questo un filtro va aggiornato di continuo, e oggi guarda anche altro, come chi scrive e dove portano i link.</p>
+</Exercise>
+
+<Exercise
+  id="italian" kind="choice"
+  options={[
+    { id: "spam", text: "Spam: parole sconosciute, meglio non fidarsi", why: "Le parole sconosciute non entrano nel calcolo: non spingono da nessuna parte." },
+    { id: "good", text: "Buono, quasi sempre", right: true },
+    { id: "half", text: "50%: non sa niente", why: "Non parte da metà: parte da pochi spam, e poi conta tutte le parole assenti." },
+  ]}
+>
+Uno spam scritto in italiano arriva a questo filtro, che ha imparato solo dall’inglese. Che cosa risponde?
+
+  <p slot="explain">Per lui è un messaggio quasi vuoto: mancano le parole dello spam inglese. Se non ne riconosce nessuna, la probabilità è 0,09%. Un modello vale solo per dati simili a quelli da cui ha imparato, e quando non lo sono non se ne accorge.</p>
+</Exercise>
+
+## Troppo sicuro
+
+Per 942 messaggi su 1017 il filtro dà una probabilità sotto l’1% o sopra il 99%. Raramente ha un dubbio. Ha ragione a essere così sicuro?
+
+Si può controllare. Se dice 90%, dovrebbe sbagliare una volta su dieci. Sommando questi rischi su tutti i 1017 messaggi, ci si aspettano circa 8 errori. Sono 18, più del doppio. Quando una probabilità corrisponde a quanto spesso la cosa accade si parla di <Term id="calibrazione">calibrazione</Term>, e Naive Bayes è calibrato male. Il motivo lo conosci: le parole che vanno insieme sono lo stesso indizio contato più volte.
+
+La risposta sì o no, invece, resta buona. Per decidere basta sapere da che parte sta il totale, non di quanto. Un messaggio che merita +3 e riceve +9 finisce comunque dalla parte giusta.
+
+<Exercise
+  id="trust" kind="choice"
+  options={[
+    { id: "sort", text: "Mettere in ordine i messaggi, dal più sospetto al meno", why: "Per questo va bene: conta solo chi ha il numero più alto." },
+    { id: "money", text: "Dire a un cliente: «il rischio è esattamente 0,3%»", right: true },
+    { id: "decide", text: "Decidere se un messaggio va nello spam", why: "È l’uso per cui funziona meglio: conta da che parte sta, non di quanto." },
+  ]}
+>
+Per quale di questi usi non ti fideresti della probabilità di Naive Bayes?
+
+  <p slot="explain">Il numero preciso è la parte debole. L’ordine e la decisione reggono molto meglio. Se ti serve la probabilità, va corretta su dati tenuti da parte, oppure si cambia modello.</p>
+</Exercise>
+
+## Il codice
+
+Tre pezzi di TypeScript, gli stessi delle animazioni. Il primo è la frequenza corretta. `having` è quanti messaggi hanno la parola, `messages` quanti sono i messaggi del gruppo, `extra` quanti ne inventi per parte.
+
+- `const` dà un nome a un valore che non cambia.
+- `function frequency(…)` definisce un calcolo, `return` ne consegna il risultato.
+
+<CodePanel
+  demo="codice" title="La frequenza corretta" source={model} region="frequency" symbols={{ having: "having", messages: "messages", extra: "extra" }}
+  params={[
+    { name: "having", min: 0, max: 100000, whole: true, label: "Messaggi con la parola", hint: "Serve un numero intero, non più grande del numero di messaggi." },
+    { name: "messages", min: 1, max: 100000, whole: true, label: "Messaggi del gruppo", hint: "Serve un numero intero fra 1 e 100000, non più piccolo dei messaggi con la parola." },
+    { name: "extra", min: 0.01, max: 100, label: "Messaggi inventati per parte", hint: "Serve un numero fra 0.01 e 100, con il punto." },
+  ]}
+/>
+
+<Demo id="codice" title="Prima e dopo la correzione" manual>
+Sono i numeri di «<En>prize</En>» fra i buoni. Prova `messages` a 8: la stessa correzione pesa molto di più.
+</Demo>
+
+Il secondo pezzo scorre il vocabolario e somma le spinte.
+
+- `message: Set<string>` è l’insieme delle parole del messaggio, ognuna una volta sola. `table` contiene i conteggi.
+- `let total` è il totale, che cambia a ogni giro. `Math.log2` è il logaritmo in base 2.
+- `for (… of table.words)` ripete le righe per ogni parola del vocabolario, con i suoi due conteggi.
+- `message.has(word)` chiede se la parola c’è.
+- `there ? … : …` si legge «se c’è, il primo valore; altrimenti il secondo».
+- `total += push` aggiunge la spinta al totale.
+- `function*` e `yield` consegnano un passo alla volta: è così che l’animazione può mostrarli.
+
+<CodePanel demo="codice" title="Sommare le spinte" source={model} region="score" symbols={{ ifSpam: "inspam", ifGood: "ingood" }} />
+
+Il terzo torna dal totale alla probabilità. `2 ** total` è 2 moltiplicato per sé stesso `total` volte: rifà i raddoppi, e restituisce il rapporto.
+
+<CodePanel demo="codice" title="Dal totale alla probabilità" source={model} region="probability" symbols={{ ratio: "after" }} />
+
+## Esercizi
+
+<Exercise
+  id="twice" kind="choice"
+  options={[
+    { id: "slow", text: "Il filtro diventa più lento", why: "Di pochissimo, ed è un problema minore." },
+    { id: "better", text: "Il risultato della prova sembra migliore di quello vero", right: true },
+    { id: "worse", text: "Il risultato della prova sembra peggiore", why: "Un messaggio già visto è più facile, non più difficile." },
+  ]}
+>
+Dimentichi di togliere i messaggi ripetuti prima del sorteggio. Che cosa succede?
+
+  <p slot="explain">Alcuni messaggi finiscono sia fra quelli da cui impari sia fra quelli della prova. Il filtro li ha già contati, e la prova non misura più che cosa fa con messaggi nuovi.</p>
+</Exercise>
+
+<Exercise id="hand" kind="number" answer={75} unit="%">
+Un piccolo filtro parte da 1 spam per ogni messaggio buono. Una parola è nel 60% degli spam e nel 10% dei buoni; un’altra nel 20% degli spam e nel 40% dei buoni. Il messaggio le contiene tutte e due. Contando solo queste, qual è la probabilità di spam, in percentuale?
+
+  <p slot="explain">La prima moltiplica per 60 / 10 = 6, la seconda per 20 / 40 = 0,5. Il rapporto è 1 × 6 × 0,5 = 3, e 3 / (3 + 1) = 75%.</p>
+</Exercise>
+
+<Exercise
+  id="where" kind="choice"
+  options={[
+    { id: "topics", text: "Dividere le notizie fra sport, politica e cucina", why: "È un caso adatto: ogni argomento ha parole sue, e contarle basta quasi sempre." },
+    { id: "irony", text: "Distinguere «bello, non noioso» da «noioso, non bello»", right: true },
+    { id: "lang", text: "Riconoscere in che lingua è scritto un testo", why: "È un caso adatto: le parole più comuni cambiano da una lingua all’altra." },
+  ]}
+>
+In quale di questi casi Naive Bayes sulle parole non può riuscire?
+
+  <p slot="explain">Le due frasi hanno le stesse parole in ordine diverso, e l’ordine non entra nel calcolo. Per il filtro sono lo stesso messaggio.</p>
+</Exercise>
+
+## Scheda tecnica
+
+| Voce | Naive Bayes |
+| --- | --- |
+| Ipotesi | Dentro ogni gruppo le parole sono indipendenti; i messaggi nuovi somigliano a quelli visti |
+| Obiettivo | Le frequenze che rendono più probabili i dati visti, corrette con α. Si trovano contando, senza tentativi |
+| Costo | Per imparare, una sola lettura di tutti i messaggi. In memoria, due numeri per ogni parola del vocabolario |
+| Garanzie | Finisce sempre, e gli stessi dati danno sempre lo stesso risultato |
+| <Concept id="iperparametro">Iperparametri</Concept> | α e la grandezza del vocabolario. Si scelgono con la <Concept id="validazione-incrociata">validazione incrociata</Concept>, mai sui dati della prova |
+| Quando fallisce | Se conta l’ordine delle parole, se serve una probabilità precisa, se i dati nuovi sono diversi |
+
+## In pratica
+
+<InPractice checked="2026-12-23">
+
+<Library name="Maron, Automatic Indexing" url="https://doi.org/10.1145/321075.321084" kind="founding" task="Assegnare un argomento a un documento a partire dalle sue parole. 1961.">
+
+Una delle prime prove del metodo sui testi, quando i documenti si classificavano ancora a mano.
+
+</Library>
+
+<Library name="Sahami, Dumais, Heckerman e Horvitz" url="https://cdn.aaai.org/Workshops/1998/WS-98-05/WS98-05-009.pdf" kind="founding" task="Un filtro bayesiano per la posta indesiderata. 1998.">
+
+Lo stesso problema di questa lezione, con le email al posto degli SMS.
+
+</Library>
+
+<Library name="Domingos e Pazzani" url="https://doi.org/10.1023/A:1007413511361" kind="founding" task="Perché funziona anche quando la sua ipotesi è falsa. 1997.">
+
+Mostrano che le decisioni possono essere le migliori possibili anche se le probabilità sono sbagliate.
+
+</Library>
+
+<Library name="scikit-learn" url="https://scikit-learn.org/stable/modules/naive_bayes.html" kind="today" status="active" version="1.10.0" task="Tutte le versioni di Naive Bayes, in Python.">
+
+La versione di questa lezione è `BernoulliNB`: conta se una parola c’è o non c’è. La sua guida avverte che le probabilità di Naive Bayes non vanno prese alla lettera.
+
+</Library>
+
+Ecco un filtro completo su sei messaggi inventati. `CountVectorizer` costruisce il vocabolario e trasforma ogni messaggio in una riga di 0 e 1. `alpha` è il numero di messaggi inventati per parte.
+
+```python
+from sklearn.feature_extraction.text import CountVectorizer
+from sklearn.naive_bayes import BernoulliNB
+
+texts = ["win a free phone", "free prize call now", "call now to win",
+         "are you home", "call me later", "ok see you later"]
+labels = [1, 1, 1, 0, 0, 0]  # 1: spam
+
+words = CountVectorizer(binary=True)
+model = BernoulliNB(alpha=1.0)
+model.fit(words.fit_transform(texts), labels)
+
+new = words.transform(["free call", "see you home"])
+print(model.predict(new))                         # [1 0]
+print(model.predict_proba(new)[:, 1].round(3))    # [0.889 0.014]
+```
+
+Il codice non gira in questa pagina. L’abbiamo eseguito il 23 dicembre 2026 con scikit-learn 1.10.0 e Python 3.13. `CountVectorizer` scarta le parole di una lettera sola, come «<En>a</En>».
+
+<Deepen title="L’altra versione: contare quante volte">
+
+Una parola può comparire più volte nello stesso messaggio. La versione multinomiale, `MultinomialNB`, conta ogni ripetizione, e divide per il numero totale di parole del gruppo invece che per il numero di messaggi. Le parole assenti non entrano nel calcolo.
+
+Con lo stesso sorteggio, dando a tutti e due i modelli le 6952 parole trovate nei messaggi da cui si impara:
+
+| Versione | Buoni bloccati | Spam sfuggiti |
+| --- | --- | --- |
+| `BernoulliNB` | 1 | 15 |
+| `MultinomialNB` | 6 | 7 |
+
+Nel 1998 [McCallum e Nigam](https://cdn.aaai.org/Workshops/1998/WS-98-05/WS98-05-007.pdf) le confrontarono su cinque raccolte di testi: la prima va bene con vocabolari piccoli, la seconda di solito vince con quelli grandi. Per testi lunghi si parte in genere dalla multinomiale.
+
+</Deepen>
+
+</InPractice>
+
+## Da dove viene, dove porta
+
+Naive Bayes è il teorema di Bayes ripetuto per ogni parola, con un’ipotesi in più che rende possibile contare. Impara in una sola lettura, funziona con pochi dati e si spiega facilmente: ogni risposta è una somma di spinte, e puoi vedere quale parola ha pesato.
+
+Per questo è spesso il primo modello da provare sui testi. Se uno più complicato non lo batte, non vale la fatica.
+
+### Come si evolve il metodo
+
+Naive Bayes calcola ogni spinta per conto suo, guardando una parola alla volta. Se due parole vanno sempre insieme, le conta tutte e due per intero. L’idea successiva è scegliere le spinte tutte insieme, in modo che si dividano il merito, cercando quelle che sbagliano meno: è la <Concept id="regressione-logistica">regressione logistica</Concept>, che usa la <Concept id="discesa-del-gradiente">discesa del gradiente</Concept>. La trovi nella prossima lezione, <LessonTitle id="regressione-logistica" />.

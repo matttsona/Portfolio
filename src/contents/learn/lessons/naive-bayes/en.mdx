@@ -1,0 +1,366 @@
+import model from "./model.ts?raw";
+
+In the lesson <LessonTitle id="probabilita-e-bayes" /> one word was enough to change your mind about a message. Here you use all the words together, and build a spam filter that works. Along the way you meet three real problems: a word never seen before, numbers too small for the computer, and a filter that is too sure of itself.
+
+## Try it by hand
+
+The data are the same text messages in English. In the collection, though, some messages turn up more than once. If the same message were used both to learn and to judge, that would be <Concept id="fuga-di-dati">data leakage</Concept>: the filter would recognise it because it has already seen it. So we keep each message only once, and 5087 are left. A draw with <Concept id="seme">seed</Concept> 1 sets 1017 of them aside for the final test. The other 4070 are for learning: 476 are spam and 3594 good.
+
+For many words a slightly different way of counting is handier: the ratio. With 476 spam and 3594 good messages there are 476 / 3594 = 0.132 spam for every good message, or one in every 7 or 8.
+
+Each word has its own ratio. “free” is in 23.7% of the spam and in 1.1% of the good messages: it is 20.8 times as common in spam. When you read it, you multiply by 20.8. “home” is more common in good messages: you multiply by 0.118, and the ratio goes down.
+
+<Demo id="a-mano" title="Put a message together" manual>
+Turn the words on and off. Under each one is the number it multiplies by: above 1 it pushes towards spam, below 1 towards good. The line half way along the bar is 50%.
+</Demo>
+
+To go from the ratio back to the <Concept id="probabilita">probability</Concept>, divide the ratio by itself plus 1. If there are 3 spam for every good message, spam is 3 out of 4: 3 / (3 + 1) = 0.75. It is <Concept id="teorema-di-bayes">Bayes’ theorem</Concept> written in another way, and the results are the same.
+
+<Exercise id="back" kind="goal" demo="a-mano" goal="back">
+Leave “free” on and add words until the message is probably good again, below 50%.
+
+  <p slot="explain">“ok” is enough, or “home”, or “me”. With “free” the ratio is 2.76, and “ok” multiplies by 0.156: you get to 0.43, less than one spam for every good message.</p>
+</Exercise>
+
+<Exercise id="ratio" kind="number" answer={90} unit="%">
+A message reaches a ratio of 9 spam for every good message. What is the probability of spam, as a percentage?
+
+  <p slot="explain">9 / (9 + 1) = 0.9, or 90%: out of ten messages like this, nine are spam and one is good.</p>
+</Exercise>
+
+## One word after the other
+
+Here is the method on a whole message. We made it up, like all the messages you read in this lesson. You start from 0.132 and multiply, one word at a time.
+
+<Demo id="parole" title="Reading a message, one word at a time">
+On the left the word, then the number it multiplies by, on the right the ratio so far. Change the message: in one of them “call” pushes towards spam and the other words bring it back.
+</Demo>
+
+Multiplying like this is allowed on one condition only: the <Concept id="indipendenza">independence</Concept> of the words, among spam alone and among good messages alone. You have already seen that it does not hold: “free” and “call” often go together. The method knows, and pretends not to. That is why it is called <Term id="naive-bayes">Naive Bayes</Term>.
+
+<Formula
+  words="The ratio between spam and good messages, after reading the message, is the starting ratio multiplied, for each word, by how many times as common the word is in spam as in good messages."
+  legend={[
+    { symbol: "after", sign: "R", text: "the ratio after reading: how many spam for every good message" },
+    { symbol: "start", sign: "R₀", text: "the starting ratio. Here 476 / 3594 = 0.132" },
+    { symbol: "product", sign: "∏", text: "multiply all the values together, one for each word w. It is the Greek P, for product" },
+    { symbol: "inspam", sign: "P(w|S)", text: "how often the word w is in spam" },
+    { symbol: "ingood", sign: "P(w|G)", text: "how often it is in good messages" },
+  ]}
+>
+  <math display="block"><mi data-symbol="after">R</mi><mo>=</mo><msub data-symbol="start"><mi>R</mi><mn>0</mn></msub><mo>×</mo><munder><mo data-symbol="product">∏</mo><mi>w</mi></munder><mfrac><mrow data-symbol="inspam"><mi>P</mi><mo>(</mo><mi>w</mi><mo>|</mo><mi>S</mi><mo>)</mo></mrow><mrow data-symbol="ingood"><mi>P</mi><mo>(</mo><mi>w</mi><mo>|</mo><mi>G</mi><mo>)</mo></mrow></mfrac></math>
+</Formula>
+
+<Exercise
+  id="naive" kind="choice"
+  options={[
+    { id: "order", text: "That the words always come in the same order", why: "Order is not part of the calculation: “call me” and “me call” give the same result." },
+    { id: "indep", text: "That, inside each group, a word says nothing about the others", right: true },
+    { id: "same", text: "That spam and good messages use the same words", why: "On the contrary: the method works because they use them in different amounts." },
+  ]}
+>
+What does Naive Bayes take for granted, even when it is not true?
+
+  <p slot="explain">Independence inside each group. It lets you count one word at a time, instead of every possible combination.</p>
+</Exercise>
+
+## The word never seen
+
+Try “he won a prize”. In the messages we learn from, “he” is never in spam, and “prize” never in a good one. A frequency of 0 wipes out all the rest, because any number times 0 is 0. Here it happens on both sides, and the result is 0 / 0.
+
+The remedy is simple: pretend you have seen a few more messages. To each group add one message that contains the word and one that does not. No frequency is 0 any more, and none is 1.
+
+<Demo id="zero" title="One made-up message on each side" manual>
+The table says how often each word is in the two groups. With 0 made-up messages there are two zeros. Move the slider: the same number of messages is added to those with the word and to those without it.
+</Demo>
+
+It is called <Term id="lisciamento">Laplace smoothing</Term>. With one made-up message on each side, “prize” in good messages goes from 0 to (0 + 1) / (3594 + 2), about 0.03%. Rare, but not impossible.
+
+<Formula
+  words="The corrected frequency is the number of messages with the word, plus the made-up ones, divided by the number of messages in the group plus twice the made-up ones."
+  legend={[
+    { symbol: "freq", sign: "f", text: "the corrected frequency of the word in a group" },
+    { symbol: "having", sign: "n", text: "how many messages of the group contain the word" },
+    { symbol: "messages", sign: "N", text: "how many messages the group has" },
+    { symbol: "extra", sign: "α", text: "how many messages you make up on each side. It is read “alpha”. Usually 1" },
+  ]}
+>
+  <math display="block"><mi data-symbol="freq">f</mi><mo>=</mo><mfrac><mrow><mi data-symbol="having">n</mi><mo>+</mo><mi data-symbol="extra">α</mi></mrow><mrow><mi data-symbol="messages">N</mi><mo>+</mo><mn>2</mn><mi data-symbol="extra">α</mi></mrow></mfrac></math>
+</Formula>
+
+Below the line there is 2α because the made-up messages are of two kinds, with the word and without.
+
+<Exercise id="answer" kind="goal" demo="zero" goal="answer">
+What is the smallest number of made-up messages on each side that gives an answer?
+
+  <p slot="explain">1 is enough. The result is spam at 99.05%: “prize” and “won” weigh more than “he”. But here only the words that are there count: you will soon see that something is still missing.</p>
+</Exercise>
+
+<Exercise id="smooth" kind="number" answer={10} unit="%">
+A group has 8 messages, and a word is in none of them. With one made-up message on each side, what is the corrected frequency, as a percentage?
+
+  <p slot="explain">(0 + 1) / (8 + 2) = 1 / 10, or 10%. With 8 messages the correction is strongly felt; with 3594 hardly at all. That is right: whoever has seen little should be more careful.</p>
+</Exercise>
+
+## What is missing is a clue too
+
+So far you have looked at the words that are there. But almost a quarter of the spam contains “free”, and four in ten “call”. If a message has neither, and no “txt”, “win” or “prize” either, it is a little more likely to be good.
+
+You need a fixed list of words, the <Term id="vocabolario">vocabulary</Term>: here the 300 most common in the messages we learn from. For each message the filter goes through them all. If the word is there, it uses its frequency in the two groups. If it is not, it uses how often it is missing: 1 minus the frequency.
+
+One practical problem is left. Multiplying 300 numbers smaller than 1 gives tiny results: for one of our messages, 65 zeros after the decimal point before any other digit. With bigger vocabularies you go below the smallest number the computer can write, and the product becomes 0.
+
+The solution is to add instead of multiplying. In place of “how much it multiplies by”, count how many times it doubles: multiplying by 8 is doubling 3 times, and halving is −1. This number is the <Concept id="logaritmo">base-2 logarithm</Concept>. If each word gives a push, the pushes add up. A total above 0: more likely spam. Below 0: more likely good.
+
+<Demo id="cammino" title="Three hundred words, three hundred pushes">
+The line starts from −2.92, because spam is scarce. Each word of the vocabulary moves it: the squares are the words that are in the message, all the rest are absent words. Speed it up if you like.
+</Demo>
+
+“Free tonight” is a message from a friend. Counting only the two words that are there, the filter would say spam, at 58%. The missing words are 298, and on their own they push by −6.85: the answer falls to 1.2%.
+
+<Exercise
+  id="push" kind="choice"
+  options={[
+    { id: "three", text: "3 times as common", why: "3 is the number of doublings, not the number it multiplies by." },
+    { id: "eight", text: "8 times as common", right: true },
+    { id: "six", text: "6 times as common", why: "Double three times starting from 1: 2, 4, 8." },
+  ]}
+>
+A word has a push of +3. How much more common is it in spam than in good messages?
+
+  <p slot="explain">Three doublings: 2 × 2 × 2 = 8. A push of −3 would mean 8 times less common.</p>
+</Exercise>
+
+<Exercise id="sum" kind="number" answer={80} unit="%">
+A message starts from −1 and gets three pushes: +4, −2 and +1. What is the probability of spam, as a percentage?
+
+  <p slot="explain">The total is −1 + 4 − 2 + 1 = 2. Two doublings make a ratio of 4, and 4 / (4 + 1) = 80%.</p>
+</Exercise>
+
+## The test on the messages set aside
+
+Now the filter reads the 1017 messages it has never seen: 111 spam and 906 good. It answers “spam” when the probability is at least 50%. These are the four cells of the <Concept id="matrice-di-confusione">confusion matrix</Concept>.
+
+<Demo id="prova" title="1017 messages never seen" manual>
+The solid cells are the errors. Change what the filter counts, then try more made-up messages.
+</Demo>
+
+<Exercise id="fewer" kind="goal" demo="prova" goal="fewer">
+Bring the errors below 20.
+
+  <p slot="explain">You have to count the absent words too, with few made-up messages. With 1 on each side there are 18 errors. With too many made-up messages the frequencies all become alike, and the filter no longer tells anything apart.</p>
+</Exercise>
+
+| What counts | Good ones blocked | Spam let through | Precision | Recall |
+| --- | --- | --- | --- | --- |
+| Only the words that are there | 55 | 1 | 66.7% | 99.1% |
+| The absent ones too | 9 | 9 | 91.9% | 91.9% |
+
+A filter that lets everything through would have 89.1% of right answers and stop no spam at all. Ours gets to 98.2%. Counting only the words that are there, a single spam gets through, but out of every three messages blocked one is good: in somebody’s inbox that is unacceptable.
+
+Another draw would give slightly different numbers. With seeds 2 to 5 the good messages blocked go from 2 to 6, and the spam let through from 15 to 19.
+
+## Your message
+
+Write whatever you like, in English. The filter uses only its 300 words; it does not know the others.
+
+<Demo id="scrivi" title="Try to fool it" manual>
+Under the bar are the six strongest pushes: to the right towards spam, to the left towards good. The message stays in this page, it is not sent anywhere.
+</Demo>
+
+<Exercise id="sneak" kind="goal" demo="scrivi" goal="sneak">
+Write a message that contains “win” and “free” and that the filter lets through.
+
+  <p slot="explain">For example “did you win a free one? ok see you later”: 0.86%. Everyday words make up for the others. Whoever sends spam knows it: that is why a filter has to be kept up to date, and why today it looks at other things too, such as who is writing and where the links lead.</p>
+</Exercise>
+
+<Exercise
+  id="italian" kind="choice"
+  options={[
+    { id: "spam", text: "Spam: unknown words, better not to trust them", why: "Unknown words are not part of the calculation: they push neither way." },
+    { id: "good", text: "Good, almost always", right: true },
+    { id: "half", text: "50%: it knows nothing", why: "It does not start from half: it starts from little spam, and then counts all the absent words." },
+  ]}
+>
+A spam message written in Italian reaches this filter, which has learnt only from English. What does it answer?
+
+  <p slot="explain">To the filter it is an almost empty message: the words of English spam are missing. If it recognises none, the probability is 0.09%. A model holds only for data like those it learnt from, and when they are not, it does not notice.</p>
+</Exercise>
+
+## Too sure
+
+For 942 messages out of 1017 the filter gives a probability below 1% or above 99%. It rarely has a doubt. Is it right to be so sure?
+
+You can check. If it says 90%, it should be wrong one time in ten. Add up these risks over all the 1017 messages, and you expect about 8 errors. There are 18, more than twice as many. When a probability matches how often the thing happens we speak of <Term id="calibrazione">calibration</Term>, and Naive Bayes is badly calibrated. You know the reason: words that go together are the same clue counted more than once.
+
+The yes or no answer, on the other hand, stays good. To decide, you only need to know which side the total is on, not by how much. A message that deserves +3 and gets +9 still ends up on the right side.
+
+<Exercise
+  id="trust" kind="choice"
+  options={[
+    { id: "sort", text: "Putting messages in order, from the most suspicious to the least", why: "It is fine for this: all that matters is who has the higher number." },
+    { id: "money", text: "Telling a customer “the risk is exactly 0.3%”", right: true },
+    { id: "decide", text: "Deciding whether a message goes to spam", why: "It is what it does best: what matters is the side, not by how much." },
+  ]}
+>
+For which of these uses would you not trust the probability given by Naive Bayes?
+
+  <p slot="explain">The exact number is the weak part. The order and the decision hold up much better. If you need the probability, it has to be corrected on data kept aside, or you change model.</p>
+</Exercise>
+
+## The code
+
+Three pieces of TypeScript, the same as in the animations. The first is the corrected frequency. `having` is how many messages have the word, `messages` how many messages the group has, `extra` how many you make up on each side.
+
+- `const` gives a name to a value that does not change.
+- `function frequency(…)` defines a calculation, `return` hands over its result.
+
+<CodePanel
+  demo="codice" title="The corrected frequency" source={model} region="frequency" symbols={{ having: "having", messages: "messages", extra: "extra" }}
+  params={[
+    { name: "having", min: 0, max: 100000, whole: true, label: "Messages with the word", hint: "It needs a whole number, no bigger than the number of messages." },
+    { name: "messages", min: 1, max: 100000, whole: true, label: "Messages in the group", hint: "It needs a whole number between 1 and 100000, no smaller than the messages with the word." },
+    { name: "extra", min: 0.01, max: 100, label: "Made-up messages on each side", hint: "It needs a number between 0.01 and 100." },
+  ]}
+/>
+
+<Demo id="codice" title="Before and after the correction" manual>
+These are the numbers of “prize” in good messages. Try `messages` at 8: the same correction weighs much more.
+</Demo>
+
+The second piece goes through the vocabulary and adds up the pushes.
+
+- `message: Set<string>` is the set of the words in the message, each only once. `table` holds the counts.
+- `let total` is the total, which changes at every turn. `Math.log2` is the base-2 logarithm.
+- `for (… of table.words)` repeats the lines for each word of the vocabulary, with its two counts.
+- `message.has(word)` asks whether the word is there.
+- `there ? … : …` reads “if it is there, the first value; otherwise the second”.
+- `total += push` adds the push to the total.
+- `function*` and `yield` hand over one step at a time: that is how the animation can show them.
+
+<CodePanel demo="codice" title="Adding up the pushes" source={model} region="score" symbols={{ ifSpam: "inspam", ifGood: "ingood" }} />
+
+The third goes from the total back to the probability. `2 ** total` is 2 multiplied by itself `total` times: it does the doublings again, and gives back the ratio.
+
+<CodePanel demo="codice" title="From the total to the probability" source={model} region="probability" symbols={{ ratio: "after" }} />
+
+## Exercises
+
+<Exercise
+  id="twice" kind="choice"
+  options={[
+    { id: "slow", text: "The filter gets slower", why: "Only very slightly, and that is a minor problem." },
+    { id: "better", text: "The result of the test looks better than it really is", right: true },
+    { id: "worse", text: "The result of the test looks worse", why: "A message already seen is easier, not harder." },
+  ]}
+>
+You forget to remove the repeated messages before the draw. What happens?
+
+  <p slot="explain">Some messages end up both among those you learn from and among those of the test. The filter has already counted them, and the test no longer measures what it does with new messages.</p>
+</Exercise>
+
+<Exercise id="hand" kind="number" answer={75} unit="%">
+A small filter starts from 1 spam for every good message. One word is in 60% of the spam and in 10% of the good ones; another in 20% of the spam and in 40% of the good ones. The message contains both. Counting only these, what is the probability of spam, as a percentage?
+
+  <p slot="explain">The first multiplies by 60 / 10 = 6, the second by 20 / 40 = 0.5. The ratio is 1 × 6 × 0.5 = 3, and 3 / (3 + 1) = 75%.</p>
+</Exercise>
+
+<Exercise
+  id="where" kind="choice"
+  options={[
+    { id: "topics", text: "Sorting news into sport, politics and cooking", why: "It suits this case: each topic has words of its own, and counting them is almost always enough." },
+    { id: "irony", text: "Telling “good, not boring” from “boring, not good”", right: true },
+    { id: "lang", text: "Recognising which language a text is in", why: "It suits this case: the most common words change from one language to another." },
+  ]}
+>
+In which of these cases can Naive Bayes on words not succeed?
+
+  <p slot="explain">The two phrases have the same words in a different order, and order is not part of the calculation. To the filter they are the same message.</p>
+</Exercise>
+
+## Technical card
+
+| Entry | Naive Bayes |
+| --- | --- |
+| Assumptions | Inside each group the words are independent; new messages are like those already seen |
+| Goal | The frequencies that make the data seen most probable, corrected with α. They are found by counting, with no trial and error |
+| Cost | To learn, a single reading of all the messages. In memory, two numbers for each word of the vocabulary |
+| Guarantees | It always ends, and the same data always give the same result |
+| <Concept id="iperparametro">Hyperparameters</Concept> | α and the size of the vocabulary. They are chosen with <Concept id="validazione-incrociata">cross-validation</Concept>, never on the test data |
+| When it fails | When the order of the words matters, when you need an exact probability, when the new data are different |
+
+## In practice
+
+<InPractice checked="2026-12-23">
+
+<Library name="Maron, Automatic Indexing" url="https://doi.org/10.1145/321075.321084" kind="founding" task="Giving a document a subject from its words. 1961.">
+
+One of the first trials of the method on texts, when documents were still classified by hand.
+
+</Library>
+
+<Library name="Sahami, Dumais, Heckerman and Horvitz" url="https://cdn.aaai.org/Workshops/1998/WS-98-05/WS98-05-009.pdf" kind="founding" task="A Bayesian filter for junk mail. 1998.">
+
+The same problem as in this lesson, with emails in place of text messages.
+
+</Library>
+
+<Library name="Domingos and Pazzani" url="https://doi.org/10.1023/A:1007413511361" kind="founding" task="Why it works even when its assumption is false. 1997.">
+
+They show that the decisions can be the best possible even when the probabilities are wrong.
+
+</Library>
+
+<Library name="scikit-learn" url="https://scikit-learn.org/stable/modules/naive_bayes.html" kind="today" status="active" version="1.10.0" task="All the versions of Naive Bayes, in Python.">
+
+The version in this lesson is `BernoulliNB`: it counts whether a word is there or not. Its guide warns that the probabilities of Naive Bayes are not to be taken too seriously.
+
+</Library>
+
+Here is a complete filter on six made-up messages. `CountVectorizer` builds the vocabulary and turns each message into a row of 0s and 1s. `alpha` is the number of made-up messages on each side.
+
+```python
+from sklearn.feature_extraction.text import CountVectorizer
+from sklearn.naive_bayes import BernoulliNB
+
+texts = ["win a free phone", "free prize call now", "call now to win",
+         "are you home", "call me later", "ok see you later"]
+labels = [1, 1, 1, 0, 0, 0]  # 1: spam
+
+words = CountVectorizer(binary=True)
+model = BernoulliNB(alpha=1.0)
+model.fit(words.fit_transform(texts), labels)
+
+new = words.transform(["free call", "see you home"])
+print(model.predict(new))                         # [1 0]
+print(model.predict_proba(new)[:, 1].round(3))    # [0.889 0.014]
+```
+
+The code does not run in this page. We ran it on 23 December 2026 with scikit-learn 1.10.0 and Python 3.13. `CountVectorizer` leaves out words of a single letter, such as “a”.
+
+<Deepen title="The other version: counting how many times">
+
+A word can turn up several times in the same message. The multinomial version, `MultinomialNB`, counts every repetition, and divides by the total number of words in the group instead of the number of messages. Absent words are not part of the calculation.
+
+With the same draw, giving both models the 6952 words found in the messages we learn from:
+
+| Version | Good ones blocked | Spam let through |
+| --- | --- | --- |
+| `BernoulliNB` | 1 | 15 |
+| `MultinomialNB` | 6 | 7 |
+
+In 1998 [McCallum and Nigam](https://cdn.aaai.org/Workshops/1998/WS-98-05/WS98-05-007.pdf) compared them on five collections of texts: the first does well with small vocabularies, the second usually wins with large ones. For long texts people generally start from the multinomial.
+
+</Deepen>
+
+</InPractice>
+
+## Where it comes from, where it leads
+
+Naive Bayes is Bayes’ theorem repeated for each word, with one more assumption that makes counting possible. It learns in a single reading, works with little data and is easy to explain: every answer is a sum of pushes, and you can see which word weighed.
+
+That is why it is often the first model to try on texts. If a more complicated one does not beat it, it is not worth the trouble.
+
+### How the method evolves
+
+Naive Bayes works out each push on its own, looking at one word at a time. If two words always go together, it counts both in full. The next idea is to choose the pushes all together, so that they share the credit, looking for those that make the fewest mistakes: it is <Concept id="regressione-logistica">logistic regression</Concept>, which uses <Concept id="discesa-del-gradiente">gradient descent</Concept>. You will find it in the next lesson, <LessonTitle id="regressione-logistica" />.

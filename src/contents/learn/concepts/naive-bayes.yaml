@@ -1,0 +1,7 @@
+name:
+  it: Naive Bayes
+  en: Naive Bayes
+reminder:
+  it: "Il teorema di Bayes usato con molti indizi, come se dentro ogni gruppo fossero indipendenti. Impara contando."
+  en: "Bayes’ theorem used with many clues, as if inside each group they were independent. It learns by counting."
+home: naive-bayes

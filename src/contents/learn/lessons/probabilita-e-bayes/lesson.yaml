@@ -1,0 +1,46 @@
+title:
+  it: Probabilità e teorema di Bayes
+  en: Probability and Bayes’ theorem
+summary:
+  it: Un messaggio contiene la parola «gratis». Quanto è probabile che sia spam? Come cambiare idea con un indizio, contando.
+  en: A message contains the word “free”. How likely is it to be spam? How to change your mind with a clue, by counting.
+status: published
+version: 1
+minutes: 35
+explains:
+  - probabilita
+  - probabilita-condizionata
+  - teorema-di-bayes
+  - a-priori
+  - verosimiglianza
+  - a-posteriori
+  - indipendenza
+needs:
+  - valutare-un-modello
+  - tipi-di-errore
+sources:
+  - title: "SMS Spam Collection v.1, CC BY 4.0 (Almeida, Gómez Hidalgo, UCI Machine Learning Repository, 2011)"
+    url: https://doi.org/10.24432/C5CC84
+    kind: dataset
+    checked: 2026-12-23
+  - title: "Contributions to the study of SMS spam filtering: new collection and results (Almeida, Gómez Hidalgo, Yamakami, 2011)"
+    url: https://doi.org/10.1145/2034691.2034742
+    kind: paper
+    checked: 2026-12-23
+  - title: "An essay towards solving a problem in the doctrine of chances (Bayes, 1763)"
+    url: https://doi.org/10.1098/rstl.1763.0053
+    kind: paper
+    checked: 2026-12-23
+  - title: "Memoir on the Probability of the Causes of Events (Laplace, 1774, translated 1986)"
+    url: https://doi.org/10.1214/ss/1177013621
+    kind: paper
+    checked: 2026-12-23
+  - title: "How to improve Bayesian reasoning without instruction: frequency formats (Gigerenzer, Hoffrage, 1995)"
+    url: https://doi.org/10.1037/0033-295X.102.4.684
+    kind: paper
+    checked: 2026-12-23
+  - title: "PyMC documentation"
+    url: https://www.pymc.io/projects/docs/en/stable/
+    kind: docs
+    checked: 2026-12-23
+checked: 2026-12-23

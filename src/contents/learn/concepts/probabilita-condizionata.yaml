@@ -1,0 +1,7 @@
+name:
+  it: Probabilità condizionata
+  en: Conditional probability
+reminder:
+  it: "La probabilità di una cosa sapendone già un’altra. Si contano solo i casi in cui la seconda è vera. Si scrive P(A | B)."
+  en: "The probability of one thing when you already know another. You count only the cases where the second is true. It is written P(A | B)."
+home: probabilita-e-bayes

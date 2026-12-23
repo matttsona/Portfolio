@@ -1,0 +1,7 @@
+name:
+  it: Probabilità a priori
+  en: Prior probability
+reminder:
+  it: "Quanto è probabile una risposta prima di guardare l’indizio. In inglese «prior»."
+  en: "How likely an answer is before looking at the clue. “Prior” for short."
+home: probabilita-e-bayes

@@ -11,4 +11,7 @@ lessons:
   - albero-decisionale
   - foresta-casuale
   - gradient-boosting
+  - naive-bayes
+  - regressione-logistica
+  - knn
   - k-means

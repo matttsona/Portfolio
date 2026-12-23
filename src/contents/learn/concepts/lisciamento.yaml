@@ -1,0 +1,7 @@
+name:
+  it: Lisciamento di Laplace
+  en: Laplace smoothing
+reminder:
+  it: "Aggiungere a ogni conteggio qualche caso inventato, di solito uno per parte, perché ciò che non si è mai visto non risulti impossibile."
+  en: "Adding a few made-up cases to every count, usually one on each side, so that what has never been seen does not come out as impossible."
+home: naive-bayes

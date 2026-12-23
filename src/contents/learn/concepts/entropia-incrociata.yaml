@@ -1,0 +1,7 @@
+name:
+  it: Entropia incrociata
+  en: Cross-entropy
+reminder:
+  it: "Il costo di una probabilità sbagliata: meno il logaritmo di quella data alla risposta vera. Cresce molto se il modello era sicuro di una cosa falsa."
+  en: "The cost of a wrong probability: minus the logarithm of the one given to the true answer. It grows a lot if the model was sure of something false."
+home: regressione-logistica

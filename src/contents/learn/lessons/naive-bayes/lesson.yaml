@@ -1,0 +1,48 @@
+title:
+  it: Naive Bayes
+  en: Naive Bayes
+summary:
+  it: Un filtro antispam costruito contando le parole. Perché funziona anche se la sua ipotesi è falsa, e quando non fidarsi.
+  en: A spam filter built by counting words. Why it works even though its assumption is false, and when not to trust it.
+status: published
+version: 1
+minutes: 40
+explains:
+  - naive-bayes
+  - lisciamento
+  - vocabolario
+  - calibrazione
+needs:
+  - valutare-un-modello
+  - tipi-di-errore
+  - probabilita-e-bayes
+sources:
+  - title: "SMS Spam Collection v.1, CC BY 4.0 (Almeida, Gómez Hidalgo, UCI Machine Learning Repository, 2011)"
+    url: https://doi.org/10.24432/C5CC84
+    kind: dataset
+    checked: 2026-12-23
+  - title: "Contributions to the study of SMS spam filtering: new collection and results (Almeida, Gómez Hidalgo, Yamakami, 2011)"
+    url: https://doi.org/10.1145/2034691.2034742
+    kind: paper
+    checked: 2026-12-23
+  - title: "Automatic Indexing: An Experimental Inquiry (Maron, 1961)"
+    url: https://doi.org/10.1145/321075.321084
+    kind: paper
+    checked: 2026-12-23
+  - title: "A Bayesian Approach to Filtering Junk E-Mail (Sahami, Dumais, Heckerman, Horvitz, 1998)"
+    url: https://cdn.aaai.org/Workshops/1998/WS-98-05/WS98-05-009.pdf
+    kind: paper
+    checked: 2026-12-23
+  - title: "A Comparison of Event Models for Naive Bayes Text Classification (McCallum, Nigam, 1998)"
+    url: https://cdn.aaai.org/Workshops/1998/WS-98-05/WS98-05-007.pdf
+    kind: paper
+    checked: 2026-12-23
+  - title: "On the Optimality of the Simple Bayesian Classifier under Zero-One Loss (Domingos, Pazzani, 1997)"
+    url: https://doi.org/10.1023/A:1007413511361
+    kind: paper
+    checked: 2026-12-23
+  - title: "Naive Bayes, scikit-learn 1.10.0 User Guide"
+    url: https://scikit-learn.org/stable/modules/naive_bayes.html
+    kind: docs
+    checked: 2026-12-23
+checked: 2026-12-23

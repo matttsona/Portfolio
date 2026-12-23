@@ -1,0 +1,7 @@
+name:
+  it: Regolarizzazione
+  en: Regularization
+reminder:
+  it: "Un freno alla complessità di un modello: i pesi grandi si pagano, così crescono solo se servono davvero."
+  en: "A brake on a model’s complexity: large weights have a price, so they grow only if they are really needed."
+home: regressione-logistica

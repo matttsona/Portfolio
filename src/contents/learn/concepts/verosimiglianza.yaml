@@ -1,0 +1,7 @@
+name:
+  it: Verosimiglianza
+  en: Likelihood
+reminder:
+  it: "Quanto è facile vedere l’indizio se una certa risposta è quella vera. In inglese «likelihood»."
+  en: "How easily you would see the clue if a certain answer were the true one."
+home: probabilita-e-bayes

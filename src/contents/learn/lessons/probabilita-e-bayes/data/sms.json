@@ -1,0 +1,13 @@
+{
+  "source": "https://doi.org/10.24432/C5CC84",
+  "licence": "CC BY 4.0",
+  "title": "SMS Spam Collection v.1",
+  "authors": "Tiago Almeida, José María Gómez Hidalgo (2011), UCI Machine Learning Repository",
+  "paper": "https://doi.org/10.1145/2034691.2034742",
+  "checked": "2026-12-23",
+  "sha256": "7d039a24a6083ed9ef0f806ebad56bbb976e3aeb8de05669173bfdc4996c239d",
+  "kept": "counts only: how many spam and how many good messages hold each word, whatever its capitals. A word is a run of the letters a-z. No text of a message is kept.",
+  "all": [747, 4827],
+  "words": { "free": [174, 59], "call": [331, 223], "txt": [155, 13], "you": [242, 1349], "love": [8, 170], "prize": [84, 0] },
+  "together": { "free call": [60, 12] }
+}

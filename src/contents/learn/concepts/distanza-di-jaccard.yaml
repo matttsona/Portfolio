@@ -1,0 +1,7 @@
+name:
+  it: Distanza di Jaccard
+  en: Jaccard distance
+reminder:
+  it: "Fra due insiemi, la quota di elementi non in comune: 0 se sono uguali, 1 se non hanno niente in comune."
+  en: "Between two sets, the share of items not in common: 0 if they are equal, 1 if they share nothing."
+home: knn

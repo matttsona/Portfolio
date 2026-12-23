@@ -1,0 +1,334 @@
+import model from "./model.ts?raw";
+
+A message arrives. You have not opened it yet: how likely is it to be spam, that is, unwanted advertising or a scam? Then you read one word, and you change your mind. In this lesson you learn to say by how much, with a calculation.
+
+## Try it by hand
+
+Today’s data are 5574 real text messages, in English, put together by three researchers and published in 2011. Each one already has its label: 747 are spam. The other 4827 are ordinary messages, and here we call them good.
+
+We use only one thing about each message: whether or not it contains a certain word. There are six words: “free”, “call”, “txt” (short for “text”), “you”, “love” and “prize”.
+
+<Demo id="parola" title="One word changes things" manual>
+Each mark is a message: spam on the left, good ones on the right. Choose a word. The messages that contain it stay in view, the others shrink to a dot. Compare how many are left on the two sides.
+</Demo>
+
+<Exercise id="share" kind="number" answer={13.4} tolerance={0.1} unit="%">
+Before you read any word, this is all you know: 747 messages out of 5574 are spam. What percentage is that? Divide 747 by 5574 and multiply by 100.
+
+  <p slot="explain">747 / 5574 × 100 is about 13.4%. If you pick a message at random from this collection, it is spam about 13 times in 100.</p>
+</Exercise>
+
+With “free” there are 233 messages left, and 174 are spam: 74.7%. A single word has taken the answer from 13 to 75 in 100. With “love” the opposite happens: 8 spam out of 178, or 4.5%.
+
+<Exercise id="idle" kind="goal" demo="parola" goal="idle">
+Find the word that leaves you almost where you were, close to 13.4%.
+
+  <p slot="explain">It is “you”: 242 spam out of 1591 messages, or 15.2%. It is a common word on both sides. Finding it in a message tells you little, even though it is in plenty of spam.</p>
+</Exercise>
+
+## A number between 0 and 1
+
+A <Term id="probabilita">probability</Term> is a number that says how much you expect something. It runs from 0, never, to 1, always. It can also be written as a percentage: 0.134 and 13.4% are the same number.
+
+If something has probability 0.134, its opposite has all the rest: 1 − 0.134 = 0.866. A message is either spam or good, and the two probabilities add up to 1.
+
+Be careful: 13 in 100 does not mean that every group of 100 messages holds 13 spam ones. Let us draw some at random and look.
+
+<Demo id="sorteggio" title="A few messages mislead, many do not">
+Messages are drawn at random, ten at a time, up to 1000. The solid line is the share of spam among those drawn so far, the dashed one is the share in the whole collection. Change the number and the draw is a different one.
+</Demo>
+
+The number of the draw is the <Concept id="seme">seed</Concept>: the same number brings out the same messages, for you and for everyone else. With number 1 the first ten messages are all good: spam is 0 out of 10. After 100 messages it is at 15%, after 1000 at 14.8%.
+
+<Exercise id="third" kind="goal" demo="sorteggio" goal="third">
+Find a draw in which at least 3 of the first ten messages are spam. Then follow the line to the end.
+
+  <p slot="explain">It happens with numbers 2, 10 and 12. Anyone who stopped at ten messages would say that spam is 30% or 40%. At 1000 messages all three are between 12% and 14%.</p>
+</Exercise>
+
+## Given that
+
+The 74.7% from before is not about all the messages. It is only about those with “free”. It is a <Term id="probabilita-condizionata">conditional probability</Term>: the probability of one thing when you already know another.
+
+It is written with a vertical bar, read as “given that”:
+
+- P(spam | word) is the probability that the message is spam, given that it contains the word.
+- P(word | spam) is the probability that it contains the word, given that it is spam.
+
+They sound like the same sentence. They are not.
+
+<Demo id="domande" title="Two questions, two groups" manual>
+Change the question and see which messages are left. The boldest ones are always the same: the spam messages with the word. What changes is the group you divide them by, in grey.
+</Demo>
+
+With “free” there are 174 bold messages in both cases. Divide by the 233 messages with the word and you get 74.7%. Divide by the 747 spam messages and you get 23.3%. So almost three in four messages with “free” are spam, and yet three in four spam messages do not contain “free”.
+
+<Exercise
+  id="swap" kind="choice"
+  options={[
+    { id: "same", text: "Yes: it is the same share, said in two ways", why: "Count the groups: very few people play top-level basketball, while tall people number in the millions." },
+    { id: "no", text: "No: the group you divide by is another one", right: true },
+    { id: "less", text: "No: among tall people the share is even bigger", why: "It is the other way round: there are a great many tall people, and hardly any is a professional player." },
+  ]}
+>
+Almost all professional basketball players are tall. So are almost all tall people professional basketball players?
+
+  <p slot="explain">P(tall | player) is close to 1, P(player | tall) is close to 0. Swapping the two questions is one of the most common mistakes people make about probability.</p>
+</Exercise>
+
+## From the easy question to the useful one
+
+The useful question is: I have read “free”, is it spam? In the collection you only have to count. But the messages you receive are not those of the collection. The researchers joined messages from different places, and the share of spam depends on how they put them together.
+
+Say that for you spam is much rarer: 2 messages in 100. The 74.7% no longer holds. What can be saved? The way people write: we can suppose that whoever sends spam uses “free” just as often, and so does whoever writes good messages. It is an assumption, to be checked whenever you can.
+
+So we take two numbers from the collection, one for each group:
+
+- among spam, 174 out of 747 contain “free”: 23.3%;
+- among good ones, 59 out of 4827: 1.22%.
+
+These and your own share of spam lead to the answer. The clearest way is to count over 1000 messages.
+
+<Demo id="bayes" title="A thousand messages, before and after the word">
+One step at a time: split the 1000 messages into spam and good, find those with the word in each group, throw the others away. How many of those left are spam? Then move the share of spam and change the word.
+</Demo>
+
+Here is the calculation, with 2 spam messages in every 100:
+
+1. In 1000 messages, 20 are spam and 980 are good.
+2. Among the 20 spam ones, those with “free” are 20 × 174 / 747, about 4.66.
+3. Among the 980 good ones they are 980 × 59 / 4827, about 11.98.
+4. In all there are 16.64 messages with “free”. The spam ones are 4.66 / 16.64, or 28%.
+
+Nobody receives 4.66 messages. These are averages: what you expect in every 1000 messages, over many thousands.
+
+The word is the same, and the answer has gone from 74.7% to 28%. Good messages rarely use “free”, but there are so many of them that even so they outnumber the spam.
+
+<Exercise id="even" kind="goal" demo="bayes" goal="even">
+Keep the word “free”. What is the lowest share of spam for which the answer reaches at least 50%?
+
+  <p slot="explain">5 in 100: the answer is 50.1%. With 4 in 100 it stops at 44.3%, and a message with “free” is still more likely to be good than spam.</p>
+</Exercise>
+
+<Exercise id="half" kind="number" answer={50} unit="%">
+Now without the animation. Out of 100 messages, 20 are spam. A word is in half of the spam messages and in one eighth of the good ones. You read the word: what is the probability, as a percentage, that the message is spam?
+
+  <p slot="explain">The spam messages with the word are 20 / 2 = 10. The good ones are 80, and one eighth is 10. That leaves 20 messages, 10 on each side: 10 / 20 = 50%.</p>
+</Exercise>
+
+## Bayes’ theorem
+
+The steps you have taken have a name: <Term id="teorema-di-bayes">Bayes’ theorem</Term>. A theorem is a rule that has been proved. This one says how to update a probability when a clue comes in. The pieces have names too:
+
+- The <Term id="a-priori">prior probability</Term> is the one you had before the clue. Here it is your share of spam, 0.02.
+- The <Term id="verosimiglianza">likelihood</Term> says how easily you would see the clue if the message is spam: 0.233.
+- The <Term id="a-posteriori">posterior probability</Term> is the one you have after the clue: 0.28.
+
+<Formula
+  words="The probability that it is spam, given that the word is there, is the share of spam times how often the word is in spam, divided by the probability of finding the word in any message."
+  legend={[
+    { symbol: "after", sign: "P(S|w)", text: "the posterior: the probability that it is spam, S, given that it contains the word, w" },
+    { symbol: "prior", sign: "P(S)", text: "the prior: the probability that it is spam before you read. Here 0.02" },
+    { symbol: "likely", sign: "P(w|S)", text: "the likelihood: how often the word is in spam. Here 0.233" },
+    { symbol: "all", sign: "P(w)", text: "how often the word turns up overall, spam and good messages together" },
+  ]}
+>
+  <math display="block"><mtable><mtr><mtd style="text-align: left"><mrow data-symbol="after"><mi>P</mi><mo>(</mo><mi>S</mi><mo>|</mo><mi>w</mi><mo>)</mo></mrow><mo form="infix">=</mo></mtd></mtr><mtr><mtd style="text-align: left"><mfrac><mrow><mrow data-symbol="prior"><mi>P</mi><mo>(</mo><mi>S</mi><mo>)</mo></mrow><mo>×</mo><mrow data-symbol="likely"><mi>P</mi><mo>(</mo><mi>w</mi><mo>|</mo><mi>S</mi><mo>)</mo></mrow></mrow><mrow data-symbol="all"><mi>P</mi><mo>(</mo><mi>w</mi><mo>)</mo></mrow></mfrac></mtd></mtr></mtable></math>
+</Formula>
+
+The part below the line is worked out as in the demo, by adding the two groups. Let G stand for the good messages.
+
+<Formula
+  words="The probability of finding the word is the share of spam times how often the word is in spam, plus the share of good messages times how often the word is in good ones."
+  legend={[
+    { symbol: "all", sign: "P(w)", text: "how often the word turns up overall" },
+    { symbol: "prior", sign: "P(S)", text: "the share of spam. Here 0.02" },
+    { symbol: "likely", sign: "P(w|S)", text: "how often the word is in spam. Here 0.233" },
+    { symbol: "rest", sign: "P(G)", text: "the share of good messages, 1 − P(S). Here 0.98" },
+    { symbol: "other", sign: "P(w|G)", text: "how often the word is in good messages. Here 0.0122" },
+  ]}
+>
+  <math display="block"><mtable><mtr><mtd style="text-align: left"><mrow data-symbol="all"><mi>P</mi><mo>(</mo><mi>w</mi><mo>)</mo></mrow><mo form="infix">=</mo></mtd></mtr><mtr><mtd style="text-align: left"><mrow data-symbol="prior"><mi>P</mi><mo>(</mo><mi>S</mi><mo>)</mo></mrow><mo>×</mo><mrow data-symbol="likely"><mi>P</mi><mo>(</mo><mi>w</mi><mo>|</mo><mi>S</mi><mo>)</mo></mrow></mtd></mtr><mtr><mtd style="text-align: left"><mo form="infix">+</mo><mrow data-symbol="rest"><mi>P</mi><mo>(</mo><mi>G</mi><mo>)</mo></mrow><mo>×</mo><mrow data-symbol="other"><mi>P</mi><mo>(</mo><mi>w</mi><mo>|</mo><mi>G</mi><mo>)</mo></mrow></mtd></mtr></mtable></math>
+</Formula>
+
+With the numbers: above, 0.02 × 0.233 = 0.00466. Below, 0.00466 + 0.98 × 0.0122 = 0.016616. The result is 0.28, the same as with the 1000 messages. It is the same calculation, divided by 1000.
+
+<Exercise
+  id="useless" kind="choice"
+  options={[
+    { id: "half", text: "It becomes 0.5", why: "You move towards 0.5 only if the clue pushes that way. This one does not push at all." },
+    { id: "same", text: "It stays what it was", right: true },
+    { id: "up", text: "It goes up, because the word is in a lot of spam", why: "It is in good messages just as often. What matters is the difference between the two groups, not how common the word is." },
+  ]}
+>
+A word is in 30 spam messages out of 100 and in 30 good ones out of 100. You read it in a message. What happens to the probability that it is spam?
+
+  <p slot="explain">You keep 30% of the spam and 30% of the good ones: both groups shrink in the same way, and the proportion does not change. A clue is useful only if you are more likely to see it on one side than on the other.</p>
+</Exercise>
+
+You have met this reasoning before. In the lesson <LessonTitle id="tipi-di-errore" /> a test had low <Concept id="precisione">precision</Concept> when few people were ill. Precision is the posterior probability of being ill given that the test is positive, <Concept id="richiamo">recall</Concept> is the likelihood, and the share of people who are ill is the prior.
+
+<Exercise
+  id="alarm" kind="choice"
+  options={[
+    { id: "sure", text: "About 99 in 100", why: "99 in 100 is how often it rings if there is a fire. The question is how often there is a fire, if it rings." },
+    { id: "nine", text: "About 9 in 100", right: true },
+    { id: "half", text: "About 50 in 100", why: "Count over 100000 nights: 100 with a fire, 99900 without. On how many does it ring?" },
+  ]}
+>
+In a warehouse there is a fire one night in 1000. If there is one, the alarm rings 99 times in 100. If there is none, it rings by mistake one night in 100. Tonight it rings: how likely is it that there is a fire?
+
+  <p slot="explain">Over 100000 nights there are 100 fires, and the alarm rings for 99 of them. On the other 99900 nights it rings by mistake 999 times. That makes 1098 alarms, 99 of them true: about 9 in 100. Better to leave anyway: before the alarm it was 1 in 1000, now it is 90 times as much.</p>
+</Exercise>
+
+## Two clues
+
+The message has “free” in it, and then you read “call”. There is no need to start again: the posterior of the first clue becomes the prior of the second. We go back to the collection, where you start from 13.4% and the result can be checked by counting.
+
+<Demo id="due" title="One clue after the other">
+At each step the new bar starts from where the one before arrived. Change the order of the words: the road is different, the place you reach is not. At the end, compare the calculation with the real messages.
+</Demo>
+
+The calculation says 96.6%. But there are 72 messages with both words, and 60 are spam: 83.3%. The theorem is proved, so the mistake is not there. It is in what we fed it.
+
+At the second step we used how often “call” is in all the good messages, 4.6%. But this message already contains “free”, and among the good ones with “free” the word “call” turns up 12 times in 59, or 20.3%. The two words tend to go together. Counting them as two separate pieces of evidence is like hearing the same witness twice.
+
+Two things have <Term id="indipendenza">independence</Term> when knowing one does not change the probability of the other. Here we would have needed it inside each group: among spam alone and among good messages alone. Only then can you multiply the frequencies one after the other.
+
+<Exercise
+  id="pair" kind="choice"
+  options={[
+    { id: "coins", text: "Two tosses of the same coin", right: true },
+    { id: "rain", text: "It is raining, and the people in the street have umbrellas", why: "If you know it is raining, you expect many more umbrellas." },
+    { id: "words", text: "In a message, the words “happy” and “birthday”", why: "Once you have read “happy”, “birthday” becomes much more likely." },
+  ]}
+>
+Which of these pairs are independent?
+
+  <p slot="explain">The coin does not remember the toss before: whatever it was, the second always has the same probabilities. In the other two cases knowing one thing changes what you expect of the other.</p>
+</Exercise>
+
+So why not count the pairs of words directly? With two words you can. With twenty words together, hardly any message in the collection contains them all, and there is nothing left to count. That is why independence is often assumed even when it is not true: the price is percentages that are too sure of themselves, and in return the counts of one word at a time are enough.
+
+## The code
+
+A function of three lines, in TypeScript: the same one that drives the animations. `prior` is the share of spam, `ifSpam` how often the word is in spam, `ifGood` how often it is in good messages.
+
+- `const` gives a name to a number, which then does not change.
+- `function bayes(…)` defines the calculation. In brackets are the three values it receives; `: number` says that they are numbers.
+- The asterisk `*` is multiplication, the slash `/` is division.
+- `spam` is the weight of the spam messages with the word, `good` that of the good ones with the word.
+- `return` hands over the result.
+
+<CodePanel
+  demo="codice" title="Bayes’ theorem" source={model} region="bayes"
+  params={[
+    { name: "prior", min: 0.001, max: 0.999, label: "Prior probability", hint: "It needs a number between 0.001 and 0.999." },
+    { name: "ifSpam", min: 0.0001, max: 1, label: "How often the word is in spam", hint: "It needs a number between 0.0001 and 1." },
+    { name: "ifGood", min: 0, max: 1, label: "How often the word is in good messages", hint: "It needs a number between 0 and 1." },
+  ]}
+/>
+
+<Demo id="codice" title="Your three numbers" manual>
+Change the values in the box above and watch the bars. With `prior` at 0.5 the answer rises to 95%.
+</Demo>
+
+<Exercise id="still" kind="goal" demo="codice" goal="still">
+Change one of the two frequencies so that reading the word moves nothing: “Before” and “After” must be equal.
+
+  <p slot="explain">The two frequencies must be equal, for example both 0.233. Then the word does not tell the two groups apart, and you are left with the prior.</p>
+</Exercise>
+
+## Exercises
+
+<Exercise
+  id="zero" kind="choice"
+  options={[
+    { id: "sure", text: "Yes: 84 out of 84 is proof", why: "It proves that it never happened in this collection, not that it cannot happen." },
+    { id: "no", text: "No: all it takes is a friend telling you they won a prize", right: true },
+    { id: "few", text: "No: 84 messages are always too few", why: "84 messages already say a lot. The trouble is the zero, which wipes out every other clue in the calculation." },
+  ]}
+>
+In the collection “prize” is in 84 spam messages and in no good one. The calculation gives 100%. Can you be certain that every message with “prize” is spam?
+
+  <p slot="explain">A frequency of 0 means “never seen”, not “impossible”. But in the calculation it weighs as impossible: anything times 0 is 0, and no other clue can change your mind any more. Whoever builds a filter has to deal with it.</p>
+</Exercise>
+
+<Exercise id="fresh" kind="number" answer={75} unit="%">
+In a basket 40 apples out of 100 come from orchard A, the rest from orchard B. A spot is found on 3 apples in 10 from orchard A and on 1 in 15 from orchard B. You pick one with a spot. What is the probability, as a percentage, that it comes from orchard A?
+
+  <p slot="explain">With a spot there are 40 × 3 / 10 = 12 apples from orchard A and 60 / 15 = 4 from orchard B. That is 16 in all: 12 / 16 = 75%.</p>
+</Exercise>
+
+<Exercise
+  id="overlap" kind="choice"
+  options={[
+    { id: "low", text: "Too low", why: "The second clue pushes the same way as the first: counting it again takes you further, not closer." },
+    { id: "right", text: "Right: more clues, more precision", why: "Only if each clue brings something new. Here the second repeats the first." },
+    { id: "high", text: "Too high", right: true },
+  ]}
+>
+A filter finds “win” and “winner”, two words that almost always go together and are more common in spam. It treats them as independent. The probability of spam it works out is probably…
+
+  <p slot="explain">It is the case of “free” and “call”: the same clue counted twice. The filter feels surer than it should.</p>
+</Exercise>
+
+## In practice
+
+<InPractice checked="2026-12-23">
+
+<Library name="Bayes, An essay towards solving a problem in the doctrine of chances" url="https://doi.org/10.1098/rstl.1763.0053" kind="founding" task="Going back from what is observed to the probability that produced it. 1763.">
+
+Thomas Bayes was an English minister. The essay came out after his death: his friend Richard Price sent it to the Royal Society.
+
+</Library>
+
+<Library name="Laplace, Memoir on the Probability of the Causes of Events" url="https://doi.org/10.1214/ss/1177013621" kind="founding" task="From the effect to its causes. 1774, in an English translation of 1986.">
+
+Pierre-Simon Laplace reached the same idea and stated it as a general principle: the probability of a cause, given an event.
+
+</Library>
+
+<Library name="Gigerenzer and Hoffrage" url="https://doi.org/10.1037/0033-295X.102.4.684" kind="founding" task="How to make these calculations clear to people. 1995.">
+
+The advice of the article is what you have followed here: to reason about how many cases, “4 messages out of 16”, rather than about percentages.
+
+</Library>
+
+<Library name="PyMC" url="https://www.pymc.io/projects/docs/en/stable/" kind="today" status="active" version="6.5.1" task="Building models in Python in which every parameter has a probability, and updating it with data.">
+
+It is for when the possible answers are not two but endless, and the sum can no longer be done by hand. For two answers the lines below are enough.
+
+</Library>
+
+In Python the calculation is done for all the answers at once. NumPy is a <Concept id="libreria">library</Concept> for working with lists of numbers: `prior * likelihood` multiplies the first number by the first and the second by the second.
+
+```python
+import numpy as np
+
+prior = np.array([0.02, 0.98])          # spam, good
+likelihood = np.array([0.233, 0.0122])  # how often "free" is there
+
+joint = prior * likelihood
+posterior = joint / joint.sum()
+print(posterior.round(3))               # [0.28 0.72]
+```
+
+The code does not run in this page. We ran it on 23 December 2026 with NumPy 2.5.5 and Python 3.13. Dividing by the sum makes the two probabilities add up to 1: it is the part below the line in the formula. With three or more possible answers the lines stay the same.
+
+</InPractice>
+
+## Where it comes from, where it leads
+
+In the earlier lessons a model answered yes or no. Here the answer is a number that says how sure to be, and it changes with every clue.
+
+| What you have | What you still need |
+| --- | --- |
+| How often the clue turns up in each group | The prior: how big each group is |
+| A prior taken from other data | To check that it also holds where you will use the calculation |
+| Two or more clues | To know whether they are independent, at least roughly |
+| A clue never seen in one group | A remedy for the zero |
+
+### How the method evolves
+
+A message has many words. Use them all, one after the other, pretending that they are independent, and you have a complete spam filter. The method is called <Concept id="naive-bayes">Naive Bayes</Concept>, and it is naive because of that pretence. You will find it in the lesson <LessonTitle id="naive-bayes" /> of the course <CourseTitle of="naive-bayes" />, which also solves the problem of “prize”, the word never seen among the good messages.

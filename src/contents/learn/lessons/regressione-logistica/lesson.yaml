@@ -1,0 +1,38 @@
+title:
+  it: La regressione logistica
+  en: Logistic regression
+summary:
+  it: Dare una probabilità a un sì o un no, con pesi trovati tutti insieme. E un freno, perché non imparino a memoria.
+  en: Giving a probability to a yes or no, with weights found all together. And a brake, so that they do not learn by heart.
+status: published
+version: 1
+minutes: 45
+explains:
+  - regressione-logistica
+  - sigmoide
+  - logaritmo-naturale
+  - entropia-incrociata
+  - regolarizzazione
+  - softmax
+needs:
+  - discesa-del-gradiente
+  - naive-bayes
+evolvesFrom: naive-bayes
+sources:
+  - title: "SMS Spam Collection v.1, CC BY 4.0 (Almeida, Gómez Hidalgo, UCI Machine Learning Repository, 2011)"
+    url: https://doi.org/10.24432/C5CC84
+    kind: dataset
+    checked: 2026-12-23
+  - title: "Application of the Logistic Function to Bio-Assay (Berkson, 1944)"
+    url: https://doi.org/10.1080/01621459.1944.10500699
+    kind: paper
+    checked: 2026-12-23
+  - title: "The Regression Analysis of Binary Sequences (Cox, 1958)"
+    url: https://doi.org/10.1111/j.2517-6161.1958.tb00292.x
+    kind: paper
+    checked: 2026-12-23
+  - title: "LogisticRegression, scikit-learn 1.10.0 documentation"
+    url: https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LogisticRegression.html
+    kind: docs
+    checked: 2026-12-23
+checked: 2026-12-23

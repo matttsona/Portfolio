@@ -1,0 +1,7 @@
+name:
+  it: KNN
+  en: KNN
+reminder:
+  it: "Tiene i casi già visti e a ogni caso nuovo risponde come la maggioranza dei k più vicini."
+  en: "It keeps the cases already seen and answers a new one as most of its k nearest do."
+home: knn
