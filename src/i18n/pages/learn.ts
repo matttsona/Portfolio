@@ -5,6 +5,8 @@ import type { Locale } from "../index";
 const it = {
   name: "Capire l’AI",
   description: "Un corso per capire che cosa c’è dietro l’intelligenza artificiale, partendo da zero.",
+  "notice.title": "Corso in lavorazione",
+  "notice.text": "Le lezioni sono bozze e possono cambiare. Anche questo indice è ancora da aggiornare: arriveranno altri argomenti.",
   lesson: "Lezione",
   minutes: "min",
   draft: "bozza",
@@ -56,6 +58,8 @@ const it = {
 const en: Record<keyof typeof it, string> = {
   name: "Understanding AI",
   description: "A course on what is behind artificial intelligence, starting from zero.",
+  "notice.title": "Course in progress",
+  "notice.text": "The lessons are drafts and may change. This index is still to be updated too: more topics are on their way.",
   lesson: "Lesson",
   minutes: "min",
   draft: "draft",

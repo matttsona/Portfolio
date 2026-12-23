@@ -55,6 +55,7 @@ const progress = (page: Page) => page.evaluate(() => localStorage.getItem("portf
 test("a lesson is listed and opens", async ({ page }) => {
   await open(page, "/learn/ai");
   await expect(page).toHaveTitle("Capire l’AI | Matteo Sonaglioni");
+  await expect(page.getByRole("note")).toContainText("Le lezioni sono bozze");
   await page.getByRole("link", { name: "Che cos’è un modello" }).click();
   await expect(page).toHaveURL(new RegExp(`${REAL}$`));
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Che cos’è un modello/);

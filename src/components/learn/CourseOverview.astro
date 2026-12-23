@@ -17,6 +17,10 @@ const title = { it: `${name.it} | Matteo Sonaglioni`, en: `${name.en} | Matteo S
     <header>
       <h1><Localized {...name} /></h1>
       <Localized as="p" class="lead" {...description} />
+      <div class="notice" role="note">
+        <strong><Localized {...learn("notice.title")} /></strong>
+        <Localized as="p" {...learn("notice.text")} />
+      </div>
     </header>
     {
       courses.map((course) => (
@@ -61,8 +65,18 @@ const title = { it: `${name.it} | Matteo Sonaglioni`, en: `${name.en} | Matteo S
   }
   .overview :global(.lead) {
     max-width: 60ch;
-    margin: 0 0 3rem;
+    margin: 0 0 1.75rem;
     font-size: 1.1875rem;
+    text-wrap: pretty;
+  }
+  .notice {
+    max-width: 44rem;
+    margin: 0 0 3rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--foreground);
+  }
+  .notice :global(p) {
+    margin: 0.25rem 0 0;
     text-wrap: pretty;
   }
   .course {
