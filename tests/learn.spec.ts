@@ -17,7 +17,7 @@ test.beforeEach(async ({ page, browserName }) => {
 });
 test.afterEach(({ page }) => expect(errors.get(page), "No uncaught browser errors").toEqual([]));
 
-const REAL = "/learn/ai/fondamenti/che-cos-e-un-modello";
+const REAL = "/learn/ai/fondamenti/che-cos-e-un-modello", INTRO = "/learn/ai/machine-learning";
 const fixture = (path = "") => {
   const url = new URL(test.info().project.use.baseURL!);
   url.port = String(Number(url.port) + 1);
@@ -110,7 +110,82 @@ test("Enter on the house opens the course", async ({ page }) => {
 
 // --- The overview ------------------------------------------------------------------------------------
 
-test("overview: courses in order, planned lessons without a link, seen ones marked", async ({ page }) => {
+test("every course opens with its lesson 0, not read until the end of its list of lessons", async ({ page }) => {
+  await open(page, "/learn/ai");
+  const rows = page.locator("li.lesson").filter({ has: page.locator(".n", { hasText: /^0$/ }) }), row = rows.first();
+  await expect(rows).toHaveCount(await page.locator(".course").count());
+  await expect(row.getByText("non letta", { exact: true })).toBeVisible();
+  await expect(row).not.toContainText("esercizi");
+  await row.getByRole("link", { name: "Introduzione ai fondamenti" }).click();
+  await expect(page).toHaveURL(/\/learn\/ai\/fondamenti$/);
+  await expect(page).toHaveTitle("Introduzione ai fondamenti | Matteo Sonaglioni");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Introduzione ai fondamenti/);
+  await expect(page.locator("h2 [data-locale='it']")).toHaveText(["Che cos’è", "Dove si usa", "Che cosa vedremo", "Da dove iniziare"]);
+  await expect(page.locator(".group li").first()).toBeVisible();
+  expect(await progress(page)).toBeNull();
+  await bring(page, page.locator("[data-lesson-end]"), 200);
+  await expect.poll(() => progress(page)).toBe('{"intro:fondamenti":1}');
+  await page.locator(".place").getByRole("link", { name: "Capire l’AI" }).click();
+  await expect(page).toHaveURL(/\/learn\/ai$/);
+  await expect(row.getByText("letta", { exact: true })).toBeVisible();
+  await expect(row.getByText("non letta", { exact: true })).toBeHidden();
+  await expect(rows.nth(1).getByText("non letta", { exact: true })).toBeVisible();
+  await toEnglish(page);
+  await expect(row.getByText("read", { exact: true })).toBeVisible();
+});
+
+test("from the introduction to the first lesson, and back to it from there", async ({ page }) => {
+  await open(page, "/learn/ai/fondamenti");
+  await toEnglish(page);
+  await expect(page.locator("h2 [data-locale='en']")).toHaveText(["What it is", "Where it is used", "What we will see", "Where to start"]);
+  await page.getByRole("link", { name: "First lesson: What a model is" }).click();
+  await expect(page).toHaveURL(new RegExp(`${REAL}$`));
+  await page.locator(".after").getByRole("link", { name: "Introduction to the foundations" }).click();
+  await expect(page).toHaveURL(/\/learn\/ai\/fondamenti$/);
+  await page.goBack();
+  await expect(page).toHaveURL(new RegExp(`${REAL}$`));
+  await page.locator(".place").getByRole("link", { name: "Foundations" }).click();
+  await expect(page).toHaveURL(/\/learn\/ai\/fondamenti$/);
+});
+
+test("going on to a lesson from the list, from anywhere in an introduction, counts as having read it", async ({ page }) => {
+  await open(page, "/learn/ai/machine-learning");
+  await bring(page, page.locator(".group li").first(), 100);
+  expect(await progress(page)).toBeNull();
+  await page.locator(".group a").first().click();
+  await expect(page).toHaveURL(/\/machine-learning\/regressione-lineare$/);
+  expect(await progress(page)).toBe('{"intro:machine-learning":1}');
+});
+
+test("a jump past the end, in a low window, counts as having reached it", async ({ page }) => {
+  await page.setViewportSize({ width: page.viewportSize()!.width, height: 320 });
+  for (const [url, kept] of [[INTRO, "intro:machine-learning"], [REAL, "che-cos-e-un-modello"]]) {
+    await open(page, url);
+    await page.waitForTimeout(300);
+    expect(await progress(page) ?? "").not.toContain(kept);
+    await scroller(page).evaluate((el) => (el.scrollTop = el.scrollHeight));
+    await expect.poll(() => progress(page)).toContain(`"${kept}":1`);
+  }
+});
+
+test("each introduction links every lesson of its course; the index knows how many exercises each has", async ({ page, request }) => {
+  await open(page, "/learn/ai");
+  const courses = await page.locator(".course").evaluateAll((all) => all.map((course) => ({
+    intro: course.querySelector<HTMLAnchorElement>('a[data-lesson-title^="intro:"]')!.pathname,
+    lessons: [...course.querySelectorAll<HTMLElement>("li.lesson:has([data-solved])")].map((row) => ({ url: row.querySelector("a")!.pathname, count: row.querySelector("[data-count]")!.textContent })),
+  })));
+  expect(courses.flatMap(({ lessons }) => lessons).length).toBeGreaterThanOrEqual(15);
+  for (const { intro, lessons } of courses) {
+    const text = await (await request.get(intro)).text();
+    for (const { url, count } of lessons) {
+      expect(text, intro).toContain(`href="${url}"`);
+      const ids = [...(await (await request.get(url)).text()).matchAll(/data-exercise="([^"]+)"/g)].map(([, id]) => id);
+      expect(count, url).toBe(`0/${new Set(ids).size}`);
+    }
+  }
+});
+
+test("overview: courses in order, planned lessons without a link, each with what the reader has done", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("portfolio-learn", JSON.stringify({ regola: 2, errore: 0, scomparsa: 4 })));
   await open(page, fixture());
   await expect(page.locator("h2 [data-locale='it']")).toHaveText(["Basi", "Visione"]);
@@ -120,8 +195,9 @@ test("overview: courses in order, planned lessons without a link, seen ones mark
   await expect(planned).toContainText("in arrivo");
   await expect(planned.locator("a")).toHaveCount(0);
   await expect(lessons.filter({ hasText: "Una regola" }).getByText("vista")).toBeVisible();
-  // An older version, or none: not marked.
-  await expect(page.locator("[data-seen]:visible")).toHaveCount(1);
+  // An older version, or none: still to see.
+  await expect(lessons.getByText("vista", { exact: true }).locator("visible=true")).toHaveCount(1);
+  await expect(lessons.getByText("da vedere", { exact: true }).locator("visible=true")).toHaveCount(3);
   // The retired lesson is not listed.
   await expect(page.locator('a[href$="/vecchia"]')).toHaveCount(0);
   await toEnglish(page);
@@ -420,16 +496,16 @@ test("a lesson is seen once its end has been reached", async ({ page }) => {
 });
 
 test("a lesson is completed once every exercise has been answered right; until then the index counts them", async ({ page }) => {
-  const url = "/learn/ai/fondamenti/che-cos-e-un-modello", row = page.locator("li.lesson").first();
+  const url = "/learn/ai/fondamenti/che-cos-e-un-modello", row = page.locator(`li.lesson:has(a[href="${url}"])`);
   await open(page, url);
   const ids = await page.locator("[data-exercise]").evaluateAll((all) => [...new Set((all as HTMLElement[]).map(({ dataset }) => dataset.exercise!))]);
   const choice = page.locator('[data-locale="it"] [data-exercise][data-kind="choice"]').first(), last = (await choice.getAttribute("data-exercise"))!;
   // (All the others, on another day.)
   await page.evaluate(([right, of]) => localStorage.setItem("portfolio-learn-exercises", JSON.stringify({ "che-cos-e-un-modello": { version: 1, of, right } })), [ids.filter((id) => id !== last), ids.length] as const);
   await open(page, "/learn/ai");
-  await expect(row.getByText("esercizi giusti:")).toBeVisible();
+  await expect(row.getByText("esercizi completati:")).toBeVisible();
   await expect(row.locator("[data-count]")).toHaveText(`${ids.length - 1}/${ids.length}`);
-  await expect(row.locator("[data-seen]")).toBeHidden();
+  await expect(row.getByText("iniziata")).toBeVisible();
   await open(page, url);
   await expect(page.locator('[data-locale="it"] [data-solved-before]:not([hidden]) > span')).toHaveCount(ids.length - 1);
   // A wrong answer changes nothing, and the right one may come after it.
@@ -440,10 +516,9 @@ test("a lesson is completed once every exercise has been answered right; until t
     await expect(choice.locator(`[data-verdict="${answer}"]`)).toBeVisible();
   }
   await open(page, "/learn/ai");
-  await expect(row.locator("[data-seen]")).toHaveText(/completata/);
   await expect(row.getByText("completata")).toBeVisible();
-  await expect(row.getByText("vista")).toBeHidden();
-  await expect(row.locator("[data-solved]")).toBeHidden();
+  for (const word of ["da vedere", "iniziata", "vista"]) await expect(row.getByText(word, { exact: true })).toBeHidden();
+  await expect(row.locator("[data-count]")).toHaveText(`${ids.length}/${ids.length}`);
 });
 
 for (const [name, spoil] of [
@@ -455,7 +530,7 @@ for (const [name, spoil] of [
     await open(page, fixture(RULE));
     await bring(page, page.locator("[data-lesson-end]"), 200);
     await open(page, fixture());
-    await expect(page.locator("[data-seen]:visible")).toHaveCount(name === "blocked" ? 0 : 1);
+    await expect(page.locator("li.lesson").getByText("vista", { exact: true }).locator("visible=true")).toHaveCount(name === "blocked" ? 0 : 1);
   });
 }
 
@@ -539,7 +614,7 @@ test("without JavaScript the lesson can be read, and a card still opens", async 
 
 test("at 320 px nothing is cut and nothing scrolls sideways", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
-  for (const url of [fixture(), fixture(RULE), fixture(KERNEL), REAL]) for (const english of [false, true]) {
+  for (const url of [fixture(), fixture(RULE), fixture(KERNEL), REAL, "/learn/ai", INTRO]) for (const english of [false, true]) {
     await open(page, url);
     if (english !== ((await page.locator("html").getAttribute("lang")) === "en")) await page.locator(".language-control").click();
     const wide = await scroller(page).evaluate((main) => {
@@ -562,7 +637,7 @@ test("axe passes in both themes, with a card open too", async ({ page }) => {
     const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa", "best-practice"]).analyze();
     expect(violations.map(({ id, nodes }) => ({ id, targets: nodes.map((node) => node.target) })), name).toEqual([]);
   };
-  for (const theme of ["dark", "light"]) for (const url of [fixture(), fixture(RULE), REAL]) {
+  for (const theme of ["dark", "light"]) for (const url of [fixture(), fixture(RULE), REAL, "/learn/ai", INTRO]) {
     await page.addInitScript((value) => localStorage.setItem("portfolio-theme", value), theme);
     await open(page, url);
     await expect(page.locator("html")).toHaveAttribute("data-theme", theme);

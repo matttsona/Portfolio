@@ -10,6 +10,16 @@ const entry = (folder: string, id: string, data: Data): RawEntry => ({ id, file:
 export const course = (id: string, position: number, lessons: string[], extra: Data = {}) =>
   entry("courses", id, { title: both(id), description: both(id), position, lessons, ...extra });
 
+/** The introduction of a course: a group for each argument, lesson ids with what they are for. */
+export const intro = (...groups: Record<string, ReturnType<typeof both>>[]) => ({
+  title: both("intro"),
+  what: [both("what")],
+  where: [{ title: both("place"), text: both("place") }],
+  path: both("path"),
+  groups: groups.map((lessons, n) => ({ title: both(`group ${n}`), text: both(`group ${n}`), lessons })),
+  start: both("start"),
+});
+
 export const concept = (id: string, home: string) => entry("concepts", id, { name: both(id), reminder: both(id), home });
 
 export const lesson = (id: string, extra: Data = {}): RawEntry => ({

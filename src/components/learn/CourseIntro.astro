@@ -1,0 +1,187 @@
+---
+// /learn/ai/<course>, lesson 0 of the course: what it is about, where it is used and what its lessons are for (`intro`
+// in contents/learn/courses/<course>.yaml). Read once the end of the list of lessons has been on screen, or one of them has
+// been opened from here (scripts/learn/progress.ts).
+import { getCatalogue } from "../../contents/learn/query";
+import type { CourseId } from "../../contents/learn/schema";
+import { learn, named } from "../../i18n/pages/learn";
+import Layout from "../../layouts/Layout.astro";
+import Localized from "../manifest/Localized.astro";
+import LessonRef from "./LessonRef.astro";
+
+interface Props {
+  id: CourseId;
+}
+const course = (await getCatalogue()).courses.find(({ id }) => id === Astro.props.id)!;
+const { description, lessons } = course, intro = course.intro!;
+const first = lessons.find(({ url }) => url)!;
+const title = { it: `${intro.title.it} | Matteo Sonaglioni`, en: `${intro.title.en} | Matteo Sonaglioni` };
+---
+
+<Layout title={title} description={description} scroller>
+  <article class="course-intro" data-progress data-read-on data-lesson={intro.id} data-version={1}>
+    <header>
+      <p class="place"><a href="/learn/ai"><Localized {...learn("name")} /></a></p>
+      <h1 data-lesson-title={intro.id}><Localized {...named(intro.title)} /></h1>
+      <Localized as="p" class="lead" {...description} />
+    </header>
+
+    <section aria-labelledby="che-cos-e">
+      <h2 id="che-cos-e"><Localized {...learn("intro.what")} /></h2>
+      <div class="prose">{intro.what.map((paragraph) => <Localized as="p" {...paragraph} />)}</div>
+    </section>
+
+    <section aria-labelledby="dove-si-usa">
+      <h2 id="dove-si-usa"><Localized {...learn("intro.where")} /></h2>
+      <ul class="places">
+        {intro.where.map((place) => <li><h3><Localized {...place.title} /></h3><Localized as="p" {...place.text} /></li>)}
+      </ul>
+    </section>
+
+    <section aria-labelledby="che-cosa-vedremo">
+      <h2 id="che-cosa-vedremo"><Localized {...learn("intro.lessons")} /></h2>
+      <div>
+        <Localized as="p" class="path" {...intro.path} />
+        {intro.groups.map((group) => (
+          <div class="group" data-goes-on>
+            <h3><Localized {...group.title} /></h3>
+            <Localized as="p" class="ask" {...group.text} />
+            <ul>
+              {group.lessons.map(({ lesson, use }) => (
+                <li><span class="n" aria-hidden="true">{lesson.number}</span><div><LessonRef lesson={lesson} /><Localized as="p" {...use} /></div></li>
+              ))}
+            </ul>
+          </div>
+        ))}
+        <div data-lesson-end></div>
+        {intro.later && <Localized as="p" class="later" {...intro.later} />}
+      </div>
+    </section>
+
+    <section aria-labelledby="da-dove-iniziare">
+      <h2 id="da-dove-iniziare"><Localized {...learn("intro.start")} /></h2>
+      <div class="prose">
+        <Localized as="p" {...intro.start} />
+        <a class="go" data-goes-on href={first.url}><Localized {...learn("intro.go")} />: <Localized {...named(first.title)} /></a>
+      </div>
+    </section>
+  </article>
+</Layout>
+
+<style>
+  .course-intro {
+    padding: 3rem clamp(1rem, 3vw, 3rem) 5rem;
+    line-height: 1.6;
+  }
+  .place {
+    margin: 0 0 1rem;
+    font-size: 0.9375rem;
+  }
+  .place a {
+    padding-block: 0.75rem;
+    color: var(--muted);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+  h1 {
+    margin: 0 0 1rem;
+    font-size: clamp(2rem, 1.4rem + 2.4vw, 3rem);
+    font-weight: 400;
+    line-height: 1.1;
+  }
+  .course-intro :global(.lead) {
+    max-width: 60ch;
+    margin: 0 0 3rem;
+    font-size: 1.1875rem;
+    text-wrap: pretty;
+  }
+  section {
+    padding-block: 2.5rem;
+    border-top: 1px solid var(--line);
+  }
+  h2 {
+    margin: 0 0 1.25rem;
+    font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+    font-weight: 400;
+    line-height: 1.2;
+  }
+  h3 {
+    margin: 0 0 0.25rem;
+    font-size: 1.1875rem;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+  .course-intro :global(p) {
+    max-width: 60ch;
+    text-wrap: pretty;
+  }
+  .prose :global(p) {
+    margin: 0 0 1rem;
+    font-size: 1.0625rem;
+  }
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .places {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr));
+    gap: 1.75rem 2.5rem;
+  }
+  .places :global(p),
+  .group :global(p) {
+    margin: 0;
+  }
+  .course-intro :global(.path) {
+    margin: 0 0 2rem;
+    font-size: 1.0625rem;
+  }
+  .group + .group {
+    margin-top: 2.25rem;
+  }
+  .group :global(.ask) {
+    margin-bottom: 0.75rem;
+    color: var(--muted);
+  }
+  .group li {
+    display: grid;
+    grid-template-columns: 2ch minmax(0, 1fr);
+    gap: 0 1.25rem;
+    padding-block: 0.875rem;
+    border-top: 1px solid var(--line);
+  }
+  .n {
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .course-intro :global(.later) {
+    margin: 2.25rem 0 0;
+    color: var(--muted);
+  }
+  .go {
+    display: inline-block;
+    margin-top: 0.5rem;
+    padding: 0.875rem 1.25rem;
+    border: 1px solid var(--foreground);
+    font-weight: 700;
+    line-height: 1.35;
+  }
+  @media (hover: hover) {
+    .go:hover {
+      background: var(--foreground);
+      color: var(--background);
+    }
+  }
+  @media (min-width: 1100px) {
+    section {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+      gap: 0 4rem;
+    }
+    h2 {
+      margin: 0;
+    }
+  }
+</style>

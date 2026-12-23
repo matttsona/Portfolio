@@ -51,9 +51,23 @@ const day = z.preprocess(
 );
 const url = z.url({ protocol: /^https?$/, error: "not a web address: start it with https://" });
 
+/** What opens a course, as its lesson 0: what it is about, where it is used, what the lessons are for. Plain sentences. */
+const introSchema = z.strictObject({
+  title: localized,
+  what: z.array(localized, "not a list: one paragraph for each dash").min(1, "empty: write at least one paragraph"),
+  where: z.array(z.strictObject({ title: localized, text: localized }), "not a list: write title and text for each place").min(1, "empty: write at least one place"),
+  path: localized,
+  /** The lessons by the question they answer, each with what it is for. */
+  groups: z.array(z.strictObject({ title: localized, text: localized, lessons: z.record(id, localized) }), "not a list: write title, text and lessons for each group").min(1, "empty: write at least one group"),
+  later: localized.optional(),
+  start: localized,
+});
+export type Intro = z.infer<typeof introSchema>;
+
 export const courseSchema = z.strictObject({
   title: localized,
   description: localized,
+  intro: introSchema.optional(),
   position: z.number(NUMBER),
   lessons: ids, // in order; a retired lesson stays here, because its old URL comes from this list
   moved: ids.default([]), // lessons that left this course: their old URL redirects

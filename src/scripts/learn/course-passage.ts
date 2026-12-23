@@ -45,7 +45,7 @@ function wayTo(event: TransitionBeforePreparationEvent, to: string): Passage {
     };
   }
   const beside = [...document.querySelectorAll<HTMLAnchorElement>("[data-way] a")].find((link) => path(link.pathname) === to)?.closest<HTMLElement>("[data-way]");
-  const down = to === COURSE || (beside ? beside.dataset.way === "previous" : back);
+  const down = to === COURSE || (beside ? beside.dataset.way !== "next" : back);
   const passage = underPaper(event, { covers: GO, opens: COME, way: down ? -1 : 1 });
   return id === undefined || to !== COURSE ? passage : {
     ...passage,

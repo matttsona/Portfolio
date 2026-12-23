@@ -18,10 +18,11 @@ const { lesson } = Astro.props;
     <span aria-hidden="true">←</span>
     <span><Localized {...learn("backTo")} /> <span data-return-title="it" data-locale="it"></span><span data-return-title="en" data-locale="en"></span></span>
   </a>
-  <p class="place">
+  {/* (data-way: from here one goes back up, scripts/learn/course-passage.ts.) */}
+  <p class="place" data-way="up">
     <a href="/learn/ai"><Localized {...learn("name")} /></a>
     <span class="slash" aria-hidden="true">/</span>
-    <Localized {...named(lesson.course.title)} />
+    {lesson.course.intro ? <a href={lesson.course.intro.url}><Localized {...named(lesson.course.title)} /></a> : <Localized {...named(lesson.course.title)} />}
   </p>
   <h1 data-lesson-title={lesson.id}><Localized {...named(lesson.title)} /></h1>
   <Localized as="p" class="summary" {...lesson.summary} />

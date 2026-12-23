@@ -15,6 +15,7 @@ const { previous, next, course } = Astro.props.lesson;
 <nav class="after" aria-labelledby="lesson-course">
   <h2 id="lesson-course"><Localized {...learn("goOn")} />: <Localized {...named(course.title)} /></h2>
   <ul>
+    {!previous && course.intro && <li data-way="previous"><Localized class="side" {...learn("intro.before")} /><a href={course.intro.url}><Localized {...named(course.intro.title)} /></a></li>}
     {previous && <li data-way="previous"><Localized class="side" {...learn("previous")} /><LessonRef lesson={previous} /></li>}
     {next && <li class="next" data-way="next"><Localized class="side" {...learn("next")} /><LessonRef lesson={next} /></li>}
     <li><a href="/learn/ai"><Localized {...learn("allLessons")} /></a></li>

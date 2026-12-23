@@ -20,12 +20,26 @@ const learnKitSample = {
   },
 };
 
+// In development a page says how long a copy of it is good for: without it Firefox keeps the first one it was given, and
+// shows it after the page has changed. (Long enough for the copy taken while the pointer is on a link. What Vite
+// serves says its own.)
+const freshPages = {
+  name: 'fresh-pages',
+  /** @param {import('vite').ViteDevServer} server */
+  configureServer(server) {
+    server.middlewares.use((_request, response, next) => {
+      response.setHeader('Cache-Control', 'max-age=10, must-revalidate');
+      next();
+    });
+  },
+};
+
 export default defineConfig({
   devToolbar: { enabled: false },
   trailingSlash: 'ignore',
   redirects: { '/': '/home', '/en': '/home', '/curriculum': '/about' },
   vite: {
-    plugins: [tailwindcss(), learnDemos()],
+    plugins: [tailwindcss(), learnDemos(), freshPages],
     // Small files go inside the styles, but for the old .woff: the browsers of today take the .woff2 beside
     // it, and it would only make every page's styles twice as heavy.
     build: { assetsInlineLimit: (file) => (file.endsWith('.woff') ? false : undefined) },

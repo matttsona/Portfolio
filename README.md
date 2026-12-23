@@ -94,6 +94,7 @@ L'ordine delle lezioni è in `courses/<corso>.yaml`; i concetti, con la frase ch
 2. Con `status: draft` la lezione si vede con `npm run dev` e nella build dei test, mai in quella di produzione. `planned` ne mostra solo il titolo nel sommario. Finché nessuna lezione è visibile non ci sono né `/learn/ai` né la casa nel porto.
 3. Con `status: published` la build chiede almeno una fonte, titolo e sommario propri e prerequisiti già pubblicati. Poi si ferma e dà la riga da aggiungere a `published.txt`, l'elenco degli indirizzi usciti online.
 4. Le righe di `published.txt` restano per sempre: i lettori possono aver salvato l'indirizzo. Se una lezione si sposta, cambia nome o viene tolta, la build si ferma e dice come far portare il vecchio indirizzo al nuovo (`moved` nel corso, oppure `status: retired` con `replacedBy`).
+5. `intro` in `courses/<corso>.yaml` è la lezione 0 del corso, `/learn/ai/<corso>`: che cos'è, dove si usa, le lezioni raggruppate per la domanda a cui rispondono. Una lezione pubblicata va messa in un gruppo, con una frase che dice a che cosa serve: se manca, la build si ferma. Un corso senza `intro` parte dalla lezione 1.
 
 Gli errori nei file del corso fermano la build, elencati tutti insieme con il file, il campo e il rimedio.
 

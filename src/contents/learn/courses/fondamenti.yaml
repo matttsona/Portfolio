@@ -4,6 +4,64 @@ title:
 description:
   it: "Da dove partire: che cos’è un modello, da quali dati impara e come si misura quanto sbaglia."
   en: "Where to start: what a model is, which data it learns from, and how its mistakes are measured."
+intro:
+  title: { it: "Introduzione ai fondamenti", en: "Introduction to the foundations" }
+  what:
+    - it: "Un modello è una regola che parte da quello che sai e arriva a una risposta. «Se un messaggio contiene tante cifre, è spam»: è già un modello. La parte interessante è che la regola può trovarla il computer, guardando degli esempi."
+      en: "A model is a rule that starts from what you know and reaches an answer. “If a message has many digits, it is spam”: that is already a model. The interesting part is that the computer can find the rule, by looking at examples."
+    - it: "Qui non studiamo un metodo in particolare, ma quello che vale per tutti: da quali dati si impara, come si misura quanto si sbaglia, e perché un risultato che sembra ottimo a volte non vuol dire niente."
+      en: "Here we do not study one method in particular, but what holds for all of them: which data to learn from, how to measure the mistakes, and why a result that looks excellent sometimes means nothing."
+  where:
+    - title: { it: "Un esame medico", en: "A medical test" }
+      text:
+        it: "Un esame trova quasi tutti i malati, ma dà anche dei falsi allarmi. Quanto deve preoccuparsi chi ha un risultato positivo?"
+        en: "A test finds almost all the people who are ill, but it also gives false alarms. How worried should someone with a positive result be?"
+    - title: { it: "Un filtro per la posta", en: "A mail filter" }
+      text:
+        it: "Bloccare un messaggio importante è peggio che lasciar passare uno spam. Il filtro va regolato su questa differenza."
+        en: "Blocking an important message is worse than letting a spam one through. The filter has to be tuned to that difference."
+    - title: { it: "Le previsioni del tempo", en: "The weather forecast" }
+      text:
+        it: "«Pioggia al 70%» si può controllare: fra tutti i giorni in cui lo hanno detto, dovrebbe aver piovuto circa sette volte su dieci."
+        en: "“70% chance of rain” can be checked: among all the days when they said it, it should have rained about seven times out of ten."
+    - title: { it: "Le notizie sull’AI", en: "News about AI" }
+      text:
+        it: "«Preciso al 99%». Su quali dati? E quanto farebbe chi risponde sempre allo stesso modo?"
+        en: "“99% accurate”. On which data? And how well would someone do by always giving the same answer?"
+  path:
+    it: "Quattro lezioni, tre domande. Tornano in tutti gli altri corsi."
+    en: "Four lessons, three questions. They come back in all the other courses."
+  groups:
+    - title: { it: "Che cosa vuol dire imparare?", en: "What does learning mean?" }
+      text:
+        it: "Passare da una regola scritta a mano a una trovata nei dati."
+        en: "Going from a rule written by hand to one found in the data."
+      lessons:
+        che-cos-e-un-modello:
+          it: "Distinguere due specie di pinguini con una sola misura. Prima scegli tu il numero, poi lo trova il calcolo."
+          en: "Telling two species of penguins apart with a single measure. First you choose the number, then the calculation finds it."
+    - title: { it: "Quanto ci si può fidare?", en: "How far can you trust it?" }
+      text:
+        it: "Un modello si giudica su dati che non ha mai visto, e guardando anche come sbaglia."
+        en: "A model is judged on data it has never seen, and by looking at how it is wrong too."
+      lessons:
+        valutare-un-modello:
+          it: "Tenere da parte degli esempi, per sapere come andrà con quelli nuovi."
+          en: "Setting some examples aside, to know how it will do with new ones."
+        tipi-di-errore:
+          it: "Un falso allarme e un caso mancato non pesano uguale. Come contarli e come scegliere quale evitare."
+          en: "A false alarm and a missed case do not weigh the same. How to count them and how to choose which to avoid."
+    - title: { it: "Come si ragiona quando non si è sicuri?", en: "How do you reason when you are not sure?" }
+      text:
+        it: "Quasi nessuna risposta è certa. Si può dire quanto è probabile."
+        en: "Almost no answer is certain. You can say how probable it is."
+      lessons:
+        probabilita-e-bayes:
+          it: "Cambiare idea nella misura giusta quando arriva un indizio."
+          en: "Changing your mind by the right amount when a clue arrives."
+  start:
+    it: "Dalla prima lezione, in ordine. Non serve saper programmare: bastano le quattro operazioni e le percentuali. Il resto si spiega quando serve."
+    en: "From the first lesson, in order. You do not need to know how to program: the four operations and percentages are enough. The rest is explained when it is needed."
 position: 1
 lessons:
   - che-cos-e-un-modello

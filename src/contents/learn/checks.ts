@@ -107,6 +107,13 @@ export function checkLearn(raw: RawLearn): { learn: CheckedLearn; problems: stri
         report(file, "moved", `"${id}" is still in this course: remove it from moved or from lessons`);
       }
     }
+    // The page that opens the course names every lesson a reader finds in it, once. (A draft may wait.)
+    const named = course.intro?.groups.flatMap((group) => Object.keys(group.lessons));
+    for (const id of new Set(named)) {
+      if (!course.lessons.includes(id)) report(file, "intro.groups", `"${id}" is not a lesson of this course: correct the id or remove it`);
+      else if (named!.indexOf(id) !== named!.lastIndexOf(id)) report(file, "intro.groups", `"${id}" is in more than one group: keep one`);
+    }
+    if (named) for (const id of course.lessons) if (lessons.get(id)?.status === "published" && !named.includes(id)) report(file, "intro.groups", `"${id}" is published and in no group: say there what it is for`);
   }
   for (const [id, file] of lessonFile) {
     const places = listedIn.get(id) ?? [];

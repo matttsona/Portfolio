@@ -2,7 +2,7 @@
 // The course as the pages see it. Everything that can be derived is derived here: numbers, neighbours,
 // where a lesson is used, redirects. No Astro runtime: also run by `node --test`.
 import { addressOf, checkLearn, currentLesson } from "./checks.ts";
-import type { ConceptId, CourseId, LessonData, LessonId, Localized, RawLearn, Source } from "./schema.ts";
+import type { ConceptId, CourseId, Intro, LessonData, LessonId, Localized, RawLearn, Source } from "./schema.ts";
 
 /** A link to a lesson. `url` is null when the lesson is planned: show it as "in arrivo", not as a link. */
 export interface LessonLink {
@@ -21,7 +21,7 @@ export interface Term {
 export interface Lesson extends LessonLink {
   summary: Localized;
   status: "planned" | "draft" | "published";
-  course: { id: CourseId; title: Localized };
+  course: { id: CourseId; title: Localized; intro: LessonLink | null };
   number: number; // position among the course's visible lessons, 1-based
   previous: LessonLink | null;
   next: LessonLink | null;
@@ -32,6 +32,7 @@ export interface Lesson extends LessonLink {
   // A planned lesson may not have these yet.
   version?: number;
   minutes?: number;
+  exercises: number;
   sources: Source[];
   checked?: string; // 2026-12-31
 }
@@ -40,6 +41,8 @@ export interface Course {
   id: CourseId;
   title: Localized;
   description: Localized;
+  /** Its lesson 0, on a page of its own. Only the lessons to show, and the groups that have some. */
+  intro: (LessonLink & Omit<Intro, "groups"> & { groups: { title: Localized; text: Localized; lessons: { lesson: Lesson; use: Localized }[] }[] }) | null;
   lessons: Lesson[];
 }
 
@@ -54,7 +57,7 @@ export interface Catalogue {
   courses: Course[]; // only the courses with something to show
   lesson(id: LessonId): Lesson; // throws for an id that is unknown, retired or hidden
   concept(id: ConceptId): Concept; // throws for an unknown id
-  title(id: LessonId): Pick<Lesson, "id" | "title" | "url" | "course">; // of any lesson a text names; no url for a draft in production
+  title(id: LessonId): LessonLink & { course: { id: CourseId; title: Localized } }; // of any lesson a text names; no url for a draft in production
   redirects: { from: string; to: string }[];
   stale(today: string): LessonId[]; // checked over a year before `today` (2026-12-31)
 }
@@ -86,12 +89,16 @@ export function buildCatalogue(raw: RawLearn, options: { drafts: boolean }): Cat
 
   // First the lessons on their own, then the links between them.
   const lessons = new Map<LessonId, Lesson>();
-  const courses = sorted.flatMap(([id, { title, description, lessons: ids }]): Course[] => {
+  const courses = sorted.flatMap(([id, { title, description, intro, lessons: ids }]): Course[] => {
     const own: Lesson[] = [];
+    // It opens only where there is something to read.
+    const opens = intro && ids.map((lesson) => data.get(lesson)!).some((lesson) => isVisible(lesson) && lesson.status !== "planned");
+    // (Not an id a lesson may have: what the reader has seen is kept under it, with that of the lessons.)
+    const opening = opens ? { id: `intro:${id}`, title: intro.title, url: `/learn/ai/${id}` } : null;
     for (const lessonId of ids) {
       const lesson = data.get(lessonId)!;
       if (!isVisible(lesson)) continue;
-      const course = { id, title };
+      const course = { id, title, intro: opening };
       own.push({
         id: lessonId,
         title: lesson.title,
@@ -108,12 +115,17 @@ export function buildCatalogue(raw: RawLearn, options: { drafts: boolean }): Cat
         evolution: { previous: null, next: [] },
         version: lesson.version,
         minutes: lesson.minutes,
+        exercises: exercisesIn(raw.files, lessonId),
         sources: lesson.sources ?? [],
         checked: lesson.checked,
       });
     }
     for (const lesson of own) lessons.set(lesson.id, lesson);
-    return own.length > 0 ? [{ id, title, description, lessons: own }] : [];
+    if (own.length === 0) return [];
+    const groups = (opens ? intro.groups : [])
+      .map((group) => ({ ...group, lessons: own.filter((lesson) => lesson.id in group.lessons).map((lesson) => ({ lesson, use: group.lessons[lesson.id] })) }))
+      .filter((group) => group.lessons.length > 0);
+    return [{ id, title, description, intro: opens && opening ? { ...intro, ...opening, groups } : null, lessons: own }];
   });
 
   /** The visible lesson an id leads to today, after any replacement. */
@@ -172,6 +184,12 @@ export function buildCatalogue(raw: RawLearn, options: { drafts: boolean }): Cat
       return [...lessons.values()].filter(({ url, checked }) => url && checked && checked < yearAgo).map(({ id }) => id);
     },
   };
+}
+
+/** How many exercises a lesson has: each is written once in each language. */
+function exercisesIn(files: RawLearn["files"], lesson: LessonId): number {
+  const text = files.find((file) => file.lesson === lesson && file.path === "it.mdx")?.body ?? "";
+  return new Set([...text.matchAll(/<Exercise\s[^>]*?\bid="([^"]+)"/g)].map(([, id]) => id)).size;
 }
 
 /** Whether there is anything to read: without it the course has no page and no house in the harbour. */

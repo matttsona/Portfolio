@@ -1,0 +1,11 @@
+---
+// The page that opens a course: only for the courses that have an introduction and a lesson to read.
+import CourseIntro from "../../../../components/learn/CourseIntro.astro";
+import { getCatalogue } from "../../../../contents/learn/query";
+
+export async function getStaticPaths() {
+  return (await getCatalogue()).courses.filter(({ intro }) => intro).map(({ id }) => ({ params: { course: id } }));
+}
+---
+
+<CourseIntro id={Astro.params.course} />

@@ -455,7 +455,7 @@ test("reduced motion: every page simply changes, and the row left is still in si
   const last = page.locator("a[data-lesson-title]").last(), url = (await last.getAttribute("href"))!;
   await last.click();
   await on(page, url);
-  await page.locator(".head .place a").click();
+  await page.locator(`.head .place a[href="${INDEX}"]`).click();
   await on(page, INDEX);
   await expect(titleAt(page, url)).toBeInViewport();
   expect(await seen(page)).toMatchObject({ layers: 0, openings: 0 });

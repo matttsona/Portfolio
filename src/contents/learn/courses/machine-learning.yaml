@@ -4,6 +4,93 @@ title:
 description:
   it: "I metodi che imparano dai dati in tabella, e come uno nasce dai limiti dell’altro."
   en: "Methods that learn from tables of data, and how one grows out of the limits of another."
+intro:
+  title: { it: "Introduzione al machine learning", en: "Introduction to machine learning" }
+  what:
+    - it: "Machine learning vuol dire apprendimento automatico. Invece di scrivere la regola, dai al computer degli esempi e un modo di misurare gli errori. Lui cerca la regola che sbaglia meno."
+      en: "Machine learning means that you do not write the rule. You give the computer some examples and a way to measure mistakes, and it looks for the rule that makes the fewest."
+    - it: "Prendi lo spam. Potresti scrivere a mano un elenco di parole sospette, ma chi lo manda cambierebbe parole. Oppure gli dai migliaia di messaggi già divisi in spam e buoni, e lasci che trovi da solo quali parole contano. Quando lo spam cambia, gli dai messaggi nuovi."
+      en: "Take spam. You could write a list of suspicious words by hand, but whoever sends it would change words. Or you give the computer thousands of messages already sorted into spam and good ones, and let it find which words matter. When spam changes, you give it new messages."
+    - it: "In questo corso i dati stanno quasi sempre in una tabella: ogni riga è un caso, ogni colonna una cosa che ne sai. Per immagini, suoni e testi lunghi oggi si usano soprattutto le reti neurali. Partono dalle stesse idee."
+      en: "In this course the data are almost always in a table: each row is a case, each column something you know about it. For images, sounds and long texts people now mostly use neural networks. They start from the same ideas."
+  where:
+    - title: { it: "Banche", en: "Banks" }
+      text:
+        it: "Riconoscere un pagamento sospetto fra moltissimi normali, abbastanza in fretta da poterlo fermare."
+        en: "Spotting a suspicious payment among a great many normal ones, quickly enough to stop it."
+    - title: { it: "Medicina", en: "Medicine" }
+      text:
+        it: "Stimare il rischio di una malattia da età, esami e abitudini, per decidere chi controllare prima."
+        en: "Estimating the risk of an illness from age, tests and habits, to decide who to check first."
+    - title: { it: "Negozi e servizi", en: "Shops and services" }
+      text:
+        it: "Prevedere quanto si venderà domani, o quante biciclette serviranno in una città."
+        en: "Predicting how much will be sold tomorrow, or how many bikes a city will need."
+    - title: { it: "Industria", en: "Industry" }
+      text:
+        it: "Capire dai sensori che una macchina sta per guastarsi, prima che si fermi."
+        en: "Telling from the sensors that a machine is about to break down, before it stops."
+    - title: { it: "Ricerca", en: "Research" }
+      text:
+        it: "Trovare gruppi di stelle, di cellule o di persone a cui nessuno aveva ancora dato un nome."
+        en: "Finding groups of stars, cells or people that nobody had named yet."
+  path:
+    it: "Nessun metodo vince sempre. Per questo li vediamo uno alla volta, ognuno con i suoi limiti: spesso una lezione nasce da qualcosa che il metodo di prima non sapeva fare. La domanda da farsi all’inizio è che tipo di risposta ti serve."
+    en: "No method always wins. That is why we see them one at a time, each with its limits: often a lesson grows out of something the method before could not do. The question to ask first is what kind of answer you need."
+  groups:
+    - title: { it: "Quanto?", en: "How much?" }
+      text:
+        it: "La risposta è un numero: un prezzo, una temperatura, quante biciclette. Si chiama regressione."
+        en: "The answer is a number: a price, a temperature, how many bikes. It is called regression."
+      lessons:
+        regressione-lineare:
+          it: "Una retta fra quello che sai e quello che vuoi prevedere. Il punto di partenza."
+          en: "A straight line between what you know and what you want to predict. The place to begin."
+        discesa-del-gradiente:
+          it: "Non è un modello: è il modo di trovarne i numeri un passo alla volta. Lo usano anche le reti neurali."
+          en: "It is not a model: it is the way to find a model’s numbers one step at a time. Neural networks use it too."
+    - title: { it: "Quanto o quale, una domanda alla volta", en: "How much or which, one question at a time" }
+      text:
+        it: "Gli alberi fanno domande in fila, come in un indovinello. Possono rispondere con un numero o con una scelta."
+        en: "Trees ask questions in a row, as in a guessing game. They can answer with a number or with a choice."
+      lessons:
+        albero-decisionale:
+          it: "Un solo albero: si legge a occhio, ma cambia molto se cambiano i dati."
+          en: "A single tree: you can read it at a glance, but it changes a lot when the data change."
+        foresta-casuale:
+          it: "Tanti alberi diversi che votano. Più stabile di uno solo, meno facile da leggere."
+          en: "Many different trees that vote. Steadier than a single one, harder to read."
+        gradient-boosting:
+          it: "Alberi piccoli in fila, ognuno corregge i precedenti. Sulle tabelle è spesso fra i più precisi."
+          en: "Small trees in a row, each correcting the ones before. On tables it is often among the most accurate."
+    - title: { it: "Quale?", en: "Which one?" }
+      text:
+        it: "La risposta è una scelta: spam o buono, questa specie o quell’altra. Si chiama classificazione."
+        en: "The answer is a choice: spam or good, this species or that one. It is called classification."
+      lessons:
+        naive-bayes:
+          it: "Conta le parole e somma gli indizi. Semplice e molto veloce."
+          en: "It counts the words and adds up the clues. Simple and very fast."
+        regressione-logistica:
+          it: "Un peso per ogni misura, e in uscita una probabilità. Spesso è la prima cosa da provare."
+          en: "A weight for each measure, and a probability at the end. It is often the first thing to try."
+        knn:
+          it: "Guarda i casi più simili già visti e risponde come loro."
+          en: "It looks at the most similar cases already seen and answers as they do."
+    - title: { it: "Quali stanno insieme?", en: "Which ones belong together?" }
+      text:
+        it: "Qui nessuno ha scritto la risposta giusta sugli esempi: i gruppi vanno scoperti. Si chiama clustering."
+        en: "Here nobody has written the right answer on the examples: the groups have to be discovered. It is called clustering."
+      lessons:
+        k-means:
+          it: "Divide i casi in gruppi, ognuno intorno a un centro. Quanti gruppi, lo scegli tu."
+          en: "It splits the cases into groups, each around a centre. How many groups is up to you."
+  later:
+    it: "Arriveranno anche le macchine a vettori di supporto (SVM), altri modi di trovare gruppi e i confronti fra metodi sugli stessi dati."
+    en: "Support vector machines (SVM), other ways to find groups and comparisons between methods on the same data are on their way too."
+  start:
+    it: "Dalla prima lezione, in ordine. Prima conviene aver letto nei Fondamenti «Che cos’è un modello» e «Valutare un modello»: qui si danno per noti."
+    en: "From the first lesson, in order. It is best to have read “What a model is” and “Evaluating a model” in the Foundations first: here they are taken as known."
 position: 3
 lessons:
   - regressione-lineare

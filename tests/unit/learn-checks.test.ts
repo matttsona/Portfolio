@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { buildCatalogue, LearnError } from "../../src/contents/learn/catalogue.ts";
 import { TEMPLATE } from "../../src/contents/learn/template.ts";
 import type { RawLearn } from "../../src/contents/learn/schema.ts";
-import { both, concept, course, edit, file, lesson, list, place, sample, setText, texts } from "./learn-helpers.ts";
+import { both, concept, course, edit, file, intro, lesson, list, place, sample, setText, texts } from "./learn-helpers.ts";
 
 function problems(change: (raw: RawLearn) => void): string[] {
   const raw = sample();
@@ -26,6 +26,22 @@ const choice = (id: string, options: string) => `<Exercise id="${id}" kind="choi
 
 const cases: [name: string, change: (raw: RawLearn) => void, expected: string[]][] = [
   ["the sample is valid", () => {}, []],
+
+  // The introduction of a course
+  [
+    "an introduction that names every published lesson once (a planned one may wait)",
+    (raw) => edit(raw, "courses", "base", { intro: intro({ model: both("a") }, { error: both("b") }) }),
+    [],
+  ],
+  [
+    "an introduction with a lesson of another course, one named twice and one forgotten",
+    (raw) => edit(raw, "courses", "vision", { intro: intro({ image: both("a"), model: both("b") }, { image: both("c") }) }),
+    [
+      'courses/vision.yaml · intro.groups · "image" is in more than one group: keep one',
+      'courses/vision.yaml · intro.groups · "model" is not a lesson of this course: correct the id or remove it',
+      'courses/vision.yaml · intro.groups · "cnn" is published and in no group: say there what it is for',
+    ],
+  ],
 
   // Fields
   [

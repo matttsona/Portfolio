@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { buildCatalogue, lessonPaths, type Catalogue, type Lesson } from "../../src/contents/learn/catalogue.ts";
 import type { RawLearn } from "../../src/contents/learn/schema.ts";
-import { both, concept, course, edit, file, lesson, list, place, sample, setText, texts } from "./learn-helpers.ts";
+import { both, concept, course, edit, file, intro, lesson, list, place, sample, setText, texts } from "./learn-helpers.ts";
 
 function build(change: (raw: RawLearn) => void = () => {}, drafts = false): Catalogue {
   const raw = sample();
@@ -229,6 +229,42 @@ test("the pages to build: readable lessons and redirects, nothing for planned on
   assert.deepEqual(paths[0], { params: { course: "base", lesson: "model" }, props: { id: "model" } });
   assert.deepEqual(paths.at(-1), { params: { course: "vision", lesson: "cnn" }, props: { redirect: "/learn/ai/series/cnn" } });
   assert.ok(!paths.some((path) => path.params.lesson === "tree"));
+});
+
+test("a course may open with an introduction: a page of its own, with what each lesson to show is for", () => {
+  const introduce = (raw: RawLearn) => edit(raw, "courses", "base", { intro: intro({ model: both("start") }, { tree: both("later"), error: both("then") }) });
+  const [base, vision] = build(introduce).courses;
+  const link = { id: "intro:base", title: both("intro"), url: "/learn/ai/base" };
+  assert.partialDeepStrictEqual(base.intro, link);
+  assert.deepEqual(base.intro!.groups.map(({ lessons }) => lessons.map(({ lesson, use }) => [lesson.id, use.it])), [[["model", "start"]], [["error", "then"], ["tree", "later"]]]);
+  assert.ok(base.lessons.every((item) => item.course.intro?.url === link.url));
+  assert.equal(base.lessons[0].number, 1); // the introduction is the 0
+  assert.deepEqual([vision.intro, vision.lessons[0].course.intro], [null, null]);
+  // A hidden draft leaves its group, and an empty group goes with it.
+  const draft = (raw: RawLearn) => {
+    introduce(raw);
+    raw.courses.find(({ id }) => id === "base")!.data = { ...course("base", 1, ["model", "error", "tree", "fresh"]).data as object, intro: intro({ model: both("a"), error: both("b") }, { fresh: both("c") }) };
+    raw.lessons.push(lesson("fresh", { status: "draft" }));
+    raw.files.push(...texts("fresh"));
+  };
+  assert.equal(build(draft).courses[0].intro!.groups.length, 1);
+  assert.equal(build(draft, true).courses[0].intro!.groups.length, 2);
+});
+
+test("nothing to read, no introduction", () => {
+  const { courses } = build((raw) => {
+    raw.courses.push(course("later", 4, ["idea"], { intro: intro({ idea: both("a") }) }));
+    raw.lessons.push({ ...lesson("idea"), data: { title: both("idea"), summary: both("idea"), status: "planned" } });
+  });
+  assert.deepEqual([courses[3].id, courses[3].intro], ["later", null]);
+});
+
+test("a lesson knows how many exercises it has, each counted once", () => {
+  const ask = (id: string) => `<Exercise id="${id}" kind="choice" options={[{ id: "y", text: "yes", right: true }, { id: "n", text: "no" }]}>\nQ\n</Exercise>\n\n`;
+  const lessons = all(build((raw) => {
+    for (const path of ["it.mdx", "en.mdx"]) setText(raw, "error", path, `## Uno\n\n${ask("a")}${ask("b")}`);
+  }));
+  assert.deepEqual([lessons.get("error")!.exercises, lessons.get("model")!.exercises], [2, 0]);
 });
 
 test("lessons checked over a year ago", () => {

@@ -4,6 +4,58 @@ title:
 description:
   it: "Far ragionare una macchina con quello che le diciamo noi: fatti, regole e la ricerca di una risposta."
   en: "Making a machine reason from what we tell it: facts, rules and the search for an answer."
+intro:
+  title: { it: "Introduzione all’AI simbolica", en: "Introduction to symbolic AI" }
+  what:
+    - it: "Qui la macchina non impara da esempi. Siamo noi a dirle che cosa è vero e quali regole valgono, scritte con simboli: parole e segni che per noi hanno un significato. Lei li combina, e arriva a conclusioni che nessuno le ha scritto."
+      en: "Here the machine does not learn from examples. We are the ones who tell it what is true and which rules hold, written with symbols: words and signs that mean something to us. It combines them, and reaches conclusions that nobody wrote for it."
+    - it: "È stata la strada principale dell’AI per decenni, dagli anni Cinquanta agli anni Ottanta. Il suo pregio è che ogni risposta si può spiegare, passaggio per passaggio."
+      en: "It was the main road of AI for decades, from the Fifties to the Eighties. Its strength is that every answer can be explained, step by step."
+    - it: "Il suo limite è che qualcuno deve saper scrivere le regole. Per calcolare una tassa si può fare. Per riconoscere un gatto in una foto, provaci: è da lì che nasce il machine learning."
+      en: "Its limit is that someone has to be able to write the rules. To work out a tax it can be done. To recognise a cat in a photo, try it: that is where machine learning comes in."
+  where:
+    - title: { it: "Orari e turni", en: "Timetables and shifts" }
+      text:
+        it: "Aule, insegnanti, classi: un programma cerca un orario che rispetti tutti i vincoli insieme."
+        en: "Rooms, teachers, classes: a program looks for a timetable that respects all the constraints at once."
+    - title: { it: "Navigatori", en: "Route planners" }
+      text:
+        it: "Trovare la strada più corta fra due punti senza guardare tutte le strade che esistono."
+        en: "Finding the shortest road between two points without looking at every road there is."
+    - title: { it: "Giochi", en: "Games" }
+      text:
+        it: "Provare in anticipo le mosse e le risposte dell’avversario. Con questa idea, nel 1997, il computer Deep Blue batté il campione del mondo di scacchi."
+        en: "Trying moves and the opponent’s replies in advance. With this idea, in 1997, the computer Deep Blue beat the world chess champion."
+    - title: { it: "Regole già scritte", en: "Rules already written" }
+      text:
+        it: "Tasse, sconti, requisiti per un contributo: se la regola è in una legge, non serve impararla dagli esempi. Basta applicarla."
+        en: "Taxes, discounts, who can get a grant: if the rule is in a law, there is no need to learn it from examples. You only have to apply it."
+  path:
+    it: "Due idee, una dopo l’altra: prima come si ricava una risposta da ciò che si sa, poi come si cerca quando le possibilità sono troppe."
+    en: "Two ideas, one after the other: first how to draw an answer from what is known, then how to search when there are too many possibilities."
+  groups:
+    - title: { it: "Che cosa segue da quello che so?", en: "What follows from what I know?" }
+      text:
+        it: "Dai fatti e dalle regole alle conclusioni."
+        en: "From facts and rules to conclusions."
+      lessons:
+        fatti-e-regole:
+          it: "Scrivere quello che sai in Prolog, fare una domanda e seguire il ragionamento della macchina."
+          en: "Writing what you know in Prolog, asking a question and following the machine’s reasoning."
+    - title: { it: "Quale strada porta alla soluzione?", en: "Which way leads to the solution?" }
+      text:
+        it: "Provarle tutte costa troppo: conta l’ordine in cui si guardano."
+        en: "Trying them all costs too much: what matters is the order you look at them in."
+      lessons:
+        ricerca:
+          it: "Da Dijkstra ad A*: esplorare prima le strade che promettono di più, e trovare comunque la più corta."
+          en: "From Dijkstra to A*: exploring first the ways that promise most, and still finding the shortest."
+  later:
+    it: "Arriveranno anche i giochi contro un avversario e i problemi con tanti vincoli, come il sudoku."
+    en: "Games against an opponent and problems with many constraints, such as sudoku, are on their way too."
+  start:
+    it: "Dalla prima lezione. Se non l’hai già fatto, leggi prima «Che cos’è un modello», nei Fondamenti: serve per vedere la differenza fra imparare una regola e riceverla."
+    en: "From the first lesson. If you have not done so yet, read “What a model is” in the Foundations first: it helps to see the difference between learning a rule and being given one."
 position: 2
 lessons:
   - fatti-e-regole

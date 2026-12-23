@@ -1,7 +1,7 @@
 ---
-// /learn/ai: the courses in order, each with its lessons. Planned lessons are named, not linked; the ones already
-// seen, or completed, are marked by scripts/learn/progress.ts. A lesson's title goes to its page and comes back (data-lesson-title,
-// scripts/learn/course-passage.ts).
+// /learn/ai: the courses in order, each with its introduction and its lessons. Planned lessons are
+// named, not linked; scripts/learn/progress.ts says which are to see, started, seen or completed. A lesson's title goes
+// to its page and comes back (data-lesson-title, scripts/learn/course-passage.ts). Lesson 0 is the course's introduction.
 import { getCatalogue } from "../../contents/learn/query";
 import { learn, named } from "../../i18n/pages/learn";
 import Layout from "../../layouts/Layout.astro";
@@ -31,6 +31,16 @@ const title = { it: `${name.it} | Matteo Sonaglioni`, en: `${name.en} | Matteo S
             <Localized as="p" {...course.description} />
           </div>
           <ol>
+            {course.intro && (
+              <li class="lesson" data-pressed-whole>
+                <span class="n">0</span>
+                <div>
+                  <h3><a href={course.intro.url} data-lesson-title={course.intro.id}><Localized {...named(course.intro.title)} /></a></h3>
+                  <Localized as="p" {...learn("intro.summary")} />
+                  <p class="facts"><Marks lesson={course.intro.id} version={1} words="read" /></p>
+                </div>
+              </li>
+            )}
             {course.lessons.map((lesson) => (
               <li class:list={["lesson", { planned: !lesson.url }]} data-pressed-whole>
                 <span class="n">{lesson.number}</span>
@@ -41,7 +51,7 @@ const title = { it: `${name.it} | Matteo Sonaglioni`, en: `${name.en} | Matteo S
                     {!lesson.url && <Localized {...learn("planned")} />}
                     {lesson.url && <span>{lesson.minutes} <Localized {...learn("minutes")} /></span>}
                     {lesson.status === "draft" && <Localized {...learn("draft")} />}
-                    {lesson.url && <Marks lesson={lesson.id} version={lesson.version} />}
+                    {lesson.url && <Marks lesson={lesson.id} version={lesson.version!} of={lesson.exercises} />}
                   </p>
                 </div>
               </li>

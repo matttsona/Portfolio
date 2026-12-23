@@ -1,26 +1,37 @@
 ---
 // What the reader has done of a lesson, written by scripts/learn/progress.ts: "seen", or "completed" once every
-// exercise has been answered right; and how many have, while some are missing. Out of sight until it has something to say.
+// exercise has been answered right; and how many have, while some are missing. Out of sight until it has something to
+// say; with `of` (how many exercises the lesson has: the index) it always says where the reader is, from "to see" on.
+// With words="read", for an introduction, only whether it has been read.
 import { learn } from "../../i18n/pages/learn";
 import Localized from "../manifest/Localized.astro";
 
 interface Props {
   lesson: string;
   version: number;
+  of?: number;
+  words?: "read";
 }
-const { lesson, version } = Astro.props;
+const { lesson, version, of, words } = Astro.props;
+const always = of !== undefined || words;
 ---
 
 <span class="mark" data-seen={lesson} data-version={version} hidden>
-  <span data-mark="seen"><Localized {...learn("seen")} /></span>
+  {always && <span data-mark="todo"><Localized {...learn(words ? "unread" : "todo")} /></span>}
+  {of !== undefined && <span data-mark="started" hidden><Localized {...learn("started")} /></span>}
+  <span data-mark="seen"><Localized {...learn(words ? "read" : "seen")} /></span>
   <span data-mark="completed" hidden><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2.5 9.5 7 14 15.5 4" /></svg><Localized {...learn("completed")} /></span>
 </span>
-<span class="count" data-solved={lesson} data-version={version} hidden><Localized {...learn("solved")} /> <span data-count></span></span>
+{!words && <span class="count" data-solved={lesson} data-version={version} data-of={of} hidden><Localized {...learn("solved")} /> <span data-count></span></span>}
 
 <style>
   .mark {
     color: var(--right);
     font-weight: 700;
+  }
+  .mark:has(:is([data-mark="todo"], [data-mark="started"]):not([hidden])) {
+    color: var(--muted);
+    font-weight: 400;
   }
   .count {
     color: var(--muted);
