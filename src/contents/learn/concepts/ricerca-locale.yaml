@@ -1,0 +1,7 @@
+name:
+  it: "Ricerca locale"
+  en: "Local search"
+reminder:
+  it: "Partire da una soluzione qualsiasi e cambiarla poco alla volta, tenendo i cambiamenti che la migliorano."
+  en: "Starting from any solution and changing it a little at a time, keeping the changes that improve it."
+home: ricerca-locale

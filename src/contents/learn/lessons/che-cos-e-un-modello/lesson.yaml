@@ -1,6 +1,9 @@
 title:
   it: Che cos’è un modello
   en: What a model is
+short:
+  it: Un modello
+  en: A model
 summary:
   it: Da una regola scritta a mano a una regola che impara il suo numero dai dati.
   en: From a rule written by hand to a rule that learns its number from data.

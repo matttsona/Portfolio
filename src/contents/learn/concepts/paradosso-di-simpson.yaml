@@ -1,0 +1,7 @@
+name:
+  it: "Paradosso di Simpson"
+  en: "Simpson’s paradox"
+reminder:
+  it: "Una differenza che c’è in ogni gruppo e sparisce, o si rovescia, quando i gruppi si sommano."
+  en: "A difference that is there in every group and disappears, or turns around, when the groups are added up."
+home: dati-che-ingannano

@@ -29,7 +29,9 @@ async function open(page: Page, map = true) {
 const node = (page: Page, id: string) => page.locator(`[data-node="${id}"]`);
 const panel = (page: Page, id: string) => page.locator(`[data-panel-of="${id}"]`);
 const word = (page: Page, id: string) => page.locator(`[data-word-of="${id}"]`);
-const rows = (page: Page) => page.locator("li.lesson:visible:has([data-solved])");
+/** The lessons in the list, without the opening of each course. */
+const LESSON = 'li.lesson:not([data-row^="intro:"])';
+const rows = (page: Page) => page.locator(`${LESSON}:visible`);
 const placeOf = (page: Page, id: string) => node(page, id).evaluate((el) => {
   const box = el.getBoundingClientRect(), stage = el.closest("[data-stage]")!.getBoundingClientRect();
   return { x: box.x + box.width / 2 - stage.x, y: box.y + box.height / 2 - stage.y };
@@ -55,7 +57,7 @@ test("every lesson of the list is on the map, with what the reader has done", as
     localStorage.setItem("portfolio-learn-exercises", JSON.stringify({ knn: { version: 99, of: 5, right: ["a"] }, "k-means": { version: 99, of: 1, right: ["a"] } }));
   });
   await open(page, false);
-  const listed = await page.locator("li.lesson:has([data-solved])").evaluateAll((all) => all.map((row) => (row as HTMLElement).dataset.row));
+  const listed = await page.locator(LESSON).evaluateAll((all) => all.map((row) => (row as HTMLElement).dataset.row));
   await page.locator('[data-view="map"]').click();
   await expect(page.locator("[data-list]")).toBeHidden();
   await expect(page.locator("[data-node]:visible")).toHaveCount(listed.length);
@@ -329,14 +331,16 @@ test("search: titles and words, in the list and on the map", async ({ page }) =>
 
 test("the parts of a course: over their lessons, found by the search, those still to come only in the whole list", async ({ page }) => {
   await open(page, false);
-  const first = page.locator('[data-course="fondamenti"]'), parts = first.locator(".part:visible");
-  await expect(parts).toHaveText(["Modelli ed errori", "La matematica che serve", /^Teoria dell’apprendimento\s*in arrivo$/, /^I dati\s*in arrivo$/], { useInnerText: true });
-  await expect(first.locator("[data-topic]").first().locator("li.lesson")).toHaveCount(4);
+  const topics = page.locator("[data-topic]:has([data-part])"), parts = page.locator(".part:visible"), whole = await parts.count(), empty = topics.filter({ hasNot: page.locator("li.lesson") });
+  expect(await empty.count()).toBeGreaterThan(0);
+  // "In arrivo" is said once: over a part without lessons, or on each lesson of it.
+  for (const topic of await topics.all()) await expect(topic.locator(".part .when")).toHaveCount((await topic.locator("li.lesson").count()) ? 0 : 1);
+  const maths = page.locator('[data-course="fondamenti"] [data-topic]').nth(1);
   await page.locator("[data-search]").fill("matematica");
   await expect(parts).toHaveText(["La matematica che serve"], { useInnerText: true });
-  await expect(rows(page)).toHaveCount(await first.locator("[data-topic]").nth(1).locator("li.lesson").count());
+  await expect(rows(page)).toHaveCount(await maths.locator("li.lesson").count());
   await page.locator("[data-clear]").click();
-  await expect(parts).toHaveCount(4);
+  await expect(parts).toHaveCount(whole);
 });
 
 test("on a wide stage every lesson has its name, clear of the others and of their marks", async ({ page, isMobile }) => {
@@ -351,6 +355,32 @@ test("on a wide stage every lesson has its name, clear of the others and of thei
   })).toEqual([]);
   // The whole of a title said in short: beside the map, and for who does not see it.
   await expect(node(page, "bias-e-varianza")).toHaveAccessibleName(/^Bias e varianza: da dove viene l’errore/);
+});
+
+test("the lessons a filter leaves in come closer, each with its name; without filters the map is whole again", async ({ page, isMobile }) => {
+  test.skip(isMobile, "On a phone there is room for some of them: the others come with the zoom.");
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await open(page);
+  const gap = async () => {
+    const [a, b] = [await placeOf(page, "fatti-e-regole"), await placeOf(page, "ricerca")];
+    return Math.hypot(a.x - b.x, a.y - b.y);
+  };
+  const before = await gap(), course = page.locator('[data-filter="course"][data-value="ai-simbolica"]');
+  await course.press("Enter");
+  await expect.poll(gap).toBeGreaterThan(before * 1.2);
+  await expect(page.locator("[data-node][data-quiet]:not([data-out])")).toHaveCount(0);
+  const stage = (await page.locator("[data-stage]").boundingBox())!;
+  for (const mark of await page.locator("[data-node]:not([data-out]) .course-mark").all()) {
+    const box = (await mark.boundingBox())!;
+    expect(box.x > stage.x && box.x + box.width < stage.x + stage.width && box.y > stage.y && box.y + box.height < stage.y + stage.height).toBe(true);
+  }
+  // Farther than that: all of the map, with the others.
+  for (let i = 0; i < 6; i++) await page.locator('[data-by="0.74"]').press("Enter");
+  await expect.poll(gap).toBeLessThan(before * 1.02);
+  await page.locator('[data-by="0"]').press("Enter");
+  await expect.poll(gap).toBeGreaterThan(before * 1.2);
+  await course.press("Enter");
+  await expect.poll(gap).toBeLessThan(before * 1.02);
 });
 
 test("filters: by course and by progress, kept on the way to a lesson and back", async ({ page }) => {

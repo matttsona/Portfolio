@@ -1,6 +1,9 @@
 title:
   it: "Perché si può imparare dagli esempi"
   en: "Why learning from examples works"
+short:
+  it: Imparare dagli esempi
+  en: Learning from examples
 summary:
   it: "Una regola che va bene sui casi visti andrà bene anche su quelli nuovi? Quasi sempre sì, se gli esempi sono abbastanza e le regole provate non sono troppe."
   en: "Will a rule that works on the cases seen also work on new ones? Almost always, if there are enough examples and not too many rules were tried."

@@ -1,0 +1,7 @@
+name:
+  it: "Concatenazione in avanti"
+  en: "Forward chaining"
+reminder:
+  it: "Partire dai fatti e applicare le regole finché non ne escono di nuovi."
+  en: "Starting from the facts and applying the rules until no new ones come out."
+home: sistemi-esperti

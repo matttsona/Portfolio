@@ -1,0 +1,7 @@
+name:
+  it: "Base di conoscenza"
+  en: "Knowledge base"
+reminder:
+  it: "I fatti e le regole di un sistema esperto, tenuti separati dal programma che li usa."
+  en: "The facts and the rules of an expert system, kept apart from the program that uses them."
+home: sistemi-esperti
