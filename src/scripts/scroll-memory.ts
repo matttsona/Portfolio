@@ -57,6 +57,10 @@ export const keptTop = (): number => placeIn(history.state)?.[0] ?? 0;
 /** The styles and the fonts of a page just swapped in may still be on their way: the place is kept meanwhile. */
 const KEEP = 2000;
 let letGo: (() => void) | undefined;
+let putAgain: (() => void) | undefined;
+
+/** The page's styles have just come in: in its place at once, for who is about to measure where things are in it. */
+export const placeAgain = (): void => putAgain?.();
 
 /** Puts the page in a place, and again while it is still being laid out; the reader's first move lets it go. */
 export function keepScroll(scroller: HTMLElement, put: () => void): void {
@@ -67,8 +71,9 @@ export function keepScroll(scroller: HTMLElement, put: () => void): void {
   // The reader's moves all begin with one of the events below.)
   const resizes = new ResizeObserver(put);
   const timer = window.setTimeout(() => letGo?.(), KEEP);
+  putAgain = put;
   letGo = () => {
-    letGo = undefined;
+    letGo = putAgain = undefined;
     clearTimeout(timer);
     lifecycle.abort();
     resizes.disconnect();

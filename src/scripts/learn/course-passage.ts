@@ -34,12 +34,12 @@ function wayTo(event: TransitionBeforePreparationEvent, to: string): Passage {
   const id = lessonNow(), back = event.direction === "back";
   const traveller = id === undefined ? fromIndex(event, to) : to === COURSE ? fromLesson(id) : null;
   if (traveller) {
-    if (id !== undefined) return underPaper(event, { ...HOMEWARDS, way: -1, traveller });
-    const passage = underPaper(event, { ...THERE, way: -1, traveller, over: unfold });
+    const passage = underPaper(event, id !== undefined ? { ...HOMEWARDS, way: -1, traveller } : { ...THERE, way: -1, traveller, over: unfold });
     return {
       ...passage,
       beforeSwap(swap) {
-        fold(swap.newDocument);
+        if (id === undefined) fold(swap.newDocument);
+        traveller.awaitIn(swap.newDocument);
         passage.beforeSwap(swap);
       },
     };

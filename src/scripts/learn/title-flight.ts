@@ -133,7 +133,13 @@ export class TitleFlight implements Traveller {
     this.draw();
   }
 
+  /** The page to come has the same title: out of sight there from its first frame, before anybody knows where it is. */
+  awaitIn(next: Document): void {
+    for (const text of next.querySelectorAll<HTMLElement>(`[data-lesson-title="${CSS.escape(this.id)}"] [data-locale]`)) this.hide(text);
+  }
+
   land(): void {
+    this.release();
     const title = titleOfLesson(this.id), text = title && shownIn(title), words = text && isInView(title) ? wordsOf(text) : null;
     if (!words || words.length !== this.words.length || words.some(({ word }, i) => word !== this.words[i])) {
       this.fading = FADE;

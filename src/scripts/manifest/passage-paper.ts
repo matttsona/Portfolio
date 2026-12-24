@@ -4,6 +4,7 @@
 // - something that goes from one page to the other over the paper: a title (learn/title-flight.ts).
 import type { TransitionBeforePreparationEvent } from "astro:transitions/client";
 import type { Sweep } from "../paper-cover";
+import { placeAgain } from "../scroll-memory";
 import { BAND, gate, LONGEST, PATIENCE, SEEN, SETTLING, settledPage, stage, type Passage } from "./passage-stage";
 
 /** The new page takes over with the last of the old one still going: there is no empty page between the two. */
@@ -93,6 +94,8 @@ export function underPaper(event: TransitionBeforePreparationEvent, { covers, op
   /** The new page stands where it will stay. */
   const come = () => {
     state = "opening";
+    // (Put back where it was left before its styles were in: the traveller is about to look for its place.)
+    placeAgain();
     traveller?.land();
     phase = Math.min(FIRST, mostOpen());
     lay();
