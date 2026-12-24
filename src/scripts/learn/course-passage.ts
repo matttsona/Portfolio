@@ -56,9 +56,10 @@ function wayTo(event: TransitionBeforePreparationEvent, to: string): Passage {
   };
 }
 
-/** The title of the row that leads there. */
+/** The title that leads there: that of a row of the list, or beside the map the one over the link. */
 function fromIndex(event: TransitionBeforePreparationEvent, to: string): TitleFlight | null {
-  const title = [...document.querySelectorAll<HTMLAnchorElement>("a[data-lesson-title]")].find((link) => path(link.pathname) === to);
+  const link = [...document.querySelectorAll<HTMLAnchorElement>("a:is([data-lesson-title], [data-goes-to])")].find((one) => path(one.pathname) === to && one.getClientRects().length);
+  const title = link && titleOfLesson(link.dataset.lessonTitle ?? link.dataset.goesTo!);
   // (Forward, to the middle of a lesson: its title is not to be seen there.)
   if (!title || !isInView(title) || (event.navigationType === "traverse" && keptTop() > 0)) return null;
   // The head of a page of the course is in the same place on all of them, more or less: that of this one.

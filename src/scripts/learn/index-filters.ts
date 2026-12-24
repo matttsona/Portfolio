@@ -4,6 +4,7 @@ import type { PageFeature } from "../page-features";
 import { showLessonLeft } from "./course-passage";
 import { isIdle, matches, type Entry, type Wanted } from "./filter";
 import { FILTERED } from "./map/course-map";
+import { moveRows } from "./list-motion";
 import { loadProgress, loadSolved, stateOf } from "./progress-store";
 
 const KEY = "portfolio-learn-filters";
@@ -37,7 +38,7 @@ export function mountIndexFilters(root: HTMLElement): PageFeature {
     };
     return { row, node, entry, words, found: row.querySelector<HTMLElement>("[data-found]") };
   });
-  const lessons = rows.filter(({ node }) => node);
+  const lessons = rows.filter(({ node }) => node), blocks = [...sections, ...rows.map(({ row }) => row)];
 
   // How many lessons each filter has.
   for (const chip of chips) {
@@ -80,7 +81,7 @@ export function mountIndexFilters(root: HTMLElement): PageFeature {
 
   search.addEventListener("input", () => {
     wanted = { ...wanted, text: search.value };
-    apply();
+    moveRows(blocks, apply);
   }, { signal });
   bar.addEventListener("submit", (event) => event.preventDefault(), { signal });
   bar.addEventListener("click", ({ target }) => {
@@ -91,7 +92,7 @@ export function mountIndexFilters(root: HTMLElement): PageFeature {
     } else if ((target as Element).closest("[data-clear]")) wanted = { ...wanted, text: (search.value = "") };
     else if ((target as Element).closest("[data-reset]")) wanted = { text: (search.value = ""), courses: [], states: [] };
     else return;
-    apply();
+    moveRows(blocks, apply);
     // (The button pressed is gone.)
     if (!chip) search.focus({ preventScroll: true });
   }, { signal });

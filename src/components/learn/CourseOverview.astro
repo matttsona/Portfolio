@@ -80,6 +80,8 @@ const title = { it: `${name.it} | Matteo Sonaglioni`, en: `${name.en} | Matteo S
 
 <style>
   .overview {
+    position: relative;
+    isolation: isolate;
     padding: 3rem clamp(1rem, 3vw, 3rem) 5rem;
     line-height: 1.6;
   }
@@ -117,7 +119,13 @@ const title = { it: `${name.it} | Matteo Sonaglioni`, en: `${name.en} | Matteo S
       display: none;
     }
   }
+  /* The paper over the list, under the map (scripts/learn/map/view-change.ts). */
+  .overview > :global(.view-cover) {
+    z-index: 1;
+  }
   .views button {
+    position: relative;
+    z-index: 0;
     min-height: 2.75rem;
     padding: 0 1.25rem;
     border: 0;
@@ -130,8 +138,39 @@ const title = { it: `${name.it} | Matteo Sonaglioni`, en: `${name.en} | Matteo S
     background: var(--control-hover);
   }
   .views button[aria-pressed="true"] {
-    background: var(--foreground);
     color: var(--background);
+  }
+  /* The ink goes from one to the other, across the line between them. */
+  .views button::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--foreground);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  .views button:first-of-type::before {
+    transform-origin: right;
+  }
+  .views button[aria-pressed="true"]::before {
+    transform: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .views button {
+      transition: color 240ms var(--ease-out);
+    }
+    .views button::before {
+      transition: transform 320ms var(--ease-out);
+    }
+    .lesson .found:not([hidden]) {
+      animation: found 240ms var(--ease-out);
+    }
+  }
+  @keyframes found {
+    from {
+      opacity: 0;
+    }
   }
   .views button:focus-visible {
     outline: 2px solid var(--accent);

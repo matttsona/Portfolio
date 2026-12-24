@@ -9,6 +9,7 @@ import { loadProgress, loadSolved, stateOf } from "../progress-store";
 import { fit, namesWithRoom, reveal, within, zoom, type Box, type View } from "./geometry";
 import { forgetPoint, leaveForPoint } from "./map-return";
 import { createSphere } from "./sphere";
+import { createViewChange } from "./view-change";
 
 /** On the root, by index-filters.ts: some lessons are in or out (data-out on their nodes). */
 export const FILTERED = "learn:filtered";
@@ -54,8 +55,8 @@ export function mountCourseMap(root: HTMLElement): PageFeature {
   const motion = matchMedia("(prefers-reduced-motion: reduce)"), calm = () => motion.matches, narrow = matchMedia("(max-width: 999px)");
 
   const kept = readKept();
-  let view: View = { x: 0, y: 0, k: 1 }, whole = true, chosen: string | null = null, inside = false, word: string | null = null;
-  const remember = () => keep({ view: map.hidden ? "list" : "map", lesson: chosen, inside, word });
+  let view: View = { x: 0, y: 0, k: 1 }, whole = true, chosen: string | null = null, inside = false, word: string | null = null, shown: Kept["view"] = "list";
+  const remember = () => keep({ view: shown, lesson: chosen, inside, word });
   const size = () => ({ width: stage.clientWidth, height: stage.clientHeight });
 
   // ---- Where the reader is with each lesson ----
@@ -89,17 +90,22 @@ export function mountCourseMap(root: HTMLElement): PageFeature {
     const room = stage.clientWidth;
     for (const { element, name, x, y, width, height } of nodes) {
       const at = on({ x, y });
-      element.style.transform = `translate(${at.x.toFixed(1)}px, ${at.y.toFixed(1)}px)`;
+      const now = change.at(element.dataset.node!, at);
+      element.style.transform = `translate(${now.x.toFixed(1)}px, ${now.y.toFixed(1)}px)`;
+      element.style.opacity = now.there < 1 ? now.there.toFixed(2) : "";
       marks.push({ left: at.x - 16, right: at.x + 16, top: at.y - 16, bottom: at.y + 16 });
       // A name near the side of the stage leans in, as long as it stays under its mark.
       const lean = Math.max(0, 4 - at.x + width / 2) - Math.max(0, at.x + width / 2 - room + 4), aside = Math.max(16 - width / 2, Math.min(width / 2 - 16, lean));
       name.style.setProperty("--aside", `${aside.toFixed(1)}px`);
       names.push({ left: at.x + aside - width / 2, right: at.x + aside + width / 2, top: at.y + 18, bottom: at.y + 18 + height });
     }
+    // (Nor under the buttons.)
+    if (!controls.hidden) marks.push({ left: controls.offsetLeft, right: controls.offsetLeft + controls.offsetWidth, top: controls.offsetTop, bottom: controls.offsetTop + controls.offsetHeight });
     const first = ({ id, element, ties }: (typeof nodes)[number]) => (id === chosen ? 1000 : "near" in element.dataset ? 100 : 0) + ties;
     const shown = namesWithRoom(names, marks, nodes.map((_, i) => i).filter((i) => !("out" in nodes[i].element.dataset)).sort((a, b) => first(nodes[b]) - first(nodes[a]) || a - b));
     nodes.forEach(({ id, element }, i) => element.toggleAttribute("data-quiet", id !== chosen && !shown.has(i)));
   }
+  const change = createViewChange({ root, list, map, stage }, draw);
   function look(to: View, seconds = 0.5): void {
     gsap.killTweensOf(view);
     why.hidden = true;
@@ -124,10 +130,18 @@ export function mountCourseMap(root: HTMLElement): PageFeature {
     look(whole ? fit(world, size()) : to, seconds);
   };
 
+  /** Some words take the place of others. (Not on a page that opens: they are there with it.) */
+  let open = false;
+  function comeIn(element: HTMLElement): void {
+    if (open && !calm() && !("changing" in root.dataset)) element.animate({ opacity: [0, 1], transform: ["translateY(8px)", "none"] }, { duration: 260, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
+  }
+
   // ---- A lesson ----
   const showPanel = (id: string) => {
-    for (const panel of panels) panel.hidden = panel.dataset.panelOf !== id;
+    const next = panels.find(({ dataset }) => dataset.panelOf === id), fresh = !!next?.hidden;
+    for (const panel of panels) panel.hidden = panel !== next;
     one("[data-panel]").scrollTop = 0;
+    if (fresh) comeIn(next);
   };
   function choose(id: string | null): void {
     chosen = id;
@@ -163,7 +177,11 @@ export function mountCourseMap(root: HTMLElement): PageFeature {
   function read(id: string | null): void {
     word = id;
     for (const button of every("[data-word-of]")) button.setAttribute("aria-pressed", String(button.dataset.wordOf === word));
-    for (const text of every("[data-definition]")) text.hidden = text.dataset.definition !== word;
+    for (const text of every("[data-definition]")) {
+      const fresh = text.hidden;
+      text.hidden = text.dataset.definition !== word;
+      if (fresh && !text.hidden) comeIn(text);
+    }
     remember();
   }
   const sphere = createSphere(one("[data-sphere]"), read, calm, signal);
@@ -260,7 +278,7 @@ export function mountCourseMap(root: HTMLElement): PageFeature {
     }
   }, { signal });
   root.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape" || map.hidden || !(event.target as Element).closest("[data-map]")) return;
+    if (event.key !== "Escape" || shown === "list" || !(event.target as Element).closest("[data-map]")) return;
     if (sphere.shown) closeWords();
     else if (chosen) choose(null);
   }, { signal });
@@ -363,20 +381,23 @@ export function mountCourseMap(root: HTMLElement): PageFeature {
 
   // ---- One view or the other ----
   function show(which: Kept["view"], pressed = false): void {
-    const wasHidden = map.hidden;
-    map.hidden = which !== "map";
-    list.hidden = which === "map";
+    const other = which !== shown;
+    change.finish();
+    shown = which;
     for (const button of every("[data-view]")) button.setAttribute("aria-pressed", String(button.dataset.view === which));
-    if (which === "list") return remember();
-    if (inside) return measure();
-    if (pressed && wasHidden && !calm()) stage.toggleAttribute("data-arriving", true);
-    choose(chosen);
-    measure();
-    if (pressed) settle();
+    const place = () => {
+      (which === "map" ? map : list).hidden = false;
+      if (which === "map" && !inside) choose(chosen);
+      measure();
+      remember();
+    };
+    if (pressed && other && !calm()) change.start(which, place);
+    else {
+      place();
+      (which === "map" ? list : map).hidden = true;
+    }
+    if (pressed && which === "map" && !inside) settle();
   }
-  stage.addEventListener("animationend", ({ target }) => {
-    if ((target as Element).closest("[data-node]") === nodes.at(-1)?.element) stage.removeAttribute("data-arriving");
-  }, { signal });
 
   const sizes = new ResizeObserver(measure);
   sizes.observe(stage);
@@ -398,10 +419,12 @@ export function mountCourseMap(root: HTMLElement): PageFeature {
     if (chosen) settle(true);
   }
   forgetPoint();
+  open = true;
 
   return {
     root,
     destroy() {
+      change.finish();
       sizes.disconnect();
       words.disconnect();
       gsap.killTweensOf(view);

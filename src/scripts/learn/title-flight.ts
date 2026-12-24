@@ -36,8 +36,11 @@ interface Letters {
 /** The one of its two languages on screen. */
 const shownIn = (title: Element) => [...title.querySelectorAll<HTMLElement>("[data-locale]")].find((el) => el.getClientRects().length > 0) ?? null;
 
-/** The title with this lesson's name on the page on screen. */
-export const titleOfLesson = (id: string) => document.querySelector<HTMLElement>(`[data-lesson-title="${CSS.escape(id)}"]`);
+/** The title with this lesson's name on the page on screen. (The index has two, in the list and beside the map: the one shown.) */
+export function titleOfLesson(id: string): HTMLElement | null {
+  const all = [...document.querySelectorAll<HTMLElement>(`[data-lesson-title="${CSS.escape(id)}"]`)];
+  return all.find(shownIn) ?? all[0] ?? null;
+}
 
 /** All of it is on screen. */
 export function isInView(title: Element | null): title is Element {

@@ -24,7 +24,7 @@ async function open(page: Page, map = true) {
   if (!map) return;
   await page.locator('[data-view="map"]').click();
   await expect(page.locator("[data-stage]")).toBeVisible();
-  await expect(page.locator("[data-stage][data-arriving]")).toHaveCount(0);
+  await expect(page.locator("[data-changing]")).toHaveCount(0);
 }
 const node = (page: Page, id: string) => page.locator(`[data-node="${id}"]`);
 const panel = (page: Page, id: string) => page.locator(`[data-panel-of="${id}"]`);
@@ -68,6 +68,87 @@ test("every lesson of the list is on the map, with what the reader has done", as
   await page.locator('[data-view="list"]').click();
   await expect(page.locator("[data-map]")).toBeHidden();
   await expect(rows(page)).toHaveCount(listed.length);
+});
+
+test("from list to map and back each mark leaves from the number of its lesson, or goes to it", async ({ page }) => {
+  await open(page, false);
+  /** Where the first lesson's mark is at every frame of the change, seen from its number in the list. */
+  const change = (to: "list" | "map") => page.evaluate(async (to) => {
+    const id = "che-cos-e-un-modello", node = document.querySelector<HTMLElement>(`[data-node="${id}"]`)!, stage = document.querySelector("[data-stage]")!;
+    const middle = (el: Element) => { const box = el.getBoundingClientRect(), base = stage.getBoundingClientRect(); return { x: box.x + box.width / 2 - base.x, y: box.y + box.height / 2 - base.y }; };
+    const number = () => middle(document.querySelector(`[data-row="${id}"] .n`)!), root = document.querySelector<HTMLElement>("[data-course-map]")!;
+    document.querySelector<HTMLElement>(`[data-view="${to}"]`)!.click();
+    // (A number under the stage: from the edge of the stage nearest to it.)
+    const home = number(), off: number[] = [];
+    home.y = Math.min(home.y, stage.getBoundingClientRect().height + 24);
+    let covers = 0;
+    while (root.dataset.changing) {
+      const at = middle(node);
+      off.push(Math.hypot(at.x - home.x, at.y - home.y));
+      covers = Math.max(covers, root.querySelectorAll(".view-cover").length);
+      await new Promise(requestAnimationFrame);
+    }
+    return { off, covers };
+  }, to);
+  const there = await change("map");
+  expect(there.off[0]).toBeLessThan(2);
+  expect(there.off.at(-1)).toBeGreaterThan(40);
+  expect(there.covers).toBe(1);
+  await expect(page.locator("[data-list]")).toBeHidden();
+  const back = await change("list");
+  expect(back.off[0]).toBeGreaterThan(40);
+  expect(back.off.at(-1)).toBeLessThan(6);
+  await expect(page.locator("[data-map]")).toBeHidden();
+  // Pressed again before it is over: it ends where it was sent last, and nothing is left behind.
+  await page.evaluate(async () => {
+    for (const to of ["map", "list", "map"]) {
+      document.querySelector<HTMLElement>(`[data-view="${to}"]`)!.click();
+      await new Promise((go) => setTimeout(go, 90));
+    }
+  });
+  await expect(page.locator("[data-changing], .view-cover")).toHaveCount(0);
+  await expect(page.locator("[data-map]")).toBeVisible();
+  await expect(page.locator("[data-list]")).toBeHidden();
+  expect(await page.locator("[data-map], [data-list]").evaluateAll((all) => all.map((el) => [(el as HTMLElement).style.position, (el as HTMLElement).inert]))).toEqual([["", false], ["", false]]);
+});
+
+test("the title beside the map goes to the head of its lesson, and comes back to it", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await open(page);
+  await node(page, "knn").press("Enter");
+  // (The flying title is there for less than a second: watched from before.)
+  await page.evaluate(() => {
+    const seen: string[] = [];
+    Reflect.set(window, "flown", seen);
+    new MutationObserver(() => {
+      const title = document.querySelector(".passage__title:not([data-waiting])")?.textContent;
+      if (title && !seen.includes(location.pathname)) seen.push(location.pathname);
+    }).observe(document, { subtree: true, childList: true, attributes: true });
+  });
+  const flown = () => page.evaluate(() => Reflect.get(window, "flown") as string[]);
+  await panel(page, "knn").getByRole("link", { name: "Vai alla lezione" }).click();
+  await expect(page).toHaveURL(/\/knn$/);
+  await expect.poll(flown).toEqual(["/learn/ai/machine-learning/knn"]);
+  await expect(page.locator(".passage__title, [data-in-flight]")).toHaveCount(0);
+  await page.goBack();
+  await expect.poll(flown).toEqual(["/learn/ai/machine-learning/knn", INDEX]);
+  await expect(page.locator(".passage__title, [data-in-flight]")).toHaveCount(0);
+  await expect(panel(page, "knn").locator("[data-lesson-title]")).toBeInViewport();
+});
+
+test("a filter takes the rows that stay to their new place", async ({ page }) => {
+  await open(page, false);
+  const moving = () => page.locator("[data-list]").evaluate((list) => list.getAnimations({ subtree: true }).filter(({ id }) => id === "row").length);
+  const press = () => page.locator('[data-filter="course"][data-value="ai-simbolica"]').evaluate((chip) => {
+    // (The rows on screen are the ones that move.)
+    document.querySelector("[data-list]")!.scrollIntoView();
+    (chip as HTMLElement).click();
+    return document.querySelector("[data-list]")!.getAnimations({ subtree: true }).filter(({ id }) => id === "row").length;
+  });
+  expect(await press()).toBeGreaterThan(0);
+  await expect.poll(moving).toBe(0);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  expect(await press()).toBe(0);
 });
 
 test("a lesson chosen shows its links and why; another can be reached from there", async ({ page }) => {
