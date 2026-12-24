@@ -2,6 +2,8 @@
 // A formula: first in words, then in signs (MathML, in the slot), then what each sign stands for. An element
 // with data-symbol="k" in the MathML, the legend entry "k", the code and the drawing light up together
 // (scripts/learn/kit/symbols.ts); the legend entries are buttons, for the keyboard and for a thumb.
+// The formula sheet takes it from here, and leads back to it: the layout gives it its address (contents/learn/sections.ts).
+import { nameInAddress } from "../../contents/learn/sections";
 import { localize, t } from "../../i18n";
 import BackToRecap from "./BackToRecap.astro";
 
@@ -13,10 +15,10 @@ interface Props {
   /** Every symbol of the formula, in order: its sign (Unicode: "xᵢ", "ŷ") and what it is, in words. */
   legend: { symbol: string; sign: string; text: string }[];
 }
-const { words, legend } = Astro.props;
+const { name, words, legend } = Astro.props;
 ---
 
-<div class="formula" role="group" {...localize("learnKit.formula", "aria-label")}>
+<div class="formula" role="group" data-formula={nameInAddress(name)} {...localize("learnKit.formula", "aria-label")}>
   <p class="label" aria-hidden="true" {...localize("learnKit.formula")}>{t("learnKit.formula")}</p>
   <p class="words">{words}</p>
   <div class="signs"><slot /></div>
@@ -41,6 +43,11 @@ const { words, legend } = Astro.props;
     border: 1px solid var(--line);
     font-size: 1rem;
     line-height: 1.55;
+    scroll-margin-top: 5rem;
+  }
+  /* Come to from the formula sheet. */
+  .formula:target {
+    box-shadow: inset 3px 0 0 var(--foreground);
   }
   .formula .label {
     margin: 0;

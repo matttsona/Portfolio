@@ -44,19 +44,39 @@ export function splitSections(html: string): { intro: string; sections: SectionT
   return { intro: html.slice(0, headings[0]?.index).trim(), sections };
 }
 
-/** The address of the place where a word is explained, and of its definition at the end; and of a sign. */
+/**
+ * How an address begins, in each language: the place where a word is explained (and, in the glossary, the word and its
+ * letter), its definition at the end of the lesson, a sign, a formula.
+ */
 export const ANCHORS = {
-  it: { term: "parola", definition: "definizione", sign: "segno" },
-  en: { term: "word", definition: "definition", sign: "sign" },
+  it: { term: "parola", letter: "lettera", definition: "definizione", sign: "segno", formula: "formula" },
+  en: { term: "word", letter: "letter", definition: "definition", sign: "sign", formula: "equation" },
 } as const;
 
+/** "Indice di Gini" is "indice-di-gini" in an address. */
+export const nameInAddress = (name = "") => plain(name.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-"));
+
+/** The addresses of a text's formulas, in its order: by their names (nameInAddress), or by their number. */
+export function formulaAddresses(names: readonly string[], locale: keyof typeof ANCHORS): string[] {
+  const taken = new Set<string>();
+  return names.map((name, i) => {
+    const own = `${ANCHORS[locale].formula}-${name || i + 1}`;
+    let address = own;
+    for (let n = 2; taken.has(address); n++) address = `${own}-${n}`;
+    taken.add(address);
+    return address;
+  });
+}
+
 /**
- * The ids and the links of the words a text explains (Term.astro) and of the signs in its legends (Formula.astro):
- * only here, where the language is known, since the page holds both.
+ * The ids and the links of the words a text explains (Term.astro), of its formulas and of the signs in their legends
+ * (Formula.astro): only here, where the language is known, since the page holds both.
  */
 export function languageAnchors(html: string, locale: keyof typeof ANCHORS): string {
   const { term, definition, sign } = ANCHORS[locale], signs = new Set<string>();
+  const formulas = formulaAddresses([...html.matchAll(/ data-formula="([^"]*)"/g)].map(([, name]) => name), locale)[Symbol.iterator]();
   return html
+    .replace(/ data-formula="[^"]*"/g, (attribute) => ` id="${formulas.next().value}"${attribute}`)
     .replace(/ data-term="([^"]+)"/g, (attribute, id) => ` id="${term}-${id}"${attribute}`)
     .replace(/ data-term-back="([^"]+)"/g, (attribute, id) => ` href="#${definition}-${id}"${attribute}`)
     .replace(/ data-symbol="([^"]+)" data-sign/g, (attribute, symbol) => (signs.has(symbol) ? attribute : (signs.add(symbol), ` id="${sign}-${symbol}"${attribute}`)));

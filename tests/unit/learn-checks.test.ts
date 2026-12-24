@@ -43,6 +43,28 @@ const cases: [name: string, change: (raw: RawLearn) => void, expected: string[]]
     ],
   ],
 
+  // The formulas, which the formula sheet takes from both texts
+  [
+    "formulas with braces and tags in their legends, named or not in both languages",
+    (raw) => {
+      setText(raw, "model", "it.mdx", '## Uno\n\n<Formula name="Indice di Gini" words="1 > 0" legend={[{ symbol: "G", sign: "{G}", text: "<Demo id=\\"x\\" /> ## no" }]}>\n<math />\n</Formula>\n\n<Formula words="w" legend={[]}><math /></Formula>\n');
+      setText(raw, "model", "en.mdx", '## One\n\n<Formula name="Gini index" words="w" legend={[]}><math /></Formula>\n\n<Formula words="w" legend={[]}><math /></Formula>\n');
+    },
+    [],
+  ],
+  [
+    "a formula in one language only, and one with a name in one language only",
+    (raw) => {
+      const formula = '<Formula words="w" legend={[]}><math /></Formula>\n';
+      setText(raw, "model", "it.mdx", `## Uno\n\n${formula}\n## Due\n\n<Formula name="Media" words="w" legend={[]}><math /></Formula>\n`);
+      setText(raw, "model", "en.mdx", `## One\n\n## Two\n\n${formula}`);
+    },
+    [
+      'lessons/model/en.mdx · section 1 "One" · 0 formulas here, 1 in it.mdx "Uno": make them match',
+      'lessons/model/en.mdx · section 2 "Two" · a formula has a name in one language and not in the other: give it one in both',
+    ],
+  ],
+
   // The pages beside the courses
   [
     "a course with the address of the glossary, and one with that of the formula sheet",

@@ -413,6 +413,10 @@ export function checkLearn(raw: RawLearn): { learn: CheckedLearn; problems: stri
       if (exercises(section) !== exercises(it[i])) {
         report(file, field, `exercises here: ${exercises(section)}, in it.mdx "${it[i].title}": ${exercises(it[i])}: make them match`);
       }
+      // The formula sheet shows the same formula in both languages.
+      const [here, there] = [section.formulas, it[i].formulas];
+      if (here.length !== there.length) report(file, field, `${here.length} formulas here, ${there.length} in it.mdx "${it[i].title}": make them match`);
+      else if (here.some((name, n) => !name !== !there[n])) report(file, field, "a formula has a name in one language and not in the other: give it one in both");
     });
   }
 
