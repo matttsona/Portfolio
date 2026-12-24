@@ -23,6 +23,7 @@ Find a point where 1 neighbour and 5 neighbours give different answers.
 In the drawing the distance is the length of the thread. To work it out you only need the two differences. From the new penguin (200, 45) to the Adélie (203, 41) there are 3 mm of flipper and 4 mm of bill. The differences are squared and added up: 3 × 3 + 4 × 4 = 25. The distance is the square root, 5 mm. It is Pythagoras’ theorem.
 
 <Formula
+  name="Squared Euclidean distance"
   words="The square of the distance is the difference in flipper squared, plus the difference in bill squared."
   legend={[
     { symbol: "d", sign: "d", text: "the distance between the two penguins" },
@@ -145,6 +146,7 @@ The trouble with the first distance is that a very short message is near to ever
 The second distance looks at the share: of the words found in at least one of the two, how many are not in common? It goes from 0, the same words, to 1, none in common. It is the <Term id="distanza-di-jaccard">Jaccard distance</Term>.
 
 <Formula
+  name="Jaccard distance"
   words="The distance is 1 minus the words in common, divided by the words that are in at least one of the two messages."
   legend={[
     { symbol: "d", sign: "d", text: "the distance between messages A and B, from 0 to 1" },
