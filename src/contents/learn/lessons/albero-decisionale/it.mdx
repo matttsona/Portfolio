@@ -53,6 +53,7 @@ Forma un gruppo di 10 persone con indice di Gini 0,32.
 Per la formula servono due lettere: `p` è la parte dei sopravvissuti nel gruppo, `q` quella dei morti. Con 5 sopravvissuti e 1 morto, `p` è 5/6 e `q` è 1/6. Il piccolo ² vuol dire «moltiplicato per sé stesso»: `p²` è `p` × `p`, la probabilità di scegliere due sopravvissuti di seguito.
 
 <Formula
+  name="Indice di Gini"
   words="L’indice di Gini è 1 meno la probabilità di scegliere due sopravvissuti, meno quella di scegliere due morti."
   legend={[
     { symbol: "G", sign: "G", text: "l’indice di Gini del gruppo: la probabilità che due persone scelte a caso abbiano etichette diverse" },
@@ -84,6 +85,7 @@ In alto ci sono i due gruppi della domanda in prova, con il loro indice G. Sotto
 Vince «donna?», con un guadagno di 0,125. La seconda, «3ª classe?», si ferma a 0,048.
 
 <Formula
+  name="Guadagno di una domanda"
   words="Il guadagno è l’indice del gruppo di partenza meno la media degli indici dei due gruppi, ognuno pesato per quante persone contiene."
   legend={[
     { symbol: "gain", sign: "Δ", text: "si legge «delta» e indica una differenza: il guadagno della domanda" },
@@ -384,6 +386,7 @@ Un evento che capita una volta su 8 sorprende quanto la risposta a 3 domande sì
 In un gruppo, la parte dei sopravvissuti è `p`. Sceglierne uno a caso capita una volta su 1/`p`, quindi la sorpresa è log₂ (1/`p`). L’<Concept id="entropia">entropia</Concept> è la sorpresa media quando scegli una persona a caso. L’unità di misura è il bit: un bit è la risposta a una domanda sì o no con le due possibilità alla pari.
 
 <Formula
+  name="Entropia di un gruppo"
   words="L’entropia è la sorpresa di trovare un sopravvissuto, per quanto spesso capita, più la sorpresa di trovare un morto, per quanto spesso capita."
   legend={[
     { symbol: "H", sign: "H", text: "l’entropia del gruppo, in bit" },
@@ -429,6 +432,42 @@ Le coppie di numeri sono sopravvissuti e morti. Gini preferisce la domanda sui f
 Nessuna delle due è quella giusta. Quale funzioni meglio lo dicono i dati di validazione, e di solito la differenza è piccola: qui l’albero intero fa 67 errori con Gini e 71 con l’entropia.
 
 </Deepen>
+
+## Costi e limiti
+
+<Sheet>
+
+| Voce | Albero decisionale |
+| --- | --- |
+| Ipotesi | I gruppi si separano con domande su una colonna alla volta, ognuna con una soglia |
+| Obiettivo | A ogni nodo, la domanda con il guadagno più alto. Mentre cresce, l’albero intero non riceve mai un voto |
+| Tempo | Per crescere, a ogni livello si mettono in ordine le righe di ogni gruppo, una colonna alla volta: <Concept id="notazione-o">O(colonne × righe × log righe)</Concept>. Il logaritmo cresce pianissimo: per 523 righe è circa 9. Al primo livello sono 4 × 523 = 2092 valori da ordinare e 77 domande da provare, e qui i livelli sono 15. Rispondere costa una domanda per livello: nell’albero intero, in media 8,7 |
+| Memoria | Solo i nodi, che sono meno del doppio delle righe: O(righe). L’albero intero ha 149 domande e 150 foglie, cioè 299 nodi; quello potato 67. I dati, una volta cresciuto, non servono più |
+| Garanzie | Nessuna. Ogni domanda è la migliore in quel momento, ma l’albero può non essere il migliore possibile |
+| Iperparametri | La profondità massima, quante persone deve avere almeno una foglia, quanto potare. Li sceglie la validazione |
+
+<Fragment slot="for">
+
+- Le colonne si usano come sono. Età in anni o in mesi: si sposta la soglia, e l’albero resta lo stesso.
+- Può chiedere una cosa alle donne e un’altra agli uomini: ciò che conta per un gruppo non deve contare per tutti.
+- Ogni risposta porta con sé il suo perché: le poche domande incontrate per strada.
+
+</Fragment>
+<Fragment slot="against">
+
+- Risponde a gradini. A 13 anni una cosa, a 14 il contrario, e dentro una foglia sono tutti uguali.
+- Taglia una colonna alla volta: un confine in diagonale, come un rapporto fra peso e altezza, gli costa una scala di domande.
+- Non dice quanto è sicuro. Nell’albero intero 58 foglie sono nate da una persona sola, e rispondono come le altre.
+
+</Fragment>
+<Fragment slot="fails">
+
+- Lasciato crescere fino in fondo: impara a memoria, con 51 errori su 523 in addestramento e 67 su 261 in validazione. Si limita la profondità, o si pota.
+- Dati appena diversi: senza una persona su dieci le domande cambiavano quasi ogni volta. Se ne fanno crescere tanti e si fanno votare, in una <Concept id="foresta-casuale">foresta casuale</Concept>.
+- Due colonne che contano solo insieme: nessuna delle due ha un guadagno, e il nostro algoritmo si ferma subito. Si aggiunge una colonna che le unisce, per esempio «sono diverse?».
+
+</Fragment>
+</Sheet>
 
 ## In pratica
 
