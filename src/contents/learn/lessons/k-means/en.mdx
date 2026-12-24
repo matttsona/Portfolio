@@ -596,13 +596,13 @@ Grouping people is a delicate use. Imagine a bank that divides its customers by 
 
 ### What to read now
 
-This lesson ends the course <CourseTitle of="k-means" />. If you want to go over something again, choose <LessonTitle id="discesa-del-gradiente" />: there too a simple rule, repeated, brings a number down and can stop at the wrong bottom. It is also the point neural networks start from.
+The next lesson is <LessonTitle id="clustering-gerarchico" />, here in the course <CourseTitle of="clustering-gerarchico" />: it looks for groups without asking first how many there are. If you want to go over something again, choose <LessonTitle id="discesa-del-gradiente" />: there too a simple rule, repeated, brings a number down and can stop at the wrong bottom. It is also the point neural networks start from.
 
 ### How the method evolves
 
 Two methods answer the limits you have seen.
 
-- Hierarchical clustering does not ask for `k` at the start. It begins with each point on its own, joins the two nearest groups, and goes on until one is left. In the end you have a tree of joins, and you choose where to cut it. With many points it is costly.
+- <Concept id="clustering-gerarchico">Hierarchical clustering</Concept> does not ask for `k` at the start. It begins with each point on its own, joins the two nearest groups, and goes on until one is left. In the end you have a tree of joins, and you choose where to cut it. With many points it is costly.
 - DBSCAN, from 1996, looks for crowded areas. A group grows as long as its points have enough others around them, within a certain radius. So it follows strips and rings too, and leaves out isolated points. Instead of `k` you have to choose the radius: with a suitable one it recovers all three of the cases we built, with a wrong one it breaks them up or merges them.
 
 And the idea of “near” returns where you would not expect it. A word too can be turned into a list of numbers, hundreds instead of two, so that words used in similar ways have lists close to each other. The distance is the one of this lesson, with more differences to add up.

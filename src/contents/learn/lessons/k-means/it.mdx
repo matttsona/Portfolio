@@ -596,13 +596,13 @@ Raggruppare persone è un uso delicato. Immagina una banca che divide i clienti 
 
 ### Da leggere adesso
 
-Con questa lezione finisce il corso <CourseTitle of="k-means" />. Se vuoi ripassare, scegli <LessonTitle id="discesa-del-gradiente" />: anche lì una regola semplice, ripetuta, abbassa un numero e può fermarsi nel fondo sbagliato. È anche il punto da cui partono le reti neurali.
+La prossima lezione è <LessonTitle id="clustering-gerarchico" />, qui nel corso <CourseTitle of="clustering-gerarchico" />: cerca i gruppi senza chiedere prima quanti sono. Se vuoi ripassare, scegli <LessonTitle id="discesa-del-gradiente" />: anche lì una regola semplice, ripetuta, abbassa un numero e può fermarsi nel fondo sbagliato. È anche il punto da cui partono le reti neurali.
 
 ### Come si evolve il metodo
 
 Due metodi rispondono ai limiti che hai visto.
 
-- Il clustering gerarchico non chiede `k` all’inizio. Parte con ogni punto da solo, unisce i due gruppi più vicini, e continua finché ne resta uno. Alla fine hai un albero di unioni, e scegli dove tagliarlo. Con molti punti costa caro.
+- Il <Concept id="clustering-gerarchico">clustering gerarchico</Concept> non chiede `k` all’inizio. Parte con ogni punto da solo, unisce i due gruppi più vicini, e continua finché ne resta uno. Alla fine hai un albero di unioni, e scegli dove tagliarlo. Con molti punti costa caro.
 - DBSCAN, del 1996, cerca le zone fitte. Un gruppo cresce finché intorno ai suoi punti, entro un certo raggio, ce ne sono abbastanza altri. Così segue anche strisce e anelli, e lascia fuori i punti isolati. Al posto di `k` devi scegliere il raggio: con quello adatto ritrova tutti e tre i nostri casi costruiti, con uno sbagliato li spezza o li fonde.
 
 E l’idea di «vicino» torna dove non te l’aspetti. Anche una parola si può trasformare in una lista di numeri, centinaia invece di due, in modo che parole usate in modo simile abbiano liste vicine. La distanza è quella di questa lezione, con più differenze da sommare.
