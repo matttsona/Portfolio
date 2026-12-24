@@ -43,6 +43,16 @@ const cases: [name: string, change: (raw: RawLearn) => void, expected: string[]]
     ],
   ],
 
+  // The pages beside the courses
+  [
+    "a course with the address of the glossary, and one with that of the formula sheet",
+    (raw) => raw.courses.push(course("glossario", 4, []), course("formule", 5, [])),
+    [
+      "courses/glossario.yaml · id · /learn/ai/glossario is a page of its own: give the course another id",
+      "courses/formule.yaml · id · /learn/ai/formule is a page of its own: give the course another id",
+    ],
+  ],
+
   // The introduction of a course
   [
     "an introduction that names every published lesson once (a planned one may wait)",

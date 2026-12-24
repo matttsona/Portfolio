@@ -92,12 +92,15 @@ export function buildGraph({ courses, concept }: Pick<Catalogue, "courses" | "co
   const nodes = lessons.map((lesson, i): MapNode => ({
     lesson,
     course: marked.find(({ id }) => id === lesson.course.id)!,
-    words: lesson.terms.map((term) => ({ ...term, usedBy: lesson.explains.includes(term.id) ? lessons.filter(({ uses }) => uses.includes(term.id)).map(({ id }) => id) : [] })),
+    words: lesson.terms.map((term) => ({ ...term, usedBy: usersOf(term.id, lesson, lessons).map(({ id }) => id) })),
     wide: wide.marks[i],
     tall: tall.marks[i],
   }));
   return { courses: marked, nodes, links: all, wide: wide.size, tall: tall.size };
 }
+
+/** The lessons that name a word another one explains, in the order of the courses. (A word that is no concept stays in its lesson.) */
+export const usersOf = (term: string, home: Lesson, lessons: readonly Lesson[]) => (home.explains.includes(term) ? lessons.filter(({ uses }) => uses.includes(term)) : []);
 
 /** By its position in the program, not in the list: a course that comes before does not repaint the others. */
 export function markOf(position: number): { ink: number; shape: number } {
