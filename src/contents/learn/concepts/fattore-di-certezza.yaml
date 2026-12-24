@@ -1,0 +1,7 @@
+name:
+  it: "Fattore di certezza"
+  en: "Certainty factor"
+reminder:
+  it: "Un numero da −1 a 1 che dice quanto si crede a una regola o a una conclusione. Non è una probabilità."
+  en: "A number from −1 to 1 that says how much a rule or a conclusion is believed. It is not a probability."
+home: sistemi-esperti

@@ -97,6 +97,7 @@ topics: # the parts of the course in the index: each from its first lesson; with
   - title: { it: "Teoria dell’apprendimento", en: "Learning theory" }
     from: imparare-dagli-esempi
   - title: { it: "I dati", en: "The data" }
+    from: preparare-i-dati
 lessons:
   - che-cos-e-un-modello
   - valutare-un-modello
@@ -113,3 +114,5 @@ lessons:
   - dimensione-vc
   - nessun-metodo-vince-sempre
   - quanto-costa-un-algoritmo
+  - preparare-i-dati
+  - dati-che-ingannano

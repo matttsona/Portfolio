@@ -1,0 +1,7 @@
+name:
+  it: "Pipeline"
+  en: "Pipeline"
+reminder:
+  it: "La catena di passaggi che prepara i dati e poi usa il modello. Si impara tutta insieme, e solo sui dati di addestramento."
+  en: "The chain of steps that prepares the data and then uses the model. It is learnt as a whole, and on the training data only."
+home: preparare-i-dati

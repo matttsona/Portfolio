@@ -1,0 +1,7 @@
+name:
+  it: "Minimax"
+  en: "Minimax"
+reminder:
+  it: "Scegliere la mossa migliore supponendo che l’avversario risponda sempre con quella peggiore per te."
+  en: "Choosing the best move while assuming that the opponent always answers with the one that is worst for you."
+home: minimax

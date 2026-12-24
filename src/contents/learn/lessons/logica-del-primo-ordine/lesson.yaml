@@ -1,0 +1,16 @@
+title:
+  it: "Logica del primo ordine e risoluzione"
+  en: "First-order logic and resolution"
+short:
+  it: Logica del primo ordine
+  en: First-order logic
+summary:
+  it: "Parlare di «tutti» e di «almeno uno», e far dimostrare un teorema a una macchina con una regola sola."
+  en: "Talking about “all” and “at least one”, and having a machine prove a theorem with a single rule."
+status: planned
+explains:
+  - quantificatore
+  - risoluzione
+  - indecidibilita
+needs:
+  - logica-proposizionale

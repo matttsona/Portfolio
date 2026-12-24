@@ -12,11 +12,11 @@ interface Tie {
 }
 
 /** px, the room of a lesson with its name under the mark. */
-export const ROOM = { width: 176, height: 104 };
-/** How much wider than tall the map is: for a wide stage, and for that of a phone. */
-export const WIDE = 1.6, TALL = 0.68;
+export const ROOM = { width: 176, height: 96 };
+/** How much wider than tall the map is: for a wide stage, for the low one of a laptop, and for that of a phone. */
+export const PROPORTIONS = [1.6, 2.4, 0.68];
 /** How much of it is left empty: so many times the room of its lessons. */
-const AIR = 2.1;
+const AIR = 1.25;
 const ROUNDS = 600;
 
 /** `groups`: the course of each lesson, by number. `wide`: how much wider than tall. */

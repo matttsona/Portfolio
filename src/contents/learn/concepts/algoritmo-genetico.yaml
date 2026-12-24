@@ -1,0 +1,7 @@
+name:
+  it: "Algoritmo genetico"
+  en: "Genetic algorithm"
+reminder:
+  it: "Una popolazione di soluzioni che si incrociano e cambiano a caso. Le migliori passano più spesso alla generazione seguente."
+  en: "A population of solutions that are crossed and changed at random. The best ones pass more often to the next generation."
+home: ricerca-locale

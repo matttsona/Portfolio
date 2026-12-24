@@ -1,0 +1,7 @@
+name:
+  it: "Distorsione di selezione"
+  en: "Selection bias"
+reminder:
+  it: "Il campione non somiglia al gruppo di cui si vuole parlare, perché qualcuno aveva più probabilità di entrarci."
+  en: "The sample does not resemble the group one wants to talk about, because some were more likely to get into it."
+home: dati-che-ingannano
