@@ -174,6 +174,7 @@ In montagna, più si sale e più fa freddo: in media circa 6,5 gradi in meno ogn
 Il chilometro cambia l’altezza, e l’altezza cambia la temperatura. Al km 1 ogni chilometro vale 90 metri in più, e ogni metro vale −0,0065 gradi. Quindi 90 × (−0,0065) = −0,585 gradi per chilometro. Le due derivate si moltiplicano: è la <Term id="regola-della-catena">regola della catena</Term>.
 
 <Formula
+  name="Regola della catena"
   words="La pendenza della temperatura lungo il sentiero è la pendenza della temperatura rispetto all’altezza, per la pendenza dell’altezza lungo il sentiero."
   legend={[
     { symbol: "whole", sign: "dT/dx", text: "quanto cambia la temperatura per ogni chilometro" },
@@ -235,6 +236,43 @@ La posizione di un treno, in chilometri, dipende dal tempo, in ore. Che cos’è
 
   <p slot="explain">Chilometri diviso ore: è quello che segna il tachimetro in questo istante. La derivata ha sempre le unità di una cosa diviso quelle dell’altra.</p>
 </Exercise>
+
+## Costi e limiti
+
+<Sheet>
+
+| Voce | Il gradiente |
+| --- | --- |
+| Ipotesi | Nel punto in cui sei la curva è liscia: niente spigoli e niente salti |
+| Obiettivo | Sapere da che parte, e di quanto, cambia il risultato quando muovi di poco i numeri da cui dipende |
+| Tempo | Misurando serve un calcolo dell’errore per ogni parametro, più uno di partenza: <Concept id="notazione-o">O(parametri)</Concept> calcoli. Sulla mappa ne bastano 3, con un milione di parametri ne servono 1000001. Andando all’indietro con la regola della catena, tutte le pendenze costano di solito due o tre calcoli dell’errore, e mai più di sei |
+| Memoria | Una pendenza per parametro: O(parametri). Per un milione, a 8 byte l’una, sono 8 MB. Chi va all’indietro deve tenere anche i risultati di ogni passaggio, e quelli possono pesare molto di più |
+| Garanzie | Fra tutte le direzioni, quella del gradiente è la salita più ripida. Vale lì dove sei, non più in là |
+| Iperparametri | Se si misura, il passo h. Con le regole esatte, nessuno |
+
+<Fragment slot="for">
+
+- Dice la direzione e la ripidità insieme: con un passo solo si correggono tutti i parametri nello stesso momento.
+- Una catena lunga si fa un pezzo alla volta: basta la derivata di ogni passaggio, il resto sono moltiplicazioni.
+- Si controlla facilmente: al km 1 la regola dà 90, e la misura con un passo di un metro dà 89,94.
+
+</Fragment>
+<Fragment slot="against">
+
+- Vede solo il terreno sotto i piedi: al km 1 segna 9%, e non sa che un chilometro dopo la salita è finita.
+- Zero vuol dire soltanto «qui è piano». Se sei in cima, sul fondo o su una sella lo devi scoprire in un altro modo.
+- La freccia dipende dalle unità: se misuri l’est in metri e il nord in chilometri, punta da un’altra parte. Per questo prima di imparare serve una <Concept id="scala-comune">scala comune</Concept>.
+
+</Fragment>
+<Fragment slot="fails">
+
+- Uno spigolo, come il colmo di un tetto: a sinistra e a destra la pendenza è diversa, e una tangente sola non c’è. Se ne sceglie una delle due: nelle reti neurali di solito basta.
+- Un errore che va a scatti, come il conto dei pinguini sbagliati: se sposti di poco la soglia il conto non cambia, la derivata è zero e non dice dove andare. Al suo posto si usa un errore che cambia un po’ alla volta, come l’<Concept id="entropia-incrociata">entropia incrociata</Concept>.
+- Un passo h troppo piccolo: con h = 0,000000000000001 il computer, al km 1, misura 0 invece di 90, perché le cifre di un <Concept id="virgola-mobile">numero in virgola mobile</Concept> finiscono prima. Si usa un passo né grande né minuscolo, oppure la regola esatta.
+- Una catena lunga di pendenze piccole: venti passaggi da 0,5 ne lasciano meno di un milionesimo, e i primi parametri quasi non si muovono più. Servono passaggi con la pendenza vicina a 1.
+
+</Fragment>
+</Sheet>
 
 ## In pratica
 

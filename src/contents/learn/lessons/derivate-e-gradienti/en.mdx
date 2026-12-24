@@ -174,6 +174,7 @@ In the mountains, the higher you go the colder it gets: on average about 6.5 deg
 The kilometre changes the height, and the height changes the temperature. At km 1 every kilometre is worth 90 more metres, and every metre is worth −0.0065 degrees. So 90 × (−0.0065) = −0.585 degrees per kilometre. The two derivatives are multiplied: it is the <Term id="regola-della-catena">chain rule</Term>.
 
 <Formula
+  name="Chain rule"
   words="The slope of the temperature along the trail is the slope of the temperature with respect to the height, times the slope of the height along the trail."
   legend={[
     { symbol: "whole", sign: "dT/dx", text: "how much the temperature changes for every kilometre" },
@@ -235,6 +236,43 @@ The position of a train, in kilometres, depends on time, in hours. What is its d
 
   <p slot="explain">Kilometres divided by hours: it is what the speedometer shows at this instant. The derivative always has the units of one thing divided by those of the other.</p>
 </Exercise>
+
+## Costs and limits
+
+<Sheet>
+
+| Entry | The gradient |
+| --- | --- |
+| Assumptions | Where you stand the curve is smooth: no corners and no jumps |
+| Goal | To know which way, and by how much, the result changes when you move the numbers it depends on by a little |
+| Time | Measuring takes one calculation of the error for each parameter, plus one to start from: <Concept id="notazione-o">O(parameters)</Concept> calculations. On the map 3 are enough, with a million parameters it takes 1000001. Going backwards with the chain rule, all the slopes usually cost as much as two or three calculations of the error, and never more than six |
+| Memory | One slope per parameter: O(parameters). For a million, at 8 bytes each, that is 8 MB. Going backwards you must also keep the result of every step, and those can weigh far more |
+| Guarantees | Of all directions, the gradient’s is the steepest climb. That holds where you stand, not further on |
+| Hyperparameters | If you measure, the step h. With the exact rules, none |
+
+<Fragment slot="for">
+
+- It gives the direction and the steepness together: one step corrects all the parameters at the same moment.
+- A long chain is done one piece at a time: the derivative of each step is enough, the rest is multiplication.
+- It is easy to check: at km 1 the rule gives 90, and the measure with a step of one metre gives 89.94.
+
+</Fragment>
+<Fragment slot="against">
+
+- It sees only the ground under your feet: at km 1 it reads 9%, and does not know that a kilometre later the climb is over.
+- Zero only means “it is flat here”. Whether you are on a peak, at the bottom or on a saddle, you have to find out another way.
+- The arrow depends on the units: measure east in metres and north in kilometres, and it points somewhere else. This is why learning needs a <Concept id="scala-comune">common scale</Concept> first.
+
+</Fragment>
+<Fragment slot="fails">
+
+- A corner, like the ridge of a roof: the slope is different on the left and on the right, and there is no single tangent. You pick one of the two: in neural networks that is usually enough.
+- An error that goes in jumps, like the count of misjudged penguins: move the threshold a little and the count stays the same, the derivative is zero and does not say where to go. Use an error that changes little by little instead, such as <Concept id="entropia-incrociata">cross-entropy</Concept>.
+- A step h that is too small: with h = 0.000000000000001 the computer measures 0 at km 1 instead of 90, because the digits of a <Concept id="virgola-mobile">floating-point number</Concept> run out first. Use a step that is neither large nor minute, or the exact rule.
+- A long chain of small slopes: twenty steps of 0.5 leave less than a millionth, and the first parameters hardly move any more. The steps need a slope close to 1.
+
+</Fragment>
+</Sheet>
 
 ## In practice
 
