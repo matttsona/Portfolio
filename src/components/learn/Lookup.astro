@@ -1,0 +1,104 @@
+---
+// A page to look something up in, the glossary or the formula sheet: the search, the filter and the contents ("tools")
+// over the list, or beside it where there is room, still while the list goes. What an entry has to say is in a <details>:
+// closed on a phone, where the list would be a wall of text; from a tablet up it is simply there. No script is needed for
+// that; scripts/learn/lookup.ts adds the search.
+---
+
+<div class="lookup">
+  <div class="tools"><slot name="tools" /></div>
+  <div class="found"><slot /></div>
+</div>
+
+<!-- (Not scoped: see Glossary.astro.) -->
+<style is:global>
+  .lookup [hidden] {
+    display: none;
+  }
+  .lookup > .found {
+    min-width: 0;
+    /* The lane of "back to top" (global.css): beside the list, never over it. */
+    margin-inline-end: max(0px, calc(var(--read-room) - clamp(1rem, 3vw, 3rem)));
+  }
+  .lookup .inside {
+    margin: 0 0 1rem;
+  }
+  .lookup summary {
+    position: relative;
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    min-height: 2.75rem;
+    padding: 0.5rem 2.25rem 0.5rem 0;
+    list-style: none;
+    cursor: pointer;
+  }
+  .lookup summary::-webkit-details-marker {
+    display: none;
+  }
+  /* A plus, and a minus once open. */
+  .lookup summary::before,
+  .lookup summary::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: 0.625rem;
+    width: 13px;
+    height: 1px;
+    background: var(--foreground);
+  }
+  .lookup summary::after {
+    transform: rotate(90deg);
+  }
+  .lookup [open] > summary::after {
+    display: none;
+  }
+  .lookup summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  /* The one an address leads to: a line of ink beside it. */
+  .lookup :is(:target, [data-target]) {
+    box-shadow: -0.75rem 0 0 var(--background), calc(-0.75rem - 2px) 0 0 var(--foreground);
+  }
+  .lookup details:target::details-content {
+    content-visibility: visible;
+  }
+  @media (min-width: 768px) {
+    .lookup details::details-content {
+      content-visibility: visible;
+    }
+    .lookup summary {
+      min-height: 0;
+      padding: 0;
+      cursor: auto;
+    }
+    .lookup summary::before,
+    .lookup summary::after {
+      content: none;
+    }
+  }
+  @media (min-width: 1100px) {
+    .lookup {
+      display: grid;
+      grid-template-columns: 17.5rem minmax(0, 1fr);
+      column-gap: clamp(2rem, 4vw, 4rem);
+      align-items: start;
+    }
+    /* (With room for the outline of what has the focus.) */
+    .lookup > .tools {
+      position: sticky;
+      top: 0.75rem;
+      box-sizing: border-box;
+      max-height: calc(100dvh - var(--nav-height) - 1.5rem);
+      margin: -4px;
+      padding: 4px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: none;
+    }
+    .lookup > .tools::-webkit-scrollbar {
+      display: none;
+    }
+  }
+</style>

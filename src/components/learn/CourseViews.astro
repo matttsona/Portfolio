@@ -1,0 +1,104 @@
+---
+// The four ways to see the course: as a list and as a map, which are two views of the index (scripts/learn/map/
+// course-map.ts), by its words and by its formulas, which are pages of their own. On all three pages they stand in the
+// same place, in the same order. On the index the first two are buttons; elsewhere, links that open that view
+// (scripts/learn/visit.ts). Between two of them only what is under them changes (scripts/learn/course-passage.ts).
+import { COURSE } from "../../config/routes";
+import { PAGES } from "../../contents/learn/checks";
+import { learn } from "../../i18n/pages/learn";
+import Localized from "../manifest/Localized.astro";
+
+interface Props {
+  at: "index" | keyof typeof PAGES;
+}
+const { at } = Astro.props;
+---
+
+<nav class="views" aria-labelledby="views-label" data-views>
+  <span class="sr-only" id="views-label"><Localized {...learn("view.label")} /></span>
+  {
+    (["list", "map"] as const).map((view) =>
+      at === "index" ? (
+        <button type="button" data-view={view} aria-pressed={view === "list" ? "true" : "false"}><Localized {...learn(`view.${view}`)} /></button>
+      ) : (
+        <a href={COURSE} data-opens={view}><Localized {...learn(`view.${view}`)} /></a>
+      ),
+    )
+  }
+  {
+    (["glossary", "formulas"] as const).map((page) => (
+      <a href={`${COURSE}/${PAGES[page]}`} aria-current={page === at ? "page" : undefined}><Localized {...learn(`view.${page}`)} /></a>
+    ))
+  }
+</nav>
+
+<style>
+  /* All in a row, or two by two where they would touch. */
+  .views {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(max(25%, min(50%, (19rem - 100%) * 999)), 1fr));
+    max-width: 26rem;
+    margin: 0 0 1.5rem;
+    padding: 0 1px 1px 0;
+  }
+  .views :is(a, button) {
+    position: relative;
+    z-index: 0;
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    min-height: 2.75rem;
+    margin: 0 -1px -1px 0;
+    padding: 0 0.25rem;
+    border: 1px solid var(--foreground);
+    border-radius: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+  .views :is(a, button):hover {
+    background: var(--control-hover);
+  }
+  .views :is([aria-pressed="true"], [aria-current]) {
+    color: var(--background);
+  }
+  /* The ink goes from one to the other: it leaves on the side of the new one, and comes from that of the old one. */
+  .views :is(a, button)::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--foreground);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  .views :is(a, button):has(~ :is([aria-pressed="true"], [aria-current]))::before {
+    transform-origin: right;
+  }
+  .views :is([aria-pressed="true"], [aria-current])::before {
+    transform: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .views :is(a, button) {
+      transition: color 240ms var(--ease-out);
+    }
+    .views :is(a, button)::before {
+      transition: transform 320ms var(--ease-out);
+    }
+    .views :is([aria-pressed="true"], [aria-current])::before {
+      transition: transform 320ms var(--ease-out), transform-origin 0s 320ms;
+    }
+  }
+  .views :is(a, button):focus-visible {
+    z-index: 1;
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  /* The map is drawn by a script. */
+  @media (scripting: none) {
+    .views :is([data-view="map"], [data-opens="map"]) {
+      display: none;
+    }
+  }
+</style>

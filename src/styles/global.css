@@ -434,8 +434,8 @@ html:has(.about-panel:not([aria-hidden="true"])) .scroll-rail {
     --read-room: 0px;
   }
 
-  main[data-page-scroller]:has([data-reading], [data-learn]),
-  html:has([data-reading], [data-learn]) .scroll-rail {
+  main[data-page-scroller]:has([data-reading], [data-learn], [data-lookup]),
+  html:has([data-reading], [data-learn], [data-lookup]) .scroll-rail {
     bottom: var(--read-dock);
   }
 
@@ -443,7 +443,7 @@ html:has(.about-panel:not([aria-hidden="true"])) .scroll-rail {
     bottom: calc((var(--read-dock) - 44px) / 2);
   }
 
-  :is([data-reading], [data-learn])::after {
+  :is([data-reading], [data-learn], [data-lookup])::after {
     content: "";
     position: fixed;
     right: 0;

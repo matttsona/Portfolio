@@ -1,0 +1,49 @@
+---
+// The index and the two pages beside it, the glossary and the formula sheet, open in the same way: the course's name,
+// what it is, and the ways to see it, always in the same place. The rest is the page's own.
+import type { PAGES } from "../../contents/learn/checks";
+import { learn } from "../../i18n/pages/learn";
+import Layout from "../../layouts/Layout.astro";
+import Localized from "../manifest/Localized.astro";
+import CourseViews from "./CourseViews.astro";
+
+interface Props {
+  at: "index" | keyof typeof PAGES;
+  [attribute: `data-${string}`]: string | boolean | undefined;
+}
+const { at, ...attributes } = Astro.props;
+const name = learn("name"), page = at === "index" ? null : learn(`view.${at}`);
+const called = (locale: "it" | "en") => [...(page ? [page[locale]] : []), name[locale], "Matteo Sonaglioni"].join(" | ");
+---
+
+<Layout title={{ it: called("it"), en: called("en") }} description={learn(at === "index" ? "description" : `${at}.description`)} scroller>
+  <div class="course-page" id="top" {...attributes}>
+    <header>
+      <h1><Localized {...name} />{page && <span class="sr-only">: <Localized {...page} /></span>}</h1>
+      <Localized as="p" class="lead" {...learn("description")} />
+      <CourseViews at={at} />
+    </header>
+    <slot />
+  </div>
+</Layout>
+
+<style>
+  .course-page {
+    position: relative;
+    isolation: isolate;
+    padding: 3rem clamp(1rem, 3vw, 3rem) 5rem;
+    line-height: 1.6;
+  }
+  h1 {
+    margin: 0 0 1rem;
+    font-size: clamp(2rem, 1.4rem + 2.4vw, 3rem);
+    font-weight: 400;
+    line-height: 1.1;
+  }
+  .course-page :global(.lead) {
+    max-width: 60ch;
+    margin: 0 0 1.75rem;
+    font-size: 1.1875rem;
+    text-wrap: pretty;
+  }
+</style>

@@ -1,21 +1,28 @@
 ---
-// The search and the filters of the index, for the list and the map (scripts/learn/index-filters.ts). The filters are
-// also the map's key: each has the mark it stands for. Without scripts they are not there.
-import type { LearnGraph } from "../../contents/learn/graph";
+// The search and the filters of the index, for the list and the map (scripts/learn/index-filters.ts), of the glossary
+// and of the formula sheet (scripts/learn/lookup.ts). On the index they are also the map's key: each has the mark it
+// stands for. Without scripts they are not there.
+import type { CourseId, Localized as Text } from "../../contents/learn/schema";
 import { learn, named } from "../../i18n/pages/learn";
 import Localized from "../manifest/Localized.astro";
 import CourseMark from "./CourseMark.astro";
 
 interface Props {
-  graph: LearnGraph;
+  /** What is looked for: these are its words (i18n/pages/learn.ts). */
+  words: "filter" | "glossary" | "formulas";
+  /** `count`: how many of them the course has, when it is known already. */
+  courses: { id: CourseId; title: Text; ink: number; shape: number; count?: number }[];
+  total: number;
+  /** For lessons: how far the reader is with each. */
+  states?: boolean;
 }
-const { courses, nodes } = Astro.props.graph;
+const { words, courses, total, states = false } = Astro.props;
 const STATES = ["todo", "started", "seen", "completed"] as const;
 ---
 
 <form class="filters" role="search" data-filters>
   <div class="search">
-    <label for="lesson-search"><Localized {...learn("filter.search")} /></label>
+    <label for="lesson-search"><Localized {...learn(`${words}.search`)} /></label>
     <div class="field">
       <svg class="icon" viewBox="0 0 18 18" aria-hidden="true"><path d="M12.5 7.5a5 5 0 1 1-10 0a5 5 0 1 1 10 0ZM11.2 11.2 16 16" /></svg>
       <input id="lesson-search" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" spellcheck="false" data-search />
@@ -25,23 +32,25 @@ const STATES = ["todo", "started", "seen", "completed"] as const;
   <div class="group" role="group" aria-labelledby="filter-courses">
     <span id="filter-courses" class="label"><Localized {...learn("filter.courses")} /></span>
     <div class="chips">
-      {courses.map((course) => (
-        <button type="button" class="chip" data-filter="course" data-value={course.id} data-state="seen" aria-pressed="false"><CourseMark {...course} /><Localized {...named(course.title)} /><span class="count" data-count-of></span></button>
+      {courses.map(({ id, title, ink, shape, count }) => (
+        <button type="button" class="chip" data-filter="course" data-value={id} data-state="seen" aria-pressed="false"><CourseMark ink={ink} shape={shape} /><Localized {...named(title)} /><span class="count" data-count-of>{count}</span></button>
       ))}
     </div>
   </div>
-  <div class="group" role="group" aria-labelledby="filter-states">
-    <span id="filter-states" class="label"><Localized {...learn("filter.states")} /></span>
-    <div class="chips">
-      {STATES.map((state) => (
-        <button type="button" class="chip" data-filter="state" data-value={state} data-state={state} aria-pressed="false"><CourseMark ink={0} shape={0} /><Localized {...learn(state)} /><span class="count" data-count-of></span></button>
-      ))}
+  {states && (
+    <div class="group" role="group" aria-labelledby="filter-states">
+      <span id="filter-states" class="label"><Localized {...learn("filter.states")} /></span>
+      <div class="chips">
+        {STATES.map((state) => (
+          <button type="button" class="chip" data-filter="state" data-value={state} data-state={state} aria-pressed="false"><CourseMark ink={0} shape={0} /><Localized {...learn(state)} /><span class="count" data-count-of></span></button>
+        ))}
+      </div>
     </div>
-  </div>
+  )}
   <div class="result">
     <p role="status">
-      <span data-remaining hidden><span data-remaining-count></span>{" "}<span data-remaining-one><Localized {...learn("filter.one")} /></span><span data-remaining-many><Localized {...learn("filter.of")} /></span>{" "}{nodes.length}</span>
-      <span data-none hidden><Localized {...learn("filter.none")} /></span>
+      <span data-remaining hidden><span data-remaining-count></span>{" "}<span data-remaining-one><Localized {...learn(`${words}.one`)} /></span><span data-remaining-many><Localized {...learn(`${words}.of`)} /></span>{" "}{total}</span>
+      <span data-none hidden><Localized {...learn(`${words}.none`)} /></span>
     </p>
     <button type="button" data-reset hidden><Localized {...learn("filter.reset")} /></button>
   </div>
