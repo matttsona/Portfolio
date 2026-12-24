@@ -156,6 +156,7 @@ Scegli un pinguino e guarda il suo centro. Il tratteggio è la differenza in pin
 La prima formula è la mossa «assegna».
 
 <Formula
+  name="Gruppo del centro più vicino"
   words="Il gruppo del punto i è quello del centro da cui il quadrato della distanza è più piccolo."
   legend={[
     { symbol: "g", sign: "gᵢ", text: "il gruppo a cui va il punto i" },
@@ -171,6 +172,7 @@ La prima formula è la mossa «assegna».
 La seconda è la mossa «sposta».
 
 <Formula
+  name="Centro di un gruppo"
   words="Il centro del gruppo g è la somma dei punti di quel gruppo, divisa per quanti sono."
   legend={[
     { symbol: "c", sign: "c con g", text: "il nuovo centro del gruppo g" },
@@ -185,6 +187,7 @@ La seconda è la mossa «sposta».
 La terza è il totale, quello che le due mosse abbassano.
 
 <Formula
+  name="Totale di k-means"
   words="Il totale è la somma, su tutti i punti, del quadrato della distanza dal centro del proprio gruppo."
   legend={[
     { symbol: "T", sign: "T", text: "il totale dei quadrati, cioè l’inerzia" },
@@ -479,6 +482,43 @@ Un collega usa k-means con `k` = 4 e annuncia: «L’algoritmo ha dimostrato che
 
   <p slot="explain">Con `k` = 5 ne avrebbe trovati cinque. Può dire: «Ho diviso i clienti in quattro gruppi con queste misure, e la divisione mi è utile per questo motivo». È un’affermazione più piccola, e si può controllare.</p>
 </Exercise>
+
+## Costi e limiti
+
+<Sheet>
+
+| Voce | K-means |
+| --- | --- |
+| Ipotesi | I gruppi sono tondi, larghi più o meno uguale, e ognuno sta intorno al suo centro |
+| Obiettivo | Il totale più basso: la somma dei quadrati delle distanze dal centro del proprio gruppo |
+| Tempo | A ogni giro si misura la distanza di ogni punto da ogni centro: <Concept id="notazione-o">O(punti × gruppi × misure)</Concept>. Per i pinguini sono 342 × 3 × 2 = 2052 quadrati a giro, e nei venti sorteggi i giri andavano da 3 a 14. Nel 2011 Andrea Vattani ha costruito dati su cui i giri diventano un numero enorme, ma in pratica restano pochi |
+| Memoria | Oltre ai dati, i centri e il gruppo di ogni punto. Per dare un posto a un pinguino nuovo bastano i centri: 3 × 2 = 6 numeri |
+| Garanzie | Si ferma sempre, e il totale non sale mai. Che sia il più basso possibile, però, non è garantito |
+| Iperparametri | `k`, il numero di gruppi, e quante volte ripartire |
+
+<Fragment slot="for">
+
+- Con il doppio dei punti un giro costa il doppio, non quattro volte tanto. Per questo regge milioni di righe, dove confrontare tutte le coppie costerebbe troppo.
+- Ogni gruppo ha un centro, cioè un caso medio che si può descrivere: qui, per esempio, pinna corta e becco lungo.
+- Un caso nuovo trova subito il suo gruppo: quello del centro più vicino.
+
+</Fragment>
+<Fragment slot="against">
+
+- Vuole sapere prima quanti gruppi cercare, e ne trova sempre quanti ne chiedi. Sui punti sparsi a caso la silhouette ne sceglieva 4.
+- Mette ogni punto, per intero, in un gruppo solo. Non dice quali casi sono sul confine, e anche un punto lontanissimo finisce da qualche parte.
+- Lavora solo con numeri di cui abbia senso fare la media. Una città o un colore non hanno una media.
+
+</Fragment>
+<Fragment slot="fails">
+
+- Strisce, anelli, gruppi di larghezza diversa: taglia a metà le strisce, non separa un anello dal disco che ha dentro, toglie un pezzo al gruppo grande. Si prova <Concept id="dbscan">DBSCAN</Concept>, che segue le zone fitte, o una <Concept id="mistura-di-gaussiane">mistura di gaussiane</Concept>.
+- Una partenza sfortunata: si ferma in un minimo locale. Sulle nove isole, partendo a caso, arrivava al totale migliore 122 volte su 1000. Si parte con k-means++, più volte, e si tiene il totale più basso.
+- Un valore anomalo: i quadrati gli danno un peso enorme, e può prendersi un centro tutto per sé. Prima si guardano i dati, e quel punto si corregge o si studia a parte.
+- Misure su scale diverse: decide quella con i numeri più grandi. Con il becco in centimetri 28 pinguini cambiavano gruppo. Si portano le misure su una <Concept id="scala-comune">scala comune</Concept>.
+
+</Fragment>
+</Sheet>
 
 ## In pratica
 

@@ -156,6 +156,7 @@ Choose a penguin and look at its centre. The dashes are the differences in flipp
 The first formula is the move “assign”.
 
 <Formula
+  name="Group of the nearest centre"
   words="The group of point i is that of the centre from which the square of the distance is smallest."
   legend={[
     { symbol: "g", sign: "gᵢ", text: "the group point i goes to" },
@@ -171,6 +172,7 @@ The first formula is the move “assign”.
 The second is the move “shift”.
 
 <Formula
+  name="Centre of a group"
   words="The centre of group g is the sum of the points of that group, divided by how many they are."
   legend={[
     { symbol: "c", sign: "c with g", text: "the new centre of group g" },
@@ -185,6 +187,7 @@ The second is the move “shift”.
 The third is the total, the one the two moves bring down.
 
 <Formula
+  name="Total of k-means"
   words="The total is the sum, over all the points, of the square of the distance from the centre of their own group."
   legend={[
     { symbol: "T", sign: "T", text: "the total of the squares, that is the inertia" },
@@ -479,6 +482,43 @@ A colleague uses k-means with `k` = 4 and announces: “The algorithm has proved
 
   <p slot="explain">With `k` = 5 they would have found five. They can say: “I divided the customers into four groups by these measures, and the division is useful to me for this reason.” It is a smaller claim, and it can be checked.</p>
 </Exercise>
+
+## Costs and limits
+
+<Sheet>
+
+| Entry | K-means |
+| --- | --- |
+| Assumptions | The groups are round, more or less equally wide, and each lies around its own centre |
+| Goal | The lowest total: the sum of the squared distances from the centre of one’s own group |
+| Time | In each round the distance of every point from every centre is measured: <Concept id="notazione-o">O(points × groups × measures)</Concept>. For the penguins that is 342 × 3 × 2 = 2052 squares a round, and in the twenty draws there were from 3 to 14 rounds. In 2011 Andrea Vattani built data on which the rounds become an enormous number, but in practice they stay few |
+| Memory | Besides the data, the centres and the group of each point. To give a new penguin its place the centres are enough: 3 × 2 = 6 numbers |
+| Guarantees | It always stops, and the total never goes up. That it is the lowest possible, though, is not guaranteed |
+| Hyperparameters | `k`, the number of groups, and how many times to start again |
+
+<Fragment slot="for">
+
+- With twice the points a round costs twice as much, not four times. That is why it copes with millions of rows, where comparing all the pairs would cost too much.
+- Each group has a centre, that is an average case that can be described: here, for example, short flipper and long bill.
+- A new case finds its group at once: the one with the nearest centre.
+
+</Fragment>
+<Fragment slot="against">
+
+- It wants to know beforehand how many groups to look for, and always finds as many as you ask. On the points scattered at random the silhouette chose 4.
+- It puts each point, whole, into a single group. It does not say which cases are on the border, and even a point far from everything ends up somewhere.
+- It works only with numbers whose average makes sense. A city or a colour has no average.
+
+</Fragment>
+<Fragment slot="fails">
+
+- Strips, rings, groups of different widths: it cuts the strips in half, cannot tell a ring from the disc inside it, takes a piece off the large group. Try <Concept id="dbscan">DBSCAN</Concept>, which follows the dense areas, or a <Concept id="mistura-di-gaussiane">mixture of Gaussians</Concept>.
+- An unlucky start: it stops at a local minimum. On the nine islands, starting at random, it reached the best total 122 times out of 1000. Start with k-means++, several times, and keep the lowest total.
+- An outlier: the squares give it an enormous weight, and it can take a centre all for itself. Look at the data first, and correct that point or study it apart.
+- Measures on different scales: the one with the largest numbers decides. With the bill in centimetres 28 penguins changed group. Bring the measures to a <Concept id="scala-comune">common scale</Concept>.
+
+</Fragment>
+</Sheet>
 
 ## In practice
 
