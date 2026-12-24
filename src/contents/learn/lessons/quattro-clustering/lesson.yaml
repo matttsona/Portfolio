@@ -1,0 +1,39 @@
+title:
+  it: "Quattro clustering, gli stessi dati"
+  en: "Four clusterings, the same data"
+summary:
+  it: K-means, gerarchico, HDBSCAN e misture sugli stessi punti. Come si dà un voto a dei gruppi, e perché il giudice sbagliato premia i gruppi sbagliati.
+  en: K-means, hierarchical, HDBSCAN and mixtures on the same points. How to score groups, and why the wrong judge rewards the wrong groups.
+status: published
+version: 1
+minutes: 35
+explains:
+  - indice-di-rand-corretto
+needs:
+  - quattro-classificatori
+  - k-means
+  - clustering-gerarchico
+  - dbscan
+  - misture-gaussiane
+sources:
+  - title: "palmerpenguins: Palmer Archipelago (Antarctica) penguin data (Horst, Hill, Gorman), CC0"
+    url: https://github.com/allisonhorst/palmerpenguins
+    kind: dataset
+    checked: 2026-12-24
+  - title: "Objective Criteria for the Evaluation of Clustering Methods (Rand, 1971)"
+    url: https://doi.org/10.1080/01621459.1971.10482356
+    kind: paper
+    checked: 2026-12-24
+  - title: "Comparing partitions (Hubert, Arabie, 1985)"
+    url: https://doi.org/10.1007/BF01908075
+    kind: paper
+    checked: 2026-12-24
+  - title: "An Impossibility Theorem for Clustering (Kleinberg, 2002)"
+    url: https://papers.nips.cc/paper/2002/hash/43e4e6a6f341e00671e123714de019a8-Abstract.html
+    kind: paper
+    checked: 2026-12-24
+  - title: "Comparing different clustering algorithms on toy datasets, scikit-learn 1.10.0 documentation"
+    url: https://scikit-learn.org/stable/auto_examples/cluster/plot_cluster_comparison.html
+    kind: docs
+    checked: 2026-12-24
+checked: 2026-12-24

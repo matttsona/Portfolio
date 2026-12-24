@@ -1,0 +1,359 @@
+import model from "./model.ts?raw";
+
+Hai visto quattro modi di trovare gruppi. <Concept id="k-means">K-means</Concept> cerca centri, il <Concept id="clustering-gerarchico">clustering gerarchico</Concept> costruisce un albero, <Concept id="hdbscan">HDBSCAN</Concept> segue la folla, le <Concept id="mistura-di-gaussiane">misture di gaussiane</Concept> disegnano campane. In ogni lezione il metodo del giorno vinceva. Ora li mettiamo sugli stessi punti, tutti insieme.
+
+C’è un problema che nella lezione <LessonTitle id="quattro-classificatori" /> non c’era. Lì si contavano gli errori, perché ogni messaggio aveva la sua etichetta. Qui i gruppi non hanno un nome. Prima di confrontare, serve un modo di dare i voti.
+
+## Un voto per dei gruppi
+
+Dieci punti, tre gruppi veri. Qualcuno propone altri gruppi. Quanto ci ha preso?
+
+Contare i punti «nel gruppo giusto» non funziona: il mio gruppo 1 può essere il tuo gruppo 3, e i gruppi possono essere di più o di meno. Allora guardiamo le coppie. Per ogni coppia di punti la domanda è una sola: stanno insieme o separati? I nomi dei gruppi non contano più.
+
+<Demo id="punteggio" title="Due tagli, dieci punti" manual>
+Sopra ci sono i gruppi veri. Sotto dividi tu la fila, con due tagli.
+</Demo>
+
+Dieci punti fanno 45 coppie. «D’accordo» vuol dire che la coppia è insieme in tutte e due le divisioni, o separata in tutte e due. La percentuale di coppie d’accordo è l’indice di Rand, del 1971. Ha un difetto.
+
+<Exercise id="fooled" kind="goal" demo="punteggio" goal="fooled">
+Trova due tagli con più del 50% di coppie d’accordo, ma un voto corretto sotto 0,12.
+
+  <p slot="explain">Per esempio dopo il punto 2 e dopo il 9: 51% di coppie d’accordo e voto 0,01. Con tre gruppi quasi tutte le coppie sono separate comunque, quindi si va d’accordo su molte anche tirando a caso.</p>
+</Exercise>
+
+Il rimedio è chiedersi quante coppie si troverebbero insieme per caso, e toglierle. È l’<Term id="indice-di-rand-corretto">indice di Rand corretto</Term>, del 1985. Vale 1 quando i gruppi sono gli stessi, circa 0 quando vanno d’accordo come due divisioni fatte a caso, e può scendere un po’ sotto zero. Da qui in poi lo chiamiamo voto corretto.
+
+<Formula
+  words="Il voto corretto è le coppie insieme in entrambe meno quelle attese per caso, diviso il massimo possibile meno quelle attese per caso."
+  legend={[
+    { symbol: "v", sign: "v", text: "il voto corretto" },
+    { symbol: "t", sign: "t", text: "le coppie che stanno insieme in tutte e due le divisioni" },
+    { symbol: "c", sign: "c", text: "quante te ne aspetti per caso: coppie insieme nella prima × coppie insieme nella seconda / tutte le coppie" },
+    { symbol: "m", sign: "m", text: "il massimo: la media fra le coppie insieme nella prima e nella seconda" },
+  ]}
+>
+  <math display="block"><mi data-symbol="v">v</mi><mo>=</mo><mfrac><mrow><mi data-symbol="t">t</mi><mo>−</mo><mi data-symbol="c">c</mi></mrow><mrow><mi data-symbol="m">m</mi><mo>−</mo><mi data-symbol="c">c</mi></mrow></mfrac></math>
+</Formula>
+
+<Exercise id="chance" kind="number" answer={1.2} tolerance={0.01}>
+Sei punti fanno 15 coppie. Nella prima divisione ne stanno insieme 6, nella seconda 3. Quante te ne aspetti insieme in tutte e due, per caso?
+
+  <p slot="explain">6 × 3 / 15 = 1,2. È lo stesso ragionamento degli eventi indipendenti: 6 su 15 da una parte, 3 su 15 dall’altra.</p>
+</Exercise>
+
+<Exercise
+  id="names" kind="choice"
+  options={[
+    { id: "one", text: "1", right: true },
+    { id: "zero", text: "0", why: "Zero è il voto di chi va d’accordo solo per caso. Qui le coppie insieme sono esattamente le stesse." },
+    { id: "minus", text: "−1", why: "I nomi sono scambiati, ma le coppie no: chi stava insieme sta ancora insieme." },
+  ]}
+>
+Un metodo trova proprio i gruppi veri, ma chiama 2 il gruppo 1 e 1 il gruppo 2. Che voto corretto prende?
+
+  <p slot="explain">I nomi non entrano nel conto. Conta solo chi sta con chi.</p>
+</Exercise>
+
+## Le regole della gara
+
+- Stessi punti per tutti: sei insiemi disegnati apposta, in cui i gruppi veri li sappiamo perché li abbiamo fatti noi.
+- Stesso aiuto. A k-means, gerarchico e campane diciamo quanti gruppi cercare. HDBSCAN non lo chiede: per lui un gruppo ha almeno 10 punti, sempre.
+- Stesso voto. I punti che HDBSCAN lascia isolati contano come un gruppo in più, e così i punti buttati a caso.
+- Stessa cura. K-means e campane riprovano da molte partenze e tengono la migliore. Il gerarchico usa il <Concept id="legame">legame</Concept> di Ward.
+
+<Demo id="griglia" title="Quattro metodi, gli stessi punti" manual>
+Sotto ogni disegno c’è il voto corretto. Le crocette sono i punti che HDBSCAN lascia isolati. Cambia i punti.
+</Demo>
+
+| Punti | K-means | Gerarchico | HDBSCAN | Campane |
+| --- | --- | --- | --- | --- |
+| Tondi | 1 | 1 | 1 | 1 |
+| Grande e piccolo | 0,16 | 0,31 | 0,17 | 1 |
+| Strisce | 0 | 0 | 1 | 1 |
+| Anello | 0 | −0,05 | 0,45 | −0,06 |
+| Con disturbo | 0 | 0,01 | 0,43 | 0 |
+| Niente | 0 | 0 | 0 | 0 |
+
+<Exercise id="nobody" kind="goal" demo="griglia" goal="nobody">
+Trova dei punti su cui nessuno arriva a 0,5.
+
+  <p slot="explain">L’anello, le strisce con disturbo e il quadrato senza gruppi. Nell’anello HDBSCAN trova bene il disco, ma spezza l’anello dove i punti sono radi. DBSCAN, con il raggio scelto a mano, ci riusciva: ma lì il raggio lo avevi scelto guardando.</p>
+</Exercise>
+
+Leggi la tabella per colonne. Ogni voto alto ha una spiegazione nelle ipotesi del metodo. K-means e Ward vogliono gruppi tondi e simili: vanno benissimo sui tondi, e sulle strisce valgono quanto il caso. Le campane si allungano e si stringono, ma non fanno un buco. HDBSCAN non ha una forma in testa, però gli servono punti fitti: il gruppo grande e rado lo vede come tanti pezzetti.
+
+<Exercise
+  id="table" kind="choice"
+  options={[
+    { id: "mixture", text: "Che le campane sono il metodo migliore: tre 1 su sei", why: "Le forme le abbiamo scelte noi. Con altri anelli e meno strisce vincerebbe HDBSCAN." },
+    { id: "match", text: "Che ogni metodo va bene quando i punti somigliano alle sue ipotesi", right: true },
+    { id: "useless", text: "Che il clustering non funziona", why: "Sui tondi funzionano tutti, e su tre insiemi su sei c’è un metodo che prende il voto pieno." },
+  ]}
+>
+Che cosa si impara da questa tabella?
+
+  <p slot="explain">Chi sceglie i dati sceglie il vincitore. Quando leggi che un metodo batte gli altri, guarda prima su quali punti.</p>
+</Exercise>
+
+## Quando i gruppi non ci sono
+
+Torna alla demo e scegli «Niente»: sono 160 punti buttati a caso in un quadrato. Abbiamo chiesto tre gruppi, e tre metodi ne danno tre, con confini netti. HDBSCAN è più prudente e lascia isolati 99 punti, ma ne trova due anche lui.
+
+Il voto è 0 per tutti, perché la risposta giusta era «un gruppo solo». Però qui lo sappiamo. Su dati veri vedresti tre gruppi colorati, e nessuno ti avviserebbe.
+
+## Il giudice che fa preferenze
+
+Su dati veri i gruppi giusti non si conoscono. Si usa allora un voto che guarda solo i punti, come la <Concept id="silhouette">silhouette</Concept>: alta quando ogni punto è vicino ai suoi compagni e lontano dagli altri. Sembra onesta. Mettiamola alla prova dove la risposta la sappiamo.
+
+<Demo id="giudice" title="Due voti per gli stessi gruppi" manual>
+La linea tratteggiata è la silhouette dei gruppi veri. Se un quadrato sta alla sua destra, il giudice preferisce quel metodo alla verità.
+</Demo>
+
+<Exercise id="biased" kind="goal" demo="giudice" goal="biased">
+Trova dei punti su cui la silhouette dà a k-means almeno 0,2 più che ai gruppi veri.
+
+  <p slot="explain">Le strisce: 0,52 a k-means, che le taglia a metà, e 0,25 ai gruppi veri. Anche nell’anello: 0,34 contro 0,08. La silhouette misura quanto i gruppi sono compatti, la stessa cosa che k-means cerca. Giudice e concorrente hanno la stessa idea di gruppo.</p>
+</Exercise>
+
+<Exercise
+  id="judge" kind="choice"
+  options={[
+    { id: "kmeans", text: "K-means, perché ha la silhouette più alta", why: "La silhouette premia i gruppi tondi. Le strade sono lunghe e strette: è il caso delle strisce." },
+    { id: "use", text: "Nessuno dei due, finché non guardo i gruppi e a che cosa mi servono", right: true },
+    { id: "hdbscan", text: "HDBSCAN, perché la silhouette sbaglia sempre", why: "Non sbaglia sempre. Se cerchi gruppi compatti è il voto giusto." },
+  ]}
+>
+Dividi in gruppi le soste dei taxi di una città. K-means ha silhouette 0,48, HDBSCAN 0,31. Quale tieni?
+
+  <p slot="explain">Un voto interno risponde a «i gruppi sono come li voleva il voto?». Per sapere se servono, si guarda fuori: una mappa, qualcuno che conosce la città, una misura che non hai usato per fare i gruppi.</p>
+</Exercise>
+
+## I pinguini, con le specie nascoste
+
+I 342 pinguini, con pinna e becco sulla <Concept id="scala-comune">scala comune</Concept>. Ai tre metodi che lo chiedono diciamo di cercare tre gruppi. Le specie le usiamo solo per il voto.
+
+| Metodo | Voto corretto | Nella specie più presente del loro gruppo |
+| --- | --- | --- |
+| K-means | 0,89 | 327 su 342 |
+| Gerarchico | 0,89 | 328 su 342 |
+| Campane | 0,86 | 325 su 342 |
+| HDBSCAN | 0,62 | 258, più 78 isolati |
+
+I primi tre sono pari: fra loro ballano tre pinguini. Le specie formano gruppi quasi tondi, abbastanza separati, e tre idee diverse arrivano alla stessa risposta. Quando succede è un buon segno.
+
+HDBSCAN risponde a un’altra domanda. Le specie si toccano, e dove si toccano i punti non diventano radi. Allora lui tiene i cuori dei gruppi e lascia fuori 78 pinguini sui margini.
+
+## La stessa risposta, domani
+
+C’è un controllo che non ha bisogno dei gruppi veri. Togli un quinto dei punti, a caso, e rifai tutto. I gruppi dovrebbero essere quasi gli stessi: se cambiano molto, dipendevano da pochi punti. Lo abbiamo fatto venti volte, e ogni volta abbiamo dato il voto corretto fra i gruppi nuovi e quelli di prima.
+
+<Demo id="stabilita" title="Venti volte con meno punti" manual>
+Ogni cerchio è una prova: quanto i gruppi nuovi vanno d’accordo con quelli fatti su tutti i punti. Il quadrato è l’accordo medio con i gruppi veri. Cambia i punti.
+</Demo>
+
+| Pinguini | Con sé stesso | Con le specie |
+| --- | --- | --- |
+| K-means | 1 | 0,89 |
+| Campane | 0,98 | 0,86 |
+| Gerarchico | 0,87 | 0,79 |
+| HDBSCAN | 0,82 | 0,62 |
+
+Il gerarchico, che sulla tabella di prima era a pari merito, qui balla: a volte scende a 0,73. Ogni unione è definitiva, e pochi punti in meno all’inizio possono cambiare i rami grandi.
+
+<Exercise id="stuck" kind="goal" demo="stabilita" goal="stuck">
+Trova dei punti su cui k-means è quasi sempre d’accordo con sé stesso, e ha sempre torto.
+
+  <p slot="explain">Le strisce: 0,96 con sé stesso, 0 con i gruppi veri. Anche nel quadrato senza gruppi dà quasi sempre la stessa risposta, 0,92, perché tagliare un quadrato in tre viene più o meno sempre uguale.</p>
+</Exercise>
+
+<Exercise
+  id="stable" kind="choice"
+  options={[
+    { id: "true", text: "Che sono quelli veri", why: "Le strisce tagliate a metà sono stabili, e sbagliate." },
+    { id: "robust", text: "Che non dipendono da pochi punti. Se siano veri è un’altra domanda", right: true },
+    { id: "nothing", text: "Niente", why: "Qualcosa sì: se fossero instabili avresti un buon motivo per non fidarti." },
+  ]}
+>
+I gruppi restano gli stessi anche togliendo punti. Che cosa sai?
+
+  <p slot="explain">È una prova che può bocciare, non promuovere. Gruppi instabili sono sospetti. Gruppi stabili possono essere un errore che si ripete.</p>
+</Exercise>
+
+## Il tempo
+
+Punti in due dimensioni, cinque gruppi. K-means e campane con 10 partenze.
+
+| Metodo | 1000 punti | 10 000 | 100 000 |
+| --- | --- | --- | --- |
+| K-means | 37 millesimi di secondo | 43 millesimi | 0,15 secondi |
+| Campane | 82 millesimi | 0,2 secondi | 2,2 secondi |
+| HDBSCAN | 15 millesimi | 0,6 secondi | 62 secondi |
+| Gerarchico | 16 millesimi | 1,8 secondi | non provato |
+
+I tempi sono di un solo computer, e valgono per confrontare. Guarda come crescono. Dieci volte più punti costano a HDBSCAN cento volte tanto, a k-means molto meno di dieci.
+
+<Exercise id="memory" kind="number" answer={40} unit="GB" tolerance={0.5}>
+Il gerarchico tiene in memoria la distanza di ogni coppia, 8 byte l’una. Con 100 000 punti le coppie sono circa 5 miliardi. Quanti gigabyte servono? (Un gigabyte è un miliardo di byte.)
+
+  <p slot="explain">5 × 8 = 40. Per questo non l’abbiamo provato: si ferma per la memoria prima che per il tempo.</p>
+</Exercise>
+
+## Da quale cominciare
+
+| Se | Comincia da |
+| --- | --- |
+| I punti sono tanti, e vuoi un numero preciso di gruppi | K-means |
+| I punti sono pochi, e vuoi vedere gruppi dentro altri gruppi | Gerarchico |
+| Le forme sono strane, e chi è isolato va lasciato fuori | HDBSCAN |
+| I gruppi si toccano, e vuoi sapere quanto è sicura ogni risposta | Campane |
+
+Poi provane un secondo, con ipotesi diverse. Se vanno d’accordo, bene. Se no, la differenza ti dice qualcosa sui tuoi punti.
+
+<Exercise
+  id="stars" kind="choice"
+  options={[
+    { id: "kmeans", text: "K-means con 2 gruppi, ammasso e resto", why: "Il «resto» non è un gruppo: è sparso ovunque. K-means taglierebbe il cielo in due pezzi." },
+    { id: "hdbscan", text: "HDBSCAN", right: true },
+    { id: "ward", text: "Il gerarchico con il legame di Ward", why: "Ward unisce tutti prima o poi, anche le stelle isolate, e preferisce gruppi grandi uguale." },
+  ]}
+>
+In una zona di cielo cerchi gli ammassi, cioè posti dove le stelle sono fitte, in mezzo a migliaia di stelle sparse. Da quale metodo cominci?
+
+  <p slot="explain">Zone fitte, forma sconosciuta, tanti punti che non appartengono a nessuno: sono le ipotesi di HDBSCAN.</p>
+</Exercise>
+
+## Il codice
+
+Bastano due funzioni. La prima conta le coppie. `i` e `j` sono due punti, e `j` parte sempre dopo `i`: così ogni coppia passa una volta sola. `===` chiede se due valori sono uguali, `&&` vuol dire «e».
+
+<CodePanel
+  demo="codice" title="Contare le coppie" source={model} region="pairs" symbols={{ both: "t" }}
+  params={[
+    { name: "a", least: 4, most: 8, min: 0, max: 9, whole: true, label: "Prima divisione", hint: "In a servono da 4 a 8 numeri interi fra 0 e 9, separati da virgole: il gruppo di ogni punto." },
+    { name: "b", least: 4, most: 8, min: 0, max: 9, whole: true, label: "Seconda divisione", hint: "In b servono da 4 a 8 numeri interi fra 0 e 9, separati da virgole: il gruppo di ogni punto." },
+  ]}
+/>
+
+La seconda è la formula. La riga con `return 1` serve per un caso solo: quando non c’è niente da distinguere, per esempio se tutti i punti stanno insieme in tutte e due.
+
+<CodePanel demo="codice" title="Il voto corretto" source={model} region="adjusted" symbols={{ chance: "c", most: "m", both: "t" }} />
+
+<Demo id="codice" title="Una coppia alla volta">
+Ogni numero è il gruppo di un punto. La linea unisce la coppia, se in quella divisione sta insieme. Cambia i gruppi e arriva in fondo.
+</Demo>
+
+## Esercizi
+
+<Exercise
+  id="tuned" kind="choice"
+  options={[
+    { id: "fair", text: "Sì: ogni metodo ha dato il meglio", why: "Il primo ha avuto 50 tentativi e la risposta sotto gli occhi, gli altri uno." },
+    { id: "leak", text: "No: ha usato i gruppi veri per scegliere il raggio", right: true },
+    { id: "rand", text: "No: doveva usare la silhouette", why: "Il voto va bene. È sbagliato usarlo per scegliere e poi per confrontare." },
+  ]}
+>
+Una persona prova 50 raggi di DBSCAN sui pinguini, tiene quello con il voto corretto più alto, e scrive che DBSCAN batte k-means. Il confronto è giusto?
+
+  <p slot="explain">È la <Concept id="fuga-di-dati">fuga di dati</Concept> della lezione sui classificatori. Su dati veri i gruppi giusti non li avresti, e quel raggio non sapresti sceglierlo.</p>
+</Exercise>
+
+<Exercise
+  id="scale" kind="choice"
+  options={[
+    { id: "votes", text: "Il metodo, con più partenze", why: "Più partenze trovano il totale più basso, ma con la scala sbagliata è il totale di un’altra domanda." },
+    { id: "scale", text: "Le misure e la loro scala", right: true },
+    { id: "k", text: "Il numero di gruppi", why: "Viene dopo. Prima si decide che cosa vuol dire «vicino»." },
+  ]}
+>
+I gruppi non hanno senso con nessuno dei quattro metodi. Che cosa controlli per primo?
+
+  <p slot="explain">Tutti e quattro partono dalle distanze. Se una colonna in grammi copre una colonna in metri, tutti e quattro vedono solo i grammi. Nella lezione su k-means passare alla scala comune portava da 287 a 327 pinguini.</p>
+</Exercise>
+
+## Scheda del confronto
+
+| Voce | In questa lezione |
+| --- | --- |
+| Che cosa cambia | Solo il metodo |
+| Che cosa resta uguale | I punti, la scala, il voto, il numero di gruppi per chi lo chiede |
+| Quante prove | Sei insiemi disegnati e uno vero; 20 ripetizioni con l’80% dei punti su tre di loro |
+| Risultato | Nessuno vince ovunque. Sui pinguini k-means, gerarchico e campane sono pari |
+| Che cosa può rovesciarlo | Altre forme, un’altra scala, altri iperparametri |
+| Limite | Le forme sono state scelte per far vedere le differenze: non dicono quanto spesso capitano |
+
+## In pratica
+
+<InPractice checked="2026-12-24">
+
+<Library name="Hubert e Arabie, Comparing partitions" url="https://doi.org/10.1007/BF01908075" kind="founding" task="Il voto corretto per il caso. 1985.">
+
+Parte dall’indice di Rand del 1971, che contava le coppie senza togliere quelle attese per caso.
+
+</Library>
+
+<Library name="scikit-learn, il confronto fra i metodi" url="https://scikit-learn.org/stable/auto_examples/cluster/plot_cluster_comparison.html" kind="today" status="active" version="1.10.0" task="Più metodi sulle stesse forme, con il codice.">
+
+È la figura da cui prende spunto la nostra griglia. `adjusted_rand_score` è il voto corretto.
+
+</Library>
+
+Gli stessi quattro metodi su altri dati: 178 vini di tre produttori, con 13 misure chimiche. La prima colonna è il voto corretto, la seconda la silhouette.
+
+```python
+from sklearn.cluster import HDBSCAN, AgglomerativeClustering, KMeans
+from sklearn.datasets import load_wine
+from sklearn.metrics import adjusted_rand_score, silhouette_score
+from sklearn.mixture import GaussianMixture
+from sklearn.preprocessing import StandardScaler
+
+x, truth = load_wine(return_X_y=True)
+x = StandardScaler().fit_transform(x)
+models = {
+    "k-means": KMeans(3, n_init=10, random_state=1),
+    "Ward": AgglomerativeClustering(3),
+    "HDBSCAN": HDBSCAN(min_cluster_size=10, copy=True),
+    "mixture": GaussianMixture(3, n_init=10, random_state=1),
+}
+for name, model in models.items():
+    groups = model.fit_predict(x)
+    print(f"{name:8} {adjusted_rand_score(truth, groups):.2f}"
+          f"  {silhouette_score(x, groups):.2f}")
+
+# k-means  0.90  0.28
+# Ward     0.79  0.28
+# HDBSCAN  0.26  0.09
+# mixture  0.88  0.28
+```
+
+Il codice non gira in questa pagina. L’abbiamo eseguito il 24 dicembre 2026 con scikit-learn 1.10.0 e Python 3.13. Con 13 colonne HDBSCAN fatica a trovare zone fitte: è la <Concept id="maledizione-della-dimensionalita">maledizione della dimensionalità</Concept>.
+
+<Deepen title="Un metodo perfetto non può esistere">
+
+Nel 2002 Jon Kleinberg ha chiesto tre cose ragionevoli a un metodo che trova gruppi partendo dalle distanze.
+
+- Se cambi unità di misura, i gruppi non cambiano.
+- Ogni divisione in gruppi deve essere possibile, con le distanze adatte.
+- Se avvicini i punti dello stesso gruppo e allontani i gruppi fra loro, i gruppi restano quelli.
+
+Poi ha dimostrato che nessun metodo può averle tutte e tre. Non è un limite dei programmi di oggi: ogni metodo deve rinunciare a qualcosa. K-means, per esempio, rinuncia almeno alla seconda, perché il numero di gruppi lo hai deciso prima.
+
+</Deepen>
+
+<Deepen title="Quando il voto corretto inganna">
+
+Il voto corretto dà lo stesso peso a ogni coppia, e un gruppo grande ha moltissime coppie. Un gruppo di 1000 punti ne ha quasi 500 mila, uno di 10 ne ha 45. Un metodo che spezza bene i gruppi grandi e ignora quello piccolo prende comunque un voto alto.
+
+Se il gruppo piccolo è quello che ti interessa, come una malattia rara, guarda anche lui da solo.
+
+</Deepen>
+
+</InPractice>
+
+## Da dove viene, dove porta
+
+Con i classificatori la domanda era «chi sbaglia meno?». Qui viene prima un’altra domanda: che cosa chiami gruppo? Compatto, collegato, fitto, a campana: sono quattro risposte, e ogni metodo ne ha una dentro. Anche ogni voto ne ha una. Scegliere il metodo e il giudice con la stessa idea in testa vuol dire darsi ragione da soli.
+
+### Come si evolve il metodo
+
+Tutti e quattro hanno bisogno di distanze che dicano qualcosa. Con due misure puoi guardare il disegno e controllare. Con centinaia di colonne non puoi, e le distanze si somigliano tutte. Prima di cercare gruppi conviene allora trovare poche colonne nuove che raccontino quasi tutto: è la riduzione delle dimensioni, a cominciare dalla PCA.

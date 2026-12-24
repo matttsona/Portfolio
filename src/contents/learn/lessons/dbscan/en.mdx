@@ -1,0 +1,309 @@
+import model from "./model.ts?raw";
+
+<Concept id="k-means">K-means</Concept> puts every point in a group, even one that has nothing to do with anybody. And it wants round groups. This method starts from another idea: a group is a crowded place. As long as there are people around you go on, when you are left alone you stop. It is called <Term id="dbscan">DBSCAN</Term>, from the initials of “density-based spatial clustering of applications with noise”.
+
+## Try it by hand
+
+Each point has a circle around it. We count who is inside, itself included. If there are at least four, the point is in the middle of the crowd.
+
+<Demo id="compagnia" title="How many are around" manual>
+Choose a point with the slider, or by touching it. Then change the radius of the circle and see what it becomes.
+</Demo>
+
+There are three kinds of point.
+
+- <Term id="punto-centrale">Core point</Term>: there are enough others in its circle.
+- Border: on its own it does not have enough, but it is inside the circle of a core point.
+- Alone: neither of the two. It belongs to no group.
+
+<Exercise id="border" kind="goal" demo="compagnia" goal="border">
+Find a border point.
+
+  <p slot="explain">With radius 1.2 they are 8, 9, 10, 11 and 19. They have little company, but one of their neighbours is a core point. If you change the radius the list changes too: a point is on the border with respect to a choice.</p>
+</Exercise>
+
+## The spreading stain
+
+Now the groups. You start from any core point: everyone in its circle joins the group. Then you look at each of the newcomers. If it is a core point too, it brings in those in its own circle. If it is on the border, it stays in the group but brings nobody. When there is nobody left to look at, the group is finished and you look for another one.
+
+<Demo id="cresce" title="From circle to circle">
+Follow it one step at a time. The thick circle belongs to a core point, the thin one to a border point.
+</Demo>
+
+There are two groups, of 10 and 9 points. Nobody told the algorithm to look for two. And five points were left out: that is an answer too.
+
+<Exercise
+  id="stop" kind="choice"
+  options={[
+    { id: "k", text: "When it has found the number of groups asked for", why: "Nobody asked it for a number of groups." },
+    { id: "border", text: "When there are only border points at its edges", right: true },
+    { id: "far", text: "When it gets too far from the centre", why: "There is no centre. The group can stretch as far as it likes, as long as it finds a crowd." },
+  ]}
+>
+When does a group stop spreading?
+
+  <p slot="explain">Border points bring nobody. The stain stops where the crowd thins out, whatever shape it has taken by then.</p>
+</Exercise>
+
+## The two choices
+
+Instead of the number of groups, DBSCAN needs two numbers: how large the circle is, and how many points it must hold. Try them on the shapes that defeated k-means.
+
+<Demo id="forme" title="Radius and company" manual>
+The small crosses are the points alone. The circle at the top left is as large as the one around each point.
+</Demo>
+
+<Exercise id="ring" kind="goal" demo="forme" goal="ring">
+Choose the ring. Find a radius that gives two groups, the disc and the ring, with no point left alone.
+
+  <p slot="explain">With at least 5 points in the circle, any radius from 1.4 to 2 will do. Smaller than that, the ring breaks where the points are sparse. Here k-means could not succeed from any start.</p>
+</Exercise>
+
+<Exercise id="noisy" kind="goal" demo="forme" goal="noisy">
+Now the strips with 25 points thrown in at random. Find two groups again, one for each strip.
+
+  <p slot="explain">Radius 0.9 with at least 5 points. 18 points stay out. The other 7 random points fell inside a strip or right beside it, and nobody can tell them apart.</p>
+</Exercise>
+
+With the same radius, 0.9, try asking for a single point in the circle. Every point becomes a core point, and there are 12 groups: even a point alone makes a group. It is the “nearest” rule of hierarchical clustering, cut at the height of the radius. Asking for more company is precisely what keeps a few points in a row from fooling you.
+
+<Exercise
+  id="tune" kind="choice"
+  options={[
+    { id: "bigger", text: "The radius is too large", why: "With a larger circle there would be more company, and so fewer points alone." },
+    { id: "smaller", text: "The radius is too small, or you ask for too much company", right: true },
+    { id: "data", text: "There are no groups in the data", why: "It may be, but first you try with a larger circle." },
+  ]}
+>
+You run DBSCAN on your data and 95% of the points turn out to be alone. What do you suspect first?
+
+  <p slot="explain">The opposite mistake is easy to recognise too: with too large a radius almost everyone ends up in a single group.</p>
+</Exercise>
+
+## The earthquakes of Italy
+
+A real case. These are the 1363 earthquakes of magnitude 4 or more, less than 40 km deep, recorded in and around Italy from 1990 to 2025. After a strong shock many more come in the same place: we expect groups. But there are also single shocks, scattered everywhere. K-means would have to put them all somewhere.
+
+There is a trick to choose the radius, already in the 1996 paper. For each earthquake you find how large its circle has to be to hold 12. Then you line them up, from the smallest to the largest. It is the curve beside the map: where it starts to climb steeply, the crowd ends. Here the curve has no sharp corner: it only says to try between 10 and 20 km.
+
+<Demo id="terremoti" title="Thirty-five years of shocks" manual>
+Each dot is an earthquake, stronger if it is in a group. The year written is the one with the most shocks in the group. Move the radius, then try the other method: we explain it shortly.
+</Demo>
+
+With a radius of 15 km there are ten groups, and almost all of them have a story.
+
+| Earthquakes | Where | Year with the most shocks |
+| --- | --- | --- |
+| 250 | Central Apennines | 1997, but L’Aquila 2009 and Amatrice 2016 are in it too |
+| 65 | Emilia | 2012 |
+| 58 | Coast of Dalmatia | 1996 |
+| 47 | Adriatic, off Croatia | 2003 |
+| 28 | Forlì | 2000 |
+| 25 | Molise | 2002 |
+
+The algorithm only had the positions. We looked at the dates afterwards, to understand the groups. The other 823 earthquakes stay alone: they are not mistakes, they are shocks without enough company in their place.
+
+<Exercise id="chain" kind="goal" demo="terremoti" goal="chain">
+Widen the radius until a single group has more than 450 earthquakes.
+
+  <p slot="explain">At 40 km. The central Apennines, Romagna and Emilia touch, one circle after another, and become a single chain of 474 shocks. It is not wrong: it is the Apennines. It is the answer to another question, at another scale.</p>
+</Exercise>
+
+<Exercise
+  id="degrees" kind="choice"
+  options={[
+    { id: "same", text: "Nothing: you just choose a radius in degrees", why: "One degree to the north is 111 km. One degree to the east, here, is about 83." },
+    { id: "squash", text: "The circles become oval: to the east and west they do not reach as far", right: true },
+    { id: "more", text: "There are more groups", why: "Perhaps, but the trouble is another: the distance no longer measures the same thing in every direction." },
+  ]}
+>
+The positions of the earthquakes come in degrees of latitude and longitude. We turned them into kilometres. What happens if you use them as they are?
+
+  <p slot="explain">At the height of Italy one degree of longitude is about three quarters of one of latitude. It is the same problem as with millimetres and centimetres: DBSCAN believes the distance you give it. First you choose the scale, then the radius.</p>
+</Exercise>
+
+## When one radius is not enough
+
+Here there are two crowded groups, close to each other, and a large sparse one. You see all three at once.
+
+<Demo id="raggi" title="Crowded and sparse" manual>
+Look for a radius that suits all three groups. Then switch to HDBSCAN.
+</Demo>
+
+<Exercise id="apart" kind="goal" demo="raggi" goal="apart">
+To begin with: find a radius that separates the two crowded groups and keeps them whole.
+
+  <p slot="explain">All those from 0.4 to 1.4. But look at the sparse group: at 0.4 they are all alone, at 1.4 it is still in two pieces. From 1.5 up it becomes whole, and right there the two crowded ones join. There is no radius that is good for everyone.</p>
+</Exercise>
+
+<Term id="hdbscan">HDBSCAN</Term>, from 2013, does not choose a radius: it tries them all. The H stands for <Concept id="clustering-gerarchico">hierarchical</Concept>.
+
+- It starts from an enormous radius: one group only. Then it shrinks it little by little.
+- As it shrinks, the groups lose points at the edges. If they lose only a few, they are still themselves.
+- Now and then a group breaks into two large pieces. Two new groups are born there, as in a <Concept id="dendrogramma">dendrogram</Concept> read from the top.
+- In the end it keeps the groups that lasted longest, counting how many points they had too. A crowded one can be chosen at one radius, a sparse one at another.
+
+Only one number is left to decide: how many points a group must have, at least.
+
+Go back to the earthquakes and choose HDBSCAN: there are 21 groups, and those alone go down from 823 to 404. It also finds areas where the shocks are sparser, such as the Alps. But many of these new groups are not a single sequence: they are places where, over the years, the earth shakes now and then. More groups does not mean better groups.
+
+<Exercise
+  id="hdb" kind="choice"
+  options={[
+    { id: "nothing", text: "No: HDBSCAN does it all by itself", why: "One number is left to choose, and it changes the result." },
+    { id: "size", text: "Yes: how many points a group must have to count", right: true },
+    { id: "radius", text: "Yes: the radius to start from", why: "It always starts from a radius that takes everyone in." },
+  ]}
+>
+With HDBSCAN, is there still something to choose?
+
+  <p slot="explain">And the right answer depends on the question. If 12 shocks are already a sequence that interests you, the least is 12. If you are only looking for the great crises, it will be 50.</p>
+</Exercise>
+
+## The code
+
+Two pieces of TypeScript, the same ones as in the animations. The first looks for the neighbours. Here the points are numbers on a line, and the circle is a stretch: whoever is at most `radius` away. For each number you get the list of the places of its neighbours, itself included.
+
+<CodePanel
+  demo="codice" title="Who is in the circle" source={model} region="neighbours"
+  params={[
+    { name: "values", least: 2, most: 12, min: 0, max: 99, label: "The numbers", hint: "values takes from 2 to 12 numbers between 0 and 99, separated by commas." },
+    { name: "radius", min: 0.1, max: 50, label: "Radius", hint: "radius is a number between 0.1 and 50." },
+  ]}
+/>
+
+<Exercise id="count" kind="number" answer={4} tolerance={0}>
+With radius 1, how many neighbours does the 2 have, itself included? The numbers are 1, 2, 2.6, 3, 8, 8.5, 9 and 20.
+
+  <p slot="explain">1, 2, 2.6 and 3: that makes four. The 1 has only two, itself and the 2. With at least 3 required, the 2 is a core point and the 1 is on the border.</p>
+</Exercise>
+
+The second makes the groups grow. `group` says the group of each point, and −1 means none. `queue` is the line of those who have just come in and are still to be looked at: `shift` takes the first, `push` adds at the end. `continue` skips to the next.
+
+<CodePanel
+  demo="codice" title="Making the groups grow" source={model} region="dbscan"
+  params={[{ name: "least", min: 1, max: 12, whole: true, label: "At least how many in the circle", hint: "least is a whole number from 1 to 12." }]}
+/>
+
+<Demo id="codice" title="Eight numbers on a line">
+The dotted area is the circle of the number being looked at. Change the numbers, the radius and the company required.
+</Demo>
+
+## Exercises
+
+<Exercise
+  id="new" kind="choice"
+  options={[
+    { id: "none", text: "To the group of the nearest centre", why: "DBSCAN has no centres, and a mean in the middle of a ring would fall in empty space." },
+    { id: "core", text: "You check whether there is a core point in its circle", right: true },
+    { id: "alone", text: "It is always alone, because it came later", why: "If it falls in the middle of the crowd, the order of arrival does not matter." },
+  ]}
+>
+You already have the groups, and a new point arrives. How do you decide which it belongs to?
+
+  <p slot="explain">If there is a core point nearby, the new one takes its group. If not, it is alone. But remember that a new point can also turn someone into a core point, or act as a bridge between two groups: every now and then you do it all again.</p>
+</Exercise>
+
+<Exercise
+  id="when" kind="choice"
+  options={[
+    { id: "taxi", text: "The points where taxis pick up customers in a city", right: true },
+    { id: "budget", text: "A thousand customers to divide among 4 teams of sales people", why: "You want an exact number of groups, and nobody left out: that calls for k-means, or yet another method." },
+    { id: "wide", text: "Newspaper articles described by 5000 columns", why: "With so many columns almost all are equally far, and no radius separates crowded from sparse." },
+  ]}
+>
+Where would you use DBSCAN first?
+
+  <p slot="explain">Positions on a map, shapes stretched along the streets, many single rides to leave out: it is made for this. With many columns, instead, the <Concept id="maledizione-della-dimensionalita">curse of dimensionality</Concept> comes back.</p>
+</Exercise>
+
+## Technical sheet
+
+| Item | DBSCAN |
+| --- | --- |
+| Assumptions | A group is a crowded area, separated by sparse ones. All the groups are more or less equally crowded: HDBSCAN removes this second assumption |
+| Objective | No total to make small: it finds all the chains of core points near each other |
+| Cost | A list of neighbours for each point. With few columns an index finds them quickly, in the worst case all the pairs are compared |
+| Guarantees | It always stops. The order of the points does not change the groups, except for border points contested by two |
+| Hyperparameters | The radius and how many points it must hold. For HDBSCAN, the smallest size of a group |
+| When it fails | Crowded and sparse groups together, crowded bridges between two groups, many columns, measures on different scales |
+
+## In practice
+
+<InPractice checked="2026-12-24">
+
+<Library name="Ester, Kriegel, Sander and Xu, DBSCAN" url="https://cdn.aaai.org/KDD/1996/KDD96-037.pdf" kind="founding" task="The algorithm and the curve to choose the radius. 1996.">
+
+In 2014 the same conference gave it its award for papers that have stood the test of time.
+
+</Library>
+
+<Library name="Campello, Moulavi and Sander, HDBSCAN" url="https://doi.org/10.1007/978-3-642-37456-2_14" kind="founding" task="Every radius at once, in a tree. 2013.">
+
+One of the authors, Sander, is also one of those of DBSCAN.
+
+</Library>
+
+<Library name="scikit-learn" url="https://scikit-learn.org/stable/modules/generated/sklearn.cluster.DBSCAN.html" kind="today" status="active" version="1.10.0" task="Both methods, in Python.">
+
+`eps` is the radius and `min_samples` the company required, the point itself included. Group −1 is those left alone.
+
+</Library>
+
+Two half-moons of 150 points each, with 20 random points around.
+
+```python
+import numpy as np
+from sklearn.cluster import DBSCAN, HDBSCAN, KMeans
+from sklearn.datasets import make_moons
+
+x, truth = make_moons(n_samples=300, noise=0.05, random_state=1)
+random = np.random.default_rng(1)
+x = np.vstack([x, random.uniform([-1.5, -1], [2.5, 1.5], (20, 2))])
+
+for model in (KMeans(2, n_init=10, random_state=1),
+              DBSCAN(eps=0.2, min_samples=8),
+              HDBSCAN(min_cluster_size=15, copy=True)):
+    groups = model.fit_predict(x)
+    print(type(model).__name__, np.unique(groups, return_counts=True))
+
+# KMeans   groups 0 and 1: 157 and 163 points
+# DBSCAN   14 alone, groups 0 and 1: 154 and 152 points
+# HDBSCAN  14 alone, groups 0 and 1: 153 and 153 points
+```
+
+The code does not run on this page. We ran it on 24 December 2026 with scikit-learn 1.10.0 and Python 3.13. The comments sum up what it prints. DBSCAN puts each whole half-moon in one group, HDBSCAN gets one point wrong, k-means cuts them in half and leaves nobody out.
+
+<Deepen title="Who owns a contested border point">
+
+A border point can be in the circle of two core points of different groups. Which one gets it? The group that arrives first, and that depends on the order of the data. It is the only thing the order can change: core points always end up with the same companions, and the points alone are always the same ones.
+
+HDBSCAN works in another way and has no border points: a point is in the group as long as it has enough company, then it leaves.
+
+</Deepen>
+
+<Deepen title="How fast it really is">
+
+The 1996 paper said that with a good index the time grows only a little faster than the points. In 2015 other researchers showed that in general this promise cannot be kept. Two years later the authors answered with the 2017 paper: it is true in the worst case, but with a sensible radius and a suitable index DBSCAN is still fast.
+
+The practical lesson is simple. If the radius is so large that every point has thousands of neighbours, DBSCAN becomes slow. And that almost always also means the radius is wrong.
+
+</Deepen>
+
+<Deepen title="How HDBSCAN measures how long a group lasts">
+
+Instead of the radius it uses 1 / radius, which is larger where the points are crowded. Each point stays in a group from when the group is born to when the point leaves. HDBSCAN adds up these durations over all the points: that is the stability of the group.
+
+Then it climbs the tree from the bottom. If two child groups together are worth more than their parent, it keeps them. If not, it keeps the parent. This too is a score, after all: it rewards the groups that hold out for long while the radius shrinks.
+
+</Deepen>
+
+</InPractice>
+
+## Where it comes from, where it leads
+
+K-means asks how many groups there are and answers for everyone. DBSCAN asks what “crowded” means and answers only for those in the crowd. Leaving someone out looks like a weakness, and is often its greatest quality: the points alone are the strange cases, and sometimes they are just the ones you are after. A fraud or a fault has no company.
+
+### How the method evolves
+
+There is still one idea to question. So far each point was in a group, or out. But a penguin halfway between two species? Perhaps the honest answer is “60% this side, 40% that side”. To give it you need a model of how the groups are made: they are the Gaussian mixtures.

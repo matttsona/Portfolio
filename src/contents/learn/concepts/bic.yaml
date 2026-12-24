@@ -1,0 +1,7 @@
+name:
+  it: BIC
+  en: BIC
+reminder:
+  it: "Un voto per scegliere fra modelli: premia chi spiega meglio i dati, e fa pagare ogni numero in più da scegliere. Vince il più basso."
+  en: "A score to choose between models: it rewards the one that explains the data better, and charges for every extra number to choose. The lowest wins."
+home: misture-gaussiane

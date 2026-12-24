@@ -1,0 +1,42 @@
+title:
+  it: "Gruppi fitti: DBSCAN e HDBSCAN"
+  en: "Crowded groups: DBSCAN and HDBSCAN"
+summary:
+  it: Un gruppo è un posto dove i punti sono fitti. Può avere qualsiasi forma, e chi sta per conto suo resta fuori.
+  en: A group is a place where the points are crowded. It can have any shape, and whoever stands apart stays out.
+status: published
+version: 1
+minutes: 35
+explains:
+  - dbscan
+  - punto-centrale
+  - hdbscan
+needs:
+  - k-means
+  - clustering-gerarchico
+sources:
+  - title: "ANSS Comprehensive Earthquake Catalog (U.S. Geological Survey), public domain"
+    url: https://earthquake.usgs.gov/data/comcat/
+    kind: dataset
+    checked: 2026-12-24
+  - title: "Natural Earth, 1:50m coastline, public domain"
+    url: https://www.naturalearthdata.com/downloads/50m-physical-vectors/50m-coastline/
+    kind: dataset
+    checked: 2026-12-24
+  - title: "A Density-Based Algorithm for Discovering Clusters in Large Spatial Databases with Noise (Ester, Kriegel, Sander, Xu, 1996)"
+    url: https://cdn.aaai.org/KDD/1996/KDD96-037.pdf
+    kind: paper
+    checked: 2026-12-24
+  - title: "Density-Based Clustering Based on Hierarchical Density Estimates (Campello, Moulavi, Sander, 2013)"
+    url: https://doi.org/10.1007/978-3-642-37456-2_14
+    kind: paper
+    checked: 2026-12-24
+  - title: "DBSCAN Revisited, Revisited: Why and How You Should (Still) Use DBSCAN (Schubert, Sander, Ester, Kriegel, Xu, 2017)"
+    url: https://doi.org/10.1145/3068335
+    kind: paper
+    checked: 2026-12-24
+  - title: "DBSCAN, scikit-learn 1.10.0 documentation"
+    url: https://scikit-learn.org/stable/modules/generated/sklearn.cluster.DBSCAN.html
+    kind: docs
+    checked: 2026-12-24
+checked: 2026-12-24

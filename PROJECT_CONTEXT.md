@@ -1,7 +1,7 @@
 # PROJECT_CONTEXT
 
 ## Orientamento
-- Sito personale di Matteo Sonaglioni: una home disegnata (un paese di mare di notte), due manifesti, un corso ("Capire l'AI", 15 lezioni), un pannello ABOUT, un'intro alla prima visita e una pagina 404.
+- Sito personale di Matteo Sonaglioni: una home disegnata (un paese di mare di notte), due manifesti, un corso ("Capire l'AI", 20 lezioni), un pannello ABOUT, un'intro alla prima visita e una pagina 404.
 - Root app: `portfolio/`, dentro Portfolio2/. Astro 7 con output statico, TS strict, Tailwind 4 via Vite, contenuti MDX; nessun CMS/backend, nessun React, nessuna hydration.
 - Disegni a 1 bit su canvas 2D, tutti generati dal codice. GSAP per timeline e clock, Lenis per la rotella; nessun ScrollTrigger.
 - ClientRouter di Astro per la navigazione tra pagine.
@@ -36,6 +36,7 @@
 - `src/scripts/page-busy.ts` -> la pagina è occupata, o una scena si muove: i lavori che possono aspettare rallentano.
 - `src/contents/manifest/` -> `registry.ts` (titoli, riga, accento), `<id>/chapters.ts` (ordine), `<id>/{it,en}/*.mdx` (capitoli), `<id>/references.ts`. Schema in `src/content.config.ts`.
 - `src/contents/learn/` + `components/learn/` + `scripts/learn/` -> il corso: `courses/<corso>.yaml` (ordine delle lezioni e `intro`, la lezione 0: `/learn/ai/<corso>`, `CourseIntro.astro`), `lessons/<id>/` (dati, testi, demo), `query.ts` (unico punto che legge i file), `checks.ts` (errori che fermano la build), `published.txt` (indirizzi usciti online, mai da togliere), `scripts/learn/kit/` (strumenti delle demo), `progress-store.ts` + `progress.ts` (lezione da vedere, iniziata, vista, completata, esercizi completati: solo in localStorage, chiavi `portfolio-learn` e `portfolio-learn-exercises`), `course-passage.ts` + `title-flight.ts` (passaggi fra indice e lezioni; la luce della torre è in `hub/harbour/opening.ts`). `scripts/learn-demos.mjs` tiene le demo delle bozze fuori dalla produzione. Come si scrive una lezione: README.
+- Risultati calcolati una volta sola e salvati nelle lezioni: `quattro-classificatori/data/sorteggi.json` (venti sorteggi con scikit-learn 1.10.0 sullo SMS Spam Collection: 4070 messaggi per imparare, 1017 da parte, le 300 parole più frequenti; per ogni metodo gli iperparametri scelti con la validazione incrociata sui 4070), `misture-gaussiane/fits.ts` (`mixture(SCALED, k, 60)`), `quattro-clustering/runs.ts` (il codice delle quattro lezioni). Gli ultimi due li rifà `npm run test:unit`.
 - `src/styles/global.css` -> token, griglia, focus, reduced motion; `grain.css` -> grana della carta, generata da `scripts/make-grain.mjs`; `scripts/paper-cover.ts` -> la carta retinata che copre e scopre.
 - `src/components/icons/*.astro` -> icone SVG. Licenze in `public/licenses/`.
 

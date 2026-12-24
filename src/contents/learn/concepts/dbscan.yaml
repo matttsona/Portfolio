@@ -1,0 +1,7 @@
+name:
+  it: DBSCAN
+  en: DBSCAN
+reminder:
+  it: "Un gruppo è una zona fitta. Parte da un punto con abbastanza vicini entro un raggio e si allarga da vicino a vicino; chi resta senza compagnia non sta in nessun gruppo."
+  en: "A group is a crowded area. It starts from a point with enough neighbours within a radius and spreads from neighbour to neighbour; whoever is left without company is in no group."
+home: dbscan

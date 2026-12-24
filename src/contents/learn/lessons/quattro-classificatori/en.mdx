@@ -1,0 +1,363 @@
+import model from "./model.ts?raw";
+
+The lesson <LessonTitle id="knn" /> ended with an open question. On the same 1017 messages set aside, Naive Bayes made 18 errors, KNN 21 and logistic regression 22. Did Naive Bayes win?
+
+There is no new method in this lesson. There is a way to put four of them side by side and tell when a difference is real.
+
+## The rules of the race
+
+A comparison is fair when only one thing changes: the method. Everything else must be the same.
+
+- Same messages. 4070 to learn from, 1017 aside. All four methods see the same 300 words.
+- Same care. Each method has its <Concept id="iperparametro">hyperparameters</Concept> chosen in the same way, with <Concept id="validazione-incrociata">cross-validation</Concept> on the 4070. Never by looking at the 1017.
+- Same measure. The errors on the 1017, counted in the same way.
+- A starting point. Whoever always answers “good” gets 118 messages wrong on average: that is the <Concept id="modello-di-riferimento">baseline</Concept>. All four do much better.
+
+In the race are <Concept id="naive-bayes">Naive Bayes</Concept>, <Concept id="regressione-logistica">logistic regression</Concept>, <Concept id="knn">KNN</Concept> and the <Concept id="foresta-casuale">random forest</Concept>, which learns from these messages here for the first time.
+
+## A single trial
+
+Which messages are among the 4070 and which among the 1017 was decided by a draw. With another draw the counts change. We made twenty, and each time the four methods started again from nothing.
+
+<Demo id="sorteggi" title="Twenty draws, four methods" manual>
+The disc is the latest draw, the empty circles the ones before. The short upright line is the mean so far. Move the slider and follow who is in the lead.
+</Demo>
+
+<Exercise id="bayes" kind="goal" demo="sorteggi" goal="bayes">
+Find a draw in which Naive Bayes is first on its own.
+
+  <p slot="explain">The second, for example: 22 errors against 23, 24 and 28. In all it happens 11 times out of 20. But in the first draw, the one of the past lessons, the forest wins with 14.</p>
+</Exercise>
+
+The same method, Naive Bayes, goes from 9 to 30 errors. It has not become three times worse: it happened to get harder messages. The draw weighs more than the method.
+
+<Exercise
+  id="one" kind="choice"
+  options={[
+    { id: "forest", text: "That the forest is the best method for spam", why: "In 14 other draws out of 20 another method does better than it." },
+    { id: "little", text: "Almost nothing: with other messages the order can change", right: true },
+    { id: "wrong", text: "That the other three were used badly", why: "They had the same messages and the same care." },
+  ]}
+>
+You made a single trial: forest 14 errors, Naive Bayes 18. What do you know?
+
+  <p slot="explain">A difference of four errors on 1017 messages is small. One trial says how it went that time, not how the next will go.</p>
+</Exercise>
+
+## Two at a time
+
+There is a way to take the luck of the draw out of it. If a draw is hard, it is hard for all four. So do not look at the errors: look at the difference between two methods on the same messages. It is called a <Term id="confronto-appaiato">paired comparison</Term>.
+
+Take Naive Bayes and logistic regression. In the first draw they make 18 and 22 errors: difference 4. In the second 22 and 23: difference 1. And so on, twenty times.
+
+<Demo id="coppie" title="Which one errs more, and by how much" manual>
+Each disc is a draw. To the right of zero the second method makes more errors, to the left the first. The dashed line is the mean difference. Change the two methods.
+</Demo>
+
+<Exercise id="always" kind="goal" demo="coppie" goal="always">
+Find two methods where one does better than the other in all twenty draws.
+
+  <p slot="explain">Naive Bayes and KNN: KNN makes 5.7 more errors on average, and never one fewer. Here the difference shows every time, and we can trust it more.</p>
+</Exercise>
+
+To read a pair you need two numbers: the mean difference, and how much the difference changes from one draw to the next. The second is its <Concept id="deviazione-standard">standard deviation</Concept>.
+
+<Formula
+  words="The mean is the sum of the differences divided by how many they are. The variation is the root of the mean of the squared deviations, dividing by one less."
+  legend={[
+    { symbol: "d", sign: "d", text: "the difference in one draw: errors of the second method minus errors of the first" },
+    { symbol: "m", sign: "m", text: "the mean difference" },
+    { symbol: "n", sign: "n", text: "how many draws" },
+    { symbol: "s", sign: "s", text: "how much the difference varies from one draw to the next" },
+    { symbol: "sum", sign: "∑", text: "sum over all the draws" },
+  ]}
+>
+  <math display="block"><mtable><mtr><mtd style="text-align: left"><mi data-symbol="m">m</mi><mo form="infix">=</mo><mfrac><mrow><mo data-symbol="sum">∑</mo><mi data-symbol="d">d</mi></mrow><mi data-symbol="n">n</mi></mfrac></mtd></mtr><mtr><mtd style="text-align: left"><mi data-symbol="s">s</mi><mo form="infix">=</mo><msqrt><mfrac><mrow><mo data-symbol="sum">∑</mo><mo form="prefix">(</mo><mi data-symbol="d">d</mi><mo form="infix">−</mo><mi data-symbol="m">m</mi><msup><mo form="postfix">)</mo><mn>2</mn></msup></mrow><mrow><mi data-symbol="n">n</mi><mo>−</mo><mn>1</mn></mrow></mfrac></msqrt></mtd></mtr></mtable></math>
+</Formula>
+
+<Exercise id="mean" kind="number" answer={1.6} tolerance={0.001}>
+In the first five draws logistic regression makes 4, 1, 0, 1 and 2 more errors than Naive Bayes. What is the mean difference?
+
+  <p slot="explain">The sum is 8, and divided by 5 it gives 1.6.</p>
+</Exercise>
+
+Here are the six pairs, over all twenty draws.
+
+| Pair | Mean difference | How much it varies | Which does better, and how many times |
+| --- | --- | --- | --- |
+| Naive Bayes, logistic | 1.3 | 2.54 | Naive Bayes 13, logistic 5, even 2 |
+| Naive Bayes, forest | 2.15 | 3.57 | Naive Bayes 14, forest 5, even 1 |
+| Logistic, forest | 0.85 | 3.5 | Logistic 11, forest 6, even 3 |
+| Naive Bayes, KNN | 5.7 | 2.87 | Naive Bayes 20 |
+| Logistic, KNN | 4.4 | 2.98 | Logistic 18, KNN 2 |
+| Forest, KNN | 3.55 | 2.72 | Forest 18, KNN 1, even 1 |
+
+The first three rows have a mean difference smaller than its variation. Between Naive Bayes, logistic regression and the forest these data are not enough to say which is best. The last three tell another story: on these messages KNN stays behind.
+
+<Exercise
+  id="paired" kind="choice"
+  options={[
+    { id: "fast", text: "Because this way there is less to calculate", why: "The calculations are the same: each method learns and answers anyway." },
+    { id: "same", text: "Because a hard draw weighs on both, and in the difference it disappears", right: true },
+    { id: "more", text: "Because this way there are fewer errors", why: "The errors stay as they are. Only what you look at changes." },
+  ]}
+>
+Two people try two methods. One uses the same messages for both, the other different messages. Why is the first comparison better?
+
+  <p slot="explain">The errors of Naive Bayes vary by 4.91 from one draw to the next, those of logistic regression by 5.28. Their difference only by 2.54: the part that depends on the messages is the same for both, and cancels out.</p>
+</Exercise>
+
+## What they get wrong
+
+Counting the errors does not say which they are. In the first draw all four guess 977 messages out of 1017. That leaves 40 messages that at least one method gets wrong.
+
+<Demo id="errori" title="The forty hard messages" manual>
+Each column is a message, each small square an error. Move the slider. The percentages are the probability of spam according to each method: above 50 it blocks. The words are in order of frequency, not as they were written.
+</Demo>
+
+<Exercise id="all" kind="goal" demo="errori" goal="all">
+Find a message that all four get wrong.
+
+  <p slot="explain">They are the last seven. Look at the words: “for your”, “you a are call”. They are spam made of ordinary words. The last one, instead, is a good message that talks like spam: “sent us contact service customer”.</p>
+</Exercise>
+
+<Exercise
+  id="fix" kind="choice"
+  options={[
+    { id: "fifth", text: "Try a fifth method", why: "It would see the same words. If the answer is not in there, it will not find it either." },
+    { id: "columns", text: "Give the methods other information, such as phone numbers and links", right: true },
+    { id: "vote", text: "Let them vote", why: "If all four are wrong, so is the vote." },
+  ]}
+>
+How can the messages that all of them get wrong be recovered?
+
+  <p slot="explain">When very different methods get the same cases wrong, the limit is usually in the data. Here we keep only 300 words: of message 35 only 2 out of 5 are left, and numbers and links cannot be seen.</p>
+</Exercise>
+
+Other errors belong to one method only. It is the same idea as the forest: if they err in different places, together they can correct each other. Taking the mean of the four probabilities, the mean errors go down to 17.65, against 19.95 for the best one alone. In return you have to keep four methods running instead of one.
+
+## How far the probability can be trusted
+
+All four give a probability. If it is right, it also says how many errors to expect: whoever answers “90% spam” to ten messages should get one wrong.
+
+| Method | Errors it expects | Errors it makes |
+| --- | --- | --- |
+| Naive Bayes | 8.5 | 19.95 |
+| Logistic | 24.8 | 21.25 |
+| KNN | 32.3 | 25.65 |
+| Forest | 49.6 | 22.1 |
+
+<Exercise
+  id="sure" kind="choice"
+  options={[
+    { id: "bold", text: "They are too sure of themselves", right: true },
+    { id: "shy", text: "They are too cautious", why: "A cautious method expects more errors than it makes: that is the forest." },
+    { id: "right", text: "They are right", why: "Then the two numbers would be close, as for logistic regression." },
+  ]}
+>
+Naive Bayes expects 8.5 errors and makes 19.95. What does that say about its probabilities?
+
+  <p slot="explain">It counts each word as a separate clue. When two words always go together, it counts the same thing twice and reaches 99.9% too quickly. A method can make few errors and still give exaggerated probabilities: they are two different qualities.</p>
+</Exercise>
+
+How well a probability matches what happens is called <Concept id="calibrazione">calibration</Concept>. You need it as soon as you have to decide on the basis of a cost.
+
+## Errors are not all worth the same
+
+So far each error counted 1. But spam that gets through is a nuisance, while a good message blocked may be important. Let us say that one good message blocked is worth `c` spam messages let through.
+
+Then it pays to block only when you are sure enough. With probability of spam p, blocking risks c × (1 − p), letting through risks p. The two risks are equal when p is c / (1 + c): that is the <Concept id="soglia">threshold</Concept> that suits.
+
+<Exercise id="threshold" kind="number" answer={80} unit="%" tolerance={0.01}>
+One good message blocked is worth 4 spam messages let through. From what probability up does it pay to block?
+
+  <p slot="explain">4 / (1 + 4) = 0.8, that is 80%. With equal prices, c = 1, you get the usual threshold back: 1 / 2.</p>
+</Exercise>
+
+<Demo id="costo" title="The price changes the ranking" manual>
+The square is the mean cost with the threshold that suits the price, the circle with the threshold at 50%. The dashed line is the cost of never blocking anything. Raise the price.
+</Demo>
+
+<Exercise id="knn" kind="goal" demo="costo" goal="knn">
+Find a price at which, with the threshold that suits, KNN costs the least.
+
+  <p slot="explain">At 50. KNN was last by number of errors, and with this price it becomes the first: 66.25 against 75.2 for logistic regression. The question “which method is best?” has no answer until you say how much each error costs.</p>
+</Exercise>
+
+Look at the forest too. With prices from 2 to 20 the calculated threshold makes it cost more than the one at 50%. The calculation is right, but it starts from the forest’s probabilities, which are too cautious: when it says about 70%, it is spam 96 times out of 100. Before using that formula, the probabilities have to be corrected.
+
+## Time
+
+There is one last measure, easy to forget.
+
+| Method | To learn from 4070 messages | To answer 1017 |
+| --- | --- | --- |
+| Naive Bayes | 9 thousandths of a second | 2 thousandths |
+| Logistic | 19 thousandths | less than 1 |
+| KNN | nothing | 246 thousandths |
+| Forest | 700 thousandths | 60 thousandths |
+
+The times come from a single computer, and are good for comparing: on yours they will be different.
+
+<Exercise
+  id="phone" kind="choice"
+  options={[
+    { id: "knn", text: "KNN: it has nothing to learn", why: "But for each answer it reads all the messages again, and it has to carry them along." },
+    { id: "logistic", text: "Logistic regression", right: true },
+    { id: "forest", text: "The forest: it won the first draw", why: "One draw is not enough, and it answers more than 60 times more slowly than logistic regression." },
+  ]}
+>
+The filter has to run on an old phone, and the probabilities must be reliable. Which method do you start with?
+
+  <p slot="explain">It errs as much as Naive Bayes, as far as we can tell, it expects nearly the errors it makes, and to answer it adds up a few weights. When the errors are even, the other qualities decide.</p>
+</Exercise>
+
+## The code
+
+Three short functions are enough. The first takes the differences, one draw at a time: `a` and `b` are the errors of the two methods, in the same order. `b.map(…)` takes each number of `b` and subtracts the one of `a` in the same place.
+
+<CodePanel demo="codice" title="The differences" source={model} region="differences" />
+
+The second is the mean.
+
+<CodePanel demo="codice" title="The mean" source={model} region="mean" />
+
+The third says how much they vary. `** 2` squares, `Math.sqrt` is the root.
+
+<CodePanel
+  demo="codice" title="How much it varies" source={model} region="spread"
+  params={[{ name: "draws", min: 2, max: 20, whole: true, label: "How many draws", hint: "It takes a whole number from 2 to 20." }]}
+/>
+
+<Demo id="codice" title="Naive Bayes against logistic regression">
+One difference at a time, then the mean, then how much it varies: that is the band. Try with 5 draws, then with 20.
+</Demo>
+
+With the first five draws the mean, 1.6, is just above the variation, 1.52. With twenty it no longer is. Stopping as soon as you like the result is a way to fool yourself: how many trials to make is decided beforehand.
+
+## Exercises
+
+<Exercise
+  id="leak" kind="choice"
+  options={[
+    { id: "fair", text: "Yes: the version with the fewest errors was chosen", why: "The fewest on those messages, which were looked at fifty times." },
+    { id: "leak", text: "No: the messages set aside were used to choose", right: true },
+    { id: "few", text: "No: fifty trials are too few", why: "With more trials it would be worse: more chances of finding a lucky result." },
+  ]}
+>
+Someone tries 50 versions of the forest on the 1017 messages set aside. They keep the one with the fewest errors, 12, and compare it with Naive Bayes, tried only once: 18. Is the comparison fair?
+
+  <p slot="explain">It is a <Concept id="fuga-di-dati">data leak</Concept>. Among 50 versions one is lucky on exactly those messages. Choices are made first, with validation; the messages set aside are opened at the end, once.</p>
+</Exercise>
+
+<Exercise
+  id="report" kind="choice"
+  options={[
+    { id: "best", text: "“Our method is the best: 1.2 fewer errors.”", why: "The difference varies more than its mean: with other data it could turn around." },
+    { id: "honest", text: "“On average 1.2 fewer errors, but the difference varies by 3: we cannot say which is better.”", right: true },
+    { id: "equal", text: "“The two methods are equal.”", why: "You do not know that. Perhaps there is a small difference, and these trials are not enough to see it." },
+  ]}
+>
+You compared two methods on 20 draws. Mean difference 1.2, variation 3. What do you write?
+
+  <p slot="explain">“We do not know” and “they are equal” are different sentences. The first says what you measured, the second promises more.</p>
+</Exercise>
+
+## The comparison at a glance
+
+| Item | In this lesson |
+| --- | --- |
+| What changes | Only the method |
+| What stays the same | Messages, words, split, way of choosing the hyperparameters |
+| How many trials | 20 draws, each with 1017 messages aside |
+| Result | Naive Bayes, logistic regression and the forest cannot be told apart. KNN makes more errors |
+| What can turn it around | The price of the errors, other words or other data |
+| Limit | The twenty draws pick from the same 5087 messages: they are not twenty independent trials |
+
+## In practice
+
+<InPractice checked="2026-12-24">
+
+<Library name="Dietterich, Approximate Statistical Tests" url="https://doi.org/10.1162/089976698300017197" kind="founding" task="Which tests to use to compare two classifiers. 1998.">
+
+It shows that some widely used tests find differences that are not there.
+
+</Library>
+
+<Library name="Demšar, Statistical Comparisons" url="https://www.jmlr.org/papers/v7/demsar06a.html" kind="founding" task="Comparing many methods on many sets of data. 2006.">
+
+Here there is only one set of data: the messages. To say that a method is better in general you need many different ones.
+
+</Library>
+
+<Library name="scikit-learn" url="https://scikit-learn.org/stable/auto_examples/model_selection/plot_grid_search_stats.html" kind="today" status="active" version="1.10.0" task="Repeating the draws and comparing the models, in Python.">
+
+The page shows the corrected calculation of the box below, step by step.
+
+</Library>
+
+The same four methods on other data: 569 breast tumours, to be sorted into benign and malignant from 30 measures. `RepeatedStratifiedKFold` prepares 20 splits, and all the models get the same ones.
+
+```python
+from sklearn.datasets import load_breast_cancer
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import RepeatedStratifiedKFold, cross_val_score
+from sklearn.naive_bayes import GaussianNB
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+x, y = load_breast_cancer(return_X_y=True)
+draws = RepeatedStratifiedKFold(n_splits=5, n_repeats=4, random_state=1)
+models = {
+    "Naive Bayes": GaussianNB(),
+    "logistic": make_pipeline(StandardScaler(), LogisticRegression()),
+    "KNN": make_pipeline(StandardScaler(), KNeighborsClassifier(7)),
+    "forest": RandomForestClassifier(100, random_state=1),
+}
+errors = {name: 100 * (1 - cross_val_score(model, x, y, cv=draws))
+          for name, model in models.items()}
+for name, e in errors.items():
+    d = e - errors["logistic"]
+    print(f"{name:12} {e.mean():.1f}%  {d.mean():+.1f} ± {d.std(ddof=1):.1f}")
+
+# Naive Bayes  6.0%  +3.6 ± 2.4
+# logistic     2.4%  +0.0 ± 0.0
+# KNN          3.4%  +1.1 ± 2.0
+# forest       4.1%  +1.7 ± 2.3
+```
+
+The code does not run on this page. We ran it on 24 December 2026 with scikit-learn 1.10.0 and Python 3.13.
+
+On these data Naive Bayes is last and logistic regression first. Which method does best depends on the data.
+
+<Deepen title="Why twenty draws are not worth twenty trials">
+
+If the trials were independent, the uncertainty of the mean would be s / √n: more draws, less doubt. But our draws pick from the same 5087 messages. Two draws have most of their learning messages in common, so they resemble each other, and that formula promises too much.
+
+Nadeau and Bengio, in 2003, proposed a correction. The uncertainty becomes s × √(1/n + t/a), where t is the number of messages aside and a the number to learn from. Here 1017 / 4070 is about 0.25: however many draws you make, it never goes below s × 0.5.
+
+Divide the mean difference by this uncertainty. Below 2, more or less, it may be just chance. Naive Bayes against logistic regression gives 0.94, against the forest 1.10. Naive Bayes against KNN gives 3.63.
+
+</Deepen>
+
+<Deepen title="No method always wins">
+
+In 1996 David Wolpert proved something that sounds absurd. If you take the mean over all imaginable problems, including those where the labels are set at random, every method errs as much as any other. It is known as “no free lunch”.
+
+Real problems, though, are not all the imaginable ones. They have a structure, and a method does well when its assumptions resemble that structure. That is why the assumptions are at the top of each method’s technical sheet, and why the comparison has to be made again on your own data.
+
+</Deepen>
+
+</InPractice>
+
+## Where it comes from, where it leads
+
+The answer to the first question is: no, 18 against 22 is not enough. With twenty draws Naive Bayes stays a little ahead, but not enough to be sure. It is a less pretty answer than a ranking, and a more useful one: it says you can choose for other reasons, such as time, the probabilities or the price of the errors.
+
+### How the method evolves
+
+The same scheme is used to compare much larger models: the same questions for all, several trials, the difference with its uncertainty. When you read that one model beats another by half a point, the questions to ask are the ones in this lesson. On how many cases? How many times? And who chose the cases?
+
+A comparison like this is possible because the labels were there. When nobody has written the right answer, even saying which method is right gets harder. You will see it with the methods that look for groups, starting with <LessonTitle id="k-means" />.

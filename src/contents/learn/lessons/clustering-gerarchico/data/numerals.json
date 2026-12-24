@@ -1,0 +1,24 @@
+{
+  "source": "https://github.com/unicode-org/cldr-json/tree/main/cldr-json/cldr-rbnf",
+  "licence": "Unicode License v3",
+  "title": "Unicode CLDR 49, rules for spelling out numbers: from one to ten in sixteen languages (masculine, where there are genders)",
+  "checked": "2026-12-24",
+  "languages": [
+    {"id":"it","it":"Italiano","en":"Italian","words":"uno due tre quattro cinque sei sette otto nove dieci"},
+    {"id":"es","it":"Spagnolo","en":"Spanish","words":"uno dos tres cuatro cinco seis siete ocho nueve diez"},
+    {"id":"fr","it":"Francese","en":"French","words":"un deux trois quatre cinq six sept huit neuf dix"},
+    {"id":"pt","it":"Portoghese","en":"Portuguese","words":"um dois três quatro cinco seis sete oito nove dez"},
+    {"id":"ro","it":"Rumeno","en":"Romanian","words":"unu doi trei patru cinci șase șapte opt nouă zece"},
+    {"id":"en","it":"Inglese","en":"English","words":"one two three four five six seven eight nine ten"},
+    {"id":"de","it":"Tedesco","en":"German","words":"eins zwei drei vier fünf sechs sieben acht neun zehn"},
+    {"id":"nl","it":"Olandese","en":"Dutch","words":"een twee drie vier vijf zes zeven acht negen tien"},
+    {"id":"sv","it":"Svedese","en":"Swedish","words":"ett två tre fyra fem sex sju åtta nio tio"},
+    {"id":"da","it":"Danese","en":"Danish","words":"et to tre fire fem seks syv otte ni ti"},
+    {"id":"pl","it":"Polacco","en":"Polish","words":"jeden dwa trzy cztery pięć sześć siedem osiem dziewięć dziesięć"},
+    {"id":"cs","it":"Ceco","en":"Czech","words":"jeden dva tři čtyři pět šest sedm osm devět deset"},
+    {"id":"hr","it":"Croato","en":"Croatian","words":"jedan dva tri četiri pet šest sedam osam devet deset"},
+    {"id":"fi","it":"Finlandese","en":"Finnish","words":"yksi kaksi kolme neljä viisi kuusi seitsemän kahdeksan yhdeksän kymmenen"},
+    {"id":"et","it":"Estone","en":"Estonian","words":"üks kaks kolm neli viis kuus seitse kaheksa üheksa kümme"},
+    {"id":"hu","it":"Ungherese","en":"Hungarian","words":"egy kettő három négy öt hat hét nyolc kilenc tíz"}
+  ]
+}

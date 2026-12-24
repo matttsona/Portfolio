@@ -1,0 +1,37 @@
+title:
+  it: "Gruppi sfumati: misture di gaussiane ed EM"
+  en: "Blurred groups: Gaussian mixtures and EM"
+summary:
+  it: Ogni gruppo è una campana, larga o stretta, dritta o inclinata. E un punto a metà strada può stare un po’ di qua e un po’ di là.
+  en: Each group is a bell, wide or narrow, straight or slanted. And a point halfway can be partly on this side and partly on that.
+status: published
+version: 1
+minutes: 40
+explains:
+  - gaussiana
+  - mistura-di-gaussiane
+  - algoritmo-em
+  - bic
+needs:
+  - probabilita-e-bayes
+  - regressione-logistica
+  - k-means
+evolvesFrom: k-means
+sources:
+  - title: "palmerpenguins: Palmer Archipelago (Antarctica) penguin data (Horst, Hill, Gorman), CC0"
+    url: https://github.com/allisonhorst/palmerpenguins
+    kind: dataset
+    checked: 2026-12-24
+  - title: "Maximum Likelihood from Incomplete Data via the EM Algorithm (Dempster, Laird, Rubin, 1977)"
+    url: https://doi.org/10.1111/j.2517-6161.1977.tb01600.x
+    kind: paper
+    checked: 2026-12-24
+  - title: "Estimating the Dimension of a Model (Schwarz, 1978)"
+    url: https://doi.org/10.1214/aos/1176344136
+    kind: paper
+    checked: 2026-12-24
+  - title: "GaussianMixture, scikit-learn 1.10.0 documentation"
+    url: https://scikit-learn.org/stable/modules/generated/sklearn.mixture.GaussianMixture.html
+    kind: docs
+    checked: 2026-12-24
+checked: 2026-12-24

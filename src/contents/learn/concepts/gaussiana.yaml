@@ -1,0 +1,7 @@
+name:
+  it: Gaussiana
+  en: Gaussian
+reminder:
+  it: "La curva a campana: alta vicino alla media, sempre più bassa allontanandosi. Bastano due numeri per disegnarla, la media e la deviazione standard."
+  en: "The bell curve: high near the mean, lower and lower further away. Two numbers are enough to draw it, the mean and the standard deviation."
+home: misture-gaussiane

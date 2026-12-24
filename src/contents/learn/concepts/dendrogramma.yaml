@@ -1,0 +1,7 @@
+name:
+  it: Dendrogramma
+  en: Dendrogram
+reminder:
+  it: "L’albero delle unioni. In basso i punti, e per ogni unione una staffa: più è alta, più i due gruppi erano lontani."
+  en: "The tree of the joins. The points at the bottom, and a bracket for each join: the higher it is, the farther apart the two groups were."
+home: clustering-gerarchico

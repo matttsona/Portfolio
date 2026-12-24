@@ -1,0 +1,7 @@
+name:
+  it: HDBSCAN
+  en: HDBSCAN
+reminder:
+  it: "DBSCAN provato con tutti i raggi insieme. Tiene i gruppi che durano di più mentre il raggio si stringe, e così trova insieme gruppi fitti e gruppi radi."
+  en: "DBSCAN tried with every radius at once. It keeps the groups that last longest while the radius shrinks, and so finds crowded and sparse groups together."
+home: dbscan

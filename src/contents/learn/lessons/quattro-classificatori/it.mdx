@@ -1,0 +1,363 @@
+import model from "./model.ts?raw";
+
+La lezione <LessonTitle id="knn" /> è finita con una domanda aperta. Sugli stessi 1017 messaggi messi da parte, Naive Bayes faceva 18 errori, KNN 21, la regressione logistica 22. Ha vinto Naive Bayes?
+
+In questa lezione non c’è un metodo nuovo. C’è il modo di metterne quattro uno accanto all’altro e capire quando una differenza è vera.
+
+## Le regole della gara
+
+Un confronto è giusto quando cambia una cosa sola: il metodo. Tutto il resto deve essere uguale.
+
+- Stessi messaggi. 4070 per imparare, 1017 da parte. Tutti e quattro i metodi vedono le stesse 300 parole.
+- Stessa cura. Ogni metodo ha i suoi <Concept id="iperparametro">iperparametri</Concept> scelti nello stesso modo, con la <Concept id="validazione-incrociata">validazione incrociata</Concept> sui 4070. Mai guardando i 1017.
+- Stessa misura. Gli errori sui 1017, contati allo stesso modo.
+- Un punto di partenza. Chi risponde sempre «buono» sbaglia in media 118 messaggi: è il <Concept id="modello-di-riferimento">modello di riferimento</Concept>. Tutti e quattro fanno molto meglio.
+
+In gara ci sono <Concept id="naive-bayes">Naive Bayes</Concept>, la <Concept id="regressione-logistica">regressione logistica</Concept>, <Concept id="knn">KNN</Concept> e la <Concept id="foresta-casuale">foresta casuale</Concept>, che qui impara dagli stessi messaggi per la prima volta.
+
+## Una prova sola
+
+Chi sta fra i 4070 e chi fra i 1017 lo ha deciso un sorteggio. Con un altro sorteggio i conti cambiano. Ne abbiamo fatti venti, e ogni volta i quattro metodi hanno ricominciato da capo.
+
+<Demo id="sorteggi" title="Venti sorteggi, quattro metodi" manual>
+Il disco è l’ultimo sorteggio, i cerchi vuoti quelli prima. La stanghetta è la media fino a lì. Muovi il cursore e segui chi è in testa.
+</Demo>
+
+<Exercise id="bayes" kind="goal" demo="sorteggi" goal="bayes">
+Trova un sorteggio in cui Naive Bayes è primo da solo.
+
+  <p slot="explain">Il secondo, per esempio: 22 errori contro 23, 24 e 28. In tutto succede 11 volte su 20. Ma nel primo sorteggio, quello delle lezioni passate, vince la foresta con 14.</p>
+</Exercise>
+
+Lo stesso metodo, Naive Bayes, va da 9 a 30 errori. Non è diventato tre volte peggiore: gli sono capitati messaggi più difficili. Il sorteggio pesa più del metodo.
+
+<Exercise
+  id="one" kind="choice"
+  options={[
+    { id: "forest", text: "Che la foresta è il metodo migliore per lo spam", why: "In altri 14 sorteggi su 20 un altro metodo fa meglio di lei." },
+    { id: "little", text: "Quasi niente: con altri messaggi l’ordine può cambiare", right: true },
+    { id: "wrong", text: "Che gli altri tre sono stati usati male", why: "Hanno avuto gli stessi messaggi e la stessa cura." },
+  ]}
+>
+Hai fatto una prova sola: foresta 14 errori, Naive Bayes 18. Che cosa sai?
+
+  <p slot="explain">Quattro errori di differenza su 1017 messaggi sono pochi. Una prova dice com’è andata quella volta, non come andrà la prossima.</p>
+</Exercise>
+
+## Due alla volta
+
+C’è un modo di togliere di mezzo la fortuna del sorteggio. Se un sorteggio è difficile, lo è per tutti e quattro. Quindi non guardare gli errori: guarda la differenza fra due metodi sugli stessi messaggi. Si chiama <Term id="confronto-appaiato">confronto appaiato</Term>.
+
+Prendi Naive Bayes e la regressione logistica. Nel primo sorteggio fanno 18 e 22 errori: differenza 4. Nel secondo 22 e 23: differenza 1. E così via, venti volte.
+
+<Demo id="coppie" title="Chi sbaglia di più, e di quanto" manual>
+Ogni disco è un sorteggio. A destra dello zero sbaglia di più il secondo metodo, a sinistra il primo. La linea tratteggiata è la differenza media. Cambia i due metodi.
+</Demo>
+
+<Exercise id="always" kind="goal" demo="coppie" goal="always">
+Trova due metodi in cui uno fa meglio dell’altro in tutti e venti i sorteggi.
+
+  <p slot="explain">Naive Bayes e KNN: KNN fa in media 5,7 errori in più, e mai uno in meno. Qui la differenza si vede ogni volta, e possiamo fidarci di più.</p>
+</Exercise>
+
+Per leggere una coppia servono due numeri: la differenza media, e quanto la differenza cambia da un sorteggio all’altro. Il secondo è la sua <Concept id="deviazione-standard">deviazione standard</Concept>.
+
+<Formula
+  words="La media è la somma delle differenze divisa per quante sono. La variazione è la radice della media dei quadrati degli scarti, dividendo per una in meno."
+  legend={[
+    { symbol: "d", sign: "d", text: "la differenza in un sorteggio: errori del secondo metodo meno errori del primo" },
+    { symbol: "m", sign: "m", text: "la differenza media" },
+    { symbol: "n", sign: "n", text: "quanti sorteggi" },
+    { symbol: "s", sign: "s", text: "quanto varia la differenza da un sorteggio all’altro" },
+    { symbol: "sum", sign: "∑", text: "somma su tutti i sorteggi" },
+  ]}
+>
+  <math display="block"><mtable><mtr><mtd style="text-align: left"><mi data-symbol="m">m</mi><mo form="infix">=</mo><mfrac><mrow><mo data-symbol="sum">∑</mo><mi data-symbol="d">d</mi></mrow><mi data-symbol="n">n</mi></mfrac></mtd></mtr><mtr><mtd style="text-align: left"><mi data-symbol="s">s</mi><mo form="infix">=</mo><msqrt><mfrac><mrow><mo data-symbol="sum">∑</mo><mo form="prefix">(</mo><mi data-symbol="d">d</mi><mo form="infix">−</mo><mi data-symbol="m">m</mi><msup><mo form="postfix">)</mo><mn>2</mn></msup></mrow><mrow><mi data-symbol="n">n</mi><mo>−</mo><mn>1</mn></mrow></mfrac></msqrt></mtd></mtr></mtable></math>
+</Formula>
+
+<Exercise id="mean" kind="number" answer={1.6} tolerance={0.001}>
+Nei primi cinque sorteggi la regressione logistica fa 4, 1, 0, 1 e 2 errori più di Naive Bayes. Quanto vale la differenza media?
+
+  <p slot="explain">La somma è 8, diviso 5 fa 1,6.</p>
+</Exercise>
+
+Ecco le sei coppie, su tutti e venti i sorteggi.
+
+| Coppia | Differenza media | Quanto varia | Chi fa meglio, e quante volte |
+| --- | --- | --- | --- |
+| Naive Bayes, logistica | 1,3 | 2,54 | Naive Bayes 13, logistica 5, pari 2 |
+| Naive Bayes, foresta | 2,15 | 3,57 | Naive Bayes 14, foresta 5, pari 1 |
+| Logistica, foresta | 0,85 | 3,5 | Logistica 11, foresta 6, pari 3 |
+| Naive Bayes, KNN | 5,7 | 2,87 | Naive Bayes 20 |
+| Logistica, KNN | 4,4 | 2,98 | Logistica 18, KNN 2 |
+| Foresta, KNN | 3,55 | 2,72 | Foresta 18, KNN 1, pari 1 |
+
+Le prime tre righe hanno una differenza media più piccola della sua variazione. Fra Naive Bayes, logistica e foresta questi dati non bastano per dire chi è il migliore. Le ultime tre raccontano un’altra storia: su questi messaggi KNN resta dietro.
+
+<Exercise
+  id="paired" kind="choice"
+  options={[
+    { id: "fast", text: "Perché così si fanno meno calcoli", why: "I calcoli sono gli stessi: ogni metodo impara e risponde comunque." },
+    { id: "same", text: "Perché un sorteggio difficile pesa su entrambi, e nella differenza sparisce", right: true },
+    { id: "more", text: "Perché così gli errori diminuiscono", why: "Gli errori restano quelli. Cambia solo che cosa guardi." },
+  ]}
+>
+Due persone provano due metodi. Una usa gli stessi messaggi per entrambi, l’altra messaggi diversi. Perché il primo confronto è migliore?
+
+  <p slot="explain">Gli errori di Naive Bayes variano di 4,91 da un sorteggio all’altro, quelli della logistica di 5,28. La loro differenza solo di 2,54: la parte che dipende dai messaggi è uguale per tutti e due, e si cancella.</p>
+</Exercise>
+
+## Che cosa sbagliano
+
+Contare gli errori non dice quali sono. Nel primo sorteggio 977 messaggi su 1017 li indovinano tutti e quattro. Restano 40 messaggi che almeno un metodo sbaglia.
+
+<Demo id="errori" title="I quaranta messaggi difficili" manual>
+Ogni colonna è un messaggio, ogni quadratino un errore. Muovi il cursore. Le percentuali sono la probabilità di spam secondo ogni metodo: da 50 in su lo blocca. Le parole sono in ordine di frequenza, non come erano scritte.
+</Demo>
+
+<Exercise id="all" kind="goal" demo="errori" goal="all">
+Trova un messaggio che sbagliano tutti e quattro.
+
+  <p slot="explain">Sono gli ultimi sette. Guarda le parole: «<En>for your</En>», «<En>you a are call</En>». Sono spam fatti di parole normali. L’ultimo invece è un messaggio buono che parla come uno spam: «<En>sent us contact service customer</En>».</p>
+</Exercise>
+
+<Exercise
+  id="fix" kind="choice"
+  options={[
+    { id: "fifth", text: "Provare un quinto metodo", why: "Vedrebbe le stesse parole. Se lì dentro la risposta non c’è, non la trova nemmeno lui." },
+    { id: "columns", text: "Dare ai metodi altre informazioni, come i numeri di telefono e i link", right: true },
+    { id: "vote", text: "Farli votare", why: "Se sbagliano tutti e quattro, sbaglia anche il voto." },
+  ]}
+>
+Come si possono recuperare i messaggi che sbagliano tutti?
+
+  <p slot="explain">Quando metodi molto diversi sbagliano gli stessi casi, il limite di solito è nei dati. Qui teniamo solo 300 parole: del messaggio 35 ne restano 2 su 5, e numeri e link non si vedono.</p>
+</Exercise>
+
+Altri errori invece sono di un metodo solo. È la stessa idea della foresta: se sbagliano in punti diversi, insieme possono correggersi. Facendo la media delle quattro probabilità gli errori medi scendono a 17,65, contro 19,95 del migliore da solo. In cambio bisogna tenere in funzione quattro metodi invece di uno.
+
+## Quanto ci si può fidare della probabilità
+
+Tutti e quattro danno una probabilità. Se è giusta, dice anche quanti errori aspettarsi: chi risponde «spam al 90%» a dieci messaggi dovrebbe sbagliarne uno.
+
+| Metodo | Errori che si aspetta | Errori che fa |
+| --- | --- | --- |
+| Naive Bayes | 8,5 | 19,95 |
+| Logistica | 24,8 | 21,25 |
+| KNN | 32,3 | 25,65 |
+| Foresta | 49,6 | 22,1 |
+
+<Exercise
+  id="sure" kind="choice"
+  options={[
+    { id: "bold", text: "È troppo sicuro di sé", right: true },
+    { id: "shy", text: "È troppo prudente", why: "Chi è prudente si aspetta più errori di quanti ne fa: è il caso della foresta." },
+    { id: "right", text: "Dà probabilità giuste", why: "Allora i due numeri sarebbero vicini, come per la logistica." },
+  ]}
+>
+Naive Bayes si aspetta 8,5 errori e ne fa 19,95. Che cosa dice delle sue probabilità?
+
+  <p slot="explain">Conta ogni parola come un indizio separato. Quando due parole vanno sempre insieme, conta due volte la stessa cosa e arriva a 99,9% troppo in fretta. Si può sbagliare poco e dare comunque probabilità esagerate: sono due qualità diverse.</p>
+</Exercise>
+
+Quanto una probabilità corrisponde a quello che succede si chiama <Concept id="calibrazione">calibrazione</Concept>. Serve appena devi decidere in base a un costo.
+
+## Un errore non vale l’altro
+
+Finora ogni errore contava 1. Ma uno spam che passa dà fastidio, mentre un messaggio buono bloccato può essere importante. Diciamo che un buono bloccato vale quanto `c` spam sfuggiti.
+
+Allora conviene bloccare solo se si è abbastanza sicuri. Con probabilità di spam p, bloccando rischi c × (1 − p), lasciando passare rischi p. I due rischi sono uguali quando p vale c / (1 + c): è la <Concept id="soglia">soglia</Concept> adatta.
+
+<Exercise id="threshold" kind="number" answer={80} unit="%" tolerance={0.01}>
+Un messaggio buono bloccato vale quanto 4 spam sfuggiti. Da quale probabilità in su conviene bloccare?
+
+  <p slot="explain">4 / (1 + 4) = 0,8, cioè l’80%. Con prezzi uguali, c = 1, torna la soglia solita: 1 / 2.</p>
+</Exercise>
+
+<Demo id="costo" title="Il prezzo cambia la classifica" manual>
+Il quadrato è il costo medio con la soglia adatta al prezzo, il cerchio con la soglia al 50%. La linea tratteggiata è il costo di non bloccare mai niente. Alza il prezzo.
+</Demo>
+
+<Exercise id="knn" kind="goal" demo="costo" goal="knn">
+Trova un prezzo a cui, con la soglia adatta, KNN costa meno di tutti.
+
+  <p slot="explain">A 50. KNN era ultimo per numero di errori, e con questo prezzo diventa il primo: 66,25 contro 75,2 della logistica. La domanda «qual è il metodo migliore?» non ha risposta finché non dici quanto costa ogni errore.</p>
+</Exercise>
+
+Guarda anche la foresta. Con prezzi da 2 a 20 la soglia calcolata la fa costare di più di quella al 50%. Il conto è giusto, ma parte dalle sue probabilità, che sono troppo prudenti: quando dice circa 70%, è spam 96 volte su 100. Prima di usare quella formula, le probabilità vanno corrette.
+
+## Il tempo
+
+C’è un’ultima misura, facile da dimenticare.
+
+| Metodo | Per imparare da 4070 messaggi | Per rispondere a 1017 |
+| --- | --- | --- |
+| Naive Bayes | 9 millesimi di secondo | 2 millesimi |
+| Logistica | 19 millesimi | meno di 1 |
+| KNN | niente | 246 millesimi |
+| Foresta | 700 millesimi | 60 millesimi |
+
+I tempi sono di un solo computer, e valgono per confrontare: sul tuo saranno altri.
+
+<Exercise
+  id="phone" kind="choice"
+  options={[
+    { id: "knn", text: "KNN: non deve imparare niente", why: "Ma per ogni risposta rilegge tutti i messaggi, e deve portarseli dietro." },
+    { id: "logistic", text: "La regressione logistica", right: true },
+    { id: "forest", text: "La foresta: ha vinto il primo sorteggio", why: "Un sorteggio solo non basta, e risponde più di 60 volte più lentamente della logistica." },
+  ]}
+>
+Il filtro deve girare su un telefono vecchio, e le probabilità devono essere affidabili. Da quale metodo cominci?
+
+  <p slot="explain">Sbaglia quanto Naive Bayes, per quello che possiamo dire, si aspetta quasi gli errori che fa, e per rispondere somma pochi pesi. Quando gli errori sono pari, decidono le altre qualità.</p>
+</Exercise>
+
+## Il codice
+
+Bastano tre funzioni corte. La prima fa le differenze, un sorteggio alla volta: `a` e `b` sono gli errori dei due metodi, nello stesso ordine. `b.map(…)` prende ogni numero di `b` e gli toglie quello di `a` nello stesso posto.
+
+<CodePanel demo="codice" title="Le differenze" source={model} region="differences" />
+
+La seconda è la media.
+
+<CodePanel demo="codice" title="La media" source={model} region="mean" />
+
+La terza dice quanto variano. `** 2` eleva al quadrato, `Math.sqrt` è la radice.
+
+<CodePanel
+  demo="codice" title="Quanto varia" source={model} region="spread"
+  params={[{ name: "draws", min: 2, max: 20, whole: true, label: "Quanti sorteggi", hint: "Serve un numero intero fra 2 e 20." }]}
+/>
+
+<Demo id="codice" title="Naive Bayes contro logistica">
+Una differenza alla volta, poi la media, poi quanto varia: è la fascia. Prova con 5 sorteggi, poi con 20.
+</Demo>
+
+Con i primi cinque sorteggi la media, 1,6, supera di poco la variazione, 1,52. Con venti non più. Chi si ferma appena il risultato gli piace si inganna da solo: quante prove fare si decide prima.
+
+## Esercizi
+
+<Exercise
+  id="leak" kind="choice"
+  options={[
+    { id: "fair", text: "Sì: ha scelto il numero con meno errori", why: "Con meno errori su quei messaggi, che ha guardato cinquanta volte." },
+    { id: "leak", text: "No: ha usato i messaggi da parte per scegliere", right: true },
+    { id: "few", text: "No: cinquanta prove sono troppo poche", why: "Con più prove andrebbe peggio: più occasioni di trovare un risultato fortunato." },
+  ]}
+>
+Una persona prova 50 versioni della foresta sui 1017 messaggi da parte. Tiene quella con meno errori, 12, e la confronta con Naive Bayes, provato una volta sola: 18. Il confronto è giusto?
+
+  <p slot="explain">È una <Concept id="fuga-di-dati">fuga di dati</Concept>. Fra 50 versioni una è fortunata proprio su quei messaggi. Le scelte si fanno prima, con la validazione; i messaggi da parte si aprono alla fine, una volta.</p>
+</Exercise>
+
+<Exercise
+  id="report" kind="choice"
+  options={[
+    { id: "best", text: "«Il nostro metodo è il migliore: 1,2 errori in meno.»", why: "La differenza varia più della sua media: con altri dati potrebbe rovesciarsi." },
+    { id: "honest", text: "«In media 1,2 errori in meno, ma la differenza varia di 3: non sappiamo dire chi è meglio.»", right: true },
+    { id: "equal", text: "«I due metodi sono uguali.»", why: "Non lo sai. Forse una piccola differenza c’è, e queste prove non bastano a vederla." },
+  ]}
+>
+Hai confrontato due metodi su 20 sorteggi. Differenza media 1,2, variazione 3. Che cosa scrivi?
+
+  <p slot="explain">«Non lo sappiamo» e «sono uguali» sono frasi diverse. La prima dice che cosa hai misurato, la seconda promette di più.</p>
+</Exercise>
+
+## Scheda del confronto
+
+| Voce | In questa lezione |
+| --- | --- |
+| Che cosa cambia | Solo il metodo |
+| Che cosa resta uguale | Messaggi, parole, divisione, modo di scegliere gli iperparametri |
+| Quante prove | 20 sorteggi, ognuno con 1017 messaggi da parte |
+| Risultato | Naive Bayes, logistica e foresta non si distinguono. KNN sbaglia di più |
+| Che cosa può rovesciarlo | Il prezzo degli errori, altre parole o altri dati |
+| Limite | I venti sorteggi pescano dagli stessi 5087 messaggi: non sono venti prove indipendenti |
+
+## In pratica
+
+<InPractice checked="2026-12-24">
+
+<Library name="Dietterich, Approximate Statistical Tests" url="https://doi.org/10.1162/089976698300017197" kind="founding" task="Quali test usare per confrontare due classificatori. 1998.">
+
+Mostra che alcuni test molto usati trovano differenze che non ci sono.
+
+</Library>
+
+<Library name="Demšar, Statistical Comparisons" url="https://www.jmlr.org/papers/v7/demsar06a.html" kind="founding" task="Confrontare molti metodi su molti insiemi di dati. 2006.">
+
+Qui i dati sono uno solo: i messaggi. Per dire che un metodo è migliore in generale ne servono tanti e diversi.
+
+</Library>
+
+<Library name="scikit-learn" url="https://scikit-learn.org/stable/auto_examples/model_selection/plot_grid_search_stats.html" kind="today" status="active" version="1.10.0" task="Ripetere i sorteggi e confrontare i modelli, in Python.">
+
+La pagina mostra il conto corretto dell’approfondimento qui sotto, passo per passo.
+
+</Library>
+
+Gli stessi quattro metodi su altri dati: 569 tumori al seno, da dividere in benigni e maligni con 30 misure. `RepeatedStratifiedKFold` prepara 20 divisioni, e tutti i modelli ricevono le stesse.
+
+```python
+from sklearn.datasets import load_breast_cancer
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import RepeatedStratifiedKFold, cross_val_score
+from sklearn.naive_bayes import GaussianNB
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+x, y = load_breast_cancer(return_X_y=True)
+draws = RepeatedStratifiedKFold(n_splits=5, n_repeats=4, random_state=1)
+models = {
+    "Naive Bayes": GaussianNB(),
+    "logistic": make_pipeline(StandardScaler(), LogisticRegression()),
+    "KNN": make_pipeline(StandardScaler(), KNeighborsClassifier(7)),
+    "forest": RandomForestClassifier(100, random_state=1),
+}
+errors = {name: 100 * (1 - cross_val_score(model, x, y, cv=draws))
+          for name, model in models.items()}
+for name, e in errors.items():
+    d = e - errors["logistic"]
+    print(f"{name:12} {e.mean():.1f}%  {d.mean():+.1f} ± {d.std(ddof=1):.1f}")
+
+# Naive Bayes  6.0%  +3.6 ± 2.4
+# logistic     2.4%  +0.0 ± 0.0
+# KNN          3.4%  +1.1 ± 2.0
+# forest       4.1%  +1.7 ± 2.3
+```
+
+Il codice non gira in questa pagina. L’abbiamo eseguito il 24 dicembre 2026 con scikit-learn 1.10.0 e Python 3.13.
+
+Con questi dati Naive Bayes è ultimo e la logistica prima. Il metodo che va meglio dipende dai dati.
+
+<Deepen title="Perché venti sorteggi non valgono venti prove">
+
+Se le prove fossero indipendenti, l’incertezza sulla media sarebbe s / √n: più sorteggi, meno dubbi. Ma i nostri sorteggi pescano dagli stessi 5087 messaggi. Due sorteggi hanno in comune la maggior parte dei messaggi per imparare, quindi si somigliano, e quella formula promette troppo.
+
+Nadeau e Bengio, nel 2003, hanno proposto una correzione. L’incertezza diventa s × √(1/n + t/a), dove t sono i messaggi da parte e a quelli per imparare. Qui 1017 / 4070 è circa 0,25: per quanti sorteggi tu faccia, non scende mai sotto s × 0,5.
+
+Dividi la differenza media per questa incertezza. Sotto 2, più o meno, può essere solo caso. Naive Bayes contro logistica dà 0,94, contro foresta 1,10. Naive Bayes contro KNN dà 3,63.
+
+</Deepen>
+
+<Deepen title="Nessun metodo vince sempre">
+
+Nel 1996 David Wolpert ha dimostrato una cosa che sembra assurda. Se fai la media su tutti i problemi immaginabili, compresi quelli in cui le etichette sono messe a caso, ogni metodo sbaglia quanto ogni altro. In inglese si chiama «<En>no free lunch</En>», nessun pranzo gratis.
+
+I problemi veri però non sono tutti quelli immaginabili. Hanno una struttura, e un metodo va bene quando le sue ipotesi somigliano a quella struttura. Per questo le ipotesi stanno in cima alla scheda tecnica di ogni metodo, e per questo il confronto va rifatto sui tuoi dati.
+
+</Deepen>
+
+</InPractice>
+
+## Da dove viene, dove porta
+
+La risposta alla domanda iniziale è: no, 18 contro 22 non basta. Con venti sorteggi Naive Bayes resta un po’ avanti, ma non abbastanza per esserne sicuri. È una risposta meno bella di una classifica, e più utile: dice che si può scegliere per altri motivi, come il tempo, le probabilità o il prezzo degli errori.
+
+### Come si evolve il metodo
+
+Lo stesso schema si usa per confrontare modelli molto più grandi: stesse domande per tutti, più prove, la differenza con la sua incertezza. Quando leggi che un modello batte un altro di mezzo punto, le domande da fare sono quelle di questa lezione. Su quanti casi? Quante volte? E chi ha scelto i casi?
+
+Un confronto così è possibile perché le etichette c’erano. Quando nessuno ha scritto la risposta giusta, anche dire quale metodo ha ragione diventa più difficile. Lo vedrai con i metodi che cercano gruppi, a cominciare da <LessonTitle id="k-means" />.

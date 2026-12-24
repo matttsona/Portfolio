@@ -1,0 +1,359 @@
+import model from "./model.ts?raw";
+
+You have seen four ways to find groups. <Concept id="k-means">K-means</Concept> looks for centres, <Concept id="clustering-gerarchico">hierarchical clustering</Concept> builds a tree, <Concept id="hdbscan">HDBSCAN</Concept> follows the crowd, <Concept id="mistura-di-gaussiane">Gaussian mixtures</Concept> draw bells. In each lesson the method of the day won. Now we put them on the same points, all together.
+
+There is a problem that was not there in the lesson <LessonTitle id="quattro-classificatori" />. There we counted the errors, because every message had its label. Here the groups have no name. Before comparing, we need a way to give scores.
+
+## A score for groups
+
+Ten points, three true groups. Someone proposes other groups. How close did they get?
+
+Counting the points “in the right group” does not work: my group 1 may be your group 3, and there may be more groups or fewer. So we look at the pairs. For each pair of points there is a single question: are they together or apart? The names of the groups no longer matter.
+
+<Demo id="punteggio" title="Two cuts, ten points" manual>
+Above are the true groups. Below you divide the row yourself, with two cuts.
+</Demo>
+
+Ten points make 45 pairs. “They agree” means that the pair is together in both divisions, or apart in both. The percentage of pairs that agree is the Rand index, from 1971. It has a flaw.
+
+<Exercise id="fooled" kind="goal" demo="punteggio" goal="fooled">
+Find two cuts with more than 50% of the pairs in agreement, but an adjusted score below 0.12.
+
+  <p slot="explain">For example after point 2 and after point 9: 51% of the pairs agree and the score is 0.01. With three groups almost all the pairs are apart anyway, so you agree on many of them even at random.</p>
+</Exercise>
+
+The remedy is to ask how many pairs would be together by chance, and take them away. It is the <Term id="indice-di-rand-corretto">adjusted Rand index</Term>, from 1985. It is 1 when the groups are the same, about 0 when they agree like two divisions made at random, and it can go a little below zero. From here on we call it the adjusted score.
+
+<Formula
+  words="The adjusted score is the pairs together in both minus those expected by chance, divided by the largest possible number minus those expected by chance."
+  legend={[
+    { symbol: "v", sign: "v", text: "the adjusted score" },
+    { symbol: "t", sign: "t", text: "the pairs that are together in both divisions" },
+    { symbol: "c", sign: "c", text: "how many you expect by chance: pairs together in the first × pairs together in the second / all the pairs" },
+    { symbol: "m", sign: "m", text: "the largest: the mean of the pairs together in the first and in the second" },
+  ]}
+>
+  <math display="block"><mi data-symbol="v">v</mi><mo>=</mo><mfrac><mrow><mi data-symbol="t">t</mi><mo>−</mo><mi data-symbol="c">c</mi></mrow><mrow><mi data-symbol="m">m</mi><mo>−</mo><mi data-symbol="c">c</mi></mrow></mfrac></math>
+</Formula>
+
+<Exercise id="chance" kind="number" answer={1.2} tolerance={0.01}>
+Six points make 15 pairs. In the first division 6 are together, in the second 3. How many do you expect together in both, by chance?
+
+  <p slot="explain">6 × 3 / 15 = 1.2. It is the same reasoning as for independent events: 6 out of 15 on one side, 3 out of 15 on the other.</p>
+</Exercise>
+
+<Exercise
+  id="names" kind="choice"
+  options={[
+    { id: "one", text: "1", right: true },
+    { id: "zero", text: "0", why: "Zero is the score of those who agree only by chance. Here the pairs together are exactly the same." },
+    { id: "minus", text: "−1", why: "The names are swapped, but the pairs are not: whoever was together is still together." },
+  ]}
+>
+A method finds exactly the true groups, but calls group 1 “2” and group 2 “1”. What adjusted score does it get?
+
+  <p slot="explain">The names do not enter the calculation. Only who is with whom counts.</p>
+</Exercise>
+
+## The rules of the race
+
+- Same points for all: six sets drawn on purpose, whose true groups we know because we made them.
+- Same help. We tell k-means, hierarchical and the bells how many groups to look for. HDBSCAN does not ask: for it a group has at least 10 points, always.
+- Same score. The points HDBSCAN leaves alone count as one more group, and so do the points thrown at random.
+- Same care. K-means and the bells try again from many starts and keep the best. The hierarchical method uses Ward’s <Concept id="legame">linkage</Concept>.
+
+<Demo id="griglia" title="Four methods, the same points" manual>
+Under each drawing is the adjusted score. The small crosses are the points HDBSCAN leaves alone. Change the points.
+</Demo>
+
+| Points | K-means | Hierarchical | HDBSCAN | Bells |
+| --- | --- | --- | --- | --- |
+| Round | 1 | 1 | 1 | 1 |
+| Large and small | 0.16 | 0.31 | 0.17 | 1 |
+| Strips | 0 | 0 | 1 | 1 |
+| Ring | 0 | −0.05 | 0.45 | −0.06 |
+| With noise | 0 | 0.01 | 0.43 | 0 |
+| Nothing | 0 | 0 | 0 | 0 |
+
+<Exercise id="nobody" kind="goal" demo="griglia" goal="nobody">
+Find some points on which nobody reaches 0.5.
+
+  <p slot="explain">The ring, the strips with noise and the square with no groups. In the ring HDBSCAN finds the disc well, but breaks the ring where the points are sparse. DBSCAN, with the radius chosen by hand, managed it: but there you had chosen the radius by looking.</p>
+</Exercise>
+
+Read the table by columns. Every high score is explained by the assumptions of the method. K-means and Ward want round, similar groups: they do very well on the round ones, and on the strips they are worth as much as chance. The bells stretch and shrink, but do not make a hole. HDBSCAN has no shape in mind, but it needs crowded points: it sees the large sparse group as many little pieces.
+
+<Exercise
+  id="table" kind="choice"
+  options={[
+    { id: "mixture", text: "That the bells are the best method: three 1s out of six", why: "We chose the shapes. With more rings and fewer strips HDBSCAN would win." },
+    { id: "match", text: "That each method does well when the points resemble its assumptions", right: true },
+    { id: "useless", text: "That clustering does not work", why: "On the round ones they all work, and on three sets out of six there is a method that gets full marks." },
+  ]}
+>
+What do you learn from this table?
+
+  <p slot="explain">Whoever chooses the data chooses the winner. When you read that one method beats the others, look first at which points were used.</p>
+</Exercise>
+
+## When there are no groups
+
+Go back to the demo and choose “Nothing”: 160 points thrown at random in a square. We asked for three groups, and three methods give three of them, with sharp borders. HDBSCAN is more cautious and leaves 99 points alone, but it finds two as well.
+
+The score is 0 for everyone, because the right answer was “a single group”. But here we know it. On real data you would see three coloured groups, and nobody would warn you.
+
+## The judge that plays favourites
+
+On real data the right groups are not known. So a score is used that looks only at the points, like the <Concept id="silhouette">silhouette</Concept>: high when each point is near its companions and far from the others. It looks honest. Let us test it where we know the answer.
+
+<Demo id="giudice" title="Two scores for the same groups" manual>
+The dashed line is the silhouette of the true groups. If a square is to its right, the judge prefers that method to the truth.
+</Demo>
+
+<Exercise id="biased" kind="goal" demo="giudice" goal="biased">
+Find some points on which the silhouette gives k-means at least 0.2 more than the true groups.
+
+  <p slot="explain">The strips: 0.52 to k-means, which cuts them in half, and 0.25 to the true groups. The ring too: 0.34 against 0.08. The silhouette measures how compact the groups are, the same thing k-means looks for. Judge and contestant have the same idea of a group.</p>
+</Exercise>
+
+<Exercise
+  id="judge" kind="choice"
+  options={[
+    { id: "kmeans", text: "K-means, because it has the highest silhouette", why: "The silhouette rewards round groups. Streets are long and narrow: it is the case of the strips." },
+    { id: "use", text: "Neither, until I look at the groups and at what I need them for", right: true },
+    { id: "hdbscan", text: "HDBSCAN, because the silhouette is always wrong", why: "It is not always wrong. If you are looking for compact groups it is the right score." },
+  ]}
+>
+You divide a city’s taxi stops into groups. K-means has a silhouette of 0.48, HDBSCAN 0.31. Which do you keep?
+
+  <p slot="explain">An internal score answers “are the groups the way the score wanted them?”. To know whether they are useful, you look outside: a map, someone who knows the city, a measure you did not use to make the groups.</p>
+</Exercise>
+
+## The penguins, with the species hidden
+
+The 342 penguins, with flipper and bill on the <Concept id="scala-comune">common scale</Concept>. We tell the three methods that ask to look for three groups. We use the species only for the score.
+
+| Method | Adjusted score | In the most frequent species of their group |
+| --- | --- | --- |
+| K-means | 0.89 | 327 of 342 |
+| Hierarchical | 0.89 | 328 of 342 |
+| Bells | 0.86 | 325 of 342 |
+| HDBSCAN | 0.62 | 258, plus 78 alone |
+
+The first three are level: only three penguins separate them. The species form groups that are almost round and fairly separate, and three different ideas reach the same answer. When that happens it is a good sign.
+
+HDBSCAN answers another question. The species touch, and where they touch the points do not become sparse. So it keeps the hearts of the groups and leaves out 78 penguins at the edges.
+
+## The same answer, tomorrow
+
+There is a check that does not need the true groups. Take away a fifth of the points, at random, and do it all again. The groups should be almost the same: if they change a lot, they depended on a few points. We did it twenty times, and each time we gave the adjusted score between the new groups and the earlier ones.
+
+<Demo id="stabilita" title="Twenty times with fewer points" manual>
+Each circle is a trial: how much the new groups agree with those made on all the points. The square is the average agreement with the true groups. Change the points.
+</Demo>
+
+| Penguins | With itself | With the species |
+| --- | --- | --- |
+| K-means | 1 | 0.89 |
+| Bells | 0.98 | 0.86 |
+| Hierarchical | 0.87 | 0.79 |
+| HDBSCAN | 0.82 | 0.62 |
+
+The hierarchical method, which was level in the table above, wobbles here: at times it drops to 0.73. Every join is final, and a few points fewer at the start can change the large branches.
+
+<Exercise id="stuck" kind="goal" demo="stabilita" goal="stuck">
+Find some points on which k-means almost always agrees with itself, and is always wrong.
+
+  <p slot="explain">The strips: 0.96 with itself, 0 with the true groups. In the square with no groups too it almost always gives the same answer, 0.92, because cutting a square in three comes out more or less the same every time.</p>
+</Exercise>
+
+<Exercise
+  id="stable" kind="choice"
+  options={[
+    { id: "true", text: "That they are the true ones", why: "The strips cut in half are stable, and wrong." },
+    { id: "robust", text: "That they do not depend on a few points. Whether they are true is another question", right: true },
+    { id: "nothing", text: "Nothing", why: "You do know something: if they were unstable you would have a good reason not to trust them." },
+  ]}
+>
+The groups stay the same even when points are taken away. What do you know?
+
+  <p slot="explain">It is a test that can fail you, not pass you. Unstable groups are suspicious. Stable groups may be a mistake that repeats itself.</p>
+</Exercise>
+
+## The time
+
+Points in two dimensions, five groups. K-means and the bells with 10 starts.
+
+| Method | 1000 points | 10,000 | 100,000 |
+| --- | --- | --- | --- |
+| K-means | 37 thousandths of a second | 43 thousandths | 0.15 seconds |
+| Bells | 82 thousandths | 0.2 seconds | 2.2 seconds |
+| HDBSCAN | 15 thousandths | 0.6 seconds | 62 seconds |
+| Hierarchical | 16 thousandths | 1.8 seconds | not tried |
+
+The times are from a single computer, and serve for comparison. Look at how they grow. Ten times more points cost HDBSCAN a hundred times as much, k-means much less than ten.
+
+<Exercise id="memory" kind="number" answer={40} unit="GB" tolerance={0.5}>
+The hierarchical method keeps the distance of every pair in memory, 8 bytes each. With 100,000 points there are about 5 billion pairs. How many gigabytes are needed? (A gigabyte is a billion bytes.)
+
+  <p slot="explain">5 × 8 = 40. That is why we did not try it: it stops for lack of memory before it stops for lack of time.</p>
+</Exercise>
+
+## Which to start from
+
+| If | Start from |
+| --- | --- |
+| There are many points, and you want an exact number of groups | K-means |
+| There are few points, and you want to see groups inside other groups | Hierarchical |
+| The shapes are strange, and whoever is alone must be left out | HDBSCAN |
+| The groups touch, and you want to know how sure each answer is | Bells |
+
+Then try a second one, with different assumptions. If they agree, good. If they do not, the difference tells you something about your points.
+
+<Exercise
+  id="stars" kind="choice"
+  options={[
+    { id: "kmeans", text: "K-means with 2 groups, cluster and the rest", why: "“The rest” is not a group: it is scattered everywhere. K-means would cut the sky into two pieces." },
+    { id: "hdbscan", text: "HDBSCAN", right: true },
+    { id: "ward", text: "Hierarchical with Ward’s linkage", why: "Ward joins everyone sooner or later, even the lone stars, and prefers groups of equal size." },
+  ]}
+>
+In a patch of sky you are looking for star clusters, places where the stars are crowded, among thousands of scattered stars. Which method do you start from?
+
+  <p slot="explain">Crowded areas, unknown shape, many points that belong to nobody: these are HDBSCAN’s assumptions.</p>
+</Exercise>
+
+## The code
+
+Two functions are enough. The first counts the pairs. `i` and `j` are two points, and `j` always starts after `i`: that way each pair comes by only once. `===` asks whether two values are equal, `&&` means “and”.
+
+<CodePanel
+  demo="codice" title="Counting the pairs" source={model} region="pairs" symbols={{ both: "t" }}
+  params={[
+    { name: "a", least: 4, most: 8, min: 0, max: 9, whole: true, label: "First division", hint: "a needs 4 to 8 whole numbers between 0 and 9, separated by commas: the group of each point." },
+    { name: "b", least: 4, most: 8, min: 0, max: 9, whole: true, label: "Second division", hint: "b needs 4 to 8 whole numbers between 0 and 9, separated by commas: the group of each point." },
+  ]}
+/>
+
+The second is the formula. The line with `return 1` is there for one case only: when there is nothing to tell apart, for instance if all the points are together in both.
+
+<CodePanel demo="codice" title="The adjusted score" source={model} region="adjusted" symbols={{ chance: "c", most: "m", both: "t" }} />
+
+<Demo id="codice" title="One pair at a time">
+Each number is the group of a point. The line joins the pair, if it is together in that division. Change the groups and go to the end.
+</Demo>
+
+## Exercises
+
+<Exercise
+  id="tuned" kind="choice"
+  options={[
+    { id: "fair", text: "Yes: each method gave its best", why: "The first had 50 attempts with the answer in plain sight, the others one." },
+    { id: "leak", text: "No: the true groups were used to choose the radius", right: true },
+    { id: "rand", text: "No: the silhouette should have been used", why: "The score is fine. What is wrong is using it to choose and then to compare." },
+  ]}
+>
+Someone tries 50 radii of DBSCAN on the penguins, keeps the one with the highest adjusted score, and writes that DBSCAN beats k-means. Is the comparison fair?
+
+  <p slot="explain">It is the <Concept id="fuga-di-dati">data leakage</Concept> of the lesson on classifiers. On real data you would not have the right groups, and you would not know how to choose that radius.</p>
+</Exercise>
+
+<Exercise
+  id="scale" kind="choice"
+  options={[
+    { id: "votes", text: "The method, with more starts", why: "More starts find the lowest total, but on the wrong scale it is the total of another question." },
+    { id: "scale", text: "The measures and their scale", right: true },
+    { id: "k", text: "The number of groups", why: "That comes later. First you decide what “near” means." },
+  ]}
+>
+The groups make no sense with any of the four methods. What do you check first?
+
+  <p slot="explain">All four start from distances. If a column in grams covers a column in metres, all four see only the grams. In the lesson on k-means, moving to the common scale took us from 287 to 327 penguins.</p>
+</Exercise>
+
+## Comparison sheet
+
+| Item | In this lesson |
+| --- | --- |
+| What changes | Only the method |
+| What stays the same | The points, the scale, the score, the number of groups for those that ask |
+| How many trials | Six drawn sets and a real one; 20 repetitions with 80% of the points on three of them |
+| Result | Nobody wins everywhere. On the penguins k-means, hierarchical and the bells are level |
+| What could overturn it | Other shapes, another scale, other hyperparameters |
+| Limit | The shapes were chosen to show the differences: they do not say how often they occur |
+
+## In practice
+
+<InPractice checked="2026-12-24">
+
+<Library name="Hubert and Arabie, Comparing partitions" url="https://doi.org/10.1007/BF01908075" kind="founding" task="The score adjusted for chance. 1985.">
+
+It starts from the Rand index of 1971, which counted the pairs without taking away those expected by chance.
+
+</Library>
+
+<Library name="scikit-learn, the comparison of the methods" url="https://scikit-learn.org/stable/auto_examples/cluster/plot_cluster_comparison.html" kind="today" status="active" version="1.10.0" task="Several methods on the same shapes, with the code.">
+
+It is the figure our grid takes its cue from. `adjusted_rand_score` is the adjusted score.
+
+</Library>
+
+The same four methods on other data: 178 wines from three growers, with 13 chemical measures. The first column is the adjusted score, the second the silhouette.
+
+```python
+from sklearn.cluster import HDBSCAN, AgglomerativeClustering, KMeans
+from sklearn.datasets import load_wine
+from sklearn.metrics import adjusted_rand_score, silhouette_score
+from sklearn.mixture import GaussianMixture
+from sklearn.preprocessing import StandardScaler
+
+x, truth = load_wine(return_X_y=True)
+x = StandardScaler().fit_transform(x)
+models = {
+    "k-means": KMeans(3, n_init=10, random_state=1),
+    "Ward": AgglomerativeClustering(3),
+    "HDBSCAN": HDBSCAN(min_cluster_size=10, copy=True),
+    "mixture": GaussianMixture(3, n_init=10, random_state=1),
+}
+for name, model in models.items():
+    groups = model.fit_predict(x)
+    print(f"{name:8} {adjusted_rand_score(truth, groups):.2f}"
+          f"  {silhouette_score(x, groups):.2f}")
+
+# k-means  0.90  0.28
+# Ward     0.79  0.28
+# HDBSCAN  0.26  0.09
+# mixture  0.88  0.28
+```
+
+The code does not run on this page. We ran it on 24 December 2026 with scikit-learn 1.10.0 and Python 3.13. With 13 columns HDBSCAN struggles to find crowded areas: it is the <Concept id="maledizione-della-dimensionalita">curse of dimensionality</Concept>.
+
+<Deepen title="A perfect method cannot exist">
+
+In 2002 Jon Kleinberg asked three reasonable things of a method that finds groups starting from distances.
+
+- If you change the unit of measure, the groups do not change.
+- Every division into groups must be possible, with suitable distances.
+- If you bring the points of the same group closer and move the groups further apart, the groups stay the same.
+
+Then he proved that no method can have all three. It is not a limit of today’s programs: every method has to give something up. K-means, for example, gives up at least the second, because you decided the number of groups beforehand.
+
+</Deepen>
+
+<Deepen title="When the adjusted score misleads">
+
+The adjusted score gives every pair the same weight, and a large group has a great many pairs. A group of 1000 points has almost 500 thousand, one of 10 has 45. A method that splits the large groups well and ignores the small one still gets a high score.
+
+If the small group is the one you care about, like a rare disease, look at it on its own too.
+
+</Deepen>
+
+</InPractice>
+
+## Where it comes from, where it leads
+
+With the classifiers the question was “who makes fewer errors?”. Here another question comes first: what do you call a group? Compact, connected, crowded, bell-shaped: those are four answers, and each method has one inside. Each score has one too. Choosing the method and the judge with the same idea in mind means agreeing with yourself.
+
+### How the method evolves
+
+All four need distances that mean something. With two measures you can look at the drawing and check. With hundreds of columns you cannot, and the distances all look alike. Before looking for groups it is then worth finding a few new columns that tell almost the whole story: that is dimensionality reduction, starting with PCA.

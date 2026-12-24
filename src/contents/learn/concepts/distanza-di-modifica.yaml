@@ -1,0 +1,7 @@
+name:
+  it: Distanza di modifica
+  en: Edit distance
+reminder:
+  it: "Quante lettere bisogna cambiare, aggiungere o togliere, come minimo, per trasformare una parola in un’altra."
+  en: "The fewest letters to change, add or take away to turn one word into another."
+home: clustering-gerarchico

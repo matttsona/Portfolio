@@ -1,0 +1,7 @@
+name:
+  it: Confronto appaiato
+  en: Paired comparison
+reminder:
+  it: "Provare due metodi sugli stessi casi, più volte, e guardare la differenza ogni volta. Se la differenza media è più piccola di quanto cambia da una prova all’altra, non basta per decidere."
+  en: "Trying two methods on the same cases, several times, and looking at the difference each time. If the mean difference is smaller than how much it changes from one trial to the next, it is not enough to decide."
+home: quattro-classificatori

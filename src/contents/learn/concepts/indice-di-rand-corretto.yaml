@@ -1,0 +1,7 @@
+name:
+  it: Indice di Rand corretto
+  en: Adjusted Rand index
+reminder:
+  it: "Quanto due divisioni in gruppi vanno d’accordo, contando le coppie di punti messe insieme da entrambe e togliendo quelle attese per caso. 1 vuol dire uguali, 0 come a caso."
+  en: "How much two divisions into groups agree, counting the pairs of points put together by both and taking away those expected by chance. 1 means the same, 0 no better than chance."
+home: quattro-clustering

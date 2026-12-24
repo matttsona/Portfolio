@@ -1,0 +1,7 @@
+name:
+  it: Legame
+  en: Linkage
+reminder:
+  it: "Il modo di dire quanto sono lontani due gruppi: dai due punti più vicini, dai più lontani, dalla media di tutte le coppie, o da quanto cresce il totale di k-means (Ward)."
+  en: "The way to say how far apart two groups are: by the two nearest points, the two farthest, the mean of all the pairs, or how much the k-means total grows (Ward)."
+home: clustering-gerarchico

@@ -17,3 +17,8 @@
 /learn/ai/machine-learning/naive-bayes
 /learn/ai/machine-learning/regressione-logistica
 /learn/ai/machine-learning/knn
+/learn/ai/machine-learning/quattro-classificatori
+/learn/ai/machine-learning/clustering-gerarchico
+/learn/ai/machine-learning/dbscan
+/learn/ai/machine-learning/misture-gaussiane
+/learn/ai/machine-learning/quattro-clustering

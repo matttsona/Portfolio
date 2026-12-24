@@ -1,0 +1,15 @@
+---
+// As src/pages/learn/ai/[course]/[lesson].astro.
+import LessonPage from "../../../../../../../../../src/components/learn/LessonPage.astro";
+import { lessonPaths } from "../../../../../../../../../src/contents/learn/catalogue";
+import { getCatalogue } from "../../../../../../../../../src/contents/learn/query";
+
+export async function getStaticPaths() {
+  return lessonPaths(await getCatalogue());
+}
+
+const { props } = Astro;
+if ("redirect" in props) return Astro.redirect(props.redirect);
+---
+
+<LessonPage id={props.id} />

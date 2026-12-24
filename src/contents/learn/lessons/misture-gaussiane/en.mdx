@@ -1,0 +1,351 @@
+import model from "./model.ts?raw";
+
+A penguin has a flipper of 204 mm. In our data there are two groups: one is around 191 mm, the other around 216. Which one is it in? <Concept id="k-means">K-means</Concept> picks the nearest centre and says nothing else, as if it were sure. This method answers: “46% in the first, 54% in the second”. To say so it needs an idea of how a group is made.
+
+## Try it by hand
+
+Measure the flippers of a single species. Almost all of them are near the mean, a few are much shorter or much longer. If you draw how many you find of each length, you get a bell. This shape is called <Term id="gaussiana">Gaussian</Term>, after Carl Friedrich Gauss, and two numbers are enough to draw it.
+
+- The mean says where the top is.
+- The <Concept id="deviazione-standard">standard deviation</Concept> says how wide it is. Here we will call it the width. In a perfect bell, 68 measures out of 100 are less than one width from the mean, 95 out of 100 less than two.
+
+Here are the flippers of 342 penguins, of three species mixed together. The taller a bar, the more penguins have that measure. There are two tops, so a single bell is not enough.
+
+<Demo id="campane" title="Two bells for 342 flippers" manual>
+Put each bell under a heap of bars. The two bells have the same width, and half the penguins each.
+</Demo>
+
+<Exercise id="good" kind="goal" demo="campane" goal="good">
+Bring the mean likelihood above −4.
+
+  <p slot="explain">One bell between 188 and 193 mm, the other between 212 and 219, with a width from 6 to 9. The best position is 191 and 216 with width 7: it gives −3.95. With a single bell you cannot get past −4.06.</p>
+</Exercise>
+
+The number under the drawing is the <Concept id="verosimiglianza">likelihood</Concept>: how easily you would see just these measures, if the bells were the true ones. For each penguin you look at how high the curve is at its measure, adding the two bells. You take the <Concept id="logaritmo-naturale">logarithm</Concept>, and then the mean over everyone. A tall bar under a low curve is expensive. The result here is negative because the heights are much smaller than 1. Only the comparison matters: −3.95 is better than −4.06.
+
+Several bells added together, each with its own weight, are a <Term id="mistura-di-gaussiane">Gaussian mixture</Term>. The weight is the share of penguins that goes to that bell, and all the weights together make 1.
+
+## The formula
+
+<Formula
+  words="The height of the bell at x is e raised to minus half the square of the distance from the mean, measured in widths. All of it divided by the width and by the root of two pi."
+  legend={[
+    { symbol: "h", sign: "h", text: "how high the bell is at the measure x" },
+    { symbol: "x", sign: "x", text: "the measure. Here the flipper, in millimetres" },
+    { symbol: "m", sign: "m", text: "the mean, where the top is" },
+    { symbol: "s", sign: "s", text: "the width, that is the standard deviation" },
+    { symbol: "e", sign: "e", text: "about 2.718, the same as in logistic regression" },
+  ]}
+>
+  <math display="block"><mi data-symbol="h">h</mi><mo>=</mo><mfrac><mn>1</mn><mrow><mi data-symbol="s">s</mi><msqrt><mrow><mn>2</mn><mi>π</mi></mrow></msqrt></mrow></mfrac><msup><mi data-symbol="e">e</mi><mrow><mo form="prefix">−</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msup><mrow><mo>(</mo><mfrac><mrow><mi data-symbol="x">x</mi><mo>−</mo><mi data-symbol="m">m</mi></mrow><mi data-symbol="s">s</mi></mfrac><mo>)</mo></mrow><mn>2</mn></msup></mrow></msup></math>
+</Formula>
+
+The part that matters is (x − m) / s: how many widths you are from the mean. In the middle it is 0, and e raised to 0 is 1: the top. The part in front makes the area under the curve always 1. That is why a narrow bell is also a tall one.
+
+## Whose penguin is it
+
+Now the bells are the right ones, found by the method we will see shortly. For each measure you look at how high both of them are, each with its weight. The part of each one, out of the total, says how much the penguin belongs to it.
+
+<Demo id="chi" title="One penguin, two bells" manual>
+Move the flipper. The two marks are the heights of the bells at that measure.
+</Demo>
+
+<Exercise id="half" kind="goal" demo="chi" goal="half">
+Find a penguin that is almost halfway.
+
+  <p slot="explain">At 203 mm the first bell has 59%, at 204 it has 46%. The change is quick but it is not a step: at 195 mm it is 99%, at 200 it is 87%, at 210 it is 3%.</p>
+</Exercise>
+
+It is <Concept id="teorema-di-bayes">Bayes’ theorem</Concept>. The weight is how much you believed it before measuring, the height is the likelihood of the measure, and the answer is how much you believe it afterwards.
+
+<Exercise id="share" kind="number" answer={87.5} tolerance={0.6} unit="%">
+At 200 mm the first bell, with its weight, is 0.014 high. The second 0.002. What percentage of the penguin belongs to the first?
+
+  <p slot="explain">0.014 / (0.014 + 0.002) = 0.875, that is 87.5%.</p>
+</Exercise>
+
+## Two moves, again
+
+The big problem is still there: who finds the bells? It is a dog chasing its tail. If you knew which group each penguin belongs to, you could compute means and widths. If you had the bells, you would know which group each penguin belongs to. Both are missing.
+
+K-means had the same problem, and solved it by starting at random and repeating two moves. Here we do the same, with one difference: the penguins are shared.
+
+1. Put the bells anywhere.
+2. Share: for each penguin work out how much it belongs to each bell.
+3. Move: each bell takes the mean and the width of its penguins. One that belongs to it at 30% counts as 0.3.
+4. Repeat from step 2, until almost nothing changes any more.
+
+It is called the <Term id="algoritmo-em">EM algorithm</Term>. The initials are the names of the two moves: “expectation”, working out how much is expected of each bell, and “maximization”, making the likelihood larger.
+
+<Demo id="em" title="Share, move, repeat">
+The denser part of each bar belongs to the first bell, the sparser one to the second. From the fourth round on you see only some of the rounds. Then try again with the start “Close together”.
+</Demo>
+
+With the start “Far apart” the first round is almost enough, and at the thirteenth everything is still. With “Close together” it takes 43, because at first the two bells do almost the same job. But they arrive at the same place:
+
+| Bell | Weight | Mean | Width |
+| --- | --- | --- | --- |
+| First | 60% | 190.9 mm | 6.5 mm |
+| Second | 40% | 216.0 mm | 7.3 mm |
+
+The second bell is almost all gentoo, the largest penguins. In the first there are Adélie and chinstrap together: with the flipper alone they cannot be told apart.
+
+<Exercise
+  id="drop" kind="choice"
+  options={[
+    { id: "normal", text: "It is normal, as long as it climbs again later", why: "Neither of the two moves can lower it." },
+    { id: "bug", text: "There is a mistake in the program", right: true },
+    { id: "start", text: "The start was unlucky", why: "A bad start can lead to a worse result, but not to a drop." },
+  ]}
+>
+A program writes the mean likelihood after each round: −4.10, −4.02, −4.05. What do you make of it?
+
+  <p slot="explain">With EM the likelihood never goes down. In k-means the total never went up: it is the same guarantee, seen from the other side.</p>
+</Exercise>
+
+## Wide and slanted bells
+
+With two measures the bell becomes a hill. Seen from above it is an oval, which can be large or small, stretched, and slanted too. When it is slanted it means the two measures go together: whoever has a longer flipper tends to have a longer bill too.
+
+K-means cannot do this. Its groups are round and more or less equally wide. Here are the shapes that got it into trouble.
+
+<Demo id="forme" title="Round or slanted" manual>
+The dashed oval is one width from the top, the solid one two. With k-means there are no ovals.
+</Demo>
+
+| Shape | K-means | Two bells |
+| --- | --- | --- |
+| Strips | 87 of 160 | 160 of 160 |
+| Large and small | 123 of 175 | 175 of 175 |
+| Ring | 88 of 160 | 81 of 160 |
+
+<Exercise id="fails" kind="goal" demo="forme" goal="fails">
+Find the shape on which the bells fail too.
+
+  <p slot="explain">The ring. No hill has a hole in the middle, so no choice of the numbers can describe it. DBSCAN could: it does not ask how a group is made, only where the points are crowded.</p>
+</Exercise>
+
+On the strips, though, there is a trap. Many programs start EM from the groups of k-means, which is usually a good idea. Not here: from there EM stops at a mean likelihood of −3.70, with the strips still cut in half. Starting from other splits it reaches −3.10, and the strips are right.
+
+<Exercise
+  id="local" kind="choice"
+  options={[
+    { id: "more", text: "Do more rounds from the same start", why: "It is already still: neither of the two moves improves anything any more." },
+    { id: "starts", text: "Repeat from different starts and keep the highest likelihood", right: true },
+    { id: "bells", text: "Add bells until it works", why: "There are two groups here. With more bells the likelihood goes up anyway, even without understanding anything." },
+  ]}
+>
+EM has stopped in a place that is not good. What do you do?
+
+  <p slot="explain">Like k-means, EM always climbs but can stop on a low top. It is the problem of the <Concept id="minimo-locale">local minimum</Concept>, upside down. Here we used 18 starts of three different kinds.</p>
+</Exercise>
+
+## How many bells
+
+Back to the 342 penguins, with flipper and bill on the <Concept id="scala-comune">common scale</Concept>. How many bells are needed? Looking at the likelihood alone does not help: with more bells it always goes up. That is <Concept id="overfitting">overfitting</Concept>.
+
+But one more bell brings six more numbers to choose: two for the top, two for the widths, one for the slant, one for the weight. The <Term id="bic">BIC</Term>, from 1978, charges for them.
+
+<Formula
+  words="The BIC is how many numbers are chosen, times the logarithm of how many points there are, minus twice the sum of the logarithms of the heights."
+  legend={[
+    { symbol: "p", sign: "p", text: "how many numbers are chosen. With three bells 17: three times 6, minus 1 because the weights together make 1" },
+    { symbol: "n", sign: "n", text: "how many points there are. Here 342, and ln 342 is 5.83" },
+    { symbol: "L", sign: "L", text: "the sum, over all the points, of the logarithm of the height of the curve. It is the mean likelihood times n" },
+  ]}
+>
+  <math display="block"><mi mathvariant="normal">BIC</mi><mo>=</mo><mi data-symbol="p">p</mi><mspace width="0.2em" /><mrow><mi mathvariant="normal">ln</mi><mo>⁡</mo><mi data-symbol="n">n</mi></mrow><mo>−</mo><mn>2</mn><mi data-symbol="L">L</mi></math>
+</Formula>
+
+The lowest wins. Every extra number costs 5.83: it has to earn its place by explaining the data better.
+
+<Demo id="quanti" title="From one to six bells" manual>
+Each point is a penguin: further right it has a longer flipper, further up a longer bill. Its shape says which bell it belongs to most.
+</Demo>
+
+<Exercise id="lowest" kind="goal" demo="quanti" goal="lowest">
+Find the number of bells with the lowest BIC.
+
+  <p slot="explain">Three, with 1622.1. The fourth improves the likelihood, but not enough to pay for its six numbers: the BIC goes back up to 1632.1.</p>
+</Exercise>
+
+Three bells, and there are three species. The algorithm never saw them: they are the labels we keep hidden to check. In each bell one species is a clear majority, and that covers 325 penguins out of 342. K-means reached 327: here the groups are almost round, and being able to draw ovals gives no advantage.
+
+The advantage is another one. The bells are less than 90% sure about 39 penguins, one in nine. Of the 17 put in another species’ bell, 10 are among those 39. The method is wrong almost as often as k-means, but it can say where it might be wrong. The most uncertain case has a flipper of 210 mm and a bill of 50.8: it is 52% in one bell and 48% in another.
+
+Now try with five bells. One of them keeps a single penguin for itself, with a flipper of 181 mm and a very long bill, 58. It has not discovered a species: it has learned one case by heart.
+
+<Exercise id="numbers" kind="number" answer={23} tolerance={0}>
+How many numbers are chosen with four bells and two measures?
+
+  <p slot="explain">Six per bell make 24, minus 1: the last weight is not free, because together they make 1. With many measures the count explodes: with ten measures a single bell wants 65.</p>
+</Exercise>
+
+## The code
+
+The animations on the flippers use these four functions. The first is the formula. `Math.exp` raises e to a number, `Math.sqrt` takes the square root.
+
+<CodePanel demo="codice" title="The height of the bell" source={model} region="bell" symbols={{ x: "x", mean: "m", spread: "s" }} />
+
+The second is “share”. For each measure it computes the height of each bell with its weight, adds them up, and gives each one its part.
+
+<CodePanel demo="codice" title="Whose each measure is" source={model} region="shares" />
+
+The third is “move”. For each bell `g` it adds up the parts in `size`: that is how many points it has, even in pieces. Then the mean and the width, where each point counts for its part. `**` means “raised to”. The last line forbids widths under 0.1: we will see why.
+
+<CodePanel demo="codice" title="Rebuilding the bells" source={model} region="refit" />
+
+The fourth repeats them. It starts from the smallest measure and the largest.
+
+<CodePanel
+  demo="codice" title="Share and move" source={model} region="em"
+  params={[
+    { name: "values", least: 2, most: 12, min: 0, max: 99, label: "The numbers", hint: "values needs 2 to 12 numbers between 0 and 99, separated by commas." },
+    { name: "rounds", min: 1, max: 40, whole: true, label: "How many rounds", hint: "rounds is a whole number between 1 and 40." },
+  ]}
+/>
+
+<Demo id="codice" title="Seven numbers, two bells">
+The numbers are underneath: filled if they are more in the first bell, hollow if they are more in the second.
+</Demo>
+
+Watch the 6. In the first round 75% of it belongs to the first bell. In the second 92%, because the bell has widened to take it in. In the third it is all there.
+
+## Exercises
+
+<Exercise
+  id="soft" kind="choice"
+  options={[
+    { id: "kmeans", text: "K-means: that way each customer has a group and that is it", why: "That is just the problem: even those in the middle get a label, and nobody will know it was doubtful." },
+    { id: "mixture", text: "A mixture: those who are uncertain can be recognised, and handled separately", right: true },
+    { id: "dbscan", text: "DBSCAN, because those in the middle are left alone", why: "Alone means without neighbours. Those between two groups may have many, and may even make them join." },
+  ]}
+>
+A shop sends different offers to two kinds of customer. To those halfway it wants to send both. Which method do you use?
+
+  <p slot="explain">The percentages are useful when you have to decide. You can set a threshold, for instance 90%, and deal by hand with those below it.</p>
+</Exercise>
+
+<Exercise
+  id="truth" kind="choice"
+  options={[
+    { id: "yes", text: "Yes, the BIC has found the true number", why: "The BIC only compares the models you give it, and here they are all bells." },
+    { id: "no", text: "No: perhaps a single group, not bell-shaped, needed three", right: true },
+    { id: "more", text: "No: there are certainly more groups", why: "There could be more or fewer: the BIC does not say." },
+  ]}
+>
+On other data the BIC chooses three bells. Are you sure there are three groups?
+
+  <p slot="explain">Think of the ring: to describe it you need many bells placed in a circle, but the group is one. The BIC says how many bells are needed, not how many groups exist.</p>
+</Exercise>
+
+<Exercise
+  id="outlier" kind="choice"
+  options={[
+    { id: "half", text: "50% and 50%, because it is far from both", why: "What counts is the ratio of the heights, and far from both one of the two is almost always much higher than the other." },
+    { id: "sure", text: "Almost 100% for one of the two", right: true },
+    { id: "none", text: "0% for both", why: "The parts are divided by the total: together they always make 100%." },
+  ]}
+>
+A penguin arrives with a flipper of 150 mm, much shorter than all the others. What percentages come out?
+
+  <p slot="explain">The percentages say which bell it resembles most, not whether it resembles any. To notice that it is strange you look at the total height of the curve: there it is almost zero.</p>
+</Exercise>
+
+## Technical sheet
+
+| Item | Gaussian mixtures |
+| --- | --- |
+| Assumptions | Each group is a Gaussian, with its own mean, widths and slant. The points are independent |
+| Objective | Make the likelihood as large as possible |
+| Cost | At each round points × bells × the square of the number of measures, times the rounds and the starts |
+| Guarantees | The likelihood never goes down. But it can stop on a low top: several starts are needed |
+| Hyperparameters | The number of bells, how much freedom to give their shapes, the smallest width |
+| When it fails | Groups that are not bells, many measures and few points, bells that close on a single point, unlucky starts |
+
+## In practice
+
+<InPractice checked="2026-12-24">
+
+<Library name="Dempster, Laird and Rubin, the EM algorithm" url="https://doi.org/10.1111/j.2517-6161.1977.tb01600.x" kind="founding" task="The two moves, for every problem where a piece of the data is missing. 1977.">
+
+Special cases were already in use. The paper showed that they were the same idea, and gave it its name.
+
+</Library>
+
+<Library name="Schwarz, the BIC" url="https://doi.org/10.1214/aos/1176344136" kind="founding" task="How to charge for the extra numbers. 1978.">
+
+The paper is four pages long.
+
+</Library>
+
+<Library name="scikit-learn" url="https://scikit-learn.org/stable/modules/generated/sklearn.mixture.GaussianMixture.html" kind="today" status="active" version="1.10.0" task="Gaussian mixtures in Python.">
+
+`predict_proba` gives the percentages, `bic` the score. `n_init` is the number of starts: by default it is 1, and it is worth raising.
+
+</Library>
+
+Three blobs of 200 points, stretched diagonally.
+
+```python
+import numpy as np
+from sklearn.cluster import KMeans
+from sklearn.datasets import make_blobs
+from sklearn.mixture import GaussianMixture
+
+x, truth = make_blobs(n_samples=600, centers=3, random_state=170)
+x = x @ np.array([[0.6, -0.6], [-0.4, 0.8]])  # stretch the blobs
+
+models = [GaussianMixture(k, n_init=10, random_state=1).fit(x)
+          for k in range(1, 7)]
+print([round(model.bic(x)) for model in models])
+# [4273, 3509, 3062, 3091, 3119, 3158]: the lowest is with 3
+
+best = min(models, key=lambda model: model.bic(x))
+sure = best.predict_proba(x).max(axis=1)
+print((sure < 0.9).sum())  # 1 uncertain point
+
+def right(groups):
+    return sum(np.bincount(truth[groups == g]).max() for g in range(3))
+
+print(right(best.predict(x)))  # 600 of 600
+print(right(KMeans(3, n_init=10, random_state=1).fit_predict(x)))  # 486
+```
+
+The code does not run on this page. We ran it on 24 December 2026 with scikit-learn 1.10.0 and Python 3.13. The comments show what it prints.
+
+<Deepen title="The bell that closes on one point">
+
+Put the top of a bell exactly on a penguin and narrow it. There the curve gets higher and higher, without limit, and the likelihood goes up with it. The other bells take care of the other penguins. So the solution with the highest likelihood of all is absurd: an infinitely narrow bell on a single point.
+
+The remedy is to forbid widths that are too small. In the code the smallest is 0.1. The same holds for the 342 penguins on the common scale. If you see a bell in a result with very few points and very narrow, it is not a discovery.
+
+</Deepen>
+
+<Deepen title="Why the likelihood never goes down">
+
+The likelihood has a logarithm of a sum in it, and that makes it hard to find its top in one go. EM goes around it. With the parts computed by the first move you build a simpler curve, which is always below the true one and touches it at the point where we are.
+
+The second move goes to the top of the simple curve, which is found with means and widths. At that point the true curve is at least as high. So we have climbed, or at worst stayed at the same height.
+
+</Deepen>
+
+<Deepen title="K-means is a special case">
+
+Take round bells, all with the same width and the same weight, and make them extremely narrow. The percentages become 100% or 0%: only who is nearest counts. “Share” becomes “assign”, “move” is still the mean. It is k-means.
+
+You can also choose something in between: bells that are round but of different widths, or straight but not slanted. Less freedom means fewer numbers to choose, and with few points it often pays. In scikit-learn it is `covariance_type`.
+
+</Deepen>
+
+</InPractice>
+
+## Where it comes from, where it leads
+
+K-means said “this point is in group 2”. The mixture says how sure it is, and draws groups of different shapes and sizes. In exchange it makes one more assumption: that the groups are bells. When it is true you gain a lot, when it is false you draw ovals on a ring.
+
+EM goes beyond groups. The same two moves work whenever a piece of the data is missing: guess the piece with the model you have, rebuild the model, repeat.
+
+### How the method evolves
+
+Now there are four ways to find groups: centres, trees, crowds and bells. Each of them won on the shapes chosen for it. To compare them properly you need the same data for all, and a score that plays no favourites. That is the next lesson.

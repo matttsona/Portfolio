@@ -1,0 +1,44 @@
+title:
+  it: "Quattro classificatori, gli stessi messaggi di spam"
+  en: "Four classifiers, the same spam messages"
+summary:
+  it: Naive Bayes, regressione logistica, KNN e foresta sugli stessi messaggi. Come si confrontano due metodi senza farsi ingannare dal caso.
+  en: Naive Bayes, logistic regression, KNN and a forest on the same messages. How to compare two methods without being fooled by chance.
+status: published
+version: 1
+minutes: 35
+explains:
+  - confronto-appaiato
+needs:
+  - valutare-un-modello
+  - tipi-di-errore
+  - foresta-casuale
+  - naive-bayes
+  - regressione-logistica
+  - knn
+sources:
+  - title: "SMS Spam Collection v.1, CC BY 4.0 (Almeida, Gómez Hidalgo, UCI Machine Learning Repository, 2011)"
+    url: https://doi.org/10.24432/C5CC84
+    kind: dataset
+    checked: 2026-12-24
+  - title: "Approximate Statistical Tests for Comparing Supervised Classification Learning Algorithms (Dietterich, 1998)"
+    url: https://doi.org/10.1162/089976698300017197
+    kind: paper
+    checked: 2026-12-24
+  - title: "Inference for the Generalization Error (Nadeau, Bengio, 2003)"
+    url: https://doi.org/10.1023/A:1024068626366
+    kind: paper
+    checked: 2026-12-24
+  - title: "The Lack of A Priori Distinctions Between Learning Algorithms (Wolpert, 1996)"
+    url: https://doi.org/10.1162/neco.1996.8.7.1341
+    kind: paper
+    checked: 2026-12-24
+  - title: "Statistical Comparisons of Classifiers over Multiple Data Sets (Demšar, 2006)"
+    url: https://www.jmlr.org/papers/v7/demsar06a.html
+    kind: paper
+    checked: 2026-12-24
+  - title: "Statistical comparison of models using grid search, scikit-learn 1.10.0 documentation"
+    url: https://scikit-learn.org/stable/auto_examples/model_selection/plot_grid_search_stats.html
+    kind: docs
+    checked: 2026-12-24
+checked: 2026-12-24

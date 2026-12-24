@@ -1,0 +1,32 @@
+/* The lesson's own parts, inside the stage of its demos (view.ts). */
+.demo .stage .drawings {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1rem 2rem;
+  margin-bottom: 0.875rem;
+}
+.demo .stage > canvas {
+  margin-bottom: 0.875rem;
+}
+@media (max-width: 767.98px) {
+  .demo .stage .drawings {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+  }
+  /* Four choices share the width, two by two: on a small phone they would leave it. */
+  .demo[data-demo] .stage[data-demo-stage] .demo-choice div:has(> :nth-child(4)) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+  .demo[data-demo] .stage[data-demo-stage] .demo-choice div:has(> :nth-child(4)) label {
+    min-width: 0;
+    padding-inline: 0;
+  }
+  /* Three long names: the third goes under. */
+  .demo[data-demo] .stage[data-demo-stage] .demo-choice.long div {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+}

@@ -1,0 +1,309 @@
+import model from "./model.ts?raw";
+
+<Concept id="k-means">K-means</Concept> mette ogni punto in un gruppo, anche quello che non c’entra con nessuno. E vuole gruppi tondi. Questo metodo parte da un’altra idea: un gruppo è un posto affollato. Finché intorno c’è gente si va avanti, quando si resta soli ci si ferma. Si chiama <Term id="dbscan">DBSCAN</Term>, dalle iniziali inglesi di «gruppi basati sulla densità, con il disturbo».
+
+## Prova a mano
+
+Ogni punto ha intorno un cerchio. Contiamo chi c’è dentro, lui compreso. Se sono almeno quattro, il punto è in mezzo alla folla.
+
+<Demo id="compagnia" title="Quanta gente c’è intorno" manual>
+Scegli un punto con il cursore, o toccandolo. Poi cambia il raggio del cerchio e guarda che cosa diventa.
+</Demo>
+
+I punti possono essere di tre tipi.
+
+- <Term id="punto-centrale">Punto centrale</Term>: nel suo cerchio c’è abbastanza gente.
+- Di bordo: da solo non ne ha abbastanza, ma sta nel cerchio di un punto centrale.
+- Isolato: nessuna delle due cose. Non appartiene a nessun gruppo.
+
+<Exercise id="border" kind="goal" demo="compagnia" goal="border">
+Trova un punto di bordo.
+
+  <p slot="explain">Con raggio 1,2 lo sono l’8, il 9, il 10, l’11 e il 19. Hanno poca compagnia, ma fra i loro vicini c’è un punto centrale. Se cambi il raggio cambia anche la lista: di bordo si è rispetto a una scelta.</p>
+</Exercise>
+
+## La macchia che si allarga
+
+Ora i gruppi. Si parte da un punto centrale qualsiasi: tutti quelli nel suo cerchio entrano nel gruppo. Poi si guarda ognuno dei nuovi arrivati. Se è centrale anche lui, porta dentro quelli del suo cerchio. Se è di bordo, resta nel gruppo ma non porta nessuno. Quando non c’è più nessuno da guardare, il gruppo è finito e se ne cerca un altro.
+
+<Demo id="cresce" title="Da un cerchio all’altro">
+Segui un passo alla volta. Il cerchio spesso è di un punto centrale, quello sottile di un punto di bordo.
+</Demo>
+
+I gruppi sono due, di 10 e 9 punti. Nessuno ha detto all’algoritmo di cercarne due. E cinque punti sono rimasti fuori: è una risposta anche questa.
+
+<Exercise
+  id="stop" kind="choice"
+  options={[
+    { id: "k", text: "Quando ha trovato il numero di gruppi richiesto", why: "Nessuno gli ha chiesto un numero di gruppi." },
+    { id: "border", text: "Quando ai suoi margini ci sono solo punti di bordo", right: true },
+    { id: "far", text: "Quando arriva troppo lontano dal centro", why: "Non c’è un centro. Il gruppo può allungarsi quanto vuole, finché trova folla." },
+  ]}
+>
+Quando smette di allargarsi un gruppo?
+
+  <p slot="explain">I punti di bordo non portano nessuno. La macchia si ferma dove la folla si dirada, qualunque forma abbia fatto fin lì.</p>
+</Exercise>
+
+## Le due scelte
+
+Al posto del numero di gruppi, a DBSCAN servono due numeri: quanto è grande il cerchio, e quanti punti deve contenere. Provali sulle forme che mettevano in crisi k-means.
+
+<Demo id="forme" title="Raggio e compagnia" manual>
+Le crocette sono i punti isolati. Il cerchio in alto a sinistra è grande come quello intorno a ogni punto.
+</Demo>
+
+<Exercise id="ring" kind="goal" demo="forme" goal="ring">
+Scegli l’anello. Trova un raggio che dia due gruppi, il disco e l’anello, senza nessun punto isolato.
+
+  <p slot="explain">Con almeno 5 punti nel cerchio vanno bene i raggi da 1,4 a 2. Più piccolo, l’anello si spezza dove i punti sono radi. K-means qui non poteva riuscire con nessuna partenza.</p>
+</Exercise>
+
+<Exercise id="noisy" kind="goal" demo="forme" goal="noisy">
+Ora le strisce con 25 punti buttati a caso. Trova di nuovo due gruppi, uno per striscia.
+
+  <p slot="explain">Raggio 0,9 con almeno 5 punti. Restano fuori 18 punti. Gli altri 7 punti a caso sono caduti dentro o accanto a una striscia, e nessuno può distinguerli.</p>
+</Exercise>
+
+Con lo stesso raggio, 0,9, prova a chiedere un solo punto nel cerchio. Ogni punto diventa centrale, e i gruppi sono 12: anche chi è solo fa un gruppo. È la regola «più vicini» del clustering gerarchico, tagliata all’altezza del raggio. Chiedere più compagnia serve proprio a non farsi ingannare da pochi punti messi in fila.
+
+<Exercise
+  id="tune" kind="choice"
+  options={[
+    { id: "bigger", text: "Il raggio è troppo grande", why: "Con un cerchio più grande ci sarebbe più compagnia, e quindi meno isolati." },
+    { id: "smaller", text: "Il raggio è troppo piccolo, o si chiede troppa compagnia", right: true },
+    { id: "data", text: "Nei dati non c’è nessun gruppo", why: "Può essere, ma prima si prova con un cerchio più grande." },
+  ]}
+>
+Lanci DBSCAN sui tuoi dati e il 95% dei punti risulta isolato. Qual è il primo sospetto?
+
+  <p slot="explain">L’errore opposto si riconosce anche lui: con un raggio troppo grande quasi tutti finiscono in un gruppo solo.</p>
+</Exercise>
+
+## I terremoti d’Italia
+
+Un caso vero. Sono i 1363 terremoti di magnitudo 4 o più, a meno di 40 km di profondità, registrati in Italia e nei dintorni dal 1990 al 2025. Dopo una scossa forte ne arrivano molte altre nello stesso posto: ci aspettiamo dei gruppi. Ma ci sono anche scosse da sole, sparse ovunque. K-means dovrebbe metterle tutte da qualche parte.
+
+Per scegliere il raggio c’è un trucco, già nell’articolo del 1996. Per ogni terremoto si calcola quanto deve essere grande il suo cerchio per contenerne 12. Poi si mettono in fila, dal più piccolo al più grande. È la curva accanto alla mappa: dove comincia a salire ripida, finisce la folla. Qui la curva non ha uno spigolo netto: dice solo di provare fra 10 e 20 km.
+
+<Demo id="terremoti" title="Trentacinque anni di scosse" manual>
+Ogni punto è un terremoto, più marcato se è in un gruppo. L’anno scritto è quello con più scosse del gruppo. Muovi il raggio, poi prova l’altro metodo: lo spieghiamo fra poco.
+</Demo>
+
+Con un raggio di 15 km i gruppi sono dieci, e hanno quasi tutti una storia.
+
+| Terremoti | Dove | Anno con più scosse |
+| --- | --- | --- |
+| 250 | Appennino centrale | 1997, ma ci sono anche L’Aquila 2009 e Amatrice 2016 |
+| 65 | Emilia | 2012 |
+| 58 | Costa della Dalmazia | 1996 |
+| 47 | Adriatico, al largo della Croazia | 2003 |
+| 28 | Forlì | 2000 |
+| 25 | Molise | 2002 |
+
+L’algoritmo aveva solo le posizioni. Le date le abbiamo guardate noi dopo, per capire i gruppi. Gli altri 823 terremoti restano isolati: non sono errori, sono scosse senza abbastanza compagnia nel loro posto.
+
+<Exercise id="chain" kind="goal" demo="terremoti" goal="chain">
+Allarga il raggio finché un gruppo solo ha più di 450 terremoti.
+
+  <p slot="explain">A 40 km. Appennino centrale, Romagna ed Emilia si toccano, un cerchio dopo l’altro, e diventano una catena sola di 474 scosse. Non è sbagliato: è l’Appennino. È la risposta a un’altra domanda, a un’altra scala.</p>
+</Exercise>
+
+<Exercise
+  id="degrees" kind="choice"
+  options={[
+    { id: "same", text: "Niente: basta scegliere un raggio in gradi", why: "Un grado verso nord sono 111 km. Un grado verso est, qui, circa 83." },
+    { id: "squash", text: "I cerchi diventano ovali: a est e a ovest arrivano meno lontano", right: true },
+    { id: "more", text: "I gruppi diventano di più", why: "Forse, ma il problema è un altro: la distanza non misura più la stessa cosa in tutte le direzioni." },
+  ]}
+>
+Le posizioni dei terremoti arrivano in gradi di latitudine e longitudine. Noi le abbiamo trasformate in chilometri. Che cosa succede se le usi così come sono?
+
+  <p slot="explain">All’altezza dell’Italia un grado di longitudine è circa tre quarti di uno di latitudine. È lo stesso problema dei millimetri e dei centimetri: DBSCAN crede alla distanza che gli dai. Prima si sceglie la scala, poi il raggio.</p>
+</Exercise>
+
+## Quando un raggio non basta
+
+Qui ci sono due gruppi fitti, vicini fra loro, e uno grande e rado. Li vedi subito tutti e tre.
+
+<Demo id="raggi" title="Fitto e rado" manual>
+Cerca un raggio che vada bene per tutti e tre i gruppi. Poi passa a HDBSCAN.
+</Demo>
+
+<Exercise id="apart" kind="goal" demo="raggi" goal="apart">
+Per cominciare: trova un raggio che separi i due gruppi fitti e li tenga interi.
+
+  <p slot="explain">Tutti quelli da 0,4 a 1,4. Ma guarda il gruppo rado: con 0,4 sono tutti isolati, con 1,4 è ancora in due pezzi. Da 1,5 in su diventa intero, e proprio lì i due fitti si uniscono. Un raggio buono per tutti non esiste.</p>
+</Exercise>
+
+<Term id="hdbscan">HDBSCAN</Term>, del 2013, non sceglie un raggio: li prova tutti. La H sta per <Concept id="clustering-gerarchico">gerarchico</Concept>.
+
+- Parte da un raggio enorme: un gruppo solo. Poi lo stringe piano piano.
+- Stringendo, i gruppi perdono punti ai margini. Se ne perdono pochi, sono sempre loro.
+- Ogni tanto un gruppo si spezza in due pezzi grandi. Lì nascono due gruppi nuovi, come in un <Concept id="dendrogramma">dendrogramma</Concept> letto dall’alto.
+- Alla fine tiene i gruppi che sono durati di più, contando anche quanti punti avevano. Uno fitto può essere scelto a un raggio, uno rado a un altro.
+
+Da decidere resta un numero solo: quanti punti deve avere, come minimo, un gruppo.
+
+Torna ai terremoti e scegli HDBSCAN: i gruppi sono 21 e gli isolati scendono da 823 a 404. Trova anche zone dove le scosse sono più rade, come le Alpi. Però molti di questi gruppi nuovi non sono una sequenza sola: sono posti dove, negli anni, la terra trema ogni tanto. Più gruppi non vuol dire gruppi migliori.
+
+<Exercise
+  id="hdb" kind="choice"
+  options={[
+    { id: "nothing", text: "No: HDBSCAN fa tutto da solo", why: "Un numero resta da scegliere, e cambia il risultato." },
+    { id: "size", text: "Sì: quanti punti deve avere un gruppo per contare", right: true },
+    { id: "radius", text: "Sì: il raggio di partenza", why: "Parte sempre da un raggio che prende tutti." },
+  ]}
+>
+Con HDBSCAN c’è ancora qualcosa da scegliere?
+
+  <p slot="explain">E la risposta giusta dipende dalla domanda. Se 12 scosse sono già una sequenza che ti interessa, il minimo è 12. Se cerchi solo le grandi crisi, sarà 50.</p>
+</Exercise>
+
+## Il codice
+
+Due pezzi di TypeScript, gli stessi delle animazioni. Il primo cerca i vicini. Qui i punti sono numeri su una riga, e il cerchio è un tratto: chi dista al massimo `radius`. Per ogni numero esce la lista dei posti dei suoi vicini, lui compreso.
+
+<CodePanel
+  demo="codice" title="Chi c’è nel cerchio" source={model} region="neighbours"
+  params={[
+    { name: "values", least: 2, most: 12, min: 0, max: 99, label: "I numeri", hint: "In values servono da 2 a 12 numeri fra 0 e 99, separati da virgole." },
+    { name: "radius", min: 0.1, max: 50, label: "Raggio", hint: "radius è un numero fra 0.1 e 50, con il punto per i decimali." },
+  ]}
+/>
+
+<Exercise id="count" kind="number" answer={4} tolerance={0}>
+Con raggio 1, quanti vicini ha il 2, lui compreso? I numeri sono 1, 2, 2,6, 3, 8, 8,5, 9 e 20.
+
+  <p slot="explain">1, 2, 2,6 e 3: sono quattro. L’1 invece ne ha solo due, sé stesso e il 2. Con almeno 3 richiesti, il 2 è centrale e l’1 è di bordo.</p>
+</Exercise>
+
+Il secondo fa crescere i gruppi. `group` dice il gruppo di ogni punto, e −1 vuol dire nessuno. `queue` è la fila di chi è appena entrato e va ancora guardato: `shift` prende il primo, `push` aggiunge in fondo. `continue` salta al prossimo.
+
+<CodePanel
+  demo="codice" title="Far crescere i gruppi" source={model} region="dbscan"
+  params={[{ name: "least", min: 1, max: 12, whole: true, label: "Almeno quanti nel cerchio", hint: "least è un numero intero fra 1 e 12." }]}
+/>
+
+<Demo id="codice" title="Otto numeri su una riga">
+La zona a puntini è il cerchio del numero che si sta guardando. Cambia i numeri, il raggio e la compagnia richiesta.
+</Demo>
+
+## Esercizi
+
+<Exercise
+  id="new" kind="choice"
+  options={[
+    { id: "none", text: "Nel gruppo del centro più vicino", why: "DBSCAN non ha centri, e una media in mezzo a un anello cadrebbe nel vuoto." },
+    { id: "core", text: "Si guarda se nel suo cerchio c’è un punto centrale", right: true },
+    { id: "alone", text: "È sempre isolato, perché è arrivato dopo", why: "Se cade in mezzo alla folla, l’ordine d’arrivo non conta." },
+  ]}
+>
+Hai già i gruppi, e arriva un punto nuovo. Come decidi a quale appartiene?
+
+  <p slot="explain">Se c’è un punto centrale vicino, il nuovo prende il suo gruppo. Se no, è isolato. Ma non dimenticare che un punto nuovo può anche rendere centrale qualcuno, o fare da ponte fra due gruppi: ogni tanto si rifà tutto.</p>
+</Exercise>
+
+<Exercise
+  id="when" kind="choice"
+  options={[
+    { id: "taxi", text: "I punti dove i taxi raccolgono i clienti in una città", right: true },
+    { id: "budget", text: "Mille clienti da dividere in 4 squadre di venditori", why: "Vuoi un numero preciso di gruppi, e nessuno lasciato fuori: serve k-means, o un altro metodo ancora." },
+    { id: "wide", text: "Articoli di giornale descritti da 5000 colonne", why: "Con tante colonne quasi tutti sono lontani uguale, e nessun raggio separa il fitto dal rado." },
+  ]}
+>
+Dove useresti DBSCAN per primo?
+
+  <p slot="explain">Posizioni su una mappa, forme allungate lungo le strade, molte corse isolate da lasciare fuori: è il suo caso. Con molte colonne torna invece la <Concept id="maledizione-della-dimensionalita">maledizione della dimensionalità</Concept>.</p>
+</Exercise>
+
+## Scheda tecnica
+
+| Voce | DBSCAN |
+| --- | --- |
+| Ipotesi | Un gruppo è una zona fitta, separata da zone rade. Tutti i gruppi sono fitti più o meno allo stesso modo: HDBSCAN toglie questa seconda ipotesi |
+| Obiettivo | Nessun totale da rendere piccolo: trova tutte le catene di punti centrali vicini fra loro |
+| Costo | Un elenco di vicini per ogni punto. Con poche colonne un indice li trova in fretta, nel caso peggiore si confrontano tutte le coppie |
+| Garanzie | Si ferma sempre. L’ordine dei punti non cambia i gruppi, tranne per i punti di bordo contesi fra due |
+| Iperparametri | Il raggio e quanti punti deve contenere. Per HDBSCAN, la dimensione minima di un gruppo |
+| Quando fallisce | Gruppi più e meno fitti insieme, ponti fitti fra due gruppi, molte colonne, misure su scale diverse |
+
+## In pratica
+
+<InPractice checked="2026-12-24">
+
+<Library name="Ester, Kriegel, Sander e Xu, DBSCAN" url="https://cdn.aaai.org/KDD/1996/KDD96-037.pdf" kind="founding" task="L’algoritmo e la curva per scegliere il raggio. 1996.">
+
+Nel 2014 la stessa conferenza lo ha premiato come articolo che ha resistito alla prova del tempo.
+
+</Library>
+
+<Library name="Campello, Moulavi e Sander, HDBSCAN" url="https://doi.org/10.1007/978-3-642-37456-2_14" kind="founding" task="Tutti i raggi insieme, in un albero. 2013.">
+
+Uno degli autori, Sander, è anche fra quelli di DBSCAN.
+
+</Library>
+
+<Library name="scikit-learn" url="https://scikit-learn.org/stable/modules/generated/sklearn.cluster.DBSCAN.html" kind="today" status="active" version="1.10.0" task="Tutti e due i metodi, in Python.">
+
+`eps` è il raggio e `min_samples` la compagnia richiesta, il punto stesso compreso. Il gruppo −1 sono gli isolati.
+
+</Library>
+
+Due mezzelune da 150 punti l’una, con 20 punti a caso intorno.
+
+```python
+import numpy as np
+from sklearn.cluster import DBSCAN, HDBSCAN, KMeans
+from sklearn.datasets import make_moons
+
+x, truth = make_moons(n_samples=300, noise=0.05, random_state=1)
+random = np.random.default_rng(1)
+x = np.vstack([x, random.uniform([-1.5, -1], [2.5, 1.5], (20, 2))])
+
+for model in (KMeans(2, n_init=10, random_state=1),
+              DBSCAN(eps=0.2, min_samples=8),
+              HDBSCAN(min_cluster_size=15, copy=True)):
+    groups = model.fit_predict(x)
+    print(type(model).__name__, np.unique(groups, return_counts=True))
+
+# KMeans   gruppi 0 e 1: 157 e 163 punti
+# DBSCAN   isolati 14, gruppi 0 e 1: 154 e 152 punti
+# HDBSCAN  isolati 14, gruppi 0 e 1: 153 e 153 punti
+```
+
+Il codice non gira in questa pagina. L’abbiamo eseguito il 24 dicembre 2026 con scikit-learn 1.10.0 e Python 3.13. I commenti riassumono quello che stampa. DBSCAN mette ogni mezzaluna intera in un gruppo, HDBSCAN sbaglia un punto, k-means le taglia a metà e non lascia fuori nessuno.
+
+<Deepen title="Di chi è un punto di bordo conteso">
+
+Un punto di bordo può stare nel cerchio di due punti centrali di gruppi diversi. A chi va? Al gruppo che arriva prima, e dipende dall’ordine dei dati. È l’unica cosa che l’ordine può cambiare: i punti centrali finiscono sempre con gli stessi compagni, e gli isolati sono sempre gli stessi.
+
+HDBSCAN lavora in un altro modo e non ha punti di bordo: un punto è nel gruppo finché ha abbastanza compagnia, poi ne esce.
+
+</Deepen>
+
+<Deepen title="Quanto è veloce davvero">
+
+L’articolo del 1996 diceva che con un buon indice il tempo cresce poco più in fretta dei punti. Nel 2015 altri ricercatori hanno mostrato che in generale questa promessa non si può mantenere. Due anni dopo gli autori hanno risposto con l’articolo del 2017: è vero nel caso peggiore, ma con un raggio ragionevole e un indice adatto DBSCAN resta veloce.
+
+La lezione pratica è semplice. Se il raggio è così grande che ogni punto ha migliaia di vicini, DBSCAN diventa lento. E quasi sempre vuol dire anche che il raggio è sbagliato.
+
+</Deepen>
+
+<Deepen title="Come misura HDBSCAN la durata di un gruppo">
+
+Invece del raggio usa 1 / raggio, che cresce dove i punti sono fitti. Ogni punto resta in un gruppo da quando il gruppo nasce a quando il punto se ne va. HDBSCAN somma queste durate per tutti i punti: è la stabilità del gruppo.
+
+Poi risale l’albero dal basso. Se due gruppi figli insieme valgono più del padre, tiene loro. Se no tiene il padre. In fondo è un voto anche questo: premia i gruppi che resistono a lungo mentre il raggio si stringe.
+
+</Deepen>
+
+</InPractice>
+
+## Da dove viene, dove porta
+
+K-means chiede quanti gruppi e risponde per tutti. DBSCAN chiede che cosa vuol dire «fitto» e risponde solo per chi sta nella folla. Lasciare fuori qualcuno sembra una debolezza, e spesso è il pregio maggiore: i punti isolati sono i casi strani, e a volte sono proprio quelli che cerchi. Una frode o un guasto non hanno compagnia.
+
+### Come si evolve il metodo
+
+C’è ancora un’idea da mettere in discussione. Finora ogni punto stava in un gruppo, oppure fuori. Ma un pinguino a metà strada fra due specie? Forse la risposta onesta è «al 60% di qua, al 40% di là». Per darla ci vuole un modello di come sono fatti i gruppi: sono le misture di gaussiane.

@@ -1,0 +1,7 @@
+name:
+  it: Mistura di gaussiane
+  en: Gaussian mixture
+reminder:
+  it: "Un modello che spiega i dati con più campane sommate, una per gruppo, ognuna con il suo peso. Di ogni punto dice quanto appartiene a ciascuna."
+  en: "A model that explains the data with several bells added together, one per group, each with its own weight. Of each point it says how much it belongs to each."
+home: misture-gaussiane

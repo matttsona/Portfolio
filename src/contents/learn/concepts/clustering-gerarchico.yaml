@@ -1,0 +1,7 @@
+name:
+  it: Clustering gerarchico
+  en: Hierarchical clustering
+reminder:
+  it: "Parte con ogni punto da solo e unisce i due gruppi più vicini, finché ne resta uno. Il numero di gruppi si sceglie alla fine, tagliando l’albero delle unioni."
+  en: "Starts with every point on its own and joins the two nearest groups, until one is left. The number of groups is chosen at the end, by cutting the tree of the joins."
+home: clustering-gerarchico

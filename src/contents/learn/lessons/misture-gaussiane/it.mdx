@@ -1,0 +1,351 @@
+import model from "./model.ts?raw";
+
+Un pinguino ha una pinna di 204 mm. Nei nostri dati ci sono due gruppi: uno sta intorno ai 191 mm, l’altro intorno ai 216. Di quale fa parte? <Concept id="k-means">K-means</Concept> sceglie il centro più vicino e non dice altro, come se fosse sicuro. Questo metodo risponde: «al 46% del primo, al 54% del secondo». Per dirlo ha bisogno di un’idea di come è fatto un gruppo.
+
+## Prova a mano
+
+Misura le pinne di una sola specie. Quasi tutte stanno vicino alla media, poche sono molto più corte o molto più lunghe. Se disegni quante ne trovi di ogni lunghezza, esce una campana. Questa forma si chiama <Term id="gaussiana">gaussiana</Term>, da Carl Friedrich Gauss, e per disegnarla bastano due numeri.
+
+- La media dice dove sta la cima.
+- La <Concept id="deviazione-standard">deviazione standard</Concept> dice quanto è larga. Qui la chiameremo larghezza. In una campana perfetta, 68 misure su 100 distano dalla media meno di una larghezza, 95 su 100 meno di due.
+
+Ecco le pinne di 342 pinguini, di tre specie mescolate. Più una barra è alta, più pinguini hanno quella misura. Le cime sono due, quindi una campana sola non basta.
+
+<Demo id="campane" title="Due campane per 342 pinne" manual>
+Metti ogni campana sotto un mucchio di barre. Le due campane hanno la stessa larghezza, e metà dei pinguini ciascuna.
+</Demo>
+
+<Exercise id="good" kind="goal" demo="campane" goal="good">
+Porta la verosimiglianza media sopra −4.
+
+  <p slot="explain">Una campana fra 188 e 193 mm, l’altra fra 212 e 219, con una larghezza da 6 a 9. La posizione migliore è 191 e 216 con larghezza 7: fa −3,95. Con una campana sola non si va oltre −4,06.</p>
+</Exercise>
+
+Il numero sotto il disegno è la <Concept id="verosimiglianza">verosimiglianza</Concept>: quanto è facile vedere proprio queste misure, se le campane sono quelle vere. Per ogni pinguino si guarda quanto è alta la curva, sommando le due campane, sulla sua misura. Se ne fa il <Concept id="logaritmo-naturale">logaritmo</Concept>, e poi la media di tutti. Una barra alta sotto una curva bassa costa cara. Il risultato qui è negativo perché le altezze sono molto più piccole di 1. Conta solo il confronto: −3,95 è meglio di −4,06.
+
+Più campane sommate, ognuna con il suo peso, sono una <Term id="mistura-di-gaussiane">mistura di gaussiane</Term>. Il peso è la parte di pinguini che spetta a quella campana, e tutti i pesi insieme fanno 1.
+
+## La formula
+
+<Formula
+  words="L’altezza della campana in x è e elevato a meno la metà del quadrato della distanza dalla media, misurata in larghezze. Il tutto diviso per la larghezza e per la radice di due pi greco."
+  legend={[
+    { symbol: "h", sign: "h", text: "quanto è alta la campana sulla misura x" },
+    { symbol: "x", sign: "x", text: "la misura. Qui la pinna, in millimetri" },
+    { symbol: "m", sign: "m", text: "la media, dove sta la cima" },
+    { symbol: "s", sign: "s", text: "la larghezza, cioè la deviazione standard" },
+    { symbol: "e", sign: "e", text: "circa 2,718, lo stesso della regressione logistica" },
+  ]}
+>
+  <math display="block"><mi data-symbol="h">h</mi><mo>=</mo><mfrac><mn>1</mn><mrow><mi data-symbol="s">s</mi><msqrt><mrow><mn>2</mn><mi>π</mi></mrow></msqrt></mrow></mfrac><msup><mi data-symbol="e">e</mi><mrow><mo form="prefix">−</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msup><mrow><mo>(</mo><mfrac><mrow><mi data-symbol="x">x</mi><mo>−</mo><mi data-symbol="m">m</mi></mrow><mi data-symbol="s">s</mi></mfrac><mo>)</mo></mrow><mn>2</mn></msup></mrow></msup></math>
+</Formula>
+
+Il pezzo che conta è (x − m) / s: quante larghezze ti separano dalla media. Al centro è 0, ed e elevato a 0 fa 1: la cima. Il pezzo davanti fa sì che l’area sotto la curva sia sempre 1. Per questo una campana stretta è anche alta.
+
+## Di chi è questo pinguino
+
+Ora le campane sono quelle giuste, trovate dal metodo che vedremo fra poco. Per ogni misura si guarda quanto sono alte tutte e due, ognuna con il suo peso. La parte di ciascuna, sul totale, dice quanto il pinguino le appartiene.
+
+<Demo id="chi" title="Un pinguino, due campane" manual>
+Muovi la pinna. I due segni sono le altezze delle campane su quella misura.
+</Demo>
+
+<Exercise id="half" kind="goal" demo="chi" goal="half">
+Trova un pinguino che sta quasi a metà.
+
+  <p slot="explain">A 203 mm la prima campana ha il 59%, a 204 il 46%. Il passaggio è rapido ma non è uno scalino: a 195 mm è al 99%, a 200 all’87%, a 210 al 3%.</p>
+</Exercise>
+
+È il <Concept id="teorema-di-bayes">teorema di Bayes</Concept>. Il peso è quanto ci credevi prima di misurare, l’altezza è la verosimiglianza della misura, e la risposta è quanto ci credi dopo.
+
+<Exercise id="share" kind="number" answer={87.5} tolerance={0.6} unit="%">
+A 200 mm la prima campana, con il suo peso, è alta 0,014. La seconda 0,002. A che percentuale il pinguino appartiene alla prima?
+
+  <p slot="explain">0,014 / (0,014 + 0,002) = 0,875, cioè 87,5%.</p>
+</Exercise>
+
+## Due mosse, ancora
+
+Resta il problema grosso: chi trova le campane? È un gatto che si morde la coda. Se sapessi a chi appartiene ogni pinguino, calcoleresti medie e larghezze. Se avessi le campane, sapresti a chi appartiene ogni pinguino. Mancano tutte e due le cose.
+
+K-means aveva lo stesso problema, e lo risolveva partendo a caso e ripetendo due mosse. Qui si fa uguale, con una differenza: i pinguini si dividono.
+
+1. Metti le campane in un posto qualsiasi.
+2. Dividi: per ogni pinguino calcola quanto appartiene a ogni campana.
+3. Sposta: ogni campana prende la media e la larghezza dei suoi pinguini. Uno che le appartiene al 30% conta 0,3.
+4. Ripeti dal passo 2, finché non cambia quasi più niente.
+
+Si chiama <Term id="algoritmo-em">algoritmo EM</Term>. Le iniziali sono i nomi inglesi delle due mosse: «<En>expectation</En>», il conto di quanto ci si aspetta da ogni campana, e «<En>maximization</En>», rendere più grande la verosimiglianza.
+
+<Demo id="em" title="Dividi, sposta, ripeti">
+La parte più fitta di ogni barra appartiene alla prima campana, quella più rada alla seconda. Dal quarto giro in poi vedi solo alcuni giri. Poi riprova con la partenza «Vicine».
+</Demo>
+
+Con la partenza «Lontane» basta quasi il primo giro, e al tredicesimo è tutto fermo. Con «Vicine» ne servono 43, perché all’inizio le due campane fanno quasi lo stesso lavoro. Ma arrivano nello stesso posto:
+
+| Campana | Peso | Media | Larghezza |
+| --- | --- | --- | --- |
+| Prima | 60% | 190,9 mm | 6,5 mm |
+| Seconda | 40% | 216,0 mm | 7,3 mm |
+
+La seconda campana è quasi tutta di papua, che sono i pinguini più grandi. Nella prima ci sono adelia e antartici insieme: con la sola pinna non si distinguono.
+
+<Exercise
+  id="drop" kind="choice"
+  options={[
+    { id: "normal", text: "È normale, purché dopo risalga", why: "Nessuna delle due mosse può abbassarla." },
+    { id: "bug", text: "C’è un errore nel programma", right: true },
+    { id: "start", text: "La partenza era sfortunata", why: "Una cattiva partenza può portare a un risultato peggiore, ma non a una discesa." },
+  ]}
+>
+Un programma scrive la verosimiglianza media dopo ogni giro: −4,10, −4,02, −4,05. Che cosa ne pensi?
+
+  <p slot="explain">Con EM la verosimiglianza non scende mai. In k-means il totale non saliva mai: è la stessa garanzia, vista dall’altra parte.</p>
+</Exercise>
+
+## Campane larghe e inclinate
+
+Con due misure la campana diventa una collina. Vista dall’alto è un ovale, che può essere grande o piccolo, allungato, e anche inclinato. Quando è inclinato vuol dire che le due misure vanno insieme: chi ha la pinna più lunga tende ad avere anche il becco più lungo.
+
+K-means non può farlo. I suoi gruppi sono tondi e larghi più o meno uguale. Ecco le forme che lo mettevano in crisi.
+
+<Demo id="forme" title="Tondo o inclinato" manual>
+L’ovale tratteggiato è a una larghezza dalla cima, quello intero a due. Con k-means gli ovali non ci sono.
+</Demo>
+
+| Forma | K-means | Due campane |
+| --- | --- | --- |
+| Strisce | 87 su 160 | 160 su 160 |
+| Grande e piccolo | 123 su 175 | 175 su 175 |
+| Anello | 88 su 160 | 81 su 160 |
+
+<Exercise id="fails" kind="goal" demo="forme" goal="fails">
+Trova la forma su cui falliscono anche le campane.
+
+  <p slot="explain">L’anello. Nessuna collina ha un buco in mezzo, quindi nessuna scelta dei numeri può descriverlo. DBSCAN invece ci riusciva: non chiede come è fatto un gruppo, solo dove i punti sono fitti.</p>
+</Exercise>
+
+Sulle strisce però c’è una trappola. Molti programmi fanno partire EM dai gruppi di k-means, che di solito è una buona idea. Qui no: da lì EM si ferma a una verosimiglianza media di −3,70, con le strisce ancora tagliate a metà. Partendo da altre divisioni arriva a −3,10, e le strisce sono giuste.
+
+<Exercise
+  id="local" kind="choice"
+  options={[
+    { id: "more", text: "Fare più giri dalla stessa partenza", why: "È già fermo: nessuna delle due mosse migliora più niente." },
+    { id: "starts", text: "Ripetere da partenze diverse e tenere la verosimiglianza più alta", right: true },
+    { id: "bells", text: "Aggiungere campane finché va bene", why: "I gruppi qui sono due. Con più campane la verosimiglianza sale comunque, anche senza capire niente." },
+  ]}
+>
+EM si è fermato in un posto non buono. Che cosa fai?
+
+  <p slot="explain">Come k-means, EM sale sempre ma può fermarsi su una cima bassa. È il problema del <Concept id="minimo-locale">minimo locale</Concept>, capovolto. Qui abbiamo usato 18 partenze di tre tipi diversi.</p>
+</Exercise>
+
+## Quante campane
+
+Torniamo ai 342 pinguini, con pinna e becco sulla <Concept id="scala-comune">scala comune</Concept>. Quante campane servono? Guardare solo la verosimiglianza non aiuta: con più campane sale sempre. È l’<Concept id="overfitting">overfitting</Concept>.
+
+Una campana in più porta però sei numeri in più da scegliere: due per la cima, due per le larghezze, uno per l’inclinazione, uno per il peso. Il <Term id="bic">BIC</Term>, del 1978, li fa pagare.
+
+<Formula
+  words="Il BIC è quanti numeri si scelgono, per il logaritmo di quanti sono i punti, meno due volte la somma dei logaritmi delle altezze."
+  legend={[
+    { symbol: "p", sign: "p", text: "quanti numeri si scelgono. Con tre campane 17: tre volte 6, meno 1 perché i pesi insieme fanno 1" },
+    { symbol: "n", sign: "n", text: "quanti sono i punti. Qui 342, e ln 342 fa 5,83" },
+    { symbol: "L", sign: "L", text: "la somma, su tutti i punti, del logaritmo dell’altezza della curva. È la verosimiglianza media per n" },
+  ]}
+>
+  <math display="block"><mi mathvariant="normal">BIC</mi><mo>=</mo><mi data-symbol="p">p</mi><mspace width="0.2em" /><mrow><mi mathvariant="normal">ln</mi><mo>⁡</mo><mi data-symbol="n">n</mi></mrow><mo>−</mo><mn>2</mn><mi data-symbol="L">L</mi></math>
+</Formula>
+
+Vince il più basso. Ogni numero in più costa 5,83: deve guadagnarsi il posto spiegando meglio i dati.
+
+<Demo id="quanti" title="Da una a sei campane" manual>
+Ogni punto è un pinguino: più a destra ha la pinna più lunga, più in alto il becco più lungo. La sua forma dice a quale campana appartiene di più.
+</Demo>
+
+<Exercise id="lowest" kind="goal" demo="quanti" goal="lowest">
+Trova il numero di campane con il BIC più basso.
+
+  <p slot="explain">Tre, con 1622,1. La quarta migliora la verosimiglianza, ma non abbastanza da pagare i suoi sei numeri: il BIC risale a 1632,1.</p>
+</Exercise>
+
+Tre campane, e le specie sono tre. L’algoritmo non le ha mai viste: sono le etichette che teniamo nascoste per controllare. In ogni campana una specie è in netta maggioranza, e ci stanno 325 pinguini su 342. K-means arrivava a 327: qui i gruppi sono quasi tondi, e poter disegnare ovali non dà vantaggi.
+
+Il vantaggio è un altro. Le campane sono sicure meno del 90% per 39 pinguini, uno ogni nove. Dei 17 messi nella campana di un’altra specie, 10 sono fra quei 39. Il metodo sbaglia quasi quanto k-means, ma sa dire dove potrebbe sbagliare. Il caso più incerto ha una pinna di 210 mm e un becco di 50,8: sta al 52% in una campana e al 48% in un’altra.
+
+Ora prova con cinque campane. Una di loro si tiene un pinguino solo, con la pinna di 181 mm e il becco di 58, lunghissimo. Non ha scoperto una specie: ha imparato un caso.
+
+<Exercise id="numbers" kind="number" answer={23} tolerance={0}>
+Quanti numeri si scelgono con quattro campane e due misure?
+
+  <p slot="explain">Sei per campana fanno 24, meno 1: l’ultimo peso non è libero, perché insieme fanno 1. Con molte misure il conto esplode: con dieci misure una campana sola ne vuole 65.</p>
+</Exercise>
+
+## Il codice
+
+Le animazioni sulle pinne usano queste quattro funzioni. La prima è la formula. `Math.exp` eleva e a un numero, `Math.sqrt` fa la radice quadrata.
+
+<CodePanel demo="codice" title="L’altezza della campana" source={model} region="bell" symbols={{ x: "x", mean: "m", spread: "s" }} />
+
+La seconda è «dividi». Per ogni misura calcola l’altezza di ogni campana con il suo peso, le somma, e dà a ognuna la sua parte.
+
+<CodePanel demo="codice" title="A chi appartiene ogni misura" source={model} region="shares" />
+
+La terza è «sposta». Per ogni campana `g` somma le parti in `size`: è quanti punti ha, anche a pezzetti. Poi la media e la larghezza, dove ogni punto conta per la sua parte. `**` è «elevato a». L’ultima riga vieta larghezze sotto 0,1: vedremo perché.
+
+<CodePanel demo="codice" title="Rifare le campane" source={model} region="refit" />
+
+La quarta le ripete. Parte dalla misura più piccola e dalla più grande.
+
+<CodePanel
+  demo="codice" title="Dividi e sposta" source={model} region="em"
+  params={[
+    { name: "values", least: 2, most: 12, min: 0, max: 99, label: "I numeri", hint: "In values servono da 2 a 12 numeri fra 0 e 99, separati da virgole." },
+    { name: "rounds", min: 1, max: 40, whole: true, label: "Quanti giri", hint: "rounds è un numero intero fra 1 e 40." },
+  ]}
+/>
+
+<Demo id="codice" title="Sette numeri, due campane">
+Sotto ci sono i numeri: pieno chi sta di più nella prima campana, vuoto chi sta di più nella seconda.
+</Demo>
+
+Guarda il 6. Al primo giro appartiene alla prima campana al 75%. Al secondo al 92%, perché la campana si è allargata per accoglierlo. Al terzo ci sta del tutto.
+
+## Esercizi
+
+<Exercise
+  id="soft" kind="choice"
+  options={[
+    { id: "kmeans", text: "K-means: così ogni cliente ha un gruppo e basta", why: "È proprio il problema: anche chi è in mezzo riceve un’etichetta, e nessuno saprà che era dubbia." },
+    { id: "mixture", text: "Una mistura: chi è incerto si riconosce, e si può trattare a parte", right: true },
+    { id: "dbscan", text: "DBSCAN, perché chi è in mezzo resta isolato", why: "Isolato vuol dire senza vicini. Chi sta fra due gruppi può averne tanti, e magari farli unire." },
+  ]}
+>
+Un negozio manda offerte diverse a due tipi di clienti. A chi è a metà strada vuole mandarle tutte e due. Quale metodo usi?
+
+  <p slot="explain">Le percentuali servono quando si deve decidere. Puoi mettere una soglia, per esempio il 90%, e gestire a mano quelli sotto.</p>
+</Exercise>
+
+<Exercise
+  id="truth" kind="choice"
+  options={[
+    { id: "yes", text: "Sì, il BIC ha trovato il numero vero", why: "Il BIC confronta solo i modelli che gli dai, e qui sono tutte campane." },
+    { id: "no", text: "No: forse un gruppo solo, non a campana, ne ha richieste tre", right: true },
+    { id: "more", text: "No: i gruppi sono di sicuro di più", why: "Potrebbero essere di più o di meno: il BIC non lo dice." },
+  ]}
+>
+Su altri dati il BIC sceglie tre campane. Sei sicuro che i gruppi siano tre?
+
+  <p slot="explain">Pensa all’anello: per descriverlo servono molte campane messe in cerchio, ma il gruppo è uno. Il BIC dice quante campane servono, non quanti gruppi esistono.</p>
+</Exercise>
+
+<Exercise
+  id="outlier" kind="choice"
+  options={[
+    { id: "half", text: "50% e 50%, perché è lontano da tutte e due", why: "Conta il rapporto fra le altezze, e lontano da tutte e due una delle due è quasi sempre molto più alta dell’altra." },
+    { id: "sure", text: "Quasi 100% per una delle due", right: true },
+    { id: "none", text: "0% per tutte e due", why: "Le parti sono divise per il totale: insieme fanno sempre 100%." },
+  ]}
+>
+Arriva un pinguino con una pinna di 150 mm, molto più corta di tutte le altre. Che percentuali escono?
+
+  <p slot="explain">Le percentuali dicono a quale campana somiglia di più, non se somiglia a qualcuna. Per accorgersi che è strano si guarda l’altezza totale della curva: lì è quasi zero.</p>
+</Exercise>
+
+## Scheda tecnica
+
+| Voce | Misture di gaussiane |
+| --- | --- |
+| Ipotesi | Ogni gruppo è una gaussiana, con la sua media, le sue larghezze e la sua inclinazione. I punti sono indipendenti |
+| Obiettivo | Rendere più grande possibile la verosimiglianza |
+| Costo | A ogni giro punti × campane × quadrato del numero di misure, più i giri e le partenze |
+| Garanzie | La verosimiglianza non scende mai. Può però fermarsi su una cima bassa: servono più partenze |
+| Iperparametri | Il numero di campane, quanta libertà dare alle forme, la larghezza minima |
+| Quando fallisce | Gruppi non a campana, molte misure e pochi punti, campane che si chiudono su un punto solo, partenze sfortunate |
+
+## In pratica
+
+<InPractice checked="2026-12-24">
+
+<Library name="Dempster, Laird e Rubin, l’algoritmo EM" url="https://doi.org/10.1111/j.2517-6161.1977.tb01600.x" kind="founding" task="Le due mosse, per ogni problema in cui manca un pezzo dei dati. 1977.">
+
+Casi particolari si usavano già prima. L’articolo ha mostrato che erano la stessa idea, e le ha dato il nome.
+
+</Library>
+
+<Library name="Schwarz, il BIC" url="https://doi.org/10.1214/aos/1176344136" kind="founding" task="Come far pagare i numeri in più. 1978.">
+
+L’articolo è lungo quattro pagine.
+
+</Library>
+
+<Library name="scikit-learn" url="https://scikit-learn.org/stable/modules/generated/sklearn.mixture.GaussianMixture.html" kind="today" status="active" version="1.10.0" task="Misture di gaussiane in Python.">
+
+`predict_proba` dà le percentuali, `bic` il voto. `n_init` è il numero di partenze: di base è 1, conviene alzarlo.
+
+</Library>
+
+Tre macchie da 200 punti, stirate in diagonale.
+
+```python
+import numpy as np
+from sklearn.cluster import KMeans
+from sklearn.datasets import make_blobs
+from sklearn.mixture import GaussianMixture
+
+x, truth = make_blobs(n_samples=600, centers=3, random_state=170)
+x = x @ np.array([[0.6, -0.6], [-0.4, 0.8]])  # stira le macchie
+
+models = [GaussianMixture(k, n_init=10, random_state=1).fit(x)
+          for k in range(1, 7)]
+print([round(model.bic(x)) for model in models])
+# [4273, 3509, 3062, 3091, 3119, 3158]: il più basso è con 3
+
+best = min(models, key=lambda model: model.bic(x))
+sure = best.predict_proba(x).max(axis=1)
+print((sure < 0.9).sum())  # 1 punto incerto
+
+def right(groups):
+    return sum(np.bincount(truth[groups == g]).max() for g in range(3))
+
+print(right(best.predict(x)))  # 600 su 600
+print(right(KMeans(3, n_init=10, random_state=1).fit_predict(x)))  # 486
+```
+
+Il codice non gira in questa pagina. L’abbiamo eseguito il 24 dicembre 2026 con scikit-learn 1.10.0 e Python 3.13. I commenti riportano quello che stampa.
+
+<Deepen title="La campana che si chiude su un punto">
+
+Metti la cima di una campana esattamente su un pinguino e stringila. Lì la curva diventa sempre più alta, senza limite, e la verosimiglianza sale con lei. Agli altri pinguini pensano le altre campane. Quindi la soluzione con la verosimiglianza più alta in assoluto è assurda: una campana infinitamente stretta su un punto solo.
+
+Il rimedio è vietare le larghezze troppo piccole. Nel codice la minima è 0,1. Vale anche per i 342 pinguini sulla scala comune. Se in un risultato vedi una campana con pochissimi punti e strettissima, non è una scoperta.
+
+</Deepen>
+
+<Deepen title="Perché la verosimiglianza non scende mai">
+
+La verosimiglianza ha un logaritmo di una somma, e questo rende difficile trovarne la cima in un colpo solo. EM ci gira intorno. Con le parti calcolate dalla prima mossa si costruisce una curva più semplice, che sta sempre sotto quella vera e la tocca nel punto in cui siamo.
+
+La seconda mossa va sulla cima della curva semplice, che si trova con medie e larghezze. In quel punto la curva vera è almeno altrettanto alta. Quindi siamo saliti, o al peggio rimasti alla stessa altezza.
+
+</Deepen>
+
+<Deepen title="K-means è un caso particolare">
+
+Prendi campane tonde, tutte con la stessa larghezza e lo stesso peso, e falle diventare strettissime. Le percentuali diventano 100% o 0%: conta solo chi è più vicino. «Dividi» diventa «assegna», «sposta» resta la media. È k-means.
+
+Si può anche scegliere una via di mezzo: campane tonde ma di larghezza diversa, o dritte ma non inclinate. Meno libertà vuol dire meno numeri da scegliere, e con pochi punti spesso conviene. In scikit-learn è `covariance_type`.
+
+</Deepen>
+
+</InPractice>
+
+## Da dove viene, dove porta
+
+K-means diceva «questo punto è del gruppo 2». La mistura dice quanto ne è sicura, e disegna gruppi di forma e grandezza diverse. In cambio fa un’ipotesi in più: che i gruppi siano campane. Quando è vera guadagni molto, quando è falsa disegni ovali su un anello.
+
+EM va oltre i gruppi. Le stesse due mosse funzionano ogni volta che manca un pezzo dei dati: indovina il pezzo con il modello che hai, rifai il modello, ripeti.
+
+### Come si evolve il metodo
+
+Ora i modi di trovare gruppi sono quattro: centri, alberi, folla e campane. Ognuno ha vinto sulle forme scelte per lui. Per confrontarli davvero servono gli stessi dati per tutti, e un voto che non faccia preferenze. È la prossima lezione.

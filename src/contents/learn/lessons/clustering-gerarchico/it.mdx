@@ -1,0 +1,350 @@
+import model from "./model.ts?raw";
+
+<Concept id="k-means">K-means</Concept> vuole sapere subito quanti gruppi cercare. Ma spesso è proprio quello che non sai. Questo metodo parte dal basso: all’inizio ogni caso è un gruppo da solo. Poi unisce i due gruppi più vicini, e ricomincia, finché ne resta uno. Si chiama <Term id="clustering-gerarchico">clustering gerarchico</Term>.
+
+Alla fine non hai una divisione: hai la storia di tutte le unioni. Il numero di gruppi lo scegli dopo, guardandola.
+
+## Prova a mano
+
+Sono i dodici pinguini della lezione <LessonTitle id="k-means" />, con la pinna e il becco in millimetri. Prima di partire prova a indovinare: quali due si uniranno per primi?
+
+<Demo id="unioni" title="Dodici pinguini, undici unioni">
+Vai avanti un’unione alla volta. A ogni passo si uniscono i due gruppi più vicini, e nell’albero compare una staffa alta quanto la loro distanza.
+</Demo>
+
+Il disegno a destra, o sotto se sei al telefono, è un <Term id="dendrogramma">dendrogramma</Term>. Si legge così.
+
+- In basso ci sono i pinguini. L’ordine da sinistra a destra non conta: serve solo a non far incrociare i rami.
+- Ogni staffa è un’unione. Quanto è alta dice quanto erano lontani i due gruppi.
+- Le staffe basse uniscono cose simili. Una staffa molto più alta delle altre unisce due mondi diversi.
+
+L’ultima unione è a 34,7, quella prima a 13,09. Il salto è grande: sono i pinguini con la pinna corta e quelli con la pinna lunga.
+
+<Exercise
+  id="read" kind="choice"
+  options={[
+    { id: "order", text: "Il 2 e il 3, se sono uno accanto all’altro in basso", why: "Due vicini in basso possono stare su rami diversi, che si uniscono molto in alto." },
+    { id: "bracket", text: "I due che si uniscono con la staffa più bassa", right: true },
+    { id: "first", text: "I due più a sinistra", why: "Destra e sinistra non dicono niente: ogni staffa si può girare come uno specchio." },
+  ]}
+>
+Nel dendrogramma, quali sono i due pinguini più simili?
+
+  <p slot="explain">Conta solo l’altezza a cui due rami si incontrano. Qui le staffe più basse sono tre, tutte a 2,24: 3 con 5, 6 con 7 e 8 con 12.</p>
+</Exercise>
+
+## Tagliare l’albero
+
+Per avere dei gruppi si tira una linea orizzontale. I rami che la linea attraversa sono i gruppi: le unioni sotto la linea restano fatte, quelle sopra no.
+
+<Demo id="taglio" title="Alza e abbassa il taglio" manual>
+Muovi il cursore e guarda come cambiano i gruppi nel campo.
+</Demo>
+
+<Exercise id="three" kind="goal" demo="taglio" goal="three">
+Taglia in modo da avere esattamente tre gruppi.
+
+  <p slot="explain">Va bene ogni altezza da 8 a 13: sopra l’unione a 7,38 e sotto quella a 13,09. I gruppi sono di 5, 4 e 3 pinguini.</p>
+</Exercise>
+
+<Exercise
+  id="more" kind="choice"
+  options={[
+    { id: "again", text: "Rifare tutto da capo", why: "Con k-means sì. Qui l’albero contiene già tutte le divisioni, da dodici gruppi a uno." },
+    { id: "lower", text: "Abbassare il taglio", right: true },
+    { id: "split", text: "Dividere a metà il gruppo più grande", why: "Sceglieresti tu dove dividere. L’albero lo dice già." },
+  ]}
+>
+Hai tre gruppi e ne vuoi quattro. Che cosa fai?
+
+  <p slot="explain">Si annulla una sola unione, la più alta rimasta. Un gruppo si divide in due e gli altri non cambiano. Per questo si dice «gerarchico»: i gruppi piccoli stanno sempre dentro a quelli grandi.</p>
+</Exercise>
+
+Dove tagliare lo decidi tu. Un buon indizio è il salto: si taglia dove fra un’unione e la successiva c’è molto spazio vuoto. Ma è un indizio, non una regola.
+
+## Quanto sono lontani due gruppi
+
+La distanza fra due punti la conosci: è la <Concept id="distanza-euclidea">distanza euclidea</Concept>. Ma fra due gruppi di punti? Bisogna scegliere una regola. Si chiama <Term id="legame">legame</Term>, e le più usate sono quattro.
+
+- Più vicini: conta la coppia più vicina, un punto per gruppo.
+- Più lontani: conta la coppia più lontana.
+- Media: si fa la media di tutte le coppie. È quella usata finora.
+- Ward: si uniscono i due gruppi che fanno crescere meno il totale di k-means, cioè la somma dei quadrati dai centri.
+
+<Formula
+  words="La distanza fra i gruppi A e B è la somma delle distanze di tutte le coppie, divisa per il numero di coppie."
+  legend={[
+    { symbol: "D", sign: "D", text: "la distanza fra i due gruppi, con il legame «media»" },
+    { symbol: "n", sign: "n", text: "quanti punti ha il gruppo A" },
+    { symbol: "m", sign: "m", text: "quanti punti ha il gruppo B" },
+    { symbol: "d", sign: "d", text: "la distanza fra un punto di A e uno di B" },
+    { symbol: "sum", sign: "∑", text: "somma su tutte le coppie" },
+  ]}
+>
+  <math display="block"><mi data-symbol="D">D</mi><mo>=</mo><mfrac><mrow><mo data-symbol="sum">∑</mo><mi data-symbol="d">d</mi></mrow><mrow><mi data-symbol="n">n</mi><mo>×</mo><mi data-symbol="m">m</mi></mrow></mfrac></math>
+</Formula>
+
+<Exercise id="average" kind="number" answer={5.5} tolerance={0.001}>
+Per semplicità, i punti sono numeri su una riga. Un gruppo ha 2 e 3, l’altro 7 e 9. Quanto vale la distanza con il legame «media»?
+
+  <p slot="explain">Le coppie sono quattro: 5, 7, 4 e 6. La somma è 22, diviso 4 fa 5,5. Con «più vicini» sarebbe 4, con «più lontani» 7.</p>
+</Exercise>
+
+La regola cambia i gruppi, e molto. Questi punti li abbiamo costruiti noi, con due gruppi che vedi anche tu. I primi due casi sono quelli su cui k-means si arrende.
+
+<Demo id="legami" title="Due gruppi, quattro regole" manual>
+Prova le quattro regole su ogni forma. La frase dice quanti punti finiscono con il gruppo in cui li abbiamo messi.
+</Demo>
+
+<Exercise id="strips" kind="goal" demo="legami" goal="strips">
+Con le strisce, trova la regola che mette tutti i 160 punti al posto giusto.
+
+  <p slot="explain">«Più vicini». Ogni punto della striscia ne ha un altro lì accanto, e il gruppo si allunga passo dopo passo. Le altre tre regole guardano il gruppo intero, e una striscia lunga per loro è già troppo larga.</p>
+</Exercise>
+
+«Più vicini» funziona anche con l’anello. Allora perché non usarla sempre? Guarda il ponte: due gruppi tondi, con pochi punti in fila fra l’uno e l’altro. Quella fila basta a farli diventare uno solo, e il secondo gruppo che resta è un punto isolato. Le altre tre regole sbagliano un punto soltanto.
+
+<Exercise
+  id="chain" kind="choice"
+  options={[
+    { id: "nearest", text: "Più vicini", why: "I clienti a metà strada farebbero da ponte, e i due gruppi diventerebbero uno." },
+    { id: "ward", text: "Ward", right: true },
+    { id: "none", text: "Nessuna: con i punti in mezzo non si può", why: "Nel ponte tre regole su quattro ce la fanno, sbagliando un punto su 147." },
+  ]}
+>
+Dividi i clienti di un negozio per età e spesa. Ti aspetti gruppi tondi, ma con molti clienti a metà strada. Quale regola provi per prima?
+
+  <p slot="explain">Ward cerca gruppi compatti, come k-means, e pochi punti in mezzo non lo ingannano. In cambio ha lo stesso difetto di k-means: strisce e anelli non li vede.</p>
+</Exercise>
+
+## Trecentoquarantadue pinguini
+
+Ora tutti i pinguini, con le due misure sulla <Concept id="scala-comune">scala comune</Concept>. L’albero ha 341 unioni: in basso è fitto, ma quello che conta sta in alto.
+
+<Demo id="pinguini" title="L’albero di 342 pinguini" manual>
+Cambia il numero di gruppi, poi la regola. La frase conta le specie in ogni gruppo: l’algoritmo non le conosce.
+</Demo>
+
+<Exercise id="species" kind="goal" demo="pinguini" goal="species">
+Trova i tre gruppi in cui 328 pinguini su 342 stanno con la loro specie.
+
+  <p slot="explain">Ward, con tre gruppi. K-means ne metteva 327: qui i due metodi arrivano quasi allo stesso punto, ed è normale, perché rendono piccolo lo stesso totale.</p>
+</Exercise>
+
+Prova anche «più vicini»: con tre gruppi, uno ha 340 pinguini e gli altri due uno a testa. È di nuovo il ponte. Fra una specie e l’altra c’è sempre qualche pinguino di mezzo.
+
+### Quando l’ordine delle righe conta
+
+Le misure sono arrotondate, quindi molte distanze sono identiche. Con due coppie alla pari, quale unire per prima? Il programma prende la prima che trova, e la prima dipende dall’ordine delle righe.
+
+Abbiamo mescolato i 342 pinguini quaranta volte, chiedendo sempre tre gruppi.
+
+| Regola | Divisioni diverse su 40 |
+| --- | --- |
+| Ward | 1 |
+| Più vicini | 1 |
+| Media | 2 |
+| Più lontani | 2 |
+
+Gli stessi pinguini, in un altro ordine, danno gruppi diversi. Un’unione fatta non si disfa più, e una scelta alla pari in basso può cambiare tutto quello che viene sopra.
+
+<Exercise
+  id="greedy" kind="choice"
+  options={[
+    { id: "move", text: "Lo sposta nel gruppo giusto", why: "È k-means che riassegna i punti a ogni giro. Qui i gruppi si possono solo unire." },
+    { id: "stay", text: "Niente: resta dov’è fino alla fine", right: true },
+    { id: "restart", text: "Ricomincia da capo", why: "Non se ne accorge: guarda solo i gruppi di adesso, non le unioni passate." },
+  ]}
+>
+Un pinguino è finito in un gruppo. Più avanti ce n’è un altro a cui sarebbe più vicino. Che cosa fa l’algoritmo?
+
+  <p slot="explain">Ogni passo è il migliore in quel momento, ma nessuno torna indietro. Un metodo così si chiama <En>greedy</En>, goloso. È veloce da spiegare e non garantisce la divisione migliore.</p>
+</Exercise>
+
+## Raggruppare parole
+
+K-means ha bisogno di fare medie. Ma qual è la media fra «due» e «<En>two</En>»? Il clustering gerarchico chiede molto meno: gli basta sapere quanto sono lontane due cose qualsiasi.
+
+Prendiamo sedici lingue europee. Di ognuna sappiamo solo come si scrivono i numeri da uno a dieci.
+
+| Lingua | I primi cinque |
+| --- | --- |
+| Italiano | uno, due, tre, quattro, cinque |
+| Spagnolo | <En>uno, dos, tres, cuatro, cinco</En> |
+| Inglese | <En>one, two, three, four, five</En> |
+| Tedesco | <En>eins, zwei, drei, vier, fünf</En> |
+| Finlandese | <En>yksi, kaksi, kolme, neljä, viisi</En> |
+
+Quanto sono lontane due parole? Contiamo quante lettere bisogna cambiare, aggiungere o togliere per passare da una all’altra. È la <Term id="distanza-di-modifica">distanza di modifica</Term>. Da «sei» a «<En>seis</En>» basta aggiungere una lettera: 1. Poi dividiamo per la lunghezza della parola più lunga, così le parole lunghe non pesano di più: 1 / 4 = 0,25. Gli accenti li togliamo. La distanza fra due lingue è la media sui dieci numeri.
+
+<Exercise id="edit" kind="number" answer={0.4} tolerance={0.001}>
+Da «nove» allo spagnolo «<En>nueve</En>»: la o diventa u, e si aggiunge una e. Quanto vale la distanza, divisa per la parola più lunga?
+
+  <p slot="explain">Due modifiche, e la parola più lunga ha cinque lettere: 2 / 5 = 0,4.</p>
+</Exercise>
+
+<Demo id="lingue" title="L’albero delle lingue" manual>
+L’albero è coricato, con i nomi a sinistra. Le unioni a sinistra del taglio, più spesse, sono i gruppi. Muovi il taglio.
+</Demo>
+
+<Exercise id="families" kind="goal" demo="lingue" goal="families">
+Con il legame «media», trova il taglio che dà sei gruppi: romanze, slave, scandinave, inglese con tedesco e olandese, finlandese con estone, ungherese da solo.
+
+  <p slot="explain">Da 0,65 a 0,71. Sono le famiglie dei linguisti, ritrovate contando lettere in dieci parole. Salendo ancora, slave, romanze e germaniche si uniscono a 0,75: sono tutte lingue indoeuropee, e hanno un antenato comune.</p>
+</Exercise>
+
+Ora passa a «più lontani» e porta il taglio a 0,92. Restano due gruppi: le lingue indoeuropee da una parte, finlandese, estone e ungherese dall’altra. Anche questo torna, perché sono tre lingue uraliche. Ma attenzione a non fidarsi troppo. Finlandese e ungherese distano 0,91, italiano e ungherese 0,90: con dieci parole la parentela dell’ungherese non si vede davvero. Con la media l’albero lo mette da un’altra parte.
+
+## Quanto costa
+
+L’algoritmo ha bisogno delle distanze fra tutte le coppie. Con n punti sono n × (n − 1) / 2.
+
+<Exercise id="pairs" kind="number" answer={66} tolerance={0}>
+Quante distanze servono per dodici pinguini?
+
+  <p slot="explain">12 × 11 / 2 = 66. Per i 342 pinguini sono già 58.311.</p>
+</Exercise>
+
+Se raddoppi i punti, le distanze diventano quattro volte tante. Con 100.000 punti sono circa 5 miliardi: a 8 byte l’una occupano 40 gigabyte di memoria. K-means, con gli stessi punti, tiene solo i centri. Il clustering gerarchico va bene per centinaia o migliaia di casi, non per milioni.
+
+## Il codice
+
+Quattro pezzi di TypeScript, gli stessi delle animazioni. Il primo prepara la tabella delle distanze: qui i punti sono numeri su una riga. `values.map(…)` dentro un altro `values.map(…)` fa una riga per ogni numero, con la distanza da tutti gli altri. `Math.abs` toglie il segno meno.
+
+<CodePanel
+  demo="codice" title="La tabella delle distanze" source={model} region="distances"
+  params={[{ name: "values", least: 2, most: 8, min: 0, max: 99, label: "I numeri", hint: "In values servono da 2 a 8 numeri fra 0 e 99, separati da virgole." }]}
+/>
+
+Il secondo dice quanto sono lontani due gruppi. `a` e `b` sono elenchi di posti nella tabella. I due `for` prendono tutte le coppie, poi `link` decide che cosa farne.
+
+<CodePanel demo="codice" title="La distanza fra due gruppi" source={model} region="gap" symbols={{ distance: "d" }} />
+
+Il terzo confronta ogni gruppo con quelli dopo di lui e tiene la coppia più vicina. `<` e non `<=`: alla pari vince la prima trovata.
+
+<CodePanel demo="codice" title="I due gruppi più vicini" source={model} region="closest" />
+
+L’ultimo ripete. Segna l’unione, toglie i due gruppi dall’elenco e mette in fondo quello unito. Va avanti finché ce n’è più di uno.
+
+<CodePanel demo="codice" title="Fino in cima" source={model} region="climb" />
+
+<Demo id="codice" title="Cinque numeri, quattro unioni">
+Cambia i numeri nel riquadro del codice, o la regola qui sotto.
+</Demo>
+
+## Esercizi
+
+<Exercise
+  id="two" kind="choice"
+  options={[
+    { id: "yes", text: "Sì: l’albero dice che i gruppi sono due", why: "L’albero si costruisce sempre, e un’ultima unione c’è sempre: anche con punti sparsi a caso." },
+    { id: "gap", text: "Dipende da quanto è alta l’ultima staffa rispetto alle altre", right: true },
+    { id: "number", text: "No: i gruppi devono essere almeno tre", why: "Il numero di gruppi può essere qualunque, anche uno." },
+  ]}
+>
+Un’amica ti mostra un dendrogramma: «vedi, in cima ci sono due rami, quindi i gruppi sono due». Ha ragione?
+
+  <p slot="explain">In cima ci sono sempre due rami. Conta il salto: se l’ultima unione è a 9,1 e quella prima a 8,8, i due gruppi non sono più separati di tanti altri.</p>
+</Exercise>
+
+<Exercise
+  id="choose" kind="choice"
+  options={[
+    { id: "big", text: "Due milioni di clienti, da dividere in 5 gruppi", why: "Le coppie sarebbero duemila miliardi. Qui serve k-means." },
+    { id: "species", text: "Quaranta specie di piante, di cui conosci solo quanto si somigliano a due a due", right: true },
+    { id: "new", text: "Dire a quale gruppo appartiene ogni cliente nuovo che arriva", why: "L’albero descrive i casi che ha: per uno nuovo non c’è una regola pronta. K-means guarda il centro più vicino." },
+  ]}
+>
+Quando conviene il clustering gerarchico?
+
+  <p slot="explain">Pochi casi, distanze qualsiasi, e un albero che è già una risposta: si vede chi è parente di chi, a ogni livello.</p>
+</Exercise>
+
+## Scheda tecnica
+
+| Voce | Clustering gerarchico |
+| --- | --- |
+| Ipotesi | La distanza scelta misura la somiglianza che conta. Ogni legame aggiunge la sua: Ward vuole gruppi compatti, «più vicini» vuole gruppi senza ponti |
+| Obiettivo | A ogni passo, unire la coppia di gruppi più vicina. Nessun totale viene reso minimo alla fine |
+| Costo | Memoria per tutte le coppie, n × (n − 1) / 2. Se i punti raddoppiano, il tempo diventa almeno quattro volte tanto |
+| Garanzie | Si ferma sempre, dopo n − 1 unioni, e senza sorteggi. La divisione può non essere la migliore |
+| Iperparametri | La distanza, il legame, l’altezza del taglio |
+| Quando fallisce | Molti punti; ponti fra i gruppi con «più vicini»; tante distanze uguali, che lasciano decidere all’ordine delle righe |
+
+## In pratica
+
+<InPractice checked="2026-12-24">
+
+<Library name="Ward, Hierarchical Grouping to Optimize an Objective Function" url="https://doi.org/10.1080/01621459.1963.10500845" kind="founding" task="La regola che porta il suo nome. 1963.">
+
+A ogni passo unire la coppia che fa crescere meno la somma dei quadrati.
+
+</Library>
+
+<Library name="Johnson, Hierarchical clustering schemes" url="https://doi.org/10.1007/BF02289588" kind="founding" task="Le regole «più vicini» e «più lontani». 1967.">
+
+Mostra che un albero di unioni e una certa famiglia di distanze sono la stessa cosa, scritta in due modi.
+
+</Library>
+
+<Library name="SciPy" url="https://docs.scipy.org/doc/scipy/reference/generated/scipy.cluster.hierarchy.linkage.html" kind="today" status="active" version="1.18.1" task="L’albero, il taglio e il disegno, in Python.">
+
+`linkage` fa le unioni, `fcluster` taglia, `dendrogram` disegna. Accetta anche una tabella di distanze già pronta, come quella delle lingue.
+
+</Library>
+
+<Library name="scikit-learn" url="https://scikit-learn.org/stable/modules/generated/sklearn.cluster.AgglomerativeClustering.html" kind="today" status="active" version="1.10.0" task="Lo stesso metodo, con i nomi degli altri modelli.">
+
+Può anche unire solo punti dichiarati vicini, per esempio pixel che si toccano: così i conti calano molto.
+
+</Library>
+
+I dodici pinguini, con SciPy e scikit-learn.
+
+```python
+from scipy.cluster.hierarchy import fcluster, linkage
+from sklearn.cluster import AgglomerativeClustering
+
+x = [[187, 36], [190, 39], [195, 36], [185, 39], [193, 35], [217, 46],
+     [218, 48], [230, 52], [212, 49], [228, 56], [221, 48], [228, 51]]
+
+joins = linkage(x, method="average")
+print(joins[-3:, 2].round(2))                       # [ 7.38 13.09 34.7 ]
+print(fcluster(joins, t=3, criterion="maxclust"))   # [1 1 1 1 1 3 3 2 3 2 3 2]
+print(fcluster(joins, t=20, criterion="distance"))  # [1 1 1 1 1 2 2 2 2 2 2 2]
+
+ward = AgglomerativeClustering(n_clusters=3, linkage="ward")
+print(ward.fit_predict(x))                          # [0 0 0 0 0 1 1 2 1 2 1 2]
+```
+
+Il codice non gira in questa pagina. L’abbiamo eseguito il 24 dicembre 2026 con SciPy 1.18.1, scikit-learn 1.10.0 e Python 3.13. I numeri dei gruppi sono solo nomi: conta chi sta con chi.
+
+<Deepen title="Come si evita di rifare tutti i conti">
+
+Il nostro codice, a ogni passo, ricalcola la distanza fra tutti i gruppi. È chiaro, ma lento. Nel 1967 Lance e Williams hanno notato che non serve tornare ai punti. Quando A e B si uniscono, la distanza da un altro gruppo C si ricava da quelle che hai già.
+
+Con «più vicini» è la più piccola fra quella di A e quella di B. Con «più lontani» è la più grande. Con «media» si fa la media delle due, dando a ognuna il peso del numero di punti. Anche Ward ha la sua formula, con i quadrati.
+
+Le librerie vere usano questa scorciatoia, e altre. Le animazioni con tutti i pinguini anche: per questo rispondono subito.
+
+</Deepen>
+
+<Deepen title="Che cosa misura l’altezza con Ward">
+
+Unendo due gruppi, il totale di k-means cresce. Cresce di n × m / (n + m) × d², dove n e m sono i punti dei due gruppi e d è la distanza fra i loro centri. Due gruppi grandi e lontani costano cari, un punto solo vicino a un gruppo costa poco.
+
+Nell’albero l’altezza non è questo numero ma la radice del suo doppio: con due punti soli torna la distanza normale. Per questo le altezze di Ward sono più grandi di quelle degli altri legami, e non si possono confrontare fra loro.
+
+</Deepen>
+
+</InPractice>
+
+## Da dove viene, dove porta
+
+Il clustering gerarchico toglie una scelta all’inizio, quanti gruppi, e ne mette due al suo posto: come misurare la distanza fra gruppi e dove tagliare. Il guadagno è che le vedi. L’albero mostra anche quello che una divisione sola nasconde, cioè i gruppi dentro i gruppi.
+
+Gli alberi così si sono diffusi con la biologia, per ordinare gli esseri viventi, e lì si usano ancora: per esempio per mettere vicini i geni che si accendono insieme. Attenzione però a non leggerli come alberi genealogici. Dicono chi si somiglia, non chi discende da chi.
+
+### Come si evolve il metodo
+
+La regola «più vicini» sapeva seguire una striscia, ma bastava un ponte sottile a ingannarla. L’idea si può salvare: prima di unire, chiedi che intorno ai punti ci sia abbastanza compagnia. Un ponte di pochi punti non passa l’esame, una striscia fitta sì. È DBSCAN, e il suo erede HDBSCAN costruisce proprio un albero come questo.

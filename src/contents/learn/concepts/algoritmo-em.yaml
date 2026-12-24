@@ -1,0 +1,7 @@
+name:
+  it: Algoritmo EM
+  en: EM algorithm
+reminder:
+  it: "Due mosse ripetute: dividi ogni punto fra i gruppi secondo il modello di adesso, poi rifai il modello con quelle parti. A ogni giro i dati sono spiegati un po’ meglio, mai peggio."
+  en: "Two moves repeated: share each point among the groups according to the present model, then rebuild the model from those parts. At each round the data are explained a little better, never worse."
+home: misture-gaussiane

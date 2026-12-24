@@ -1,0 +1,350 @@
+import model from "./model.ts?raw";
+
+<Concept id="k-means">K-means</Concept> wants to know at once how many groups to look for. But often that is just what you do not know. This method starts from the bottom: at first every case is a group of its own. Then it joins the two nearest groups, and starts over, until one is left. It is called <Term id="clustering-gerarchico">hierarchical clustering</Term>.
+
+In the end you do not have one division: you have the story of all the joins. You choose the number of groups afterwards, by looking at it.
+
+## Try it by hand
+
+These are the twelve penguins of the lesson <LessonTitle id="k-means" />, with the flipper and the bill in millimetres. Before you start, try to guess: which two will join first?
+
+<Demo id="unioni" title="Twelve penguins, eleven joins">
+Go forward one join at a time. At each step the two nearest groups join, and a bracket as high as their distance appears in the tree.
+</Demo>
+
+The drawing on the right, or below if you are on a phone, is a <Term id="dendrogramma">dendrogram</Term>. This is how to read it.
+
+- The penguins are at the bottom. The order from left to right does not matter: it only keeps the branches from crossing.
+- Each bracket is a join. How high it is says how far apart the two groups were.
+- Low brackets join similar things. A bracket much higher than the others joins two different worlds.
+
+The last join is at 34.7, the one before at 13.09. The jump is large: they are the penguins with short flippers and those with long ones.
+
+<Exercise
+  id="read" kind="choice"
+  options={[
+    { id: "order", text: "2 and 3, if they are next to each other at the bottom", why: "Two neighbours at the bottom can be on different branches, which join very high up." },
+    { id: "bracket", text: "The two that join with the lowest bracket", right: true },
+    { id: "first", text: "The two farthest to the left", why: "Left and right say nothing: every bracket can be flipped like a mirror." },
+  ]}
+>
+In the dendrogram, which are the two most similar penguins?
+
+  <p slot="explain">Only the height where two branches meet counts. Here there are three lowest brackets, all at 2.24: 3 with 5, 6 with 7 and 8 with 12.</p>
+</Exercise>
+
+## Cutting the tree
+
+To get groups you draw a horizontal line. The branches it crosses are the groups: the joins below the line stay made, the ones above do not.
+
+<Demo id="taglio" title="Raise and lower the cut" manual>
+Move the slider and watch the groups change in the field.
+</Demo>
+
+<Exercise id="three" kind="goal" demo="taglio" goal="three">
+Cut so as to have exactly three groups.
+
+  <p slot="explain">Any height from 8 to 13 will do: above the join at 7.38 and below the one at 13.09. The groups have 5, 4 and 3 penguins.</p>
+</Exercise>
+
+<Exercise
+  id="more" kind="choice"
+  options={[
+    { id: "again", text: "Do everything again from the start", why: "With k-means, yes. Here the tree already holds every division, from twelve groups to one." },
+    { id: "lower", text: "Lower the cut", right: true },
+    { id: "split", text: "Split the largest group in half", why: "You would be choosing where to split. The tree already says it." },
+  ]}
+>
+You have three groups and want four. What do you do?
+
+  <p slot="explain">Only one join is undone, the highest one left. One group splits in two and the others do not change. That is why it is called “hierarchical”: the small groups are always inside the large ones.</p>
+</Exercise>
+
+Where to cut is up to you. A good clue is the jump: you cut where there is a lot of empty space between one join and the next. But it is a clue, not a rule.
+
+## How far apart two groups are
+
+You know the distance between two points: it is the <Concept id="distanza-euclidea">Euclidean distance</Concept>. But between two groups of points? You have to choose a rule. It is called <Term id="legame">linkage</Term>, and four are the most used.
+
+- Nearest: the nearest pair counts, one point from each group.
+- Farthest: the farthest pair counts.
+- Average: you take the mean of all the pairs. It is the one used so far.
+- Ward: you join the two groups that make the k-means total grow least, that is the sum of the squares from the centres.
+
+<Formula
+  words="The distance between groups A and B is the sum of the distances of all the pairs, divided by the number of pairs."
+  legend={[
+    { symbol: "D", sign: "D", text: "the distance between the two groups, with “average” linkage" },
+    { symbol: "n", sign: "n", text: "how many points group A has" },
+    { symbol: "m", sign: "m", text: "how many points group B has" },
+    { symbol: "d", sign: "d", text: "the distance between a point of A and one of B" },
+    { symbol: "sum", sign: "∑", text: "sum over all the pairs" },
+  ]}
+>
+  <math display="block"><mi data-symbol="D">D</mi><mo>=</mo><mfrac><mrow><mo data-symbol="sum">∑</mo><mi data-symbol="d">d</mi></mrow><mrow><mi data-symbol="n">n</mi><mo>×</mo><mi data-symbol="m">m</mi></mrow></mfrac></math>
+</Formula>
+
+<Exercise id="average" kind="number" answer={5.5} tolerance={0.001}>
+To keep it simple, the points are numbers on a line. One group has 2 and 3, the other 7 and 9. What is the distance with “average” linkage?
+
+  <p slot="explain">There are four pairs: 5, 7, 4 and 6. The sum is 22, and divided by 4 it gives 5.5. With “nearest” it would be 4, with “farthest” 7.</p>
+</Exercise>
+
+The rule changes the groups, and by a lot. We made these points ourselves, with two groups that you can see too. The first two cases are the ones where k-means gives up.
+
+<Demo id="legami" title="Two groups, four rules" manual>
+Try the four rules on each shape. The sentence says how many points end up with the group we put them in.
+</Demo>
+
+<Exercise id="strips" kind="goal" demo="legami" goal="strips">
+With the strips, find the rule that puts all 160 points in the right place.
+
+  <p slot="explain">“Nearest”. Each point of the strip has another one right beside it, and the group stretches out step by step. The other three rules look at the whole group, and for them a long strip is already too wide.</p>
+</Exercise>
+
+“Nearest” works with the ring as well. So why not always use it? Look at the bridge: two round groups, with a few points in a row from one to the other. That row is enough to turn them into one, and the second group left is a single lone point. The other three rules get only one point wrong.
+
+<Exercise
+  id="chain" kind="choice"
+  options={[
+    { id: "nearest", text: "Nearest", why: "The customers halfway would act as a bridge, and the two groups would become one." },
+    { id: "ward", text: "Ward", right: true },
+    { id: "none", text: "None: with points in the middle it cannot be done", why: "With the bridge three rules out of four manage, getting one point wrong out of 147." },
+  ]}
+>
+You divide the customers of a shop by age and spending. You expect round groups, but with many customers halfway. Which rule do you try first?
+
+  <p slot="explain">Ward looks for compact groups, as k-means does, and a few points in the middle do not fool it. In return it has the same fault as k-means: it does not see strips and rings.</p>
+</Exercise>
+
+## Three hundred and forty-two penguins
+
+Now all the penguins, with the two measures on a <Concept id="scala-comune">common scale</Concept>. The tree has 341 joins: the bottom is crowded, but what matters is at the top.
+
+<Demo id="pinguini" title="The tree of 342 penguins" manual>
+Change the number of groups, then the rule. The sentence counts the species in each group: the algorithm does not know them.
+</Demo>
+
+<Exercise id="species" kind="goal" demo="pinguini" goal="species">
+Find the three groups in which 328 penguins out of 342 are with their own species.
+
+  <p slot="explain">Ward, with three groups. K-means placed 327: here the two methods end up almost in the same place, and that is no surprise, because they make the same total small.</p>
+</Exercise>
+
+Try “nearest” too: with three groups, one has 340 penguins and the other two have one each. It is the bridge again. Between one species and the next there is always some penguin halfway.
+
+### When the order of the rows matters
+
+The measures are rounded, so many distances are identical. When two pairs tie, which one should join first? The program takes the first it finds, and the first depends on the order of the rows.
+
+We shuffled the 342 penguins forty times, always asking for three groups.
+
+| Rule | Different divisions out of 40 |
+| --- | --- |
+| Ward | 1 |
+| Nearest | 1 |
+| Average | 2 |
+| Farthest | 2 |
+
+The same penguins, in another order, give different groups. Once made, a join is never undone, and a choice between equals at the bottom can change everything that comes above.
+
+<Exercise
+  id="greedy" kind="choice"
+  options={[
+    { id: "move", text: "It moves it to the right group", why: "It is k-means that assigns the points again at each round. Here the groups can only join." },
+    { id: "stay", text: "Nothing: it stays where it is until the end", right: true },
+    { id: "restart", text: "It starts again from the beginning", why: "It does not notice: it only looks at the groups of now, not at past joins." },
+  ]}
+>
+A penguin has ended up in a group. Later there is another one it would be nearer to. What does the algorithm do?
+
+  <p slot="explain">Each step is the best at that moment, but there is no going back. A method like this is called greedy. It is easy to explain, and does not guarantee the best division.</p>
+</Exercise>
+
+## Grouping words
+
+K-means needs to take means. But what is the mean of “two” and “due”? Hierarchical clustering asks for much less: it only needs to know how far apart any two things are.
+
+Let us take sixteen European languages. All we know of each is how the numbers from one to ten are written.
+
+| Language | The first five |
+| --- | --- |
+| Italian | uno, due, tre, quattro, cinque |
+| Spanish | uno, dos, tres, cuatro, cinco |
+| English | one, two, three, four, five |
+| German | eins, zwei, drei, vier, fünf |
+| Finnish | yksi, kaksi, kolme, neljä, viisi |
+
+How far apart are two words? We count how many letters must be changed, added or taken away to go from one to the other. It is the <Term id="distanza-di-modifica">edit distance</Term>. From the Italian “sei” to the Spanish “seis” it is enough to add one letter: 1. Then we divide by the length of the longer word, so that long words do not weigh more: 1 / 4 = 0.25. We take the accents off. The distance between two languages is the mean over the ten numbers.
+
+<Exercise id="edit" kind="number" answer={0.4} tolerance={0.001}>
+From the Italian “nove” to the Spanish “nueve”: the o becomes u, and an e is added. What is the distance, divided by the longer word?
+
+  <p slot="explain">Two changes, and the longer word has five letters: 2 / 5 = 0.4.</p>
+</Exercise>
+
+<Demo id="lingue" title="The tree of the languages" manual>
+The tree is lying down, with the names on the left. The joins to the left of the cut, drawn thicker, are the groups. Move the cut.
+</Demo>
+
+<Exercise id="families" kind="goal" demo="lingue" goal="families">
+With “average” linkage, find the cut that gives six groups: Romance, Slavic, Scandinavian, English with German and Dutch, Finnish with Estonian, and Hungarian alone.
+
+  <p slot="explain">From 0.65 to 0.71. They are the linguists’ families, found again by counting letters in ten words. Going further up, Slavic, Romance and Germanic join at 0.75: they are all Indo-European languages, and have a common ancestor.</p>
+</Exercise>
+
+Now switch to “farthest” and take the cut to 0.92. Two groups are left: the Indo-European languages on one side, Finnish, Estonian and Hungarian on the other. This fits too, because those three are Uralic languages. But be careful not to trust it too much. Finnish and Hungarian are 0.91 apart, Italian and Hungarian 0.90: with ten words the kinship of Hungarian does not really show. With the average, the tree puts it somewhere else.
+
+## What it costs
+
+The algorithm needs the distances between all the pairs. With n points they are n × (n − 1) / 2.
+
+<Exercise id="pairs" kind="number" answer={66} tolerance={0}>
+How many distances does it take for twelve penguins?
+
+  <p slot="explain">12 × 11 / 2 = 66. For the 342 penguins they are already 58,311.</p>
+</Exercise>
+
+If you double the points, the distances become four times as many. With 100,000 points they are about 5 billion: at 8 bytes each they take up 40 gigabytes of memory. K-means, with the same points, keeps only the centres. Hierarchical clustering is good for hundreds or thousands of cases, not for millions.
+
+## The code
+
+Four pieces of TypeScript, the same ones as in the animations. The first prepares the table of the distances: here the points are numbers on a line. One `values.map(…)` inside another makes a row for each number, with its distance from all the others. `Math.abs` takes the minus sign away.
+
+<CodePanel
+  demo="codice" title="The table of the distances" source={model} region="distances"
+  params={[{ name: "values", least: 2, most: 8, min: 0, max: 99, label: "The numbers", hint: "values takes from 2 to 8 numbers between 0 and 99, separated by commas." }]}
+/>
+
+The second says how far apart two groups are. `a` and `b` are lists of places in the table. The two `for` take all the pairs, then `link` decides what to do with them.
+
+<CodePanel demo="codice" title="The distance between two groups" source={model} region="gap" symbols={{ distance: "d" }} />
+
+The third compares each group with those after it and keeps the nearest pair. `<` and not `<=`: in a tie the first one found wins.
+
+<CodePanel demo="codice" title="The two nearest groups" source={model} region="closest" />
+
+The last one repeats. It records the join, takes the two groups off the list and puts the joined one at the end. It goes on as long as there is more than one.
+
+<CodePanel demo="codice" title="All the way up" source={model} region="climb" />
+
+<Demo id="codice" title="Five numbers, four joins">
+Change the numbers in the code box, or the rule down here.
+</Demo>
+
+## Exercises
+
+<Exercise
+  id="two" kind="choice"
+  options={[
+    { id: "yes", text: "Yes: the tree says there are two groups", why: "The tree can always be built, and there is always a last join: even with points scattered at random." },
+    { id: "gap", text: "It depends on how high the last bracket is compared with the others", right: true },
+    { id: "number", text: "No: there must be at least three groups", why: "The number of groups can be anything, even one." },
+  ]}
+>
+A friend shows you a dendrogram: “see, there are two branches at the top, so there are two groups”. Is that right?
+
+  <p slot="explain">There are always two branches at the top. What counts is the jump: if the last join is at 9.1 and the one before at 8.8, the two groups are no more separate than many others.</p>
+</Exercise>
+
+<Exercise
+  id="choose" kind="choice"
+  options={[
+    { id: "big", text: "Two million customers, to be divided into 5 groups", why: "There would be two trillion pairs. This calls for k-means." },
+    { id: "species", text: "Forty plant species, of which you only know how similar each two are", right: true },
+    { id: "new", text: "Saying which group each new customer belongs to", why: "The tree describes the cases it has: for a new one there is no ready rule. K-means looks at the nearest centre." },
+  ]}
+>
+When is hierarchical clustering a good choice?
+
+  <p slot="explain">Few cases, any kind of distance, and a tree that is already an answer: you see who is related to whom, at every level.</p>
+</Exercise>
+
+## Technical sheet
+
+| Item | Hierarchical clustering |
+| --- | --- |
+| Assumptions | The chosen distance measures the similarity that matters. Each linkage adds its own: Ward wants compact groups, “nearest” wants groups without bridges |
+| Objective | At each step, join the nearest pair of groups. No total is made smallest at the end |
+| Cost | Memory for all the pairs, n × (n − 1) / 2. If the points double, the time becomes at least four times as long |
+| Guarantees | It always stops, after n − 1 joins, and with no draws. The division may not be the best |
+| Hyperparameters | The distance, the linkage, the height of the cut |
+| When it fails | Many points; bridges between the groups with “nearest”; many equal distances, which leave the decision to the order of the rows |
+
+## In practice
+
+<InPractice checked="2026-12-24">
+
+<Library name="Ward, Hierarchical Grouping to Optimize an Objective Function" url="https://doi.org/10.1080/01621459.1963.10500845" kind="founding" task="The rule that bears his name. 1963.">
+
+At each step, join the pair that makes the sum of the squares grow least.
+
+</Library>
+
+<Library name="Johnson, Hierarchical clustering schemes" url="https://doi.org/10.1007/BF02289588" kind="founding" task="The “nearest” and “farthest” rules. 1967.">
+
+It shows that a tree of joins and a certain family of distances are the same thing, written in two ways.
+
+</Library>
+
+<Library name="SciPy" url="https://docs.scipy.org/doc/scipy/reference/generated/scipy.cluster.hierarchy.linkage.html" kind="today" status="active" version="1.18.1" task="The tree, the cut and the drawing, in Python.">
+
+`linkage` makes the joins, `fcluster` cuts, `dendrogram` draws. It also takes a ready-made table of distances, like that of the languages.
+
+</Library>
+
+<Library name="scikit-learn" url="https://scikit-learn.org/stable/modules/generated/sklearn.cluster.AgglomerativeClustering.html" kind="today" status="active" version="1.10.0" task="The same method, with the names of the other models.">
+
+It can also join only points declared to be neighbours, for example pixels that touch: that way there is much less to calculate.
+
+</Library>
+
+The twelve penguins, with SciPy and scikit-learn.
+
+```python
+from scipy.cluster.hierarchy import fcluster, linkage
+from sklearn.cluster import AgglomerativeClustering
+
+x = [[187, 36], [190, 39], [195, 36], [185, 39], [193, 35], [217, 46],
+     [218, 48], [230, 52], [212, 49], [228, 56], [221, 48], [228, 51]]
+
+joins = linkage(x, method="average")
+print(joins[-3:, 2].round(2))                       # [ 7.38 13.09 34.7 ]
+print(fcluster(joins, t=3, criterion="maxclust"))   # [1 1 1 1 1 3 3 2 3 2 3 2]
+print(fcluster(joins, t=20, criterion="distance"))  # [1 1 1 1 1 2 2 2 2 2 2 2]
+
+ward = AgglomerativeClustering(n_clusters=3, linkage="ward")
+print(ward.fit_predict(x))                          # [0 0 0 0 0 1 1 2 1 2 1 2]
+```
+
+The code does not run on this page. We ran it on 24 December 2026 with SciPy 1.18.1, scikit-learn 1.10.0 and Python 3.13. The numbers of the groups are only names: what counts is who is with whom.
+
+<Deepen title="How to avoid doing all the calculations again">
+
+Our code, at each step, calculates the distance between all the groups again. It is clear, but slow. In 1967 Lance and Williams noticed that there is no need to go back to the points. When A and B join, the distance from another group C can be found from the ones you already have.
+
+With “nearest” it is the smaller of A’s and B’s. With “farthest” it is the larger. With “average” you take the mean of the two, giving each the weight of its number of points. Ward has its own formula too, with the squares.
+
+Real libraries use this shortcut, and others. So do the animations with all the penguins: that is why they answer at once.
+
+</Deepen>
+
+<Deepen title="What the height measures with Ward">
+
+When two groups join, the k-means total grows. It grows by n × m / (n + m) × d², where n and m are the points of the two groups and d is the distance between their centres. Two large groups far apart cost a lot, a single point near a group costs little.
+
+In the tree the height is not this number but the root of its double: with just two points it is the usual distance again. That is why Ward’s heights are larger than those of the other linkages, and cannot be compared with them.
+
+</Deepen>
+
+</InPractice>
+
+## Where it comes from, where it leads
+
+Hierarchical clustering removes one choice at the start, how many groups, and puts two in its place: how to measure the distance between groups and where to cut. The gain is that you can see them. The tree also shows what a single division hides, that is the groups inside the groups.
+
+Trees like these spread with biology, to put living things in order, and they are still used there: for example to place side by side the genes that switch on together. Be careful, though, not to read them as family trees. They say who resembles whom, not who descends from whom.
+
+### How the method evolves
+
+The “nearest” rule could follow a strip, but a thin bridge was enough to fool it. The idea can be saved: before joining, ask that there be enough company around the points. A bridge of a few points does not pass the test, a crowded strip does. That is DBSCAN, and its heir HDBSCAN builds a tree just like this one.

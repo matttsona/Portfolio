@@ -77,6 +77,9 @@ intro:
         knn:
           it: "Guarda i casi più simili già visti e risponde come loro."
           en: "It looks at the most similar cases already seen and answers as they do."
+        quattro-classificatori:
+          it: "Non è un metodo nuovo: sono quattro, messi alla prova sugli stessi messaggi."
+          en: "It is not a new method: it is four of them, tried on the same messages."
     - title: { it: "Quali stanno insieme?", en: "Which ones belong together?" }
       text:
         it: "Qui nessuno ha scritto la risposta giusta sugli esempi: i gruppi vanno scoperti. Si chiama clustering."
@@ -85,9 +88,21 @@ intro:
         k-means:
           it: "Divide i casi in gruppi, ognuno intorno a un centro. Quanti gruppi, lo scegli tu."
           en: "It splits the cases into groups, each around a centre. How many groups is up to you."
+        clustering-gerarchico:
+          it: "Unisce i gruppi più vicini e disegna un albero. Quanti gruppi, lo scegli alla fine."
+          en: "It joins the nearest groups and draws a tree. How many groups is chosen at the end."
+        dbscan:
+          it: "Cerca le zone affollate, di qualsiasi forma. Chi sta da solo resta fuori."
+          en: "It looks for crowded areas, of any shape. Whoever is alone stays out."
+        misture-gaussiane:
+          it: "Ogni gruppo è una campana. Di ogni caso dice quanto appartiene a ciascuna, in percentuale."
+          en: "Each group is a bell. Of each case it says how much it belongs to each, as a percentage."
+        quattro-clustering:
+          it: "Non è un metodo nuovo: sono quattro, messi alla prova sugli stessi punti."
+          en: "It is not a new method: it is four of them, tried on the same points."
   later:
-    it: "Arriveranno anche le macchine a vettori di supporto (SVM), altri modi di trovare gruppi e i confronti fra metodi sugli stessi dati."
-    en: "Support vector machines (SVM), other ways to find groups and comparisons between methods on the same data are on their way too."
+    it: "Arriveranno anche le macchine a vettori di supporto (SVM), i modi di ridurre molte colonne a poche e altri confronti sugli stessi dati."
+    en: "Support vector machines (SVM), ways to reduce many columns to a few and more comparisons on the same data are on their way too."
   start:
     it: "Dalla prima lezione, in ordine. Prima conviene aver letto nei Fondamenti «Che cos’è un modello» e «Valutare un modello»: qui si danno per noti."
     en: "From the first lesson, in order. It is best to have read “What a model is” and “Evaluating a model” in the Foundations first: here they are taken as known."
@@ -101,4 +116,9 @@ lessons:
   - naive-bayes
   - regressione-logistica
   - knn
+  - quattro-classificatori
   - k-means
+  - clustering-gerarchico
+  - dbscan
+  - misture-gaussiane
+  - quattro-clustering

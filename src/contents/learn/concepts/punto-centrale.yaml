@@ -1,0 +1,7 @@
+name:
+  it: Punto centrale
+  en: Core point
+reminder:
+  it: "In DBSCAN, un punto che ha intorno, entro il raggio scelto, abbastanza altri punti. Solo i punti centrali fanno crescere un gruppo."
+  en: "In DBSCAN, a point with enough other points around it, within the chosen radius. Only core points make a group grow."
+home: dbscan
