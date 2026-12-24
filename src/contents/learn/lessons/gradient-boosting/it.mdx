@@ -158,6 +158,7 @@ Un albero isola i tre spam. La sua foglia non risponde la media dei residui: sic
 La prima riga dice che cosa impara l’albero numero `m`.
 
 <Formula
+  name="Residuo dopo gli alberi precedenti"
   words="Il residuo di un giorno è il valore vero meno la previsione fatta dagli alberi precedenti."
   legend={[
     { symbol: "r", sign: "rᵢ", text: "il residuo del giorno i: il numero che il nuovo albero deve imparare" },
@@ -172,6 +173,7 @@ La prima riga dice che cosa impara l’albero numero `m`.
 La seconda dice come si aggiorna la previsione.
 
 <Formula
+  name="Passo del gradient boosting"
   words="La nuova previsione è quella di prima, più una quota della risposta del nuovo albero."
   legend={[
     { symbol: "Fnew", sign: "Fₘ", text: "si legge «F con m»: la previsione dopo m alberi" },
@@ -299,22 +301,44 @@ Il giorno più caldo dell’addestramento ha 33,4 gradi. Il boosting con la sola
   <p slot="explain">Tutte le soglie stanno fra i valori visti. A 34 e a 45 gradi un giorno risponde «sì» alle stesse domande, finisce nelle stesse foglie e riceve lo stesso numero.</p>
 </Exercise>
 
-## Quando usarlo
+## Costi e limiti
 
-Conviene quando:
+<Sheet>
 
-- i dati sono in tabella, con colonne di tipo diverso e almeno qualche centinaio di righe;
-- le colonne contano in combinazione, e la relazione curva o ha dei salti;
-- un errore più basso vale il tempo di provare le impostazioni.
+| Voce | Gradient boosting |
+| --- | --- |
+| Ipotesi | Nessuna forma della relazione. Ma i giorni nuovi devono somigliare a quelli visti: tutte le soglie stanno fra i valori dell’addestramento |
+| Obiettivo | La somma dei quadrati dei residui, abbassata un albero alla volta. Può essere anche un altro errore |
+| Tempo | A ogni livello di domande, <Concept id="notazione-o">O(alberi × colonne × righe × log righe)</Concept>. Il logaritmo viene dal mettere in ordine i valori a ogni domanda: se prima si raggruppano in intervalli, sparisce. Qui 94 alberi di 4 livelli, su 7 colonne e 212 giorni, guardano al massimo 94 × 4 × 7 × 212 = 557.984 valori. Per rispondere bastano 94 × 4 = 376 domande |
+| Memoria | La fila degli alberi: qui 1172 domande, e con il doppio degli alberi circa il doppio. Per imparare servono anche tutti i dati: 212 × 7 = 1484 valori, di 8 byte l’uno, o di 1 byte se sono raggruppati in al massimo 255 intervalli |
+| Garanzie | Con una quota fra 0 e 1 l’errore sui giorni visti non sale mai. Sui giorni nuovi non c’è nessuna garanzia: per questo se ne tengono da parte alcuni |
+| Iperparametri | La quota (qui 0,1), le domande in fila (4) e quando fermarsi (94 alberi, con una pazienza di 50) |
 
-Meglio altro quando:
+<Fragment slot="for">
 
-- devi spiegare la risposta su un foglio: il nostro modello ha 94 alberi e 1172 domande. Un albero solo o una retta si leggono;
-- devi andare oltre i valori visti, per esempio in avanti nel tempo;
-- hai poche decine di righe, o poco tempo per regolare. Una foresta perdona di più: non c’è un numero di alberi oltre il quale peggiora;
-- i dati sono immagini, suoni o testi. Un pixel da solo non dice quasi niente, e le domande su una colonna alla volta non trovano un gatto.
+- È fatto per le tabelle: colonne di tipo diverso, che contano in combinazione, con curve e salti. Con almeno qualche centinaio di righe è spesso il più preciso. Qui batte la foresta 69 volte su 100.
+- Cambi l’errore, e l’algoritmo resta lo stesso: può prevedere una quantità, una <Concept id="mediana">mediana</Concept> o una probabilità.
+- Il modello finito è piccolo, perché gli alberi sono bassi: 1172 domande. La foresta del confronto ne ha 13.328.
+- Dice quali colonne contano, con l’<Concept id="importanza-delle-caratteristiche">importanza delle caratteristiche</Concept>. L’avvertenza è quella della foresta: importante per il modello non vuol dire causa.
 
-Anche qui puoi chiedere quali colonne contano, con l’<Concept id="importanza-delle-caratteristiche">importanza delle caratteristiche</Concept>. Le avvertenze sono quelle della foresta: importante per il modello non vuol dire causa.
+</Fragment>
+<Fragment slot="against">
+
+- Va regolato. Quota, domande in fila e numero di alberi dipendono l’uno dall’altro: qui abbiamo provato 15 coppie, e servono giorni tenuti da parte per scegliere.
+- Una retta o un albero solo si leggono su un foglio, questo no. Ogni albero corregge quelli prima di lui: preso da solo non vuol dire niente.
+- Gli alberi crescono in fila, perché ognuno aspetta i residui del precedente. Più processori accelerano il singolo albero, non la fila.
+- Insegue anche i dati sbagliati. Se un giorno è registrato con dieci volte le sue bici, il suo residuo è enorme, e gli alberi seguenti si occupano soprattutto di lui. La distanza semplice, al posto del quadrato, ne risente meno.
+
+</Fragment>
+<Fragment slot="fails">
+
+- Troppi alberi: finita la parte regolare imparano il caso, e l’errore sui giorni nuovi risale. Ci si ferma al punto più basso in validazione.
+- Valori mai visti, per esempio più avanti nel tempo: oltre l’ultima soglia la risposta è sempre la stessa. Si provano i modelli in ordine di tempo, e fra loro anche una <Concept id="regressione-lineare">retta</Concept>.
+- Poche decine di righe: la scelta di quando fermarsi dipende da troppo pochi giorni. Una <Concept id="foresta-casuale">foresta</Concept> perdona di più, perché non ha un numero di alberi oltre il quale peggiora.
+- Immagini, suoni o testi: un pixel da solo non dice quasi niente, e le domande su una colonna alla volta non trovano un gatto. Lì si usano le reti neurali.
+
+</Fragment>
+</Sheet>
 
 <Exercise
   id="tool" kind="choice"
