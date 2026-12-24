@@ -12,6 +12,42 @@ explains:
   - disuguaglianza-di-hoeffding
   - divario-di-generalizzazione
   - apprendimento-pac
+terms:
+  errore-vero:
+    name:
+      it: Errore vero
+      en: True error
+    definition:
+      it: "La quota di casi che una regola sbaglia fra tutti quelli su cui la si può usare, anche i mai visti. Di solito non si può contare."
+      en: "The share of cases a rule gets wrong among all those it can be used on, including the ones never seen. Usually it cannot be counted."
+  campione:
+    name:
+      it: Campione
+      en: Sample
+    definition:
+      it: "Gli esempi che hai, presi a caso fra tutti i casi possibili."
+      en: "The examples you have, taken at random among all the possible cases."
+  errore-visto:
+    name:
+      it: Errore visto
+      en: Error seen
+    definition:
+      it: "La quota di casi che una regola sbaglia nel campione. Cambia da un campione all’altro."
+      en: "The share of cases a rule gets wrong in the sample. It changes from one sample to another."
+  distribuzione-binomiale:
+    name:
+      it: Distribuzione binomiale
+      en: Binomial distribution
+    definition:
+      it: "Quanto è probabile che una cosa accada 0, 1, 2… n volte in n prove, quando in ogni prova ha la stessa probabilità."
+      en: "How likely it is that something happens 0, 1, 2… n times in n trials, when it has the same probability in each trial."
+  disuguaglianza-di-boole:
+    name:
+      it: Disuguaglianza di Boole
+      en: Boole’s inequality
+    definition:
+      it: "La probabilità che accada almeno una fra tante cose non supera la somma delle loro probabilità."
+      en: "The probability that at least one of many things happens is no larger than the sum of their probabilities."
 needs:
   - valutare-un-modello
   - distribuzioni
@@ -19,5 +55,33 @@ sources:
   - title: "Probability Inequalities for Sums of Bounded Random Variables (Hoeffding, 1963)"
     url: https://doi.org/10.1080/01621459.1963.10500830
     kind: paper
+    checked: 2026-12-24
+  - title: "A Theory of the Learnable (Valiant, 1984)"
+    url: https://doi.org/10.1145/1968.1972
+    kind: paper
+    checked: 2026-12-24
+  - title: "Learning From Data, online course (Abu-Mostafa, Caltech)"
+    url: https://work.caltech.edu/telecourse.html
+    kind: course
+    checked: 2026-12-24
+  - title: "Do ImageNet Classifiers Generalize to ImageNet? (Recht and others, 2019)"
+    url: https://arxiv.org/abs/1902.10811
+    kind: paper
+    checked: 2026-12-24
+  - title: "Understanding Deep Learning Requires Rethinking Generalization (Zhang and others, 2017)"
+    url: https://arxiv.org/abs/1611.03530
+    kind: paper
+    checked: 2026-12-24
+  - title: "Mining High-Speed Data Streams (Domingos, Hulten, 2000)"
+    url: https://doi.org/10.1145/347090.347107
+    kind: paper
+    checked: 2026-12-24
+  - title: "palmerpenguins (Horst, Hill, Gorman)"
+    url: https://github.com/allisonhorst/palmerpenguins/blob/main/inst/extdata/penguins.csv
+    kind: dataset
+    checked: 2026-12-24
+  - title: "Seoul Bike Sharing Demand (Easwaramoorthy), UCI Machine Learning Repository"
+    url: https://doi.org/10.24432/C5F62R
+    kind: dataset
     checked: 2026-12-24
 checked: 2026-12-24

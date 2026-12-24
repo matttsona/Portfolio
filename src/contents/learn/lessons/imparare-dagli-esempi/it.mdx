@@ -1,46 +1,453 @@
 import model from "./model.ts?raw";
 
-Bozza.
+Una regola ha indovinato 18 dei 20 casi che hai. Quelli su cui la userai sono milioni, e non li ha visti nessuno. Che cosa dicono quei 20 di tutti gli altri? In questa lezione impari a rispondere con un numero, e a riconoscere quando la risposta non vale.
 
-## Prova
+## Un barattolo che non si può aprire
 
-<Term id="dati-iid">dati-iid</Term>
+Immagina un barattolo con una pallina per ogni caso del mondo: ogni messaggio che arriverà, ogni pinguino che qualcuno misurerà. La pallina è piena se su quel caso la regola sbaglia, vuota se indovina.
 
-<Term id="disuguaglianza-di-hoeffding">disuguaglianza-di-hoeffding</Term>
+La quota di palline piene in tutto il barattolo è l’<Term id="errore-vero">errore vero</Term> della regola. Non puoi contarlo, perché il barattolo è troppo grande. Puoi però pescare una manciata a occhi chiusi, cioè un <Term id="campione">campione</Term>. La quota di piene nella manciata è l’<Term id="errore-visto">errore visto</Term>.
 
-<Term id="divario-di-generalizzazione">divario-di-generalizzazione</Term>
-
-<Term id="apprendimento-pac">apprendimento-pac</Term>
-
-<Demo id="barattolo" title="barattolo">
-Testo.
+<Demo id="barattolo" title="Una manciata dopo l’altra">
+Premi «Avvia»: a ogni passo si pescano altre manciate, ognuna dal barattolo intero. In alto vedi l’ultima. Sotto, ogni punto è una manciata, messa sulla sua quota di palline piene. Poi cambia quante palline peschi.
 </Demo>
 
-<Demo id="rari" title="rari" manual>
-Testo.
+Con 10 palline le cento manciate vanno da 0% a 80%: una manciata così può dire quasi qualsiasi cosa. Con 100 palline vanno da 21% a 46%, con 1000 da 30,6% a 37,1%. Più una manciata è grande, più somiglia al barattolo.
+
+<Exercise id="hidden" kind="number" answer={34} tolerance={2} unit="%">
+Nel barattolo da 10 mila palline, quante sono piene? Usa le manciate grandi e dai la quota in percentuale.
+
+  <p slot="explain">Sono piene 34 palline su 100. Le manciate da 1000 si ammucchiano lì attorno, e la più lontana sbaglia di 3,4 punti.</p>
+</Exercise>
+
+Ora metti nel barattolo un miliardo di palline. Le manciate si comportano allo stesso modo. Con 100 palline la quota vista si allontana dalla vera di più di 10 punti percentuali nel 2,5% dei casi se il barattolo è piccolo, nel 2,6% se è enorme. Conta quante palline peschi, non quante ne restano. Per sapere se la minestra è salata basta un cucchiaio, che la pentola sia per due o per duecento. Purché sia mescolata: ci torniamo.
+
+<Exercise
+  id="town" kind="choice"
+  options={[
+    { id: "share", text: "Quello della città: ha sentito una persona su 50", why: "La parte della popolazione che hai sentito quasi non conta. Conta quante persone hai sentito, e sono 1000 in tutti e due i casi." },
+    { id: "same", text: "Più o meno uguali", right: true },
+    { id: "none", text: "Nel paese 1000 persone sono troppo poche per dire qualcosa", why: "È la sensazione di tutti, ma il barattolo da un miliardo la smentisce: una manciata da 1000 sbaglia di pochi punti." },
+  ]}
+>
+Un sondaggio sente 1000 persone prese a caso in una città di 50.000 abitanti. Un altro ne sente 1000, prese a caso, in un paese di 60 milioni. Quale è più preciso?
+
+  <p slot="explain">Le due manciate sono grandi uguali, quindi sbagliano uguale. Il difficile di un sondaggio nazionale è un’altra cosa: prendere davvero a caso.</p>
+</Exercise>
+
+## Quanto è raro un campione che inganna
+
+Una manciata può ingannare. Mettiamoci d’accordo su che cosa vuol dire. Un campione inganna quando l’errore visto è lontano da quello vero più di una distanza che decidi tu. Quella distanza si scrive ε, la lettera greca epsilon.
+
+Se l’errore vero si conosce, i campioni che ingannano si possono contare esattamente, senza pescare niente.
+
+<Demo id="rari" title="I campioni che ingannano" manual>
+Ogni colonna è un errore che il campione può mostrare, alta quanto è probabile. Trascina uno dei due confini tratteggiati, oppure usa i cursori. Le colonne piene, fuori dai confini, sono i campioni che ingannano.
 </Demo>
 
-<Demo id="folla" title="folla">
-Testo.
-</Demo>
+La barra «davvero» è il conto esatto. Per farlo serve l’errore vero, proprio il numero che non hai. Prova a spostarlo: la barra «davvero» cambia, la barra «promessa» no. La promessa viene da una formula che l’errore vero non lo chiede. È la <Term id="disuguaglianza-di-hoeffding">disuguaglianza di Hoeffding</Term>, del 1963.
 
-<Demo id="prezzo" title="prezzo" manual>
-Testo.
-</Demo>
+<Formula
+  name="Disuguaglianza di Hoeffding"
+  words="La probabilità che l’errore visto sia lontano da quello vero più di ε è al massimo 2 per e elevato a meno 2 n ε al quadrato."
+  legend={[
+    { symbol: "seen", sign: "p̂", text: "l’errore visto; il cappello vuol dire «stimato»" },
+    { symbol: "true", sign: "p", text: "l’errore vero" },
+    { symbol: "gap", sign: "ε", text: "la distanza tollerata: 0,1 vuol dire 10 punti" },
+    { symbol: "n", sign: "n", text: "quanti esempi ci sono nel campione" },
+    { symbol: "chance", sign: "P( )", text: "la probabilità di quello che c’è fra parentesi" },
+    { symbol: "e", sign: "e", text: "un numero fisso, circa 2,718" },
+  ]}
+>
+  <math display="block"><mi data-symbol="chance">P</mi><mo stretchy="false">(</mo><mo stretchy="false">|</mo><mrow data-symbol="seen"><mover><mi>p</mi><mo>^</mo></mover></mrow><mo>−</mo><mi data-symbol="true">p</mi><mo stretchy="false">|</mo><mo>&gt;</mo><mi data-symbol="gap">ε</mi><mo stretchy="false">)</mo><mo>≤</mo><mn>2</mn><mo>⋅</mo><msup><mi data-symbol="e">e</mi><mrow><mo>−</mo><mn>2</mn><mi data-symbol="n">n</mi><mrow data-symbol="gap"><msup><mi>ε</mi><mn>2</mn></msup></mrow></mrow></msup></math>
+</Formula>
 
-<Demo id="pinguini" title="pinguini" manual>
-Testo.
-</Demo>
+Le due barre verticali prendono la distanza senza il segno: troppi errori o troppo pochi, è lo stesso.
 
-<Demo id="giorni" title="giorni" manual>
-Testo.
-</Demo>
+Facciamo il conto con 100 esempi e 10 punti. n ⋅ ε² = 100 × 0,1² = 1. Restano 2 × e⁻² = 2 × 0,135 = 0,27. Al massimo il 27% dei campioni inganna. Se l’errore vero è 50%, davvero sono il 3,5%, quasi otto volte meno. La formula è larga perché deve andare bene per qualsiasi errore vero.
+
+Gli esempi però stanno nell’esponente. Con 200 la promessa scende a 3,7%, con 400 a 0,07%.
+
+<Exercise id="sure" kind="goal" demo="rari" goal="sure">
+Con una distanza di 10 punti, trova quanti esempi servono perché la promessa scenda sotto il 5%.
+
+  <p slot="explain">Con 180 esempi la promessa è 5,5%, con 190 è 4,5%. Spostare l’errore vero non aiuta: nella formula non c’è.</p>
+</Exercise>
+
+<Deepen title="Il conto esatto, una pallina alla volta">
+
+Prima di pescare, la probabilità di avere 0 palline piene è 1. Ogni pallina nuova divide in due ogni possibilità: con probabilità p le piene aumentano di una, con probabilità 1 − p restano quante erano. Dopo n palline hai la probabilità di vederne 0, 1, 2, fino a n. Si chiama <Term id="distribuzione-binomiale">distribuzione binomiale</Term>.
+
+<CodePanel demo="rari" title="Le probabilità di tutti i campioni" source={model} region="chances" symbols={{ share: "true" }} />
+
+Qui ogni pallina è piena con la stessa probabilità, come se dopo averla guardata tu la rimettessi nel barattolo. Se non la rimetti la formula vale lo stesso: Hoeffding lo dimostra nello stesso articolo.
+
+</Deepen>
+
+<Deepen title="Da dove viene la formula">
+
+Guardiamo solo i campioni con troppi errori. Per quelli con troppo pochi il ragionamento è identico, e da lì viene il 2 davanti.
+
+1. Per ogni esempio chiama d la differenza fra quello che succede (1 se la regola sbaglia, 0 se indovina) e p. In media d fa zero. L’errore visto supera p di più di ε quando la somma S delle n differenze supera nε.
+2. Prendi un numero s maggiore di zero. Se S supera nε, allora e<sup>sS</sup> supera e<sup>snε</sup>. Una quantità mai negativa, con media m, può superare un valore a al massimo in una frazione m/a dei casi: se lo facesse più spesso, già quei casi porterebbero la media sopra m. È la disuguaglianza di Markov. Quindi la probabilità cercata è al massimo la media di e<sup>sS</sup> divisa per e<sup>snε</sup>.
+3. e<sup>sS</sup> è il prodotto di n fattori e<sup>sd</sup>, uno per esempio. Se gli esempi sono <Concept id="indipendenza">indipendenti</Concept>, la media del prodotto è il prodotto delle medie. Senza indipendenza la dimostrazione si ferma qui.
+4. La media di un fattore è p ⋅ e<sup>s(1 − p)</sup> + (1 − p) ⋅ e<sup>−sp</sup>, e non supera mai e<sup>s²/8</sup>. Chiama L il suo logaritmo naturale. In s = 0 vale zero ed è piatto. La sua <Concept id="derivata">derivata</Concept> cresce con velocità q(1 − q), dove q è un numero fra 0 e 1: al massimo 1/4, quando q è un mezzo. Una curva che parte piatta da zero e si piega al massimo di 1/4 resta sotto s²/8.
+5. Mettendo insieme, la probabilità è al massimo e<sup>ns²/8 − snε</sup>. L’esponente è più piccolo possibile con s = 4ε, e lì vale 2nε² − 4nε² = −2nε².
+
+</Deepen>
+
+## Quanti esempi servono
+
+Di solito la domanda è al contrario. Hai deciso la distanza che accetti, e quante volte accetti di essere ingannato. Quel rischio si scrive δ, la lettera greca delta. Quanti esempi servono?
+
+- La promessa deve stare sotto il rischio: 2 ⋅ e<sup>−2nε²</sup> ≤ δ.
+- Dividi per 2 e passa al <Concept id="logaritmo-naturale">logaritmo naturale</Concept>, che disfa la potenza di e: −2nε² ≤ ln(δ/2).
+- Cambia segno, e isola n.
+
+<Formula
+  name="Quanti esempi servono"
+  words="Servono almeno tanti esempi quanto il logaritmo naturale di 2 diviso il rischio, diviso 2 volte la distanza al quadrato."
+  legend={[
+    { symbol: "n", sign: "n", text: "gli esempi da raccogliere" },
+    { symbol: "risk", sign: "δ", text: "il rischio accettato: 0,05 vuol dire 5 campioni su 100" },
+    { symbol: "gap", sign: "ε", text: "la distanza tollerata" },
+  ]}
+>
+  <math display="block"><mi data-symbol="n">n</mi><mo>≥</mo><mfrac><mrow><mi mathvariant="normal">ln</mi><mo stretchy="false">(</mo><mn>2</mn><mo>/</mo><mi data-symbol="risk">δ</mi><mo stretchy="false">)</mo></mrow><mrow><mn>2</mn><mrow data-symbol="gap"><msup><mi>ε</mi><mn>2</mn></msup></mrow></mrow></mfrac></math>
+</Formula>
+
+Con 5 punti di distanza e un rischio del 5%: ln 40 = 3,689, poi 2 × 0,05² = 0,005, e 3,689 / 0,005 = 737,8. Servono 738 esempi, per una città o per il mondo intero. Nella formula la grandezza del barattolo non c’è.
+
+| Distanza tollerata | Rischio 5% | Rischio 0,5% |
+| --- | --- | --- |
+| 10 punti | 185 esempi | 300 |
+| 5 punti | 738 | 1199 |
+| 1 punto | 18.445 | 29.958 |
+
+Dimezzare la distanza costa quattro volte gli esempi. Dividere il rischio per dieci costa solo il 62% in più.
+
+<Exercise id="twenty" kind="number" answer={47} tolerance={1} unit="esempi">
+Ti basta una distanza di 20 punti, con un rischio del 5%. Quanti esempi servono? Ricorda che ln 40 è 3,689.
+
+  <p slot="explain">2 × 0,2² = 0,08, e 3,689 / 0,08 = 46,1. Gli esempi sono interi, quindi 47. È circa un quarto di 185, perché la distanza è doppia.</p>
+</Exercise>
+
+Spesso gli esempi li hai già, e vuoi sapere quanto può essere lontano l’errore vero. Dalla stessa formula si isola ε, che diventa il margine: la radice quadrata di ln(2/δ) diviso 2n. Qui sotto c’è il codice, con i 20 casi dell’inizio.
 
 <CodePanel
-  demo="codice" title="X" source={model} region="values"
-  params={[{ name: "n", min: 1, max: 2000, whole: true, label: "n", hint: "h" }, { name: "wrong", min: 0, max: 2000, whole: true, label: "w", hint: "h" }, { name: "rules", min: 1, max: 1000000, whole: true, label: "r", hint: "h" }, { name: "risk", min: 0.0001, max: 0.5, label: "d", hint: "h" }]}
+  demo="codice" title="Il tuo campione" source={model} region="values"
+  params={[
+    { name: "n", min: 1, max: 2000, whole: true, label: "Quanti esempi", hint: "In n serve un numero intero da 1 a 2000, non più piccolo di wrong." },
+    { name: "wrong", min: 0, max: 2000, whole: true, label: "Quanti sbagliati", hint: "In wrong serve un numero intero da 0 a n." },
+    { name: "rules", min: 1, max: 1000000, whole: true, label: "Quante regole provate", hint: "In rules serve un numero intero da 1 a 1000000." },
+    { name: "risk", min: 0.001, max: 0.5, label: "Il rischio", hint: "In risk serve un numero da 0.001 a 0.5." },
+  ]}
 />
 
-<Demo id="codice" title="codice" manual>
-Testo.
+<CodePanel demo="codice" title="Il margine" source={model} region="margin" symbols={{ n: "n", risk: "risk", rules: "rules" }} />
+
+<CodePanel demo="codice" title="Fra quanto e quanto" source={model} region="between" />
+
+Per ora `rules` resta a 1. Lo cambiamo fra poco.
+
+<Demo id="codice" title="Che cosa dicono i tuoi casi" manual>
+Cambia i numeri nel riquadro qui sopra. In alto ci sono gli esempi, pieni quelli sbagliati. Sotto, il punto è l’errore visto e la fascia dice dove può stare quello vero.
 </Demo>
+
+Con 2 sbagliati su 20 l’errore visto è 10% e il margine è 30,4 punti. L’errore vero può stare ovunque fra 0% e 40,4%. Ecco la risposta alla domanda iniziale: 18 su 20 bastano per escludere una regola che tira a caso, e a poco altro. Con 100 sbagliati su 1000 l’errore visto è lo stesso, ma la fascia va da 5,7% a 14,3%.
+
+<Exercise
+  id="meaning" kind="choice"
+  options={[
+    { id: "rule", text: "La regola sbaglia 5 volte su 100", why: "Questo è un errore, e l’errore visto è 10%. Il 5% riguarda la fascia, non la regola." },
+    { id: "samples", text: "Su 100 campioni presi così, al massimo 5 danno una fascia che non contiene l’errore vero", right: true },
+    { id: "cases", text: "Il 5% dei casi sta fuori dalla fascia", why: "La fascia parla dell’errore vero, che è un numero solo. I singoli casi non ci stanno né dentro né fuori." },
+  ]}
+>
+«L’errore vero sta fra 0% e 40,4%, con un rischio del 5%.» Che cosa vuol dire quel 5%?
+
+  <p slot="explain">L’errore vero è fisso, anche se non lo conosci. Il caso sta nel campione: ogni campione dà la sua fascia, e la promessa dice quanto spesso la fascia è giusta.</p>
+</Exercise>
+
+## Il migliore di mille
+
+Finora la regola era una, decisa prima di guardare gli esempi. Imparare è diverso: si provano tante regole e si tiene quella che sbaglia meno. Vediamo che cosa succede con una folla che non sa niente.
+
+<Demo id="folla" title="Chi indovina la moneta?">
+Ogni punto è una persona, che ha scritto dieci previsioni a caso. A ogni lancio resta in evidenza chi ne ha indovinate di più. All’ultimo passo il migliore prova con 100 lanci nuovi.
+</Demo>
+
+Nella folla numero 3 una persona su mille indovina tutti e dieci i lanci. Sembra che sappia qualcosa. Poi, su 100 lanci nuovi, ne indovina 47.
+
+Il conto è breve. Per una persona sola, indovinarli tutti ha probabilità 1/1024, cioè 1/2 moltiplicato per sé stesso dieci volte. Che non ci riesca nessuno di mille ha probabilità (1023/1024)¹⁰⁰⁰ = 38%. Nel 62% delle folle, quindi, qualcuno ci riesce.
+
+Ora rileggi la scena: ogni persona è una regola, ogni lancio un esempio. La regola scelta ha zero errori su dieci esempi, e il suo errore vero è 50%. Hoeffding non ha sbagliato: parla di una regola fissata prima. Se scegli dopo aver guardato, vai a cercare proprio la regola che il campione fa sembrare migliore.
+
+La differenza fra l’errore vero e quello visto sugli esempi con cui hai scelto si chiama <Term id="divario-di-generalizzazione">divario di generalizzazione</Term>. Qui è di 50 punti.
+
+<Exercise id="next" kind="number" answer={5} unit="lanci">
+Il migliore ha indovinato 10 lanci su 10. Quanti ne indovinerà, in media, nei prossimi 10?
+
+  <p slot="explain">Cinque, come chiunque. La moneta non sa chi ha vinto, e averlo scelto fra mille non gli ha insegnato niente.</p>
+</Exercise>
+
+## Il prezzo della scelta
+
+Serve una promessa che valga per tutte le regole insieme. Così vale anche per quella che terrai, qualunque sia.
+
+Supponi che ogni regola sia ingannata al massimo dall’1% dei campioni. Quanti campioni ne ingannano almeno una, fra 20? Al massimo 20 × 1% = 20%. Se uno stesso campione inganna più regole sono di meno, di più non possono essere. È la <Term id="disuguaglianza-di-boole">disuguaglianza di Boole</Term>, in inglese «<En>union bound</En>». Si applica così: si moltiplica la promessa per il numero di regole, M.
+
+<Formula
+  name="Hoeffding per M regole"
+  words="La probabilità che almeno una fra M regole sia ingannata di più di ε è al massimo M volte quella di una regola sola."
+  legend={[
+    { symbol: "rules", sign: "M", text: "fra quante regole hai scelto, comprese quelle scartate" },
+    { symbol: "n", sign: "n", text: "gli esempi" },
+    { symbol: "gap", sign: "ε", text: "la distanza tollerata" },
+  ]}
+>
+  <math display="block"><mi>P</mi><mo stretchy="false">(</mo><mtext>almeno una ingannata</mtext><mo stretchy="false">)</mo><mo>≤</mo><mn>2</mn><mo>⋅</mo><mi data-symbol="rules">M</mi><mo>⋅</mo><msup><mi>e</mi><mrow><mo>−</mo><mn>2</mn><mi data-symbol="n">n</mi><mrow data-symbol="gap"><msup><mi>ε</mi><mn>2</mn></msup></mrow></mrow></msup></math>
+</Formula>
+
+Negli esempi che servono, M finisce dentro il logaritmo: ln(2M/δ) / (2ε²). Prova a farlo crescere.
+
+<Demo id="prezzo" title="Quanto costa scegliere" manual>
+Sposta le regole da 1 a un milione. La linea piena è la promessa per tutte le regole, la tratteggiata per una sola. Il punto segna quanti esempi servono per scendere al rischio che accetti.
+</Demo>
+
+Con 5 punti di distanza e un rischio del 5%, per una regola servono 738 esempi, per 1000 ne servono 2120, per un milione 3501. Le regole sono diventate un milione di volte tante, gli esempi nemmeno cinque. Ogni volta che moltiplichi le regole per dieci paghi circa 460 esempi, sempre gli stessi.
+
+Ora torna alla calcolatrice e metti 1000 in `rules`. Il margine passa da 30,4 a 51,5 punti, e l’errore vero può arrivare a 61,5%: peggio che tirare a caso. Gli stessi 18 su 20, scelti fra mille, non dicono quasi niente.
+
+Per questo si tengono da parte i <Concept id="dati-di-test">dati di test</Concept>. Quando li apri la regola è già scelta, quindi M torna a 1. Con 1000 casi di test il margine è di 4,3 punti, qualunque cosa tu abbia fatto prima.
+
+<Exercise id="fifty" kind="number" answer={5} unit="%">
+Hai 50 regole. Ognuna è ingannata al massimo dallo 0,1% dei campioni. Quale quota dei campioni ne inganna almeno una, al massimo?
+
+  <p slot="explain">50 × 0,1% = 5%. Vale anche se le regole si somigliano o dipendono l’una dall’altra: per sommare non serve sapere niente di loro.</p>
+</Exercise>
+
+<Exercise id="budget" kind="goal" demo="prezzo" goal="most">
+Hai 3000 esempi, vuoi 5 punti di distanza e accetti un rischio del 5%. Trova il numero più grande di regole fra cui puoi scegliere.
+
+  <p slot="explain">Con 10.000 regole servono 2580 esempi. Con 100.000 ne servono 3041: 41 di troppo.</p>
+</Exercise>
+
+<Deepen title="Perché basta sommare">
+
+Ecco dieci campioni possibili, ugualmente probabili, e tre regole. I numeri sono inventati. Una croce dice che il campione inganna la regola.
+
+| Campione | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Regola A | × | × |  |  |  |  |  |  |  |  |
+| Regola B |  | × | × | × |  |  |  |  |  |  |
+| Regola C |  |  |  | × |  |  |  |  | × |  |
+
+Le croci sono 2 + 3 + 2 = 7. Le colonne con almeno una croce sono 5: la 1, la 2, la 3, la 4 e la 9. Ogni colonna segnata contiene almeno una croce, quindi le colonne segnate non possono essere più delle croci. Diviso per i dieci campioni: la probabilità che almeno una regola sia ingannata non supera la somma delle probabilità. Con campioni non ugualmente probabili si sommano i loro pesi, e il ragionamento non cambia.
+
+</Deepen>
+
+## Alla prova sui pinguini
+
+Riprendi le soglie della lezione <LessonTitle id="che-cos-e-un-modello" />: da una certa lunghezza della pinna in su rispondi papua, sotto rispondi Adelia. Le soglie in gara sono 64, una per millimetro, da 170 a 233 mm. I pinguini misurati sono 274. Per una volta facciamo finta che siano tutti i pinguini che esistono: così l’errore vero si può contare, e si vede se la promessa tiene. Ogni campione è sorteggiato fra loro, e lo stesso pinguino può uscire più volte.
+
+<Demo id="pinguini" title="La soglia scelta, e quello che promette" manual>
+La trama è la fascia dove la promessa aspetta la linea tratteggiata, per tutte le 64 soglie insieme. Il cerchio vuoto è la soglia scelta, con il suo errore visto; il punto pieno è il suo errore vero. Aumenta i pinguini, poi cambia sorteggio.
+</Demo>
+
+Abbiamo ripetuto il sorteggio 1000 volte per ogni grandezza del campione. Con un rischio del 5% la promessa può fallire al massimo 50 volte.
+
+| Pinguini nel campione | Distanza promessa | Distanza più grande fra le 64, in 950 sorteggi su 1000 | Divario della soglia scelta, in media | Promesse fallite |
+| --- | --- | --- | --- | --- |
+| 10 | 62,6 punti | fino a 39,3 | 8,5 | 0 |
+| 100 | 19,8 | fino a 13,0 | 0,9 | 1 |
+| 1000 | 6,3 | fino a 3,9 | 0,1 | 1 |
+
+Il divario si chiude, e la promessa tiene. È anche larga: dice una distanza circa una volta e mezza quella vera, e quindi chiede più del doppio degli esempi necessari. I motivi sono due. Hoeffding si prepara al caso peggiore, un errore vero del 50%, e qui molti sono più piccoli. E la somma conta più volte gli stessi campioni: le soglie 205 e 206 mm rispondono diversamente per un pinguino solo, quindi le ingannano quasi gli stessi sorteggi.
+
+<Exercise id="fooled" kind="goal" demo="pinguini" goal="fooled">
+Trova un sorteggio, da tutte e tre le isole, in cui la soglia scelta ha zero errori visti ma un errore vero sopra il 10%.
+
+  <p slot="explain">Con 10 pinguini ce ne sono sette su venti. Nel sorteggio 6 vince la soglia di 191 mm: nessun errore sui dieci, 24,5% su tutti. Fra quei dieci mancavano gli Adelia con le pinne lunghe.</p>
+</Exercise>
+
+## Una promessa a due condizioni
+
+Metti insieme i pezzi. Con probabilità almeno 1 − δ, la regola scelta è vicina alla migliore possibile, a meno di una distanza che decidi tu. Se per qualsiasi distanza e qualsiasi rischio esiste un numero di esempi che basta, uguale per ogni fonte di dati, si parla di <Term id="apprendimento-pac">apprendimento PAC</Term>, dall’inglese «<En>probably approximately correct</En>»: probabilmente, approssimativamente corretto. L’idea è di Leslie Valiant, del 1984. Con un numero finito di regole gli esempi che bastano ci sono sempre: li hai appena calcolati.
+
+La promessa però ha due condizioni.
+
+- Gli esempi sono indipendenti: uno non dice niente sul prossimo.
+- Vengono tutti dalla stessa fonte, quella su cui userai la regola.
+
+Esempi così si chiamano <Term id="dati-iid">dati indipendenti e della stessa fonte</Term>, in breve i.i.d., dall’inglese «<En>independent and identically distributed</En>». È la minestra mescolata.
+
+Rompiamo la seconda condizione. Torna ai pinguini, portali a 1000 e scegli «Torgersen». Su quell’isola ci sono solo Adelia. La soglia scelta non sbaglia mai sul campione, ma il suo errore vero è 8,8%, e la promessa era di 6,3 punti. Altri esempi non aiutano: vengono da un altro barattolo.
+
+Per rompere la prima bastano i giorni di fila. Da dicembre 2017 a novembre 2018 il servizio di biciclette di Seoul ha contato i noleggi di ogni giorno. Una regola pigra dice ogni mattina: oggi almeno 10.000 noleggi. In un anno sbaglia 117 giorni su 352, il 33%. Tu hai 30 giorni per giudicarla.
+
+<Demo id="giorni" title="Trenta giorni per giudicare" manual>
+Ogni segno è un giorno; i 13 posti vuoti sono giorni in cui il servizio si è fermato, almeno per qualche ora. Trascina la fascia sul calendario, oppure usa il cursore. In basso vedi dove cadono tutti i gruppi di 30 giorni. Poi scegli «a sorte».
+</Demo>
+
+Con 30 esempi e un rischio del 5% il margine è di 24,8 punti. Su 1000 gruppi di giorni presi a sorte non ne esce nessuno. Dei 323 gruppi di giorni di fila ne escono 215, due su tre. La formula è giusta, gli esempi no: d’inverno un giorno con pochi noleggi ne annuncia un altro. Trenta giorni di gennaio somigliano a un esempio solo, visto trenta volte.
+
+<Exercise id="perfect" kind="goal" demo="giorni" goal="perfect">
+Trova 30 giorni di fila in cui la regola non sbaglia mai.
+
+  <p slot="explain">Per esempio dal 22 maggio al 20 giugno. Chi l’avesse provata solo in quei giorni la direbbe perfetta. Da dicembre a febbraio, invece, sbaglia sempre.</p>
+</Exercise>
+
+<Deepen title="Perché la regola scelta è quasi la migliore">
+
+Supponi che il campione non inganni nessuna regola: per tutte, errore visto e vero distano al massimo ε. Chiama A la regola che ha vinto sul campione, e B quella con l’errore vero più piccolo.
+
+- L’errore vero di A è al massimo il suo errore visto più ε.
+- L’errore visto di A non supera quello di B, perché ha vinto A.
+- L’errore visto di B è al massimo il suo errore vero più ε.
+
+In fila: A sbaglia al massimo 2ε più di B. Se vuoi arrivare a 5 punti dalla migliore, devi quindi chiedere ε = 2,5 punti.
+
+</Deepen>
+
+## Che cosa resta fuori
+
+La formula conta le regole. Se sono infinite, il conto si ferma. Le nostre soglie erano 64 perché ne abbiamo messa una per millimetro, ma una soglia può essere un numero qualsiasi.
+
+Con i modelli grandi il conto si può fare, e non dice niente. Una rete neurale è un modello con tantissimi numeri da scegliere, i pesi. Con un milione di pesi da 32 bit le reti possibili sono 2<sup>32.000.000</sup>, e il logaritmo naturale di quel numero è circa 22 milioni. Per 5 punti di distanza servirebbero 4,4 miliardi di esempi. Con un milione di esempi il margine è 333 punti, ma un errore non può superare 100.
+
+Eppure reti così funzionano anche su dati nuovi. Un esperimento del 2017 mostra quanto è difficile spiegarlo: reti dello stesso tipo imparano senza fatica anche etichette assegnate a caso, dove da imparare non c’è niente ([Zhang e altri](https://arxiv.org/abs/1611.03530)). Perché con i dati veri vadano bene è una domanda su cui si lavora ancora.
+
+## Esercizi
+
+<Exercise
+  id="boast" kind="choice"
+  options={[
+    { id: "first", text: "Della prima", right: true },
+    { id: "second", text: "Della seconda: ha battuto altre 999 regole", why: "Fra 1000 regole che tirano a caso ce n’è una con almeno 18 su 20 in 18 folle su 100. Aver battuto le altre non è una prova." },
+    { id: "equal", text: "Di tutte e due allo stesso modo: 18 su 20 è 18 su 20", why: "I numeri visti sono uguali, i margini no: 30,4 punti contro 51,5." },
+  ]}
+>
+Due regole hanno indovinato 18 casi su 20. La prima è stata scritta da un esperto, prima di vedere i casi. La seconda è la migliore di 1000, scelta su quegli stessi 20. Di quale ti fidi di più?
+
+  <p slot="explain">Per la prima M è 1, e l’errore vero è al massimo 40,4%. Per la seconda M è 1000, e può arrivare a 61,5%. Conta come è stata scelta, non solo il risultato.</p>
+</Exercise>
+
+<Exercise
+  id="wood" kind="choice"
+  options={[
+    { id: "more", text: "Altre 5000 foto dallo stesso bosco", why: "Il margine si stringe attorno all’errore in quel bosco. Degli altri boschi continui a non sapere niente." },
+    { id: "elsewhere", text: "500 foto, prese in tanti boschi diversi", right: true },
+    { id: "rules", text: "Provare più regole sulle foto che ho", why: "Più regole allargano il margine, e le foto restano di un bosco solo." },
+  ]}
+>
+Hai 5000 foto di funghi, tutte dello stesso bosco. La regola che riconosce i velenosi andrà usata in tutta Italia. Di che cosa hai più bisogno?
+
+  <p slot="explain">Manca la seconda condizione: gli esempi vengono da un’altra fonte. Meno foto, ma prese dove la regola verrà usata, dicono di più. Ogni foto poi deve portare un fungo nuovo, non lo stesso da un’altra angolazione: quella è la prima condizione.</p>
+</Exercise>
+
+## Costi e limiti
+
+<Sheet>
+
+| Voce | Hoeffding per M regole |
+| --- | --- |
+| Ipotesi | Esempi i.i.d., presi dove userai la regola. Regole decise prima di guardarli |
+| Obiettivo | Un margine valido per tutte le regole insieme, salvo un rischio δ |
+| Tempo | La formula: <Concept id="notazione-o">O(1)</Concept>, un logaritmo e una radice. Scegliere la regola: O(regole × esempi). Per 64 soglie e 100 pinguini sono 6400 risposte |
+| Memoria | O(regole): un contatore di sbagli per regola, qui 64 numeri. Gli esempi si possono guardare uno alla volta |
+| Garanzie | Valgono per ogni n, per ogni errore vero e per ogni tipo di regola, se le ipotesi sono vere |
+| Iperparametri | Distanza ε, rischio δ ed esempi n: ne scegli due, il terzo esce dal conto |
+
+<Fragment slot="for">
+
+- Non chiede niente dell’errore vero, né di come sono fatti i casi.
+- Dice quanti esempi raccogliere prima di cominciare.
+- Anche con milioni di regole il conto cresce poco: M sta dentro un logaritmo.
+
+</Fragment>
+<Fragment slot="against">
+
+- È larga: sui pinguini chiede più del doppio degli esempi necessari.
+- Per una regola sola ci sono fasce più strette, come quella che trovi in «In pratica».
+- Dice che l’errore visto è vicino a quello vero, non che sia piccolo.
+
+</Fragment>
+<Fragment slot="fails">
+
+- Esempi presi in un altro posto o in un altro periodo: il margine riguarda quelli, non i casi che ti interessano. Raccoglili dove userai la regola.
+- Esempi legati fra loro, come giorni di fila o foto dello stesso animale: valgono come molti di meno. Prendili lontani, o conta gruppi interi.
+- Regole inventate guardando gli esempi: M non si sa più. Metti da parte un test e aprilo una volta sola.
+
+</Fragment>
+</Sheet>
+
+## In pratica
+
+<InPractice checked="2026-12-24">
+
+<Library name="Probability Inequalities for Sums of Bounded Random Variables" url="https://doi.org/10.1080/01621459.1963.10500830" kind="founding" task="La disuguaglianza, e la sua versione per chi pesca senza rimettere. Wassily Hoeffding, 1963.">
+
+L’articolo è più generale di questa lezione: vale per ogni quantità che sta fra due limiti, non solo per giusto e sbagliato.
+
+</Library>
+
+<Library name="A Theory of the Learnable" url="https://doi.org/10.1145/1968.1972" kind="founding" task="Che cosa vuol dire imparare da esempi, in modo che si possa dimostrare. Leslie Valiant, 1984.">
+
+Valiant chiede anche che il calcolo finisca in un tempo ragionevole. Per spiegare l’idea usa un’urna piena di biglie.
+
+</Library>
+
+<Library name="Learning From Data" url="https://work.caltech.edu/telecourse.html" kind="founding" task="Un corso gratuito, in inglese, che costruisce questa teoria da zero. Yaser Abu-Mostafa, Caltech.">
+
+Il barattolo e le mille monete di questa lezione vengono dalla sua seconda lezione.
+
+</Library>
+
+<Library name="SciPy" url="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.binomtest.html" kind="today" status="active" version="1.18" task="La fascia esatta per una regola sola.">
+
+`binomtest(18, 20).proportion_ci()` usa la distribuzione binomiale al posto di Hoeffding, e dà una fascia più stretta. In statsmodels la stessa cosa si chiama `proportion_confint`, con più metodi fra cui scegliere.
+
+</Library>
+
+<Library name="scikit-learn" url="https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.permutation_test_score.html" kind="today" status="active" version="1.10" task="Il risultato di un modello poteva uscire per caso?">
+
+`permutation_test_score` mescola le etichette tante volte e fa imparare di nuovo il modello. Se con le etichette mescolate va bene lo stesso, non aveva imparato niente.
+
+</Library>
+
+In Python, con la fascia esatta di SciPy. Le mille regole tirano a caso.
+
+```python
+import numpy as np
+from scipy.stats import binomtest
+
+def interval(right, n, risk):
+    low, high = binomtest(right, n).proportion_ci(1 - risk)
+    return f"{low:.1%} {high:.1%}"
+
+print(interval(18, 20, 0.05))                 # 68.3% 98.8%
+
+rng = np.random.default_rng(0)
+right = rng.random((1000, 20)) < 0.5
+best = int(right.sum(axis=1).max())
+print(best, interval(best, 20, 0.05))         # 17 62.1% 96.8%
+print(best, interval(best, 20, 0.05 / 1000))  # 17 38.4% 99.7%
+```
+
+Il codice non gira in questa pagina. L’abbiamo eseguito il 24 dicembre 2026 con SciPy 1.18.1, NumPy 2.5.5 e Python 3.13. Le percentuali sono di risposte giuste. La migliore delle mille ne ha 17 su 20, e la sua fascia va da 62,1% a 96,8%: il 50%, che è la verità, resta fuori. Dividendo il rischio per 1000, cioè facendo pagare la scelta, la fascia scende fino a 38,4% e la verità torna dentro.
+
+### Dove si usa davvero
+
+- Nel 2019 quattro ricercatori hanno raccolto da capo un insieme di test per ImageNet, la raccolta di foto su cui si confrontano i modelli da anni. Con 10.000 immagini nuove il caso sposta il risultato di un punto o poco più; i modelli hanno perso dagli 11 ai 14 punti. L’ordine fra i modelli è rimasto quasi lo stesso, quindi la colpa non era di averli scelti troppe volte sullo stesso test. Secondo gli autori le foto nuove erano un po’ più difficili: un’altra fonte ([Recht e altri](https://arxiv.org/abs/1902.10811)).
+- Gli alberi di Hoeffding imparano da dati che arrivano senza fine. Prima di fissare una domanda aspettano di avere abbastanza esempi perché la scelta non sia dovuta al caso, e quanti ne servono lo dice la disuguaglianza ([Domingos e Hulten, 2000](https://doi.org/10.1145/347090.347107)). Oggi si trovano in River, con il nome `HoeffdingTreeClassifier`.
+
+</InPractice>
+
+## Da dove viene, dove porta
+
+In <LessonTitle id="valutare-un-modello" /> hai imparato a tenere da parte dei dati. Ora sai quanto vale quello che dicono, e perché devono restare chiusi fino alla fine. In <LessonTitle id="distribuzioni" /> hai visto le medie di campioni grandi stringersi attorno alla media vera: l’errore visto è proprio una media, di zeri e di uno.
+
+Restano due domande. Con M regole il prezzo è ln M; ma una soglia può essere un numero qualsiasi, e allora M è infinito. In <LessonTitle id="dimensione-vc" /> si contano non le regole, ma i modi diversi in cui possono rispondere sui tuoi esempi, e il conto torna finito.
+
+L’altra: la promessa dice che l’errore visto è vicino a quello vero, non che sia piccolo. Quale tipo di regole lo rende piccolo dipende dal problema, e se ne parla in <LessonTitle id="nessun-metodo-vince-sempre" />.
