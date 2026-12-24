@@ -96,6 +96,8 @@ export const termSchema = z.strictObject({ name: localized, definition: localize
 
 const always = {
   title: localized,
+  /** Its name on the map, where the whole title has no room. Without it: the title up to its colon. */
+  short: localized.optional(),
   summary: localized,
   explains: ids.default([]),
   terms: z.record(id, termSchema, "not a list of words: write each one as its id, with name and definition under it").default({}),

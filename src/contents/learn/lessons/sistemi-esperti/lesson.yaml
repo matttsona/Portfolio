@@ -1,0 +1,18 @@
+title:
+  it: "I sistemi esperti, e perché si fermarono"
+  en: "Expert systems, and why they stopped"
+short:
+  it: I sistemi esperti
+  en: Expert systems
+summary:
+  it: "Centinaia di regole scritte con gli esperti sapevano fare diagnosi. Poi mantenerle è diventato più difficile che scriverle."
+  en: "Hundreds of rules written with experts could make diagnoses. Then maintaining them became harder than writing them."
+status: planned
+explains:
+  - base-di-conoscenza
+  - concatenazione-in-avanti
+  - concatenazione-all-indietro
+  - fattore-di-certezza
+needs:
+  - fatti-e-regole
+  - probabilita-e-bayes

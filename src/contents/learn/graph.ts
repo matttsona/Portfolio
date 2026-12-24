@@ -2,7 +2,7 @@
 // it all comes from the catalogue, so a new lesson finds its own place. No Astro runtime: also run by `node --test`
 // and by scripts/learn-map.mjs.
 import type { Catalogue, Lesson, Term } from "./catalogue.ts";
-import { placeNodes, TALL, WIDE, type Place } from "./graph-layout.ts";
+import { placeNodes, PROPORTIONS, type Place } from "./graph-layout.ts";
 import type { CourseId, LessonId, Localized } from "./schema.ts";
 
 /** How many inks and how many shapes a course's mark can have (CourseMark.astro). */
@@ -24,9 +24,8 @@ export interface MapNode {
   lesson: Lesson;
   course: MapCourse;
   words: MapWord[];
-  /** Where its mark is, on each of the two maps: the name hangs under it. */
-  wide: Place;
-  tall: Place;
+  /** Where its mark is, on each of the `layouts`: the name hangs under it. */
+  places: Place[];
 }
 /** Two lessons with something in common. `from` comes first in the courses. */
 export interface MapLink {
@@ -47,9 +46,8 @@ export interface LearnGraph {
   courses: MapCourse[];
   nodes: MapNode[];
   links: MapLink[];
-  /** The same lessons twice: for a wide stage, and for that of a phone. */
-  wide: { width: number; height: number };
-  tall: { width: number; height: number };
+  /** The same lessons more than once, for stages of different proportions: how large each map is. */
+  layouts: { width: number; height: number }[];
 }
 
 /** px: the mark is this far above the middle of a lesson's room. */
@@ -88,15 +86,14 @@ export function buildGraph({ courses, concept }: Pick<Catalogue, "courses" | "co
 
   const marked = courses.map(({ id, title, position, lessons }): MapCourse => ({ id, title, ...markOf(position), lessons: lessons.length }));
   const groups = lessons.map(({ course }) => courses.findIndex(({ id }) => id === course.id)), ties = all.map(({ from, to, weight, main }) => ({ from: order.get(from)!, to: order.get(to)!, weight, main }));
-  const [wide, tall] = [WIDE, TALL].map((proportion) => placeNodes(groups, ties, proportion)).map(({ places, ...size }) => ({ size, marks: places.map(({ x, y }) => ({ x, y: y - RISE })) }));
+  const layouts = PROPORTIONS.map((proportion) => placeNodes(groups, ties, proportion));
   const nodes = lessons.map((lesson, i): MapNode => ({
     lesson,
     course: marked.find(({ id }) => id === lesson.course.id)!,
     words: lesson.terms.map((term) => ({ ...term, usedBy: usersOf(term.id, lesson, lessons).map(({ id }) => id) })),
-    wide: wide.marks[i],
-    tall: tall.marks[i],
+    places: layouts.map(({ places }) => ({ x: places[i].x, y: places[i].y - RISE })),
   }));
-  return { courses: marked, nodes, links: all, wide: wide.size, tall: tall.size };
+  return { courses: marked, nodes, links: all, layouts: layouts.map(({ width, height }) => ({ width, height })) };
 }
 
 /** The lessons that name a word another one explains, in the order of the courses. (A word that is no concept stays in its lesson.) */

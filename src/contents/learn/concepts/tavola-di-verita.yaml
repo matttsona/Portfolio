@@ -1,0 +1,7 @@
+name:
+  it: "Tavola di verità"
+  en: "Truth table"
+reminder:
+  it: "L’elenco di tutti i casi possibili, con il valore della formula in ciascuno. Con n proposizioni ha 2 alla n righe."
+  en: "The list of all the possible cases, with the value of the formula in each. With n propositions it has 2 to the n rows."
+home: logica-proposizionale

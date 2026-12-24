@@ -19,6 +19,7 @@ export interface Term {
 }
 
 export interface Lesson extends LessonLink {
+  short: Localized; // on the map, where the title has no room
   summary: Localized;
   status: "planned" | "draft" | "published";
   course: { id: CourseId; title: Localized; intro: LessonLink | null };
@@ -110,6 +111,7 @@ export function buildCatalogue(raw: RawLearn, options: { drafts: boolean }): Cat
       own.push({
         id: lessonId,
         title: lesson.title,
+        short: lesson.short ?? { it: lesson.title.it.split(": ")[0], en: lesson.title.en.split(": ")[0] },
         summary: lesson.summary,
         status: lesson.status as Lesson["status"],
         url: lesson.status === "planned" ? null : urlOf({ id: lessonId, course }),

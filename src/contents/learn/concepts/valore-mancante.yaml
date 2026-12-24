@@ -1,0 +1,7 @@
+name:
+  it: "Valore mancante"
+  en: "Missing value"
+reminder:
+  it: "Una casella vuota in una tabella. Il motivo per cui è vuota conta quanto il fatto che lo sia."
+  en: "An empty cell in a table. The reason why it is empty matters as much as the fact that it is."
+home: preparare-i-dati

@@ -1,0 +1,7 @@
+name:
+  it: "Propagazione dei vincoli"
+  en: "Constraint propagation"
+reminder:
+  it: "Dopo ogni scelta, togliere dai domini i valori diventati impossibili, prima di fare la scelta seguente."
+  en: "After each choice, removing from the domains the values that have become impossible, before making the next one."
+home: problemi-con-vincoli

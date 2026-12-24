@@ -1,0 +1,7 @@
+name:
+  it: "Concatenazione all’indietro"
+  en: "Backward chaining"
+reminder:
+  it: "Partire dalla domanda e cercare le regole che potrebbero risponderle, fino ad arrivare ai fatti."
+  en: "Starting from the question and looking for the rules that could answer it, until the facts are reached."
+home: sistemi-esperti
