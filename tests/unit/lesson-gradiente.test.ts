@@ -150,6 +150,16 @@ test("the texts: bottoms, plateau, batches and stopping", () => {
   said("i primi errori sono {n}, {n}, {n}", "the first errors are {n}, {n}, {n}", ...scaled(0.05).slice(0, 3).map((line): [number, number] => [scaledError(line), 2]));
 });
 
+test("the texts: costs and limits", () => {
+  const days = degrees.length, arrives = (lines: Line[], error: (line: Line) => number) => lines.findIndex((line) => error(line) < 33.3);
+  const read = [arrives(scaled(0.05), scaledError), arrives(raw(0.0007, 2000), rawError)].flatMap((steps): [number, number][] => [[steps, 0], [days, 0], [steps * days, 0]]);
+  said("sotto 33,3: {n} × {n} = {n} giorni letti con la scala comune, {n} × {n} = {n} in gradi", "below 33.3: {n} × {n} = {n} days read on the common scale, {n} × {n} = {n} in degrees", ...read);
+  const kept = { ...[...descend(x, y, 0, 0, 0.05, 1)][1], ...slopes(x, y, 0, 0) };
+  said("O(parametri), {n} numeri per la retta", "O(parameters), {n} numbers for the line", [Object.keys(kept).length, 0]);
+  const good = Array.from({ length: 19 }, (_, i) => 0.0001 + i * 0.00005).filter((rate) => rawError(raw(rate)[1000]) < 34);
+  said("in gradi andava da {n} a {n}", "in degrees it went from {n} to {n}", [good[0], 5], [good.at(-1)!, 5]);
+});
+
 test("the Python example holds the same six days", () => {
   for (const locale of ["it", "en"] as const) {
     const python = /```python\n([\s\S]*?)```/.exec(textOf(locale))![1];
