@@ -53,6 +53,14 @@ sources:
     url: https://doi.org/10.1109/TSSC.1968.300136
     kind: paper
     checked: 2026-12-23
+  - title: "Dijkstra's Shortest Paths, Boost Graph Library (Boost 1.89)"
+    url: https://www.boost.org/doc/libs/1_89_0/libs/graph/doc/dijkstra_shortest_paths.html
+    kind: docs
+    checked: 2026-12-24
+  - title: "A* Heuristic Search, Boost Graph Library (Boost 1.89)"
+    url: https://www.boost.org/doc/libs/1_89_0/libs/graph/doc/astar_search.html
+    kind: docs
+    checked: 2026-12-24
   - title: "Shakey (Computer History Museum)"
     url: https://www.computerhistory.org/revolution/artificial-intelligence-robotics/13/289
     kind: docs
