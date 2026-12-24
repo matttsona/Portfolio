@@ -187,10 +187,12 @@ const concepts = new Set([...`${it}${en}`.matchAll(/popovertarget="concept-([^"]
       font-size: 0.9375rem;
       line-height: 1.35;
     }
-    /* A long list scrolls by itself, and the report stays in sight under it. */
+    /* A long list scrolls by itself, fading where it goes on, and the report stays in sight under it. */
     .entries {
       min-height: 0;
-      padding: 2rem 1.5rem 0.75rem 0;
+      padding: 2rem 1.5rem 1.5rem 0;
+      scroll-padding-block-end: 1.5rem;
+      mask-image: linear-gradient(to top, transparent, #000 1.5rem);
       overflow-y: auto;
       overscroll-behavior: contain;
       scrollbar-width: none;

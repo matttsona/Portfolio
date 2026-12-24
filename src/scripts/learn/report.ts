@@ -57,12 +57,12 @@ export function mountReport(root: HTMLElement): PageFeature {
   // (The browser may have kept what was typed, across a reload.)
   write();
 
-  /** The section marked in the contents, unless the text is over or, on a small screen, they are above it and in view. */
+  /** The section marked in the contents ("": none yet), unless the text is over or, on a small screen, they are above it and in view. */
   const reading = (): string | undefined => {
     const { top, height } = scroller.getBoundingClientRect();
     if (lesson.querySelector("[data-lesson-end]")!.getBoundingClientRect().top - top <= height * READ_LINE) return;
     if (getComputedStyle(contents).position !== "sticky" && way.getBoundingClientRect().bottom > top) return;
-    return contents.querySelector<HTMLAnchorElement>('ol a[aria-current="true"]')?.hash.slice(1);
+    return contents.querySelector<HTMLAnchorElement>('ol a[aria-current="true"]')?.hash.slice(1) ?? "";
   };
   // Whoever has come up to the contents, or down to the end, was in the last section they stopped at.
   let last = "", timer = 0;
