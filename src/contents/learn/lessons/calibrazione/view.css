@@ -1,0 +1,92 @@
+/* The lesson's own marks, inside the stage of its demos (view.ts). */
+.demo .stage canvas {
+  margin-bottom: 0.75rem;
+}
+.demo .pair {
+  margin: 1rem 0 0;
+}
+.demo .stage p.pair-name {
+  margin: 0 0 0.25rem;
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+.demo .pair-row {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr) 3rem;
+  align-items: start;
+  gap: 0.75rem;
+  padding-block: 0.1875rem;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+.demo .pair-row b {
+  text-align: end;
+}
+.demo .pair-row .marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  padding-top: 0.3125rem;
+}
+.demo .pair-row i {
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+  border: 1px solid var(--foreground);
+}
+/* (An error promised in part is a mark cut short.) */
+.demo .pair-row.promised i {
+  width: calc(12px * var(--part));
+}
+.demo .pair-row.made i {
+  background: var(--foreground);
+}
+.demo .pairs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 2.5rem;
+}
+.demo .pairs .pair-row {
+  grid-template-columns: 7.75rem minmax(0, 1fr) 2.5rem;
+}
+@media (max-width: 767.98px) {
+  .demo .pairs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .demo .pair-row,
+  .demo .pairs .pair-row {
+    grid-template-columns: 7.25rem minmax(0, 1fr) 2.5rem;
+    gap: 0.5rem;
+    font-size: 0.9375rem;
+  }
+  .demo .pair-row i {
+    width: 9px;
+    height: 9px;
+  }
+  .demo .pair-row.promised i {
+    width: calc(9px * var(--part));
+  }
+}
+/* Four choices on a small phone: two rows of two. */
+@media (max-width: 767.98px) {
+  .demo[data-demo] .stage[data-demo-stage] .demo-choice div:has(> :nth-child(4)) {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    width: 100%;
+  }
+  .demo[data-demo] .stage[data-demo-stage] .demo-choice div:has(> :nth-child(4)) label {
+    padding-inline: 0.5rem;
+  }
+  .demo[data-demo] .stage[data-demo-stage] .demo-choice div:has(> :nth-child(4)) label:nth-child(3) {
+    border-left: 0;
+  }
+  .demo[data-demo] .stage[data-demo-stage] .demo-choice div:has(> :nth-child(4)) label:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
+}
+@media (forced-colors: active) {
+  .demo .pair-row.made i {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+}

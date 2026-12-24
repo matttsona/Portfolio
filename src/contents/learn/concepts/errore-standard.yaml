@@ -1,0 +1,7 @@
+name:
+  it: Errore standard
+  en: Standard error
+reminder:
+  it: "Quanto balla una media da un campione all’altro: la deviazione standard divisa per la radice di quanti sono i valori."
+  en: "How much a mean wavers from one sample to the next: the standard deviation divided by the root of the number of values."
+home: distribuzioni

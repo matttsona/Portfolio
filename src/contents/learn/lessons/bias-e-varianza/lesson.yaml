@@ -1,0 +1,29 @@
+title:
+  it: "Bias e varianza: da dove viene l’errore"
+  en: "Bias and variance: where the error comes from"
+summary:
+  it: Un modello può sbagliare sempre allo stesso modo, o ogni volta in modo diverso. Come distinguere i due casi, e che cosa fare in ognuno.
+  en: A model can always be wrong in the same way, or in a different way each time. How to tell the two apart, and what to do in each case.
+status: published
+version: 1
+minutes: 35
+explains:
+  - bias
+  - varianza
+  - rumore
+needs:
+  - valutare-un-modello
+sources:
+  - title: "Neural Networks and the Bias/Variance Dilemma (Geman, Bienenstock, Doursat, 1992)"
+    url: https://doi.org/10.1162/neco.1992.4.1.1
+    kind: paper
+    checked: 2026-12-24
+  - title: "Reconciling modern machine-learning practice and the classical bias–variance trade-off (Belkin, Hsu, Ma, Mandal, 2019)"
+    url: https://doi.org/10.1073/pnas.1903070116
+    kind: paper
+    checked: 2026-12-24
+  - title: "Single estimator versus bagging: bias-variance decomposition, scikit-learn 1.10.0"
+    url: https://scikit-learn.org/stable/auto_examples/ensemble/plot_bias_variance.html
+    kind: docs
+    checked: 2026-12-24
+checked: 2026-12-24

@@ -1,0 +1,7 @@
+name:
+  it: Vettore
+  en: Vector
+reminder:
+  it: "Una lista di numeri in un ordine fisso. Con due numeri si disegna come un punto, o come la freccia che ci arriva."
+  en: "A list of numbers in a fixed order. With two numbers you can draw it as a point, or as the arrow that reaches it."
+home: vettori-e-matrici

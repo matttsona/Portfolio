@@ -1,0 +1,7 @@
+name:
+  it: Linea di livello
+  en: Contour line
+reminder:
+  it: "La linea che unisce i punti di una mappa con lo stesso valore, per esempio la stessa altezza. Dove le linee sono fitte il terreno è ripido."
+  en: "The line that joins the points of a map with the same value, for example the same height. Where the lines are close the ground is steep."
+home: derivate-e-gradienti

@@ -1,0 +1,7 @@
+name:
+  it: Regola della catena
+  en: Chain rule
+reminder:
+  it: "Se una cosa ne muove un’altra, che ne muove una terza, le due derivate si moltiplicano."
+  en: "If one thing moves another, which moves a third, the two derivatives are multiplied."
+home: derivate-e-gradienti

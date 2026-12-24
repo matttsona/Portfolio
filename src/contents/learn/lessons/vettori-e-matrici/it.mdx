@@ -1,0 +1,337 @@
+import model from "./model.ts?raw";
+
+Quale film ti consiglio? Un programma non guarda i film e non ti conosce. Però può descrivere tutti e due con dei numeri, e poi fare un conto. In questa lezione impari quel conto. È lo stesso che trovi, con altri numeri, dentro quasi tutti i modelli.
+
+## Prova a mano
+
+Prendiamo sei film inventati e diamo a ognuno due numeri, da −5 a 5: quanta azione ha e quanta commedia, rispetto a un film medio. «Fuga» è (3; 3), più azione e più commedia della media. «Silenzio» è (−2; −4): meno di tutte e due.
+
+Anche i tuoi gusti sono due numeri. Se ti piace l’azione metti 5, se non la sopporti −5, se ti è indifferente 0.
+
+<Demo id="gusti" title="I tuoi gusti sono una freccia" manual>
+Trascina la punta della freccia, o usa i cursori. I film sopra la trama hanno un punteggio positivo: sono quelli da consigliarti. Sotto il disegno sono in ordine, dal più adatto.
+</Demo>
+
+La freccia parte da (0; 0) e arriva ai tuoi due numeri. I film dalla sua stessa parte hanno un punteggio alto, quelli dalla parte opposta un punteggio negativo.
+
+<Exercise id="silence" kind="goal" demo="gusti" goal="silence">
+Trova dei gusti per cui «Silenzio» è il primo in classifica, da solo.
+
+  <p slot="explain">Serve una freccia che scende, per esempio (−1; −4). «Silenzio» ha poca commedia, e a te la commedia non piace: due numeri negativi, moltiplicati, danno un punteggio positivo.</p>
+</Exercise>
+
+## Una lista di numeri è una freccia
+
+Una lista di numeri in un ordine fisso si chiama <Term id="vettore">vettore</Term>. L’ordine conta: (3; 1) e (1; 3) sono gusti diversi.
+
+Con due numeri un vettore si disegna: è un punto, oppure la freccia che ci arriva. Le due immagini vanno bene entrambe. Il punto aiuta quando chiedi chi sta vicino a chi, la freccia quando chiedi in che direzione si va.
+
+Con tre numeri servirebbe lo spazio, con cento il disegno non c’è più. I conti invece restano gli stessi, con più numeri da sommare. Un pinguino descritto da due <Concept id="caratteristica">caratteristiche</Concept> è un vettore di due numeri, un messaggio descritto da 300 parole è un vettore di 300.
+
+Quanto è lunga una freccia? Il teorema di Pitagora lo dice: si fa il quadrato di ogni numero, si somma, e si prende la radice. Per (3; 4) viene 9 + 16 = 25, e la radice di 25 è 5. Questa lunghezza si chiama <Term id="norma">norma</Term>.
+
+<Exercise id="length" kind="number" answer={10}>
+Quanto è lunga la freccia (6; −8)?
+
+  <p slot="explain">6 × 6 + (−8) × (−8) = 36 + 64 = 100, e la radice di 100 è 10. Il segno meno sparisce nel quadrato: dice da che parte va la freccia, non quanto è lunga.</p>
+</Exercise>
+
+## Sommare e allungare
+
+Con i vettori si fanno due operazioni semplici, un numero alla volta.
+
+- Sommare: (2; 1) + (−1; 2) = (1; 3). Sul disegno è mettere la seconda freccia in fondo alla prima.
+- Moltiplicare per un numero: 2 × (2; 1) = (4; 2). La freccia diventa lunga il doppio. Con un numero negativo si gira dall’altra parte.
+
+<Demo id="passi" title="Due frecce per arrivare" manual>
+Hai solo due frecce, (2; 1) e (−1; 2). Scegli quante volte usare ognuna: la seconda parte da dove finisce la prima. La freccia tratteggiata è la somma.
+</Demo>
+
+<Exercise id="reach" kind="goal" demo="passi" goal="reach">
+Arriva al punto cerchiato, (3; 4).
+
+  <p slot="explain">Serve 2 volte la prima e 1 volta la seconda: (4; 2) + (−1; 2) = (3; 4). Con queste due frecce si può arrivare a qualsiasi punto del piano, perché non vanno nella stessa direzione.</p>
+</Exercise>
+
+Hai già visto queste operazioni. In <Concept id="k-means">k-means</Concept> il centro di un gruppo è la somma dei suoi punti, moltiplicata per 1 diviso quanti sono. Nella <Concept id="discesa-del-gradiente">discesa del gradiente</Concept> ogni passo somma ai parametri una freccia corta che va in discesa.
+
+## Quanto vanno d’accordo
+
+Torniamo ai film. Il punteggio è un conto solo: ogni tuo gusto per il numero del film nello stesso posto, e poi la somma. Con i gusti (3; 1) e «Fuga» (3; 3): 3 × 3 + 1 × 3 = 12. Si chiama <Term id="prodotto-scalare">prodotto scalare</Term>, perché parte da due vettori e consegna un numero solo, che in matematica si dice anche scalare.
+
+<Formula
+  words="Il punteggio è il primo gusto per il primo numero del film, più il secondo gusto per il secondo numero."
+  legend={[
+    { symbol: "score", sign: "p", text: "il punteggio: il prodotto scalare dei due vettori" },
+    { symbol: "tastes", sign: "g", text: "i tuoi gusti: g₁ per l’azione, g₂ per la commedia" },
+    { symbol: "film", sign: "f", text: "il film: f₁ è quanta azione ha, f₂ quanta commedia" },
+  ]}
+>
+  <math display="block"><mrow data-symbol="score"><mi>p</mi></mrow><mo>=</mo><mrow data-symbol="tastes"><msub><mi>g</mi><mn>1</mn></msub></mrow><mrow data-symbol="film"><msub><mi>f</mi><mn>1</mn></msub></mrow><mo>+</mo><mrow data-symbol="tastes"><msub><mi>g</mi><mn>2</mn></msub></mrow><mrow data-symbol="film"><msub><mi>f</mi><mn>2</mn></msub></mrow></math>
+</Formula>
+
+Con più numeri si aggiungono altri prodotti alla somma. La <Concept id="regressione-lineare">regressione lineare</Concept> fa proprio questo: misure per pesi, più un numero fisso. La <Concept id="regressione-logistica">regressione logistica</Concept> anche, e poi trasforma il risultato in una probabilità.
+
+<Exercise id="score" kind="number" answer={2}>
+I tuoi gusti sono (2; −1), un film è (3; 4). Che punteggio ha?
+
+  <p slot="explain">2 × 3 + (−1) × 4 = 6 − 4 = 2. L’azione ti attira, la commedia ti frena: resta un punteggio appena positivo.</p>
+</Exercise>
+
+<Exercise
+  id="double" kind="choice"
+  options={[
+    { id: "same", text: "I punteggi raddoppiano, la classifica resta uguale", right: true },
+    { id: "order", text: "Cambia la classifica", why: "Se tutti i punteggi raddoppiano, chi era davanti resta davanti. Provalo nella demo con (2; 1) e (4; 2)." },
+    { id: "nothing", text: "Non cambia niente", why: "I punteggi cambiano: con (2; 1) «Fuga» ha 9, con (4; 2) ha 18." },
+  ]}
+>
+Raddoppi tutti e due i tuoi gusti. Che cosa succede ai consigli?
+
+  <p slot="explain">La freccia si allunga ma non gira. La lunghezza cambia quanto sono grandi i punteggi, la direzione decide l’ordine.</p>
+</Exercise>
+
+Lo stesso numero si può leggere sul disegno. Il prodotto scalare è la lunghezza di una freccia, per la lunghezza dell’altra, per un numero fra −1 e 1 che dipende solo dall’angolo. Questo numero si chiama coseno: vale 1 se le frecce vanno dalla stessa parte, 0 se fanno un angolo retto, −1 se vanno in direzioni opposte.
+
+<Demo id="angolo" title="Apri l’angolo" manual>
+La tua freccia è ferma ed è lunga 4. Muovi l’angolo del film. Il quadratino segna quanta parte del film va nella tua direzione: quando torna indietro oltre lo zero, il prodotto diventa negativo.
+</Demo>
+
+<Exercise id="right" kind="goal" demo="angolo" goal="right">
+Trova l’angolo in cui il prodotto scalare è 0, qualunque sia la lunghezza del film.
+
+  <p slot="explain">È l’angolo retto, 90 gradi. Il film non va né verso i tuoi gusti né contro: cambiare la sua lunghezza non sposta niente.</p>
+</Exercise>
+
+<Deepen title="Perché zero vuol dire angolo retto">
+
+Prendi due frecce, a e b, e guarda la distanza fra le loro punte. Per ogni numero c’è una differenza al quadrato, e il quadrato di una differenza è il quadrato del primo, più il quadrato del secondo, meno due volte il loro prodotto.
+
+Sommando su tutti i numeri vengono tre pezzi: la lunghezza di a al quadrato, più la lunghezza di b al quadrato, meno due volte il prodotto scalare.
+
+Il teorema di Pitagora dice che, con un angolo retto, il quadrato della distanza è la somma dei primi due pezzi e basta. Quindi il terzo deve essere zero. Vale anche al contrario: se il prodotto scalare è zero, l’angolo è retto. Questo ragionamento non usa il disegno, perciò si può parlare di angolo retto anche fra due liste di 300 numeri.
+
+</Deepen>
+
+## Vicino, ma in che senso
+
+Ora cerchiamo una persona con i tuoi stessi gusti, per consigliarti quello che è piaciuto a lei. Bisogna decidere che cosa vuol dire «stessi gusti», e ci sono almeno tre risposte.
+
+- La <Concept id="distanza-euclidea">distanza euclidea</Concept> è la lunghezza del filo teso fra i due punti.
+- La <Term id="distanza-di-manhattan">distanza di Manhattan</Term> somma le differenze, senza quadrati. È la strada di un taxi in una città con le vie ad angolo retto, come a Manhattan: non può tagliare in diagonale.
+- La distanza del coseno guarda solo la direzione. Il coseno dell’angolo fra le due frecce si chiama <Term id="somiglianza-del-coseno">somiglianza del coseno</Term>, e la distanza è 1 meno quel numero.
+
+<Demo id="distanze" title="Tre modi di essere vicini" manual>
+La trama copre i punti lontani da te al massimo quanto la persona più vicina. Con il coseno la linea tratteggiata è la tua direzione. Cambia distanza e guarda la forma, poi trascina il quadrato, che sei tu.
+</Demo>
+
+All’inizio tu sei (2; 2), e ogni distanza sceglie una persona diversa.
+
+| Distanza | Ada (5; 5) | Bruno (4; 0) | Carla (−1; 2) | La più vicina |
+| --- | --- | --- | --- | --- |
+| Euclidea | 4,24 | 2,83 | 3 | Bruno |
+| Manhattan | 6 | 4 | 3 | Carla |
+| Coseno | 0 | 0,29 | 0,68 | Ada |
+
+Ada ha i tuoi stessi gusti, solo più decisi: la sua freccia ha la stessa direzione della tua. Per il coseno siete uguali, per le altre due lei è la più lontana. Carla è diversa da te in una cosa sola, Bruno un po’ in tutte e due: Manhattan le differenze le somma e basta, l’euclidea fa pesare di più quelle grandi.
+
+Nessuna delle tre è quella giusta in assoluto. Dipende da che cosa vuoi che conti.
+
+<Exercise id="taxi" kind="number" answer={7}>
+Qual è la distanza di Manhattan fra (2; 2) e (5; −2)?
+
+  <p slot="explain">Le differenze sono 3 e 4, e 3 + 4 = 7. La distanza euclidea fra gli stessi punti è 5: il filo teso è sempre più corto della strada, o uguale.</p>
+</Exercise>
+
+<Exercise id="ada" kind="goal" demo="distanze" goal="ada">
+Spostati finché tutte e tre le distanze dicono Ada.
+
+  <p slot="explain">Va bene per esempio (4; 4): vicino a lei, e nella sua direzione. Se una persona ti è vicina e va anche nella tua direzione, le tre distanze sono d’accordo. La scelta conta negli altri casi.</p>
+</Exercise>
+
+<Formula
+  words="Il coseno è il prodotto scalare diviso le due lunghezze."
+  legend={[
+    { symbol: "cos", sign: "cos", text: "il coseno: da −1, direzioni opposte, a 1, stessa direzione" },
+    { symbol: "a", sign: "a", text: "il primo vettore; |a| è la sua lunghezza" },
+    { symbol: "b", sign: "b", text: "il secondo vettore; |b| è la sua lunghezza" },
+  ]}
+>
+  <math display="block"><mrow data-symbol="cos"><mi>cos</mi></mrow><mo>=</mo><mfrac><mrow><mrow data-symbol="a"><mi>a</mi></mrow><mo>·</mo><mrow data-symbol="b"><mi>b</mi></mrow></mrow><mrow><mrow data-symbol="a"><mo>|</mo><mi>a</mi><mo>|</mo></mrow><mrow data-symbol="b"><mo>|</mo><mi>b</mi><mo>|</mo></mrow></mrow></mfrac></math>
+</Formula>
+
+Fra te e Ada: il prodotto scalare è 2 × 5 + 2 × 5 = 20. Le lunghezze sono la radice di 8 e la radice di 50, che moltiplicate fanno 20. Quindi il coseno è 20 / 20 = 1.
+
+## Tutti insieme: la matrice
+
+Un catalogo vero ha migliaia di film, e i numeri di ognuno sono molti più di due. Li mettiamo in una tabella: una riga per film, una colonna per caratteristica. Una tabella di numeri si chiama <Term id="matrice">matrice</Term>.
+
+Per avere tutti i punteggi si fa il prodotto scalare di ogni riga con i tuoi gusti. L’operazione ha un nome, matrice per vettore, e consegna una lista di punteggi: uno per riga.
+
+<Demo id="tabella" title="Una riga alla volta">
+C’è una colonna in più, la paura. A ogni passo un numero della riga si moltiplica per il gusto della stessa colonna, e si aggiunge ai punti. Con questi gusti la paura non ti piace: −2.
+</Demo>
+
+Il codice, in TypeScript, è quello che muove la demo. `table` è la matrice, `tastes` sono i tuoi gusti.
+
+<CodePanel
+  demo="tabella" title="Matrice per vettore" source={model} region="multiply"
+  params={[{ name: "tastes", least: 3, most: 3, min: -5, max: 5, whole: true, label: "I tuoi gusti: azione, commedia, paura", hint: "In tastes servono 3 numeri interi fra −5 e 5, separati da virgole." }]}
+/>
+
+- `scores` è la lista dei punteggi, all’inizio vuota. `push(0)` ne aggiunge uno che parte da 0.
+- Il primo `for` prende un film alla volta, il secondo le sue caratteristiche, una alla volta.
+- `+=` somma al punteggio già scritto. `scores.length - 1` è il posto dell’ultimo punteggio, perché i posti si contano da 0.
+- `yield` consegna i punteggi arrivati fin lì: serve alla demo, per mostrare ogni passo.
+
+Il prodotto scalare da solo, la lunghezza e il coseno sono ancora più corti. `length` usa un piccolo trucco: il prodotto scalare di un vettore con sé stesso è la sua lunghezza al quadrato.
+
+<CodePanel demo="tabella" title="Il prodotto scalare" source={model} region="dot" />
+
+<CodePanel demo="tabella" title="Lunghezza e coseno" source={model} region="cosine" />
+
+<Exercise id="volcano" kind="goal" demo="tabella" goal="volcano">
+Cambia solo il terzo gusto, la paura, finché «Vulcano» è il primo in classifica, da solo.
+
+  <p slot="explain">Bastano 2, 3 o 4. Con 1 «Vulcano» e «Fuga» sono pari a 11, con 5 «Silenzio» lo raggiunge a 15. Un numero solo, nel vettore dei gusti, ha cambiato tutta la classifica.</p>
+</Exercise>
+
+<Exercise id="cost" kind="number" answer={50000}>
+Un catalogo ha 1000 film, ognuno con 50 numeri. Quante moltiplicazioni servono per dare un punteggio a tutti? Scrivi il numero senza punti.
+
+  <p slot="explain">50 per film, per 1000 film: 50000. Sono tante, ma nessuna aspetta il risultato delle altre righe. Per questo si fanno insieme, sulle schede grafiche, che sono fatte per tanti conti uguali e contemporanei.</p>
+</Exercise>
+
+C’è una regola sulle misure: ogni riga deve avere tanti numeri quanti ne ha il vettore. Se i film hanno 3 colonne e i tuoi gusti sono 2 numeri, il conto non si può fare. È uno degli errori più comuni quando si programma un modello, e di solito vuol dire che da qualche parte manca una colonna.
+
+## Una matrice muove i punti
+
+Finora la matrice era un archivio. Si può guardare anche in un altro modo. Una matrice con 2 righe e 2 colonne riceve un vettore di due numeri e ne consegna un altro di due numeri: prende un punto e lo sposta. Se lo fa con tutti i punti di un disegno, il disegno si trasforma.
+
+<Demo id="trasforma" title="La stessa F, quattro matrici" manual>
+Scegli una matrice. La linea sottile è la F di partenza, quella spessa è dove vanno a finire i suoi punti. Le due frecce partono come (1; 0) e (0; 1): dopo, sono le colonne della matrice.
+</Demo>
+
+Sapere dove vanno quelle due frecce basta per sapere dove va tutto. Il punto (2; 3) è 2 volte la prima freccia più 3 volte la seconda, e dopo la matrice lo è ancora.
+
+<Exercise id="column" kind="number" answer={7}>
+Una matrice ha le righe (2; 0) e (1; 1). Dove manda il punto (3; 4)? Il primo numero è 2 × 3 + 0 × 4 = 6. Qual è il secondo?
+
+  <p slot="explain">La seconda riga è (1; 1): 1 × 3 + 1 × 4 = 7. Il punto (3; 4) va in (6; 7).</p>
+</Exercise>
+
+<Exercise id="flat" kind="goal" demo="trasforma" goal="flat">
+Una delle quattro matrici non si può annullare: dopo, nessuno può più dire com’era la F. Quale?
+
+  <p slot="explain">«Schiaccia» porta tutto il piano su una linea sola. Tanti punti diversi finiscono nello stesso posto, e da lì non si torna indietro. Le altre tre si possono annullare con un’altra matrice.</p>
+</Exercise>
+
+Una rete neurale è fatta in buona parte così: moltiplica un vettore per una matrice, piega un po’ il risultato, e ricomincia con un’altra matrice. Imparare vuol dire trovare i numeri di quelle matrici.
+
+## Esercizi
+
+<Exercise
+  id="articles" kind="choice"
+  options={[
+    { id: "euclidean", text: "Euclidea", why: "Un articolo lungo ha numeri più grandi in ogni colonna. Risulterebbe lontano da uno corto sullo stesso argomento." },
+    { id: "manhattan", text: "Manhattan", why: "Ha lo stesso problema dell’euclidea: la lunghezza del testo pesa più dell’argomento." },
+    { id: "cosine", text: "Coseno", right: true },
+  ]}
+>
+Ogni articolo di giornale è un vettore: quante volte compare ogni parola. Vuoi trovare articoli sullo stesso argomento, alcuni lunghi dieci volte più di altri. Quale distanza provi per prima?
+
+  <p slot="explain">Un articolo lungo il doppio, con le stesse proporzioni di parole, è una freccia lunga il doppio nella stessa direzione. Il coseno le considera uguali.</p>
+</Exercise>
+
+<Exercise
+  id="scale" kind="choice"
+  options={[
+    { id: "rent", text: "L’affitto", right: true },
+    { id: "rooms", text: "Le stanze", why: "Fra una casa e l’altra cambiano di 1 o 2. Accanto a una differenza di 300 euro non si vedono." },
+    { id: "both", text: "Tutti e due allo stesso modo", why: "Le differenze entrano nella distanza con i loro numeri. 300 pesa molto più di 2, qualunque cosa misurino." },
+  ]}
+>
+Descrivi ogni casa con l’affitto in euro e il numero di stanze, e cerchi le più simili con la distanza euclidea. Che cosa decide quasi da solo?
+
+  <p slot="explain">La distanza non sa che cosa misurano le colonne, vede solo numeri. Per questo, prima, conviene portarle su una <Concept id="scala-comune">scala comune</Concept>.</p>
+</Exercise>
+
+<Exercise
+  id="opposite" kind="choice"
+  options={[
+    { id: "useless", text: "Non serve: non ha niente in comune con te", why: "Il coseno senza informazioni è 0. Con −1 sai molto: quello che a lei piace, a te no." },
+    { id: "reverse", text: "Serve: ti consiglio quello che lei boccia", right: true },
+    { id: "same", text: "Serve: ti consiglio quello che le piace", why: "Avrebbe senso con un coseno vicino a 1. Con −1 i gusti sono opposti." },
+  ]}
+>
+Fra i tuoi gusti e quelli di Dario il coseno è −1. L’opinione di Dario serve a qualcosa?
+
+  <p slot="explain">Le vostre frecce sono opposte: a ogni film Dario dà un punteggio con il segno contrario al tuo. Basta girarlo.</p>
+</Exercise>
+
+## In pratica
+
+<InPractice checked="2026-12-24">
+
+<Library name="A Vector Space Model for Automatic Indexing" url="https://doi.org/10.1145/361219.361220" kind="founding" task="Cercare documenti trattandoli come vettori di parole. Salton, Wong e Yang, 1975.">
+
+Ogni documento è una lista di numeri, uno per termine, e due documenti si confrontano guardando quanto i loro vettori si somigliano.
+
+</Library>
+
+<Library name="Matrix Factorization Techniques for Recommender Systems" url="https://doi.org/10.1109/MC.2009.263" kind="founding" task="Consigliare film con un prodotto scalare. Koren, Bell e Volinsky, 2009.">
+
+È l’idea di questa lezione, con una differenza importante: i numeri dei film e delle persone non li scrive nessuno, li trova il metodo partendo dai voti.
+
+</Library>
+
+<Library name="NumPy" url="https://numpy.org/doc/stable/reference/generated/numpy.matmul.html" kind="today" status="active" version="2.5" task="Vettori e matrici in Python. La chiocciola, @, è la matrice per vettore.">
+
+Quasi tutte le librerie di machine learning in Python usano le sue tabelle, o tabelle fatte allo stesso modo.
+
+</Library>
+
+I film e le persone di questa lezione, in Python:
+
+```python
+import numpy as np
+
+films = np.array([[4, -2, 1], [3, 3, -1], [-2, 4, -4], [-2, -4, 5]])
+tastes = np.array([3, 1, -2])
+print(films @ tastes)                   # [  8  14   6 -20]
+
+you = np.array([2, 2])
+people = np.array([[5, 5], [4, 0], [-1, 2]])
+gap = people - you
+lengths = np.linalg.norm(people, axis=1) * np.linalg.norm(you)
+print(np.linalg.norm(gap, axis=1).round(2))        # [4.24 2.83 3.  ]
+print(np.abs(gap).sum(axis=1))                     # [6 4 3]
+print((1 - people @ you / lengths).round(2))       # [0.   0.29 0.68]
+```
+
+Il codice non gira in questa pagina. L’abbiamo eseguito il 24 dicembre 2026 con NumPy 2.5.5 e Python 3.13. Non c’è nemmeno un `for`: si scrive l’operazione sulla tabella intera, e la libreria fa i conti molto più in fretta di un ciclo scritto a mano.
+
+<Deepen title="Numeri che nessuno ha scritto">
+
+Dare a mano due numeri a sei film è facile. Per un milione di film, o per tutte le parole di una lingua, no. Oggi quei numeri li impara un modello: parte da numeri a caso e li corregge finché il prodotto scalare prevede bene i voti, o la parola che segue.
+
+Un vettore imparato così si chiama in inglese «<En>embedding</En>». Le sue colonne non hanno un nome come «azione»: sono centinaia, e di solito nessuno sa dire che cosa misuri una sola. Ma le direzioni e le distanze funzionano come qui. Cose simili finiscono vicine, e per trovarle si usa spesso il coseno.
+
+</Deepen>
+
+</InPractice>
+
+## Da dove viene, dove porta
+
+La distanza l’avevi già usata in <LessonTitle id="knn" /> e in <LessonTitle id="k-means" />. Ora sai che è una scelta fra tante, e che un modello che pesa e somma è un prodotto scalare.
+
+| Vuoi sapere | Usa |
+| --- | --- |
+| Quanto due liste vanno d’accordo, contando anche la grandezza | Il prodotto scalare |
+| Se vanno nella stessa direzione, grandi o piccole che siano | Il coseno |
+| Quanto sono lontani due punti | La distanza euclidea, o quella di Manhattan |
+| Un punteggio per ogni riga di una tabella | La matrice per il vettore |
+
+### Come si evolve il metodo
+
+Con i vettori un modello intero diventa una lista di numeri: i suoi <Concept id="parametro">parametri</Concept>. Anche l’errore dipende da quella lista. Resta da capire in che direzione muoverla perché l’errore scenda, e la risposta è un altro vettore, il <Concept id="gradiente">gradiente</Concept>.

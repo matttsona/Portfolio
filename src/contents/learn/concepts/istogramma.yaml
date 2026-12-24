@@ -1,0 +1,7 @@
+name:
+  it: Istogramma
+  en: Histogram
+reminder:
+  it: "Il disegno di tanti valori divisi in fasce: una colonna per fascia, alta quanti sono i valori che ci cadono."
+  en: "The drawing of many values divided into bands: a column for each band, as tall as the number of values that fall in it."
+home: distribuzioni

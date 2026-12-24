@@ -1,0 +1,338 @@
+import model from "./model.ts?raw";
+
+«Domani pioggia al 70%». Come fai a sapere se chi lo dice è affidabile? Un giorno solo non basta: può piovere o no, e il 70% va bene in tutti e due i casi. Bisogna guardare tutti i giorni in cui l’ha detto, e contare. Con un modello si fa lo stesso. In questa lezione impari a controllare le sue probabilità, e a correggerle.
+
+## Prova a mano
+
+Riprendiamo gli SMS della lezione <LessonTitle id="probabilita-e-bayes" />, e un filtro che per ogni messaggio dà la probabilità che sia spam. Guarda 300 parole, e somma quanto ognuna spinge verso spam o verso buono. Si chiama <Concept id="naive-bayes">Naive Bayes</Concept>; qui non serve sapere come è fatto dentro. Conta che cosa promette.
+
+Se il filtro dice «spam al 90%», sta promettendo una cosa precisa: su dieci messaggi così, circa nove sono spam e uno no. Anche se dice «spam al 10%» risponde «buono» con sicurezza 90%, e promette lo stesso errore su dieci. Quindi possiamo sommare le sue promesse: dieci messaggi con un rischio di 0,1 l’uno fanno un errore promesso.
+
+I messaggi, tolti i doppioni, sono 5087, divisi in tre gruppi. Con 1696 il filtro ha imparato, e gli ultimi 1695 li teniamo per la fine. Nella demo ci sono i 1696 di mezzo, che non ha mai visto.
+
+<Demo id="fiducia" title="Quello che promette, e quello che fa" manual>
+Scegli quanto il filtro si dice sicuro. I segni vuoti sono gli errori che promette, quelli pieni gli errori che fa. Confronta soprattutto l’ultima scelta, oltre il 99%.
+</Demo>
+
+Oltre il 99% ci sono 1560 messaggi. Il filtro promette 0,9 errori in tutto, e ne fa 11. In totale ne promette 16,3 e ne fa 32: quasi il doppio.
+
+<Exercise id="promise" kind="number" answer={6}>
+Un modello dà a 30 messaggi una sicurezza dell’80%. Quanti errori sta promettendo?
+
+  <p slot="explain">Il rischio di ognuno è 20 su 100, cioè 0,2. 30 × 0,2 = 6. Se ne facesse 6, o giù di lì, le sue probabilità sarebbero oneste.</p>
+</Exercise>
+
+<Exercise id="cautious" kind="goal" demo="fiducia" goal="cautious">
+C’è una fascia in cui il filtro fa meno errori di quelli che promette. Trovala.
+
+  <p slot="explain">Fra 50% e 80%: ne promette 8,9 e ne fa 4. Quando ha un dubbio è fin troppo prudente. I guai cominciano quando si dice sicuro.</p>
+</Exercise>
+
+## Una curva da controllare
+
+Quando le probabilità di un modello corrispondono a quello che succede, si dice che è ben calibrato. È la <Concept id="calibrazione">calibrazione</Concept>. Si può vedere con un disegno.
+
+Il filtro, prima della probabilità, calcola un totale: sotto zero spinge verso buono, sopra zero verso spam. Poi una curva a forma di S, la <Concept id="sigmoide">sigmoide</Concept>, lo trasforma in un numero fra 0 e 1. Mettiamo insieme i messaggi con un totale simile, contiamo quanti sono spam davvero, e segniamo un quadrato a quell’altezza.
+
+<Demo id="affidabilita" title="La curva del filtro e i messaggi veri">
+La linea è la probabilità che il filtro dà a ogni totale. A ogni passo arriva un gruppo di messaggi: il quadrato dice quanti sono spam davvero. Se il filtro fosse calibrato, i quadrati starebbero sulla linea.
+</Demo>
+
+A sinistra i quadrati stanno sopra la linea, a destra di zero stanno sotto. Con un totale intorno a −4,2 il filtro dice 1,5%, e gli spam sono 8 su 75, il 10,7%. Con un totale intorno a 1,7 dice 84%, e sono 14 su 19, il 73,7%. L’errore va sempre dalla stessa parte: verso la troppa sicurezza.
+
+Un disegno così, con quello che il modello dice contro quello che succede, si chiama <Term id="diagramma-di-affidabilita">diagramma di affidabilità</Term>, in inglese «<En>reliability diagram</En>». Di solito in orizzontale c’è la probabilità detta, e la linea perfetta è una diagonale. Qui c’è il totale, perché quasi tutti i messaggi sono schiacciati vicino a 0% e a 100%, e sulla diagonale non si vedrebbero.
+
+<Exercise
+  id="why" kind="choice"
+  options={[
+    { id: "few", text: "Perché ha imparato da pochi messaggi", why: "Con più messaggi le frequenze sarebbero più precise, ma gli indizi ripetuti resterebbero ripetuti." },
+    { id: "twice", text: "Perché conta più volte lo stesso indizio", right: true },
+    { id: "spam", text: "Perché lo spam è raro", why: "Il filtro lo sa: parte da un totale molto sotto zero. Il problema è quanto si allontana da lì." },
+  ]}
+>
+Il filtro somma la spinta di ogni parola come se fossero tutte indipendenti. Perché finisce per essere troppo sicuro?
+
+  <p slot="explain">È il caso di «<En>free</En>» e «<En>call</En>»: vanno spesso insieme, e insieme dicono poco più di una da sola. Sommandole il totale va troppo lontano da zero. L’hai visto con il teorema di Bayes: 96,6% calcolato, 83,3% contato.</p>
+</Exercise>
+
+## Correggere senza ricominciare
+
+Il filtro ordina bene i messaggi: più il totale è alto, più spesso è spam. Sbaglia solo a tradurre il totale in probabilità. Allora teniamo il filtro com’è, e cambiamo la traduzione.
+
+Se i totali vanno troppo lontano da zero, basta accorciarli: moltiplicarli per un numero più piccolo di 1. E se la curva è spostata di lato, basta aggiungere un numero. È la <Term id="scalatura-di-platt">scalatura di Platt</Term>, dal nome di chi la propose, John Platt.
+
+<Formula
+  words="La probabilità corretta è 1 diviso 1 più e elevato a meno il totale nuovo. Il totale nuovo è a per il totale del filtro, più b."
+  legend={[
+    { symbol: "p", sign: "p", text: "la probabilità corretta che sia spam" },
+    { symbol: "z", sign: "z", text: "il totale calcolato dal filtro" },
+    { symbol: "a", sign: "a", text: "la pendenza: sotto 1 avvicina tutti i totali a zero, e il modello diventa più prudente" },
+    { symbol: "b", sign: "b", text: "lo spostamento: sopra 0 rende tutto un po’ più spam, sotto 0 un po’ più buono" },
+    { symbol: "e", sign: "e", text: "circa 2,718" },
+  ]}
+>
+  <math display="block"><mi data-symbol="p">p</mi><mo>=</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>+</mo><msup><mi data-symbol="e">e</mi><mrow><mo form="prefix">−</mo><mo>(</mo><mi data-symbol="a">a</mi><mi data-symbol="z">z</mi><mo form="infix">+</mo><mi data-symbol="b">b</mi><mo>)</mo></mrow></msup></mrow></mfrac></math>
+</Formula>
+
+Con `a` = 1 e `b` = 0 ritrovi la curva del filtro. Per scegliere i due numeri serve una misura di quanto la curva è sbagliata. Si usa la perdita, o <Concept id="entropia-incrociata">entropia incrociata</Concept>: per ogni messaggio guarda la probabilità data a quello che è successo davvero. Costa quasi zero se era alta, tantissimo se era vicina a zero. Così chi è sicuro e sbaglia paga molto.
+
+<Demo id="platt" title="La curva con le tue mani" manual>
+La linea piena è la tua curva, quella tratteggiata è la curva del filtro. Sposta i due cursori finché la linea piena passa vicino ai quadrati, e guarda la perdita scendere.
+</Demo>
+
+<Exercise id="fits" kind="goal" demo="platt" goal="fits">
+Porta la perdita a 0,075 o meno.
+
+  <p slot="explain">Per esempio con `a` = 0,6 e `b` = −0,1. Il minimo, trovato dal calcolo, è 0,0737 con `a` = 0,58 e `b` = −0,11. Ogni totale vale poco più della metà di quello che il filtro credeva.</p>
+</Exercise>
+
+Con la correzione, il messaggio che valeva 1,5% ora vale 7,6%, molto più vicino al 10,7% contato. L’ordine dei messaggi non cambia: se uno aveva un totale più alto di un altro, ce l’ha ancora.
+
+<Exercise
+  id="which" kind="choice"
+  options={[
+    { id: "learnt", text: "I messaggi con cui il filtro ha imparato", why: "Su quelli il filtro va meglio che nella realtà: la correzione lo crederebbe più bravo di quello che è." },
+    { id: "middle", text: "Messaggi che il filtro non ha mai visto, diversi da quelli della prova finale", right: true },
+    { id: "test", text: "I messaggi della prova finale", why: "Poi non avresti più niente per controllare se la correzione funziona." },
+  ]}
+>
+Con quali messaggi conviene scegliere `a` e `b`?
+
+  <p slot="explain">È la divisione in tre che conosci: un gruppo per imparare, uno per regolare, uno per giudicare. Qui il gruppo di mezzo regola la traduzione in probabilità.</p>
+</Exercise>
+
+## Solo gradini che salgono
+
+La curva di Platt ha una forma fissa, una S. Se gli errori del modello hanno un’altra forma, non può seguirli. L’alternativa chiede una cosa sola: quando il totale sale, la probabilità non deve scendere.
+
+Si mettono i messaggi in fila, dal totale più basso al più alto, e si parte da un gradino per ognuno: 0% se è buono, 100% se è spam. Appena un gradino è più basso di quello prima, i due si uniscono, e il gradino nuovo ha la quota di spam di tutti e due. Si continua finché i gradini salgono sempre. Si chiama <Term id="regressione-isotonica">regressione isotonica</Term>: «isotonica» vuol dire che va sempre nello stesso verso.
+
+<CodePanel
+  demo="gradini" title="I gradini" source={model} region="isotonic"
+  params={[{ name: "spam", least: 2, most: 16, min: 0, max: 1, whole: true, label: "Messaggi in ordine di totale: 1 se spam, 0 se buono", hint: "In spam servono da 2 a 16 valori, ognuno 0 o 1, separati da virgole." }]}
+/>
+
+- `spam` è la fila dei messaggi: 1 per uno spam, 0 per uno buono.
+- `steps` è la lista dei gradini. Ognuno ha due numeri: `sum`, quanti spam contiene, e `count`, quanti messaggi.
+- `push` aggiunge un gradino in fondo, `pop` toglie l’ultimo e lo consegna.
+- `steps.at(-1)` è l’ultimo gradino, `steps.at(-2)` quello prima. Il punto esclamativo dice al linguaggio che ci sono di sicuro.
+- `while` ripete finché la condizione è vera: un gradino unito può essere ancora troppo basso, e va unito anche con quello prima.
+- `function*` e `yield` servono all’animazione, per fermarsi a ogni passo.
+
+La quota di un gradino è una divisione.
+
+<CodePanel demo="gradini" title="La quota" source={model} region="share" />
+
+<Demo id="gradini" title="Unire quando si scende">
+I punti in alto sono spam, quelli in basso buoni. La linea sono i gradini, l’ultimo è sopra la trama. Se cambi i valori di `spam` nel riquadro, l’animazione ricomincia con i tuoi.
+</Demo>
+
+<Exercise id="flat" kind="goal" demo="gradini" goal="flat">
+Scrivi una fila con messaggi buoni e spam in cui, alla fine, resta un gradino solo.
+
+  <p slot="explain">Per esempio 1, 0, 0: lo spam ha il totale più basso, e ogni messaggio dopo tira giù il gradino. Un solo gradino vuol dire che il totale non aiuta a distinguere: a tutti tocca la stessa probabilità.</p>
+</Exercise>
+
+I gradini hanno due difetti. Con pochi dati copiano anche il caso, come un modello in <Concept id="overfitting">overfitting</Concept>. E dentro un gradino tutti i messaggi hanno la stessa probabilità, quindi un po’ dell’ordine si perde. La documentazione di scikit-learn sconsiglia questo metodo quando gli esempi per correggere sono molto meno di 1000.
+
+## La prova finale
+
+Ora apriamo i 1695 messaggi messi via. Il filtro è sempre lo stesso; cambiano solo le probabilità.
+
+<Demo id="prova" title="Tre versioni, stessi messaggi" manual>
+Ogni riquadro è una fascia di sicurezza. Guarda la fascia oltre il 99% mentre passi dalle probabilità del filtro a quelle corrette.
+</Demo>
+
+| Probabilità | Errori promessi | Errori fatti |
+| --- | --- | --- |
+| Del filtro | 12,0 | 28 |
+| Con Platt | 33,2 | 29 |
+| Con i gradini | 28,4 | 28 |
+
+Gli errori fatti sono quasi gli stessi. Correggere le probabilità non rende il filtro più bravo: lo rende onesto. Prima, quando si diceva sicuro oltre il 99%, prometteva 1 errore e ne faceva 14. Con Platt ne promette 3,1 e ne fa 5.
+
+<Exercise
+  id="better" kind="choice"
+  options={[
+    { id: "errors", text: "Farà molti meno errori", why: "Gli errori qui sono passati da 28 a 29. L’ordine dei messaggi è lo stesso, e la soglia del 50% si sposta di poco." },
+    { id: "honest", text: "Saprà dire meglio quanto rischia di sbagliare", right: true },
+    { id: "nothing", text: "Niente: gli errori sono gli stessi", why: "Cambia quanto puoi fidarti di ogni singola risposta. Fra poco vedrai che serve per decidere." },
+  ]}
+>
+Hai corretto le probabilità di un modello. Che cosa ti aspetti?
+
+  <p slot="explain">La correzione lavora sul numero, non sulla risposta. Per avere meno errori servono indizi migliori o un modello diverso.</p>
+</Exercise>
+
+## Un voto alle probabilità
+
+Contare gli errori non basta per giudicare una probabilità: 51% e 99% danno la stessa risposta. Serve un voto che guardi il numero. Il più semplice è il <Term id="punteggio-di-brier">punteggio di Brier</Term>. Si prende la distanza fra la probabilità e quello che è successo, 1 o 0, se ne fa il quadrato, e poi la media. Più è basso, meglio è.
+
+Hai detto 80% e succede: (0,8 − 1) × (0,8 − 1) = 0,04. Hai detto 80% e non succede: 0,8 × 0,8 = 0,64.
+
+<Exercise id="brier" kind="number" answer={0.49} tolerance={0.001}>
+Un’app dice «pioggia al 30%», e piove. Qual è il punteggio di Brier di quel giorno?
+
+  <p slot="explain">La distanza è 1 − 0,3 = 0,7, e 0,7 × 0,7 = 0,49. Se avesse detto 90% sarebbe stato 0,01.</p>
+</Exercise>
+
+Glenn Brier lo propose nel 1950, proprio per le previsioni del tempo. Sui nostri messaggi, però, si muove appena: 0,0151 per il filtro, 0,0152 con Platt, 0,0148 con i gradini. Quasi tutti i messaggi sono facili, e al quadrato la differenza fra 1% e 0,01% sparisce. La perdita, che punisce di più chi è troppo sicuro, la vede: con Platt scende da 0,0850 a 0,0674.
+
+<Exercise
+  id="useless" kind="choice"
+  options={[
+    { id: "good", text: "Sì: le sue probabilità sono giuste", why: "Sono giuste in media, ma uguali per tutti: non distinguono un messaggio dall’altro." },
+    { id: "no", text: "No: è calibrato, ma non dice niente sul singolo messaggio", right: true },
+    { id: "wrong", text: "No: non è calibrato", why: "Lo è: fra i messaggi a cui dice 11,5%, gli spam sono proprio l’11,5%. Sono tutti." },
+  ]}
+>
+Un filtro risponde a ogni messaggio «spam all’11,5%», che è la quota di spam nella raccolta. È un buon filtro?
+
+  <p slot="explain">La calibrazione da sola non basta. Servono tutte e due le cose: probabilità che corrispondono ai fatti, e che siano diverse da un caso all’altro.</p>
+</Exercise>
+
+## Quando il numero decide
+
+Se due errori costano uguale, la soglia è il 50%, e la calibrazione conta poco. Quasi mai costano uguale. Metti che bloccare un messaggio buono sia grave come lasciar passare 10 spam. Allora conviene bloccare solo se la probabilità di spam è almeno 10 su 11, circa il 91%.
+
+Il conto è questo. Se blocchi, rischi 10 per la probabilità che sia buono. Se lasci passare, rischi 1 per la probabilità che sia spam. A 10 su 11 i due rischi sono pari: 10 × 1/11 da una parte, 1 × 10/11 dall’altra. Ma il conto vale solo se la probabilità è vera.
+
+Abbiamo rifatto tutto con 20 sorteggi, cambiando ogni volta i tre gruppi. Questo è il costo medio sui messaggi di prova, con la soglia adatta a ogni prezzo:
+
+| Un buono bloccato costa come | Soglia | Filtro | Con Platt |
+| --- | --- | --- | --- |
+| 1 spam sfuggito | 50% | 34,1 | 33,8 |
+| 5 spam sfuggiti | 83% | 56,0 | 53,7 |
+| 10 spam sfuggiti | 91% | 71,8 | 68,3 |
+| 20 spam sfuggiti | 95% | 96,9 | 90,8 |
+| 50 spam sfuggiti | 98% | 162,9 | 137,5 |
+
+Più i due errori sono diversi, più la correzione conviene. È una media: nel sorteggio delle demo, con il prezzo 10, il filtro senza correzione se la cava meglio, 56 contro 61.
+
+<Exercise id="threshold" kind="number" answer={75} unit="%">
+Bloccare un messaggio buono è grave come lasciar passare 3 spam. Da quale probabilità conviene bloccare?
+
+  <p slot="explain">3 su 4, il 75%. In quel punto bloccare rischia 3 × 0,25 = 0,75, e lasciar passare 1 × 0,75 = 0,75: sono pari.</p>
+</Exercise>
+
+## Esercizi
+
+<Exercise
+  id="weather" kind="choice"
+  options={[
+    { id: "wrong", text: "Ha sbagliato: aveva detto che pioveva", why: "Aveva detto 70%, quindi 3 volte su 10 si aspettava il sole." },
+    { id: "cannot", text: "Non si può dire da un giorno solo", right: true },
+    { id: "right", text: "Ha avuto ragione: il 30% si è avverato", why: "Con un giorno solo non si può dare ragione, come non si può dare torto." },
+  ]}
+>
+Il meteo dice «pioggia al 70%», e c’è il sole. Ha sbagliato?
+
+  <p slot="explain">Una probabilità si controlla su tanti casi simili. Fra 100 giorni con «70%» dovrebbe aver piovuto circa 70 volte.</p>
+</Exercise>
+
+<Exercise id="days" kind="number" answer={60} unit="%">
+Nei 50 giorni in cui un’app ha detto «80%» è piovuto 30 volte. Che percentuale avrebbe dovuto dire?
+
+  <p slot="explain">30 / 50 = 60%. L’app è troppo sicura: prometteva 10 giorni asciutti e ce ne sono stati 20.</p>
+</Exercise>
+
+<Exercise
+  id="shift" kind="choice"
+  options={[
+    { id: "keep", text: "La stessa correzione va bene: il filtro non è cambiato", why: "Il filtro no, ma i messaggi sì. Le probabilità corrette valevano per una raccolta con l’11,5% di spam." },
+    { id: "redo", text: "Vanno riviste, con messaggi del posto nuovo", right: true },
+    { id: "half", text: "Basta alzare la soglia", why: "Le probabilità sarebbero ancora sbagliate, e non sapresti di quanto alzarla." },
+  ]}
+>
+Porti il filtro in un’azienda dove lo spam è 2 messaggi su 100. Che cosa fai con le probabilità corrette?
+
+  <p slot="explain">Una correzione vale per dati simili a quelli con cui è stata fatta. Se cambia la quota di spam, cambiano tutte le probabilità: è la <Concept id="a-priori">probabilità a priori</Concept> del <Concept id="teorema-di-bayes">teorema di Bayes</Concept>.</p>
+</Exercise>
+
+## Scheda tecnica
+
+| Voce | Scalatura di Platt | Regressione isotonica |
+| --- | --- | --- |
+| Ipotesi | L’errore ha la forma di una S: totali da stringere e spostare | Se il totale sale, la probabilità non scende |
+| Obiettivo | Rendere minima la perdita, scegliendo due numeri | Rendere minimi i quadrati delle distanze, con gradini che non scendono mai |
+| Costo | Pochi passi, ognuno una volta sola su tutti gli esempi | Mettere in ordine gli esempi, poi un solo passaggio |
+| Garanzie | Un solo minimo. L’ordine degli esempi non cambia, se `a` è positivo | Un solo risultato. L’ordine può solo creare pareggi |
+| Iperparametri | Nessuno | Nessuno |
+| Quando fallisce | L’errore ha un’altra forma | Pochi esempi: copia il caso |
+
+Tutte e due falliscono se i dati su cui si usa il modello non somigliano a quelli della correzione.
+
+## In pratica
+
+<InPractice checked="2026-12-24">
+
+<Library name="Verification of forecasts expressed in terms of probability" url="https://doi.org/10.1175/1520-0493(1950)078%3C0001:VOFEIT%3E2.0.CO;2" kind="founding" task="Dare un voto alle previsioni fatte con una probabilità. Glenn W. Brier, 1950.">
+
+Uscì su una rivista di meteorologia: chi fa previsioni del tempo si è posto questo problema molto prima di chi fa AI.
+
+</Library>
+
+<Library name="Transforming classifier scores into accurate multiclass probability estimates" url="https://doi.org/10.1145/775047.775151" kind="founding" task="I gradini che salgono, per correggere le probabilità di un modello. Bianca Zadrozny e Charles Elkan, 2002.">
+
+Il metodo di John Platt è del 1999, in un capitolo di libro sulle macchine a vettori di supporto, un modello che da solo non dà probabilità.
+
+</Library>
+
+<Library name="On Calibration of Modern Neural Networks" url="https://proceedings.mlr.press/v70/guo17a.html" kind="founding" task="Le reti neurali moderne sono mal calibrate, e come rimediare. Guo, Pleiss, Sun e Weinberger, 2017.">
+
+Il loro rimedio è la scalatura di Platt con un numero solo, che chiamano temperatura.
+
+</Library>
+
+<Library name="scikit-learn" url="https://scikit-learn.org/stable/modules/calibration.html" kind="today" status="active" version="1.10.0" task="CalibratedClassifierCV corregge un modello con i due metodi di questa lezione.">
+
+Per non sprecare dati fa la correzione a giri, come nella <Concept id="validazione-incrociata">validazione incrociata</Concept>.
+
+</Library>
+
+In Python, su dati inventati apposta: 20 misure, 10 delle quali ripetono altre. È la situazione in cui Naive Bayes si crede troppo sicuro. `sigmoid` è la scalatura di Platt. `cv=5` sono i cinque giri. `brier_score_loss` è il punteggio di Brier.
+
+```python
+from sklearn.calibration import CalibratedClassifierCV
+from sklearn.datasets import make_classification
+from sklearn.metrics import brier_score_loss
+from sklearn.model_selection import train_test_split
+from sklearn.naive_bayes import GaussianNB
+
+x, y = make_classification(
+    20000, n_informative=5, n_redundant=10, random_state=1)
+x, x_test, y, y_test = train_test_split(
+    x, y, test_size=0.5, random_state=1)
+
+raw = GaussianNB().fit(x, y)
+print(brier_score_loss(y_test, raw.predict_proba(x_test)[:, 1]))  # 0.153
+
+for method in ["sigmoid", "isotonic"]:
+    model = CalibratedClassifierCV(GaussianNB(), method=method, cv=5)
+    p = model.fit(x, y).predict_proba(x_test)[:, 1]
+    print(method, brier_score_loss(y_test, p))    # 0.142, poi 0.140
+```
+
+Il codice non gira in questa pagina. L’abbiamo eseguito il 24 dicembre 2026 con scikit-learn 1.10.0 e Python 3.13; nei commenti i risultati sono arrotondati.
+
+<Deepen title="E i modelli linguistici?">
+
+Una rete neurale finisce quasi sempre con dei totali, uno per ogni risposta possibile, trasformati in probabilità. La temperatura li divide tutti per lo stesso numero prima della trasformazione. Sopra 1 rende le risposte meno sicure, sotto 1 più sicure. È la nostra `a`, scritta al contrario: dividere per 2 è moltiplicare per 0,5. È la stessa manopola che trovi in molti programmi che generano testo.
+
+</Deepen>
+
+</InPractice>
+
+## Da dove viene, dove porta
+
+Nella lezione <LessonTitle id="tipi-di-errore" /> hai spostato la soglia per scegliere quale errore evitare. Qui hai visto da dove può venire il valore giusto: dal costo dei due errori, se la probabilità è vera.
+
+| Ti serve | Ti basta |
+| --- | --- |
+| Mettere in ordine, dal più sospetto al meno | Il totale, anche mal calibrato |
+| Rispondere sì o no, con errori che costano uguale | La soglia del 50%, o una scelta sulla validazione |
+| Decidere in base a un costo, o dire a qualcuno quanto rischia | Una probabilità calibrata |
+
+### Come si evolve il metodo
+
+Il filtro di questa lezione è spiegato in <LessonTitle id="naive-bayes" />. La <Concept id="regressione-logistica">regressione logistica</Concept> parte già dalla stessa curva a S, e sceglie i suoi pesi rendendo minima la perdita: per questo le sue probabilità di solito sono oneste senza correzioni. La scalatura di Platt, in fondo, è una regressione logistica con una misura sola: il totale di un altro modello.

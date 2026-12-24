@@ -1,0 +1,7 @@
+name:
+  it: Diagramma di affidabilità
+  en: Reliability diagram
+reminder:
+  it: "Un disegno che mette a confronto la probabilità detta da un modello con quanto spesso la cosa succede davvero, gruppo per gruppo."
+  en: "A drawing that compares the probability a model says with how often the thing really happens, group by group."
+home: calibrazione

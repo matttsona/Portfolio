@@ -1,0 +1,7 @@
+name:
+  it: Regressione isotonica
+  en: Isotonic regression
+reminder:
+  it: "Una linea a gradini che non scende mai, la più vicina possibile ai dati. Corregge le probabilità di un modello senza supporre una forma."
+  en: "A line of steps that never goes down, as close as possible to the data. It corrects a model’s probabilities without assuming a shape."
+home: calibrazione

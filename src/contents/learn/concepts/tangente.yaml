@@ -1,0 +1,7 @@
+name:
+  it: Tangente
+  en: Tangent
+reminder:
+  it: "La retta che somiglia di più a una curva in un punto. La sua pendenza è la derivata in quel punto."
+  en: "The straight line most like a curve at a point. Its slope is the derivative at that point."
+home: derivate-e-gradienti

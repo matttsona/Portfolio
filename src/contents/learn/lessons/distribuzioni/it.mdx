@@ -1,0 +1,319 @@
+import model from "./model.ts?raw";
+
+Quanto costava un biglietto del Titanic? «In media 33 sterline» è una risposta giusta, e quasi inutile: più di tre passeggeri su quattro avevano un biglietto meno caro. In questa lezione impari a guardare un gruppo di numeri tutto insieme, a riassumerlo con due valori, e a capire quando il riassunto inganna.
+
+## Prova a mano
+
+Di 1308 passeggeri del Titanic si conosce il prezzo del biglietto, in sterline del 1912. Chi viaggiava con lo stesso biglietto ha accanto lo stesso prezzo, quello del biglietto intero.
+
+Non serve leggere 1308 numeri. Si dividono i prezzi in fasce larghe 10 sterline, e per ogni fascia si disegna una colonna alta quanti sono i passeggeri. Il disegno si chiama <Term id="istogramma">istogramma</Term>.
+
+<Demo id="prezzi" title="Dov’è il centro?" manual>
+Sposta la linea. Sotto trovi quanti passeggeri ha da ogni parte, e quanto fanno le loro distanze dalla linea, sommate. Le due cose non vanno in pari nello stesso punto.
+</Demo>
+
+<Exercise id="half" kind="goal" demo="prezzi" goal="half">
+Metti la linea dove i passeggeri sotto e quelli sopra sono quasi lo stesso numero.
+
+  <p slot="explain">Va bene a 14 o a 15 sterline. Il valore esatto è 14,45: metà dei biglietti costa meno, metà di più, o uguale.</p>
+</Exercise>
+
+<Exercise id="balance" kind="goal" demo="prezzi" goal="balance">
+Ora metti la linea dove le due somme delle distanze sono quasi uguali.
+
+  <p slot="explain">Va bene a 33 o a 34 sterline. Sotto ci sono 1001 passeggeri vicini, sopra solo 304, ma alcuni sono lontanissimi: arrivano a 512 sterline. Pochi valori lontani pesano quanto tanti vicini.</p>
+</Exercise>
+
+## Due centri
+
+Hai appena trovato i due modi più usati di dire «il valore tipico».
+
+- La <Term id="media">media</Term> è il punto in cui le distanze si bilanciano. Si calcola sommando tutto e dividendo per quanti sono: qui 33,30 sterline.
+- La <Term id="mediana">mediana</Term> è il valore di mezzo, quando si mettono tutti in fila dal più piccolo al più grande: qui 14,45.
+
+Quale dei due è quello giusto? Dipende da che cosa vuoi sapere. Se ti serve un totale usa la media: moltiplicata per quanti sono, ridà la somma di tutti i valori. Se vuoi sapere com’è un biglietto qualsiasi è meglio la mediana.
+
+La media sente ogni valore, anche uno solo molto lontano. Quattro persone viaggiavano con un biglietto da 512 sterline. Senza di loro la media scende da 33,30 a 31,83, la mediana resta 14,45. Se una cifra è un errore di battitura, la media lo prende per buono: è il motivo per cui conviene guardare i <Concept id="valore-anomalo">valori anomali</Concept> prima di usarla.
+
+<Exercise id="middle" kind="number" answer={4}>
+Cinque valori: 9, 2, 4, 6, 4. Qual è la mediana?
+
+  <p slot="explain">In fila sono 2, 4, 4, 6, 9, e quello di mezzo è 4. La media è 25 / 5 = 5. Se 9 diventasse 900 la mediana resterebbe 4.</p>
+</Exercise>
+
+<Exercise
+  id="answer" kind="choice"
+  options={[
+    { id: "mean", text: "La media", why: "La media rende piccola la somma dei quadrati. Senza quadrati, i pochi biglietti carissimi non pesano così tanto." },
+    { id: "median", text: "La mediana", right: true },
+    { id: "same", text: "È indifferente", why: "Con questi prezzi no: rispondere 33,30 o 14,45 cambia molto la distanza tipica." },
+  ]}
+>
+Un modello deve dire sempre lo stesso prezzo per tutti. Si giudica con l’<Concept id="errore-assoluto-medio">errore assoluto medio</Concept>, cioè con le distanze senza quadrato. Che cosa gli conviene rispondere?
+
+  <p slot="explain">Spostandosi di una sterlina verso la parte con più passeggeri ci si avvicina a più persone di quelle da cui ci si allontana. Si smette quando sono pari, cioè alla mediana. Se l’errore è al quadrato vince la media.</p>
+</Exercise>
+
+## La forma
+
+La media e la mediana sono un numero solo. L’istogramma mostra il resto: quali valori sono comuni, quali rari, quali non ci sono. Questo quadro completo si chiama <Term id="distribuzione">distribuzione</Term>.
+
+<Demo id="forme" title="Tre forme" manual>
+Confronta i prezzi dei biglietti, le pinne di 151 pinguini di Adelia e 600 lanci di un dado. Poi cambia la larghezza delle colonne: i dati sono sempre gli stessi, il disegno no.
+</Demo>
+
+I tre gruppi hanno forme diverse, e la forma racconta da dove vengono i numeri.
+
+- I prezzi sono ammassati a sinistra, con una coda lunga a destra. Succede spesso con i soldi, le città, le parole di una lingua: tanti valori piccoli, pochi enormi.
+- Le pinne sono raccolte intorno al centro, e calano in modo simile dalle due parti.
+- Il dado è quasi piatto: ogni faccia ha la stessa <Concept id="probabilita">probabilità</Concept>. Le differenze fra le colonne sono il caso.
+
+La larghezza delle colonne la scegli tu, e conta. Troppo strette mostrano il caso, troppo larghe nascondono la forma. Conviene provarne più di una, prima di dire che cosa si vede.
+
+<Exercise
+  id="peaks" kind="choice"
+  options={[
+    { id: "one", text: "Colonne più larghe, finché resta una punta sola", why: "Così la seconda punta sparisce dal disegno, non dai dati." },
+    { id: "groups", text: "Che forse ci sono due gruppi mescolati, e conviene separarli", right: true },
+    { id: "mean", text: "Che la media è il valore più comune", why: "Con due punte la media cade spesso in mezzo, dove i valori sono pochi." },
+  ]}
+>
+Misuri le pinne di pinguini senza guardare la specie, e l’istogramma ha due punte. Che cosa ti fa pensare?
+
+  <p slot="explain">Due punte sono spesso due popolazioni. Dire «in media 201 mm» descriverebbe un pinguino che quasi non esiste. Trovare i gruppi è il lavoro delle <Concept id="mistura-di-gaussiane">misture di gaussiane</Concept>.</p>
+</Exercise>
+
+## Quanto ci si allontana
+
+Due gruppi possono avere la stessa media ed essere diversissimi: 5, 5, 5 e 0, 5, 10. Serve un secondo numero, che dica quanto i valori sono sparsi.
+
+La <Concept id="varianza">varianza</Concept> prende la distanza di ogni valore dalla media, la eleva al quadrato, e fa la media dei quadrati. La sua radice è la <Concept id="deviazione-standard">deviazione standard</Concept>, che ha il vantaggio di essere nella stessa unità dei valori: millimetri, sterline, gradi.
+
+Con 2, 4, 4, 6, 9 la media è 5. Le distanze sono −3, −1, −1, 1, 4. I quadrati sono 9, 1, 1, 1, 16: sommati 28, divisi per 5 fanno 5,6. La radice è circa 2,37.
+
+<Formula
+  words="La deviazione standard è la radice della media dei quadrati delle distanze dalla media."
+  legend={[
+    { symbol: "spread", sign: "σ", text: "la deviazione standard. È una lettera greca, si legge «sigma»" },
+    { symbol: "count", sign: "n", text: "quanti sono i valori" },
+    { symbol: "value", sign: "x", text: "un valore; la i dice quale" },
+    { symbol: "center", sign: "μ", text: "la media. Si legge «mu»" },
+  ]}
+>
+  <math display="block"><mrow data-symbol="spread"><mi>σ</mi></mrow><mo>=</mo><msqrt><mfrac><mn>1</mn><mrow data-symbol="count"><mi>n</mi></mrow></mfrac><munder><mo>∑</mo><mi>i</mi></munder><msup><mrow><mo>(</mo><mrow data-symbol="value"><msub><mi>x</mi><mi>i</mi></msub></mrow><mo>−</mo><mrow data-symbol="center"><mi>μ</mi></mrow><mo>)</mo></mrow><mn>2</mn></msup></msqrt></math>
+</Formula>
+
+In TypeScript sono tre funzioni corte. Il segno ∑ della formula è il ciclo `for` di `mean`: somma tutti i valori.
+
+<CodePanel
+  demo="codice" title="I valori" source={model} region="values"
+  params={[{ name: "values", least: 2, most: 10, min: 0, max: 20, label: "I valori", hint: "In values servono da 2 a 10 numeri fra 0 e 20, separati da virgole." }]}
+/>
+
+<CodePanel demo="codice" title="La media" source={model} region="mean" />
+
+<CodePanel demo="codice" title="La mediana" source={model} region="median" />
+
+<CodePanel demo="codice" title="La deviazione standard" source={model} region="deviation" symbols={{ center: "center", value: "value" }} />
+
+- `[...values].sort(…)` mette in fila una copia dei valori, dal più piccolo.
+- `Math.floor` toglie i decimali: con 5 valori `half` è 2, e il posto 2 è il terzo, perché si conta da 0.
+- `% 2` è il resto della divisione per 2. Se i valori sono pari non c’è uno di mezzo, e si fa la media dei due centrali.
+- `values.map(…)` calcola il quadrato della distanza per ogni valore. Poi si riusa `mean`.
+
+<Demo id="codice" title="I tuoi valori" manual>
+Cambia i valori nel riquadro qui sopra. La linea piena è la media, quella tratteggiata la mediana. La trama arriva a una deviazione standard da ogni parte.
+</Demo>
+
+<Exercise id="wider" kind="goal" demo="codice" goal="wider">
+Scrivi dei valori che hanno ancora media 5, ma deviazione standard più grande di 4.
+
+  <p slot="explain">Per esempio 0, 0, 10, 10: ogni valore è lontano 5 dalla media. Lo stesso centro, un gruppo del tutto diverso.</p>
+</Exercise>
+
+## La campana
+
+Molte misure hanno la forma delle pinne: tante cose piccole e indipendenti le spingono un po’ in su o un po’ in giù. La curva che le descrive è la <Concept id="gaussiana">gaussiana</Concept>, detta anche normale o a campana. Le bastano due numeri, media e deviazione standard.
+
+Se una distribuzione segue la campana, la deviazione standard diventa un metro molto comodo.
+
+| Distanza dalla media | Valori che ci stanno dentro |
+| --- | --- |
+| 1 deviazione standard | circa 68% |
+| 2 | circa 95% |
+| 3 | circa 99,7% |
+
+<Demo id="campana" title="La campana e i dati veri" manual>
+La linea tratteggiata è la campana con la stessa media e la stessa deviazione standard dei dati. Allarga l’intervallo e confronta le due percentuali. Poi passa ai prezzi.
+</Demo>
+
+<Exercise id="most" kind="goal" demo="campana" goal="most">
+Con le pinne, trova l’intervallo più stretto che contiene almeno il 95% dei pinguini.
+
+  <p slot="explain">Sono 2 deviazioni: da 176,9 a 203 millimetri c’è il 95,4% delle pinne, e la campana ne prevede altrettante. Due numeri hanno descritto bene 151 pinguini.</p>
+</Exercise>
+
+Con i prezzi il metro non funziona. La deviazione standard è 51,74 sterline, più grande della media: una deviazione sotto la media c’è un prezzo negativo. E dentro ± 1 non cade il 68% dei valori, ma il 92,4%. I conti sono giusti, è la forma a non essere quella.
+
+Il metro serve anche a confrontare cose misurate in unità diverse. Si prende un valore, si toglie la media e si divide per la deviazione standard. Il risultato si chiama <Term id="punteggio-z">punteggio z</Term>, e dice a quante deviazioni dalla media sei. È il modo più comune di portare le caratteristiche su una <Concept id="scala-comune">scala comune</Concept>.
+
+<Exercise id="z" kind="number" answer={2}>
+Le pinne di Adelia hanno media 190 e deviazione standard 6,5. Che punteggio z ha una pinna di 203 millimetri?
+
+  <p slot="explain">(203 − 190) / 6,5 = 2. È lunga, ma non stranissima: con la campana, circa 2 o 3 pinguini su 100 la superano.</p>
+</Exercise>
+
+## La media di un gruppo
+
+Di solito non hai tutti i valori, ne hai un campione. Se peschi 16 passeggeri a caso e fai la media dei loro prezzi, quanto ti puoi fidare?
+
+<Demo id="medie" title="Le medie si raccolgono">
+A ogni passo si pescano altri gruppi di passeggeri, e di ogni gruppo si segna solo la media. Arriva in fondo, poi cambia quanti passeggeri ci sono in ogni gruppo.
+</Demo>
+
+Succedono due cose.
+
+La prima: più grande è il gruppo, più le medie stanno vicine fra loro e vicine a 33,30. La deviazione standard delle medie si chiama <Term id="errore-standard">errore standard</Term>. Si ottiene dividendo quella dei valori per la radice di quanti sono nel gruppo: con 16 passeggeri 51,74 / 4 = 12,93, con 64 fa 6,47, con 256 fa 3,23. Per dimezzare l’incertezza servono quattro volte tanti dati.
+
+La seconda: le medie prendono la forma della campana, anche se i prezzi sono tutt’altro. È il <Term id="teorema-del-limite-centrale">teorema del limite centrale</Term>. Con 4 passeggeri si vede ancora la coda a destra, con 64 quasi più. Più i dati di partenza sono sbilanciati, più grande deve essere il gruppo.
+
+<Exercise id="narrow" kind="goal" demo="medie" goal="narrow">
+Trova la grandezza del gruppo per cui l’errore standard è sotto le 4 sterline.
+
+  <p slot="explain">Servono 256 passeggeri per gruppo: 51,74 / 16 = 3,23. Con 64 è ancora 6,47.</p>
+</Exercise>
+
+<Formula
+  words="L’errore standard è la deviazione standard dei valori, divisa per la radice di quanti ce ne sono nel gruppo."
+  legend={[
+    { symbol: "se", sign: "SE", text: "l’errore standard: quanto balla la media da un gruppo all’altro" },
+    { symbol: "spread", sign: "σ", text: "la deviazione standard dei valori" },
+    { symbol: "count", sign: "n", text: "quanti valori ci sono nel gruppo" },
+  ]}
+>
+  <math display="block"><mrow data-symbol="se"><mi>SE</mi></mrow><mo>=</mo><mfrac><mrow data-symbol="spread"><mi>σ</mi></mrow><msqrt><mrow data-symbol="count"><mi>n</mi></mrow></msqrt></mfrac></math>
+</Formula>
+
+Questo serve ogni volta che giudichi un modello. L’<Concept id="accuratezza">accuratezza</Concept> è una media: 1 per ogni risposta giusta, 0 per ogni sbagliata. Se il modello indovina 9 volte su 10, la deviazione standard di quegli 1 e 0 è 0,3. Con 100 casi di prova l’errore standard è 0,3 / 10 = 0,03, cioè 3 punti.
+
+<Exercise id="accuracy" kind="number" answer={1.5} unit="punti">
+Lo stesso modello, provato su 400 casi invece di 100. Di quanti punti percentuali è l’errore standard dell’accuratezza?
+
+  <p slot="explain">0,3 / 20 = 0,015, cioè 1,5 punti. Il quadruplo dei casi, metà dell’incertezza.</p>
+</Exercise>
+
+## Esercizi
+
+<Exercise
+  id="better" kind="choice"
+  options={[
+    { id: "yes", text: "Sì, 92 è più di 90", why: "Con 100 casi il numero balla di circa 3 punti. Una differenza di 2 può venire dai casi capitati nella prova." },
+    { id: "unsure", text: "Non si può dire: la differenza è più piccola dell’incertezza", right: true },
+    { id: "no", text: "No, sono uguali", why: "Nemmeno questo si può dire. Forse B è davvero migliore, ma questa prova non basta a mostrarlo." },
+  ]}
+>
+Il modello A ha accuratezza 90% e il modello B 92%, ognuno provato su 100 casi suoi. B è migliore?
+
+  <p slot="explain">Servono più casi, oppure un <Concept id="confronto-appaiato">confronto appaiato</Concept>: tutti e due i modelli sugli stessi casi, contando dove uno indovina e l’altro no.</p>
+</Exercise>
+
+<Exercise
+  id="wait" kind="choice"
+  options={[
+    { id: "mean", text: "La media, 12 minuti", why: "È tirata su da poche attese lunghissime. La maggior parte delle persone aspetta molto meno." },
+    { id: "median", text: "La mediana, 5 minuti, e quanto aspetta chi aspetta di più", right: true },
+    { id: "max", text: "Solo l’attesa più lunga", why: "È un caso solo, forse irripetibile. Da sola non dice com’è una giornata normale." },
+  ]}
+>
+Uno sportello ha attese con una coda lunga: media 12 minuti, mediana 5. Che cosa scrivi sul cartello per chi entra?
+
+  <p slot="explain">Metà delle persone aspetta meno di 5 minuti. Ma chi capita nella coda aspetta molto, e con forme così un numero solo non basta mai.</p>
+</Exercise>
+
+<Exercise
+  id="bigger" kind="choice"
+  options={[
+    { id: "bell", text: "I prezzi diventano una campana", why: "I prezzi restano quelli che sono, con la loro coda. A diventare una campana sono le medie dei gruppi." },
+    { id: "shape", text: "L’istogramma dei prezzi somiglia sempre di più a quello di tutti i passeggeri", right: true },
+    { id: "spread", text: "La deviazione standard dei prezzi scende verso zero", why: "Scende l’errore standard della media. I prezzi restano sparsi quanto prima." },
+  ]}
+>
+Raccogli un campione di prezzi sempre più grande. Che cosa succede?
+
+  <p slot="explain">Più dati mostrano meglio la forma che c’è, non la cambiano. È lo scambio più comune su questo teorema.</p>
+</Exercise>
+
+## In pratica
+
+<InPractice checked="2026-12-24">
+
+<Library name="The Probable Error of a Mean" url="https://doi.org/10.2307/2331554" kind="founding" task="Quanto fidarsi di una media calcolata su pochi valori. «Student», 1908.">
+
+L’autore era William Gosset, che lavorava alla birreria Guinness e aveva campioni piccoli. Con pochi valori la campana è troppo ottimista, e questo articolo dà la correzione.
+
+</Library>
+
+<Library name="Python, modulo statistics" url="https://docs.python.org/3/library/statistics.html" kind="today" status="active" version="3.15" task="Media, mediana e deviazione standard senza installare niente.">
+
+Ha due deviazioni standard, `pstdev` e `stdev`: l’approfondimento qui sotto spiega la differenza.
+
+</Library>
+
+<Library name="NumPy" url="https://numpy.org/doc/stable/reference/generated/numpy.std.html" kind="today" status="active" version="2.5" task="Gli stessi calcoli su tabelle grandi, colonna per colonna.">
+
+Con `axis=0` calcola media e deviazione di ogni colonna: è il primo passo per portarle su una scala comune.
+
+</Library>
+
+La campana delle medie, in Python, partendo da una distribuzione inventata con la coda lunga:
+
+```python
+import numpy as np
+
+rng = np.random.default_rng(1)
+prices = rng.exponential(33.3, 100_000)
+print(prices.mean().round(1), np.median(prices).round(1))    # 33.2  23.0
+
+for size in (1, 16, 256):
+    means = rng.choice(prices, (10_000, size)).mean(axis=1)
+    inside = np.abs(means - prices.mean()) <= prices.std() / size**0.5
+    print(size, means.std().round(2), inside.mean().round(2))
+# 1    32.87  0.86
+# 16    8.32  0.69
+# 256   2.09  0.68
+```
+
+Il codice non gira in questa pagina. L’abbiamo eseguito il 24 dicembre 2026 con NumPy 2.5.5 e Python 3.13. L’ultima colonna è la quota di medie entro un errore standard: con gruppi grandi arriva al 68% della campana.
+
+<Deepen title="Perché a volte si divide per n − 1">
+
+Quando i valori sono un campione, la media vera non la conosci: usi quella del campione. Ma quella sta sempre in mezzo ai valori che hai, più vicina a loro della media vera. I quadrati vengono un po’ troppo piccoli, e così la varianza.
+
+Dividere per n − 1 invece che per n corregge esattamente questo, in media. Con 5 valori la differenza si nota, con 1000 no. In Python `statistics.stdev` divide per n − 1, `np.std` per n: se due programmi danno numeri leggermente diversi, spesso è questo.
+
+</Deepen>
+
+<Deepen title="Quando la media non aiuta">
+
+Il teorema del limite centrale chiede che la varianza esista, cioè che non sia infinita. Per alcune distribuzioni con code pesantissime non è così: un valore enorme arriva abbastanza spesso da dominare la somma. La media di un gruppo continua a saltare, anche con gruppi grandissimi.
+
+Nei dati veri la varianza calcolata è sempre un numero, quindi non te ne accorgi da lì. Il segnale è un altro: aggiungi dati, e la media non si calma. In quei casi si guardano la mediana e le code, separatamente.
+
+</Deepen>
+
+</InPractice>
+
+## Da dove viene, dove porta
+
+In <LessonTitle id="bias-e-varianza" /> la varianza misurava quanto cambiano le risposte di un modello. È la stessa quantità di qui: una distanza tipica, al quadrato.
+
+| Numero | Che cosa dice | Quando inganna |
+| --- | --- | --- |
+| Media | Il punto di equilibrio | Con valori lontanissimi, o con due gruppi |
+| Mediana | Il valore di mezzo | Se ti serve il totale |
+| Deviazione standard | La distanza tipica dalla media | Con una coda lunga |
+| Errore standard | Quanto fidarsi della media | Se i casi non sono pescati a caso |
+
+### Come si evolve il metodo
+
+Una distribuzione può anche essere un modello. Il <Concept id="naive-bayes">Naive Bayes</Concept> ne usa una per ogni classe, le misture di gaussiane ne sommano diverse. Scegliere una forma e trovarne i numeri a partire dai dati vuol dire cercare quelli che rendono i dati più plausibili: è l’idea della <Concept id="verosimiglianza">verosimiglianza</Concept>.

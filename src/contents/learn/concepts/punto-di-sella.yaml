@@ -1,0 +1,7 @@
+name:
+  it: Punto di sella
+  en: Saddle point
+reminder:
+  it: "Un punto dove il gradiente è zero, ma in una direzione si sale e in un’altra si scende, come su un valico."
+  en: "A point where the gradient is zero, but you climb in one direction and go down in another, as on a mountain pass."
+home: derivate-e-gradienti

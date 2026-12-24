@@ -1,0 +1,342 @@
+import model from "./model.ts?raw";
+
+Two sets of scales are wrong. One always shows a kilo too much. The other shows sometimes more, sometimes less, and never the same number. Models are wrong in these two ways too, and the remedies are opposite. In this lesson you learn to tell them apart, and to measure how much each one weighs.
+
+## Try it by hand
+
+We need a situation in which the right answer is known, or nobody could say how far a model is from it. That is why we have made up today’s data ourselves.
+
+Imagine the temperature over a day: 8 degrees at 3 at night, 20 at 3 in the afternoon, and a smooth curve in between. An instrument measures it every half hour, 48 times a day. The instrument is not perfect: each measure is off by a few degrees, up or down, by chance.
+
+The model sees only the 48 measures, and has to give the temperature at every hour. It is the one from the lesson <LessonTitle id="valutare-un-modello" />: it divides the day into `m` equal intervals. This time the answer is a number, so in each interval it answers with the mean of the measures that fall there.
+
+<Demo id="giornate" title="The same model, twenty days" manual>
+The dashed line is the true temperature. The dots are the measures, the line with steps is what the model answers. Change the day: the true temperature is always that one, the measures are not. Then show the answers of all 20 days, first with 2 intervals and then with 48.
+</Demo>
+
+With 2 intervals the twenty lines are almost on top of each other. The model always says the same thing, and it is wrong: at 3 in the afternoon it answers about 17 degrees, and the true value is 20. With 48 intervals the lines fill a wide band. Every day the model says something different, scattered around the true value.
+
+<Exercise
+  id="which" kind="choice"
+  options={[
+    { id: "measures", text: "The model with 2 intervals was given worse measures", why: "Both get the same 48 measures. All that changes is how many pieces the day is divided into." },
+    { id: "average", text: "With 2 intervals each answer is the mean of 24 measures, with 48 it is a single measure", right: true },
+    { id: "luck", text: "It is chance: with twenty other days it would be the other way round", why: "Try changing the day: with 2 intervals the line hardly moves, ever." },
+  ]}
+>
+Why are the lines with 2 intervals so alike, and those with 48 not?
+
+  <p slot="explain">In a mean of 24 measures the errors up and down almost cancel out. A single measure carries its whole error with it.</p>
+</Exercise>
+
+## Two ways of being wrong
+
+Let us choose a single question: what is the temperature at 3 in the afternoon? We make the model answer twenty times, learning from a different day each time. Now there are twenty answers and one truth, 20 degrees. We look at two things.
+
+- How far the mean of the answers is from the truth. This is the <Term id="bias">bias</Term>. If it is negative, the model usually answers too little; if it is positive, too much.
+- How scattered the answers are around their own mean. This is the <Term id="varianza">variance</Term>: for each answer you take the distance from the mean, multiply it by itself, and then take the mean.
+
+Multiplying by itself, that is squaring, removes the sign: −2 and 2 both become 4. This way errors up and errors down do not cancel out.
+
+<Demo id="ora" title="Twenty answers to the same question">
+Each dot is the answer of one day. The dashed line is the truth, the solid one is the mean of the answers: the strip in between is the bias. At the bottom, the segment shows how scattered the answers are. Try 2 intervals, then 48.
+</Demo>
+
+At 3 in the afternoon the two models are wrong in opposite ways:
+
+| Intervals | Bias | Variance |
+| --- | --- | --- |
+| 2 | −3.21 | 0.10 |
+| 48 | −0.19 | 3.57 |
+
+The first is the set of scales that always shows a kilo too much: weighing again does not help. The second is the unsteady one: on average it is almost right, but a single answer cannot be trusted.
+
+The segment at the bottom reaches one <Concept id="deviazione-standard">standard deviation</Concept> on each side. That is the root of the variance, the number that gives the variance when multiplied by itself. It is used because it is in degrees, like the answers; the variance is in degrees squared.
+
+<Exercise id="least" kind="goal" demo="ora" goal="least">
+At 3 in the afternoon, find how many intervals keep both of them low: the bias squared plus the variance must be under 0.6.
+
+  <p slot="explain">It is 6 intervals: 0.16 + 0.41 = 0.57. With 4 the bias is still a little too much, with 8 it grows again, because the edge of an interval falls exactly at 3 in the afternoon.</p>
+</Exercise>
+
+## The error splits into three pieces
+
+Bias and variance are not two separate report cards. Added in the right way, they give exactly the error.
+
+For each answer, take the distance from the truth and square it. Then take the mean of them all. The result is always equal to the bias squared plus the variance. With 2 intervals, at 3 in the afternoon: 10.30 + 0.10 = 10.40.
+
+<Exercise id="sum" kind="number" answer={13}>
+A model has bias −3 and variance 4. What is, on average, the square of the distance between its answers and the truth?
+
+  <p slot="explain">−3 × −3 = 9, and 9 + 4 = 13. The sign of the bias disappears: answering 3 too little or 3 too much weighs the same.</p>
+</Exercise>
+
+<Deepen title="Why the sum always works out">
+
+Take an answer. Its distance from the truth is made of two stretches: from the answer to the mean of the answers, and from the mean to the truth. The second stretch is the bias, and it is the same for all of them.
+
+The square of a sum of two stretches contains the square of the first, the square of the second, and twice their product. Let us take the mean of each:
+
+- the squares of the first stretch give the variance;
+- the squares of the second give the bias squared;
+- the products give zero, because the distances from the mean, added up, always cancel out: it is the very definition of a mean.
+
+The first two are left. It holds for any model that answers with a number, if the error is measured with the square.
+
+</Deepen>
+
+One piece is missing. Usually we do not see the truth: we see a new measure, which has its own error. Even a perfect model, one that always answered 20 degrees, would be some way from that measure. This part is called <Term id="rumore">noise</Term>: it is the chance that is in the data, and no model can take it away. Our instrument has a standard deviation of 2 degrees, so the noise is 2 × 2 = 4.
+
+<Formula
+  words="The expected error on a new measure is the bias squared, plus the variance, plus the noise."
+  legend={[
+    { symbol: "error", sign: "E", text: "the expected error: the mean of the squared distances between the answers and the new measures" },
+    { symbol: "bias", sign: "B²", text: "the bias, multiplied by itself: how much the model is always wrong on the same side" },
+    { symbol: "variance", sign: "V", text: "the variance: how much the answers change if the data change" },
+    { symbol: "noise", sign: "R", text: "the noise: the chance that is in the measures. Here 4" },
+  ]}
+>
+  <math display="block"><mrow data-symbol="error"><mi>E</mi></mrow><mo>=</mo><mrow data-symbol="bias"><msup><mi>B</mi><mn>2</mn></msup></mrow><mo>+</mo><mrow data-symbol="variance"><mi>V</mi></mrow><mo>+</mo><mrow data-symbol="noise"><mi>R</mi></mrow></math>
+</Formula>
+
+<Exercise id="left" kind="number" answer={3}>
+A model has an expected error of 9. The noise is 4 and the variance is 2. What is the bias squared?
+
+  <p slot="explain">9 − 4 − 2 = 3. If you want to improve this model, you can take away 5 at most: the 4 of the noise stay for everybody.</p>
+</Exercise>
+
+## Turning the knob
+
+So far we have looked at a single hour. Now we take the mean over the whole day, and turn the knob from 1 to 48 intervals.
+
+<Demo id="manopola" title="The three pieces, a step at a time">
+At each step there are more intervals. Watch the empty circles, the bias squared, and the full ones, the variance. The pattern at the bottom is the noise, the squares are the sum of it all. At the end, add the training error.
+</Demo>
+
+The bias squared goes down from 18 to 0: the more pieces the model has, the better it follows the curve. The variance goes up from 0.08 to 4: the more pieces it has, the fewer measures are left in each. The sum first goes down and then up again, in the shape of a U. The lowest point is at 12 intervals, where the error is 5.38. Of these, 4 are noise.
+
+It is the reason for what you saw in the lesson <LessonTitle id="valutare-un-modello" />. On the left, where the bias dominates, the model is <Concept id="underfitting">underfitting</Concept>. On the right, where the variance dominates, it is <Concept id="overfitting">overfitting</Concept>. Often improving one makes the other worse: this is called the bias–variance tradeoff.
+
+<Exercise
+  id="bottom" kind="choice"
+  options={[
+    { id: "zero", text: "Where the bias is zero", why: "With 48 intervals the bias is zero, but the variance is 4 and the error goes up to 8." },
+    { id: "equal", text: "Where bias squared and variance are equal", why: "Not here: at 12 intervals the first is 0.38 and the second is 1. What counts is the sum, not that they match." },
+    { id: "sum", text: "Where their sum is smallest", right: true },
+  ]}
+>
+Where should you stop the knob?
+
+  <p slot="explain">A little bias can be worth it, if the variance falls by more in exchange. A model that is slightly wrong but steady can beat one that is right on average but unsteady.</p>
+</Exercise>
+
+## More data
+
+What does the variance depend on? With 12 intervals each answer is the mean of 4 measures, and the variance is 4 / 4 = 1. With 24 intervals there are 2 measures, and the variance is 4 / 2 = 2. The rule is this: if you take the mean of many values, equally scattered and with no ties between them, the variance is divided by how many they are.
+
+So with more measures the variance falls. What about the bias?
+
+<Demo id="dati" title="The same day, measured more" manual>
+Increase the measures: 2, 5 or 10 each half hour instead of one. The drawing starts from 3 intervals, and the upright line marks the lowest error. Which curve goes down, and which stays put?
+</Demo>
+
+The bias does not move. A rule that is too simple stays too simple, even with millions of measures. The variance does fall, and so a more complex model becomes worth it: with 96 measures the lowest point is still at 12 intervals, with 480 it is at 24.
+
+<Exercise id="moved" kind="goal" demo="dati" goal="moved">
+Find the smallest number of measures with which the lowest point moves to 24 intervals.
+
+  <p slot="explain">It is 240 measures, 5 each half hour. At 24 intervals the variance falls from 2 to 0.4, and the bias squared is only 0.08. The error is 4.48: almost all noise.</p>
+</Exercise>
+
+## When you do not know the truth
+
+To tell bias and variance apart we used two things that are missing in real life: the true temperature, and twenty days to start again from. With real data you have one group of examples only, and you see only the sum.
+
+There are clues, though. They come from two errors you already know how to measure: the one on the <Concept id="dati-di-addestramento">training set</Concept> and the <Concept id="dati-di-validazione">validation</Concept> one. In the demo above choose “Training error too”: with 1 interval the two errors are 21.92 and 22.08, almost the same. With 48 they are 0 and 8.
+
+| What you see | What dominates | What to try |
+| --- | --- | --- |
+| Both errors high, and close | The bias | A more complex model, or more useful features |
+| Training low, validation much higher | The variance | More data, a simpler model, the mean of several models |
+| Both close to the noise | Nothing: it is a good model | Stopping, or measuring better |
+
+The last row has a catch. Usually you do not know the noise: two high errors, close together, may also mean that the data have no more to say.
+
+<Exercise
+  id="symptom" kind="choice"
+  options={[
+    { id: "data", text: "Collecting ten times more examples of the same kind", why: "It lowers the variance, but here that is already small: the two errors are almost the same." },
+    { id: "simple", text: "Using a simpler model", why: "A simpler model has even more bias. That is already where the problem is." },
+    { id: "complex", text: "Trying a model that can follow more complex shapes", right: true },
+  ]}
+>
+A model has error 30 on the training set and 31 on the validation set. Another one, on the same data, gets to 12. What do you try in order to improve the first?
+
+  <p slot="explain">The two errors are close, so the variance counts for little. And it is not all noise, because another model does much better. The bias is left: a less rigid rule is needed.</p>
+</Exercise>
+
+## The mean of several models
+
+There is a way to lower the variance without making the model simpler: train many of them and take the mean of their answers. The bias stays that of a single one. The variance is divided by the number of models, if there are no ties between them.
+
+That “if” matters. Twenty models trained on twenty different days are truly separate. With a single group of data the models are alike, and the variance falls by less. Finding ways to make them different is the idea of the <Concept id="foresta-casuale">random forest</Concept>.
+
+<Exercise id="four" kind="number" answer={0.5}>
+Four models with no ties between them have variance 2 each. What is the variance of the mean of their answers?
+
+  <p slot="explain">2 / 4 = 0.5. It is the same rule as for the measures inside an interval.</p>
+</Exercise>
+
+## The code
+
+The function that splits the error, in TypeScript: it is the same one that moves the demo of the twenty answers. `answers` are the answers to a question, `truth` is the truth.
+
+- `mean` is the mean: it adds up the values and divides by how many they are.
+- `center` is the mean of the answers. Minus the truth, it gives the bias.
+- `answers.map((a) => …)` does the same calculation on each answer `a`, and puts the results in a new list.
+- `(a - center) * (a - center)` is the square of the distance from the mean. With `truth` in place of `center` it is the square of the distance from the truth.
+- `return` hands over the four numbers.
+
+<CodePanel demo="codice" title="The mean" source={model} region="mean" />
+
+<CodePanel
+  demo="codice" title="Bias and variance" source={model} region="split" symbols={{ center: "center", truth: "truth", answers: "answer", bias: "bias", variance: "variance" }}
+  params={[
+    { name: "answers", least: 2, most: 12, min: 0, max: 40, label: "Answers of the model", hint: "In answers you need 2 to 12 numbers between 0 and 40, separated by commas." },
+    { name: "truth", min: 0, max: 40, label: "Truth", hint: "You need a number between 0 and 40, with a point." },
+  ]}
+/>
+
+<Demo id="codice" title="Your answers" manual>
+Change the answers or the truth in the box above, and watch how bias and variance share the error. At the start the mean is 18, the truth 20.
+</Demo>
+
+<Exercise id="scattered" kind="goal" demo="codice" goal="scattered">
+Make the bias zero, but not the variance.
+
+  <p slot="explain">The mean of the answers only has to equal the truth, for example by changing `truth` to 18. Zero bias does not mean right answers: here two out of four are off by 2 degrees.</p>
+</Exercise>
+
+## Exercises
+
+<Exercise
+  id="clock" kind="choice"
+  options={[
+    { id: "bias", text: "The bias", right: true },
+    { id: "variance", text: "The variance", why: "The variance says how much the errors change from one time to the next. Here they are always 5 minutes." },
+    { id: "noise", text: "The noise", why: "Noise is chance, and cannot be corrected. Here moving the hands is enough." },
+  ]}
+>
+A clock is always 5 minutes slow. What does it have a lot of?
+
+  <p slot="explain">It is always wrong on the same side and by the same amount. An error like this, if you know about it, is easy to correct. The hard part is noticing it.</p>
+</Exercise>
+
+<Exercise
+  id="polls" kind="choice"
+  options={[
+    { id: "both", text: "Both the bias and the variance fall", why: "People without a landline are still missing, even with more calls." },
+    { id: "variance", text: "The variance falls, the bias stays", right: true },
+    { id: "bias", text: "The bias falls, the variance stays", why: "It is the other way round: with more people the mean is steadier, but those left out are still left out." },
+  ]}
+>
+A poll calls landlines only. It goes from 1000 to 10000 calls. What happens to the error?
+
+  <p slot="explain">More answers make the result steadier, not more right. Those who only use a mobile phone are never heard: now the poll is sure of a wrong number.</p>
+</Exercise>
+
+<Exercise
+  id="memory" kind="choice"
+  options={[
+    { id: "good", text: "It is excellent: it is never wrong", why: "It is not wrong on the data it has already seen. On new measures the error was 8, twice the noise." },
+    { id: "noise", text: "It has also learned the noise of those measures", right: true },
+    { id: "bias", text: "It has too much bias", why: "With 48 intervals the bias is zero. It is the variance that is high." },
+  ]}
+>
+With 48 intervals the training error is 0, and yet the noise is 4. What does that mean?
+
+  <p slot="explain">An error much lower than the noise is a sign: the model has copied the chance that was in those measures. Tomorrow the chance will be different.</p>
+</Exercise>
+
+## In practice
+
+<InPractice checked="2026-12-24">
+
+<Library name="Neural Networks and the Bias/Variance Dilemma" url="https://doi.org/10.1162/neco.1992.4.1.1" kind="founding" task="Reading the limits of neural networks as a compromise between bias and variance. Geman, Bienenstock and Doursat, 1992.">
+
+It splits the error into the pieces you have seen here, and measures them on the neural networks of the time, with made-up data and with handwritten digits.
+
+</Library>
+
+<Library name="Reconciling modern machine-learning practice and the classical bias–variance trade-off" url="https://doi.org/10.1073/pnas.1903070116" kind="founding" task="What happens after the U, with huge models. Belkin, Hsu, Ma and Mandal, 2019.">
+
+It shows that the U-shaped curve can be only the first part of the story: you find it in the box below.
+
+</Library>
+
+<Library name="scikit-learn" url="https://scikit-learn.org/stable/auto_examples/ensemble/plot_bias_variance.html" kind="today" status="active" version="1.10.0" task="A complete example: bias, variance and noise of a tree, and of the mean of many trees.">
+
+There too the truth is made up, for the same reason.
+
+</Library>
+
+Here is the test of the mean of several models, in Python. The day is ours. In place of the intervals there is a <Concept id="albero-di-regressione">tree</Concept>, which decides by itself where to cut. `pieces` trains the model on 500 days and splits the error. `BaggingRegressor` takes the mean of 50 trees, each trained on measures drawn again at random from the same day.
+
+```python
+import numpy as np
+from sklearn.ensemble import BaggingRegressor
+from sklearn.tree import DecisionTreeRegressor
+
+rng = np.random.default_rng(1)
+hour = (np.arange(48) + 0.5) / 2
+truth = 14 + 6 * np.sin(2 * np.pi * (hour - 9) / 24)
+x = hour.reshape(-1, 1)
+
+def pieces(model, days=500):
+    answers = []
+    for _ in range(days):
+        y = truth + rng.normal(0, 2, 48)
+        answers.append(model.fit(x, y).predict(x))
+    answers = np.array(answers)
+    bias2 = ((answers.mean(axis=0) - truth) ** 2).mean()
+    return bias2, answers.var(axis=0).mean()
+
+tree = DecisionTreeRegressor()
+print(pieces(DecisionTreeRegressor(max_leaf_nodes=2)))    # 5.71  1.23
+print(pieces(tree))                                       # 0.01  3.98
+print(pieces(BaggingRegressor(tree, n_estimators=50)))    # 0.02  1.89
+```
+
+The code does not run on this page. We ran it on 24 December 2026 with scikit-learn 1.10.0 and Python 3.13; in the comments the results are rounded, first the bias squared and then the variance. The tree with two leaves has a lot of bias, the one without limits a lot of variance. The mean of 50 trees halves the variance, and the bias stays almost zero. It does not divide it by 50, because the trees all come from the same measures.
+
+<Deepen title="After the U: double descent">
+
+Today’s neural networks often have more parameters than examples, and learn their training set by heart. According to the U-shaped curve they should do terribly. Often they do well instead.
+
+In 2019 four researchers showed what can happen when the knob is turned further. The error on new data goes up until the point where the model just manages to copy all the examples. Beyond that point, with even bigger models, it can fall again. It is called double descent.
+
+The three pieces of the error are still three, and their sum still holds. What falls is a habit: thinking that more parameters always mean more variance. With our model of intervals there is no second descent: at 48 intervals each measure already has its own.
+
+</Deepen>
+
+<Deepen title="Another word that looks the same">
+
+“Bias” is used for two other things too. In everyday language it is a prejudice: a model is said to be biased when it treats a group of people worse. There is a tie, because there too the error is always on the same side, but it is not the quantity we have calculated here. In neural networks, then, the bias is a number that is added inside each neuron. The context tells which of the three is meant.
+
+</Deepen>
+
+</InPractice>
+
+## Where it comes from, where it leads
+
+In the lesson <LessonTitle id="valutare-un-modello" /> you saw that the error on new data goes down and then up again. Now you know why: they are two different errors, one falling and one growing, on top of a layer of chance that cannot be removed.
+
+| If this dominates | The model | Do more data help? |
+| --- | --- | --- |
+| The bias | is always wrong on the same side | No |
+| The variance | changes its answer with each group of data | Yes |
+| The noise | is already close to the best possible | No: better measures are needed |
+
+### How the method evolves
+
+Many methods in the course are easier to understand with this idea in mind. The <Concept id="potatura">pruning</Concept> of a tree accepts a little bias to take away variance. The <Concept id="foresta-casuale">random forest</Concept> takes the mean of trees with little bias and a lot of variance. <Concept id="gradient-boosting">Gradient boosting</Concept> does the opposite: it starts from small trees, with a lot of bias, and takes it away one tree at a time.

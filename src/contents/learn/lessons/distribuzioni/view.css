@@ -1,0 +1,14 @@
+/* The lesson's own marks, inside the stage of its demos (view.ts). */
+.demo .stage canvas {
+  margin-block: 0.5rem;
+}
+.demo .stage [hidden] {
+  display: none;
+}
+/* Small phones: three choices and their words fit side by side. */
+@media (max-width: 767.98px) {
+  .demo[data-demo] .stage[data-demo-stage] .demo-choice label {
+    min-width: 4rem;
+    padding-inline: 0.625rem;
+  }
+}

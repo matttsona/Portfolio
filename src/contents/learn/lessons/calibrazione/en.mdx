@@ -1,0 +1,338 @@
+import model from "./model.ts?raw";
+
+“70% chance of rain tomorrow”. How do you know whether whoever says so is reliable? A single day is not enough: it may rain or not, and 70% is fine in both cases. You have to look at all the days when they said it, and count. With a model you do the same. In this lesson you learn to check its probabilities, and to correct them.
+
+## Try it by hand
+
+Let us go back to the text messages of the lesson <LessonTitle id="probabilita-e-bayes" />, and to a filter that gives each message the probability of being spam. It looks at 300 words, and adds up how much each one pushes towards spam or towards good. It is called <Concept id="naive-bayes">Naive Bayes</Concept>; here you do not need to know how it is made inside. What matters is what it promises.
+
+If the filter says “90% spam”, it is promising something precise: out of ten messages like this, about nine are spam and one is not. When it says “10% spam” it is answering “good” and is 90% sure of it, and it promises the same one error in ten. So we can add up its promises: ten messages with a risk of 0.1 each make one promised error.
+
+The messages, without the repeated ones, are 5087, divided into three groups. The filter learned from 1696, and we keep the last 1695 for the end. The demo has the 1696 in the middle, which it has never seen.
+
+<Demo id="fiducia" title="What it promises, and what it does" manual>
+Choose how sure the filter says it is. The empty marks are the errors it promises, the full ones the errors it makes. Compare the last choice above all, over 99%.
+</Demo>
+
+Over 99% there are 1560 messages. The filter promises 0.9 errors in all, and makes 11. In total it promises 16.3 and makes 32: almost twice as many.
+
+<Exercise id="promise" kind="number" answer={6}>
+A model is 80% sure of its answer on 30 messages. How many errors is it promising?
+
+  <p slot="explain">The risk of each is 20 in 100, that is 0.2. 30 × 0.2 = 6. If it made 6, or thereabouts, its probabilities would be honest.</p>
+</Exercise>
+
+<Exercise id="cautious" kind="goal" demo="fiducia" goal="cautious">
+There is a band in which the filter makes fewer errors than it promises. Find it.
+
+  <p slot="explain">Between 50% and 80%: it promises 8.9 and makes 4. When it is in doubt it is even too careful. The trouble starts when it says it is sure.</p>
+</Exercise>
+
+## A curve to check
+
+When the probabilities of a model match what happens, it is said to be well calibrated. This is <Concept id="calibrazione">calibration</Concept>. It can be seen in a drawing.
+
+Before the probability, the filter calculates a total: below zero it pushes towards good, above zero towards spam. Then a curve in the shape of an S, the <Concept id="sigmoide">sigmoid</Concept>, turns it into a number between 0 and 1. Let us put together the messages with a similar total, count how many are really spam, and mark a square at that height.
+
+<Demo id="affidabilita" title="The filter’s curve and the real messages">
+The line is the probability the filter gives to each total. At each step a group of messages arrives: the square says how many are really spam. If the filter were calibrated, the squares would be on the line.
+</Demo>
+
+On the left the squares are above the line, to the right of zero they are below. With a total around −4.2 the filter says 1.5%, and there are 8 spam out of 75, or 10.7%. With a total around 1.7 it says 84%, and there are 14 out of 19, or 73.7%. The error is always on the same side: towards being too sure.
+
+A drawing like this, with what the model says against what happens, is called a <Term id="diagramma-di-affidabilita">reliability diagram</Term>. Usually the probability it says goes across, and the perfect line is a diagonal. Here it is the total, because almost all the messages are squeezed close to 0% and to 100%, and on the diagonal they could not be seen.
+
+<Exercise
+  id="why" kind="choice"
+  options={[
+    { id: "few", text: "Because it learned from few messages", why: "With more messages the frequencies would be more precise, but the repeated clues would still be repeated." },
+    { id: "twice", text: "Because it counts the same clue more than once", right: true },
+    { id: "spam", text: "Because spam is rare", why: "The filter knows that: it starts from a total well below zero. The problem is how far it goes from there." },
+  ]}
+>
+The filter adds up the push of every word as if they were all independent. Why does it end up being too sure?
+
+  <p slot="explain">It is the case of “<En>free</En>” and “<En>call</En>”: they often go together, and together they say little more than one alone. By adding them the total goes too far from zero. You saw it with Bayes’ theorem: 96.6% calculated, 83.3% counted.</p>
+</Exercise>
+
+## Correcting without starting again
+
+The filter puts the messages in a good order: the higher the total, the more often it is spam. It is only wrong in translating the total into a probability. So we keep the filter as it is, and change the translation.
+
+If the totals go too far from zero, it is enough to shorten them: to multiply them by a number smaller than 1. And if the curve is shifted to one side, it is enough to add a number. This is <Term id="scalatura-di-platt">Platt scaling</Term>, from the name of the person who proposed it, John Platt.
+
+<Formula
+  words="The corrected probability is 1 divided by 1 plus e to the power of minus the new total. The new total is a times the filter’s total, plus b."
+  legend={[
+    { symbol: "p", sign: "p", text: "the corrected probability that it is spam" },
+    { symbol: "z", sign: "z", text: "the total calculated by the filter" },
+    { symbol: "a", sign: "a", text: "the slope: below 1 it brings all the totals closer to zero, and the model becomes more careful" },
+    { symbol: "b", sign: "b", text: "the shift: above 0 it makes everything a little more spam, below 0 a little more good" },
+    { symbol: "e", sign: "e", text: "about 2.718" },
+  ]}
+>
+  <math display="block"><mi data-symbol="p">p</mi><mo>=</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>+</mo><msup><mi data-symbol="e">e</mi><mrow><mo form="prefix">−</mo><mo>(</mo><mi data-symbol="a">a</mi><mi data-symbol="z">z</mi><mo form="infix">+</mo><mi data-symbol="b">b</mi><mo>)</mo></mrow></msup></mrow></mfrac></math>
+</Formula>
+
+With `a` = 1 and `b` = 0 you get the filter’s curve back. To choose the two numbers you need a measure of how wrong the curve is. We use the loss, or <Concept id="entropia-incrociata">cross-entropy</Concept>: for each message it looks at the probability given to what really happened. It costs almost nothing if that was high, a great deal if it was close to zero. This way whoever is sure and wrong pays a lot.
+
+<Demo id="platt" title="The curve in your hands" manual>
+The solid line is your curve, the dashed one is the filter’s. Move the two sliders until the solid line passes close to the squares, and watch the loss go down.
+</Demo>
+
+<Exercise id="fits" kind="goal" demo="platt" goal="fits">
+Bring the loss to 0.075 or less.
+
+  <p slot="explain">For example with `a` = 0.6 and `b` = −0.1. The minimum, found by the calculation, is 0.0737 with `a` = 0.58 and `b` = −0.11. Each total is worth little more than half of what the filter believed.</p>
+</Exercise>
+
+With the correction, the message that was given 1.5% is now given 7.6%, much closer to the 10.7% we counted. The order of the messages does not change: if one had a higher total than another, it still has.
+
+<Exercise
+  id="which" kind="choice"
+  options={[
+    { id: "learnt", text: "The messages the filter learned from", why: "On those the filter does better than in real life: the correction would believe it to be better than it is." },
+    { id: "middle", text: "Messages the filter has never seen, different from those of the final test", right: true },
+    { id: "test", text: "The messages of the final test", why: "Then you would have nothing left to check whether the correction works." },
+  ]}
+>
+Which messages should you use to choose `a` and `b`?
+
+  <p slot="explain">It is the split into three that you know: one group to learn, one to adjust, one to judge. Here the group in the middle adjusts the translation into probabilities.</p>
+</Exercise>
+
+## Only steps that go up
+
+Platt’s curve has a fixed shape, an S. If the errors of the model have another shape, it cannot follow them. The alternative asks for one thing only: when the total goes up, the probability must not go down.
+
+You put the messages in a row, from the lowest total to the highest, and start with one step for each: 0% if it is good, 100% if it is spam. As soon as a step is lower than the one before, the two are joined, and the new step has the share of spam of both. You go on until the steps always go up. It is called <Term id="regressione-isotonica">isotonic regression</Term>: “isotonic” means that it always goes the same way.
+
+<CodePanel
+  demo="gradini" title="The steps" source={model} region="isotonic"
+  params={[{ name: "spam", least: 2, most: 16, min: 0, max: 1, whole: true, label: "Messages in order of total: 1 if spam, 0 if good", hint: "In spam you need 2 to 16 values, each 0 or 1, separated by commas." }]}
+/>
+
+- `spam` is the row of messages: 1 for a spam, 0 for a good one.
+- `steps` is the list of the steps. Each has two numbers: `sum`, how many spam it holds, and `count`, how many messages.
+- `push` adds a step at the end, `pop` takes the last one away and hands it over.
+- `steps.at(-1)` is the last step, `steps.at(-2)` the one before. The exclamation mark tells the language that they are there for sure.
+- `while` repeats as long as the condition is true: a joined step may still be too low, and has to be joined to the one before as well.
+- `function*` and `yield` are for the animation, to stop at each step.
+
+The share of a step is a division.
+
+<CodePanel demo="gradini" title="The share" source={model} region="share" />
+
+<Demo id="gradini" title="Joining when it goes down">
+The dots at the top are spam, those at the bottom good. The line is the steps, the last one is over the pattern. If you change the values of `spam` in the box, the animation starts again with yours.
+</Demo>
+
+<Exercise id="flat" kind="goal" demo="gradini" goal="flat">
+Write a row with good messages and spam in which, at the end, a single step is left.
+
+  <p slot="explain">For example 1, 0, 0: the spam has the lowest total, and each message after it pulls the step down. A single step means that the total does not help to tell them apart: they all get the same probability.</p>
+</Exercise>
+
+The steps have two faults. With few data they copy chance too, like a model that is <Concept id="overfitting">overfitting</Concept>. And inside a step all the messages have the same probability, so a little of the order is lost. The scikit-learn documentation advises against this method when the examples for correcting are far fewer than 1000.
+
+## The final test
+
+Now we open the 1695 messages set aside. The filter is always the same; only the probabilities change.
+
+<Demo id="prova" title="Three versions, the same messages" manual>
+Each box is a band of sureness. Watch the band over 99% as you go from the filter’s probabilities to the corrected ones.
+</Demo>
+
+| Probabilities | Errors promised | Errors made |
+| --- | --- | --- |
+| The filter’s | 12.0 | 28 |
+| With Platt | 33.2 | 29 |
+| With the steps | 28.4 | 28 |
+
+The errors made are almost the same. Correcting the probabilities does not make the filter better: it makes it honest. Before, when it said it was over 99% sure, it promised 1 error and made 14. With Platt it promises 3.1 and makes 5.
+
+<Exercise
+  id="better" kind="choice"
+  options={[
+    { id: "errors", text: "It will make far fewer errors", why: "Here the errors went from 28 to 29. The order of the messages is the same, and the 50% threshold moves only a little." },
+    { id: "honest", text: "It will say better how likely it is to be wrong", right: true },
+    { id: "nothing", text: "Nothing: the errors are the same", why: "What changes is how much you can trust each single answer. You will soon see that it helps in deciding." },
+  ]}
+>
+You have corrected the probabilities of a model. What do you expect?
+
+  <p slot="explain">The correction works on the number, not on the answer. To make fewer errors you need better clues or a different model.</p>
+</Exercise>
+
+## A mark for the probabilities
+
+Counting the errors is not enough to judge a probability: 51% and 99% give the same answer. You need a mark that looks at the number. The simplest is the <Term id="punteggio-di-brier">Brier score</Term>. You take the distance between the probability and what happened, 1 or 0, square it, and then take the mean. The lower, the better.
+
+You said 80% and it happens: (0.8 − 1) × (0.8 − 1) = 0.04. You said 80% and it does not happen: 0.8 × 0.8 = 0.64.
+
+<Exercise id="brier" kind="number" answer={0.49} tolerance={0.001}>
+An app says “30% chance of rain”, and it rains. What is the Brier score of that day?
+
+  <p slot="explain">The distance is 1 − 0.3 = 0.7, and 0.7 × 0.7 = 0.49. If it had said 90% it would have been 0.01.</p>
+</Exercise>
+
+Glenn Brier proposed it in 1950, for weather forecasts in fact. On our messages, though, it hardly moves: 0.0151 for the filter, 0.0152 with Platt, 0.0148 with the steps. Almost all the messages are easy, and once squared the difference between 1% and 0.01% disappears. The loss, which punishes being too sure more, does see it: with Platt it goes down from 0.0850 to 0.0674.
+
+<Exercise
+  id="useless" kind="choice"
+  options={[
+    { id: "good", text: "Yes: its probabilities are right", why: "They are right on average, but the same for all: they do not tell one message from another." },
+    { id: "no", text: "No: it is calibrated, but it says nothing about the single message", right: true },
+    { id: "wrong", text: "No: it is not calibrated", why: "It is: among the messages to which it says 11.5%, exactly 11.5% are spam. They are all of them." },
+  ]}
+>
+A filter answers every message with “11.5% spam”, which is the share of spam in the collection. Is it a good filter?
+
+  <p slot="explain">Calibration alone is not enough. You need both things: probabilities that match the facts, and that differ from one case to another.</p>
+</Exercise>
+
+## When the number decides
+
+If two errors cost the same, the threshold is 50%, and calibration counts for little. They hardly ever cost the same. Say that blocking a good message is as bad as letting 10 spam through. Then it is worth blocking only if the probability of spam is at least 10 out of 11, about 91%.
+
+The sum goes like this. If you block, you risk 10 times the probability that it is good. If you let it through, you risk 1 times the probability that it is spam. At 10 out of 11 the two risks are equal: 10 × 1/11 on one side, 1 × 10/11 on the other. But the sum only holds if the probability is true.
+
+We did it all again with 20 draws, changing the three groups each time. This is the mean cost on the test messages, with the threshold that suits each price:
+
+| A good one blocked costs like | Threshold | Filter | With Platt |
+| --- | --- | --- | --- |
+| 1 spam let through | 50% | 34.1 | 33.8 |
+| 5 spam let through | 83% | 56.0 | 53.7 |
+| 10 spam let through | 91% | 71.8 | 68.3 |
+| 20 spam let through | 95% | 96.9 | 90.8 |
+| 50 spam let through | 98% | 162.9 | 137.5 |
+
+The more the two errors differ, the more the correction is worth it. It is a mean: in the draw used by the demos, with price 10, the filter without the correction does better, 56 against 61.
+
+<Exercise id="threshold" kind="number" answer={75} unit="%">
+Blocking a good message is as bad as letting 3 spam through. From which probability is it worth blocking?
+
+  <p slot="explain">3 out of 4, or 75%. At that point blocking risks 3 × 0.25 = 0.75, and letting it through 1 × 0.75 = 0.75: they are equal.</p>
+</Exercise>
+
+## Exercises
+
+<Exercise
+  id="weather" kind="choice"
+  options={[
+    { id: "wrong", text: "It was wrong: it had said it would rain", why: "It had said 70%, so 3 times in 10 it expected sun." },
+    { id: "cannot", text: "You cannot tell from a single day", right: true },
+    { id: "right", text: "It was right: the 30% came true", why: "A single day cannot prove it right, just as it cannot prove it wrong." },
+  ]}
+>
+The forecast says “70% chance of rain”, and it is sunny. Was it wrong?
+
+  <p slot="explain">A probability is checked on many similar cases. Out of 100 days with “70%” it should have rained about 70 times.</p>
+</Exercise>
+
+<Exercise id="days" kind="number" answer={60} unit="%">
+On the 50 days when an app said “80%” it rained 30 times. What percentage should it have said?
+
+  <p slot="explain">30 / 50 = 60%. The app is too sure: it promised 10 dry days and there were 20.</p>
+</Exercise>
+
+<Exercise
+  id="shift" kind="choice"
+  options={[
+    { id: "keep", text: "The same correction is fine: the filter has not changed", why: "The filter has not, but the messages have. The corrected probabilities held for a collection with 11.5% spam." },
+    { id: "redo", text: "They have to be redone, with messages from the new place", right: true },
+    { id: "half", text: "It is enough to raise the threshold", why: "The probabilities would still be wrong, and you would not know how far to raise it." },
+  ]}
+>
+You take the filter to a company where spam is 2 messages in 100. What do you do with the corrected probabilities?
+
+  <p slot="explain">A correction holds for data similar to those it was made with. If the share of spam changes, all the probabilities change: it is the <Concept id="a-priori">prior probability</Concept> of <Concept id="teorema-di-bayes">Bayes’ theorem</Concept>.</p>
+</Exercise>
+
+## Technical sheet
+
+| Item | Platt scaling | Isotonic regression |
+| --- | --- | --- |
+| Assumptions | The error has the shape of an S: totals to be shrunk and shifted | If the total goes up, the probability does not go down |
+| Objective | Making the loss as small as possible, by choosing two numbers | Making the squared distances as small as possible, with steps that never go down |
+| Cost | A few rounds, each going once over all the examples | Putting the examples in order, then a single pass |
+| Guarantees | One minimum only. The order of the examples does not change, if `a` is positive | One result only. The order can only gain ties |
+| Hyperparameters | None | None |
+| When it fails | The error has another shape | Few examples: it copies chance |
+
+Both fail if the data the model is used on are not like those of the correction.
+
+## In practice
+
+<InPractice checked="2026-12-24">
+
+<Library name="Verification of forecasts expressed in terms of probability" url="https://doi.org/10.1175/1520-0493(1950)078%3C0001:VOFEIT%3E2.0.CO;2" kind="founding" task="Giving a mark to forecasts made with a probability. Glenn W. Brier, 1950.">
+
+It came out in a meteorology journal: those who forecast the weather faced this problem long before those who make AI.
+
+</Library>
+
+<Library name="Transforming classifier scores into accurate multiclass probability estimates" url="https://doi.org/10.1145/775047.775151" kind="founding" task="The steps that go up, to correct the probabilities of a model. Bianca Zadrozny and Charles Elkan, 2002.">
+
+John Platt’s method is from 1999, in a book chapter about support vector machines, a model that gives no probabilities by itself.
+
+</Library>
+
+<Library name="On Calibration of Modern Neural Networks" url="https://proceedings.mlr.press/v70/guo17a.html" kind="founding" task="Modern neural networks are badly calibrated, and what to do about it. Guo, Pleiss, Sun and Weinberger, 2017.">
+
+Their remedy is Platt scaling with a single number, which they call temperature.
+
+</Library>
+
+<Library name="scikit-learn" url="https://scikit-learn.org/stable/modules/calibration.html" kind="today" status="active" version="1.10.0" task="CalibratedClassifierCV corrects a model with the two methods of this lesson.">
+
+So as not to waste data it makes the correction in rounds, as in <Concept id="validazione-incrociata">cross-validation</Concept>.
+
+</Library>
+
+In Python, on data made up for the purpose: 20 measures, 10 of which repeat others. It is the situation in which Naive Bayes is too sure of itself. `sigmoid` is Platt scaling. `cv=5` are the five rounds. `brier_score_loss` is the Brier score.
+
+```python
+from sklearn.calibration import CalibratedClassifierCV
+from sklearn.datasets import make_classification
+from sklearn.metrics import brier_score_loss
+from sklearn.model_selection import train_test_split
+from sklearn.naive_bayes import GaussianNB
+
+x, y = make_classification(
+    20000, n_informative=5, n_redundant=10, random_state=1)
+x, x_test, y, y_test = train_test_split(
+    x, y, test_size=0.5, random_state=1)
+
+raw = GaussianNB().fit(x, y)
+print(brier_score_loss(y_test, raw.predict_proba(x_test)[:, 1]))  # 0.153
+
+for method in ["sigmoid", "isotonic"]:
+    model = CalibratedClassifierCV(GaussianNB(), method=method, cv=5)
+    p = model.fit(x, y).predict_proba(x_test)[:, 1]
+    print(method, brier_score_loss(y_test, p))    # 0.142, then 0.140
+```
+
+The code does not run on this page. We ran it on 24 December 2026 with scikit-learn 1.10.0 and Python 3.13; in the comments the results are rounded.
+
+<Deepen title="What about language models?">
+
+A neural network almost always ends with some totals, one for each possible answer, turned into probabilities. The temperature divides them all by the same number before they are turned. Above 1 it makes the answers less sure, below 1 more sure. It is our `a`, written the other way round: dividing by 2 is multiplying by 0.5. It is the same knob you find in many programs that generate text.
+
+</Deepen>
+
+</InPractice>
+
+## Where it comes from, where it leads
+
+In the lesson <LessonTitle id="tipi-di-errore" /> you moved the threshold to choose which error to avoid. Here you have seen where the right value can come from: from the cost of the two errors, if the probability is true.
+
+| What you need | What is enough |
+| --- | --- |
+| Putting things in order, from the most suspicious to the least | The total, even if badly calibrated |
+| Answering yes or no, with errors that cost the same | The 50% threshold, or a choice on the validation set |
+| Deciding according to a cost, or telling someone how much they risk | A calibrated probability |
+
+### How the method evolves
+
+The filter of this lesson is explained in <LessonTitle id="naive-bayes" />. <Concept id="regressione-logistica">Logistic regression</Concept> already starts from the same S-shaped curve, and chooses its weights by making the loss as small as possible: this is why its probabilities are usually honest without corrections. Platt scaling, after all, is a logistic regression with a single measure: the total of another model.

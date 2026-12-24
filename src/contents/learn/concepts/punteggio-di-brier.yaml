@@ -1,0 +1,7 @@
+name:
+  it: Punteggio di Brier
+  en: Brier score
+reminder:
+  it: "Un voto alle probabilità: la media dei quadrati delle distanze fra la probabilità detta e quello che è successo, 1 o 0. Più è basso, meglio è."
+  en: "A mark for probabilities: the mean of the squared distances between the probability said and what happened, 1 or 0. The lower, the better."
+home: calibrazione

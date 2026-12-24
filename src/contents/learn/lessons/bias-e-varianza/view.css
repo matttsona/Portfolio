@@ -1,0 +1,4 @@
+/* The lesson's own marks, inside the stage of its demos (view.ts). */
+.demo .stage canvas {
+  margin-bottom: 0.75rem;
+}

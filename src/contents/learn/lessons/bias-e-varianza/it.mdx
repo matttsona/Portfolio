@@ -1,0 +1,342 @@
+import model from "./model.ts?raw";
+
+Due bilance sono sbagliate. Una segna sempre un chilo in più. L’altra a volte segna di più, a volte di meno, e mai lo stesso numero. Anche i modelli sbagliano in questi due modi, e i rimedi sono opposti. In questa lezione impari a distinguerli, e a misurare quanto pesa ognuno.
+
+## Prova a mano
+
+Serve una situazione in cui la risposta giusta si conosce, altrimenti non si può dire quanto un modello ne sia lontano. Perciò oggi i dati li abbiamo inventati noi.
+
+Immagina la temperatura di una giornata: 8 gradi alle 3 di notte, 20 alle 15, e in mezzo una curva regolare. Uno strumento la misura ogni mezz’ora, 48 volte in un giorno. Lo strumento non è perfetto: ogni misura è spostata di qualche grado, in su o in giù, a caso.
+
+Il modello vede solo le 48 misure, e deve dire la temperatura a ogni ora. È quello della lezione <LessonTitle id="valutare-un-modello" />: divide il giorno in `m` intervalli uguali. Questa volta la risposta è un numero, quindi in ogni intervallo risponde con la media delle misure che ci cadono.
+
+<Demo id="giornate" title="Lo stesso modello, venti giornate" manual>
+La linea tratteggiata è la temperatura vera. I punti sono le misure, la linea a gradini è ciò che risponde il modello. Cambia giornata: la temperatura vera è sempre quella, le misure no. Poi mostra le risposte di tutte e 20 le giornate, prima con 2 intervalli e poi con 48.
+</Demo>
+
+Con 2 intervalli le venti linee sono quasi una sopra l’altra. Il modello dice sempre la stessa cosa, ed è sbagliata: alle 15 risponde circa 17 gradi, e i gradi veri sono 20. Con 48 intervalli le linee riempiono una fascia larga. Ogni giornata il modello dice una cosa diversa, sparsa intorno a quella vera.
+
+<Exercise
+  id="which" kind="choice"
+  options={[
+    { id: "measures", text: "Il modello con 2 intervalli ha ricevuto misure peggiori", why: "Le misure sono le stesse 48 per tutti e due. Cambia solo in quanti pezzi si divide il giorno." },
+    { id: "average", text: "Con 2 intervalli ogni risposta è la media di 24 misure, con 48 è una misura sola", right: true },
+    { id: "luck", text: "È un caso: con altre venti giornate succederebbe il contrario", why: "Prova a cambiare giornata: con 2 intervalli la linea si muove appena, sempre." },
+  ]}
+>
+Perché le linee con 2 intervalli si somigliano tanto, e quelle con 48 no?
+
+  <p slot="explain">In una media di 24 misure gli errori in su e in giù si compensano quasi del tutto. Una misura sola si porta dietro il suo errore per intero.</p>
+</Exercise>
+
+## Due modi di sbagliare
+
+Scegliamo una domanda sola: che temperatura c’è alle 15? Facciamo rispondere il modello venti volte, imparando ogni volta da una giornata diversa. Ora ci sono venti risposte e una verità, 20 gradi. Guardiamo due cose.
+
+- Quanto la media delle risposte è lontana dalla verità. È il <Term id="bias">bias</Term>, che in italiano si chiama anche distorsione. Se è negativo, il modello di solito risponde troppo poco; se è positivo, troppo.
+- Quanto le risposte sono sparse intorno alla loro media. È la <Term id="varianza">varianza</Term>: per ogni risposta si prende la distanza dalla media, si moltiplica per sé stessa, e poi si fa la media.
+
+Moltiplicare per sé stesso, cioè fare il quadrato, toglie il segno: −2 e 2 diventano tutti e due 4. Così gli errori in su e in giù non si cancellano.
+
+<Demo id="ora" title="Venti risposte alla stessa domanda">
+Ogni punto è la risposta di una giornata. La linea tratteggiata è la verità, quella continua la media delle risposte: la striscia in mezzo è il bias. In basso, il segmento mostra quanto le risposte sono sparse. Prova 2 intervalli, poi 48.
+</Demo>
+
+Alle 15 i due modelli sbagliano in modo opposto:
+
+| Intervalli | Bias | Varianza |
+| --- | --- | --- |
+| 2 | −3,21 | 0,10 |
+| 48 | −0,19 | 3,57 |
+
+Il primo è la bilancia che segna sempre un chilo in più: rifare la misura non serve. Il secondo è la bilancia ballerina: in media è quasi giusta, ma di una risposta sola non ti puoi fidare.
+
+Il segmento in basso arriva a una <Concept id="deviazione-standard">deviazione standard</Concept> per parte. È la radice della varianza, cioè il numero che moltiplicato per sé stesso la dà. Si usa perché è in gradi, come le risposte; la varianza è in gradi al quadrato.
+
+<Exercise id="least" kind="goal" demo="ora" goal="least">
+Alle 15, trova quanti intervalli tengono bassi tutti e due: il bias al quadrato più la varianza deve stare sotto 0,6.
+
+  <p slot="explain">Sono 6 intervalli: 0,16 + 0,41 = 0,57. Con 4 il bias è ancora un po’ troppo, con 8 torna a crescere, perché il confine di un intervallo cade proprio alle 15.</p>
+</Exercise>
+
+## L’errore si divide in tre pezzi
+
+Bias e varianza non sono due pagelle separate. Sommati nel modo giusto, danno esattamente l’errore.
+
+Per ogni risposta, prendi la distanza dalla verità e fanne il quadrato. Poi fai la media su tutte. Il risultato è sempre uguale al bias al quadrato più la varianza. Con 2 intervalli, alle 15: 10,30 + 0,10 = 10,40.
+
+<Exercise id="sum" kind="number" answer={13}>
+Un modello ha bias −3 e varianza 4. Qual è, in media, il quadrato della distanza fra le sue risposte e la verità?
+
+  <p slot="explain">−3 × −3 = 9, e 9 + 4 = 13. Il segno del bias sparisce: rispondere 3 di meno o 3 di più pesa uguale.</p>
+</Exercise>
+
+<Deepen title="Perché la somma torna sempre">
+
+Prendi una risposta. La sua distanza dalla verità è fatta di due tratti: dalla risposta alla media delle risposte, e dalla media alla verità. Il secondo tratto è il bias, ed è uguale per tutte.
+
+Il quadrato di una somma di due tratti contiene il quadrato del primo, il quadrato del secondo, e due volte il loro prodotto. Facciamo la media di ognuno:
+
+- i quadrati del primo tratto danno la varianza;
+- i quadrati del secondo danno il bias al quadrato;
+- i prodotti danno zero, perché le distanze dalla media, sommate, si cancellano sempre: è proprio la definizione di media.
+
+Restano i primi due. Vale per qualsiasi modello che risponde con un numero, se l’errore si misura con il quadrato.
+
+</Deepen>
+
+Manca un pezzo. Di solito la verità non la vediamo: vediamo una misura nuova, che ha il suo errore. Anche un modello perfetto, che rispondesse sempre 20 gradi, sarebbe lontano da quella misura. Questa parte si chiama <Term id="rumore">rumore</Term>: è il caso che c’è nei dati, e nessun modello la può togliere. Il nostro strumento ha una deviazione standard di 2 gradi, quindi il rumore è 2 × 2 = 4.
+
+<Formula
+  words="L’errore atteso su una misura nuova è il bias al quadrato, più la varianza, più il rumore."
+  legend={[
+    { symbol: "error", sign: "E", text: "l’errore atteso: la media dei quadrati delle distanze fra le risposte e le misure nuove" },
+    { symbol: "bias", sign: "B²", text: "il bias, moltiplicato per sé stesso: quanto il modello sbaglia sempre dalla stessa parte" },
+    { symbol: "variance", sign: "V", text: "la varianza: quanto le risposte cambiano se cambiano i dati" },
+    { symbol: "noise", sign: "R", text: "il rumore: il caso che c’è nelle misure. Qui 4" },
+  ]}
+>
+  <math display="block"><mrow data-symbol="error"><mi>E</mi></mrow><mo>=</mo><mrow data-symbol="bias"><msup><mi>B</mi><mn>2</mn></msup></mrow><mo>+</mo><mrow data-symbol="variance"><mi>V</mi></mrow><mo>+</mo><mrow data-symbol="noise"><mi>R</mi></mrow></math>
+</Formula>
+
+<Exercise id="left" kind="number" answer={3}>
+Un modello ha un errore atteso di 9. Il rumore è 4 e la varianza è 2. Quanto vale il bias al quadrato?
+
+  <p slot="explain">9 − 4 − 2 = 3. Se vuoi migliorare questo modello, puoi togliere al massimo 5: i 4 del rumore restano a tutti.</p>
+</Exercise>
+
+## Girare la manopola
+
+Finora abbiamo guardato un’ora sola. Adesso facciamo la media su tutta la giornata, e giriamo la manopola da 1 a 48 intervalli.
+
+<Demo id="manopola" title="I tre pezzi, un passo alla volta">
+A ogni passo gli intervalli aumentano. Guarda i cerchi vuoti, il bias al quadrato, e quelli pieni, la varianza. La trama in basso è il rumore, i quadrati sono la somma di tutto. Alla fine aggiungi l’errore di addestramento.
+</Demo>
+
+Il bias al quadrato scende da 18 a 0: più pezzi ha, meglio il modello segue la curva. La varianza sale da 0,08 a 4: più pezzi ha, meno misure restano in ognuno. La somma prima scende e poi risale, con la forma di una U. Il punto più basso è a 12 intervalli, dove l’errore è 5,38. Di questi, 4 sono rumore.
+
+È il motivo di quello che hai visto nella lezione <LessonTitle id="valutare-un-modello" />. A sinistra, dove domina il bias, il modello è in <Concept id="underfitting">underfitting</Concept>. A destra, dove domina la varianza, è in <Concept id="overfitting">overfitting</Concept>. Spesso migliorare uno peggiora l’altro: in inglese si parla di «<En>bias–variance tradeoff</En>», il compromesso fra bias e varianza.
+
+<Exercise
+  id="bottom" kind="choice"
+  options={[
+    { id: "zero", text: "Dove il bias è zero", why: "Con 48 intervalli il bias è zero, ma la varianza è 4 e l’errore sale a 8." },
+    { id: "equal", text: "Dove bias al quadrato e varianza sono uguali", why: "Qui no: a 12 intervalli il primo è 0,38 e la seconda è 1. Conta la somma, non che siano pari." },
+    { id: "sum", text: "Dove la loro somma è più piccola", right: true },
+  ]}
+>
+Dove conviene fermare la manopola?
+
+  <p slot="explain">Un po’ di bias può convenire, se in cambio la varianza scende di più. Un modello leggermente sbagliato ma stabile può battere uno giusto in media ma ballerino.</p>
+</Exercise>
+
+## Più dati
+
+Da che cosa dipende la varianza? Con 12 intervalli ogni risposta è la media di 4 misure, e la varianza è 4 / 4 = 1. Con 24 intervalli le misure sono 2, e la varianza è 4 / 2 = 2. La regola è questa: se fai la media di tanti valori sparsi allo stesso modo e senza legami fra loro, la varianza si divide per quanti sono.
+
+Allora con più misure la varianza scende. E il bias?
+
+<Demo id="dati" title="La stessa giornata, misurata di più" manual>
+Aumenta le misure: 2, 5 o 10 ogni mezz’ora invece di una. Il disegno parte da 3 intervalli, e la linea verticale segna l’errore più basso. Quale curva si abbassa, e quale resta ferma?
+</Demo>
+
+Il bias non si muove. Una regola troppo semplice resta troppo semplice, anche con milioni di misure. La varianza invece cala, e così conviene un modello più complesso: con 96 misure il punto più basso è ancora a 12 intervalli, con 480 è a 24.
+
+<Exercise id="moved" kind="goal" demo="dati" goal="moved">
+Trova il minor numero di misure con cui il punto più basso si sposta a 24 intervalli.
+
+  <p slot="explain">Sono 240 misure, 5 ogni mezz’ora. A 24 intervalli la varianza scende da 2 a 0,4, e il bias al quadrato è solo 0,08. L’errore è 4,48: quasi tutto rumore.</p>
+</Exercise>
+
+## Quando la verità non la sai
+
+Per separare bias e varianza abbiamo usato due cose che nella realtà mancano: la temperatura vera, e venti giornate da cui ricominciare. Con dati veri hai un gruppo di esempi solo, e vedi solo la somma.
+
+Ci sono però degli indizi. Li danno due errori che sai già misurare: quello sui <Concept id="dati-di-addestramento">dati di addestramento</Concept> e quello di <Concept id="dati-di-validazione">validazione</Concept>. Nella demo di prima scegli «Anche l’addestramento»: con 1 intervallo i due errori sono 21,92 e 22,08, quasi uguali. Con 48 sono 0 e 8.
+
+| Che cosa vedi | Che cosa domina | Che cosa provare |
+| --- | --- | --- |
+| Tutti e due gli errori alti, e vicini | Il bias | Un modello più complesso, o caratteristiche più utili |
+| Addestramento basso, validazione molto più alta | La varianza | Più dati, un modello più semplice, la media di più modelli |
+| Tutti e due vicini al rumore | Niente: è un buon modello | Fermarsi, o misurare meglio |
+
+L’ultima riga ha un tranello. Il rumore di solito non lo conosci: due errori alti e vicini possono voler dire anche che i dati, più di così, non dicono.
+
+<Exercise
+  id="symptom" kind="choice"
+  options={[
+    { id: "data", text: "Raccogliere dieci volte più esempi dello stesso tipo", why: "Abbassa la varianza, ma qui è già piccola: i due errori sono quasi uguali." },
+    { id: "simple", text: "Usare un modello più semplice", why: "Un modello più semplice ha ancora più bias. È già lì il problema." },
+    { id: "complex", text: "Provare un modello che possa seguire forme più complesse", right: true },
+  ]}
+>
+Un modello ha errore 30 sui dati di addestramento e 31 su quelli di validazione. Un altro, sugli stessi dati, arriva a 12. Che cosa provi per migliorare il primo?
+
+  <p slot="explain">I due errori sono vicini, quindi la varianza conta poco. E non è tutto rumore, perché un altro modello fa molto meglio. Resta il bias: serve una regola meno rigida.</p>
+</Exercise>
+
+## La media di più modelli
+
+C’è un modo di abbassare la varianza senza semplificare il modello: addestrarne tanti e fare la media delle loro risposte. Il bias resta quello di uno solo. La varianza si divide per il numero dei modelli, se non hanno legami fra loro.
+
+Il «se» conta. Venti modelli addestrati su venti giornate diverse sono davvero separati. Con un solo gruppo di dati i modelli si somigliano, e la varianza scende di meno. Trovare modi di renderli diversi è l’idea della <Concept id="foresta-casuale">foresta casuale</Concept>.
+
+<Exercise id="four" kind="number" answer={0.5}>
+Quattro modelli senza legami fra loro hanno ognuno varianza 2. Qual è la varianza della media delle loro risposte?
+
+  <p slot="explain">2 / 4 = 0,5. È la stessa regola delle misure dentro un intervallo.</p>
+</Exercise>
+
+## Il codice
+
+La funzione che divide l’errore, in TypeScript: è la stessa che muove la demo delle venti risposte. `answers` sono le risposte a una domanda, `truth` è la verità.
+
+- `mean` è la media: somma i valori e divide per quanti sono.
+- `center` è la media delle risposte. Meno la verità, dà il bias.
+- `answers.map((a) => …)` fa lo stesso calcolo su ogni risposta `a`, e mette i risultati in una lista nuova.
+- `(a - center) * (a - center)` è il quadrato della distanza dalla media. Con `truth` al posto di `center` è il quadrato della distanza dalla verità.
+- `return` consegna i quattro numeri.
+
+<CodePanel demo="codice" title="La media" source={model} region="mean" />
+
+<CodePanel
+  demo="codice" title="Bias e varianza" source={model} region="split" symbols={{ center: "center", truth: "truth", answers: "answer", bias: "bias", variance: "variance" }}
+  params={[
+    { name: "answers", least: 2, most: 12, min: 0, max: 40, label: "Risposte del modello", hint: "In answers servono da 2 a 12 numeri fra 0 e 40, separati da virgole." },
+    { name: "truth", min: 0, max: 40, label: "Verità", hint: "Serve un numero fra 0 e 40, con il punto." },
+  ]}
+/>
+
+<Demo id="codice" title="Le tue risposte" manual>
+Cambia le risposte o la verità nel riquadro qui sopra, e guarda come si dividono bias e varianza. All’inizio la media è 18, la verità 20.
+</Demo>
+
+<Exercise id="scattered" kind="goal" demo="codice" goal="scattered">
+Fai in modo che il bias sia zero, ma la varianza no.
+
+  <p slot="explain">Basta che la media delle risposte sia uguale alla verità, per esempio cambiando `truth` in 18. Bias zero non vuol dire risposte giuste: qui due su quattro sbagliano di 2 gradi.</p>
+</Exercise>
+
+## Esercizi
+
+<Exercise
+  id="clock" kind="choice"
+  options={[
+    { id: "bias", text: "Il bias", right: true },
+    { id: "variance", text: "La varianza", why: "La varianza dice quanto cambiano gli errori da una volta all’altra. Qui sono sempre 5 minuti." },
+    { id: "noise", text: "Il rumore", why: "Il rumore è caso, e non si può correggere. Qui basta spostare le lancette." },
+  ]}
+>
+Un orologio è sempre indietro di 5 minuti. Che cosa ha di alto?
+
+  <p slot="explain">Sbaglia sempre dalla stessa parte e della stessa quantità. Un errore così, se lo conosci, si corregge facilmente. Il guaio è accorgersene.</p>
+</Exercise>
+
+<Exercise
+  id="polls" kind="choice"
+  options={[
+    { id: "both", text: "Scendono sia il bias sia la varianza", why: "Chi non ha il telefono fisso continua a mancare, anche con più telefonate." },
+    { id: "variance", text: "Scende la varianza, il bias resta", right: true },
+    { id: "bias", text: "Scende il bias, la varianza resta", why: "È il contrario: con più persone la media balla di meno, ma le persone escluse restano escluse." },
+  ]}
+>
+Un sondaggio chiama solo telefoni fissi. Si passa da 1000 a 10000 telefonate. Che cosa succede all’errore?
+
+  <p slot="explain">Più risposte rendono il risultato più stabile, non più giusto. Chi usa solo il cellulare non viene mai sentito: ora il sondaggio è sicuro di un numero sbagliato.</p>
+</Exercise>
+
+<Exercise
+  id="memory" kind="choice"
+  options={[
+    { id: "good", text: "È ottimo: non sbaglia mai", why: "Non sbaglia sui dati che ha già visto. Sulle misure nuove l’errore era 8, il doppio del rumore." },
+    { id: "noise", text: "Ha imparato anche il rumore di quelle misure", right: true },
+    { id: "bias", text: "Ha troppo bias", why: "Con 48 intervalli il bias è zero. È la varianza a essere alta." },
+  ]}
+>
+Con 48 intervalli l’errore di addestramento è 0, eppure il rumore è 4. Che cosa vuol dire?
+
+  <p slot="explain">Un errore molto più basso del rumore è un segnale: il modello ha ricopiato il caso che c’era in quelle misure. Domani il caso sarà un altro.</p>
+</Exercise>
+
+## In pratica
+
+<InPractice checked="2026-12-24">
+
+<Library name="Neural Networks and the Bias/Variance Dilemma" url="https://doi.org/10.1162/neco.1992.4.1.1" kind="founding" task="Leggere i limiti delle reti neurali come un compromesso fra bias e varianza. Geman, Bienenstock e Doursat, 1992.">
+
+Divide l’errore nei pezzi che hai visto qui, e li misura sulle reti neurali di allora, con dati inventati e con cifre scritte a mano.
+
+</Library>
+
+<Library name="Reconciling modern machine-learning practice and the classical bias–variance trade-off" url="https://doi.org/10.1073/pnas.1903070116" kind="founding" task="Che cosa succede dopo la U, con modelli enormi. Belkin, Hsu, Ma e Mandal, 2019.">
+
+Mostra che la curva a U può essere solo la prima parte della storia: lo trovi nell’approfondimento qui sotto.
+
+</Library>
+
+<Library name="scikit-learn" url="https://scikit-learn.org/stable/auto_examples/ensemble/plot_bias_variance.html" kind="today" status="active" version="1.10.0" task="Un esempio completo: bias, varianza e rumore di un albero, e della media di tanti alberi.">
+
+Anche lì la verità è inventata, per lo stesso motivo.
+
+</Library>
+
+Ecco la prova della media di più modelli, in Python. La giornata è la nostra. Al posto degli intervalli c’è un <Concept id="albero-di-regressione">albero</Concept>, che decide da solo dove tagliare. `pieces` addestra il modello su 500 giornate e divide l’errore. `BaggingRegressor` fa la media di 50 alberi, ognuno addestrato su misure ripescate a caso dalla stessa giornata.
+
+```python
+import numpy as np
+from sklearn.ensemble import BaggingRegressor
+from sklearn.tree import DecisionTreeRegressor
+
+rng = np.random.default_rng(1)
+hour = (np.arange(48) + 0.5) / 2
+truth = 14 + 6 * np.sin(2 * np.pi * (hour - 9) / 24)
+x = hour.reshape(-1, 1)
+
+def pieces(model, days=500):
+    answers = []
+    for _ in range(days):
+        y = truth + rng.normal(0, 2, 48)
+        answers.append(model.fit(x, y).predict(x))
+    answers = np.array(answers)
+    bias2 = ((answers.mean(axis=0) - truth) ** 2).mean()
+    return bias2, answers.var(axis=0).mean()
+
+tree = DecisionTreeRegressor()
+print(pieces(DecisionTreeRegressor(max_leaf_nodes=2)))    # 5.71  1.23
+print(pieces(tree))                                       # 0.01  3.98
+print(pieces(BaggingRegressor(tree, n_estimators=50)))    # 0.02  1.89
+```
+
+Il codice non gira in questa pagina. L’abbiamo eseguito il 24 dicembre 2026 con scikit-learn 1.10.0 e Python 3.13; nei commenti i risultati sono arrotondati, prima il bias al quadrato e poi la varianza. L’albero con due foglie ha tanto bias, quello senza limiti tanta varianza. La media di 50 alberi dimezza la varianza, e il bias resta quasi zero. Non la divide per 50, perché gli alberi vengono tutti dalle stesse misure.
+
+<Deepen title="Dopo la U: la doppia discesa">
+
+Le reti neurali di oggi hanno spesso più parametri che esempi, e imparano a memoria i dati di addestramento. Secondo la curva a U dovrebbero andare malissimo. Spesso invece vanno bene.
+
+Nel 2019 quattro ricercatori hanno mostrato che cosa può succedere continuando a girare la manopola. L’errore sui dati nuovi sale fino al punto in cui il modello riesce appena a ricopiare tutti gli esempi. Oltre quel punto, con modelli ancora più grandi, può tornare a scendere. Il nome inglese è «<En>double descent</En>», doppia discesa.
+
+I tre pezzi dell’errore restano tre, e la loro somma vale ancora. Quello che cade è un’abitudine: pensare che più parametri vogliano dire per forza più varianza. Con il nostro modello a intervalli la seconda discesa non c’è: a 48 intervalli ogni misura ha già il suo.
+
+</Deepen>
+
+<Deepen title="Un’altra parola uguale">
+
+«Bias» si usa anche per altre due cose. Nel linguaggio comune è un pregiudizio: si dice che un modello ha un bias quando tratta peggio un gruppo di persone. C’è un legame, perché anche lì l’errore va sempre dalla stessa parte, ma non è la quantità che abbiamo calcolato qui. Nelle reti neurali, poi, il bias è un numero che si somma dentro ogni neurone. Quale dei tre si intende lo dice il contesto.
+
+</Deepen>
+
+</InPractice>
+
+## Da dove viene, dove porta
+
+Nella lezione <LessonTitle id="valutare-un-modello" /> hai visto che l’errore sui dati nuovi scende e poi risale. Ora sai perché: sono due errori diversi, uno che cala e uno che cresce, sopra un fondo di caso che non si toglie.
+
+| Se domina | Il modello | Più dati servono? |
+| --- | --- | --- |
+| Il bias | sbaglia sempre dalla stessa parte | No |
+| La varianza | cambia risposta a ogni gruppo di dati | Sì |
+| Il rumore | è già vicino al meglio possibile | No: servono misure migliori |
+
+### Come si evolve il metodo
+
+Molti metodi del corso si capiscono meglio con questa idea in mente. La <Concept id="potatura">potatura</Concept> di un albero accetta un po’ di bias per togliere varianza. La <Concept id="foresta-casuale">foresta casuale</Concept> fa la media di alberi con poco bias e tanta varianza. Il <Concept id="gradient-boosting">gradient boosting</Concept> fa il contrario: parte da alberi piccoli, con tanto bias, e lo toglie un albero alla volta.

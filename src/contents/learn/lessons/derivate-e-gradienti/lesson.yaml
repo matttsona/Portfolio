@@ -1,0 +1,31 @@
+title:
+  it: "Derivate e gradienti"
+  en: "Derivatives and gradients"
+summary:
+  it: La pendenza di un sentiero in un punto, quella di una montagna in ogni direzione, e che cosa succede quando una cosa dipende da un’altra che dipende da un’altra ancora.
+  en: The slope of a trail at one point, that of a mountain in every direction, and what happens when one thing depends on another that depends on yet another.
+status: published
+version: 1
+minutes: 40
+explains:
+  - tangente
+  - linea-di-livello
+  - derivata-parziale
+  - punto-di-sella
+  - regola-della-catena
+needs:
+  - vettori-e-matrici
+sources:
+  - title: "Learning representations by back-propagating errors (Rumelhart, Hinton, Williams, 1986)"
+    url: https://doi.org/10.1038/323533a0
+    kind: paper
+    checked: 2026-12-24
+  - title: "Automatic Differentiation in Machine Learning: a Survey (Baydin, Pearlmutter, Radul, Siskind, 2018)"
+    url: https://jmlr.org/papers/v18/17-468.html
+    kind: paper
+    checked: 2026-12-24
+  - title: "Automatic differentiation package, torch.autograd, PyTorch 2.16"
+    url: https://docs.pytorch.org/docs/stable/autograd.html
+    kind: docs
+    checked: 2026-12-24
+checked: 2026-12-24

@@ -1,0 +1,7 @@
+name:
+  it: Rumore
+  en: Noise
+reminder:
+  it: "Il caso che c’è nei dati, come l’errore di uno strumento. Nessun modello lo può prevedere: è la parte di errore che resta."
+  en: "The chance that is in the data, like the error of an instrument. No model can predict it: it is the part of the error that stays."
+home: bias-e-varianza

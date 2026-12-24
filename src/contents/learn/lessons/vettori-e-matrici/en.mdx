@@ -1,0 +1,337 @@
+import model from "./model.ts?raw";
+
+Which film should I suggest to you? A program does not watch films and does not know you. But it can describe both with numbers, and then do a calculation. In this lesson you learn that calculation. It is the same one you find, with other numbers, inside almost every model.
+
+## Try it by hand
+
+Let us take six invented films and give each one two numbers, from −5 to 5: how much action it has and how much comedy, compared with an average film. “Escape” is (3, 3), more action and more comedy than average. “Silence” is (−2, −4): less of both.
+
+Your tastes are two numbers as well. If you like action put 5, if you cannot stand it −5, if you do not mind either way 0.
+
+<Demo id="gusti" title="Your tastes are an arrow" manual>
+Drag the tip of the arrow, or use the sliders. The films on the pattern have a positive score: they are the ones to suggest to you. Under the drawing they are in order, from the best match.
+</Demo>
+
+The arrow starts from (0, 0) and reaches your two numbers. The films on the same side as the arrow have a high score, those on the opposite side a negative one.
+
+<Exercise id="silence" kind="goal" demo="gusti" goal="silence">
+Find some tastes for which “Silence” is first in the ranking, by itself.
+
+  <p slot="explain">You need an arrow that goes down, for example (−1, −4). “Silence” has little comedy, and you do not like comedy: two negative numbers, multiplied, give a positive score.</p>
+</Exercise>
+
+## A list of numbers is an arrow
+
+A list of numbers in a fixed order is called a <Term id="vettore">vector</Term>. The order matters: (3, 1) and (1, 3) are different tastes.
+
+With two numbers a vector can be drawn: it is a point, or the arrow that reaches it. Both pictures are fine. The point helps when you ask who is near whom, the arrow when you ask in which direction things go.
+
+With three numbers you would need space, with a hundred there is no drawing any more. The calculations stay the same, though, with more numbers to add. A penguin described by two <Concept id="caratteristica">features</Concept> is a vector of two numbers, a message described by 300 words is a vector of 300.
+
+How long is an arrow? Pythagoras’ theorem tells you: square each number, add them up, and take the root. For (3, 4) you get 9 + 16 = 25, and the root of 25 is 5. This length is called the <Term id="norma">norm</Term>.
+
+<Exercise id="length" kind="number" answer={10}>
+How long is the arrow (6, −8)?
+
+  <p slot="explain">6 × 6 + (−8) × (−8) = 36 + 64 = 100, and the root of 100 is 10. The minus sign disappears in the square: it says which way the arrow goes, not how long it is.</p>
+</Exercise>
+
+## Adding and stretching
+
+There are two simple operations with vectors, one number at a time.
+
+- Adding: (2, 1) + (−1, 2) = (1, 3). In the drawing it means putting the second arrow at the end of the first.
+- Multiplying by a number: 2 × (2, 1) = (4, 2). The arrow becomes twice as long. With a negative number it turns the other way.
+
+<Demo id="passi" title="Two arrows to get there" manual>
+You only have two arrows, (2, 1) and (−1, 2). Choose how many times to use each one: the second starts where the first ends. The dashed arrow is the sum.
+</Demo>
+
+<Exercise id="reach" kind="goal" demo="passi" goal="reach">
+Get to the ringed point, (3, 4).
+
+  <p slot="explain">It takes 2 times the first and 1 time the second: (4, 2) + (−1, 2) = (3, 4). With these two arrows you can get to any point of the plane, because they do not go in the same direction.</p>
+</Exercise>
+
+You have already seen these operations. In <Concept id="k-means">k-means</Concept> the centre of a group is the sum of its points, multiplied by 1 divided by how many they are. In <Concept id="discesa-del-gradiente">gradient descent</Concept> each step adds to the parameters a short arrow that goes downhill.
+
+## How well they agree
+
+Back to the films. The score is a single calculation: each of your tastes times the film’s number in the same place, and then the sum. With the tastes (3, 1) and “Escape” (3, 3): 3 × 3 + 1 × 3 = 12. It is called the <Term id="prodotto-scalare">dot product</Term>, from the dot it is written with. It takes two vectors and returns a single number.
+
+<Formula
+  words="The score is the first taste times the film’s first number, plus the second taste times the second number."
+  legend={[
+    { symbol: "score", sign: "p", text: "the score: the dot product of the two vectors" },
+    { symbol: "tastes", sign: "g", text: "your tastes: g₁ for action, g₂ for comedy" },
+    { symbol: "film", sign: "f", text: "the film: f₁ is how much action it has, f₂ how much comedy" },
+  ]}
+>
+  <math display="block"><mrow data-symbol="score"><mi>p</mi></mrow><mo>=</mo><mrow data-symbol="tastes"><msub><mi>g</mi><mn>1</mn></msub></mrow><mrow data-symbol="film"><msub><mi>f</mi><mn>1</mn></msub></mrow><mo>+</mo><mrow data-symbol="tastes"><msub><mi>g</mi><mn>2</mn></msub></mrow><mrow data-symbol="film"><msub><mi>f</mi><mn>2</mn></msub></mrow></math>
+</Formula>
+
+With more numbers you add more products to the sum. <Concept id="regressione-lineare">Linear regression</Concept> does exactly this: measurements times weights, plus a fixed number. <Concept id="regressione-logistica">Logistic regression</Concept> does too, and then turns the result into a probability.
+
+<Exercise id="score" kind="number" answer={2}>
+Your tastes are (2, −1), a film is (3, 4). What score does it have?
+
+  <p slot="explain">2 × 3 + (−1) × 4 = 6 − 4 = 2. The action attracts you, the comedy holds you back: what is left is a score just above zero.</p>
+</Exercise>
+
+<Exercise
+  id="double" kind="choice"
+  options={[
+    { id: "same", text: "The scores double, the ranking stays the same", right: true },
+    { id: "order", text: "The ranking changes", why: "If all the scores double, whoever was ahead stays ahead. Try it in the demo with (2, 1) and (4, 2)." },
+    { id: "nothing", text: "Nothing changes", why: "The scores change: with (2, 1) “Escape” has 9, with (4, 2) it has 18." },
+  ]}
+>
+You double both of your tastes. What happens to the suggestions?
+
+  <p slot="explain">The arrow gets longer but does not turn. The length changes how big the scores are, the direction decides the order.</p>
+</Exercise>
+
+You can read the same number in the drawing. The dot product is the length of one arrow, times the length of the other, times a number between −1 and 1 that depends only on the angle. This number is called the cosine: it is 1 if the arrows go the same way, 0 if they make a right angle, −1 if they go in opposite directions.
+
+<Demo id="angolo" title="Open the angle" manual>
+Your arrow stands still and is 4 long. Move the film’s angle. The small square marks how much of the film goes your way: when it moves back past zero, the product becomes negative.
+</Demo>
+
+<Exercise id="right" kind="goal" demo="angolo" goal="right">
+Find the angle where the dot product is 0, whatever the length of the film.
+
+  <p slot="explain">It is the right angle, 90 degrees. The film goes neither towards your tastes nor against them: changing its length makes no difference.</p>
+</Exercise>
+
+<Deepen title="Why zero means a right angle">
+
+Take two arrows, a and b, and look at the distance between their tips. For each number there is a squared difference, and the square of a difference is the square of the first, plus the square of the second, minus twice their product.
+
+Adding over all the numbers gives three pieces: the length of a squared, plus the length of b squared, minus twice the dot product.
+
+Pythagoras’ theorem says that, with a right angle, the square of the distance is the sum of the first two pieces and nothing else. So the third must be zero. It works the other way round too: if the dot product is zero, the angle is right. This argument does not use the drawing, so we can speak of a right angle even between two lists of 300 numbers.
+
+</Deepen>
+
+## Near, but in what sense
+
+Now let us look for a person with the same tastes as you, to suggest what they liked. We have to decide what “the same tastes” means, and there are at least three answers.
+
+- The <Concept id="distanza-euclidea">Euclidean distance</Concept> is the length of the thread stretched between the two points.
+- The <Term id="distanza-di-manhattan">Manhattan distance</Term> adds up the differences, with no squares. It is the route of a taxi in a city whose streets meet at right angles, as in Manhattan: it cannot cut across diagonally.
+- The cosine distance only looks at the direction. The cosine of the angle between the two arrows is called <Term id="somiglianza-del-coseno">cosine similarity</Term>, and the distance is 1 minus that number.
+
+<Demo id="distanze" title="Three ways of being near" manual>
+The pattern covers the points no farther from you than the nearest person is. With the cosine the dashed line is your direction. Change the distance and look at the shape, then drag the square, which is you.
+</Demo>
+
+At the start you are (2, 2), and each distance picks a different person.
+
+| Distance | Ada (5, 5) | Bruno (4, 0) | Carla (−1, 2) | The nearest |
+| --- | --- | --- | --- | --- |
+| Euclidean | 4.24 | 2.83 | 3 | Bruno |
+| Manhattan | 6 | 4 | 3 | Carla |
+| Cosine | 0 | 0.29 | 0.68 | Ada |
+
+Ada has the same tastes as you, only stronger: her arrow has the same direction as yours. For the cosine you are the same, for the other two she is the farthest. Carla differs from you in one thing only, Bruno a little in both: Manhattan simply adds the differences, the Euclidean distance gives more weight to the big ones.
+
+None of the three is the right one in every case. It depends on what you want to count.
+
+<Exercise id="taxi" kind="number" answer={7}>
+What is the Manhattan distance between (2, 2) and (5, −2)?
+
+  <p slot="explain">The differences are 3 and 4, and 3 + 4 = 7. The Euclidean distance between the same points is 5: the stretched thread is always shorter than the route, or the same.</p>
+</Exercise>
+
+<Exercise id="ada" kind="goal" demo="distanze" goal="ada">
+Move until all three distances say Ada.
+
+  <p slot="explain">For example (4, 4) works: near her, and in her direction. If a person is near you and also goes your way, the three distances agree. The choice matters in the other cases.</p>
+</Exercise>
+
+<Formula
+  words="The cosine is the dot product divided by the two lengths."
+  legend={[
+    { symbol: "cos", sign: "cos", text: "the cosine: from −1, opposite directions, to 1, the same direction" },
+    { symbol: "a", sign: "a", text: "the first vector; |a| is its length" },
+    { symbol: "b", sign: "b", text: "the second vector; |b| is its length" },
+  ]}
+>
+  <math display="block"><mrow data-symbol="cos"><mi>cos</mi></mrow><mo>=</mo><mfrac><mrow><mrow data-symbol="a"><mi>a</mi></mrow><mo>·</mo><mrow data-symbol="b"><mi>b</mi></mrow></mrow><mrow><mrow data-symbol="a"><mo>|</mo><mi>a</mi><mo>|</mo></mrow><mrow data-symbol="b"><mo>|</mo><mi>b</mi><mo>|</mo></mrow></mrow></mfrac></math>
+</Formula>
+
+Between you and Ada: the dot product is 2 × 5 + 2 × 5 = 20. The lengths are the root of 8 and the root of 50, which multiplied make 20. So the cosine is 20 / 20 = 1.
+
+## All together: the matrix
+
+A real catalogue has thousands of films, and each has many more numbers than two. We put them in a table: a row for each film, a column for each feature. A table of numbers is called a <Term id="matrice">matrix</Term>.
+
+To get all the scores you take the dot product of each row with your tastes. The operation has a name, matrix times vector, and returns a list of scores: one for each row.
+
+<Demo id="tabella" title="One row at a time">
+There is one more column, fright. At each step a number in the row is multiplied by the taste in the same column, and added to the score. With these tastes you do not like fright: −2.
+</Demo>
+
+The code, in TypeScript, is the one that moves the demo. `table` is the matrix, `tastes` are your tastes.
+
+<CodePanel
+  demo="tabella" title="Matrix times vector" source={model} region="multiply"
+  params={[{ name: "tastes", least: 3, most: 3, min: -5, max: 5, whole: true, label: "Your tastes: action, comedy, fright", hint: "In tastes you need 3 whole numbers between −5 and 5, separated by commas." }]}
+/>
+
+- `scores` is the list of the scores, empty at the start. `push(0)` adds one that starts from 0.
+- The first `for` takes one film at a time, the second its features, one at a time.
+- `+=` adds to the score already written. `scores.length - 1` is the place of the last score, because places are counted from 0.
+- `yield` hands over the scores reached so far: the demo needs it, to show every step.
+
+The dot product alone, the length and the cosine are even shorter. `length` uses a small trick: the dot product of a vector with itself is its length squared.
+
+<CodePanel demo="tabella" title="The dot product" source={model} region="dot" />
+
+<CodePanel demo="tabella" title="Length and cosine" source={model} region="cosine" />
+
+<Exercise id="volcano" kind="goal" demo="tabella" goal="volcano">
+Change only the third taste, fright, until “Volcano” is first in the ranking, by itself.
+
+  <p slot="explain">2, 3 or 4 will do. With 1 “Volcano” and “Escape” are level at 11, with 5 “Silence” catches up at 15. A single number, in the vector of tastes, has changed the whole ranking.</p>
+</Exercise>
+
+<Exercise id="cost" kind="number" answer={50000}>
+A catalogue has 1000 films, each with 50 numbers. How many multiplications does it take to give a score to all of them? Write the number without commas.
+
+  <p slot="explain">50 for each film, times 1000 films: 50000. They are many, but none has to wait for the result of the other rows. So they are done together, on graphics cards, which are made for many identical calculations at the same time.</p>
+</Exercise>
+
+There is a rule about sizes: each row must have as many numbers as the vector has. If the films have 3 columns and your tastes are 2 numbers, the calculation cannot be done. It is one of the most common errors when programming a model, and it usually means that a column is missing somewhere.
+
+## A matrix moves the points
+
+So far the matrix was an archive. You can also look at it in another way. A matrix with 2 rows and 2 columns receives a vector of two numbers and returns another one of two numbers: it takes a point and moves it. If it does so with all the points of a drawing, the drawing is transformed.
+
+<Demo id="trasforma" title="The same F, four matrices" manual>
+Choose a matrix. The thin line is the F at the start, the thick one is where its points end up. The two arrows start as (1, 0) and (0, 1): afterwards, they are the columns of the matrix.
+</Demo>
+
+Knowing where those two arrows go is enough to know where everything goes. The point (2, 3) is 2 times the first arrow plus 3 times the second, and after the matrix it still is.
+
+<Exercise id="column" kind="number" answer={7}>
+A matrix has the rows (2, 0) and (1, 1). Where does it send the point (3, 4)? The first number is 2 × 3 + 0 × 4 = 6. What is the second?
+
+  <p slot="explain">The second row is (1, 1): 1 × 3 + 1 × 4 = 7. The point (3, 4) goes to (6, 7).</p>
+</Exercise>
+
+<Exercise id="flat" kind="goal" demo="trasforma" goal="flat">
+One of the four matrices cannot be undone: afterwards, nobody can say any more what the F was like. Which one?
+
+  <p slot="explain">“Flatten” takes the whole plane onto a single line. Many different points end up in the same place, and there is no way back from there. The other three can be undone with another matrix.</p>
+</Exercise>
+
+A neural network is largely made like this: it multiplies a vector by a matrix, bends the result a little, and starts again with another matrix. Learning means finding the numbers in those matrices.
+
+## Exercises
+
+<Exercise
+  id="articles" kind="choice"
+  options={[
+    { id: "euclidean", text: "Euclidean", why: "A long article has bigger numbers in every column. It would turn out far from a short one on the same subject." },
+    { id: "manhattan", text: "Manhattan", why: "It has the same problem as the Euclidean one: the length of the text weighs more than the subject." },
+    { id: "cosine", text: "Cosine", right: true },
+  ]}
+>
+Each newspaper article is a vector: how many times each word appears. You want to find articles on the same subject, some of them ten times longer than others. Which distance do you try first?
+
+  <p slot="explain">An article twice as long, with the same proportions of words, is an arrow twice as long in the same direction. The cosine treats them as equal.</p>
+</Exercise>
+
+<Exercise
+  id="scale" kind="choice"
+  options={[
+    { id: "rent", text: "The rent", right: true },
+    { id: "rooms", text: "The rooms", why: "From one home to another they change by 1 or 2. Next to a difference of 300 euros they cannot be seen." },
+    { id: "both", text: "Both in the same way", why: "The differences enter the distance with their own numbers. 300 weighs far more than 2, whatever they measure." },
+  ]}
+>
+You describe each home with the rent in euros and the number of rooms, and look for the most similar ones with the Euclidean distance. What decides almost by itself?
+
+  <p slot="explain">The distance does not know what the columns measure, it only sees numbers. That is why it is better to bring them to a <Concept id="scala-comune">common scale</Concept> first.</p>
+</Exercise>
+
+<Exercise
+  id="opposite" kind="choice"
+  options={[
+    { id: "useless", text: "No: they have nothing in common with you", why: "The cosine that carries no information is 0. With −1 you know a lot: what they like, you do not." },
+    { id: "reverse", text: "Yes: I suggest to you what they reject", right: true },
+    { id: "same", text: "Yes: I suggest to you what they like", why: "It would make sense with a cosine near 1. With −1 the tastes are opposite." },
+  ]}
+>
+Between your tastes and Dario’s the cosine is −1. Is Dario’s opinion of any use?
+
+  <p slot="explain">Your arrows are opposite: Dario gives every film a score with the opposite sign to yours. You only have to turn it round.</p>
+</Exercise>
+
+## In practice
+
+<InPractice checked="2026-12-24">
+
+<Library name="A Vector Space Model for Automatic Indexing" url="https://doi.org/10.1145/361219.361220" kind="founding" task="Searching documents by treating them as vectors of words. Salton, Wong and Yang, 1975.">
+
+Each document is a list of numbers, one for each term, and two documents are compared by looking at how similar their vectors are.
+
+</Library>
+
+<Library name="Matrix Factorization Techniques for Recommender Systems" url="https://doi.org/10.1109/MC.2009.263" kind="founding" task="Suggesting films with a dot product. Koren, Bell and Volinsky, 2009.">
+
+It is the idea of this lesson, with one important difference: nobody writes the numbers of the films and the people, the method finds them from the ratings.
+
+</Library>
+
+<Library name="NumPy" url="https://numpy.org/doc/stable/reference/generated/numpy.matmul.html" kind="today" status="active" version="2.5" task="Vectors and matrices in Python. The at sign, @, is matrix times vector.">
+
+Almost all the machine learning libraries in Python use its tables, or tables made in the same way.
+
+</Library>
+
+The films and the people of this lesson, in Python:
+
+```python
+import numpy as np
+
+films = np.array([[4, -2, 1], [3, 3, -1], [-2, 4, -4], [-2, -4, 5]])
+tastes = np.array([3, 1, -2])
+print(films @ tastes)                   # [  8  14   6 -20]
+
+you = np.array([2, 2])
+people = np.array([[5, 5], [4, 0], [-1, 2]])
+gap = people - you
+lengths = np.linalg.norm(people, axis=1) * np.linalg.norm(you)
+print(np.linalg.norm(gap, axis=1).round(2))        # [4.24 2.83 3.  ]
+print(np.abs(gap).sum(axis=1))                     # [6 4 3]
+print((1 - people @ you / lengths).round(2))       # [0.   0.29 0.68]
+```
+
+The code does not run in this page. We ran it on 24 December 2026 with NumPy 2.5.5 and Python 3.13. There is not even a `for`: you write the operation on the whole table, and the library does the calculations much faster than a loop written by hand.
+
+<Deepen title="Numbers that nobody wrote">
+
+Giving two numbers to six films by hand is easy. For a million films, or for all the words of a language, it is not. Today a model learns those numbers: it starts from random ones and corrects them until the dot product predicts the ratings well, or the word that follows.
+
+A vector learnt this way is called an embedding. Its columns do not have a name such as “action”: there are hundreds of them, and usually nobody can say what a single one measures. But directions and distances work as they do here. Similar things end up near each other, and the cosine is often used to find them.
+
+</Deepen>
+
+</InPractice>
+
+## Where it comes from, where it leads
+
+You had already used the distance in <LessonTitle id="knn" /> and in <LessonTitle id="k-means" />. Now you know that it is one choice among many, and that a model that weighs and adds is a dot product.
+
+| You want to know | Use |
+| --- | --- |
+| How well two lists agree, counting their size too | The dot product |
+| Whether they go in the same direction, big or small | The cosine |
+| How far apart two points are | The Euclidean distance, or the Manhattan one |
+| A score for each row of a table | The matrix times the vector |
+
+### How the method evolves
+
+With vectors a whole model becomes a list of numbers: its <Concept id="parametro">parameters</Concept>. The error depends on that list too. What is left to understand is in which direction to move it so that the error goes down, and the answer is another vector, the <Concept id="gradiente">gradient</Concept>.

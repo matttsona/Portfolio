@@ -1,0 +1,7 @@
+name:
+  it: Bias
+  en: Bias
+reminder:
+  it: "Quanto la media delle risposte di un modello, addestrato tante volte su dati diversi, è lontana dalla risposta giusta. È l’errore che si ripete sempre dalla stessa parte."
+  en: "How far the mean of a model’s answers, after training it many times on different data, is from the right answer. It is the error that is always on the same side."
+home: bias-e-varianza

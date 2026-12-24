@@ -1,0 +1,303 @@
+import model from "./model.ts?raw";
+
+Su un cartello di montagna c’è scritto 9%. Vuol dire che ogni 100 metri di strada in piano si sale di 9. È una derivata: dice quanto cambia una cosa quando se ne muove un’altra. In questa lezione impari a calcolarla in un punto preciso, a usarla su una mappa, e a metterne due in fila. Serve a ogni modello che impara correggendosi un po’ alla volta.
+
+## Prova a mano
+
+Un sentiero inventato è lungo 6 km. Parte da 1000 metri di altezza e arriva a 1360, ma non sale sempre.
+
+<Demo id="sentiero" title="Cammina e guarda la pendenza" manual>
+Muovi il cursore da 0 a 6 km. Il primo disegno è il sentiero visto di fianco, la linea tratteggiata è ripida quanto il terreno sotto i tuoi piedi. Il secondo disegno segna quella pendenza, chilometro per chilometro.
+</Demo>
+
+I due disegni raccontano la stessa camminata. Dove il sentiero sale la pendenza è sopra lo zero, dove scende è sotto. Dove il sentiero è più ripido la linea della pendenza è più lontana dallo zero.
+
+<Exercise id="valley" kind="goal" demo="sentiero" goal="valley">
+In due punti la pendenza è zero. Uno è in cima alla prima salita. Fermati nell’altro.
+
+  <p slot="explain">È al km 4, a 1160 metri: il fondo dell’avvallamento. Prima si scende, dopo si sale, e in mezzo c’è un punto in cui è piano. Pendenza zero può voler dire cima, oppure fondo.</p>
+</Exercise>
+
+<Exercise id="sign" kind="number" answer={9} unit="%">
+Una strada sale di 45 metri in 500 metri misurati in piano. Che pendenza ha?
+
+  <p slot="explain">45 / 500 = 0,09, cioè 9%. Si divide quanto si sale per quanto si va avanti.</p>
+</Exercise>
+
+## Un punto solo
+
+Per misurare una <Concept id="pendenza">pendenza</Concept> servono due punti: quanto sali, diviso quanto vai avanti. Ma il sentiero curva. Fra il km 1 e il km 2 si sale di 40 metri, eppure al km 1 è molto più ripido, e al km 2 è piano. Una media su un chilometro non dice com’è il terreno dove sei tu.
+
+Il rimedio è prendere il secondo punto sempre più vicino.
+
+<Demo id="stringi" title="Sempre più vicino">
+La linea tratteggiata unisce due punti del sentiero. A ogni passo il secondo si avvicina, e il disegno si ingrandisce. Guarda che cosa succede alla curva.
+</Demo>
+
+Al km 1 le misure sono 40, 62,5, 84,1, 89,4 e 89,94 metri per chilometro. Si avvicinano a 90, cioè al 9%. Quel numero è la <Concept id="derivata">derivata</Concept> dell’altezza al km 1.
+
+Il disegno mostra perché funziona. Da lontano il sentiero è curvo, da vicinissimo sembra dritto. La retta che gli somiglia in quel punto si chiama <Term id="tangente">tangente</Term>: è la linea tratteggiata della prima demo, e la derivata è la sua pendenza.
+
+Ecco il codice della misura, in TypeScript. `altitude` dà l’altezza a ogni chilometro.
+
+<CodePanel demo="stringi" title="L’altezza" source={model} region="altitude" />
+
+<CodePanel
+  demo="stringi" title="La misura" source={model} region="measure"
+  params={[{ name: "start", min: 0, max: 5, label: "Da quale km misurare", hint: "Serve un numero fra 0 e 5, con il punto." }]}
+/>
+
+- `x ** 3` è x moltiplicato per sé stesso tre volte: `x * x * x`.
+- `h` è di quanti chilometri si va avanti. Il ciclo `for` prova i cinque valori fra parentesi quadre, uno alla volta.
+- `climb` è quanto si sale, `climb / h` è la pendenza misurata.
+- `yield` consegna i tre numeri di questo passo alla demo.
+
+<Exercise
+  id="shorter" kind="choice"
+  options={[
+    { id: "zero", text: "Si può mettere direttamente h = 0", why: "Con h = 0 si dividerebbe zero per zero, che non dà nessun numero. Serve un h piccolo, non nullo." },
+    { id: "near", text: "Su un tratto più corto la curva ha meno spazio per cambiare pendenza", right: true },
+    { id: "climb", text: "Su un tratto più corto si sale di meno", why: "È vero, ma si va anche avanti di meno. Conta il rapporto fra i due." },
+  ]}
+>
+Perché la misura migliora quando `h` diventa piccolo?
+
+  <p slot="explain">Su un chilometro la pendenza passa dal 9% a zero, e la misura le mescola tutte. Su un metro è quasi la stessa dall’inizio alla fine.</p>
+</Exercise>
+
+## Il conto esatto
+
+Misurare va bene, ma per molte formule la derivata si ottiene senza misure. Prendiamo x al quadrato, e andiamo avanti di h.
+
+- All’inizio il valore è x².
+- Dopo è (x + h)², cioè x² + 2xh + h².
+- La differenza è 2xh + h². Divisa per h fa 2x + h.
+- Quando h diventa piccolissimo resta 2x.
+
+Quindi la derivata di x² è 2x. In x = 3 è 6: lì, muovendosi di pochissimo, il quadrato cambia sei volte tanto. Lo stesso ragionamento, fatto una volta per tutte, dà tre regole.
+
+| Regola | Esempio |
+| --- | --- |
+| Di x alla n, la derivata è n per x alla n − 1 | x³ → 3x² |
+| Un numero che moltiplica resta lì | 10x³ → 30x² |
+| In una somma si fa un pezzo alla volta; un numero da solo dà 0 | 240x + 1000 → 240 |
+
+Applicate al sentiero, che è 10x³ − 90x² + 240x + 1000, danno 30x² − 180x + 240. Al km 1 fa 30 − 180 + 240 = 90, il numero a cui si avvicinavano le misure.
+
+<CodePanel demo="stringi" title="La pendenza esatta" source={model} region="exact" />
+
+<Exercise id="square" kind="number" answer={10}>
+Qual è la derivata di x² nel punto x = 5?
+
+  <p slot="explain">2 × 5 = 10. Controlla con una misura: 5,01 al quadrato è 25,1001, cioè 0,1001 in più. Diviso 0,01 fa 10,01.</p>
+</Exercise>
+
+<Exercise id="rule" kind="number" answer={14}>
+Qual è la derivata di 3x² + 2x nel punto x = 2?
+
+  <p slot="explain">Il primo pezzo dà 6x, il secondo 2. In x = 2 fa 12 + 2 = 14.</p>
+</Exercise>
+
+<Deepen title="Come si scrive">
+
+La derivata di una funzione f si scrive f′(x), che si legge «effe primo di x», oppure df/dx. La seconda forma ricorda da dove viene: un cambiamento piccolissimo di f diviso un cambiamento piccolissimo di x. Non è una frazione da semplificare, è un nome.
+
+Non tutte le funzioni hanno una derivata dappertutto. Se il sentiero avesse uno spigolo, come un tetto, in quel punto la pendenza a sinistra e quella a destra sarebbero diverse: una tangente sola non c’è. Nelle reti neurali succede spesso, con funzioni fatte di due tratti dritti, e in pratica si sceglie una delle due pendenze.
+
+</Deepen>
+
+## Due direzioni
+
+Su un sentiero si va solo avanti o indietro. Su un prato si può andare dove si vuole, e la pendenza dipende dalla direzione. L’altezza ora dipende da due numeri: quanto sei a est e quanto a nord.
+
+Una mappa la disegna con le <Term id="linea-di-livello">linee di livello</Term>: ognuna unisce tutti i punti alla stessa altezza. Dove le linee sono vicine il terreno è ripido, dove sono lontane è dolce.
+
+In ogni punto misuriamo due pendenze. Una muovendoci solo verso est, l’altra solo verso nord. Ognuna si chiama <Term id="derivata-parziale">derivata parziale</Term>, perché cambia una cosa sola e tiene ferma l’altra. Messe insieme sono un <Concept id="vettore">vettore</Concept>: il <Concept id="gradiente">gradiente</Concept>.
+
+<Demo id="mappa" title="Due pendenze fanno una freccia" manual>
+Trascina il quadrato, o usa i cursori. Le frecce tratteggiate sono le due pendenze, una verso est e una verso nord: se puntano al contrario, da quella parte si scende. La freccia piena è il gradiente. Cambia terreno e guarda dove punta.
+</Demo>
+
+Il gradiente punta sempre in salita, ma non sempre dritto verso la vetta. In (2; 1) la pendenza è −4% verso est e −6% verso nord: la freccia va più verso sud che verso ovest, perché da quella parte è più ripido.
+
+<Exercise id="north" kind="number" answer={-6} unit="%">
+La cima ha altezza 1400 − 10x² − 30y², in metri, con x e y in chilometri. Per la pendenza verso nord x sta fermo, e la derivata è −60y metri per chilometro. Quanto vale, in percentuale, con y = 1?
+
+  <p slot="explain">−60 metri ogni 1000 metri è −6%. Il pezzo con x non conta: muovendosi verso nord non cambia, quindi la sua derivata è 0.</p>
+</Exercise>
+
+<Exercise id="pass" kind="goal" demo="mappa" goal="pass">
+Scegli la sella e trova il punto in cui il gradiente è zero.
+
+  <p slot="explain">È il centro, (0; 0). Verso est e verso ovest si sale, verso nord e verso sud si scende: è un valico di montagna. Eppure proprio lì è piano.</p>
+</Exercise>
+
+Quando il gradiente è zero può esserci una cima, il fondo di una conca, oppure un punto come questo, che si chiama <Term id="punto-di-sella">punto di sella</Term>. Il gradiente da solo non dice quale dei tre: dice solo che, muovendosi di pochissimo, l’altezza non cambia.
+
+Nel codice, `height` è una funzione che dà l’altezza, e `gradient` fa le due misure.
+
+<CodePanel demo="mappa" title="Il gradiente" source={model} region="gradient" />
+
+## La salita più ripida
+
+Dal gradiente si ricava la pendenza in qualsiasi direzione. Basta il <Concept id="prodotto-scalare">prodotto scalare</Concept> fra il gradiente e una freccia lunga 1 che punta dove vuoi andare.
+
+<Demo id="direzione" title="Gira su te stesso" manual>
+Sei 3 km a est e 1 km a nord della cima. Gira la freccia piena. Sotto vedi quanto è ripido in ogni direzione; la freccia tratteggiata è il gradiente.
+</Demo>
+
+<Exercise id="level" kind="goal" demo="direzione" goal="level">
+Trova una direzione in cui non si sale e non si scende.
+
+  <p slot="explain">Sono due, 135 e 315 gradi, una opposta all’altra: si cammina lungo la linea di livello. Il gradiente è a 225 gradi, ad angolo retto con tutte e due.</p>
+</Exercise>
+
+La curva sotto il disegno è quella del coseno della lezione <LessonTitle id="vettori-e-matrici" />. Il prodotto scalare è più grande quando le due frecce vanno dalla stessa parte. Per questo, fra tutte le direzioni, quella del gradiente è la salita più ripida, e quella opposta la discesa più ripida. Ad angolo retto fa zero.
+
+<Exercise
+  id="signs" kind="choice"
+  options={[
+    { id: "up", text: "Aumentare il primo e diminuire il secondo", why: "È la direzione del gradiente: così l’errore sale." },
+    { id: "down", text: "Diminuire il primo e aumentare il secondo", right: true },
+    { id: "both", text: "Diminuirli tutti e due", why: "Per il secondo la pendenza è negativa: diminuendolo l’errore sale." },
+  ]}
+>
+L’errore di un modello dipende da due <Concept id="parametro">parametri</Concept>, e il gradiente è (4; −2). Come li muovi per far scendere l’errore più in fretta?
+
+  <p slot="explain">Si va nella direzione opposta al gradiente, (−4; 2). È la mossa della <Concept id="discesa-del-gradiente">discesa del gradiente</Concept>, ripetuta tante volte.</p>
+</Exercise>
+
+## Una cosa dentro l’altra
+
+In montagna, più si sale e più fa freddo: in media circa 6,5 gradi in meno ogni 1000 metri, cioè 0,0065 gradi in meno per ogni metro. Quanto cambia la temperatura per ogni chilometro di sentiero?
+
+Il chilometro cambia l’altezza, e l’altezza cambia la temperatura. Al km 1 ogni chilometro vale 90 metri in più, e ogni metro vale −0,0065 gradi. Quindi 90 × (−0,0065) = −0,585 gradi per chilometro. Le due derivate si moltiplicano: è la <Term id="regola-della-catena">regola della catena</Term>.
+
+<Formula
+  words="La pendenza della temperatura lungo il sentiero è la pendenza della temperatura rispetto all’altezza, per la pendenza dell’altezza lungo il sentiero."
+  legend={[
+    { symbol: "whole", sign: "dT/dx", text: "quanto cambia la temperatura per ogni chilometro" },
+    { symbol: "outer", sign: "dT/dz", text: "quanto cambia la temperatura per ogni metro in su: −0,0065" },
+    { symbol: "inner", sign: "dz/dx", text: "quanto cambia l’altezza per ogni chilometro: la pendenza del sentiero" },
+  ]}
+>
+  <math display="block"><mrow data-symbol="whole"><mfrac><mrow><mi>d</mi><mi>T</mi></mrow><mrow><mi>d</mi><mi>x</mi></mrow></mfrac></mrow><mo>=</mo><mrow data-symbol="outer"><mfrac><mrow><mi>d</mi><mi>T</mi></mrow><mrow><mi>d</mi><mi>z</mi></mrow></mfrac></mrow><mo>·</mo><mrow data-symbol="inner"><mfrac><mrow><mi>d</mi><mi>z</mi></mrow><mrow><mi>d</mi><mi>x</mi></mrow></mfrac></mrow></math>
+</Formula>
+
+<Demo id="catena" title="Due ritmi, uno solo" manual>
+Cammina lungo il sentiero. I tre riquadri sono la pendenza del sentiero, quella della temperatura rispetto all’altezza, e il loro prodotto. In basso, la temperatura.
+</Demo>
+
+<Exercise id="warmest" kind="goal" demo="catena" goal="warmest">
+Trova il punto in cui, andando avanti, la temperatura sale più in fretta.
+
+  <p slot="explain">È al km 3, dove si scende di più: −30 metri per chilometro. Due numeri negativi, −30 e −0,0065, danno +0,195 gradi per chilometro.</p>
+</Exercise>
+
+<Exercise id="gears" kind="number" answer={6}>
+Su una bicicletta ogni giro di pedali fa fare 3 giri alla ruota, e ogni giro di ruota porta avanti di 2 metri. Di quanti metri si avanza a ogni giro di pedali?
+
+  <p slot="explain">3 × 2 = 6. La ruota sta in mezzo, e alla fine non compare più.</p>
+</Exercise>
+
+Una rete neurale è una catena lunga: i dati entrano, passano per tanti calcoli in fila, e alla fine esce un errore. Per sapere quanto conta un parametro all’inizio si moltiplicano le derivate di tutti i passaggi che vengono dopo. Farlo partendo dall’errore e tornando indietro permette di usare ogni pezzo una volta sola per tutti i parametri. Il metodo si chiama «<En>backpropagation</En>», propagazione all’indietro.
+
+## Esercizi
+
+<Exercise
+  id="flat" kind="choice"
+  options={[
+    { id: "best", text: "È arrivato all’errore più basso possibile", why: "Potrebbe, ma potrebbe anche essere in un fondo più alto di un altro, o su una sella." },
+    { id: "still", text: "Con un passo piccolissimo l’errore non cambia: può essere un fondo, una cima o una sella", right: true },
+    { id: "zero", text: "L’errore è zero", why: "Zero è la pendenza, non l’altezza. L’avvallamento del sentiero è a 1160 metri." },
+  ]}
+>
+Un modello si allena, e a un certo punto il gradiente dell’errore è zero. Che cosa si può dire?
+
+  <p slot="explain">Pendenza e altezza sono due domande diverse. Per sapere se si può fare meglio bisogna guardare altrove, per esempio ripartendo da un altro punto.</p>
+</Exercise>
+
+<Exercise id="many" kind="number" answer={1000001}>
+Con il metodo di `gradient`, per misurare la pendenza di ogni parametro serve un calcolo dell’errore con quel parametro spostato, più uno di partenza. Quanti calcoli servono per 1000000 di parametri? Scrivi il numero senza punti.
+
+  <p slot="explain">Uno di partenza e uno per ogni parametro: 1000001. E questo per un solo passo. La propagazione all’indietro trova tutte le pendenze con un lavoro che di solito vale pochi calcoli dell’errore.</p>
+</Exercise>
+
+<Exercise
+  id="speed" kind="choice"
+  options={[
+    { id: "speed", text: "La velocità", right: true },
+    { id: "length", text: "La lunghezza del viaggio", why: "È la posizione finale meno quella iniziale. La derivata dice quanto in fretta la posizione cambia." },
+    { id: "time", text: "Il tempo che manca", why: "Per quello serve anche sapere quanta strada resta." },
+  ]}
+>
+La posizione di un treno, in chilometri, dipende dal tempo, in ore. Che cos’è la sua derivata?
+
+  <p slot="explain">Chilometri diviso ore: è quello che segna il tachimetro in questo istante. La derivata ha sempre le unità di una cosa diviso quelle dell’altra.</p>
+</Exercise>
+
+## In pratica
+
+<InPractice checked="2026-12-24">
+
+<Library name="Learning representations by back-propagating errors" url="https://doi.org/10.1038/323533a0" kind="founding" task="La regola della catena, all’indietro, per addestrare le reti neurali. Rumelhart, Hinton e Williams, 1986.">
+
+Sono quattro pagine. L’idea circolava già prima; questo articolo l’ha fatta conoscere mostrando che cosa imparano gli strati in mezzo.
+
+</Library>
+
+<Library name="Automatic Differentiation in Machine Learning: a Survey" url="https://jmlr.org/papers/v18/17-468.html" kind="founding" task="I modi di far calcolare le derivate a un programma, confrontati. Baydin, Pearlmutter, Radul e Siskind, 2018.">
+
+Spiega perché misurare con un passo piccolo, come abbiamo fatto noi, è comodo per controllare ma non per addestrare.
+
+</Library>
+
+<Library name="PyTorch" url="https://docs.pytorch.org/docs/stable/autograd.html" kind="today" status="active" version="2.16.0" task="Scrivi la formula, e la libreria calcola le derivate.">
+
+Tiene nota dei calcoli mentre li fa, poi li ripercorre all’indietro con la regola della catena.
+
+</Library>
+
+Il sentiero, la temperatura e la cima di questa lezione, in Python:
+
+```python
+import torch
+
+x = torch.tensor(1.0, requires_grad=True)
+height = 10 * x**3 - 90 * x**2 + 240 * x + 1000
+temperature = 15 - 0.0065 * (height - 1000)
+temperature.backward()
+print(round(x.grad.item(), 3))          # -0.585
+
+place = torch.tensor([3.0, 1.0], requires_grad=True)
+land = 1400 - 10 * place[0]**2 - 30 * place[1]**2
+land.backward()
+print(place.grad)                       # tensor([-60., -60.])
+```
+
+Il codice non gira in questa pagina. L’abbiamo eseguito il 24 dicembre 2026 con PyTorch 2.16.0 e Python 3.13. `requires_grad=True` chiede di tenere nota dei calcoli su quel numero, `backward()` li ripercorre all’indietro, e in `grad` si trova la derivata. Nessuno ha scritto 30x² − 180x + 240: è uscita dalla formula.
+
+<Deepen title="Perché un h troppo piccolo fa danni">
+
+Nel codice di `gradient` il passo è un milionesimo di chilometro. Perché non ancora meno? Un computer tiene circa sedici cifre per ogni numero. Due altezze vicinissime hanno quasi tutte le cifre uguali, e la loro differenza ne conserva poche. Dividerla per un passo minuscolo ingrandisce anche l’errore.
+
+Così la misura migliora quando h scende, e da un certo punto in poi peggiora. Con le regole esatte il problema non c’è, ed è uno dei motivi per cui le librerie usano quelle.
+
+</Deepen>
+
+</InPractice>
+
+## Da dove viene, dove porta
+
+La pendenza di una retta l’hai vista in <LessonTitle id="regressione-lineare" />. Qui è diventata la pendenza di una curva in un punto, poi una freccia su una mappa, poi un prodotto di pendenze.
+
+| Se vuoi sapere | Calcola |
+| --- | --- |
+| Quanto cambia il risultato se muovi una cosa | La derivata |
+| Lo stesso, con tante cose da muovere | Il gradiente: una derivata parziale per ognuna |
+| In che direzione sale di più | La direzione del gradiente |
+| L’effetto di una cosa che agisce attraverso un’altra | Il prodotto delle due derivate |
+
+### Come si evolve il metodo
+
+Nella lezione <LessonTitle id="discesa-del-gradiente" /> la mappa non è una montagna ma l’errore di un modello, e a ogni passo si cammina nella direzione opposta al gradiente. Il <Concept id="gradient-boosting">gradient boosting</Concept> usa la stessa idea con gli alberi: ogni albero nuovo spinge le risposte dalla parte in cui l’errore scende.

@@ -1,0 +1,7 @@
+name:
+  it: Mediana
+  en: Median
+reminder:
+  it: "Il valore di mezzo, quando sono in fila dal più piccolo al più grande. I valori lontani non la spostano."
+  en: "The value in the middle, when they are lined up from the smallest to the largest. Distant values do not move it."
+home: distribuzioni

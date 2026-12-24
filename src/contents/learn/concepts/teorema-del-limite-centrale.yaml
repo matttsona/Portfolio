@@ -1,0 +1,7 @@
+name:
+  it: Teorema del limite centrale
+  en: Central limit theorem
+reminder:
+  it: "Le medie di gruppi grandi seguono la campana, anche se i valori da cui vengono hanno un’altra forma."
+  en: "The means of large groups follow the bell curve, even if the values they come from have another shape."
+home: distribuzioni

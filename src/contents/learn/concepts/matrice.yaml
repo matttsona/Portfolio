@@ -1,0 +1,7 @@
+name:
+  it: Matrice
+  en: Matrix
+reminder:
+  it: "Una tabella di numeri. Moltiplicata per un vettore dà un prodotto scalare per ogni riga: un nuovo vettore."
+  en: "A table of numbers. Multiplied by a vector it gives a dot product for each row: a new vector."
+home: vettori-e-matrici

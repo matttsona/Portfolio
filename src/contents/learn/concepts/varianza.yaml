@@ -1,0 +1,7 @@
+name:
+  it: Varianza
+  en: Variance
+reminder:
+  it: "Quanto dei valori sono sparsi: la media dei quadrati delle distanze dalla loro media. Per un modello, dice quanto cambiano le risposte se cambiano i dati con cui impara."
+  en: "How scattered some values are: the mean of the squared distances from their mean. For a model, it says how much the answers change if the data it learns from change."
+home: bias-e-varianza

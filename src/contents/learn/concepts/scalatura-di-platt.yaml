@@ -1,0 +1,7 @@
+name:
+  it: Scalatura di Platt
+  en: Platt scaling
+reminder:
+  it: "Correggere le probabilità di un modello già addestrato con due numeri soli: uno stringe o allarga i suoi totali, l’altro li sposta."
+  en: "Correcting the probabilities of a trained model with two numbers only: one shrinks or stretches its totals, the other shifts them."
+home: calibrazione

@@ -1,0 +1,7 @@
+name:
+  it: Punteggio z
+  en: Z-score
+reminder:
+  it: "A quante deviazioni standard dalla media sta un valore: si toglie la media e si divide per la deviazione standard."
+  en: "How many standard deviations from the mean a value is: subtract the mean and divide by the standard deviation."
+home: distribuzioni

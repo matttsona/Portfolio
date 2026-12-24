@@ -22,3 +22,8 @@
 /learn/ai/machine-learning/dbscan
 /learn/ai/machine-learning/misture-gaussiane
 /learn/ai/machine-learning/quattro-clustering
+/learn/ai/fondamenti/bias-e-varianza
+/learn/ai/fondamenti/vettori-e-matrici
+/learn/ai/fondamenti/derivate-e-gradienti
+/learn/ai/fondamenti/distribuzioni
+/learn/ai/fondamenti/calibrazione

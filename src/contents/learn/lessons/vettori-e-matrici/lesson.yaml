@@ -1,0 +1,32 @@
+title:
+  it: "Vettori, matrici e distanze"
+  en: "Vectors, matrices and distances"
+summary:
+  it: Un film e i tuoi gusti diventano due liste di numeri. Come si confrontano, che cosa vuol dire «vicino», e come si fa il conto su una tabella intera.
+  en: A film and your tastes become two lists of numbers. How to compare them, what “near” means, and how to do the calculation on a whole table.
+status: published
+version: 1
+minutes: 35
+explains:
+  - vettore
+  - norma
+  - prodotto-scalare
+  - distanza-di-manhattan
+  - somiglianza-del-coseno
+  - matrice
+needs:
+  - che-cos-e-un-modello
+sources:
+  - title: "A Vector Space Model for Automatic Indexing (Salton, Wong, Yang, 1975)"
+    url: https://doi.org/10.1145/361219.361220
+    kind: paper
+    checked: 2026-12-24
+  - title: "Matrix Factorization Techniques for Recommender Systems (Koren, Bell, Volinsky, 2009)"
+    url: https://doi.org/10.1109/MC.2009.263
+    kind: paper
+    checked: 2026-12-24
+  - title: "numpy.matmul, NumPy 2.5"
+    url: https://numpy.org/doc/stable/reference/generated/numpy.matmul.html
+    kind: docs
+    checked: 2026-12-24
+checked: 2026-12-24

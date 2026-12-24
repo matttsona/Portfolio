@@ -1,0 +1,37 @@
+title:
+  it: "Distribuzioni, media e varianza"
+  en: "Distributions, mean and variance"
+summary:
+  it: Riassumere tanti numeri con due, senza farsi ingannare. Media e mediana, quanto i valori sono sparsi, la campana, e quanto fidarsi di una media.
+  en: Summing up many numbers with two, without being misled. Mean and median, how scattered the values are, the bell curve, and how far to trust a mean.
+status: published
+version: 1
+minutes: 40
+explains:
+  - istogramma
+  - media
+  - mediana
+  - distribuzione
+  - punteggio-z
+  - errore-standard
+  - teorema-del-limite-centrale
+needs:
+  - bias-e-varianza
+sources:
+  - title: "The Probable Error of a Mean (Student, 1908)"
+    url: https://doi.org/10.2307/2331554
+    kind: paper
+    checked: 2026-12-24
+  - title: "titanic3: Titanic passengers (Cason, Harrell), Vanderbilt University Department of Biostatistics"
+    url: https://hbiostat.org/data/
+    kind: dataset
+    checked: 2026-12-24
+  - title: "palmerpenguins: Palmer Archipelago (Antarctica) penguin data (Horst, Hill, Gorman)"
+    url: https://github.com/allisonhorst/palmerpenguins
+    kind: dataset
+    checked: 2026-12-24
+  - title: "statistics: Mathematical statistics functions, Python 3.15"
+    url: https://docs.python.org/3/library/statistics.html
+    kind: docs
+    checked: 2026-12-24
+checked: 2026-12-24

@@ -1,0 +1,7 @@
+name:
+  it: Prodotto scalare
+  en: Dot product
+reminder:
+  it: "Si moltiplicano i numeri nello stesso posto di due vettori e si somma. È alto se vanno dalla stessa parte, 0 se fanno un angolo retto."
+  en: "Multiply the numbers in the same place of two vectors and add up. It is high if they go the same way, 0 if they make a right angle."
+home: vettori-e-matrici

@@ -1,0 +1,7 @@
+name:
+  it: Distanza di Manhattan
+  en: Manhattan distance
+reminder:
+  it: "La somma delle differenze, senza segno e senza quadrati: la strada di un taxi in una città con le vie ad angolo retto."
+  en: "The sum of the differences, with no sign and no squares: the route of a taxi in a city whose streets meet at right angles."
+home: vettori-e-matrici

@@ -1,0 +1,303 @@
+import model from "./model.ts?raw";
+
+A mountain road sign says 9%. It means that for every 100 metres of road measured on the flat you climb 9. It is a derivative: it says how much one thing changes when you move another. In this lesson you learn to calculate it at one precise point, to use it on a map, and to put two of them in a row. Every model that learns by correcting itself a little at a time needs it.
+
+## Try it by hand
+
+An invented trail is 6 km long. It starts at a height of 1000 metres and ends at 1360, but it does not always climb.
+
+<Demo id="sentiero" title="Walk and watch the slope" manual>
+Move the slider from 0 to 6 km. The first drawing is the trail seen from the side, the dashed line is as steep as the ground under your feet. The second drawing marks that slope, kilometre by kilometre.
+</Demo>
+
+The two drawings tell the same walk. Where the trail climbs the slope is above zero, where it goes down it is below. Where the trail is steeper the slope line is farther from zero.
+
+<Exercise id="valley" kind="goal" demo="sentiero" goal="valley">
+The slope is zero at two points. One is at the top of the first climb. Stop at the other one.
+
+  <p slot="explain">It is at km 4, at 1160 metres: the bottom of the dip. Before it you go down, after it you climb, and in between there is a point where it is flat. A slope of zero can mean a top, or a bottom.</p>
+</Exercise>
+
+<Exercise id="sign" kind="number" answer={9} unit="%">
+A road climbs 45 metres in 500 metres measured on the flat. What is its slope?
+
+  <p slot="explain">45 / 500 = 0.09, that is 9%. You divide how much you climb by how far you go forward.</p>
+</Exercise>
+
+## A single point
+
+To measure a <Concept id="pendenza">slope</Concept> you need two points: how much you climb, divided by how far you go. But the trail bends. Between km 1 and km 2 you climb 40 metres, and yet at km 1 it is much steeper, and at km 2 it is flat. An average over a kilometre does not say what the ground is like where you are.
+
+The remedy is to take the second point nearer and nearer.
+
+<Demo id="stringi" title="Nearer and nearer">
+The dashed line joins two points of the trail. At each step the second one comes nearer, and the drawing is enlarged. Watch what happens to the curve.
+</Demo>
+
+At km 1 the measures are 40, 62.5, 84.1, 89.4 and 89.94 metres per kilometre. They get closer to 90, that is 9%. That number is the <Concept id="derivata">derivative</Concept> of the height at km 1.
+
+The drawing shows why it works. From far away the trail is curved, from very near it looks straight. The straight line it looks like at that point is called the <Term id="tangente">tangent</Term>: it is the dashed line of the first demo, and the derivative is its slope.
+
+Here is the code of the measure, in TypeScript. `altitude` gives the height at every kilometre.
+
+<CodePanel demo="stringi" title="The height" source={model} region="altitude" />
+
+<CodePanel
+  demo="stringi" title="The measure" source={model} region="measure"
+  params={[{ name: "start", min: 0, max: 5, label: "The km to measure from", hint: "You need a number between 0 and 5, with a point." }]}
+/>
+
+- `x ** 3` is x multiplied by itself three times: `x * x * x`.
+- `h` is how many kilometres you go forward. The `for` loop tries the five values in square brackets, one at a time.
+- `climb` is how much you climb, `climb / h` is the measured slope.
+- `yield` hands the three numbers of this step to the demo.
+
+<Exercise
+  id="shorter" kind="choice"
+  options={[
+    { id: "zero", text: "You can simply put h = 0", why: "With h = 0 you would divide zero by zero, which gives no number at all. You need a small h, not a null one." },
+    { id: "near", text: "Over a shorter stretch the curve has less room to change its slope", right: true },
+    { id: "climb", text: "Over a shorter stretch you climb less", why: "That is true, but you also go forward less. What counts is the ratio of the two." },
+  ]}
+>
+Why does the measure get better when `h` becomes small?
+
+  <p slot="explain">Over a kilometre the slope goes from 9% to zero, and the measure mixes all of them. Over a metre it is almost the same from beginning to end.</p>
+</Exercise>
+
+## The exact calculation
+
+Measuring is fine, but for many formulas you get the derivative without measuring. Let us take x squared, and go forward by h.
+
+- At the start the value is x².
+- Afterwards it is (x + h)², that is x² + 2xh + h².
+- The difference is 2xh + h². Divided by h it makes 2x + h.
+- When h becomes tiny, 2x is left.
+
+So the derivative of x² is 2x. At x = 3 it is 6: there, if you move by a tiny amount, the square changes six times as much. The same reasoning, done once and for all, gives three rules.
+
+| Rule | Example |
+| --- | --- |
+| For x to the n, the derivative is n times x to the n − 1 | x³ → 3x² |
+| A number that multiplies stays there | 10x³ → 30x² |
+| In a sum you do one piece at a time; a number by itself gives 0 | 240x + 1000 → 240 |
+
+Applied to the trail, which is 10x³ − 90x² + 240x + 1000, they give 30x² − 180x + 240. At km 1 that is 30 − 180 + 240 = 90, the number the measures were getting closer to.
+
+<CodePanel demo="stringi" title="The exact slope" source={model} region="exact" />
+
+<Exercise id="square" kind="number" answer={10}>
+What is the derivative of x² at the point x = 5?
+
+  <p slot="explain">2 × 5 = 10. Check it with a measure: 5.01 squared is 25.1001, that is 0.1001 more. Divided by 0.01 it makes 10.01.</p>
+</Exercise>
+
+<Exercise id="rule" kind="number" answer={14}>
+What is the derivative of 3x² + 2x at the point x = 2?
+
+  <p slot="explain">The first piece gives 6x, the second 2. At x = 2 that is 12 + 2 = 14.</p>
+</Exercise>
+
+<Deepen title="How to write it">
+
+The derivative of a function f is written f′(x), which is read “f prime of x”, or df/dx. The second form recalls where it comes from: a tiny change in f divided by a tiny change in x. It is not a fraction to simplify, it is a name.
+
+Not all functions have a derivative everywhere. If the trail had a sharp edge, like a roof, at that point the slope on the left and the one on the right would be different: there is no single tangent. In neural networks it happens often, with functions made of two straight stretches, and in practice one of the two slopes is chosen.
+
+</Deepen>
+
+## Two directions
+
+On a trail you can only go forward or back. On a meadow you can go wherever you like, and the slope depends on the direction. The height now depends on two numbers: how far east you are and how far north.
+
+A map draws it with <Term id="linea-di-livello">contour lines</Term>: each one joins all the points at the same height. Where the lines are close together the ground is steep, where they are far apart it is gentle.
+
+At every point we measure two slopes. One moving only to the east, the other only to the north. Each is called a <Term id="derivata-parziale">partial derivative</Term>, because it changes one thing only and holds the other still. Together they are a <Concept id="vettore">vector</Concept>: the <Concept id="gradiente">gradient</Concept>.
+
+<Demo id="mappa" title="Two slopes make an arrow" manual>
+Drag the square, or use the sliders. The dashed arrows are the two slopes, one to the east and one to the north: if they point backwards, it goes down on that side. The solid arrow is the gradient. Change the land and see where it points.
+</Demo>
+
+The gradient always points uphill, but not always straight at the top. At (2, 1) the slope is −4% to the east and −6% to the north: the arrow goes more to the south than to the west, because it is steeper on that side.
+
+<Exercise id="north" kind="number" answer={-6} unit="%">
+The peak has height 1400 − 10x² − 30y², in metres, with x and y in kilometres. For the slope to the north x stands still, and the derivative is −60y metres per kilometre. What is it, as a percentage, with y = 1?
+
+  <p slot="explain">−60 metres every 1000 metres is −6%. The piece with x does not count: moving to the north it does not change, so its derivative is 0.</p>
+</Exercise>
+
+<Exercise id="pass" kind="goal" demo="mappa" goal="pass">
+Choose the saddle and find the point where the gradient is zero.
+
+  <p slot="explain">It is the middle, (0, 0). To the east and to the west you climb, to the north and to the south you go down: it is a mountain pass. And yet, right there, it is flat.</p>
+</Exercise>
+
+When the gradient is zero there may be a top, the bottom of a bowl, or a point like this one, which is called a <Term id="punto-di-sella">saddle point</Term>. The gradient alone does not say which of the three: it only says that, if you move by a tiny amount, the height does not change.
+
+In the code, `height` is a function that gives the height, and `gradient` takes the two measures.
+
+<CodePanel demo="mappa" title="The gradient" source={model} region="gradient" />
+
+## The steepest climb
+
+From the gradient you get the slope in any direction. All it takes is the <Concept id="prodotto-scalare">dot product</Concept> between the gradient and an arrow of length 1 that points where you want to go.
+
+<Demo id="direzione" title="Turn on the spot" manual>
+You are 3 km east and 1 km north of the top. Turn the solid arrow. Below you see how steep it is in every direction; the dashed arrow is the gradient.
+</Demo>
+
+<Exercise id="level" kind="goal" demo="direzione" goal="level">
+Find a direction in which you neither climb nor go down.
+
+  <p slot="explain">There are two, 135 and 315 degrees, one opposite to the other: you walk along the contour line. The gradient is at 225 degrees, at a right angle to both.</p>
+</Exercise>
+
+The curve under the drawing is the cosine of the lesson <LessonTitle id="vettori-e-matrici" />. The dot product is largest when the two arrows go the same way. That is why, among all directions, the gradient’s is the steepest climb, and the opposite one the steepest descent. At a right angle it is zero.
+
+<Exercise
+  id="signs" kind="choice"
+  options={[
+    { id: "up", text: "Raise the first and lower the second", why: "It is the direction of the gradient: that way the error goes up." },
+    { id: "down", text: "Lower the first and raise the second", right: true },
+    { id: "both", text: "Lower both", why: "For the second the slope is negative: lowering it makes the error go up." },
+  ]}
+>
+The error of a model depends on two <Concept id="parametro">parameters</Concept>, and the gradient is (4, −2). How do you move them to make the error go down fastest?
+
+  <p slot="explain">You go in the direction opposite to the gradient, (−4, 2). It is the move of <Concept id="discesa-del-gradiente">gradient descent</Concept>, repeated many times.</p>
+</Exercise>
+
+## One thing inside another
+
+In the mountains, the higher you go the colder it gets: on average about 6.5 degrees less every 1000 metres, that is 0.0065 degrees less for every metre. How much does the temperature change for every kilometre of trail?
+
+The kilometre changes the height, and the height changes the temperature. At km 1 every kilometre is worth 90 more metres, and every metre is worth −0.0065 degrees. So 90 × (−0.0065) = −0.585 degrees per kilometre. The two derivatives are multiplied: it is the <Term id="regola-della-catena">chain rule</Term>.
+
+<Formula
+  words="The slope of the temperature along the trail is the slope of the temperature with respect to the height, times the slope of the height along the trail."
+  legend={[
+    { symbol: "whole", sign: "dT/dx", text: "how much the temperature changes for every kilometre" },
+    { symbol: "outer", sign: "dT/dz", text: "how much the temperature changes for every metre up: −0.0065" },
+    { symbol: "inner", sign: "dz/dx", text: "how much the height changes for every kilometre: the slope of the trail" },
+  ]}
+>
+  <math display="block"><mrow data-symbol="whole"><mfrac><mrow><mi>d</mi><mi>T</mi></mrow><mrow><mi>d</mi><mi>x</mi></mrow></mfrac></mrow><mo>=</mo><mrow data-symbol="outer"><mfrac><mrow><mi>d</mi><mi>T</mi></mrow><mrow><mi>d</mi><mi>z</mi></mrow></mfrac></mrow><mo>·</mo><mrow data-symbol="inner"><mfrac><mrow><mi>d</mi><mi>z</mi></mrow><mrow><mi>d</mi><mi>x</mi></mrow></mfrac></mrow></math>
+</Formula>
+
+<Demo id="catena" title="Two rates, one result" manual>
+Walk along the trail. The three boxes are the slope of the trail, that of the temperature with respect to the height, and their product. At the bottom, the temperature.
+</Demo>
+
+<Exercise id="warmest" kind="goal" demo="catena" goal="warmest">
+Find the point where, going on, the temperature rises fastest.
+
+  <p slot="explain">It is at km 3, where you go down most: −30 metres per kilometre. Two negative numbers, −30 and −0.0065, give +0.195 degrees per kilometre.</p>
+</Exercise>
+
+<Exercise id="gears" kind="number" answer={6}>
+On a bicycle every turn of the pedals makes the wheel turn 3 times, and every turn of the wheel takes you 2 metres forward. How many metres do you go forward for every turn of the pedals?
+
+  <p slot="explain">3 × 2 = 6. The wheel is in the middle, and in the end it no longer appears.</p>
+</Exercise>
+
+A neural network is a long chain: the data go in, pass through many calculations in a row, and at the end an error comes out. To know how much a parameter at the beginning matters, you multiply the derivatives of all the steps that come after it. Doing it from the error backwards lets you use each piece just once for all the parameters. The method is called backpropagation.
+
+## Exercises
+
+<Exercise
+  id="flat" kind="choice"
+  options={[
+    { id: "best", text: "It has reached the lowest possible error", why: "It might have, but it might also be at a bottom higher than another one, or on a saddle." },
+    { id: "still", text: "With a tiny step the error does not change: it may be a bottom, a top or a saddle", right: true },
+    { id: "zero", text: "The error is zero", why: "What is zero is the slope, not the height. The dip in the trail is at 1160 metres." },
+  ]}
+>
+A model is training, and at some point the gradient of the error is zero. What can you say?
+
+  <p slot="explain">Slope and height are two different questions. To know whether you can do better you have to look elsewhere, for example by starting again from another point.</p>
+</Exercise>
+
+<Exercise id="many" kind="number" answer={1000001}>
+With the method of `gradient`, measuring the slope of each parameter takes one calculation of the error with that parameter moved, plus one to start from. How many calculations does it take for 1000000 parameters? Write the number without commas.
+
+  <p slot="explain">One to start from and one for each parameter: 1000001. And that is for a single step. Backpropagation finds all the slopes with an amount of work usually worth a few calculations of the error.</p>
+</Exercise>
+
+<Exercise
+  id="speed" kind="choice"
+  options={[
+    { id: "speed", text: "The speed", right: true },
+    { id: "length", text: "The length of the journey", why: "That is the final position minus the first one. The derivative says how fast the position changes." },
+    { id: "time", text: "The time left", why: "For that you also need to know how much track is left." },
+  ]}
+>
+The position of a train, in kilometres, depends on time, in hours. What is its derivative?
+
+  <p slot="explain">Kilometres divided by hours: it is what the speedometer shows at this instant. The derivative always has the units of one thing divided by those of the other.</p>
+</Exercise>
+
+## In practice
+
+<InPractice checked="2026-12-24">
+
+<Library name="Learning representations by back-propagating errors" url="https://doi.org/10.1038/323533a0" kind="founding" task="The chain rule, backwards, to train neural networks. Rumelhart, Hinton and Williams, 1986.">
+
+It is four pages long. The idea was already around; this paper made it known by showing what the layers in the middle learn.
+
+</Library>
+
+<Library name="Automatic Differentiation in Machine Learning: a Survey" url="https://jmlr.org/papers/v18/17-468.html" kind="founding" task="The ways to have a program calculate derivatives, compared. Baydin, Pearlmutter, Radul and Siskind, 2018.">
+
+It explains why measuring with a small step, as we did, is handy for checking but not for training.
+
+</Library>
+
+<Library name="PyTorch" url="https://docs.pytorch.org/docs/stable/autograd.html" kind="today" status="active" version="2.16.0" task="You write the formula, and the library calculates the derivatives.">
+
+It takes note of the calculations while it does them, then goes back over them in reverse with the chain rule.
+
+</Library>
+
+The trail, the temperature and the peak of this lesson, in Python:
+
+```python
+import torch
+
+x = torch.tensor(1.0, requires_grad=True)
+height = 10 * x**3 - 90 * x**2 + 240 * x + 1000
+temperature = 15 - 0.0065 * (height - 1000)
+temperature.backward()
+print(round(x.grad.item(), 3))          # -0.585
+
+place = torch.tensor([3.0, 1.0], requires_grad=True)
+land = 1400 - 10 * place[0]**2 - 30 * place[1]**2
+land.backward()
+print(place.grad)                       # tensor([-60., -60.])
+```
+
+The code does not run in this page. We ran it on 24 December 2026 with PyTorch 2.16.0 and Python 3.13. `requires_grad=True` asks to take note of the calculations on that number, `backward()` goes back over them, and in `grad` you find the derivative. Nobody wrote 30x² − 180x + 240: it came out of the formula.
+
+<Deepen title="Why too small an h does harm">
+
+In the code of `gradient` the step is a millionth of a kilometre. Why not even less? A computer keeps about sixteen digits for each number. Two very close heights have almost all their digits in common, and their difference keeps few of them. Dividing it by a tiny step enlarges the error too.
+
+So the measure gets better as h goes down, and from a certain point on it gets worse. With the exact rules the problem is not there, and it is one of the reasons why libraries use those.
+
+</Deepen>
+
+</InPractice>
+
+## Where it comes from, where it leads
+
+You saw the slope of a straight line in <LessonTitle id="regressione-lineare" />. Here it has become the slope of a curve at a point, then an arrow on a map, then a product of slopes.
+
+| If you want to know | Calculate |
+| --- | --- |
+| How much the result changes if you move one thing | The derivative |
+| The same, with many things to move | The gradient: a partial derivative for each |
+| In which direction it climbs most | The direction of the gradient |
+| The effect of one thing that acts through another | The product of the two derivatives |
+
+### How the method evolves
+
+In the lesson <LessonTitle id="discesa-del-gradiente" /> the map is not a mountain but the error of a model, and at every step you walk in the direction opposite to the gradient. <Concept id="gradient-boosting">Gradient boosting</Concept> uses the same idea with trees: each new tree pushes the answers to the side where the error goes down.

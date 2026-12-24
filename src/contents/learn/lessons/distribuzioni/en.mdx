@@ -1,0 +1,319 @@
+import model from "./model.ts?raw";
+
+How much did a ticket for the Titanic cost? “33 pounds on average” is a correct answer, and an almost useless one: more than three passengers out of four had a cheaper ticket. In this lesson you learn to look at a group of numbers all together, to sum it up with two values, and to tell when the summary misleads.
+
+## Try it by hand
+
+For 1308 passengers of the Titanic we know the price of the ticket, in pounds of 1912. Those who travelled on the same ticket have the same price next to them, that of the whole ticket.
+
+There is no need to read 1308 numbers. You divide the prices into bands 10 pounds wide, and for each band you draw a column as tall as the number of passengers. The drawing is called a <Term id="istogramma">histogram</Term>.
+
+<Demo id="prezzi" title="Where is the centre?" manual>
+Move the line. Below you find how many passengers it has on each side, and what their distances from the line add up to. The two things do not come out even at the same point.
+</Demo>
+
+<Exercise id="half" kind="goal" demo="prezzi" goal="half">
+Put the line where the passengers below and those above are almost the same number.
+
+  <p slot="explain">14 or 15 pounds will do. The exact value is 14.45: half of the tickets cost less, half cost more, or the same.</p>
+</Exercise>
+
+<Exercise id="balance" kind="goal" demo="prezzi" goal="balance">
+Now put the line where the two sums of the distances are almost equal.
+
+  <p slot="explain">33 or 34 pounds will do. Below there are 1001 passengers close by, above only 304, but some are very far away: they reach 512 pounds. A few distant values weigh as much as many near ones.</p>
+</Exercise>
+
+## Two centres
+
+You have just found the two most common ways of saying “the typical value”.
+
+- The <Term id="media">mean</Term> is the point where the distances balance. You calculate it by adding everything up and dividing by how many there are: here 33.30 pounds.
+- The <Term id="mediana">median</Term> is the value in the middle, when you line them all up from the smallest to the largest: here 14.45.
+
+Which of the two is the right one? It depends on what you want to know. If you need a total, use the mean: multiplied by how many there are, it gives back the sum of all the values. If you want to know what an ordinary ticket is like, the median is better.
+
+The mean feels every value, even a single one very far away. Four people travelled with a ticket of 512 pounds. Without them the mean goes down from 33.30 to 31.83, the median stays 14.45. If a figure is a typing mistake, the mean takes it at face value: that is why it is better to look at the <Concept id="valore-anomalo">outliers</Concept> before using it.
+
+<Exercise id="middle" kind="number" answer={4}>
+Five values: 9, 2, 4, 6, 4. What is the median?
+
+  <p slot="explain">Lined up they are 2, 4, 4, 6, 9, and the one in the middle is 4. The mean is 25 / 5 = 5. If 9 became 900 the median would still be 4.</p>
+</Exercise>
+
+<Exercise
+  id="answer" kind="choice"
+  options={[
+    { id: "mean", text: "The mean", why: "The mean makes the sum of the squares small. Without squares, the few very expensive tickets do not weigh so much." },
+    { id: "median", text: "The median", right: true },
+    { id: "same", text: "It makes no difference", why: "With these prices it does: answering 33.30 or 14.45 changes the typical distance a lot." },
+  ]}
+>
+A model must always say the same price for everyone. It is judged with the <Concept id="errore-assoluto-medio">mean absolute error</Concept>, that is with the distances and no squares. What should it answer?
+
+  <p slot="explain">If you move by a pound towards the side with more passengers, you get closer to more people than you move away from. You stop when they are even, that is at the median. If the error is squared, the mean wins.</p>
+</Exercise>
+
+## The shape
+
+The mean and the median are a single number. The histogram shows the rest: which values are common, which are rare, which are not there. This complete picture is called the <Term id="distribuzione">distribution</Term>.
+
+<Demo id="forme" title="Three shapes" manual>
+Compare the prices of the tickets, the flippers of 151 Adelie penguins and 600 throws of a die. Then change the width of the columns: the data are always the same, the drawing is not.
+</Demo>
+
+The three groups have different shapes, and the shape tells you where the numbers come from.
+
+- The prices are piled up on the left, with a long tail on the right. It often happens with money, cities, the words of a language: many small values, a few huge ones.
+- The flippers are gathered around the centre, and fall away in a similar way on the two sides.
+- The die is almost flat: every face has the same <Concept id="probabilita">probability</Concept>. The differences between the columns are chance.
+
+You choose the width of the columns, and it matters. Too narrow, they show chance; too wide, they hide the shape. It is better to try more than one before saying what you see.
+
+<Exercise
+  id="peaks" kind="choice"
+  options={[
+    { id: "one", text: "Wider columns, until only one peak is left", why: "That way the second peak disappears from the drawing, not from the data." },
+    { id: "groups", text: "That there may be two groups mixed together, and it is better to separate them", right: true },
+    { id: "mean", text: "That the mean is the most common value", why: "With two peaks the mean often falls in between, where there are few values." },
+  ]}
+>
+You measure the flippers of some penguins without looking at the species, and the histogram has two peaks. What does it make you think?
+
+  <p slot="explain">Two peaks are often two populations. Saying “201 mm on average” would describe a penguin that hardly exists. Finding the groups is the job of <Concept id="mistura-di-gaussiane">Gaussian mixtures</Concept>.</p>
+</Exercise>
+
+## How far they stray
+
+Two groups can have the same mean and be very different: 5, 5, 5 and 0, 5, 10. You need a second number, to say how scattered the values are.
+
+The <Concept id="varianza">variance</Concept> takes the distance of each value from the mean, squares it, and takes the mean of the squares. Its root is the <Concept id="deviazione-standard">standard deviation</Concept>, which has the advantage of being in the same unit as the values: millimetres, pounds, degrees.
+
+With 2, 4, 4, 6, 9 the mean is 5. The distances are −3, −1, −1, 1, 4. The squares are 9, 1, 1, 1, 16: added up they make 28, divided by 5 they make 5.6. The root is about 2.37.
+
+<Formula
+  words="The standard deviation is the root of the mean of the squared distances from the mean."
+  legend={[
+    { symbol: "spread", sign: "σ", text: "the standard deviation. It is a Greek letter, read “sigma”" },
+    { symbol: "count", sign: "n", text: "how many values there are" },
+    { symbol: "value", sign: "x", text: "a value; the i says which one" },
+    { symbol: "center", sign: "μ", text: "the mean. It is read “mu”" },
+  ]}
+>
+  <math display="block"><mrow data-symbol="spread"><mi>σ</mi></mrow><mo>=</mo><msqrt><mfrac><mn>1</mn><mrow data-symbol="count"><mi>n</mi></mrow></mfrac><munder><mo>∑</mo><mi>i</mi></munder><msup><mrow><mo>(</mo><mrow data-symbol="value"><msub><mi>x</mi><mi>i</mi></msub></mrow><mo>−</mo><mrow data-symbol="center"><mi>μ</mi></mrow><mo>)</mo></mrow><mn>2</mn></msup></msqrt></math>
+</Formula>
+
+In TypeScript they are three short functions. The ∑ sign of the formula is the `for` loop of `mean`: it adds up all the values.
+
+<CodePanel
+  demo="codice" title="The values" source={model} region="values"
+  params={[{ name: "values", least: 2, most: 10, min: 0, max: 20, label: "The values", hint: "In values you need 2 to 10 numbers between 0 and 20, separated by commas." }]}
+/>
+
+<CodePanel demo="codice" title="The mean" source={model} region="mean" />
+
+<CodePanel demo="codice" title="The median" source={model} region="median" />
+
+<CodePanel demo="codice" title="The standard deviation" source={model} region="deviation" symbols={{ center: "center", value: "value" }} />
+
+- `[...values].sort(…)` lines up a copy of the values, from the smallest.
+- `Math.floor` drops the decimals: with 5 values `half` is 2, and place 2 is the third, because you count from 0.
+- `% 2` is the remainder of the division by 2. If there is an even number of values there is none in the middle, and you take the mean of the two central ones.
+- `values.map(…)` calculates the square of the distance for each value. Then `mean` is used again.
+
+<Demo id="codice" title="Your values" manual>
+Change the values in the box above. The solid line is the mean, the dashed one the median. The pattern reaches one standard deviation on each side.
+</Demo>
+
+<Exercise id="wider" kind="goal" demo="codice" goal="wider">
+Write some values that still have mean 5, but a standard deviation larger than 4.
+
+  <p slot="explain">For example 0, 0, 10, 10: every value is 5 away from the mean. The same centre, a completely different group.</p>
+</Exercise>
+
+## The bell
+
+Many measures have the shape of the flippers: many small, independent things push them a little up or a little down. The curve that describes them is the <Concept id="gaussiana">Gaussian</Concept>, also called normal or bell curve. Two numbers are enough for it, the mean and the standard deviation.
+
+If a distribution follows the bell, the standard deviation becomes a very handy yardstick.
+
+| Distance from the mean | Values that fit inside |
+| --- | --- |
+| 1 standard deviation | about 68% |
+| 2 | about 95% |
+| 3 | about 99.7% |
+
+<Demo id="campana" title="The bell and the real data" manual>
+The dashed line is the bell with the same mean and the same standard deviation as the data. Widen the range and compare the two percentages. Then switch to the prices.
+</Demo>
+
+<Exercise id="most" kind="goal" demo="campana" goal="most">
+With the flippers, find the narrowest range that contains at least 95% of the penguins.
+
+  <p slot="explain">It is 2 deviations: from 176.9 to 203 millimetres there are 95.4% of the flippers, and the bell expects just as many. Two numbers have described 151 penguins well.</p>
+</Exercise>
+
+With the prices the yardstick does not work. The standard deviation is 51.74 pounds, larger than the mean: one deviation below the mean there is a negative price. And within ± 1 there are not 68% of the values, but 92.4%. The calculations are right, it is the shape that is not that one.
+
+The yardstick is also useful to compare things measured in different units. You take a value, subtract the mean and divide by the standard deviation. The result is called the <Term id="punteggio-z">z-score</Term>, and it says how many deviations from the mean you are. It is the most common way to bring the features to a <Concept id="scala-comune">common scale</Concept>.
+
+<Exercise id="z" kind="number" answer={2}>
+Adelie flippers have mean 190 and standard deviation 6.5. What z-score does a flipper of 203 millimetres have?
+
+  <p slot="explain">(203 − 190) / 6.5 = 2. It is long, but not that strange: with the bell, about 2 or 3 penguins in 100 are above it.</p>
+</Exercise>
+
+## The mean of a group
+
+Usually you do not have all the values, you have a sample. If you pick 16 passengers at random and take the mean of their prices, how far can you trust it?
+
+<Demo id="medie" title="The means gather">
+At each step more groups of passengers are picked, and only the mean of each group is marked. Go to the end, then change how many passengers there are in each group.
+</Demo>
+
+Two things happen.
+
+The first: the larger the group, the closer the means are to each other and to 33.30. The standard deviation of the means is called the <Term id="errore-standard">standard error</Term>. You get it by dividing that of the values by the root of how many are in the group: with 16 passengers 51.74 / 4 = 12.93, with 64 it is 6.47, with 256 it is 3.23. To halve the uncertainty you need four times as many data.
+
+The second: the means take the shape of the bell, even though the prices are nothing like it. It is the <Term id="teorema-del-limite-centrale">central limit theorem</Term>. With 4 passengers you can still see the tail on the right, with 64 hardly at all. The more lopsided the data you start from, the larger the group has to be.
+
+<Exercise id="narrow" kind="goal" demo="medie" goal="narrow">
+Find the size of the group for which the standard error is below 4 pounds.
+
+  <p slot="explain">It takes 256 passengers per group: 51.74 / 16 = 3.23. With 64 it is still 6.47.</p>
+</Exercise>
+
+<Formula
+  words="The standard error is the standard deviation of the values, divided by the root of how many there are in the group."
+  legend={[
+    { symbol: "se", sign: "SE", text: "the standard error: how much the mean wavers from one group to the next" },
+    { symbol: "spread", sign: "σ", text: "the standard deviation of the values" },
+    { symbol: "count", sign: "n", text: "how many values there are in the group" },
+  ]}
+>
+  <math display="block"><mrow data-symbol="se"><mi>SE</mi></mrow><mo>=</mo><mfrac><mrow data-symbol="spread"><mi>σ</mi></mrow><msqrt><mrow data-symbol="count"><mi>n</mi></mrow></msqrt></mfrac></math>
+</Formula>
+
+You need this every time you judge a model. <Concept id="accuratezza">Accuracy</Concept> is a mean: 1 for each right answer, 0 for each wrong one. If the model is right 9 times out of 10, the standard deviation of those 1s and 0s is 0.3. With 100 test cases the standard error is 0.3 / 10 = 0.03, that is 3 points.
+
+<Exercise id="accuracy" kind="number" answer={1.5} unit="points">
+The same model, tested on 400 cases instead of 100. How many percentage points is the standard error of the accuracy?
+
+  <p slot="explain">0.3 / 20 = 0.015, that is 1.5 points. Four times the cases, half the uncertainty.</p>
+</Exercise>
+
+## Exercises
+
+<Exercise
+  id="better" kind="choice"
+  options={[
+    { id: "yes", text: "Yes, 92 is more than 90", why: "With 100 cases the number wavers by about 3 points. A difference of 2 can come from the cases that happened to be in the test." },
+    { id: "unsure", text: "You cannot say: the difference is smaller than the uncertainty", right: true },
+    { id: "no", text: "No, they are the same", why: "You cannot say that either. B may really be better, but this test is not enough to show it." },
+  ]}
+>
+Model A has an accuracy of 90% and model B of 92%, each tested on 100 cases of its own. Is B better?
+
+  <p slot="explain">You need more cases, or a <Concept id="confronto-appaiato">paired comparison</Concept>: both models on the same cases, counting where one is right and the other is not.</p>
+</Exercise>
+
+<Exercise
+  id="wait" kind="choice"
+  options={[
+    { id: "mean", text: "The mean, 12 minutes", why: "It is pulled up by a few very long waits. Most people wait much less." },
+    { id: "median", text: "The median, 5 minutes, and how long those who wait longest wait", right: true },
+    { id: "max", text: "Only the longest wait", why: "It is a single case, perhaps never to be repeated. By itself it does not say what a normal day is like." },
+  ]}
+>
+The waits at a counter have a long tail: mean 12 minutes, median 5. What do you write on the sign for people coming in?
+
+  <p slot="explain">Half of the people wait less than 5 minutes. But those who end up in the tail wait a long time, and with shapes like this a single number is never enough.</p>
+</Exercise>
+
+<Exercise
+  id="bigger" kind="choice"
+  options={[
+    { id: "bell", text: "The prices become a bell", why: "The prices stay what they are, with their tail. It is the means of the groups that become a bell." },
+    { id: "shape", text: "The histogram of the prices looks more and more like that of all the passengers", right: true },
+    { id: "spread", text: "The standard deviation of the prices goes down towards zero", why: "What goes down is the standard error of the mean. The prices are as scattered as before." },
+  ]}
+>
+You collect a larger and larger sample of prices. What happens?
+
+  <p slot="explain">More data show the shape that is there better, they do not change it. It is the most common mix-up about this theorem.</p>
+</Exercise>
+
+## In practice
+
+<InPractice checked="2026-12-24">
+
+<Library name="The Probable Error of a Mean" url="https://doi.org/10.2307/2331554" kind="founding" task="How far to trust a mean calculated on a few values. “Student”, 1908.">
+
+The author was William Gosset, who worked at the Guinness brewery and had small samples. With few values the bell is too optimistic, and this paper gives the correction.
+
+</Library>
+
+<Library name="Python, the statistics module" url="https://docs.python.org/3/library/statistics.html" kind="today" status="active" version="3.15" task="Mean, median and standard deviation without installing anything.">
+
+It has two standard deviations, `pstdev` and `stdev`: the block below explains the difference.
+
+</Library>
+
+<Library name="NumPy" url="https://numpy.org/doc/stable/reference/generated/numpy.std.html" kind="today" status="active" version="2.5" task="The same calculations on large tables, column by column.">
+
+With `axis=0` it calculates the mean and the deviation of each column: it is the first step to bring them to a common scale.
+
+</Library>
+
+The bell of the means, in Python, starting from an invented distribution with a long tail:
+
+```python
+import numpy as np
+
+rng = np.random.default_rng(1)
+prices = rng.exponential(33.3, 100_000)
+print(prices.mean().round(1), np.median(prices).round(1))    # 33.2  23.0
+
+for size in (1, 16, 256):
+    means = rng.choice(prices, (10_000, size)).mean(axis=1)
+    inside = np.abs(means - prices.mean()) <= prices.std() / size**0.5
+    print(size, means.std().round(2), inside.mean().round(2))
+# 1    32.87  0.86
+# 16    8.32  0.69
+# 256   2.09  0.68
+```
+
+The code does not run in this page. We ran it on 24 December 2026 with NumPy 2.5.5 and Python 3.13. The last column is the share of means within one standard error: with large groups it reaches the 68% of the bell.
+
+<Deepen title="Why you sometimes divide by n − 1">
+
+When the values are a sample, you do not know the true mean: you use the sample’s. But that one is always in the middle of the values you have, closer to them than the true mean. The squares come out a little too small, and so does the variance.
+
+Dividing by n − 1 instead of n corrects exactly this, on average. With 5 values you notice the difference, with 1000 you do not. In Python `statistics.stdev` divides by n − 1, `np.std` by n: if two programs give slightly different numbers, this is often why.
+
+</Deepen>
+
+<Deepen title="When the mean does not help">
+
+The central limit theorem asks for the variance to exist, that is, not to be infinite. For some distributions with very heavy tails it is not so: a huge value comes along often enough to dominate the sum. The mean of a group keeps jumping, even with very large groups.
+
+In real data the variance you calculate is always a number, so you will not notice it from there. The sign is another: you add data, and the mean does not settle. In those cases you look at the median and at the tails, separately.
+
+</Deepen>
+
+</InPractice>
+
+## Where it comes from, where it leads
+
+In <LessonTitle id="bias-e-varianza" /> the variance measured how much the answers of a model change. It is the same quantity as here: a typical distance, squared.
+
+| Number | What it says | When it misleads |
+| --- | --- | --- |
+| Mean | The point of balance | With very distant values, or with two groups |
+| Median | The value in the middle | If you need the total |
+| Standard deviation | The typical distance from the mean | With a long tail |
+| Standard error | How far to trust the mean | If the cases were not picked at random |
+
+### How the method evolves
+
+A distribution can also be a model. <Concept id="naive-bayes">Naive Bayes</Concept> uses one for each class, Gaussian mixtures add several of them up. Choosing a shape and finding its numbers from the data means looking for those that make the data most plausible: it is the idea of <Concept id="verosimiglianza">likelihood</Concept>.

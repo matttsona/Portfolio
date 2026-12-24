@@ -1,0 +1,7 @@
+name:
+  it: Norma
+  en: Norm
+reminder:
+  it: "La lunghezza di un vettore: la radice della somma dei quadrati dei suoi numeri."
+  en: "The length of a vector: the root of the sum of the squares of its numbers."
+home: vettori-e-matrici

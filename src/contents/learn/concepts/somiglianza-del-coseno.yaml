@@ -1,0 +1,7 @@
+name:
+  it: Somiglianza del coseno
+  en: Cosine similarity
+reminder:
+  it: "Quanto due vettori vanno nella stessa direzione, qualunque sia la loro lunghezza: 1 uguale, 0 ad angolo retto, −1 opposta."
+  en: "How much two vectors go in the same direction, whatever their length: 1 the same, 0 at a right angle, −1 opposite."
+home: vettori-e-matrici
