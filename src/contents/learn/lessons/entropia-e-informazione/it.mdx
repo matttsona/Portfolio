@@ -47,6 +47,7 @@ Un evento capita una volta su 32. Quanti bit di sorpresa vale?
 Prima di aprire le scatole non sai quale sorpresa ti aspetta. Puoi però farne la media, dando a ogni scatola il peso della sua probabilità. È l’<Term id="entropia">entropia</Term>, e dice quanto sei incerto.
 
 <Formula
+  name="Entropia"
   words="L’entropia è la sorpresa di ogni caso, moltiplicata per la sua probabilità, sommata su tutti i casi."
   legend={[
     { symbol: "H", sign: "H", text: "l’entropia, in bit" },
@@ -211,6 +212,44 @@ Un testo ha entropia per lettera più alta di un altro. È più interessante?
 
   <p slot="explain">Shannon lo dice già nella prima pagina: il significato qui non conta. Un indizio è utile quando toglie incertezza su qualcosa che ti interessa, e per questo serve l’informazione mutua.</p>
 </Exercise>
+
+## Costi e limiti
+
+<Sheet>
+
+| Voce | Entropia e codice di Huffman |
+| --- | --- |
+| Ipotesi | Le probabilità vengono da conteggi, e i casi che arriveranno somigliano a quelli contati. Huffman dà un codice a ogni simbolo, senza guardare i simboli vicini |
+| Obiettivo | Dire in bit quanto non sai, e quanta incertezza toglie un indizio. Per Huffman, scrivere il testo con meno cifre possibile |
+| Tempo dell’entropia | Si leggono i casi una volta, <Concept id="notazione-o">O(casi)</Concept>, poi serve un logaritmo per ogni valore diverso: per la frase 59 letture e 12 logaritmi. Per scegliere un indizio si riconta per ognuno: con 300 parole e 4070 messaggi sono 1221000 controlli |
+| Tempo di Huffman | Dopo il conteggio si fa un’unione in meno dei simboli diversi: qui 11. Tenendo i gruppi in ordine costa O(simboli diversi × logaritmo dei simboli diversi), e un testo più lungo non le fa aumentare |
+| Memoria | Un conteggio per ogni valore diverso: per la frase 12. L’albero di Huffman ha 12 simboli e 11 unioni, 23 gruppi in tutto. Chi riceve il testo deve avere anche l’albero, e i 185 bit non lo contano |
+| Garanzie | Con un codice per simbolo nessuno scende in media sotto l’entropia. Huffman dà il migliore di questi codici, e resta a meno di 1 bit dall’entropia |
+| Iperparametri | Nessuno. Con un’altra base del logaritmo cambia solo l’unità |
+
+<Fragment slot="for">
+
+- Funziona con qualunque cosa si possa contare, anche se non è un numero: lettere, parole, specie. Lì una media non esiste.
+- L’informazione mutua è zero solo se due cose sono indipendenti: si accorge di ogni legame, non solo di quelli in cui una cresce insieme all’altra.
+- Dice in anticipo quanto si può guadagnare: a 3,14 bit per simbolo, con il limite a 3,10, è inutile cercare un codice migliore dello stesso tipo.
+
+</Fragment>
+<Fragment slot="against">
+
+- Non sa che cosa vogliono dire i dati: una fila di lettere a caso ha un’entropia più alta di una pagina di giornale.
+- Con una misura, come un peso, bisogna prima fare delle fasce, e il risultato dipende da loro: con fasce larghe la metà può salire fino a 1 bit.
+- Contando le lettere una per una non vede i pezzi che si ripetono. La nostra frase copiata 100 volte costa a Huffman 18500 bit, mentre un programma che riconosce i pezzi già scritti sta sotto i 1000.
+
+</Fragment>
+<Fragment slot="fails">
+
+- Pochi casi: l’entropia viene quasi sempre troppo bassa. Con 4 lanci di una moneta equilibrata si ottengono in media 0,78 bit invece di 1. Servono più casi, molti per ogni valore possibile.
+- Un indizio con un valore diverso per ogni riga, come il codice cliente: sembra il migliore di tutti e non dice niente sui clienti nuovi. Si toglie, oppure si controlla l’indizio su <Concept id="dati-di-validazione">dati messi da parte</Concept>.
+- Due indizi che parlano solo insieme: una luce è accesa quando due interruttori sono in posizioni diverse. Ogni interruttore da solo toglie 0 bit, tutti e due insieme 1 bit. Se ne scarti uno alla volta li perdi: vanno provati in coppia.
+- Una probabilità di 0 data a qualcosa che poi succede: la sorpresa è infinita, e un caso solo rovina la media di tutti. Si usa il <Concept id="lisciamento">lisciamento</Concept>.
+
+</Fragment>
+</Sheet>
 
 ## In pratica
 
