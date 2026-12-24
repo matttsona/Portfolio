@@ -492,7 +492,8 @@ test('a reload of the overlay entry closes to home', async ({ page }) => {
   await expect(page).toHaveURL(/\/404$/);
 });
 
-test('about still opens after a hash link supersedes a navigation', async ({ page }) => {
+test('about still opens after a hash link supersedes a navigation', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'On a small screen a page to read has no ABOUT in its bar');
   // A same-page hash link aborts a pending router navigation without any page-load.
   await page.route('**/404', async route => {
     await new Promise(resolve => setTimeout(resolve, 2500));
@@ -514,7 +515,8 @@ test('about still opens after a hash link supersedes a navigation', async ({ pag
   await expect(page.locator('[data-story-symbol]')).toHaveCount(1);
 });
 
-test('back and forward toggle the panel', async ({ page }) => {
+test('back and forward toggle the panel', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'On a small screen a page to read has no ABOUT in its bar');
   await home(page);
   await page.evaluate(() => Reflect.set(window, '__marker', 'kept'));
   await followRoute(page, '/manifest/ai');
@@ -547,7 +549,8 @@ test('back and forward toggle the panel', async ({ page }) => {
   expect(await page.evaluate(() => Reflect.get(window, '__marker'))).toBe('kept');
 });
 
-test('opened again while a closing one is waited for, the panel stays open', async ({ page }) => {
+test('opened again while a closing one is waited for, the panel stays open', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'On a small screen a page to read has no ABOUT in its bar');
   await home(page);
   await followRoute(page, '/manifest/ai');
   await page.locator('#nav-about').click();

@@ -29,15 +29,19 @@ export function createSphere(root: HTMLElement, choose: (word: string) => void, 
   const lists = [...root.querySelectorAll<HTMLElement>("[data-words]")];
   const turn: Turn = { yaw: 0, pitch: 0 }, size = { by: 1 };
   let list: HTMLElement | null = null, items: { element: HTMLElement; spot: Spot; width: number; height: number }[] = [];
-  let radius = 0, center = { x: 0, y: 0 }, ink = [0, 0, 0], picture: ImageData | null = null;
+  let radius = 0, center = { x: 0, y: 0 }, ink = "", picture: ImageData | null = null;
 
-  /** The colour as three numbers, however the stylesheet writes it. */
+  /**
+   * The colour as the stylesheet writes it: the canvas takes it as it is. (Never read back from a canvas: a browser that
+   * guards its reader's privacy answers with a colour of its own.) On a page just swapped in it may still be on its way.
+   */
   function readInk(): void {
-    if (!list) return;
-    const probe = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d")!;
-    probe.fillStyle = getComputedStyle(document.documentElement).getPropertyValue(`--course-${list.dataset.ink}`).trim();
-    probe.fillRect(0, 0, 1, 1);
-    ink = [...probe.getImageData(0, 0, 1, 1).data].slice(0, 3);
+    if (!list || signal.aborted) return;
+    ink = getComputedStyle(document.documentElement).getPropertyValue(`--course-${list.dataset.ink}`).trim();
+    if (!ink) requestAnimationFrame(() => {
+      readInk();
+      if (ink) measure();
+    });
   }
   function measure(): void {
     if (!list) return;
@@ -71,10 +75,13 @@ export function createSphere(root: HTMLElement, choose: (word: string) => void, 
       const parallel = Math.abs((((Math.asin(Math.max(-1, Math.min(1, up))) / Math.PI) * PARALLELS + PARALLELS * 2) % 1) - 0.5) * (Math.PI / PARALLELS);
       if (Math.min(meridian, parallel) < (0.75 / half) / Math.max(0.35, z)) level += 0.45;
       if (bayer(column, row) >= level * 64) continue;
-      [data[at], data[at + 1], data[at + 2]] = ink;
       data[at + 3] = 255;
     }
     pen.putImageData(picture, 0, 0);
+    // The grains take the ink, and only they.
+    pen.globalCompositeOperation = "source-in";
+    pen.fillStyle = ink || "transparent";
+    pen.fillRect(0, 0, across, across);
     canvas.style.transform = size.by === 1 ? "" : `scale(${size.by})`;
     for (const { element, spot, width, height } of items) {
       const { x, y, z } = turned(spot, turn), top = center.y + y * radius * size.by - height / 2;

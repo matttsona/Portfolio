@@ -461,7 +461,7 @@ test("reduced motion: every page simply changes, and the row left is still in si
   expect(await seen(page)).toMatchObject({ layers: 0, openings: 0 });
 });
 
-test("About open over a lesson, and a click for a new tab, start nothing", async ({ page }) => {
+test("About open over a lesson, and a click for a new tab, start nothing", async ({ page, isMobile }) => {
   await open(page, INDEX);
   const left = await page.evaluate((url) => {
     let prevented = true;
@@ -475,6 +475,8 @@ test("About open over a lesson, and a click for a new tab, start nothing", async
   expect(left, "the click is the browser's").toBe(true);
   await titleAt(page, FIRST).click();
   await on(page, FIRST);
+  // (On a small screen the bar of a page to read has no ABOUT.)
+  if (isMobile) return;
   await page.locator("#nav-about").click();
   await expect(page).toHaveURL(/\/about$/);
   await expect(page.locator(".about-panel")).toHaveAttribute("aria-hidden", "false");

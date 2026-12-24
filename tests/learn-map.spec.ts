@@ -243,6 +243,55 @@ for (const how of ["link", "back"]) test(`from the sphere to the point that expl
   await expect(page.locator("[data-stage]")).toBeInViewport({ ratio: 0.9 });
 });
 
+test("the sphere takes the ink of its course, also where a canvas cannot be read back", async ({ page }) => {
+  // (Some browsers, or their privacy settings, answer with colours of their own.)
+  await page.addInitScript(() => {
+    const { getImageData } = CanvasRenderingContext2D.prototype;
+    Object.assign(window, { trueRead: getImageData });
+    CanvasRenderingContext2D.prototype.getImageData = function (...args) {
+      const image = getImageData.apply(this, args as Parameters<typeof getImageData>);
+      image.data.fill(17);
+      return image;
+    };
+  });
+  const drawn = () => page.locator("[data-ball]").evaluate((element) => {
+    const canvas = element as HTMLCanvasElement, pen = canvas.getContext("2d")!;
+    const { data } = (window as unknown as { trueRead: typeof pen.getImageData }).trueRead.call(pen, 0, 0, canvas.width, canvas.height), inks = new Set<string>();
+    for (let i = 0; i < data.length; i += 4) if (data[i + 3]) inks.add(`#${[...data.slice(i, i + 3)].map((part) => part.toString(16).padStart(2, "0")).join("")}`);
+    const { ink } = element.closest("[data-sphere]")!.querySelector<HTMLElement>("[data-words]:not([hidden])")!.dataset;
+    return { inks: [...inks], course: getComputedStyle(document.documentElement).getPropertyValue(`--course-${ink}`).trim() };
+  });
+  await open(page);
+  await openWords(page, "k-means");
+  for (let theme = 0; theme < 2; theme++) {
+    const { inks, course } = await drawn();
+    expect(course).toMatch(/^#[0-9a-f]{6}$/);
+    expect(inks).toEqual([course]);
+    await page.locator("#theme-toggle").click();
+    await expect.poll(async () => (await drawn()).course).not.toBe(course);
+  }
+});
+
+test("from the home the index opens at its beginning, whatever was left open", async ({ page }) => {
+  await open(page);
+  await openWords(page, "k-means");
+  await page.locator("[data-search]").fill("gruppi");
+  await page.locator(".nav-home").click();
+  await expect(page).toHaveURL(/\/home$/);
+  await page.locator('[data-harbour] a[href="/learn/ai"]').first().press("Enter");
+  await expect(page).toHaveURL(/\/learn\/ai$/);
+  await expect(page.locator('[data-view="list"]')).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("[data-list]")).toBeVisible();
+  await expect(page.locator("[data-map]")).toBeHidden();
+  await expect(page.locator("[data-search]")).toHaveValue("");
+  await expect(page.locator("li.lesson[hidden]")).toHaveCount(0);
+  expect(await page.locator("[data-page-scroller]").evaluate((main) => main.scrollTop)).toBe(0);
+  // The map too is whole again.
+  await page.locator('[data-view="map"]').click();
+  await expect(page.locator("[data-sphere]")).toBeHidden();
+  await expect(page.locator('[data-node][aria-pressed="true"]')).toHaveCount(0);
+});
+
 test("a word reached from the definitions still leads back to them", async ({ page }) => {
   await open(page);
   await openWords(page, "ricerca");

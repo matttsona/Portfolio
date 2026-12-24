@@ -59,6 +59,16 @@ export function bindPanel(panel: HTMLElement, { store, subscribe }: Session<Stat
     }
     judge();
   }
+  // The hint goes once the press that leaves the field is over: gone at once, the page would move under the finger, and
+  // what is being pressed (an exercise's button) would miss its click.
+  let pressed = false;
+  const release = () => {
+    if (!pressed) return;
+    pressed = false;
+    setTimeout(() => !signal.aborted && judge());
+  };
+  window.addEventListener("pointerdown", () => (pressed = true), { signal, capture: true });
+  for (const end of ["pointerup", "pointercancel"]) window.addEventListener(end, release, { signal, capture: true });
   for (const input of inputs) {
     input.disabled = false;
     input.addEventListener("input", () => {
@@ -71,7 +81,7 @@ export function bindPanel(panel: HTMLElement, { store, subscribe }: Session<Stat
     input.addEventListener("change", () => {
       input.value = written(store.get()[input.dataset.param!]);
       fit(input);
-      judge();
+      if (!pressed) judge();
     }, options);
   }
   if (reset) {

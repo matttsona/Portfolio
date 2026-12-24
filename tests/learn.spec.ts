@@ -578,15 +578,18 @@ test("ask the AI: a refused clipboard is said, and the text is still there", asy
 
 // --- What the reading page does, here too -------------------------------------------------------------
 
-test("back to top, About and the scroll memory work as on the reading page", async ({ page }) => {
+test("back to top, About and the scroll memory work as on the reading page", async ({ page, isMobile }) => {
   await open(page, fixture(RULE));
   await bring(page, page.locator("#il-codice"), 0);
   const at = await scrollTop(page);
-  await page.locator("#nav-about").click();
-  await expect(page.locator(".about-panel")).toHaveAttribute("aria-hidden", "false");
-  await page.keyboard.press("Escape");
-  await expect(page.locator(".about-panel")).toHaveAttribute("aria-hidden", "true");
-  expect(await scrollTop(page)).toBe(at);
+  // (On a small screen the bar of a page to read has no ABOUT.)
+  if (!isMobile) {
+    await page.locator("#nav-about").click();
+    await expect(page.locator(".about-panel")).toHaveAttribute("aria-hidden", "false");
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".about-panel")).toHaveAttribute("aria-hidden", "true");
+    expect(await scrollTop(page)).toBe(at);
+  }
   await page.locator('[aria-labelledby="lesson-course"] a[href="/learn/ai"]').click();
   await expect(page).toHaveURL(/\/learn\/ai$/);
   await page.locator("#nav-back").click();
@@ -676,4 +679,23 @@ test("nothing is left after many visits", async ({ page }) => {
   // One click, one card: a second set of listeners would open and close it.
   await term(page, "kernel").click();
   await expect(card(page, "kernel")).toBeVisible();
+});
+
+test("on a small screen the bar is a single band where one reads, and whole on the home", async ({ page }) => {
+  const shown = () => page.evaluate(() => {
+    const { height } = document.querySelector(".navbar")!.getBoundingClientRect(), main = document.querySelector("main")!.getBoundingClientRect();
+    return { height, top: main.top, controls: [...document.querySelectorAll<HTMLElement>(".nav-control")].filter((el) => el.offsetWidth).length };
+  });
+  for (const [width, height] of [[390, 664], [320, 568], [844, 390]]) {
+    await page.setViewportSize({ width, height });
+    for (const path of ["/learn/ai", "/learn/ai/machine-learning/k-means"]) {
+      await open(page, path);
+      expect(await shown(), `${path} ${width}`).toEqual({ height: 52, top: 52, controls: 4 });
+    }
+  }
+  await open(page, "/home");
+  expect((await shown()).height).toBe(192);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await open(page, "/learn/ai");
+  expect(await shown()).toEqual({ height: 192, top: 192, controls: 8 });
 });

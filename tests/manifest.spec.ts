@@ -93,7 +93,8 @@ test("no-JS read page shows Italian", async ({ browser, baseURL }) => {
   }
 });
 
-test("ABOUT from a scrolled read page keeps the navbar right column", async ({ page }) => {
+test("ABOUT from a scrolled read page keeps the navbar right column", async ({ page, isMobile }) => {
+  test.skip(isMobile, "On a small screen a page to read has no ABOUT in its bar");
   await page.goto("/manifest/ai/read");
   await expect(page.locator("#theme-toggle")).toBeEnabled();
   await page.evaluate(() => document.querySelector("[data-page-scroller]")!.scrollTo(0, 2000));
@@ -564,7 +565,8 @@ test("story page needs no rail", async ({ page }) => {
   await expect(page.locator("[data-scroll-rail]")).toBeHidden();
 });
 
-test("rail hides under the open About panel", async ({ page }) => {
+test("rail hides under the open About panel", async ({ page, isMobile }) => {
+  test.skip(isMobile, "On a small screen a page to read has no ABOUT in its bar");
   await page.goto("/manifest/ai/read");
   await expect(page.locator("#theme-toggle")).toBeEnabled();
   await expect(page.locator("[data-scroll-rail]")).toBeVisible();
@@ -1132,7 +1134,8 @@ test("back to top works without JS", async ({ browser, baseURL }) => {
   }
 });
 
-test("back to top hidden under ABOUT", async ({ page }) => {
+test("back to top hidden under ABOUT", async ({ page, isMobile }) => {
+  test.skip(isMobile, "On a small screen a page to read has no ABOUT in its bar");
   await page.goto("/manifest/ai/read");
   await expect(page.locator("#theme-toggle")).toBeEnabled();
   await scrollToShare(page, 0.3);

@@ -6,8 +6,9 @@ import { isIdle, matches, type Entry, type Wanted } from "./filter";
 import { FILTERED } from "./map/course-map";
 import { moveRows } from "./list-motion";
 import { loadProgress, loadSolved, stateOf } from "./progress-store";
+import { VISIT } from "./visit";
 
-const KEY = "portfolio-learn-filters";
+const KEY = VISIT.filters;
 const texts = (value: unknown): string[] => (Array.isArray(value) ? value.filter((one) => typeof one === "string") : []);
 
 function readKept(): Wanted {

@@ -118,7 +118,7 @@ test("the arrow keys step only while the focus is in the demo, and leave the sli
   await expect(count(demo)).toHaveText("Passo 1 / 9");
 });
 
-test("nothing plays by itself; playing stops out of view, in a hidden tab and under About", async ({ page }) => {
+test("nothing plays by itself; playing stops out of view, in a hidden tab and under About", async ({ page, isMobile }) => {
   const demo = await open(page);
   await page.waitForTimeout(1300);
   await expect(count(demo)).toHaveText("Passo 1 / 10");
@@ -139,6 +139,8 @@ test("nothing plays by itself; playing stops out of view, in a hidden tab and un
   });
   expect(await playing()).toBe(false);
 
+  // (On a small screen the bar of a page to read has no ABOUT.)
+  if (isMobile) return;
   await step(demo, "play").click();
   expect(await playing()).toBe(true);
   await page.locator("#nav-about").click();

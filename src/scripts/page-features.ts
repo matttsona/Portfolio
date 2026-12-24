@@ -11,6 +11,7 @@ import { mountCourseMap } from "./learn/map/course-map";
 import { mountMapReturn } from "./learn/map/map-return";
 import { mountProgress } from "./learn/progress";
 import { mountTables } from "./learn/tables";
+import { forgetVisit } from "./learn/visit";
 import { mountBackToTop } from "./manifest/back-to-top";
 import { mountJumps } from "./manifest/jump";
 import { mountReadingReveal } from "./manifest/reading-reveal";
@@ -30,6 +31,8 @@ type MountFeature = (root: HTMLElement) => PageFeature;
 /** selector → mount. Every element matching a selector gets its own feature instance. */
 const FEATURES: ReadonlyArray<readonly [selector: string, mount: MountFeature]> = [
   ["[data-harbour]", mountHarbour],
+  // From the home the course opens at its beginning, whatever was left open on its index.
+  ["[data-harbour]", (root) => (forgetVisit(), { root, destroy() {} })],
   ["[data-adrift]", mountAdrift],
   ["[data-story-symbol]", mountStorySymbol],
   ["[data-reading]", mountReadingReveal],

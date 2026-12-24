@@ -66,6 +66,17 @@
   }
 }
 
+/*
+  Where one reads (the manifestos' text, the course and its index) a small screen keeps a single band of the navbar: HOME, theme,
+  language, BACK (Navbar.astro hides the rest, which is on the home). Not while About is open: its X is up there.
+*/
+@media (max-width: 600px), (max-height: 500px) {
+  html:has(main[data-page-scroller]):has(.about-panel[aria-hidden="true"]) {
+    --nav-row-height: 52px;
+    --nav-height: var(--nav-row-height);
+  }
+}
+
 /* =========================================
    DARK THEME
 ========================================= */

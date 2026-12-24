@@ -1,11 +1,12 @@
 // The index's other view: the lessons as a map to move around in (CourseMap.astro has everything a reader can open).
 // A lesson chosen shows all its links and why they are there; its words open on a sphere (sphere.ts). Which view, which
-// lesson and where on the map are kept for the visit: whoever comes back from a lesson finds the map as it was.
+// lesson and where on the map are kept for the visit (visit.ts): whoever comes back from a lesson finds the map as it was.
 import { gsap } from "gsap";
 import type { PageFeature } from "../../page-features";
 import { keepScroll } from "../../scroll-memory";
 import { glideTo } from "../../smooth-scroll";
 import { loadProgress, loadSolved, stateOf } from "../progress-store";
+import { VISIT } from "../visit";
 import { fit, placeNames, reveal, within, zoom, type View } from "./geometry";
 import { forgetPoint, leaveForPoint } from "./map-return";
 import { createSphere } from "./sphere";
@@ -14,9 +15,11 @@ import { createViewChange } from "./view-change";
 /** On the root, by index-filters.ts: some lessons are in or out (data-out on their nodes). */
 export const FILTERED = "learn:filtered";
 
-const KEY = "portfolio-learn-map";
+const KEY = VISIT.map;
 /** px before a press becomes a drag. */
 const SLOP = 6;
+/** How wide the button of a lesson is, where there is room: what a thumb needs. */
+const TOUCH = 44;
 
 interface Kept {
   view: "list" | "map";
@@ -48,7 +51,7 @@ export function mountCourseMap(root: HTMLElement): PageFeature {
   const map = one("[data-map]"), stage = one("[data-stage]"), ground = one("[data-ground]"), list = one("[data-list]"), views = one("[data-views]"), why = one("[data-why]");
   const lines = one<SVGGElement>("[data-links]"), links = every<SVGGElement>("[data-link]"), panels = every("[data-panel-of]"), controls = one("[data-zoom]");
   const pair = (written: string) => written.split(" ").map(Number);
-  const nodes = every("[data-node]").map((element) => ({ element, id: element.dataset.node!, x: 0, y: 0, name: element.querySelector<HTMLElement>("[data-name]")!, ties: 0, width: 0, height: 0, short: { width: 0, height: 0 } }));
+  const nodes = every("[data-node]").map((element) => ({ element, id: element.dataset.node!, x: 0, y: 0, name: element.querySelector<HTMLElement>("[data-name]")!, ties: 0, hit: 0, width: 0, height: 0, short: { width: 0, height: 0 } }));
   let world = { width: 1, height: 1 }, layout = "";
   const nodeOf = new Map(nodes.map((node) => [node.id, node]));
   for (const { dataset } of links) for (const id of [dataset.link!, dataset.to!]) nodeOf.get(id)!.ties++;
@@ -93,7 +96,15 @@ export function mountCourseMap(root: HTMLElement): PageFeature {
   const on = (node: { x: number; y: number }) => ({ x: view.x + node.x * view.k, y: view.y + node.y * view.k });
   function draw(): void {
     lines.setAttribute("transform", `translate(${view.x} ${view.y}) scale(${view.k})`);
-    const room = stage.clientWidth;
+    const room = stage.clientWidth, places = nodes.map(on);
+    // Each button as wide as it can be without lying on the middle of its neighbour (a thumb between two: nearest).
+    nodes.forEach((node, i) => {
+      const free = Math.min(...places.map((other, j) => (i === j ? Infinity : Math.max(Math.abs(other.x - places[i].x), Math.abs(other.y - places[i].y)))));
+      const hit = Math.max(24, Math.min(TOUCH, Math.floor(free)));
+      if (hit === node.hit) return;
+      node.hit = hit;
+      node.element.style.setProperty("--hit", `${hit}px`);
+    });
     const names = nodes.map(({ element, x, y, width, height, short }) => {
       const at = on({ x, y }), now = change.at(element.dataset.node!, at);
       element.style.transform = `translate(${now.x.toFixed(1)}px, ${now.y.toFixed(1)}px)`;
@@ -248,11 +259,12 @@ export function mountCourseMap(root: HTMLElement): PageFeature {
     if (id === chosen && root.querySelector(`[data-open="${id}"]`)) openWords(id);
     else choose(id);
   }
-  /** Where the marks are close together their buttons overlap: the one meant is the nearest. (Null for the keyboard.) */
+  /** Where the marks are close together the lesson meant is the nearest, if it is near at all. (Null for the keyboard.) */
   function nearest({ clientX, clientY, detail }: MouseEvent): string | null {
     if (!detail) return null;
     const box = stage.getBoundingClientRect(), far = (node: (typeof nodes)[number]) => Math.hypot(on(node).x - clientX + box.left, on(node).y - clientY + box.top);
-    return nodes.reduce((best, node) => (far(node) < far(best) ? node : best)).id;
+    const best = nodes.reduce((best, node) => (far(node) < far(best) ? node : best));
+    return far(best) <= TOUCH * Math.SQRT1_2 ? best.id : null;
   }
 
   root.addEventListener("click", (event) => {
@@ -282,7 +294,9 @@ export function mountCourseMap(root: HTMLElement): PageFeature {
     } else if (by) zoomBy(Number(by.dataset.by));
     else if (target.closest("[data-link]")) tell(target.closest<SVGGElement>("[data-link]")!, event);
     else if (target.closest("[data-ground]")) {
-      if (why.hidden) choose(null);
+      const near = nearest(event);
+      if (near) pick(near);
+      else if (why.hidden) choose(null);
       why.hidden = true;
       for (const link of links) link.removeAttribute("data-touched");
     }

@@ -227,9 +227,10 @@ const thick = (weight: number) => Math.min(5, 0.75 + weight * 0.4).toFixed(2);
     left: 0;
     display: grid;
     place-items: center;
-    width: 2.75rem;
-    height: 2.75rem;
-    margin: -1.375rem;
+    /* (Less where another is close by: course-map.ts.) */
+    width: var(--hit, 2.75rem);
+    height: var(--hit, 2.75rem);
+    margin: calc(var(--hit, 2.75rem) / -2);
     padding: 0;
     border: 0;
     background: none;
@@ -251,7 +252,7 @@ const thick = (weight: number) => Math.min(5, 0.75 + weight * 0.4).toFixed(2);
   }
   .name {
     position: absolute;
-    top: 2.5rem;
+    top: calc(50% + 1.125rem);
     left: 50%;
     width: max-content;
     max-width: 10.25rem;

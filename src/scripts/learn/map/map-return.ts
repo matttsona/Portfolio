@@ -3,8 +3,9 @@
 // to the sphere, which opens on that word (course-map.ts). It is the other again as soon as the definitions are used.
 import { COURSE } from "../../../config/routes";
 import type { PageFeature } from "../../page-features";
+import { VISIT } from "../visit";
 
-const KEY = "portfolio-learn-from-sphere";
+const KEY = VISIT.point;
 
 /** `point`: "<lesson>/<word>". */
 export function leaveForPoint(point: string): void {

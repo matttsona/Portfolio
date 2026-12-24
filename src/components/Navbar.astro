@@ -571,6 +571,29 @@ const hasBack = !isHome && !isAbout;
     }
   }
 
+  /* A single band where one reads on a small screen: its height is in global.css, with the same condition. */
+  @media (max-width: 600px), (max-height: 500px) {
+    :global(html:has(main[data-page-scroller]):has(.about-panel[aria-hidden="true"])) {
+      & .nav-socials,
+      & .nav-about-slot,
+      & .nav-contact-slot,
+      & .nav-third-divider,
+      & .navbar::before {
+        display: none;
+      }
+      & .navbar::after {
+        clip-path: none;
+      }
+      & .nav-right {
+        grid-template-rows: var(--nav-row-height);
+      }
+      /* Now over the text, wherever it has been scrolled to. */
+      & .brand-full {
+        font-size: 12px;
+      }
+    }
+  }
+
   /* Side columns narrower than 160px: keep both labels inside their cells. */
   @media (max-width: 351px) {
     .language-control {
