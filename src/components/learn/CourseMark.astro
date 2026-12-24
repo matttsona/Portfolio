@@ -1,0 +1,97 @@
+---
+// The mark of a lesson on the map: its course's ink and shape (contents/learn/graph.ts), filled by how far the reader
+// is: empty, half full, full, full with a tick (data-state on it or on a parent, scripts/learn/map/course-map.ts).
+interface Props {
+  ink: number;
+  shape: number;
+}
+const { ink, shape } = Astro.props;
+const SHAPES = [
+  "M16 4a12 12 0 1 1 0 24a12 12 0 1 1 0-24Z", // disc
+  "M5.5 5.5h21v21h-21Z", // square
+  "M16 3.5 29.5 27.5h-27Z", // triangle
+  "M16 2 30 16 16 30 2 16Z", // diamond
+  "M9 4.5h14L30 16l-7 11.5H9L2 16Z", // hexagon
+  "M11 4h10v7h7v10h-7v7H11v-7H4V11h7Z", // cross
+];
+---
+
+<svg class="course-mark" data-ink={ink} viewBox="0 0 32 32" aria-hidden="true">
+  <path class="paper" d={SHAPES[shape]} />
+  <path class="half" d={SHAPES[shape]} />
+  <path class="edge" d={SHAPES[shape]} />
+  <path class="tick" d={shape === 2 ? "M10.5 20.5 14.5 24 21.5 16.5" : "M10 16.5 14.5 21 22.5 11.5"} />
+</svg>
+
+<style is:global>
+  /* Told apart two by two, also by a reader who does not see red from green, on both papers. In order. */
+  :root {
+    --course-0: #224bb2;
+    --course-1: #a8742a;
+    --course-2: #803860;
+    --course-3: #3d6117;
+    --course-4: #a25cc8;
+    --course-5: #269573;
+  }
+  :root[data-theme="dark"] {
+    --course-0: #42a8d1;
+    --course-1: #ae643c;
+    --course-2: #ec6797;
+    --course-3: #72b02f;
+    --course-4: #6570cc;
+    --course-5: #1c8f6e;
+  }
+  .course-mark {
+    display: block;
+    flex: none;
+    width: 2rem;
+    height: 2rem;
+    overflow: visible;
+    color: var(--course-0);
+  }
+  .course-mark[data-ink="1"] {
+    color: var(--course-1);
+  }
+  .course-mark[data-ink="2"] {
+    color: var(--course-2);
+  }
+  .course-mark[data-ink="3"] {
+    color: var(--course-3);
+  }
+  .course-mark[data-ink="4"] {
+    color: var(--course-4);
+  }
+  .course-mark[data-ink="5"] {
+    color: var(--course-5);
+  }
+  .course-mark path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+  }
+  .course-mark .paper {
+    fill: var(--background);
+    stroke: var(--background);
+    stroke-width: 7;
+  }
+  .course-mark .half {
+    fill: currentColor;
+    stroke: none;
+    clip-path: inset(50% 0 0 0) view-box;
+    visibility: hidden;
+  }
+  .course-mark .tick {
+    stroke: var(--background);
+    stroke-width: 3;
+    stroke-linejoin: miter;
+    visibility: hidden;
+  }
+  [data-state="started"] > .course-mark .half,
+  [data-state="completed"] > .course-mark .tick {
+    visibility: visible;
+  }
+  :is([data-state="seen"], [data-state="completed"]) > .course-mark .edge {
+    fill: currentColor;
+  }
+</style>

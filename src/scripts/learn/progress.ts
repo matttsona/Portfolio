@@ -3,15 +3,14 @@
 // reached, and as completed once every exercise has been answered right, at the first try or later.
 import type { PageFeature } from "../page-features";
 import { SOLVED } from "./kit/exercise-event";
-import { isCompleted, isSeen, loadProgress, loadSolved, saveSeen, saveSolved, solvedOf } from "./progress-store";
+import { isCompleted, loadProgress, loadSolved, saveSeen, saveSolved, solvedOf, stateOf } from "./progress-store";
 
 export function mountProgress(root: HTMLElement): PageFeature {
   const progress = loadProgress(), solved = loadSolved(), lifecycle = new AbortController();
   const all = (selector: string) => root.querySelectorAll<HTMLElement>(selector);
   const done = ({ dataset }: HTMLElement, id: string) => solvedOf(solved, id, Number(dataset.version));
   for (const mark of all("[data-seen]")) {
-    const id = mark.dataset.seen!, mine = done(mark, id);
-    const now = isCompleted(mine) ? "completed" : isSeen(progress, id, Number(mark.dataset.version)) ? "seen" : mine ? "started" : "todo";
+    const now = stateOf(progress, solved, mark.dataset.seen!, Number(mark.dataset.version));
     const words = [...mark.querySelectorAll<HTMLElement>("[data-mark]")];
     for (const word of words) word.hidden = word.dataset.mark !== now;
     // (Only the index has a word for a lesson not seen yet.)

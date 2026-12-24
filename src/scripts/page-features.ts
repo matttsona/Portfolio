@@ -5,7 +5,10 @@ import { mountHarbour } from "./hub/harbour/scene";
 import { mountAskAi } from "./learn/ask-ai";
 import { mountConceptCards } from "./learn/concept-card";
 import { mountDeepen } from "./learn/deepen";
+import { mountIndexFilters } from "./learn/index-filters";
 import { mountDemos } from "./learn/demos";
+import { mountCourseMap } from "./learn/map/course-map";
+import { mountMapReturn } from "./learn/map/map-return";
 import { mountProgress } from "./learn/progress";
 import { mountTables } from "./learn/tables";
 import { mountBackToTop } from "./manifest/back-to-top";
@@ -44,6 +47,10 @@ const FEATURES: ReadonlyArray<readonly [selector: string, mount: MountFeature]> 
   ["[data-learn]", mountTables],
   ["[data-ask]", mountAskAi],
   ["[data-progress]", mountProgress],
+  ["[data-map-return]", mountMapReturn],
+  ["[data-course-map]", mountCourseMap],
+  // After the map, which shows what they leave out.
+  ["[data-course-map]", mountIndexFilters],
 ];
 
 const active: { mount: MountFeature; feature: PageFeature }[] = [];

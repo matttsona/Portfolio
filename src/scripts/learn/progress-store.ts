@@ -54,6 +54,13 @@ export function solvedOf(all: Record<string, Solved>, lesson: string, version: n
 }
 export const isCompleted = (solved: Solved | null) => !!solved && solved.right.length >= solved.of;
 
+/** Where the reader is with a lesson: the word beside it in the index, the filling of its mark on the map. */
+export type LessonState = "todo" | "started" | "seen" | "completed";
+export function stateOf(progress: Progress, solved: Record<string, Solved>, lesson: string, version: number): LessonState {
+  const mine = solvedOf(solved, lesson, version);
+  return isCompleted(mine) ? "completed" : isSeen(progress, lesson, version) ? "seen" : mine ? "started" : "todo";
+}
+
 /** One more answered right. (Once right, it stays so. `ids`: those the lesson has today.) */
 export function withSolved(all: Record<string, Solved>, lesson: string, version: number, ids: readonly string[], id: string): Record<string, Solved> {
   const before = solvedOf(all, lesson, version)?.right ?? [];

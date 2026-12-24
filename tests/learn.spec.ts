@@ -113,7 +113,7 @@ test("Enter on the house opens the course", async ({ page }) => {
 test("every course opens with its lesson 0, not read until the end of its list of lessons", async ({ page }) => {
   await open(page, "/learn/ai");
   const rows = page.locator("li.lesson").filter({ has: page.locator(".n", { hasText: /^0$/ }) }), row = rows.first();
-  await expect(rows).toHaveCount(await page.locator(".course").count());
+  await expect(rows).toHaveCount(await page.locator("section.course").count());
   await expect(row.getByText("non letta", { exact: true })).toBeVisible();
   await expect(row).not.toContainText("esercizi");
   await row.getByRole("link", { name: "Introduzione ai fondamenti" }).click();
@@ -170,7 +170,7 @@ test("a jump past the end, in a low window, counts as having reached it", async 
 
 test("each introduction links every lesson of its course; the index knows how many exercises each has", async ({ page, request }) => {
   await open(page, "/learn/ai");
-  const courses = await page.locator(".course").evaluateAll((all) => all.map((course) => ({
+  const courses = await page.locator("section.course").evaluateAll((all) => all.map((course) => ({
     intro: course.querySelector<HTMLAnchorElement>('a[data-lesson-title^="intro:"]')!.pathname,
     lessons: [...course.querySelectorAll<HTMLElement>("li.lesson:has([data-solved])")].map((row) => ({ url: row.querySelector("a")!.pathname, count: row.querySelector("[data-count]")!.textContent })),
   })));
@@ -188,7 +188,7 @@ test("each introduction links every lesson of its course; the index knows how ma
 test("overview: courses in order, planned lessons without a link, each with what the reader has done", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("portfolio-learn", JSON.stringify({ regola: 2, errore: 0, scomparsa: 4 })));
   await open(page, fixture());
-  await expect(page.locator("h2 [data-locale='it']")).toHaveText(["Basi", "Visione"]);
+  await expect(page.locator("[data-list] h2 [data-locale='it']")).toHaveText(["Basi", "Visione"]);
   const lessons = page.locator("li.lesson");
   await expect(lessons).toHaveCount(5);
   const planned = lessons.filter({ hasText: "L'albero decisionale" });
@@ -662,7 +662,7 @@ test("a table takes the focus only where it scrolls sideways", async ({ page }) 
 test("nothing is left after many visits", async ({ page }) => {
   await open(page, fixture());
   for (let i = 0; i < 6; i++) {
-    await page.locator('a[href="/learn/ai/base/regola"]').click();
+    await page.locator('li.lesson a[href="/learn/ai/base/regola"]').click();
     await expect(page).toHaveURL(new RegExp(`${RULE}$`));
     await page.locator("#nav-back").click();
     await expect(page).toHaveURL(/\/learn\/ai$/);
@@ -670,7 +670,7 @@ test("nothing is left after many visits", async ({ page }) => {
     await expect(page.locator(".passage")).toHaveCount(0);
   }
   await expect(page.locator(".scroll-rail")).toHaveCount(1);
-  await page.locator('a[href="/learn/ai/base/regola"]').click();
+  await page.locator('li.lesson a[href="/learn/ai/base/regola"]').click();
   await expect(page).toHaveURL(new RegExp(`${RULE}$`));
   await expect(page.locator(".passage")).toHaveCount(0);
   // One click, one card: a second set of listeners would open and close it.

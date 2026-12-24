@@ -23,12 +23,18 @@ pnpm-debug.log*
 # macOS-specific files
 .DS_Store
 
+# the graph of the lessons for graphify (npm run learn:map)
+graphify-out/
+
 # jetbrains setting folder
 .idea/
 
 # browser test artifacts
 test-results/
 playwright-report/
+# (written and removed by tests/unit/learn-build.test.ts)
+tests/fixtures/learn/pages-with-draft/
+tests/fixtures/learn/course-with-draft/
 
 # agent browser exploration (playwright-cli)
 .playwright-cli/

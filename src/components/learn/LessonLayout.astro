@@ -76,6 +76,7 @@ const concepts = new Set([...`${it}${en}`.matchAll(/popovertarget="concept-([^"]
         <div class="body" data-locale="en"><LessonRecap lesson={lesson} locale="en" text={en} /></div>
       </section>
       <div data-lesson-end></div>
+      <template data-map-return><Localized {...learn("map.return")} /></template>
       <slot />
     </div>
   </div>

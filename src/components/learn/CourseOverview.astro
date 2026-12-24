@@ -2,19 +2,24 @@
 // /learn/ai: the courses in order, each with its introduction and its lessons. Planned lessons are
 // named, not linked; scripts/learn/progress.ts says which are to see, started, seen or completed. A lesson's title goes
 // to its page and comes back (data-lesson-title, scripts/learn/course-passage.ts). Lesson 0 is the course's introduction.
+// The same lessons are also a map (CourseMap.astro): scripts/learn/map/course-map.ts shows one or the other.
+import { buildGraph } from "../../contents/learn/graph";
 import { getCatalogue } from "../../contents/learn/query";
 import { learn, named } from "../../i18n/pages/learn";
 import Layout from "../../layouts/Layout.astro";
 import Localized from "../manifest/Localized.astro";
+import CourseMap from "./CourseMap.astro";
+import LessonFilters from "./LessonFilters.astro";
 import Marks from "./Marks.astro";
 
-const { courses } = await getCatalogue();
+const catalogue = await getCatalogue(), { courses } = catalogue;
+const graph = buildGraph(catalogue);
 const [name, description] = [learn("name"), learn("description")];
 const title = { it: `${name.it} | Matteo Sonaglioni`, en: `${name.en} | Matteo Sonaglioni` };
 ---
 
 <Layout title={title} description={description} scroller>
-  <div class="overview" data-progress>
+  <div class="overview" data-progress data-course-map>
     <header>
       <h1><Localized {...name} /></h1>
       <Localized as="p" class="lead" {...description} />
@@ -22,31 +27,40 @@ const title = { it: `${name.it} | Matteo Sonaglioni`, en: `${name.en} | Matteo S
         <strong><Localized {...learn("notice.title")} /></strong>
         <Localized as="p" {...learn("notice.text")} />
       </div>
+      <div class="views" role="group" aria-labelledby="views-label" data-views>
+        <span class="sr-only" id="views-label"><Localized {...learn("view.label")} /></span>
+        <button type="button" data-view="list" aria-pressed="true"><Localized {...learn("view.list")} /></button>
+        <button type="button" data-view="map" aria-pressed="false"><Localized {...learn("view.map")} /></button>
+      </div>
     </header>
+    <LessonFilters graph={graph} />
+    <CourseMap graph={graph} />
+    <div data-list>
     {
       courses.map((course) => (
-        <section class="course" aria-labelledby={`course-${course.id}`}>
+        <section class="course" data-course={course.id} aria-labelledby={`course-${course.id}`}>
           <div class="about">
             <h2 id={`course-${course.id}`}><Localized {...named(course.title)} /></h2>
             <Localized as="p" {...course.description} />
           </div>
           <ol>
             {course.intro && (
-              <li class="lesson" data-pressed-whole>
+              <li class="lesson" data-pressed-whole data-row={course.intro.id}>
                 <span class="n">0</span>
                 <div>
-                  <h3><a href={course.intro.url} data-lesson-title={course.intro.id}><Localized {...named(course.intro.title)} /></a></h3>
+                  <h3 data-says><a href={course.intro.url} data-lesson-title={course.intro.id}><Localized {...named(course.intro.title)} /></a></h3>
                   <Localized as="p" {...learn("intro.summary")} />
                   <p class="facts"><Marks lesson={course.intro.id} version={1} words="read" /></p>
                 </div>
               </li>
             )}
             {course.lessons.map((lesson) => (
-              <li class:list={["lesson", { planned: !lesson.url }]} data-pressed-whole>
+              <li class:list={["lesson", { planned: !lesson.url }]} data-pressed-whole data-row={lesson.id}>
                 <span class="n">{lesson.number}</span>
                 <div>
-                  <h3>{lesson.url ? <a href={lesson.url} data-lesson-title={lesson.id}><Localized {...named(lesson.title)} /></a> : <Localized {...named(lesson.title)} />}</h3>
-                  <Localized as="p" {...lesson.summary} />
+                  <h3 data-says>{lesson.url ? <a href={lesson.url} data-lesson-title={lesson.id}><Localized {...named(lesson.title)} /></a> : <Localized {...named(lesson.title)} />}</h3>
+                  <div data-says><Localized as="p" {...lesson.summary} /></div>
+                  <p class="found" data-found hidden><Localized {...learn("filter.found")} /> <span data-found-words></span></p>
                   <p class="facts">
                     {!lesson.url && <Localized {...learn("planned")} />}
                     {lesson.url && <span>{lesson.minutes} <Localized {...learn("minutes")} /></span>}
@@ -60,6 +74,7 @@ const title = { it: `${name.it} | Matteo Sonaglioni`, en: `${name.en} | Matteo S
         </section>
       ))
     }
+    </div>
   </div>
 </Layout>
 
@@ -82,13 +97,55 @@ const title = { it: `${name.it} | Matteo Sonaglioni`, en: `${name.en} | Matteo S
   }
   .notice {
     max-width: 44rem;
-    margin: 0 0 3rem;
+    margin: 0 0 2rem;
     padding: 1rem 1.25rem;
     border: 1px solid var(--foreground);
   }
   .notice :global(p) {
     margin: 0.25rem 0 0;
     text-wrap: pretty;
+  }
+  .views {
+    display: flex;
+    width: fit-content;
+    margin: 0 0 1.5rem;
+    border: 1px solid var(--foreground);
+  }
+  /* There from the start, or the list would move under a title on its way back to its row; of no use without scripts. */
+  @media (scripting: none) {
+    .views {
+      display: none;
+    }
+  }
+  .views button {
+    min-height: 2.75rem;
+    padding: 0 1.25rem;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+  .views button:hover {
+    background: var(--control-hover);
+  }
+  .views button[aria-pressed="true"] {
+    background: var(--foreground);
+    color: var(--background);
+  }
+  .views button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .course[hidden],
+  .lesson[hidden],
+  .lesson .found[hidden] {
+    display: none;
+  }
+  .lesson .found {
+    margin-top: 0.25rem;
+    font-weight: 700;
+    font-size: 0.9375rem;
   }
   .course {
     padding-block: 2.5rem;

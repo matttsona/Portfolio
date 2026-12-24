@@ -1,0 +1,186 @@
+---
+// The search and the filters of the index, for the list and the map (scripts/learn/index-filters.ts). The filters are
+// also the map's key: each has the mark it stands for. Without scripts they are not there.
+import type { LearnGraph } from "../../contents/learn/graph";
+import { learn, named } from "../../i18n/pages/learn";
+import Localized from "../manifest/Localized.astro";
+import CourseMark from "./CourseMark.astro";
+
+interface Props {
+  graph: LearnGraph;
+}
+const { courses, nodes } = Astro.props.graph;
+const STATES = ["todo", "started", "seen", "completed"] as const;
+---
+
+<form class="filters" role="search" data-filters>
+  <div class="search">
+    <label for="lesson-search"><Localized {...learn("filter.search")} /></label>
+    <div class="field">
+      <svg class="icon" viewBox="0 0 18 18" aria-hidden="true"><path d="M12.5 7.5a5 5 0 1 1-10 0a5 5 0 1 1 10 0ZM11.2 11.2 16 16" /></svg>
+      <input id="lesson-search" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" spellcheck="false" data-search />
+      <button type="button" data-clear hidden><svg class="icon" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 4 14 14M14 4 4 14" /></svg><span class="sr-only"><Localized {...learn("filter.clear")} /></span></button>
+    </div>
+  </div>
+  <div class="group" role="group" aria-labelledby="filter-courses">
+    <span id="filter-courses" class="label"><Localized {...learn("filter.courses")} /></span>
+    <div class="chips">
+      {courses.map((course) => (
+        <button type="button" class="chip" data-filter="course" data-value={course.id} data-state="seen" aria-pressed="false"><CourseMark {...course} /><Localized {...named(course.title)} /><span class="count" data-count-of></span></button>
+      ))}
+    </div>
+  </div>
+  <div class="group" role="group" aria-labelledby="filter-states">
+    <span id="filter-states" class="label"><Localized {...learn("filter.states")} /></span>
+    <div class="chips">
+      {STATES.map((state) => (
+        <button type="button" class="chip" data-filter="state" data-value={state} data-state={state} aria-pressed="false"><CourseMark ink={0} shape={0} /><Localized {...learn(state)} /><span class="count" data-count-of></span></button>
+      ))}
+    </div>
+  </div>
+  <div class="result">
+    <p role="status">
+      <span data-remaining hidden><span data-remaining-count></span>{" "}<span data-remaining-one><Localized {...learn("filter.one")} /></span><span data-remaining-many><Localized {...learn("filter.of")} /></span>{" "}{nodes.length}</span>
+      <span data-none hidden><Localized {...learn("filter.none")} /></span>
+    </p>
+    <button type="button" data-reset hidden><Localized {...learn("filter.reset")} /></button>
+  </div>
+</form>
+
+<style>
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 0.75rem 2rem;
+    margin: 0 0 1.5rem;
+  }
+  .search {
+    flex: 1 1 100%;
+  }
+  .filters [hidden] {
+    display: none;
+  }
+  /* (There from the start, like the views: CourseOverview.astro.) */
+  @media (scripting: none) {
+    .filters {
+      display: none;
+    }
+  }
+  label,
+  .label {
+    display: block;
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+  .field {
+    position: relative;
+    display: flex;
+    align-items: center;
+    margin-top: 0.25rem;
+  }
+  .icon {
+    width: 1.125rem;
+    height: 1.125rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+  }
+  .field > .icon {
+    position: absolute;
+    left: 0.875rem;
+    pointer-events: none;
+  }
+  input {
+    width: 100%;
+    min-width: 0;
+    height: 2.75rem;
+    padding: 0 3rem 0 2.75rem;
+    border: 1px solid var(--foreground);
+    border-radius: 0;
+    background: transparent;
+    color: var(--foreground);
+    font: inherit;
+  }
+  .field button {
+    position: absolute;
+    right: 0;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.5rem;
+    margin-top: 0.25rem;
+  }
+  .chip,
+  .result button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0 0.75rem;
+    border: 1px solid var(--line);
+    background: none;
+    color: var(--foreground);
+    font: inherit;
+    font-size: 0.9375rem;
+    cursor: pointer;
+  }
+  .chip:hover,
+  .result button:hover {
+    background: var(--control-hover);
+  }
+  .chip[aria-pressed="true"] {
+    border-color: var(--foreground);
+    box-shadow: inset 0 0 0 1px var(--foreground);
+  }
+  .chip :global(.course-mark) {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+  .count {
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .result {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 1rem;
+  }
+  .result p {
+    margin: 0;
+  }
+  .result button {
+    border-color: var(--foreground);
+  }
+  :is(input, button):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  @media (min-width: 1000px) {
+    .filters {
+      gap: 1rem 2.5rem;
+    }
+    /* What is left stands beside the search: nothing moves when it comes. */
+    .search {
+      flex: 0 1 26rem;
+    }
+    .result {
+      flex: 1 1 calc(100% - 28.5rem);
+      order: 1;
+      min-height: 2.75rem;
+    }
+    .group {
+      order: 2;
+    }
+  }
+</style>

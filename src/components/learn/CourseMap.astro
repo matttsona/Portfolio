@@ -1,0 +1,557 @@
+---
+// The course as a map, beside the list of the index: the lessons and what ties them, all from contents/learn/graph.ts.
+// Everything a reader can open is written here, once in each language: scripts/learn/map/course-map.ts only shows it,
+// moves the map and turns the sphere of a lesson's words. Without scripts the index is the list alone.
+import type { LearnGraph, MapLink, MapNode } from "../../contents/learn/graph";
+import { ANCHORS } from "../../contents/learn/sections";
+import { learn, named } from "../../i18n/pages/learn";
+import Localized from "../manifest/Localized.astro";
+import CourseMark from "./CourseMark.astro";
+import Marks from "./Marks.astro";
+
+interface Props {
+  graph: LearnGraph;
+}
+const { graph } = Astro.props;
+const { nodes, links, wide, tall } = graph;
+const node = new Map(nodes.map((one) => [one.lesson.id, one]));
+const STATES = ["todo", "started", "seen", "completed"] as const;
+
+/** The lessons tied to one, the closest first: `links` is in that order. */
+const linked = (id: string) => links.filter(({ from, to }) => from === id || to === id).map((link) => ({ link, other: node.get(link.from === id ? link.to : link.from)! }));
+/** What the other lesson of a link is for the one the reader has chosen. */
+const relation = ({ needed, ancestor }: MapLink, other: MapNode) => [
+  ancestor && learn(ancestor === other.lesson.id ? "map.older" : "map.newer"),
+  needed && !ancestor && learn(needed === other.lesson.id ? "map.before" : "map.after"),
+].filter((words) => !!words);
+/** px: from a single word in common to a dozen. */
+const thick = (weight: number) => Math.min(5, 0.75 + weight * 0.4).toFixed(2);
+---
+
+<section class="map" aria-labelledby="map-title" data-map hidden>
+  <h2 id="map-title" class="sr-only"><Localized {...learn("map.title")} /></h2>
+  <div class="stage" data-stage data-wide={`${wide.width} ${wide.height}`} data-tall={`${tall.width} ${tall.height}`}>
+    <div class="ground" data-ground>
+      <svg class="links" aria-hidden="true">
+        <g data-links>
+          {links.map(({ from, to, weight, main }) => (
+            <g data-link={from} data-to={to} data-main={main || undefined}>
+              <path class="line" stroke-width={thick(weight)} />
+              <path class="hit" />
+            </g>
+          ))}
+        </g>
+      </svg>
+      {nodes.map(({ lesson, course, wide, tall }, i) => (
+        <button type="button" class="node" data-node={lesson.id} data-version={lesson.version ?? 0} data-wide={`${wide.x} ${wide.y}`} data-tall={`${tall.x} ${tall.y}`} data-planned={!lesson.url || undefined} data-state="todo" aria-pressed="false" style={`--i:${i}`}>
+          <CourseMark {...course} />
+          <span class="name" data-name><Localized {...named(lesson.title)} /></span>
+          <span class="sr-only">
+            <Localized {...named(course.title)} />
+            {lesson.url ? STATES.map((state) => <span data-word={state} hidden={state !== "todo"}><Localized {...learn(state)} /></span>) : <Localized {...learn("planned")} />}
+          </span>
+        </button>
+      ))}
+      <div class="why" data-why hidden></div>
+    </div>
+    <div class="sphere" data-sphere hidden>
+      <canvas data-ball aria-hidden="true"></canvas>
+      {nodes.filter(({ words }) => words.length > 0).map(({ lesson, course, words }) => (
+        <ul data-words={lesson.id} data-ink={course.ink} hidden>
+          {words.map(({ id, name }) => (
+            <li><button type="button" data-word-of={`${lesson.id}/${id}`} aria-pressed="false"><Localized {...named(name)} /></button></li>
+          ))}
+        </ul>
+      ))}
+      <button type="button" class="back" data-back><span aria-hidden="true">←</span> <Localized {...learn("map.back")} /></button>
+    </div>
+    <div class="zoom" data-zoom>
+      <button type="button" data-by="1.35"><span aria-hidden="true">+</span><span class="sr-only"><Localized {...learn("map.closer")} /></span></button>
+      <button type="button" data-by="0.74"><span aria-hidden="true">−</span><span class="sr-only"><Localized {...learn("map.farther")} /></span></button>
+      <button type="button" data-by="0">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 5.5v-4h4M10.5 1.5h4v4M14.5 10.5v4h-4M5.5 14.5h-4v-4" /></svg>
+        <span class="sr-only"><Localized {...learn("map.whole")} /></span>
+      </button>
+    </div>
+  </div>
+
+  <div class="panel" data-panel>
+    <div data-panel-of="">
+      <Localized as="p" {...learn("map.how")} />
+      <Localized as="p" {...learn("map.choose")} />
+    </div>
+    {nodes.map(({ lesson, course, words }) => (
+      <div data-panel-of={lesson.id} hidden>
+        <p class="course"><Localized {...named(course.title)} /> · <Localized {...learn("lesson")} /> {lesson.number}</p>
+        <h3 class="title"><Localized {...named(lesson.title)} /></h3>
+        <Localized as="p" {...lesson.summary} />
+        <p class="facts">
+          {lesson.url ? <span>{lesson.minutes} <Localized {...learn("minutes")} /></span> : <Localized {...learn("planned")} />}
+          {lesson.url && <Marks lesson={lesson.id} version={lesson.version!} of={lesson.exercises} />}
+        </p>
+        <p class="actions">
+          {lesson.url && <a class="go" href={lesson.url}><Localized {...learn("openLesson")} /></a>}
+          {words.length > 0 && <button type="button" data-open={lesson.id}><Localized {...learn("map.words")} /> ({words.length})</button>}
+        </p>
+        <h4><Localized {...learn("map.linked")} /></h4>
+        {linked(lesson.id).length === 0 && <Localized as="p" {...learn("map.alone")} />}
+        <ul class="linked">
+          {linked(lesson.id).map(({ link, other }) => (
+            <li>
+              <button type="button" data-go={other.lesson.id}><Localized {...named(other.lesson.title)} /></button>
+              <p data-why-of={other.lesson.id}>
+                {relation(link, other).map((words) => <span class="relation"><Localized {...words} />{link.words.length > 0 && " · "}</span>)}
+                {link.words.length > 0 && (
+                  <span class="common">
+                    <Localized {...learn("map.common")} />{" "}
+                    <Localized it={link.words.map(({ name }) => name.it).join(", ")} en={link.words.map(({ name }) => name.en).join(", ")} />
+                  </span>
+                )}
+              </p>
+            </li>
+          ))}
+        </ul>
+        <p class="leave"><button type="button" data-leave><Localized {...learn("map.leave")} /></button></p>
+      </div>
+    ))}
+    {nodes.filter(({ words }) => words.length > 0).map(({ lesson, words }) => (
+      <div data-panel-of={`words:${lesson.id}`} aria-live="polite" hidden>
+        <p class="course"><Localized {...learn("map.wordsOf")} /></p>
+        <h3 class="title"><Localized {...named(lesson.title)} /></h3>
+        <Localized as="p" {...learn("map.turn")} />
+        {words.map(({ id, name, definition, usedBy }) => (
+          <div class="word" data-definition={`${lesson.id}/${id}`} hidden>
+            <h4><Localized {...named(name)} /></h4>
+            <Localized as="p" {...definition} />
+            {lesson.url && (["it", "en"] as const).map((locale) => (
+              <p data-locale={locale}><a data-point={`${lesson.id}/${id}`} href={`${lesson.url}#${ANCHORS[locale].term}-${id}`}>{learn("map.point")[locale]}</a></p>
+            ))}
+            {usedBy.length > 0 && (
+              <>
+                <h5><Localized {...learn("map.usedBy")} /></h5>
+                <ul class="linked">
+                  {usedBy.map((other) => <li><button type="button" data-go={other}><Localized {...named(node.get(other)!.lesson.title)} /></button></li>)}
+                </ul>
+              </>
+            )}
+          </div>
+        ))}
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  .map {
+    --stage: clamp(20rem, 58svh, 36rem);
+    display: grid;
+    gap: 1.5rem;
+  }
+  .map[hidden],
+  .map [hidden] {
+    display: none;
+  }
+  .stage {
+    position: relative;
+    height: var(--stage);
+    overflow: hidden;
+    border: 1px solid var(--foreground);
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: grab;
+  }
+  .stage[data-held] {
+    cursor: grabbing;
+  }
+  .ground,
+  .sphere {
+    position: absolute;
+    inset: 0;
+  }
+  /* The sphere has no ground of its own: the page's grain shows behind it, and the map makes way. */
+  .ground {
+    transition: opacity 300ms var(--ease-out);
+  }
+  .stage[data-inside] .ground {
+    opacity: 0;
+  }
+  .links {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .links path {
+    fill: none;
+    vector-effect: non-scaling-stroke;
+  }
+  .line {
+    stroke: var(--foreground);
+    opacity: 0;
+    transition: opacity 200ms var(--ease-out);
+  }
+  [data-main] > .line {
+    opacity: 0.4;
+  }
+  .hit {
+    stroke: transparent;
+    stroke-width: 18;
+    pointer-events: none;
+  }
+  .stage:not([data-chosen]) [data-main] > .hit,
+  [data-lit] > .hit {
+    pointer-events: stroke;
+    cursor: pointer;
+  }
+  .stage[data-chosen] .line {
+    opacity: 0;
+  }
+  .stage[data-chosen] [data-main] > .line {
+    opacity: 0.12;
+  }
+  .stage .links [data-lit] > .line {
+    opacity: 0.75;
+  }
+  .stage .links [data-touched] > .line {
+    opacity: 1;
+  }
+
+  /* A lesson: its mark is the point of the map, and the name hangs from it. */
+  .node {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin: -1.375rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--foreground);
+    font: inherit;
+    cursor: pointer;
+    will-change: transform;
+  }
+  .node:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 0;
+    z-index: 3;
+  }
+  .node :global(.course-mark) {
+    transition: transform 200ms var(--ease-out);
+  }
+  .node:is(:hover, [aria-pressed="true"]) :global(.course-mark) {
+    transform: scale(1.3);
+  }
+  .name {
+    position: absolute;
+    top: 2.5rem;
+    left: 50%;
+    width: max-content;
+    max-width: 10.25rem;
+    padding: 0 0.25rem;
+    background: var(--background);
+    font-size: 0.875rem;
+    line-height: 1.25;
+    text-align: center;
+    text-wrap: balance;
+    transform: translateX(calc(-50% + var(--aside, 0px)));
+    pointer-events: none;
+  }
+  .node[data-quiet]:not(:hover, :focus-visible) .name {
+    visibility: hidden;
+  }
+  .node:is(:hover, :focus-visible, [aria-pressed="true"]) {
+    z-index: 2;
+  }
+  .node[aria-pressed="true"] .name {
+    font-weight: 700;
+  }
+  .stage[data-chosen] .node:not([data-near], [aria-pressed="true"]) {
+    color: var(--muted);
+  }
+  .stage[data-chosen] .node:not([data-near], [aria-pressed="true"]) :global(.course-mark) {
+    opacity: 0.3;
+  }
+  /* Left out by the search or by the filters (index-filters.ts). */
+  .stage .node[data-out] :global(.course-mark) {
+    opacity: 0.16;
+  }
+  .stage .links [data-out] > .line {
+    opacity: 0;
+  }
+  .stage .links [data-out] > .hit {
+    pointer-events: none;
+  }
+  .node[data-planned] :global(.edge) {
+    stroke-dasharray: 3 3;
+  }
+  .why {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 4;
+    max-width: min(17rem, calc(100% - 1rem));
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--foreground);
+    background: var(--background);
+    font-size: 0.875rem;
+    line-height: 1.4;
+    pointer-events: none;
+  }
+  .why :global(strong),
+  .why :global(span:not([data-locale])) {
+    display: block;
+  }
+
+  .sphere {
+    z-index: 6;
+    touch-action: none;
+  }
+  .sphere canvas {
+    position: absolute;
+    image-rendering: pixelated;
+  }
+  .sphere ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .sphere li {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: max-content;
+    max-width: 9.5rem;
+    will-change: transform;
+  }
+  .sphere li button {
+    min-height: 2rem;
+    padding: 0.25rem 0.625rem;
+    border: 1px solid var(--foreground);
+    background: var(--background);
+    color: var(--foreground);
+    font: inherit;
+    font-size: 0.9375rem;
+    line-height: 1.25;
+    cursor: pointer;
+  }
+  .sphere li[data-behind] button {
+    border-color: var(--rail-tick);
+    color: var(--muted);
+  }
+  /* On a small ball there is room for the near side only. (A word reached with the keyboard comes in front.) */
+  .sphere[data-small] li[data-behind]:not(:focus-within) {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sphere li button:hover {
+    background: var(--control-hover);
+  }
+  .sphere li button[aria-pressed="true"] {
+    background: var(--foreground);
+    color: var(--background);
+  }
+  .sphere button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .back,
+  .zoom button,
+  .actions > *,
+  .leave button {
+    min-height: 2.75rem;
+    border: 1px solid var(--foreground);
+    background: var(--background);
+    color: var(--foreground);
+    font: inherit;
+    cursor: pointer;
+  }
+  .back {
+    position: absolute;
+    top: 0.75rem;
+    left: 0.75rem;
+    z-index: 300;
+    padding: 0 1rem;
+  }
+  .zoom {
+    position: absolute;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    z-index: 5;
+    display: flex;
+  }
+  .zoom button {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    font-size: 1.25rem;
+  }
+  .zoom button + button {
+    border-left: 0;
+  }
+  .zoom svg {
+    width: 1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+  }
+  :is(.back, .zoom button, .actions > *, .leave button):hover {
+    background: var(--control-hover);
+  }
+  :is(.back, .zoom button, .actions > *, .leave button, .linked button):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .panel {
+    min-width: 0;
+  }
+  .panel :global(p) {
+    max-width: 60ch;
+    margin: 0 0 0.75rem;
+    text-wrap: pretty;
+  }
+  h3,
+  h4,
+  h5 {
+    margin: 1.25rem 0 0.5rem;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+  .title {
+    margin: 0 0 0.5rem;
+    font-size: 1.375rem;
+    font-weight: 400;
+    line-height: 1.2;
+  }
+  .panel .course,
+  .facts {
+    color: var(--muted);
+  }
+  .panel .course {
+    margin: 0;
+    font-size: 0.9375rem;
+  }
+  .panel .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.25rem;
+    font-size: 0.9375rem;
+  }
+  .panel .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .actions > * {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0 1rem;
+    text-decoration: none;
+  }
+  .actions .go {
+    background: var(--button-background);
+    color: var(--button-foreground);
+  }
+  .actions .go:hover {
+    background: var(--button-hover);
+  }
+  .linked {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .linked li {
+    padding-block: 0.5rem;
+    border-top: 1px solid var(--line);
+  }
+  .linked button {
+    min-height: 1.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-weight: 700;
+    text-align: left;
+    text-decoration: underline;
+    text-decoration-color: var(--line);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+    cursor: pointer;
+  }
+  .linked button:hover {
+    text-decoration-color: currentColor;
+  }
+  .linked p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.9375rem;
+    line-height: 1.45;
+  }
+  .panel .leave {
+    margin: 1rem 0 0;
+  }
+  .leave button {
+    padding: 0 1rem;
+  }
+  /* (Read by now.) */
+  .panel > div:has(> .word:not([hidden])) > :global(p[data-locale]) {
+    display: none;
+  }
+  .word {
+    padding-top: 0.25rem;
+    border-top: 1px solid var(--foreground);
+  }
+  .word a {
+    text-underline-offset: 4px;
+  }
+
+  @media (min-width: 1000px) {
+    .map {
+      --stage: clamp(26rem, 100svh - 19rem, 46rem);
+      grid-template-columns: minmax(0, 1fr) 21rem;
+      gap: 2rem;
+    }
+    .panel {
+      max-height: var(--stage);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding-right: 0.75rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .stage[data-arriving] .node :global(.course-mark) {
+      animation: map-mark 420ms calc(120ms + var(--i) * 22ms) var(--ease-out) backwards;
+    }
+    .stage[data-arriving] .name {
+      animation: map-fade 300ms calc(260ms + var(--i) * 22ms) var(--ease-out) backwards;
+    }
+    .stage[data-arriving] .links {
+      animation: map-fade 700ms 480ms var(--ease-out) backwards;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ground,
+    .line,
+    .node :global(.course-mark) {
+      transition: none;
+    }
+  }
+  @keyframes map-mark {
+    from {
+      transform: scale(0);
+    }
+  }
+  @keyframes map-fade {
+    from {
+      opacity: 0;
+    }
+  }
+</style>

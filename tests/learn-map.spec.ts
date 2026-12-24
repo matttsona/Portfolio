@@ -1,0 +1,270 @@
+import { test, expect, type Page } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+
+// The index's search, filters and map (components/learn/{LessonFilters,CourseMap}.astro, scripts/learn/{index-filters,map}).
+// Which lessons are tied, and where they stand, is tried without a browser: tests/unit/learn-{graph,index}.test.ts.
+
+const errors = new WeakMap<Page, string[]>();
+test.beforeEach(async ({ page, browserName }) => {
+  const messages: string[] = [];
+  errors.set(page, messages);
+  page.on("pageerror", (error) => messages.push(error.message));
+  // Playwright's Windows WebKit crashes on a native view transition (see hub.spec.ts): run without it.
+  if (browserName === "webkit") await page.addInitScript(() => {
+    delete (Document.prototype as { startViewTransition?: unknown }).startViewTransition;
+  });
+});
+test.afterEach(({ page }) => expect(errors.get(page), "No uncaught browser errors").toEqual([]));
+
+const INDEX = "/learn/ai", SEARCH = "/learn/ai/ai-simbolica/ricerca";
+async function open(page: Page, map = true) {
+  await page.goto(INDEX);
+  await page.evaluate(() => document.fonts.ready);
+  await expect(page.locator("#theme-toggle")).toBeEnabled();
+  if (!map) return;
+  await page.locator('[data-view="map"]').click();
+  await expect(page.locator("[data-stage]")).toBeVisible();
+  await expect(page.locator("[data-stage][data-arriving]")).toHaveCount(0);
+}
+const node = (page: Page, id: string) => page.locator(`[data-node="${id}"]`);
+const panel = (page: Page, id: string) => page.locator(`[data-panel-of="${id}"]`);
+const word = (page: Page, id: string) => page.locator(`[data-word-of="${id}"]`);
+const rows = (page: Page) => page.locator("li.lesson:visible:has([data-solved])");
+const placeOf = (page: Page, id: string) => node(page, id).evaluate((el) => {
+  const box = el.getBoundingClientRect(), stage = el.closest("[data-stage]")!.getBoundingClientRect();
+  return { x: box.x + box.width / 2 - stage.x, y: box.y + box.height / 2 - stage.y };
+});
+async function openWords(page: Page, id: string) {
+  // (On a lesson already chosen, once more opens them.)
+  if ((await node(page, id).getAttribute("aria-pressed")) === "false") {
+    await node(page, id).press("Enter");
+    await panel(page, id).locator("[data-open]").click();
+  } else await node(page, id).press("Enter");
+  await expect(page.locator("[data-sphere]")).toBeVisible();
+}
+/** The sphere has come to rest. */
+const atRest = (page: Page, id: string) => expect.poll(async () => {
+  const at = () => word(page, id).evaluate((el) => (el.closest("li") as HTMLElement).style.transform), before = await at();
+  await page.waitForTimeout(120);
+  return before === (await at());
+}).toBe(true);
+
+test("every lesson of the list is on the map, with what the reader has done", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("portfolio-learn", JSON.stringify({ "valutare-un-modello": 99 }));
+    localStorage.setItem("portfolio-learn-exercises", JSON.stringify({ knn: { version: 99, of: 5, right: ["a"] }, "k-means": { version: 99, of: 1, right: ["a"] } }));
+  });
+  await open(page, false);
+  const listed = await page.locator("li.lesson:has([data-solved])").evaluateAll((all) => all.map((row) => (row as HTMLElement).dataset.row));
+  await page.locator('[data-view="map"]').click();
+  await expect(page.locator("[data-list]")).toBeHidden();
+  await expect(page.locator("[data-node]:visible")).toHaveCount(listed.length);
+  expect(await page.locator("[data-node]").evaluateAll((all) => all.map((el) => (el as HTMLElement).dataset.node))).toEqual(listed);
+  for (const [id, state, said] of [["valutare-un-modello", "seen", "vista"], ["knn", "started", "iniziata"], ["k-means", "completed", "completata"], ["dbscan", "todo", "da vedere"]]) {
+    await expect(node(page, id)).toHaveAttribute("data-state", state);
+    await expect(node(page, id)).toHaveAccessibleName(new RegExp(`${said}$`));
+  }
+  await expect(page.locator('[data-filter="state"][data-value="todo"] [data-count-of]')).toHaveText(String(listed.length - 3));
+  await page.locator('[data-view="list"]').click();
+  await expect(page.locator("[data-map]")).toBeHidden();
+  await expect(rows(page)).toHaveCount(listed.length);
+});
+
+test("a lesson chosen shows its links and why; another can be reached from there", async ({ page }) => {
+  await open(page);
+  await node(page, "k-means").click();
+  await expect(node(page, "k-means")).toHaveAttribute("aria-pressed", "true");
+  await expect(panel(page, "k-means")).toBeVisible();
+  const linked = panel(page, "k-means").locator(".linked li"), other = linked.filter({ has: page.locator('[data-go="quattro-clustering"]') });
+  await expect(page.locator("[data-link][data-lit]")).toHaveCount(await linked.count());
+  await expect(other).toContainText("In comune: K-means, Silhouette", { useInnerText: true });
+  await other.getByRole("button").click();
+  await expect(node(page, "quattro-clustering")).toHaveAttribute("aria-pressed", "true");
+  await expect(node(page, "quattro-clustering")).toBeFocused();
+  await expect(panel(page, "quattro-clustering").locator('[data-go="k-means"]')).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator('[data-node][aria-pressed="true"]')).toHaveCount(0);
+  await expect(panel(page, "")).toBeVisible();
+});
+
+test("the map is dragged, brought closer and seen whole again; a drag chooses nothing", async ({ page }) => {
+  await open(page);
+  const stage = (await page.locator("[data-stage]").boundingBox())!, before = await placeOf(page, "naive-bayes"), far = await placeOf(page, "dbscan");
+  await page.locator('[data-by="1.35"]').click();
+  await expect.poll(async () => (await placeOf(page, "dbscan")).x - (await placeOf(page, "naive-bayes")).x).toBeGreaterThan((far.x - before.x) * 1.3);
+  const from = await placeOf(page, "naive-bayes");
+  await page.mouse.move(stage.x + from.x, stage.y + from.y);
+  await page.mouse.down();
+  await page.mouse.move(stage.x + from.x + 40, stage.y + from.y + 30, { steps: 4 });
+  await page.mouse.up();
+  const to = await placeOf(page, "naive-bayes");
+  expect(Math.abs(to.x - from.x - 40)).toBeLessThan(2);
+  expect(Math.abs(to.y - from.y - 30)).toBeLessThan(2);
+  await expect(page.locator('[data-node][aria-pressed="true"]')).toHaveCount(0);
+  await page.locator('[data-by="0"]').click();
+  await expect.poll(async () => Math.abs((await placeOf(page, "naive-bayes")).x - before.x)).toBeLessThan(1);
+});
+
+test("the words of a lesson open on a sphere: a definition, who uses it, and back", async ({ page }) => {
+  await open(page);
+  await openWords(page, "k-means");
+  await expect(page.locator("[data-back]")).toBeFocused();
+  await expect(page.locator('[data-words="k-means"] li')).toHaveCount(await page.locator('[data-panel-of="words:k-means"] [data-definition]').count());
+  await atRest(page, "k-means/silhouette");
+  await word(page, "k-means/silhouette").focus();
+  await page.keyboard.press("Enter");
+  const text = page.locator('[data-definition="k-means/silhouette"]');
+  await expect(text).toBeVisible();
+  await atRest(page, "k-means/silhouette");
+  // It has come in front, in the middle: nothing lies over it.
+  expect(await word(page, "k-means/silhouette").evaluate((el) => {
+    const box = el.getBoundingClientRect();
+    return el.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
+  })).toBe(true);
+  await text.locator('[data-go="quattro-clustering"]').click();
+  await expect(page.locator("[data-sphere]")).toBeHidden();
+  await expect(node(page, "quattro-clustering")).toHaveAttribute("aria-pressed", "true");
+  await openWords(page, "quattro-clustering");
+  await page.keyboard.press("Escape");
+  await expect(page.locator("[data-sphere]")).toBeHidden();
+  await expect(node(page, "quattro-clustering")).toBeFocused();
+});
+
+test("the sphere turns under the hand, and a drag chooses no word", async ({ page }) => {
+  await open(page);
+  await openWords(page, "ricerca");
+  await atRest(page, "ricerca/a-star");
+  const at = () => word(page, "ricerca/a-star").evaluate((el) => (el.closest("li") as HTMLElement).style.transform), before = await at();
+  const box = (await page.locator("[data-sphere]").boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 + 70, box.y + box.height / 2 + 10, { steps: 5 });
+  await page.mouse.up();
+  expect(await at()).not.toBe(before);
+  await expect(page.locator('[data-word-of][aria-pressed="true"]')).toHaveCount(0);
+});
+
+for (const how of ["link", "back"]) test(`from the sphere to the point that explains a word, and to the sphere again (${how})`, async ({ page }) => {
+  await open(page);
+  await openWords(page, "ricerca");
+  await word(page, "ricerca/a-star").focus();
+  await page.keyboard.press("Enter");
+  await page.locator("a[data-point]:visible").click();
+  await expect(page).toHaveURL(new RegExp(`${SEARCH}#parola-a-star$`));
+  const back = page.locator(".to-recap:visible");
+  await expect(back).toContainText("Torna alla sfera", { useInnerText: true });
+  await expect(back).toBeInViewport();
+  if (how === "link") await back.click();
+  else await page.goBack();
+  await expect(page).toHaveURL(new RegExp(`${INDEX}$`));
+  await expect(word(page, "ricerca/a-star")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator('[data-definition="ricerca/a-star"]')).toBeVisible();
+  await expect(page.locator("[data-stage]")).toBeInViewport({ ratio: 0.9 });
+});
+
+test("a word reached from the definitions still leads back to them", async ({ page }) => {
+  await open(page);
+  await openWords(page, "ricerca");
+  await word(page, "ricerca/a-star").focus();
+  await page.keyboard.press("Enter");
+  await page.locator("a[data-point]:visible").click();
+  await expect(page.locator(".to-recap:visible")).toContainText("Torna alla sfera", { useInnerText: true });
+  await page.locator('#definizione-a-star a[href="#parola-a-star"]').click();
+  await expect(page.locator(".to-recap:visible")).toContainText("Torna alle definizioni", { useInnerText: true });
+  await page.locator(".to-recap:visible").click();
+  await expect(page).toHaveURL(/#definizione-a-star$/);
+});
+
+test("search: titles and words, in the list and on the map", async ({ page }) => {
+  await open(page, false);
+  const all = await rows(page).count(), search = page.getByRole("textbox", { name: "Cerca una lezione o una parola" });
+  await search.fill("a*");
+  await expect(rows(page)).toHaveCount(1);
+  await expect(rows(page).locator("[data-found]")).toHaveText("Fra le sue parole: A*", { useInnerText: true });
+  await expect(page.locator("[data-remaining]")).toHaveText(`1 lezione su ${all}`, { useInnerText: true });
+  await page.locator('[data-view="map"]').click();
+  await expect(page.locator("[data-node]:not([data-out])")).toHaveCount(1);
+  // The sphere opens on the word that was searched for.
+  await openWords(page, "ricerca");
+  await expect(word(page, "ricerca/a-star")).toHaveAttribute("aria-pressed", "true");
+  await page.locator("[data-back]").click();
+  await search.fill("zzz");
+  await expect(page.locator("[data-none]")).toBeVisible();
+  await page.getByRole("button", { name: "Cancella la ricerca" }).click();
+  await expect(search).toBeFocused();
+  await expect(page.locator("[data-node][data-out]")).toHaveCount(0);
+  await page.locator('[data-view="list"]').click();
+  await expect(rows(page)).toHaveCount(all);
+});
+
+test("filters: by course and by progress, kept on the way to a lesson and back", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("portfolio-learn", JSON.stringify({ ricerca: 99 })));
+  await open(page, false);
+  const all = await rows(page).count(), course = page.locator('[data-filter="course"][data-value="ai-simbolica"]');
+  await course.click();
+  await expect(course).toHaveAttribute("aria-pressed", "true");
+  await expect(rows(page)).toHaveCount(Number(await course.locator("[data-count-of]").textContent()));
+  await expect(page.locator("[data-course]:visible")).toHaveCount(1);
+  await page.locator('[data-filter="state"][data-value="seen"]').click();
+  await expect(rows(page)).toHaveCount(1);
+  await rows(page).getByRole("link").click();
+  await expect(page).toHaveURL(new RegExp(`${SEARCH}$`));
+  await page.goBack();
+  await expect(rows(page)).toHaveCount(1);
+  await page.getByRole("button", { name: "Togli i filtri" }).click();
+  await expect(rows(page)).toHaveCount(all);
+});
+
+test("the way back from a lesson opened on the map leads to the map, on that lesson", async ({ page }) => {
+  await open(page);
+  await node(page, "dbscan").press("Enter");
+  await panel(page, "dbscan").getByRole("link", { name: "Vai alla lezione" }).click();
+  await expect(page).toHaveURL(/\/dbscan$/);
+  await page.goBack();
+  await expect(panel(page, "dbscan")).toBeVisible();
+  await expect(node(page, "dbscan")).toBeInViewport();
+});
+
+test("without scripts the index is the list alone", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, baseURL }), page = await context.newPage();
+  await page.goto(INDEX);
+  await expect(page.locator("li.lesson").first()).toBeVisible();
+  for (const hidden of ["[data-views]", "[data-filters]", "[data-map]"]) await expect(page.locator(hidden)).toBeHidden();
+  await context.close();
+});
+
+test("with reduced motion everything is there at once", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await open(page);
+  await openWords(page, "k-means");
+  const at = () => page.locator('[data-words="k-means"] li').evaluateAll((all) => all.map((el) => (el as HTMLElement).style.transform)), before = await at();
+  await page.waitForTimeout(200);
+  expect(await at()).toEqual(before);
+  await page.locator("[data-back]").click();
+  await expect(page.locator("[data-sphere]")).toBeHidden({ timeout: 300 });
+});
+
+for (const theme of ["dark", "light"]) for (const english of [false, true]) test(`accessible, and nothing is cut off: ${theme}, ${english ? "en" : "it"}`, async ({ page }) => {
+  await page.addInitScript(([theme, language]) => {
+    localStorage.setItem("portfolio-theme", theme);
+    localStorage.setItem("portfolio-language", language);
+  }, [theme, english ? "en" : "it"]);
+  await open(page);
+  const check = async (what: string) => {
+    expect(await page.evaluate(() => {
+      const scroller = document.querySelector("[data-page-scroller]")!;
+      return scroller.scrollWidth - scroller.clientWidth;
+    }), what).toBeLessThanOrEqual(0);
+    const { violations } = await new AxeBuilder({ page }).include(".overview").analyze();
+    expect(violations.map(({ id, nodes }) => [id, nodes.slice(0, 3).map(({ target, failureSummary }) => `${target} ${failureSummary}`)]), what).toEqual([]);
+  };
+  await check("map");
+  await node(page, "gradient-boosting").press("Enter");
+  await expect(page.locator("[data-stage][data-chosen]")).toBeVisible();
+  await page.waitForTimeout(400);
+  await check("a lesson");
+  await panel(page, "gradient-boosting").locator("[data-open]").click();
+  await atRest(page, "gradient-boosting/gradient-boosting");
+  await page.waitForTimeout(400);
+  await check("its words");
+});

@@ -28,6 +28,8 @@ export interface Lesson extends LessonLink {
   needs: LessonLink[];
   usedBy: LessonLink[]; // lessons that need this one or name a concept it explains, in course order
   terms: Term[]; // in the order of the text
+  explains: ConceptId[]; // the terms that are concepts: other lessons may name them
+  uses: ConceptId[]; // the concepts of other lessons its text names, when they have a home to show
   evolution: { previous: LessonLink | null; next: LessonLink[] };
   // A planned lesson may not have these yet.
   version?: number;
@@ -41,6 +43,7 @@ export interface Course {
   id: CourseId;
   title: Localized;
   description: Localized;
+  position: number;
   /** Its lesson 0, on a page of its own. Only the lessons to show, and the groups that have some. */
   intro: (LessonLink & Omit<Intro, "groups"> & { groups: { title: Localized; text: Localized; lessons: { lesson: Lesson; use: Localized }[] }[] }) | null;
   lessons: Lesson[];
@@ -89,7 +92,7 @@ export function buildCatalogue(raw: RawLearn, options: { drafts: boolean }): Cat
 
   // First the lessons on their own, then the links between them.
   const lessons = new Map<LessonId, Lesson>();
-  const courses = sorted.flatMap(([id, { title, description, intro, lessons: ids }]): Course[] => {
+  const courses = sorted.flatMap(([id, { title, description, position, intro, lessons: ids }]): Course[] => {
     const own: Lesson[] = [];
     // It opens only where there is something to read.
     const opens = intro && ids.map((lesson) => data.get(lesson)!).some((lesson) => isVisible(lesson) && lesson.status !== "planned");
@@ -112,6 +115,8 @@ export function buildCatalogue(raw: RawLearn, options: { drafts: boolean }): Cat
         needs: [],
         usedBy: [],
         terms: (terms.get(lessonId) ?? []).map((term) => define(lesson, term)),
+        explains: (terms.get(lessonId) ?? []).filter((term) => concepts.has(term)),
+        uses: [],
         evolution: { previous: null, next: [] },
         version: lesson.version,
         minutes: lesson.minutes,
@@ -125,7 +130,7 @@ export function buildCatalogue(raw: RawLearn, options: { drafts: boolean }): Cat
     const groups = (opens ? intro.groups : [])
       .map((group) => ({ ...group, lessons: own.filter((lesson) => lesson.id in group.lessons).map((lesson) => ({ lesson, use: group.lessons[lesson.id] })) }))
       .filter((group) => group.lessons.length > 0);
-    return [{ id, title, description, intro: opens && opening ? { ...intro, ...opening, groups } : null, lessons: own }];
+    return [{ id, title, description, position, intro: opens && opening ? { ...intro, ...opening, groups } : null, lessons: own }];
   });
 
   /** The visible lesson an id leads to today, after any replacement. */
@@ -141,7 +146,8 @@ export function buildCatalogue(raw: RawLearn, options: { drafts: boolean }): Cat
 
       const needed = new Set(needs.map(find));
       lesson.needs = [...needed].flatMap((item) => link(item) ?? []);
-      const homes = [...(uses.get(lesson.id) ?? [])].map((concept) => find(concepts.get(concept)!.home));
+      const named = [...(uses.get(lesson.id) ?? [])], homes = named.map((concept) => find(concepts.get(concept)!.home));
+      lesson.uses = named.filter((_, i) => homes[i] && homes[i] !== lesson);
       for (const item of new Set([...needed, ...homes])) if (item !== lesson) item?.usedBy.push(link(lesson)!);
 
       const ancestor = find(evolvesFrom);

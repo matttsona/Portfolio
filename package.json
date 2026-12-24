@@ -13,6 +13,7 @@
     "preview": "astro preview",
     "astro": "astro",
     "learn:new": "node scripts/learn-new.mjs",
+    "learn:map": "node scripts/learn-map.mjs",
     "test:unit": "node --test \"tests/unit/*.test.ts\"",
     "test:e2e": "npm run build && playwright test"
   },
@@ -30,6 +31,7 @@
     "@axe-core/playwright": "^4.14.0",
     "@playwright/test": "^1.64.1",
     "@types/node": "^24.19.2",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "yaml": "^2.9.1"
   }
 }
