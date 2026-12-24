@@ -1,0 +1,248 @@
+---
+// "Report a mistake", at the end of every lesson: where, of what kind, and the reader's own words make a text, which is on
+// the page whole as it is written. The reader sends it with one of two ordinary links, to their mail program or to a new
+// issue on GitHub, with the text already in them; nothing leaves the page by itself (scripts/learn/report.ts; the text
+// and the addresses: report-text.ts). Without JavaScript there are no fields, and the links are about the whole lesson.
+// The fields are the same in both languages, but for the list of the sections, since an <option> cannot hold two; the
+// text and the links are there once in each.
+import { contactEmail, repository } from "../../config/contact";
+import type { Lesson } from "../../contents/learn/catalogue";
+import { learn, type LearnKey } from "../../i18n/pages/learn";
+import { issueAddress, mailAddress, reportText, reportTitle, type Lines, type ReportWords } from "../../scripts/learn/report-text";
+import Localized from "../manifest/Localized.astro";
+import PageButton from "../manifest/PageButton.astro";
+
+interface Props {
+  lesson: Lesson;
+}
+const { lesson } = Astro.props;
+const KINDS = ["mistake", "unclear", "missing"] as const;
+/** The script knows where the page is; without it only the build does, if it has been told (`site`, astro.config.mjs). */
+const page = Astro.site ? new URL(lesson.url!, Astro.site).href : lesson.url!;
+const sides = (["it", "en"] as const).map((locale) => {
+  const say = (key: LearnKey) => learn(key)[locale], course = say("name");
+  const names: Lines = { lesson: say("lesson"), where: say("report.where"), kind: say("report.kind"), page: say("report.page"), language: say("report.language"), version: say("report.version") };
+  const facts: Lines = { lesson: lesson.title[locale], where: say("report.whole"), kind: say("report.mistake"), page, language: say("report.thisLanguage"), version: String(lesson.version) };
+  const title = reportTitle(course, facts), text = reportText(names, facts, "");
+  return { locale, say, words: { course, names, facts } satisfies ReportWords, text, mail: mailAddress(contactEmail, title, text), issue: issueAddress(repository, title, text) };
+});
+---
+
+<section class="after" id="segnala" aria-labelledby="lesson-report" data-report={lesson.url}>
+  <h2 id="lesson-report"><Localized {...learn("report.title")} /></h2>
+  <Localized as="p" class="lead" {...learn("report.lead")} />
+  <div class="fields">
+    {
+      sides.map(({ locale, say }) => (
+        <div class="field" data-locale={locale}>
+          <label for={`report-where-${locale}`}>{say("report.where")}</label>
+          <div class="list">
+            <span aria-hidden="true" data-report-chosen>{say("report.whole")}</span>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6 8 10.5 12.5 6" /></svg>
+            {/* (The script adds the lesson's sections, from the contents.) */}
+            <select id={`report-where-${locale}`} data-report-where><option value="">{say("report.whole")}</option></select>
+          </div>
+        </div>
+      ))
+    }
+    <fieldset class="field">
+      <legend><Localized {...learn("report.kind")} /></legend>
+      <div class="kinds">
+        {
+          KINDS.map((kind, i) => (
+            <label class="kind"><input type="radio" name="report-kind" value={kind} checked={i === 0} /><Localized {...learn(`report.${kind}`)} /></label>
+          ))
+        }
+      </div>
+    </fieldset>
+    <div class="field">
+      <label for="report-typed"><Localized {...learn("report.typed")} /></label>
+      <textarea id="report-typed" rows="4" maxlength="1000" autocomplete="off" data-report-typed></textarea>
+    </div>
+  </div>
+  {
+    sides.map(({ locale, say, words, text, mail, issue }) => (
+      <div data-locale={locale} data-report-words={JSON.stringify(words)}>
+        <p class="label">{say("report.text")}</p>
+        <p class="sent" data-report-text>{text}</p>
+        <p class="note">{say("report.only")}<span class="without-script">{" "}{say("report.add")}</span></p>
+        <ul class="ways">
+          <li>
+            <PageButton href={mail.href} data-report-mail>{say("report.mail")}</PageButton>
+            <p class="note">{say("report.mailNote")} <span class="address">{contactEmail}</span>.</p>
+            <p class="cut" role="status"><span data-report-cut hidden>{say("report.cut")}</span></p>
+          </li>
+          <li>
+            <PageButton href={issue.href} target="_blank" rel="noopener noreferrer" data-report-issue>{say("report.issue")}</PageButton>
+            <p class="note">{say("report.issueNote")}</p>
+            <p class="cut" role="status"><span data-report-cut hidden>{say("report.cut")}</span></p>
+          </li>
+        </ul>
+      </div>
+    ))
+  }
+</section>
+
+<style>
+  .after > :global(.lead),
+  .field,
+  .sent,
+  .note,
+  .ways {
+    max-width: 68ch;
+  }
+  .after > :global(.lead) {
+    margin: 0 0 1.5rem;
+  }
+  .field {
+    min-width: 0;
+    margin: 0 0 1.5rem;
+    padding: 0;
+    border: 0;
+  }
+  label,
+  legend,
+  .label {
+    display: block;
+    margin: 0 0 0.5rem;
+    padding: 0;
+    font-weight: 700;
+  }
+  /* The list of the sections lies unseen over its own words: a browser cuts a long title, here it takes a second line. */
+  .list {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-height: 44px;
+    padding: 0.5rem 0.875rem;
+    border: 1px solid var(--muted);
+    line-height: 1.5;
+  }
+  .list svg {
+    flex: none;
+    width: 1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+  }
+  .list select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    background: var(--background);
+    color: var(--foreground);
+    font-size: 1rem;
+    cursor: pointer;
+  }
+  .list:has(:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+  }
+  /* (Each kind has room for a thumb above and below it already.) */
+  .kinds {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.75rem;
+    margin-block: -0.5rem -0.625rem;
+  }
+  .kind {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 44px;
+    margin: 0;
+    font-weight: 400;
+    cursor: pointer;
+  }
+  /* A square, inked when chosen, as in the exercises (Exercise.astro). */
+  .kind input {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    appearance: none;
+    border: 1px solid var(--foreground);
+    border-radius: 0;
+    background: transparent;
+    cursor: inherit;
+  }
+  .kind input:checked {
+    background: var(--foreground);
+    box-shadow: inset 0 0 0 3px var(--background);
+  }
+  @media (forced-colors: active) {
+    .kind input {
+      appearance: auto;
+    }
+  }
+  textarea {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    padding: 0.75rem 0.875rem;
+    border: 1px solid var(--muted);
+    border-radius: 0;
+    background: transparent;
+    color: var(--foreground);
+    font-size: 1rem;
+    line-height: 1.5;
+    resize: vertical;
+  }
+  .sent {
+    margin: 0 0 1rem;
+    padding: 0.875rem 1rem;
+    border-left: 1px solid var(--muted);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .note {
+    margin: 0 0 1.5rem;
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+  .address {
+    color: var(--foreground);
+    overflow-wrap: anywhere;
+  }
+  .ways {
+    display: grid;
+    gap: 1.5rem 2rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ways :global(.page-button) {
+    max-width: 100%;
+    padding-block: 0.625rem;
+    line-height: 1.5;
+    text-align: center;
+    white-space: normal;
+  }
+  .ways .note,
+  .cut:has(:not([hidden])) {
+    margin: 0.75rem 0 0;
+  }
+  .cut {
+    margin: 0;
+  }
+  @media (min-width: 768px) {
+    .ways {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .without-script {
+    display: none;
+  }
+  @media (scripting: none) {
+    .fields {
+      display: none;
+    }
+    .without-script {
+      display: inline;
+    }
+  }
+</style>

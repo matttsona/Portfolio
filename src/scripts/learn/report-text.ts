@@ -4,6 +4,13 @@
 const LINES = ["lesson", "where", "kind", "page", "language", "version"] as const;
 /** A text for each line of a report: what the line is called, or what it says. */
 export type Lines = Record<(typeof LINES)[number], string>;
+/** What a report takes from the page, in one language: the script has no dictionary of these words. */
+export interface ReportWords {
+  course: string;
+  names: Lines;
+  /** As they are before the reader has chosen anything. */
+  facts: Lines;
+}
 
 /** The whole report. The reader's own words come last: they are what gives way in an address with no room for all. */
 export function reportText(names: Lines, facts: Lines, typed: string): string {

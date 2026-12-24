@@ -2,7 +2,8 @@
 // A lesson, laid out like the manifestos' reading page: the contents on the left, the text on the right. The text
 // comes in two slots, "it" and "en", and is put together section by section (contents/learn/sections.ts), so each
 // section is one element with one id in both languages. The last one is written by the page: the words the lesson has
-// defined (LessonRecap.astro). The default slot is what follows the text.
+// defined (LessonRecap.astro). The default slot is what follows the text; the contents end with the way to one part of it,
+// the report of a mistake (Report.astro).
 // Nothing here prints itself on scroll (`data-reading`): the text beside a demo stands still.
 import type { Lesson } from "../../contents/learn/catalogue";
 import { languageAnchors, pairSections } from "../../contents/learn/sections";
@@ -19,8 +20,8 @@ interface Props {
 const { lesson } = Astro.props;
 const [it, en] = [languageAnchors(await Astro.slots.render("it"), "it"), languageAnchors(await Astro.slots.render("en"), "en")];
 const { intro, sections } = pairSections(it, en);
-const recap = { id: "definizioni", title: learn("recap.title") };
-if (sections.some(({ id }) => id === recap.id)) throw new Error(`Lesson "${lesson.id}": the page ends with its own "${recap.title.it}": give the section with the same title another one`);
+const recap = { id: "definizioni", title: learn("recap.title") }, report = { id: "segnala", title: learn("report.title") };
+for (const { id, title } of [recap, report]) if (sections.some((section) => section.id === id)) throw new Error(`Lesson "${lesson.id}": the page ends with its own "${title.it}": give the section with the same title another one`);
 // One card for each concept the text names, however often (Concept.astro).
 const concepts = new Set([...`${it}${en}`.matchAll(/popovertarget="concept-([^"]+)"/g)].map(([, id]) => id));
 ---
@@ -30,25 +31,31 @@ const concepts = new Set([...`${it}${en}`.matchAll(/popovertarget="concept-([^"]
     <LessonHead lesson={lesson} />
 
     <nav class="toc" aria-labelledby="lesson-toc">
-      <h2 id="lesson-toc"><Localized {...learn("toc")} /></h2>
-      <ol>
-        {
-          sections.map((section, i) => (
-            <li>
-              <a href={`#${section.id}`}>
-                <span class="n">{i + 1}</span>
-                <span><span data-locale="it" set:html={section.it.name} /><span data-locale="en" set:html={section.en.name} /></span>
-              </a>
-            </li>
-          ))
-        }
-        <li>
-          <a href={`#${recap.id}`}>
-            <span class="n">{sections.length + 1}</span>
-            <span><Localized {...recap.title} /></span>
-          </a>
-        </li>
-      </ol>
+      <div class="entries" data-toc-list>
+        <h2 id="lesson-toc"><Localized {...learn("toc")} /></h2>
+        <ol>
+          {
+            sections.map((section, i) => (
+              <li>
+                <a href={`#${section.id}`}>
+                  <span class="n">{i + 1}</span>
+                  <span><span data-locale="it" set:html={section.it.name} /><span data-locale="en" set:html={section.en.name} /></span>
+                </a>
+              </li>
+            ))
+          }
+          <li>
+            <a href={`#${recap.id}`}>
+              <span class="n">{sections.length + 1}</span>
+              <span><Localized {...recap.title} /></span>
+            </a>
+          </li>
+        </ol>
+      </div>
+      <a class="report" href={`#${report.id}`} data-report-way>
+        <span class="n"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 14.5v-13h9L10 5l2.5 3.5h-9" /></svg></span>
+        <span><Localized {...report.title} /></span>
+      </a>
     </nav>
 
     <div class="text">
@@ -132,6 +139,20 @@ const concepts = new Set([...`${it}${en}`.matchAll(/popovertarget="concept-([^"]
     color: var(--muted);
     font-variant-numeric: tabular-nums;
   }
+  .report {
+    margin-top: 0.75rem;
+    border-top: 1px solid var(--line);
+  }
+  .report svg {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: square;
+    vertical-align: -2px;
+  }
   @media (min-width: 1100px) {
     .layout {
       --toc: 280px;
@@ -156,19 +177,30 @@ const concepts = new Set([...`${it}${en}`.matchAll(/popovertarget="concept-([^"]
       grid-row: 1 / -1;
       position: sticky;
       top: 0;
+      display: flex;
+      flex-direction: column;
       height: calc(100dvh - var(--nav-height));
       box-sizing: border-box;
-      padding-inline-end: 1.5rem;
+      padding-block: 0 1.25rem;
       border-top: 0;
       border-right: 1px solid var(--line);
-      overflow-y: auto;
-      overscroll-behavior: contain;
-      scrollbar-width: none;
       font-size: 0.9375rem;
       line-height: 1.35;
     }
-    .toc::-webkit-scrollbar {
+    /* A long list scrolls by itself, and the report stays in sight under it. */
+    .entries {
+      min-height: 0;
+      padding: 2rem 1.5rem 0.75rem 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: none;
+    }
+    .entries::-webkit-scrollbar {
       display: none;
+    }
+    .report {
+      flex: none;
+      margin: 0 1.5rem 0 0;
     }
     .toc h2 {
       font-size: 1.125rem;
