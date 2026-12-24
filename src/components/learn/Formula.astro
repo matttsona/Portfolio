@@ -6,6 +6,8 @@ import { localize, t } from "../../i18n";
 import BackToRecap from "./BackToRecap.astro";
 
 interface Props {
+  /** What it is called, for the formula sheet: "Indice di Gini". */
+  name?: string;
   /** The whole formula as a sentence, before any sign. */
   words: string;
   /** Every symbol of the formula, in order: its sign (Unicode: "xᵢ", "ŷ") and what it is, in words. */
