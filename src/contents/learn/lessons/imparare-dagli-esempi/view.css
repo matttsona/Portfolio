@@ -1,0 +1,43 @@
+/* The lesson's own marks, inside the stage of its demos (view.ts). */
+.demo .stage canvas {
+  margin-block: 0.5rem;
+}
+/* The key to the lines (createLineKey). */
+.marks-key .mark:is(.mark-line, .mark-dashes) {
+  width: 20px;
+  height: 0;
+  border-top: 2px solid currentColor;
+}
+.marks-key .mark.mark-dashes {
+  border-top-style: dashed;
+}
+.demo .stage .again-title {
+  margin: 0.25rem 0 0;
+}
+.demo[data-demo] .stage[data-demo-stage] .demo-key {
+  margin-block: 0.75rem 0.5rem;
+}
+/* Phones: a slider under its name, as wide as the demo, and closer to the next one. */
+@media (max-width: 767.98px) {
+  .demo[data-demo] .stage[data-demo-stage] .demo-slider {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0;
+    margin-top: 0.25rem;
+  }
+  .demo[data-demo] .stage[data-demo-stage] .demo-slider > span {
+    justify-self: start;
+  }
+  .demo[data-demo] .stage[data-demo-stage] .demo-slider input {
+    grid-area: 2 / 1 / 3 / 3;
+    max-width: none;
+    margin-top: -0.375rem;
+  }
+}
+/* Small phones: three choices and their words fit side by side. */
+@media (max-width: 767.98px) {
+  .demo[data-demo] .stage[data-demo-stage] .demo-choice label {
+    min-width: 4rem;
+    padding-inline: 0.625rem;
+  }
+}

@@ -4,7 +4,9 @@ title:
 summary:
   it: "Una regola che va bene sui casi visti andrà bene anche su quelli nuovi? Quasi sempre sì, se gli esempi sono abbastanza e le regole provate non sono troppe."
   en: "Will a rule that works on the cases seen also work on new ones? Almost always, if there are enough examples and not too many rules were tried."
-status: planned
+status: draft
+version: 1
+minutes: 40
 explains:
   - dati-iid
   - disuguaglianza-di-hoeffding
@@ -13,3 +15,9 @@ explains:
 needs:
   - valutare-un-modello
   - distribuzioni
+sources:
+  - title: "Probability Inequalities for Sums of Bounded Random Variables (Hoeffding, 1963)"
+    url: https://doi.org/10.1080/01621459.1963.10500830
+    kind: paper
+    checked: 2026-12-24
+checked: 2026-12-24
