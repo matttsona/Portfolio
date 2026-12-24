@@ -92,6 +92,7 @@ The <Concept id="varianza">variance</Concept> takes the distance of each value f
 With 2, 4, 4, 6, 9 the mean is 5. The distances are −3, −1, −1, 1, 4. The squares are 9, 1, 1, 1, 16: added up they make 28, divided by 5 they make 5.6. The root is about 2.37.
 
 <Formula
+  name="Standard deviation"
   words="The standard deviation is the root of the mean of the squared distances from the mean."
   legend={[
     { symbol: "spread", sign: "σ", text: "the standard deviation. It is a Greek letter, read “sigma”" },
@@ -184,6 +185,7 @@ Find the size of the group for which the standard error is below 4 pounds.
 </Exercise>
 
 <Formula
+  name="Standard error"
   words="The standard error is the standard deviation of the values, divided by the root of how many there are in the group."
   legend={[
     { symbol: "se", sign: "SE", text: "the standard error: how much the mean wavers from one group to the next" },
@@ -242,6 +244,43 @@ You collect a larger and larger sample of prices. What happens?
 
   <p slot="explain">More data show the shape that is there better, they do not change it. It is the most common mix-up about this theorem.</p>
 </Exercise>
+
+## Costs and limits
+
+<Sheet>
+
+| Entry | Centre and standard deviation |
+| --- | --- |
+| Assumptions | The values form a single group. For the standard error, on top of that, the cases are drawn at random and none is tied to another |
+| Goal | To tell the story of many values with two numbers: where the centre is, and how far they stray from it |
+| Time | The mean reads the values once: <Concept id="notazione-o">O(values)</Concept>, here 1308 additions. The median costs more, because they have to be lined up: each value is compared about as many times as 1308 can be halved, which is ten, and in all that is about 1308 × 10 = 13080 comparisons |
+| Memory | Three numbers are enough for the mean and the standard deviation, updated with every value that arrives: the values need not be kept. The median wants them all: O(values), here 1308 × 8 bytes, about 10 kB |
+| Guarantees | Whatever the shape, at least three values out of four are within two standard deviations of the mean. With the bell curve they are about 95% |
+| Hyperparameters | None for mean and median. For the histogram, the width of the columns |
+
+<Fragment slot="for">
+
+- The mean can be kept up to date for ever: a new ticket arrives and you correct one number, without reading the others again.
+- The median stands up to wrong values: if the 9 in 2, 4, 4, 6, 9 becomes 900, it is still 4.
+- The standard error comes from a single sample: it says how far to trust the mean without drawing any others.
+
+</Fragment>
+<Fragment slot="against">
+
+- Two numbers do not tell the shape: 0, 0, 10, 10 has mean 5 and standard deviation 5, and there is nothing near 5.
+- The mean feels even a single value: four tickets out of 1308 are enough to move it by almost a pound and a half.
+- Uncertainty goes down slowly: a tenth of it takes a hundred times as many cases.
+
+</Fragment>
+<Fragment slot="fails">
+
+- Two groups mixed together, like the flippers of two species: the mean falls in between, where there is hardly anyone. Look at the histogram first. If it has two peaks, describe one group at a time, and if nobody knows who belongs where, try a <Concept id="mistura-di-gaussiane">Gaussian mixture</Concept>.
+- A long tail: the shares of the bell curve no longer hold, and within one standard deviation there are 92.4% of the prices instead of 68%. Give the median and the drawing.
+- A badly chosen sample, for instance first-class passengers only: with many cases the standard error becomes tiny, and the mean stays wrong. Adding more does not help; what has to change is how they are chosen.
+- Cases tied to each other: people who travelled together have the same ticket and the same price. There are 1308 passengers but far fewer independent prices, and the standard error promises too much. Count every ticket once.
+
+</Fragment>
+</Sheet>
 
 ## In practice
 
