@@ -254,7 +254,7 @@ You collect a larger and larger sample of prices. What happens?
 | Assumptions | The values form a single group. For the standard error, on top of that, the cases are drawn at random and none is tied to another |
 | Goal | To tell the story of many values with two numbers: where the centre is, and how far they stray from it |
 | Time | The mean reads the values once: <Concept id="notazione-o">O(values)</Concept>, here 1308 additions. The median costs more, because they have to be lined up: each value is compared about as many times as 1308 can be halved, which is ten, and in all that is about 1308 × 10 = 13080 comparisons |
-| Memory | Three numbers are enough for the mean and the standard deviation, updated with every value that arrives: the values need not be kept. The median wants them all: O(values), here 1308 × 8 bytes, about 10 kB |
+| Memory | Three numbers are enough for the mean and the standard deviation, updated with every value that arrives: the values need not be kept. The median wants them all: O(values), here 1308 × 8 bytes, about 10 kB, that is 10 thousand bytes |
 | Guarantees | Whatever the shape, at least three values out of four are within two standard deviations of the mean. With the bell curve they are about 95% |
 | Hyperparameters | None for mean and median. For the histogram, the width of the columns |
 

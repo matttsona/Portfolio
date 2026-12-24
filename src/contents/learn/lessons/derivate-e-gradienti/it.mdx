@@ -246,7 +246,7 @@ La posizione di un treno, in chilometri, dipende dal tempo, in ore. Che cos’è
 | Ipotesi | Nel punto in cui sei la curva è liscia: niente spigoli e niente salti |
 | Obiettivo | Sapere da che parte, e di quanto, cambia il risultato quando muovi di poco i numeri da cui dipende |
 | Tempo | Misurando serve un calcolo dell’errore per ogni parametro, più uno di partenza: <Concept id="notazione-o">O(parametri)</Concept> calcoli. Sulla mappa ne bastano 3, con un milione di parametri ne servono 1000001. Andando all’indietro con la regola della catena, tutte le pendenze costano di solito due o tre calcoli dell’errore, e mai più di sei |
-| Memoria | Una pendenza per parametro: O(parametri). Per un milione, a 8 byte l’una, sono 8 MB. Chi va all’indietro deve tenere anche i risultati di ogni passaggio, e quelli possono pesare molto di più |
+| Memoria | Una pendenza per parametro: O(parametri). Per un milione, a 8 byte l’una, sono 8 MB, cioè 8 milioni di byte. Chi va all’indietro deve tenere anche i risultati di ogni passaggio, e quelli possono pesare molto di più |
 | Garanzie | Fra tutte le direzioni, quella del gradiente è la salita più ripida. Vale lì dove sei, non più in là |
 | Iperparametri | Se si misura, il passo h. Con le regole esatte, nessuno |
 

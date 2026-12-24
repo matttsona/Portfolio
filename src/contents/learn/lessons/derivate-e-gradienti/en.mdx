@@ -246,7 +246,7 @@ The position of a train, in kilometres, depends on time, in hours. What is its d
 | Assumptions | Where you stand the curve is smooth: no corners and no jumps |
 | Goal | To know which way, and by how much, the result changes when you move the numbers it depends on by a little |
 | Time | Measuring takes one calculation of the error for each parameter, plus one to start from: <Concept id="notazione-o">O(parameters)</Concept> calculations. On the map 3 are enough, with a million parameters it takes 1000001. Going backwards with the chain rule, all the slopes usually cost as much as two or three calculations of the error, and never more than six |
-| Memory | One slope per parameter: O(parameters). For a million, at 8 bytes each, that is 8 MB. Going backwards you must also keep the result of every step, and those can weigh far more |
+| Memory | One slope per parameter: O(parameters). For a million, at 8 bytes each, that is 8 MB, or 8 million bytes. Going backwards you must also keep the result of every step, and those can weigh far more |
 | Guarantees | Of all directions, the gradient’s is the steepest climb. That holds where you stand, not further on |
 | Hyperparameters | If you measure, the step h. With the exact rules, none |
 

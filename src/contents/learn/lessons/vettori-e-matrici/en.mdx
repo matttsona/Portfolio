@@ -280,7 +280,7 @@ Between your tastes and Dario’s the cosine is −1. Is Dario’s opinion of an
 | Assumptions | The columns are the same for everyone and in the same order, and each counts in proportion: twice the action is worth twice as much |
 | Goal | A single number that says how well two lists agree, or how far apart they are |
 | Time | A dot product takes one multiplication per column. A matrix times a vector takes <Concept id="notazione-o">O(rows × columns)</Concept> of them: 4 × 3 = 12 in the table of films, 1000 × 50 = 50000 for a real catalogue. With the tastes of 200 people at once you multiply by 200 again, and they are 10 million |
-| Memory | Every cell: O(rows × columns). At 8 bytes a number, the catalogue of 50000 takes up 400 kB. Twice the films, twice the space |
+| Memory | Every cell: O(rows × columns). A number usually takes 8 bytes, the unit memory is measured in: the catalogue of 50000 takes up 400 kB, that is 400000 bytes. Twice the films, twice the space |
 | Guarantees | If all the tastes double, the scores double too, and the order stays the same. The cosine is always between −1 and 1 |
 | Hyperparameters | Which distance to use: Euclidean, Manhattan or cosine. The data do not say |
 
