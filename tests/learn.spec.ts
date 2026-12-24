@@ -607,7 +607,7 @@ test("without JavaScript the lesson can be read, and a card still opens", async 
   await page.goto(fixture(RULE));
   await expect(page.locator("#nota > h2").first()).toBeVisible();
   await expect(page.locator("[data-return]")).toBeHidden();
-  await expect(page.locator("textarea")).toBeHidden();
+  await expect(page.locator("textarea:visible")).toHaveCount(0);
   await expect(page.locator("[data-ask-go]")).toHaveText(/Apri Claude/);
   await expect(page.locator("[data-ask-go] .with-script")).toBeHidden();
   await term(page, "kernel").click();
