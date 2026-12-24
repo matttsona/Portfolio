@@ -22,6 +22,7 @@ export interface Lesson extends LessonLink {
   summary: Localized;
   status: "planned" | "draft" | "published";
   course: { id: CourseId; title: Localized; intro: LessonLink | null };
+  topic: Localized | null; // the part of the course it is in
   number: number; // position among the course's visible lessons, 1-based
   previous: LessonLink | null;
   next: LessonLink | null;
@@ -47,6 +48,8 @@ export interface Course {
   /** Its lesson 0, on a page of its own. Only the lessons to show, and the groups that have some. */
   intro: (LessonLink & Omit<Intro, "groups"> & { groups: { title: Localized; text: Localized; lessons: { lesson: Lesson; use: Localized }[] }[] }) | null;
   lessons: Lesson[];
+  /** Its parts, when it has some: each lesson is in one. Those without lessons are still to come. */
+  topics: { title: Localized; lessons: Lesson[] }[];
 }
 
 export interface Concept {
@@ -92,8 +95,10 @@ export function buildCatalogue(raw: RawLearn, options: { drafts: boolean }): Cat
 
   // First the lessons on their own, then the links between them.
   const lessons = new Map<LessonId, Lesson>();
-  const courses = sorted.flatMap(([id, { title, description, position, intro, lessons: ids }]): Course[] => {
-    const own: Lesson[] = [];
+  const courses = sorted.flatMap(([id, { title, description, position, intro, topics, lessons: ids }]): Course[] => {
+    const own: Lesson[] = [], parts = topics.map(({ title }) => ({ title, lessons: [] as Lesson[] }));
+    /** The last part that has begun by this lesson. */
+    const partOf = (lesson: LessonId) => parts[topics.findLastIndex(({ from }) => from !== undefined && ids.indexOf(from) <= ids.indexOf(lesson))];
     // It opens only where there is something to read.
     const opens = intro && ids.map((lesson) => data.get(lesson)!).some((lesson) => isVisible(lesson) && lesson.status !== "planned");
     // (Not an id a lesson may have: what the reader has seen is kept under it, with that of the lessons.)
@@ -109,6 +114,7 @@ export function buildCatalogue(raw: RawLearn, options: { drafts: boolean }): Cat
         status: lesson.status as Lesson["status"],
         url: lesson.status === "planned" ? null : urlOf({ id: lessonId, course }),
         course,
+        topic: partOf(lessonId)?.title ?? null,
         number: own.length + 1,
         previous: null,
         next: null,
@@ -125,12 +131,15 @@ export function buildCatalogue(raw: RawLearn, options: { drafts: boolean }): Cat
         checked: lesson.checked,
       });
     }
-    for (const lesson of own) lessons.set(lesson.id, lesson);
+    for (const lesson of own) {
+      lessons.set(lesson.id, lesson);
+      partOf(lesson.id)?.lessons.push(lesson);
+    }
     if (own.length === 0) return [];
     const groups = (opens ? intro.groups : [])
       .map((group) => ({ ...group, lessons: own.filter((lesson) => lesson.id in group.lessons).map((lesson) => ({ lesson, use: group.lessons[lesson.id] })) }))
       .filter((group) => group.lessons.length > 0);
-    return [{ id, title, description, position, intro: opens && opening ? { ...intro, ...opening, groups } : null, lessons: own }];
+    return [{ id, title, description, position, intro: opens && opening ? { ...intro, ...opening, groups } : null, lessons: own, topics: parts }];
   });
 
   /** The visible lesson an id leads to today, after any replacement. */

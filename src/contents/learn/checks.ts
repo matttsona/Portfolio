@@ -107,6 +107,13 @@ export function checkLearn(raw: RawLearn): { learn: CheckedLearn; problems: stri
         report(file, "moved", `"${id}" is still in this course: remove it from moved or from lessons`);
       }
     }
+    // Its parts follow one another, and leave no lesson out.
+    const starts = course.topics.flatMap(({ from }) => from ?? []), at = starts.map((id) => course.lessons.indexOf(id));
+    starts.forEach((id, i) => {
+      if (at[i] < 0) report(file, "topics", `"${id}" is not a lesson of this course: correct the id`);
+      else if (i > 0 && at[i - 1] >= at[i]) report(file, "topics", `"${id}" comes before the part above it: put the parts in the order of the lessons`);
+    });
+    if (at[0] > 0) report(file, "topics", `"${course.lessons[0]}" is in no part: start the first one from it`);
     // The page that opens the course names every lesson a reader finds in it, once. (A draft may wait.)
     const named = course.intro?.groups.flatMap((group) => Object.keys(group.lessons));
     for (const id of new Set(named)) {

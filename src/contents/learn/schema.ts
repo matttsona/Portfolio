@@ -70,6 +70,8 @@ export const courseSchema = z.strictObject({
   intro: introSchema.optional(),
   position: z.number(NUMBER),
   lessons: ids, // in order; a retired lesson stays here, because its old URL comes from this list
+  /** The parts it is divided into in the index, in order. Each goes from a lesson to the next part; without `from`, its lessons are still to come. */
+  topics: z.array(z.strictObject({ title: localized, from: id.optional() }), "not a list: write the title of each part, and the lesson it starts from").default([]),
   moved: ids.default([]), // lessons that left this course: their old URL redirects
 });
 

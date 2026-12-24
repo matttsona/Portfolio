@@ -24,6 +24,8 @@ const relation = ({ needed, ancestor }: MapLink, other: MapNode) => [
   ancestor && learn(ancestor === other.lesson.id ? "map.older" : "map.newer"),
   needed && !ancestor && learn(needed === other.lesson.id ? "map.before" : "map.after"),
 ].filter((words) => !!words);
+/** What a title says before its colon: on the map, where all of it has no room. */
+const inShort = ({ it, en }: { it: string; en: string }) => named({ it: it.split(": ")[0], en: en.split(": ")[0] });
 /** px: from a single word in common to a dozen. */
 const thick = (weight: number) => Math.min(5, 0.75 + weight * 0.4).toFixed(2);
 ---
@@ -45,7 +47,7 @@ const thick = (weight: number) => Math.min(5, 0.75 + weight * 0.4).toFixed(2);
       {nodes.map(({ lesson, course, wide, tall }, i) => (
         <button type="button" class="node" data-node={lesson.id} data-version={lesson.version ?? 0} data-wide={`${wide.x} ${wide.y}`} data-tall={`${tall.x} ${tall.y}`} data-planned={!lesson.url || undefined} data-state="todo" aria-pressed="false" style={`--i:${i}`}>
           <CourseMark {...course} />
-          <span class="name" data-name><Localized {...named(lesson.title)} /></span>
+          <span class="name" data-name><span class="whole" data-whole><Localized {...named(lesson.title)} /></span><span class="short" aria-hidden="true"><Localized {...inShort(lesson.title)} /></span></span>
           <span class="sr-only">
             <Localized {...named(course.title)} />
             {lesson.url ? STATES.map((state) => <span data-word={state} hidden={state !== "todo"}><Localized {...learn(state)} /></span>) : <Localized {...learn("planned")} />}
@@ -82,7 +84,7 @@ const thick = (weight: number) => Math.min(5, 0.75 + weight * 0.4).toFixed(2);
     </div>
     {nodes.map(({ lesson, course, words }) => (
       <div data-panel-of={lesson.id} hidden>
-        <p class="course"><Localized {...named(course.title)} /> · <Localized {...learn("lesson")} /> {lesson.number}</p>
+        <p class="course"><Localized {...named(course.title)} />{lesson.topic && <> · <Localized {...named(lesson.topic)} /></>} · <Localized {...learn("lesson")} /> {lesson.number}</p>
         <h3 class="title" data-lesson-title={lesson.id}><Localized {...named(lesson.title)} /></h3>
         <Localized as="p" {...lesson.summary} />
         <p class="facts">
@@ -259,12 +261,23 @@ const thick = (weight: number) => Math.min(5, 0.75 + weight * 0.4).toFixed(2);
     line-height: 1.25;
     text-align: center;
     text-wrap: balance;
-    transform: translateX(calc(-50% + var(--aside, 0px)));
+    transform: translate(calc(-50% + var(--aside, 0px)), var(--rise, 0px));
     pointer-events: none;
   }
   .node[data-quiet]:not(:hover, :focus-visible) .name {
     visibility: hidden;
     opacity: 0;
+  }
+  .node:not([data-short]) .short {
+    display: none;
+  }
+  /* (Whole for whoever does not see it.) */
+  .node[data-short] .whole {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
   .node:is(:hover, :focus-visible, [aria-pressed="true"]) {
     z-index: 2;
@@ -514,6 +527,14 @@ const thick = (weight: number) => Math.min(5, 0.75 + weight * 0.4).toFixed(2);
     text-underline-offset: 4px;
   }
 
+  /* (More of them have room.) */
+  @media (max-width: 599.98px) {
+    .name {
+      max-width: 7rem;
+      font-size: 0.8125rem;
+      line-height: 1.15;
+    }
+  }
   @media (min-width: 1000px) {
     .map {
       --stage: clamp(26rem, 100svh - 19rem, 46rem);

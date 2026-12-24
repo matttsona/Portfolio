@@ -24,7 +24,7 @@ export function mountIndexFilters(root: HTMLElement): PageFeature {
   const one = <T extends HTMLElement = HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
   const every = (selector: string) => [...root.querySelectorAll<HTMLElement>(selector)];
   const bar = one("[data-filters]"), search = one<HTMLInputElement>("[data-search]"), clear = one("[data-clear]"), reset = one("[data-reset]");
-  const chips = every("[data-filter]"), sections = every("[data-course]"), progress = loadProgress(), solved = loadSolved();
+  const chips = every("[data-filter]"), sections = every("[data-course]"), topics = every("[data-topic]"), progress = loadProgress(), solved = loadSolved();
 
   const rows = every("[data-row]").map((row) => {
     const id = row.dataset.row!, node = root.querySelector<HTMLElement>(`[data-node="${CSS.escape(id)}"]`), words = every(`[data-words="${CSS.escape(id)}"] [data-word-of]`);
@@ -33,12 +33,13 @@ export function mountIndexFilters(root: HTMLElement): PageFeature {
       // (A lesson still to come is, for its reader, one to see.)
       state: node ? stateOf(progress, solved, id, Number(node.dataset.version)) : null,
       // (The two languages stand side by side in the page: a space between them.)
-      text: [...row.querySelectorAll("[data-says] [data-locale]")].map(({ textContent }) => textContent).join(" "),
+      // The part of the course it is in counts too.
+      text: [...row.querySelectorAll("[data-says] [data-locale]"), ...(row.closest("[data-topic]")?.querySelectorAll("[data-part] [data-locale]") ?? [])].map(({ textContent }) => textContent).join(" "),
       words: words.map((word) => [...word.children].map(({ textContent }) => textContent).join(" ")),
     };
     return { row, node, entry, words, found: row.querySelector<HTMLElement>("[data-found]") };
   });
-  const lessons = rows.filter(({ node }) => node), blocks = [...sections, ...rows.map(({ row }) => row)];
+  const lessons = rows.filter(({ node }) => node), blocks = [...sections, ...topics, ...rows.map(({ row }) => row)];
 
   // How many lessons each filter has.
   for (const chip of chips) {
@@ -62,6 +63,8 @@ export function mountIndexFilters(root: HTMLElement): PageFeature {
       found.hidden = !by?.length;
       found.querySelector("[data-found-words]")!.replaceChildren(...(by ?? []).flatMap((i, at) => [...(at ? [", "] : []), ...[...words[i].childNodes].map((child) => child.cloneNode(true))]));
     }
+    // (A part still to come has nothing to find.)
+    for (const topic of topics) topic.hidden = topic.querySelector("[data-row]") ? !topic.querySelector("[data-row]:not([hidden])") : !idle;
     for (const section of sections) section.hidden = !section.querySelector("[data-row]:not([hidden])");
     for (const chip of chips) chip.setAttribute("aria-pressed", String((chip.dataset.filter === "course" ? wanted.courses : wanted.states).includes(chip.dataset.value!)));
     clear.hidden = !search.value;

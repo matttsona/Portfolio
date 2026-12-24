@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { isIdle, matches, type Entry, type Wanted } from "../../src/scripts/learn/filter.ts";
-import { CLOSEST, facing, fit, namesWithRoom, reveal, spots, turned, within, zoom } from "../../src/scripts/learn/map/geometry.ts";
+import { CLOSEST, facing, fit, placeNames, reveal, spots, turned, within, zoom } from "../../src/scripts/learn/map/geometry.ts";
 import { stateOf } from "../../src/scripts/learn/progress-store.ts";
 
 const entry: Entry = { course: "ai-simbolica", state: "started", text: "Cercare una strada Come una macchina trova la via più corta Finding a way", words: ["A* A*", "Algoritmo di Dijkstra Dijkstra’s algorithm", "K-means++ K-means++", "Curva d’apprendimento Learning curve"] };
@@ -54,11 +54,25 @@ test("a lesson out of sight comes in by the shortest way, one in sight does not 
   assert.deepEqual(reveal(view, { x: 900, y: 10 }, stage, margin), { k: 1, x: 650 - 900, y: 40 });
 });
 
-test("names: the first in order has the room, never on another's mark", () => {
-  const box = (left: number, top: number, width = 100, height = 20) => ({ left, top, right: left + width, bottom: top + height });
-  const names = [box(0, 20), box(50, 25), box(300, 20)], marks = [box(40, 0, 20), box(90, 0, 20), box(340, 25, 5, 5)];
-  assert.deepEqual([...namesWithRoom(names, [marks[0], marks[1], box(340, 0, 20)], [1, 0, 2])], [1, 2]);
-  assert.deepEqual([...namesWithRoom(names, [marks[2], box(900, 0), box(900, 0)], [2])], []);
+test("names: under the mark, or in another place next to it; never on another name, on a mark or outside", () => {
+  const name = (x: number, y: number, width = 100) => ({ x, y, width, height: 20, lean: 0 }), stage = { width: 600, height: 400 }, order = [0, 1, 2];
+  const boxes = (names: ReturnType<typeof name>[], placed: ReturnType<typeof placeNames>) => [...placed].map(([i, by]) => ({ i, left: names[i].x + by.x - names[i].width / 2, right: names[i].x + by.x + names[i].width / 2, top: names[i].y + 18 + by.y, bottom: names[i].y + 38 + by.y }));
+  const far = [name(100, 100), name(300, 100), name(500, 100)];
+  assert.deepEqual([...placeNames(far, [], order, stage).values()], Array(3).fill({ x: 0, y: 0, short: false }));
+  // Close together they make room for one another.
+  const close = [name(200, 100), name(290, 104), name(245, 150)], placed = placeNames(close, [], order, stage), all = boxes(close, placed);
+  assert.equal(placed.size, 3);
+  for (const a of all) {
+    for (const b of all) if (a.i !== b.i) assert.ok(a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top);
+    close.forEach(({ x, y }, j) => j !== a.i && assert.ok(a.right <= x - 16 || a.left >= x + 16 || a.bottom <= y - 16 || a.top >= y + 16));
+  }
+  // No room for all of it: the short of it, or it waits.
+  const tight = [{ left: 0, top: 0, right: 600, bottom: 180 }, { left: 0, top: 0, right: 275, bottom: 400 }, { left: 325, top: 0, right: 600, bottom: 400 }];
+  assert.deepEqual(placeNames([{ ...name(300, 200), short: { width: 44, height: 20 } }], tight, [0], stage).get(0), { x: 0, y: 0, short: true });
+  assert.equal(placeNames([name(300, 200)], tight, [0], stage).size, 0);
+  // No place at all: it waits. Something else is in the way: elsewhere.
+  assert.equal(placeNames([name(60, 30, 110)], [{ left: 0, top: 0, right: 600, bottom: 400 }], [0], stage).size, 0);
+  assert.ok(placeNames([name(300, 200)], [{ left: 200, top: 215, right: 400, bottom: 260 }], [0], stage).get(0)!.y < 0);
 });
 
 test("the sphere: words apart from each other, and any of them can come in front", () => {

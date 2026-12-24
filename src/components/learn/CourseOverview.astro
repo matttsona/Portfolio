@@ -1,5 +1,5 @@
 ---
-// /learn/ai: the courses in order, each with its introduction and its lessons. Planned lessons are
+// /learn/ai: the courses in order, each with its introduction and its lessons, part by part (`topics` in its yaml). Planned lessons are
 // named, not linked; scripts/learn/progress.ts says which are to see, started, seen or completed. A lesson's title goes
 // to its page and comes back (data-lesson-title, scripts/learn/course-passage.ts). Lesson 0 is the course's introduction.
 // The same lessons are also a map (CourseMap.astro): scripts/learn/map/course-map.ts shows one or the other.
@@ -43,34 +43,48 @@ const title = { it: `${name.it} | Matteo Sonaglioni`, en: `${name.en} | Matteo S
             <h2 id={`course-${course.id}`}><Localized {...named(course.title)} /></h2>
             <Localized as="p" {...course.description} />
           </div>
-          <ol>
+          <div class="lessons">
             {course.intro && (
-              <li class="lesson" data-pressed-whole data-row={course.intro.id}>
-                <span class="n">0</span>
-                <div>
-                  <h3 data-says><a href={course.intro.url} data-lesson-title={course.intro.id}><Localized {...named(course.intro.title)} /></a></h3>
-                  <Localized as="p" {...learn("intro.summary")} />
-                  <p class="facts"><Marks lesson={course.intro.id} version={1} words="read" /></p>
-                </div>
-              </li>
+              <ol>
+                <li class="lesson" data-pressed-whole data-row={course.intro.id}>
+                  <span class="n">0</span>
+                  <div>
+                    <h3 class="name" data-says><a href={course.intro.url} data-lesson-title={course.intro.id}><Localized {...named(course.intro.title)} /></a></h3>
+                    <Localized as="p" {...learn("intro.summary")} />
+                    <p class="facts"><Marks lesson={course.intro.id} version={1} words="read" /></p>
+                  </div>
+                </li>
+              </ol>
             )}
-            {course.lessons.map((lesson) => (
-              <li class:list={["lesson", { planned: !lesson.url }]} data-pressed-whole data-row={lesson.id}>
-                <span class="n">{lesson.number}</span>
-                <div>
-                  <h3 data-says>{lesson.url ? <a href={lesson.url} data-lesson-title={lesson.id}><Localized {...named(lesson.title)} /></a> : <Localized {...named(lesson.title)} />}</h3>
-                  <div data-says><Localized as="p" {...lesson.summary} /></div>
-                  <p class="found" data-found hidden><Localized {...learn("filter.found")} /> <span data-found-words></span></p>
-                  <p class="facts">
-                    {!lesson.url && <Localized {...learn("planned")} />}
-                    {lesson.url && <span>{lesson.minutes} <Localized {...learn("minutes")} /></span>}
-                    {lesson.status === "draft" && <Localized {...learn("draft")} />}
-                    {lesson.url && <Marks lesson={lesson.id} version={lesson.version!} of={lesson.exercises} />}
-                  </p>
+            {(course.topics.length ? course.topics : [{ title: null, lessons: course.lessons }]).map(({ title, lessons }) => {
+              const Name = title ? "h4" : "h3";
+              return (
+                <div class:list={["topic", { later: !lessons.length }]} data-topic>
+                  {title && <h3 class="part"><span data-part><Localized {...named(title)} /></span>{!lessons.length && <span class="when"><Localized {...learn("planned")} /></span>}</h3>}
+                  {lessons.length > 0 && (
+                    <ol>
+                      {lessons.map((lesson) => (
+                        <li class:list={["lesson", { planned: !lesson.url }]} data-pressed-whole data-row={lesson.id}>
+                          <span class="n">{lesson.number}</span>
+                          <div>
+                            <Name class="name" data-says>{lesson.url ? <a href={lesson.url} data-lesson-title={lesson.id}><Localized {...named(lesson.title)} /></a> : <Localized {...named(lesson.title)} />}</Name>
+                            <div data-says><Localized as="p" {...lesson.summary} /></div>
+                            <p class="found" data-found hidden><Localized {...learn("filter.found")} /> <span data-found-words></span></p>
+                            <p class="facts">
+                              {!lesson.url && <Localized {...learn("planned")} />}
+                              {lesson.url && <span>{lesson.minutes} <Localized {...learn("minutes")} /></span>}
+                              {lesson.status === "draft" && <Localized {...learn("draft")} />}
+                              {lesson.url && <Marks lesson={lesson.id} version={lesson.version!} of={lesson.exercises} />}
+                            </p>
+                          </div>
+                        </li>
+                      ))}
+                    </ol>
+                  )}
                 </div>
-              </li>
-            ))}
-          </ol>
+              );
+            })}
+          </div>
         </section>
       ))
     }
@@ -177,6 +191,7 @@ const title = { it: `${name.it} | Matteo Sonaglioni`, en: `${name.en} | Matteo S
     outline-offset: 2px;
   }
   .course[hidden],
+  .topic[hidden],
   .lesson[hidden],
   .lesson .found[hidden] {
     display: none;
@@ -206,6 +221,32 @@ const title = { it: `${name.it} | Matteo Sonaglioni`, en: `${name.en} | Matteo S
     padding: 0;
     list-style: none;
   }
+  /* A part of the course: a line and a title over its lessons. */
+  .part {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 1.25rem;
+    margin: 0;
+    padding: 0.75rem 0 0.5rem;
+    border-top: 1px solid var(--foreground);
+    font-size: 1.0625rem;
+    font-weight: 400;
+  }
+  .topic {
+    margin-top: 1.25rem;
+  }
+  .topic:first-child {
+    margin-top: 0;
+  }
+  .later .part {
+    border-top-color: var(--line);
+    color: var(--muted);
+  }
+  .when {
+    font-size: 0.9375rem;
+  }
   .lesson {
     position: relative;
     display: grid;
@@ -221,21 +262,21 @@ const title = { it: `${name.it} | Matteo Sonaglioni`, en: `${name.en} | Matteo S
     font-size: 1.1875rem;
     font-variant-numeric: tabular-nums;
   }
-  h3 {
+  .name {
     margin: 0 0 0.25rem;
     font-size: 1.1875rem;
     font-weight: 700;
   }
   /* The whole row is the link. */
-  h3 a::after {
+  .name a::after {
     content: "";
     position: absolute;
     inset: 0;
   }
-  h3 a:focus-visible {
+  .name a:focus-visible {
     outline: none;
   }
-  h3 a:focus-visible::after {
+  .name a:focus-visible::after {
     outline: 2px solid var(--accent);
     outline-offset: -2px;
   }
@@ -261,7 +302,7 @@ const title = { it: `${name.it} | Matteo Sonaglioni`, en: `${name.en} | Matteo S
       content: none;
     }
   }
-  .lesson:hover h3 a {
+  .lesson:hover .name a {
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 4px;
@@ -270,7 +311,7 @@ const title = { it: `${name.it} | Matteo Sonaglioni`, en: `${name.en} | Matteo S
     max-width: 60ch;
     margin: 0;
   }
-  .planned h3 {
+  .planned .name {
     font-weight: 400;
   }
   .planned,
@@ -290,7 +331,8 @@ const title = { it: `${name.it} | Matteo Sonaglioni`, en: `${name.en} | Matteo S
       grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
       gap: 0 4rem;
     }
-    .lesson:first-child {
+    .lessons > ol:first-child .lesson,
+    .topic:first-child .lesson:first-child {
       padding-top: 0.25rem;
     }
   }

@@ -107,6 +107,17 @@ intro:
     it: "Dalla prima lezione, in ordine. Prima conviene aver letto nei Fondamenti «Che cos’è un modello» e «Valutare un modello»: qui si danno per noti."
     en: "From the first lesson, in order. It is best to have read “What a model is” and “Evaluating a model” in the Foundations first: here they are taken as known."
 position: 3
+topics: # the parts of the course in the index: each from its first lesson; without "from", still to come
+  - title: { it: "Prevedere un numero", en: "Predicting a number" }
+    from: regressione-lineare
+  - title: { it: "Alberi e insiemi di modelli", en: "Trees and sets of models" }
+    from: albero-decisionale
+  - title: { it: "Scegliere una classe", en: "Choosing a class" }
+    from: naive-bayes
+  - title: { it: "Trovare gruppi", en: "Finding groups" }
+    from: k-means
+  - title: { it: "Ridurre e scoprire", en: "Reducing and discovering" }
+  - title: { it: "Scegliere e spiegare", en: "Choosing and explaining" }
 lessons:
   - regressione-lineare
   - discesa-del-gradiente

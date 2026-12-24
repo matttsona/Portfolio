@@ -57,6 +57,11 @@ intro:
     it: "Dalla prima lezione. Se non l’hai già fatto, leggi prima «Che cos’è un modello», nei Fondamenti: serve per vedere la differenza fra imparare una regola e riceverla."
     en: "From the first lesson. If you have not done so yet, read “What a model is” in the Foundations first: it helps to see the difference between learning a rule and being given one."
 position: 2
+topics: # the parts of the course in the index: each from its first lesson; without "from", still to come
+  - title: { it: "Logica e regole", en: "Logic and rules" }
+    from: fatti-e-regole
+  - title: { it: "Ricerca e ottimizzazione", en: "Search and optimisation" }
+    from: ricerca
 lessons:
   - fatti-e-regole
   - ricerca

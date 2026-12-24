@@ -6,7 +6,7 @@ import type { PageFeature } from "../../page-features";
 import { keepScroll } from "../../scroll-memory";
 import { glideTo } from "../../smooth-scroll";
 import { loadProgress, loadSolved, stateOf } from "../progress-store";
-import { fit, namesWithRoom, reveal, within, zoom, type Box, type View } from "./geometry";
+import { fit, placeNames, reveal, within, zoom, type View } from "./geometry";
 import { forgetPoint, leaveForPoint } from "./map-return";
 import { createSphere } from "./sphere";
 import { createViewChange } from "./view-change";
@@ -48,7 +48,7 @@ export function mountCourseMap(root: HTMLElement): PageFeature {
   const map = one("[data-map]"), stage = one("[data-stage]"), ground = one("[data-ground]"), list = one("[data-list]"), views = one("[data-views]"), why = one("[data-why]");
   const lines = one<SVGGElement>("[data-links]"), links = every<SVGGElement>("[data-link]"), panels = every("[data-panel-of]"), controls = one("[data-zoom]");
   const pair = (written: string) => written.split(" ").map(Number);
-  const nodes = every("[data-node]").map((element) => ({ element, id: element.dataset.node!, x: 0, y: 0, name: element.querySelector<HTMLElement>("[data-name]")!, ties: 0, width: 0, height: 0 }));
+  const nodes = every("[data-node]").map((element) => ({ element, id: element.dataset.node!, x: 0, y: 0, name: element.querySelector<HTMLElement>("[data-name]")!, ties: 0, width: 0, height: 0, short: { width: 0, height: 0 } }));
   let world = { width: 1, height: 1 }, layout = "";
   const nodeOf = new Map(nodes.map((node) => [node.id, node]));
   for (const { dataset } of links) for (const id of [dataset.link!, dataset.to!]) nodeOf.get(id)!.ties++;
@@ -69,6 +69,13 @@ export function mountCourseMap(root: HTMLElement): PageFeature {
   }
 
   // ---- The map ----
+  /** How much room each name takes, whole and in short. (Read all together, not one after a change to the other.) */
+  function sizeNames(): void {
+    for (const { element } of nodes) element.toggleAttribute("data-short", true);
+    for (const node of nodes) node.short = { width: node.name.offsetWidth, height: node.name.offsetHeight };
+    for (const { element } of nodes) element.removeAttribute("data-short");
+    for (const node of nodes) Object.assign(node, { width: node.name.offsetWidth, height: node.name.offsetHeight });
+  }
   /** The one of the two maps that fills this stage better. */
   function arrange(): void {
     const which = stage.clientWidth < stage.clientHeight ? "tall" : "wide";
@@ -86,24 +93,27 @@ export function mountCourseMap(root: HTMLElement): PageFeature {
   const on = (node: { x: number; y: number }) => ({ x: view.x + node.x * view.k, y: view.y + node.y * view.k });
   function draw(): void {
     lines.setAttribute("transform", `translate(${view.x} ${view.y}) scale(${view.k})`);
-    const names: Box[] = [], marks: Box[] = [];
     const room = stage.clientWidth;
-    for (const { element, name, x, y, width, height } of nodes) {
-      const at = on({ x, y });
-      const now = change.at(element.dataset.node!, at);
+    const names = nodes.map(({ element, x, y, width, height, short }) => {
+      const at = on({ x, y }), now = change.at(element.dataset.node!, at);
       element.style.transform = `translate(${now.x.toFixed(1)}px, ${now.y.toFixed(1)}px)`;
       element.style.opacity = now.there < 1 ? now.there.toFixed(2) : "";
-      marks.push({ left: at.x - 16, right: at.x + 16, top: at.y - 16, bottom: at.y + 16 });
       // A name near the side of the stage leans in, as long as it stays under its mark.
-      const lean = Math.max(0, 4 - at.x + width / 2) - Math.max(0, at.x + width / 2 - room + 4), aside = Math.max(16 - width / 2, Math.min(width / 2 - 16, lean));
-      name.style.setProperty("--aside", `${aside.toFixed(1)}px`);
-      names.push({ left: at.x + aside - width / 2, right: at.x + aside + width / 2, top: at.y + 18, bottom: at.y + 18 + height });
-    }
+      const lean = Math.max(0, 4 - at.x + width / 2) - Math.max(0, at.x + width / 2 - room + 4);
+      return { ...at, width, height, short, lean: Math.max(16 - width / 2, Math.min(width / 2 - 16, lean)) };
+    });
     // (Nor under the buttons.)
-    if (!controls.hidden) marks.push({ left: controls.offsetLeft, right: controls.offsetLeft + controls.offsetWidth, top: controls.offsetTop, bottom: controls.offsetTop + controls.offsetHeight });
+    const buttons = controls.hidden ? [] : [{ left: controls.offsetLeft, right: controls.offsetLeft + controls.offsetWidth, top: controls.offsetTop, bottom: controls.offsetTop + controls.offsetHeight }];
     const first = ({ id, element, ties }: (typeof nodes)[number]) => (id === chosen ? 1000 : "near" in element.dataset ? 100 : 0) + ties;
-    const shown = namesWithRoom(names, marks, nodes.map((_, i) => i).filter((i) => !("out" in nodes[i].element.dataset)).sort((a, b) => first(nodes[b]) - first(nodes[a]) || a - b));
-    nodes.forEach(({ id, element }, i) => element.toggleAttribute("data-quiet", id !== chosen && !shown.has(i)));
+    const order = nodes.map((_, i) => i).filter((i) => !("out" in nodes[i].element.dataset)).sort((a, b) => first(nodes[b]) - first(nodes[a]) || a - b);
+    const placed = placeNames(names, buttons, order, size(), order.filter((i) => first(nodes[i]) >= 100).length);
+    nodes.forEach(({ id, element, name }, i) => {
+      const place = placed.get(i) ?? { x: names[i].lean, y: 0, short: false };
+      name.style.setProperty("--aside", `${place.x.toFixed(1)}px`);
+      name.style.setProperty("--rise", `${place.y.toFixed(1)}px`);
+      element.toggleAttribute("data-short", place.short);
+      element.toggleAttribute("data-quiet", id !== chosen && !placed.has(i));
+    });
   }
   const change = createViewChange({ root, list, map, stage }, draw);
   function look(to: View, seconds = 0.5): void {
@@ -117,7 +127,7 @@ export function mountCourseMap(root: HTMLElement): PageFeature {
   function measure(): void {
     if (map.hidden || !stage.clientWidth) return;
     arrange();
-    for (const node of nodes) Object.assign(node, { width: node.name.offsetWidth, height: node.name.offsetHeight });
+    sizeNames();
     gsap.killTweensOf(view);
     Object.assign(view, whole ? fit(world, size()) : within(view, world, size()));
     const node = chosen && nodeOf.get(chosen);
@@ -161,7 +171,7 @@ export function mountCourseMap(root: HTMLElement): PageFeature {
     }
     showPanel(id ?? "");
     // (The names in bold are wider.)
-    for (const node of nodes) Object.assign(node, { width: node.name.offsetWidth, height: node.name.offsetHeight });
+    sizeNames();
     draw();
   }
   /** Chosen from beside the map, or with the keyboard: it comes in sight. */
@@ -294,7 +304,7 @@ export function mountCourseMap(root: HTMLElement): PageFeature {
       for (const other of links) other.toggleAttribute("data-touched", other === link);
       const names = [from!, to!].map((id) => {
         const strong = document.createElement("strong");
-        strong.append(...[...nodeOf.get(id)!.name.childNodes].map((child) => child.cloneNode(true)));
+        strong.append(...[...nodeOf.get(id)!.name.querySelector("[data-whole]")!.childNodes].map((child) => child.cloneNode(true)));
         return strong;
       });
       const words = root.querySelector(`[data-panel-of="${to}"] [data-why-of="${from}"]`)!;

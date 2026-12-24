@@ -278,6 +278,32 @@ test("search: titles and words, in the list and on the map", async ({ page }) =>
   await expect(rows(page)).toHaveCount(all);
 });
 
+test("the parts of a course: over their lessons, found by the search, those still to come only in the whole list", async ({ page }) => {
+  await open(page, false);
+  const first = page.locator('[data-course="fondamenti"]'), parts = first.locator(".part:visible");
+  await expect(parts).toHaveText(["Modelli ed errori", "La matematica che serve", /^Teoria dell’apprendimento\s*in arrivo$/, /^I dati\s*in arrivo$/], { useInnerText: true });
+  await expect(first.locator("[data-topic]").first().locator("li.lesson")).toHaveCount(4);
+  await page.locator("[data-search]").fill("matematica");
+  await expect(parts).toHaveText(["La matematica che serve"], { useInnerText: true });
+  await expect(rows(page)).toHaveCount(await first.locator("[data-topic]").nth(1).locator("li.lesson").count());
+  await page.locator("[data-clear]").click();
+  await expect(parts).toHaveCount(4);
+});
+
+test("on a wide stage every lesson has its name, clear of the others and of their marks", async ({ page, isMobile }) => {
+  test.skip(isMobile, "On a phone there is room for some of them: the others come with the zoom.");
+  await page.setViewportSize({ width: 1700, height: 1010 });
+  await open(page);
+  await expect(page.locator("[data-node][data-quiet]")).toHaveCount(0);
+  expect(await page.locator("[data-node]").evaluateAll((all) => {
+    const names = all.map((node) => node.querySelector("[data-name]")!.getBoundingClientRect()), marks = all.map((node) => node.querySelector(".course-mark")!.getBoundingClientRect());
+    const meet = (a: DOMRect, b: DOMRect) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+    return all.flatMap((node, i) => (names.some((name, j) => j !== i && meet(name, names[i])) || marks.some((mark, j) => j !== i && meet(mark, names[i])) ? [(node as HTMLElement).dataset.node] : []));
+  })).toEqual([]);
+  // The whole of a title said in short: beside the map, and for who does not see it.
+  await expect(node(page, "bias-e-varianza")).toHaveAccessibleName(/^Bias e varianza: da dove viene l’errore/);
+});
+
 test("filters: by course and by progress, kept on the way to a lesson and back", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("portfolio-learn", JSON.stringify({ ricerca: 99 })));
   await open(page, false);

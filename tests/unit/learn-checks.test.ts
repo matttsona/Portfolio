@@ -27,6 +27,22 @@ const choice = (id: string, options: string) => `<Exercise id="${id}" kind="choi
 const cases: [name: string, change: (raw: RawLearn) => void, expected: string[]][] = [
   ["the sample is valid", () => {}, []],
 
+  // Its parts
+  [
+    "parts in the order of the lessons, one of them still to come",
+    (raw) => edit(raw, "courses", "base", { topics: [{ title: both("a"), from: "model" }, { title: both("b") }, { title: both("c"), from: "tree" }] }),
+    [],
+  ],
+  [
+    "a part from a lesson of another course, one out of order, and a lesson in none",
+    (raw) => edit(raw, "courses", "base", { topics: [{ title: both("a"), from: "tree" }, { title: both("b"), from: "error" }, { title: both("c"), from: "image" }] }),
+    [
+      'courses/base.yaml · topics · "error" comes before the part above it: put the parts in the order of the lessons',
+      'courses/base.yaml · topics · "image" is not a lesson of this course: correct the id',
+      'courses/base.yaml · topics · "model" is in no part: start the first one from it',
+    ],
+  ],
+
   // The introduction of a course
   [
     "an introduction that names every published lesson once (a planned one may wait)",

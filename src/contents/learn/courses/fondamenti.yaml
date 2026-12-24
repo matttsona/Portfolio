@@ -83,6 +83,13 @@ intro:
     it: "Dalla prima lezione, in ordine. Non serve saper programmare: bastano le quattro operazioni e le percentuali. Il resto si spiega quando serve."
     en: "From the first lesson, in order. You do not need to know how to program: the four operations and percentages are enough. The rest is explained when it is needed."
 position: 1
+topics: # the parts of the course in the index: each from its first lesson; without "from", still to come
+  - title: { it: "Modelli ed errori", en: "Models and errors" }
+    from: che-cos-e-un-modello
+  - title: { it: "La matematica che serve", en: "The maths you need" }
+    from: vettori-e-matrici
+  - title: { it: "Teoria dell’apprendimento", en: "Learning theory" }
+  - title: { it: "I dati", en: "The data" }
 lessons:
   - che-cos-e-un-modello
   - valutare-un-modello

@@ -7,7 +7,7 @@ const GOES = 320, COMES = 260;
 /** px: from farther than this a row only comes the last part of the way. */
 const FAR = 160;
 
-/** `blocks`: what moves, the outer ones first (a course, then its rows, which go with it). `change` hides and shows them. */
+/** `blocks`: what moves, the outer ones first (a course, its parts, their rows: each goes with the one it is in). `change` hides and shows them. */
 export function moveRows(blocks: readonly HTMLElement[], change: () => void): void {
   if (calm.matches || !blocks.some((block) => block.getClientRects().length)) return change();
   const topOf = (block: HTMLElement) => (block.getClientRects().length ? block.getBoundingClientRect().top : null);
@@ -19,7 +19,7 @@ export function moveRows(blocks: readonly HTMLElement[], change: () => void): vo
   blocks.forEach((block, i) => {
     const [was, is] = [before[i], after[i]];
     if (is === null) return;
-    const outer = block.parentElement?.closest<HTMLElement>("[data-course]"), carried = (outer && moved.get(outer)) ?? 0;
+    const outer = block.parentElement?.closest<HTMLElement>("[data-topic], [data-course]"), carried = (outer && moved.get(outer)) ?? 0;
     const by = was === null ? 0 : Math.max(-FAR, Math.min(FAR, was - is)), own = by - carried;
     moved.set(block, by);
     if (is > innerHeight && (was === null || was > innerHeight)) return;

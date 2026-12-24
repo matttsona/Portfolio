@@ -251,6 +251,15 @@ test("a course may open with an introduction: a page of its own, with what each 
   assert.equal(build(draft, true).courses[0].intro!.groups.length, 2);
 });
 
+test("a course may be divided into parts: each lesson is in one, and a part may be still to come", () => {
+  const raw = sample(), base = raw.courses.find(({ id }) => id === "base")!;
+  Object.assign(base.data as object, { topics: [{ title: both("first"), from: "model" }, { title: both("later") }, { title: both("last"), from: "tree" }] });
+  const { courses, lesson } = buildCatalogue(raw, { drafts: false }), [{ topics }, vision] = courses;
+  assert.deepEqual(topics.map(({ title, lessons }) => [title.it, lessons.map(({ id }) => id)]), [["first", ["model", "error"]], ["later", []], ["last", ["tree"]]]);
+  assert.equal(lesson("error").topic?.it, "first");
+  assert.deepEqual([vision.topics, lesson("image").topic], [[], null]);
+});
+
 test("nothing to read, no introduction", () => {
   const { courses } = build((raw) => {
     raw.courses.push(course("later", 4, ["idea"], { intro: intro({ idea: both("a") }) }));
