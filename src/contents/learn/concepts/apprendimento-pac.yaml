@@ -1,0 +1,7 @@
+name:
+  it: Apprendimento PAC
+  en: PAC learning
+reminder:
+  it: "Probabilmente, approssimativamente corretto: con abbastanza esempi, quasi sempre, l’errore del modello scelto è vicino al migliore possibile. Quanto vicino e quasi quanto sempre lo decidi prima."
+  en: "Probably approximately correct: with enough examples, almost always, the error of the model chosen is close to the best possible. How close, and how nearly always, you decide beforehand."
+home: imparare-dagli-esempi

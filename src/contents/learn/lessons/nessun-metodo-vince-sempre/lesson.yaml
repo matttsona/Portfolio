@@ -1,0 +1,12 @@
+title:
+  it: "Nessun metodo vince sempre: no free lunch"
+  en: "No method always wins: no free lunch"
+summary:
+  it: "Su tutti i mondi possibili ogni metodo sbaglia quanto gli altri. Un metodo funziona quando ciò che dà per vero somiglia al problema."
+  en: "Across all possible worlds every method is wrong as often as the others. A method works when what it takes for granted resembles the problem."
+status: planned
+explains:
+  - no-free-lunch
+  - bias-induttivo
+needs:
+  - imparare-dagli-esempi

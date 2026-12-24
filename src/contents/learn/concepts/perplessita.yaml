@@ -1,0 +1,7 @@
+name:
+  it: Perplessità
+  en: Perplexity
+reminder:
+  it: "Fra quante possibilità uguali è come se un modello stesse esitando: 2 elevato alla sua entropia incrociata in bit."
+  en: "Among how many equal possibilities a model is, in effect, hesitating: 2 raised to its cross-entropy in bits."
+home: entropia-e-informazione

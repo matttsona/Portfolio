@@ -2,6 +2,6 @@ name:
   it: Entropia
   en: Entropy
 reminder:
-  it: "Un’altra misura di quanto un gruppo è mescolato, in bit. Vale 0 se tutti hanno la stessa etichetta; con due etichette arriva a 1, quando sono metà e metà."
-  en: "Another measure of how mixed a group is, in bits. It is 0 when everyone has the same label; with two labels it reaches 1, when they are half and half."
-home: albero-decisionale
+  it: "Quanto sei incerto su quello che uscirà, in bit: la sorpresa media. Vale 0 se sai già la risposta; con due possibilità arriva a 1, quando sono metà e metà."
+  en: "How uncertain you are about what will come out, in bits: the average surprise. It is 0 if you already know the answer; with two possibilities it reaches 1, when they are half and half."
+home: entropia-e-informazione

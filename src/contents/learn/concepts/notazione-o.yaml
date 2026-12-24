@@ -1,0 +1,7 @@
+name:
+  it: Notazione O
+  en: Big O notation
+reminder:
+  it: "Un modo breve di dire come cresce un costo. O(n) vuol dire che, se i dati raddoppiano, il costo al massimo raddoppia, più o meno; con O(n²) diventa quattro volte tanto."
+  en: "A short way of saying how a cost grows. O(n) means that when the data double, the cost at most doubles, more or less; with O(n²) it becomes four times as much."
+home: quanto-costa-un-algoritmo

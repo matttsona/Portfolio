@@ -29,8 +29,8 @@ intro:
         it: "«Preciso al 99%». Su quali dati? E quanto farebbe chi risponde sempre allo stesso modo?"
         en: "“99% accurate”. On which data? And how well would someone do by always giving the same answer?"
   path:
-    it: "Nove lezioni, quattro domande. Tornano in tutti gli altri corsi."
-    en: "Nine lessons, four questions. They come back in all the other courses."
+    it: "Undici lezioni, quattro domande. Tornano in tutti gli altri corsi."
+    en: "Eleven lessons, four questions. They come back in all the other courses."
   groups:
     - title: { it: "Che cosa vuol dire imparare?", en: "What does learning mean?" }
       text:
@@ -79,6 +79,12 @@ intro:
         calibrazione:
           it: "Un modello si dice sicuro al 99%. Controllare se è vero, e correggerlo se esagera."
           en: "A model says it is 99% sure. Checking whether that is true, and correcting it if it overdoes it."
+        massima-verosimiglianza:
+          it: "Scegliere il modello che rende meno sorprendente quello che hai visto. È da qui che nascono i costi."
+          en: "Choosing the model that makes what you saw least surprising. This is where costs come from."
+        entropia-e-informazione:
+          it: "Misurare in bit quanto non sai, e quanto ti dice un indizio."
+          en: "Measuring in bits how much you do not know, and how much a clue tells you."
   start:
     it: "Dalla prima lezione, in ordine. Non serve saper programmare: bastano le quattro operazioni e le percentuali. Il resto si spiega quando serve."
     en: "From the first lesson, in order. You do not need to know how to program: the four operations and percentages are enough. The rest is explained when it is needed."
@@ -89,6 +95,7 @@ topics: # the parts of the course in the index: each from its first lesson; with
   - title: { it: "La matematica che serve", en: "The maths you need" }
     from: vettori-e-matrici
   - title: { it: "Teoria dell’apprendimento", en: "Learning theory" }
+    from: imparare-dagli-esempi
   - title: { it: "I dati", en: "The data" }
 lessons:
   - che-cos-e-un-modello
@@ -100,3 +107,9 @@ lessons:
   - distribuzioni
   - probabilita-e-bayes
   - calibrazione
+  - massima-verosimiglianza
+  - entropia-e-informazione
+  - imparare-dagli-esempi
+  - dimensione-vc
+  - nessun-metodo-vince-sempre
+  - quanto-costa-un-algoritmo

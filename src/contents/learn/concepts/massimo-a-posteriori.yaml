@@ -1,0 +1,7 @@
+name:
+  it: Massimo a posteriori
+  en: Maximum a posteriori
+reminder:
+  it: "Come la massima verosimiglianza, ma contando anche quanto un valore era credibile prima dei dati. In breve MAP."
+  en: "Like maximum likelihood, but also counting how credible a value was before the data. MAP for short."
+home: massima-verosimiglianza

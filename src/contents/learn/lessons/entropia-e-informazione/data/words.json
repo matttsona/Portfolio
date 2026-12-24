@@ -1,0 +1,40 @@
+{
+  "source": "https://doi.org/10.24432/C5CC84",
+  "licence": "CC BY 4.0",
+  "title": "SMS Spam Collection v.1",
+  "authors": "Tiago Almeida, José María Gómez Hidalgo (2011), UCI Machine Learning Repository",
+  "paper": "https://doi.org/10.1145/2034691.2034742",
+  "checked": "2026-12-23",
+  "sha256": "7d039a24a6083ed9ef0f806ebad56bbb976e3aeb8de05669173bfdc4996c239d",
+  "kept": "The counts of the lesson Naive Bayes: of its 4070 messages learnt from, how many spam and how many good ones there are, and how many of each hold these six words. No text of a message is kept.",
+  "learnt": [
+    476,
+    3594
+  ],
+  "words": {
+    "call": [
+      190,
+      137
+    ],
+    "claim": [
+      65,
+      0
+    ],
+    "txt": [
+      95,
+      13
+    ],
+    "free": [
+      113,
+      41
+    ],
+    "i": [
+      33,
+      1512
+    ],
+    "you": [
+      148,
+      1014
+    ]
+  }
+}

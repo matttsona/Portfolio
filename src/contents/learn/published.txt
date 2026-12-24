@@ -27,3 +27,5 @@
 /learn/ai/fondamenti/derivate-e-gradienti
 /learn/ai/fondamenti/distribuzioni
 /learn/ai/fondamenti/calibrazione
+/learn/ai/fondamenti/massima-verosimiglianza
+/learn/ai/fondamenti/entropia-e-informazione

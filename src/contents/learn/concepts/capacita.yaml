@@ -1,0 +1,7 @@
+name:
+  it: Capacità di un modello
+  en: Model capacity
+reminder:
+  it: "Quanti comportamenti diversi un tipo di modello può prendere. Più ne ha, più cose può imparare, e più esempi gli servono per non imparare il caso."
+  en: "How many different behaviours a kind of model can take. The more it has, the more it can learn, and the more examples it needs so as not to learn chance."
+home: dimensione-vc

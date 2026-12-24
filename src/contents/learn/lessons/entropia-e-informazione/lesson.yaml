@@ -1,0 +1,34 @@
+title:
+  it: Entropia e informazione
+  en: Entropy and information
+summary:
+  it: Misurare in bit quanto non sai, quanto sorprende un fatto e quanto ti dice un indizio. Con le stesse idee si comprime un testo e si addestra un modello.
+  en: Measuring in bits how much you do not know, how surprising a fact is and how much a clue tells you. The same ideas compress a text and train a model.
+status: published
+version: 1
+minutes: 40
+explains:
+  - contenuto-informativo
+  - bit
+  - entropia
+  - codifica-di-huffman
+  - divergenza-kl
+  - informazione-mutua
+  - perplessita
+needs:
+  - probabilita-e-bayes
+  - massima-verosimiglianza
+sources:
+  - title: "A Mathematical Theory of Communication (Shannon, 1948)"
+    url: https://doi.org/10.1002/j.1538-7305.1948.tb01338.x
+    kind: paper
+    checked: 2026-12-24
+  - title: "A Method for the Construction of Minimum-Redundancy Codes (Huffman, 1952)"
+    url: https://doi.org/10.1109/JRPROC.1952.273898
+    kind: paper
+    checked: 2026-12-24
+  - title: "SMS Spam Collection (Almeida, Hidalgo), UCI Machine Learning Repository"
+    url: https://doi.org/10.24432/C5CC84
+    kind: dataset
+    checked: 2026-12-24
+checked: 2026-12-24

@@ -1,0 +1,322 @@
+import model from "./model.ts?raw";
+
+You toss a drawing pin and look at how it lands: with its point up, or leaning on its side. How likely is it to land point up? It is not a coin, and there is no reason to think of 50%. The only way to know is to toss it. In this lesson you learn the criterion that turns some tosses into a number, and it is the same one used to train a large share of models.
+
+## Turn the knob
+
+Ten tosses, made up for the lesson, went like this: up, up, down, up, up, up, down, up, up, down. Seven times up, three times down.
+
+Imagine a knob that sets the <Concept id="probabilita">probability</Concept> of “up”. The tosses are already made and do not change. All you can ask, for each position of the knob, is this: if it were here, how often would exactly these ten tosses come out?
+
+With the knob at 50% you multiply 0.5 by itself ten times, once for each toss: it makes 0.00098, about 10 times in 10,000.
+
+<Demo id="manopola" title="How surprising are these tosses?" manual>
+Move the knob. Every position you try leaves a mark: after a while you see a curve.
+</Demo>
+
+<Exercise id="top" kind="goal" demo="manopola" goal="top">
+Find the position where these ten tosses are least surprising.
+
+  <p slot="explain">It is 70%: they come out 22.2 times in 10,000, more than at any other position. It is also the share you saw, 7 out of 10. That is no accident.</p>
+</Exercise>
+
+The numbers are small even at the best point, and that is normal: there are 1024 possible sequences, and this is only one of them. What counts is the comparison between one position and another.
+
+## A name for each direction
+
+What you have calculated is called <Concept id="verosimiglianza">likelihood</Concept>. You have already met it in <Concept id="teorema-di-bayes">Bayes’ theorem</Concept>: it is how easy it is to see the data, if a certain answer is the true one.
+
+The calculation is the same as for a probability, but you look at it from the opposite direction.
+
+- With probability the knob is fixed, and you ask which tosses will come out.
+- With likelihood the tosses are fixed, and you ask which knob position explains them best.
+
+Choosing the value that makes the likelihood largest is called <Term id="massima-verosimiglianza">maximum likelihood</Term>. In programs you often find it as “MLE”, for maximum likelihood estimation.
+
+<Exercise
+  id="meaning" kind="choice"
+  options={[
+    { id: "chance", text: "There is a 0.22% probability that the knob is at 70%", why: "This is the probability of the knob, given the tosses. It is the opposite direction, and to get it you also need to know how much you believed it before." },
+    { id: "tosses", text: "If the knob is at 70%, these tosses come out 0.22 times in 100", right: true },
+    { id: "bad", text: "70% is a terrible explanation, because 0.0022 is almost zero", why: "It is small at every position. With 50% it is 0.00098: less than half." },
+  ]}
+>
+The likelihood of 70% is 0.0022. What does that mean?
+
+  <p slot="explain">Likelihood is about the data, not about the knob. Added up over all the positions it does not even make 1, so it is not a probability distribution.</p>
+</Exercise>
+
+## Adding instead of multiplying
+
+Ten tosses give a small number. What about a thousand? Each toss multiplies by a number smaller than 1, and the product keeps shrinking.
+
+<Demo id="prodotto" title="A product that disappears">
+The same ten tosses, repeated many times, with the knob at 70%. Go forward and see what becomes of the product.
+</Demo>
+
+At some point, after about 1200 tosses, the product is so small that the computer writes it as 0. From there on all the positions of the knob look the same.
+
+The remedy is the <Concept id="logaritmo-naturale">natural logarithm</Concept>, written ln. It has two qualities, and here we need both.
+
+- It turns products into sums: ln(a × b) = ln a + ln b. The sum of a thousand ordinary numbers is still an ordinary number.
+- It does not change the ranking: if one number is larger than another, so is its logarithm. The top stays in the same place.
+
+The result is called the <Term id="log-verosimiglianza">log-likelihood</Term>. With the knob at 70% every “up” is worth ln 0.7 = −0.357 and every “down” ln 0.3 = −1.204. In all, 7 × (−0.357) + 3 × (−1.204) = −6.11.
+
+It is negative, because the logarithm of a number between 0 and 1 is negative. The closer to zero, the better.
+
+<Exercise id="half" kind="number" answer={-6.93} tolerance={0.04}>
+What is the log-likelihood of the same ten tosses with the knob at 50%? The natural logarithm of 0.5 is −0.693.
+
+  <p slot="explain">Ten tosses, all with the same logarithm: 10 × (−0.693) = −6.93. It is further from zero than −6.11, so 70% still wins.</p>
+</Exercise>
+
+<Formula
+  words="The log-likelihood of a value is the sum, over all the data, of the logarithm of the probability that this value gives to each piece of data."
+  legend={[
+    { symbol: "log", sign: "ℓ(p)", text: "the log-likelihood of position p" },
+    { symbol: "value", sign: "x", text: "a piece of data, here a toss; the i says which" },
+    { symbol: "chance", sign: "P(x | p)", text: "the probability of that piece of data, if the knob is at p" },
+  ]}
+>
+  <math display="block"><mrow data-symbol="log"><mi>ℓ</mi><mo>(</mo><mi>p</mi><mo>)</mo></mrow><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><mi>ln</mi><mrow data-symbol="chance"><mi>P</mi><mo>(</mo><mrow data-symbol="value"><msub><mi>x</mi><mi>i</mi></msub></mrow><mo>|</mo><mi>p</mi><mo>)</mo></mrow></math>
+</Formula>
+
+In TypeScript the tosses are a list: 1 means up, 0 means down.
+
+<CodePanel
+  demo="codice" title="The tosses" source={model} region="values"
+  params={[{ name: "tosses", least: 2, most: 20, min: 0, max: 1, whole: true, label: "The tosses", hint: "tosses needs from 2 to 20 digits, 1 or 0, separated by commas." }]}
+/>
+
+<CodePanel demo="codice" title="The log-likelihood" source={model} region="sum" symbols={{ toss: "value", sum: "log" }} />
+
+<CodePanel demo="codice" title="Looking for the top" source={model} region="best" />
+
+- `toss === 1 ? p : 1 - p` reads: if the toss is 1 take `p`, otherwise `1 - p`.
+- `Math.log` is the natural logarithm.
+- `best` tries all the whole percentages from 1 to 99 and keeps the best one. It is the simplest way to find a top: looking everywhere.
+
+<Demo id="codice" title="Your own tosses" manual>
+Change the tosses in the box above. The dashed line marks the best position.
+</Demo>
+
+<Exercise id="quarter" kind="goal" demo="codice" goal="quarter">
+Write some tosses for which the best position is 25%.
+
+  <p slot="explain">For example 1, 0, 0, 0. Any list with one “up” every four tosses will do, in whatever order: only the totals count for where the top is.</p>
+</Exercise>
+
+So with this model there is no need to search: the top is always the share you saw. With larger models there is often no such shortcut, and you climb one step at a time. That is <Concept id="discesa-del-gradiente">gradient descent</Concept>, applied to the log-likelihood with its sign changed.
+
+## How narrow the top is
+
+Seven out of ten and seventy out of a hundred have their top in the same place. But they do not say the same thing.
+
+<Demo id="cima" title="Same share, more tosses" manual>
+The curve is the likelihood, divided by its highest value. The shading covers the plausible positions: those that reach at least a seventh of the top.
+</Demo>
+
+<Exercise id="narrow" kind="goal" demo="cima" goal="narrow">
+How many tosses does it take for the plausible positions to fit in less than 10 points?
+
+  <p slot="explain">With 640 tosses they go from 66% to 73%. With 160 they still go from 63% to 77%.</p>
+</Exercise>
+
+With 10 tosses almost everything is plausible, from 39% to 92%, a balanced coin included. At each step there are four times as many tosses, and the width roughly halves: it is the rule of the <Concept id="errore-standard">standard error</Concept>.
+
+The “seventh” is not picked at random. If you repeated the experiment many times, a range built this way would contain the true position about 95 times in 100. With very few tosses the rule is less precise.
+
+## Two knobs
+
+The same criterion works for any model that gives the data a probability. Take the flippers of 151 Adelie penguins. You want to describe them with a <Concept id="gaussiana">Gaussian</Concept>, which has two knobs: where the centre is and how wide it is.
+
+For a measure such as a length you use the height of the bell curve at that point, in place of the probability. A bell curve is plausible if it is high where there are many penguins.
+
+<Demo id="campana" title="The most plausible bell curve" manual>
+Move the centre and the width. Below you find the mean log-likelihood: the total divided by 151.
+</Demo>
+
+<Exercise id="bell" kind="goal" demo="campana" goal="fit">
+Find the bell curve for which the number is highest.
+
+  <p slot="explain">Centre 190 and width 6.5, with −3.294. If the bell is too narrow, the penguins at the sides become almost impossible. If it is too wide, it wastes height where there is nobody.</p>
+</Exercise>
+
+You already know the two numbers: they are the <Concept id="media">mean</Concept> and the <Concept id="deviazione-standard">standard deviation</Concept> of the flippers. So far they were two handy ways to sum up some values. Now they have one more reason to exist: they are the knobs of the most plausible bell curve.
+
+## Where costs come from
+
+Training a model means making a cost small. But who decides which one? Very often the cost is the log-likelihood with its sign changed: making it large and making its opposite small are the same thing.
+
+| The model says | What is assumed | The cost that comes out |
+| --- | --- | --- |
+| The probability of a yes | Each answer is a toss, with its own knob | <Concept id="entropia-incrociata">Cross-entropy</Concept> |
+| A number | The errors follow a bell curve, equally wide everywhere | <Concept id="minimi-quadrati">Least squares</Concept> |
+
+You can see the second row in the formula of the bell curve. The logarithm of its height is a fixed number minus the square of the distance from the centre, divided by a constant. To make the sum of the logarithms large, you have to make the sum of the squares small.
+
+<Exercise
+  id="squares" kind="choice"
+  options={[
+    { id: "never", text: "That the line passes close to all the points", why: "That is what you would like to get, not what you assume about the errors." },
+    { id: "bell", text: "That the errors gather around zero like a bell curve, and huge ones are very rare", right: true },
+    { id: "zero", text: "That the errors are all the same", why: "A bell curve is made of different errors: many small ones, few large ones." },
+  ]}
+>
+You train a <Concept id="regressione-lineare">linear regression</Concept> with least squares. What are you assuming, in practice?
+
+  <p slot="explain">This is why an <Concept id="valore-anomalo">outlier</Concept> moves the line so much: for the bell curve it is almost impossible, and the model does all it can to explain it. If huge errors are common, a different cost is a better choice.</p>
+</Exercise>
+
+## When the data are few
+
+Three tosses, all up. Maximum likelihood answers 100%: the pin will never land on its side. It is the answer that makes the three tosses least surprising, and it is not a wise one.
+
+The criterion looks only at the data, and trusts them completely. If you know something before you start, you can tell it with some imaginary tosses, the same number on each side.
+
+<Demo id="pochi" title="A few imaginary tosses" manual>
+The dashed curve uses only the real tosses, the solid one the imaginary ones too. Add a few, then try with more real tosses.
+</Demo>
+
+<Exercise id="less" kind="goal" demo="pochi" goal="less">
+With the 3 real tosses, bring the answer below 70%.
+
+  <p slot="explain">3 imaginary tosses a side are enough: (3 + 3) / (3 + 6) = 66.7%. With 300 real tosses the same imaginary ones move the answer from 70% to 69.6%: when there are plenty of data, they do the talking.</p>
+</Exercise>
+
+The imaginary tosses are a <Concept id="a-priori">prior probability</Concept>: how much you believed in each position before looking. Multiplying it by the likelihood and taking the top is called <Term id="massimo-a-posteriori">maximum a posteriori</Term>, MAP for short.
+
+You have already used this idea in <Concept id="naive-bayes">Naive Bayes</Concept>, where one made-up case was added to every count. That was <Concept id="lisciamento">Laplace smoothing</Concept>.
+
+<Exercise id="word" kind="number" answer={4.5} tolerance={0.06} unit="%">
+A word appears in none of 20 spam messages. Add one imaginary message with the word and one without. What probability do you give it?
+
+  <p slot="explain">(0 + 1) / (20 + 2) = 1/22, about 4.5%. Without the two imaginary messages it would be 0, and at the first spam message with that word the model would call it impossible.</p>
+</Exercise>
+
+## Exercises
+
+<Exercise
+  id="compare" kind="choice"
+  options={[
+    { id: "b", text: "Yes, −118 is closer to zero", why: "One more knob cannot make the top lower: at worst you leave it where it is. Climbing on data already seen is not enough." },
+    { id: "test", text: "We cannot tell: it has to be measured on data that neither has seen", right: true },
+    { id: "a", text: "No, the model with fewer knobs is always better", why: "Sometimes the extra knobs are really needed. It has to be checked, not decided beforehand." },
+  ]}
+>
+On the same training data model A reaches a log-likelihood of −120. Model B contains A, has ten more knobs, and reaches −118. Is B better?
+
+  <p slot="explain">More knobs mean a top at least as high, even when what is learnt is noise. You compare on <Concept id="dati-di-test">test data</Concept>, or you make every knob pay, as the <Concept id="bic">BIC</Concept> does.</p>
+</Exercise>
+
+<Exercise
+  id="family" kind="choice"
+  options={[
+    { id: "true", text: "The true shape of the prices", why: "You decided the shape yourself, by choosing a bell curve. The criterion only set the knobs." },
+    { id: "least", text: "The least bad of the bell curves, which still describes the prices poorly", right: true },
+    { id: "error", text: "An error: the calculation cannot work", why: "The calculation works perfectly well and gives two numbers. That is the danger: nothing warns you." },
+  ]}
+>
+The prices of the Titanic tickets have a long tail on the right. You look for the most plausible bell curve all the same. What do you find?
+
+  <p slot="explain">Maximum likelihood chooses within the family you give it. If the family is wrong, it finds the best of the wrong models. It is always worth drawing the result over the data.</p>
+</Exercise>
+
+<Exercise
+  id="copies" kind="choice"
+  options={[
+    { id: "same", text: "Nothing: the top stays at 70%", why: "The top does, but there is more to the curve than its top. Look at how wide it is." },
+    { id: "sure", text: "The top stays at 70% but gets narrower: you think you are surer than you are", right: true },
+    { id: "up", text: "The top moves towards 100%", why: "The copies add “up” and “down” in the same proportion, so the share does not change." },
+  ]}
+>
+By mistake your 10 tosses end up in the file four times. What happens?
+
+  <p slot="explain">The criterion multiplies the probabilities of the data, as if each were independent of the others. Four copies look like 40 real tosses. With repeated or related data the position may be fine, but the confidence is false.</p>
+</Exercise>
+
+## In practice
+
+<InPractice checked="2026-12-24">
+
+<Library name="On the Mathematical Foundations of Theoretical Statistics" url="https://doi.org/10.1098/rsta.1922.0009" kind="founding" task="The criterion, with the name it still has today. Ronald Fisher, 1922.">
+
+Fisher separates probability from likelihood clearly for the first time. The idea of taking the value that makes the data most probable was older, but from here on it is a general method.
+
+</Library>
+
+<Library name="SciPy" url="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.rv_continuous.fit.html" kind="today" status="active" version="1.18" task="Finding the knobs of a known distribution, starting from the data.">
+
+Every distribution in `scipy.stats` that describes measures has a `fit` method, which uses maximum likelihood unless you ask for something else.
+
+</Library>
+
+<Library name="scikit-learn" url="https://scikit-learn.org/stable/modules/generated/sklearn.metrics.log_loss.html" kind="today" status="active" version="1.10" task="Judging the probabilities of a classifier.">
+
+`log_loss` is the mean log-likelihood with its sign changed. The lower, the better.
+
+</Library>
+
+The lesson’s two examples, in Python: the drawing pin, and a bell curve over the flippers of ten penguins.
+
+```python
+import numpy as np
+from scipy import stats
+from scipy.optimize import minimize_scalar
+
+tosses = np.array([1, 1, 0, 1, 1, 1, 0, 1, 1, 0])
+
+def cost(p):
+    return -np.log(np.where(tosses == 1, p, 1 - p)).sum()
+
+best = minimize_scalar(cost, bounds=(0.01, 0.99), method="bounded")
+print(best.x.round(3), -cost(0.7).round(2))    # 0.7 -6.11
+
+flippers = np.array([181, 186, 195, 193, 190, 181, 195, 182, 191, 198])
+center, spread = stats.norm.fit(flippers)
+print(center.round(1), spread.round(2), flippers.std().round(2))    # 189.2 6.0 6.0
+```
+
+The code does not run in this page. We ran it on 24 December 2026 with SciPy 1.18.1, NumPy 2.5.5 and Python 3.13. Libraries almost always look for a minimum, which is why `cost` has a minus sign.
+
+<Deepen title="Why the top is exactly the share">
+
+With k times “up” in n tosses, the log-likelihood is k ln p + (n − k) ln(1 − p). At the top the <Concept id="derivata">derivative</Concept> is zero.
+
+The derivative of ln p is 1/p, that of ln(1 − p) is −1/(1 − p). So k/p = (n − k)/(1 − p). Multiplying across: k − kp = np − kp, that is p = k/n. With 7 out of 10 it makes 0.7.
+
+</Deepen>
+
+<Deepen title="Imaginary tosses and regularization">
+
+In a regression the knobs are the weights. If before looking at the data you believe they are probably small, you can describe that with a bell curve centred on zero.
+
+The logarithm of that bell curve is minus the square of each weight, divided by a constant. Added to the cost, it becomes the <Concept id="regolarizzazione">regularization</Concept> that penalises the squares of the weights. A narrower bell curve means believing it more, and so a stronger penalty.
+
+</Deepen>
+
+<Deepen title="The bell curve is a little too narrow">
+
+The most plausible width divides the sum of the squares by n, not by n − 1. On average it therefore comes out a little smaller than the true one, above all with few data.
+
+Maximum likelihood does not promise zero <Concept id="bias">bias</Concept>. It promises something else: if the family is the right one and the data grow, under conditions that usually hold, the answer gets closer to the true one, and few other methods do better.
+
+</Deepen>
+
+</InPractice>
+
+## Where it comes from, where it leads
+
+In <LessonTitle id="probabilita-e-bayes" /> likelihood weighed one clue at a time. Here it weighs all the data together, and it is used to choose a model.
+
+| Question | Answer |
+| --- | --- |
+| What it chooses | The knobs that make the data seen least surprising |
+| How it is calculated | A sum of logarithms, one term for each piece of data |
+| What it assumes | That the family is suitable, and the data independent |
+| When it misleads | With few data, or when comparing models with different knobs on data already seen |
+
+### How the method evolves
+
+If part of the data is hidden, for example which group each point belongs to, the top cannot be found in one go. The <Concept id="algoritmo-em">EM algorithm</Concept> climbs by alternating two moves. And the models that write text are still trained this way: billions of knobs are set so that the word that really comes next is as unsurprising as possible.

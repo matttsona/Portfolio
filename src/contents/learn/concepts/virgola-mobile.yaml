@@ -1,0 +1,7 @@
+name:
+  it: Numero in virgola mobile
+  en: Floating-point number
+reminder:
+  it: "Il modo in cui un computer scrive i numeri con la virgola: poche cifre e un esponente, di solito in 4 o 8 byte. Quasi sempre è un’approssimazione."
+  en: "How a computer writes numbers with decimals: a few digits and an exponent, usually in 4 or 8 bytes. It is almost always an approximation."
+home: quanto-costa-un-algoritmo

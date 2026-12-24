@@ -1,0 +1,7 @@
+name:
+  it: Massima verosimiglianza
+  en: Maximum likelihood
+reminder:
+  it: "Il criterio che sceglie, fra tutti i valori possibili di un modello, quelli che rendono i dati visti più facili da vedere."
+  en: "The criterion that chooses, among all the possible values of a model, those that make the data seen easiest to see."
+home: massima-verosimiglianza

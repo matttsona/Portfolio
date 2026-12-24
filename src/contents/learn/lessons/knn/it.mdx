@@ -258,16 +258,41 @@ In quale situazione KNN è una buona scelta?
   <p slot="explain">Non suppone nessuna forma per il confine, quindi può seguire curve e isole. In cambio vuole poche misure buone, sulla stessa scala, e abbastanza casi vicini a ogni punto.</p>
 </Exercise>
 
-## Scheda tecnica
+## Costi e limiti
+
+<Sheet>
 
 | Voce | KNN |
 | --- | --- |
 | Ipotesi | Casi vicini hanno la stessa risposta, e la distanza scelta misura la somiglianza che conta |
 | Obiettivo | Nessuno: non c’è un costo da rendere piccolo |
-| Costo | Prima, solo la memoria: tutti i casi. A ogni risposta, una distanza per ogni caso, più l’ordinamento |
+| Tempo | Prima, niente. A ogni risposta si confrontano tutti i casi, colonna per colonna: <Concept id="notazione-o">O(casi × colonne)</Concept>. Per un messaggio sono 4070 distanze |
+| Memoria | Tutti i casi: O(casi × colonne). I messaggi sono 4070 × 300 = 1.221.000 caselle: 153 kB se ognuna è un sì o un no in un bit, 9,8 MB se è un numero da 8 byte |
 | Garanzie | Con moltissimi casi, un solo vicino sbaglia al massimo il doppio del minimo possibile |
 | Iperparametri | k e la distanza, scelti con la validazione |
-| Quando fallisce | Colonne inutili o su scale diverse, tante dimensioni, classi rare con k grande |
+
+<Fragment slot="for">
+
+- Un caso nuovo si aggiunge o si toglie subito: non c’è niente da rifare.
+- Non suppone nessuna forma per il confine: segue curve e isole.
+- Ogni risposta si può controllare: basta guardare i vicini che l’hanno decisa.
+
+</Fragment>
+<Fragment slot="against">
+
+- Fa tutta la fatica quando deve rispondere: con un milione di casi, un milione di distanze ogni volta.
+- Il modello è l’archivio intero. Pesa, e contiene i dati di tutti.
+- Non dice quali colonne contano, e non sa ignorare quelle inutili.
+
+</Fragment>
+<Fragment slot="fails">
+
+- Misure su scale diverse: decide quella con i numeri più grandi. Prima serve una <Concept id="scala-comune">scala comune</Concept>.
+- Tante colonne: le distanze diventano quasi tutte uguali, e i vicini sono presi quasi a caso. Meglio scegliere poche colonne, o un metodo che dà un peso a ciascuna.
+- Una classe rara con k grande: attorno a ogni punto vince sempre la classe più numerosa. Si abbassa k, o si pesano di più i vicini più vicini.
+
+</Fragment>
+</Sheet>
 
 ## In pratica
 

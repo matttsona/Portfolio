@@ -1,0 +1,7 @@
+name:
+  it: Divergenza di Kullback-Leibler
+  en: Kullback-Leibler divergence
+reminder:
+  it: "I bit in più che si pagano, in media, credendo a probabilità diverse da quelle vere. Vale 0 solo se sono uguali."
+  en: "The extra bits you pay, on average, by believing probabilities other than the true ones. It is 0 only if they are the same."
+home: entropia-e-informazione

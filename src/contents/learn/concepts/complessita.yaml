@@ -1,0 +1,7 @@
+name:
+  it: Complessità di un algoritmo
+  en: Complexity of an algorithm
+reminder:
+  it: "Come crescono le operazioni da fare, o la memoria da occupare, quando crescono i dati."
+  en: "How the operations to do, or the memory to use, grow as the data grow."
+home: quanto-costa-un-algoritmo

@@ -1,0 +1,7 @@
+name:
+  it: Divario di generalizzazione
+  en: Generalisation gap
+reminder:
+  it: "La differenza fra l’errore sui dati nuovi e quello sui dati da cui il modello ha imparato."
+  en: "The difference between the error on new data and the error on the data the model learnt from."
+home: imparare-dagli-esempi

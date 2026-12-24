@@ -1,0 +1,7 @@
+name:
+  it: Ricerca binaria
+  en: Binary search
+reminder:
+  it: "Cercare in un elenco ordinato guardando ogni volta a metà, e tenendo solo la metà giusta. Con un milione di voci bastano 20 sguardi."
+  en: "Searching an ordered list by looking in the middle each time, and keeping only the right half. With a million entries, 20 looks are enough."
+home: quanto-costa-un-algoritmo

@@ -258,16 +258,41 @@ In which situation is KNN a good choice?
   <p slot="explain">It assumes no shape for the border, so it can follow curves and islands. In return it wants a few good measures, on the same scale, and enough cases near every point.</p>
 </Exercise>
 
-## Technical card
+## Costs and limits
+
+<Sheet>
 
 | Entry | KNN |
 | --- | --- |
 | Assumptions | Near cases have the same answer, and the distance chosen measures the likeness that matters |
 | Goal | None: there is no cost to make small |
-| Cost | Beforehand, only the memory: all the cases. At each answer, one distance for every case, plus the sorting |
+| Time | Beforehand, none. At each answer every case is compared, column by column: <Concept id="notazione-o">O(cases × columns)</Concept>. For one message that is 4070 distances |
+| Memory | All the cases: O(cases × columns). The messages are 4070 × 300 = 1,221,000 cells: 153 kB if each is a yes or a no in one bit, 9.8 MB if it is an 8-byte number |
 | Guarantees | With a huge number of cases, a single neighbour is wrong at most twice as often as the least possible |
 | Hyperparameters | k and the distance, chosen with validation |
-| When it fails | Useless columns or different scales, many dimensions, rare classes with a large k |
+
+<Fragment slot="for">
+
+- A new case is added or removed at once: there is nothing to do again.
+- It assumes no shape for the border: it follows curves and islands.
+- Every answer can be checked: just look at the neighbours that decided it.
+
+</Fragment>
+<Fragment slot="against">
+
+- It does all its work when it has to answer: with a million cases, a million distances every time.
+- The model is the whole archive. It is heavy, and it holds everyone’s data.
+- It does not say which columns matter, and cannot ignore the useless ones.
+
+</Fragment>
+<Fragment slot="fails">
+
+- Measures on different scales: the one with the largest numbers decides. They need a <Concept id="scala-comune">common scale</Concept> first.
+- Many columns: the distances become almost all alike, and the neighbours are picked almost at random. Better to choose a few columns, or a method that gives each one a weight.
+- A rare class with a large k: around every point the largest class always wins. Lower k, or give more weight to the nearest neighbours.
+
+</Fragment>
+</Sheet>
 
 ## In practice
 

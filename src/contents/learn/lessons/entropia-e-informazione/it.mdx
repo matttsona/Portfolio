@@ -1,0 +1,296 @@
+import model from "./model.ts?raw";
+
+«Domani il sole sorge» e «domani nevica a Palermo» sono due frasi lunghe uguali, ma la seconda ti dice molto di più. In questa lezione impari a misurare quanto dice una notizia, e in che unità. È la stessa misura che serve per comprimere un file, per scegliere la domanda migliore e per addestrare un modello.
+
+## Quante domande servono
+
+C’è una moneta in una di quattro scatole: A, B, C o D. Puoi fare solo domande a cui si risponde sì o no. Quante te ne servono per trovarla?
+
+Ci sono due modi naturali di chiedere.
+
+- A metà: «è in A o in B?», e poi quale delle due. Servono sempre 2 domande.
+- Una alla volta: «è in A?», «è in B?», «è in C?». A volte basta una domanda, a volte ne servono 3.
+
+Quale conviene dipende da quanto è <Concept id="probabilita">probabile</Concept> ogni scatola. Se sono diverse, le probabilità di A, B, C e D sono 1/2, 1/4, 1/8 e 1/8.
+
+<Demo id="scatole" title="Trova la moneta" manual>
+Ogni colonna è una scatola: è larga quanto è probabile, alta quante domande servono per arrivarci. L’area totale è il numero medio di domande.
+</Demo>
+
+<Exercise id="less" kind="goal" demo="scatole" goal="less">
+Trova il caso in cui bastano, in media, meno di 2 domande.
+
+  <p slot="explain">Scatole diverse, una alla volta: 1/2 × 1 + 1/4 × 2 + 1/8 × 3 + 1/8 × 3 = 1,75. Conviene arrivare in fretta a quello che capita spesso, e pagare di più per quello che capita di rado.</p>
+</Exercise>
+
+Con le scatole alla pari non c’è modo di scendere sotto 2. Con quelle diverse non c’è modo di scendere sotto 1,75. Quel numero non dipende da quanto sei bravo a fare domande, ma solo dalle probabilità. Vediamo da dove viene.
+
+## La sorpresa
+
+Se la moneta è in A, che ha probabilità 1/2, ti basta 1 domanda. Se è in C, che ha probabilità 1/8, ne servono 3. È il <Concept id="logaritmo">logaritmo in base 2</Concept>, che si scrive log₂ e conta i dimezzamenti: 8 → 4 → 2 → 1 sono tre, quindi log₂ 8 = 3.
+
+Questo numero è il <Term id="contenuto-informativo">contenuto informativo</Term> di un evento. Più breve, la sua sorpresa. Se l’evento ha probabilità p, è log₂ (1/p).
+
+- Un evento sicuro ha sorpresa 0: saperlo non ti dice niente.
+- Uno che capita una volta su 2 vale 1, uno che capita una volta su 1000 quasi 10.
+
+L’unità è il <Term id="bit">bit</Term>: la risposta a una domanda sì o no, quando le due risposte sono alla pari. È anche la cifra 0 o 1 dei computer, e non è una coincidenza. Con una cifra si scrive la risposta a una domanda.
+
+<Exercise id="rare" kind="number" answer={5} unit="bit">
+Un evento capita una volta su 32. Quanti bit di sorpresa vale?
+
+  <p slot="explain">32 → 16 → 8 → 4 → 2 → 1: cinque dimezzamenti, quindi log₂ 32 = 5.</p>
+</Exercise>
+
+## L’incertezza media
+
+Prima di aprire le scatole non sai quale sorpresa ti aspetta. Puoi però farne la media, dando a ogni scatola il peso della sua probabilità. È l’<Term id="entropia">entropia</Term>, e dice quanto sei incerto.
+
+<Formula
+  words="L’entropia è la sorpresa di ogni caso, moltiplicata per la sua probabilità, sommata su tutti i casi."
+  legend={[
+    { symbol: "H", sign: "H", text: "l’entropia, in bit" },
+    { symbol: "p", sign: "p", text: "la probabilità di un caso; la i dice quale" },
+    { symbol: "surprise", sign: "log₂ (1/p)", text: "la sorpresa di quel caso" },
+  ]}
+>
+  <math display="block"><mi data-symbol="H">H</mi><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><mrow data-symbol="p"><msub><mi>p</mi><mi>i</mi></msub></mrow><mo>⋅</mo><mrow data-symbol="surprise"><msub><mi mathvariant="normal">log</mi><mn>2</mn></msub><mfrac><mn>1</mn><msub><mi>p</mi><mi>i</mi></msub></mfrac></mrow></math>
+</Formula>
+
+Per le quattro scatole diverse: 1/2 × 1 + 1/4 × 2 + 1/8 × 3 + 1/8 × 3 = 1,75 bit. È esattamente la media delle domande.
+
+In TypeScript partiamo dai conteggi: 4, 2, 1 e 1 volte su 8.
+
+<CodePanel
+  demo="codice" title="I conteggi" source={model} region="values"
+  params={[{ name: "counts", least: 2, most: 8, min: 0, max: 100, whole: true, label: "I conteggi", hint: "In counts servono da 2 a 8 numeri interi fra 0 e 100, separati da virgole, non tutti zero." }]}
+/>
+
+<CodePanel demo="codice" title="La sorpresa" source={model} region="surprise" symbols={{ surprise: "surprise" }} />
+
+<CodePanel demo="codice" title="L’entropia" source={model} region="entropy" symbols={{ bits: "H", p: "p" }} />
+
+- Il primo ciclo conta quanti sono in tutto, il secondo somma le sorprese pesate.
+- `if (p > 0)` salta i casi mai visti: 1/0 non si può calcolare, e un caso impossibile non aggiunge incertezza.
+
+<Demo id="codice" title="I tuoi conteggi" manual>
+Cambia i conteggi nel riquadro qui sopra. Ogni colonna è larga quanto è probabile il caso e alta quanto sorprende. L’area totale è l’entropia.
+</Demo>
+
+<Exercise id="most" kind="goal" demo="codice" goal="most">
+Con quattro numeri, porta l’entropia più in alto possibile.
+
+  <p slot="explain">Quattro conteggi uguali danno 2 bit, il massimo. Quando tutto è alla pari non hai nessun appiglio per indovinare. All’altro estremo, con un solo conteggio diverso da zero l’entropia è 0.</p>
+</Exercise>
+
+Con due casi il massimo è 1 bit, con quattro è 2, con otto è 3. Raddoppiare le possibilità costa una domanda in più.
+
+## Scrivere con meno bit
+
+Le domande sono anche un modo di scrivere: sì diventa 1, no diventa 0. Trovare le domande giuste vuol dire allora trovare la scrittura più corta. È quello che fanno i programmi che comprimono i file.
+
+Prendi lo scioglilingua «sopra la panca la capra campa, sotto la panca la capra crepa», senza la virgola. Ha 12 simboli diversi, contando lo spazio. Se tutti hanno lo stesso numero di cifre ne servono 4 a testa, perché con 3 se ne distinguono solo 8. In tutto 59 × 4 = 236 bit.
+
+Ma la «a» compare 16 volte e la «m» una sola. Conviene dare un codice corto alla prima e uno lungo alla seconda. La <Term id="codifica-di-huffman">codifica di Huffman</Term> trova la scelta migliore con una regola sola: unisci i due gruppi più rari, e ripeti finché ne resta uno.
+
+<Demo id="frase" title="Costruire il codice">
+Vai avanti un’unione alla volta. Alla fine il codice di una lettera è la strada dalla cima fino a lei: 0 a sinistra, 1 a destra.
+</Demo>
+
+La «a» finisce con 2 bit, la «m» con 6. La frase occupa 185 bit invece di 236, cioè 3,14 per simbolo.
+
+L’entropia delle lettere di questa frase è 3,10 bit. Shannon ha dimostrato nel 1948 che è un limite: se ogni simbolo ha il suo codice, in media non si può scendere sotto l’entropia. Huffman ci arriva sempre a meno di 1 bit di distanza, e qui quasi la tocca.
+
+<Exercise
+  id="shrink" kind="choice"
+  options={[
+    { id: "long", text: "Un testo lunghissimo in italiano", why: "Un testo ha lettere frequenti e parole che si ripetono: si comprime molto, anche se è lungo." },
+    { id: "random", text: "Un file di cifre 0 e 1 tirate a sorte con una moneta", right: true },
+    { id: "same", text: "Un file con un milione di zeri", why: "Qui la sorpresa è nulla. Basta scrivere «un milione di zeri»." },
+  ]}
+>
+Quale di questi file non si riesce ad accorciare?
+
+  <p slot="explain">Con la moneta ogni cifra vale 1 bit intero di sorpresa, il massimo. Non c’è niente di prevedibile da sfruttare. Per lo stesso motivo comprimere un file già compresso non serve quasi mai.</p>
+</Exercise>
+
+## Quanto costa crederci male
+
+Il codice migliore si costruisce sulle probabilità vere. E se le tue sono sbagliate? Darai codici corti a cose che capitano di rado, e pagherai di più.
+
+In un posto piove 20 giorni su 100. Un modello dice ogni giorno la stessa probabilità di pioggia. La sua sorpresa media si chiama <Concept id="entropia-incrociata">entropia incrociata</Concept>: le sorprese le calcola lui, ma i giorni li manda il mondo.
+
+<Demo id="credenza" title="Il prezzo di una credenza" manual>
+La linea tratteggiata è l’entropia della pioggia, la parte che nessuno può evitare. Quello che sta sopra è il prezzo della credenza sbagliata.
+</Demo>
+
+<Exercise id="none" kind="goal" demo="credenza" goal="none">
+Porta a zero il prezzo della credenza sbagliata.
+
+  <p slot="explain">Succede solo quando il modello dice la probabilità vera. Restano 0,722 bit al giorno: anche sapendo tutto del clima di quel posto, il tempo di domani resta un po’ incerto.</p>
+</Exercise>
+
+La parte in più si chiama <Term id="divergenza-kl">divergenza di Kullback-Leibler</Term>, in breve KL. Con il modello fermo a 50% l’entropia incrociata è 1 bit, quindi la divergenza è 1 − 0,722 = 0,278.
+
+Ora guarda un addestramento con questi occhi. L’entropia dei dati non la puoi cambiare. Rendere piccola l’entropia incrociata vuol dire rendere piccola la divergenza, cioè avvicinare le probabilità del modello a quelle dei dati. È la <Concept id="massima-verosimiglianza">massima verosimiglianza</Concept>, detta in bit.
+
+<Exercise
+  id="never" kind="choice"
+  options={[
+    { id: "one", text: "1 bit, perché ha sbagliato una volta", why: "La sorpresa non conta gli sbagli. Dipende da quanto l’evento era ritenuto improbabile." },
+    { id: "infinite", text: "Una sorpresa infinita, che rovina la media", right: true },
+    { id: "zero", text: "Niente, se capita una volta sola", why: "Basta una volta: log₂ (1/p) cresce senza fine quando p si avvicina a 0." },
+  ]}
+>
+Un modello dice che la pioggia ha probabilità 0. Poi piove. Quanto paga?
+
+  <p slot="explain">Chi dice «impossibile» non può più rimediare. È il motivo per cui si usa il <Concept id="lisciamento">lisciamento</Concept>, o si tengono le probabilità un po’ lontane da 0 e da 1.</p>
+</Exercise>
+
+## Quanto dice un indizio
+
+L’entropia misura quello che non sai. Un indizio la abbassa, e di quanto la abbassa è una misura di quanto vale.
+
+Prendi i 4070 messaggi su cui ha imparato il <Concept id="naive-bayes">Naive Bayes</Concept>: 476 spam e 3594 buoni. Prima di leggere, l’incertezza è 0,521 bit. Poi sai se una certa parola c’è oppure no, e l’incertezza cambia.
+
+<Demo id="indizi" title="Quale parola dice di più?" manual>
+La prima colonna sono i messaggi con la parola, la seconda quelli senza. Sono alte quanta incertezza resta. La linea tratteggiata è l’incertezza di prima.
+</Demo>
+
+<Exercise id="tell" kind="goal" demo="indizi" goal="most">
+Trova la parola che, in media, toglie più incertezza.
+
+  <p slot="explain">È «<En>call</En>», con 0,0836 bit. La parola «<En>you</En>» è molto più comune, ma quasi nella stessa proporzione fra spam e buoni: toglie solo 0,0003 bit.</p>
+</Exercise>
+
+Questa quantità si chiama <Term id="informazione-mutua">informazione mutua</Term>: l’incertezza di prima, meno quella che resta in media dopo aver visto l’indizio. In un <Concept id="albero-decisionale">albero decisionale</Concept> è il <Concept id="guadagno-informativo">guadagno informativo</Concept> di una domanda. Vale 0 solo se le due cose sono <Concept id="indipendenza">indipendenti</Concept>.
+
+<Exercise
+  id="claim" kind="choice"
+  options={[
+    { id: "wrong", text: "È un errore: una parola che c’è solo negli spam deve dire di più", why: "Dice moltissimo quando c’è. Ma c’è in 65 messaggi su 4070, e negli altri non cambia quasi niente." },
+    { id: "absence", text: "Perché «call» è in molti più messaggi, e dice qualcosa anche quando manca", right: true },
+    { id: "spam", text: "Perché chi la legge è più sicuro che sia spam", why: "Al contrario: con «call» gli spam sono 190 e i buoni 137. Leggerla lascia quasi 1 bit di incertezza." },
+  ]}
+>
+«<En>claim</En>» (richiedi) compare in 65 messaggi, tutti spam. Eppure toglie 0,0509 bit, meno di «<En>call</En>» (chiama). Perché?
+
+  <p slot="explain">L’informazione mutua è una media su tutti i messaggi. Con «<En>call</En>» il guadagno viene soprattutto da dove la parola non c’è: lì l’incertezza scende da 0,521 a 0,389 bit, e sono 9 messaggi su 10.</p>
+</Exercise>
+
+## Esercizi
+
+<Exercise id="words" kind="number" answer={8} unit="parole">
+Un modello che scrive testo ha un’entropia incrociata di 3 bit per parola. Fra quante parole ugualmente probabili è come se stesse esitando ogni volta?
+
+  <p slot="explain">2³ = 8. Questo numero si chiama <Term id="perplessita">perplessità</Term>, e si usa per confrontare i modelli di linguaggio: più è basso, meno il testo li sorprende.</p>
+</Exercise>
+
+<Exercise
+  id="code" kind="choice"
+  options={[
+    { id: "keep", text: "Sì, è la colonna migliore", why: "Lo è solo sui dati già visti. Un cliente nuovo ha un codice nuovo, che il modello non ha mai incontrato." },
+    { id: "drop", text: "No: identifica ogni cliente, ma non insegna niente sui prossimi", right: true },
+    { id: "zero", text: "No, perché la sua entropia è zero", why: "È il contrario: se ogni riga ha un codice diverso, la sua entropia è la più alta possibile." },
+  ]}
+>
+In una tabella di clienti il codice cliente è diverso in ogni riga. La sua informazione mutua con «ha disdetto» risulta la più alta di tutte. Lo usi?
+
+  <p slot="explain">Sapendo il codice sai tutto su quella riga, quindi l’incertezza va a zero. Ma ogni gruppo ha un caso solo: è <Concept id="overfitting">overfitting</Concept>. Quando i valori possibili sono tanti, l’informazione misurata sui dati è sempre gonfiata.</p>
+</Exercise>
+
+<Exercise
+  id="noise" kind="choice"
+  options={[
+    { id: "useful", text: "No: misura quanto è imprevedibile, non quanto è utile", right: true },
+    { id: "yes", text: "Sì, più entropia vuol dire più contenuto", why: "Lettere battute a caso sulla tastiera hanno più entropia di una poesia. Non le leggeresti." },
+    { id: "short", text: "Sì, ma solo se i testi sono lunghi uguali", why: "Nemmeno così: a pari lunghezza, il testo a caso ha entropia più alta di quello sensato." },
+  ]}
+>
+Un testo ha entropia per lettera più alta di un altro. È più interessante?
+
+  <p slot="explain">Shannon lo dice già nella prima pagina: il significato qui non conta. Un indizio è utile quando toglie incertezza su qualcosa che ti interessa, e per questo serve l’informazione mutua.</p>
+</Exercise>
+
+## In pratica
+
+<InPractice checked="2026-12-24">
+
+<Library name="A Mathematical Theory of Communication" url="https://doi.org/10.1002/j.1538-7305.1948.tb01338.x" kind="founding" task="La misura dell’informazione, e il limite di ogni compressione. Claude Shannon, 1948.">
+
+Qui compare per la prima volta stampata la parola «bit», che Shannon attribuisce al collega John Tukey.
+
+</Library>
+
+<Library name="SciPy" url="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.entropy.html" kind="today" status="active" version="1.18" task="Entropia e divergenza, partendo da conteggi o da probabilità.">
+
+`entropy(p)` è l’entropia, `entropy(p, q)` la divergenza. Senza `base=2` usa il logaritmo naturale.
+
+</Library>
+
+<Library name="scikit-learn" url="https://scikit-learn.org/stable/modules/generated/sklearn.feature_selection.mutual_info_classif.html" kind="today" status="active" version="1.10" task="Mettere in fila le colonne di una tabella secondo quanto dicono sulla risposta.">
+
+`mutual_info_classif` stima l’informazione mutua anche con misure continue. Guarda una colonna alla volta: due colonne utili solo insieme le sfuggono.
+
+</Library>
+
+In Python, con un controllo su un compressore vero: 80 000 cifre tirate a sorte, prima con una moneta equilibrata, poi con una che dà 1 solo 5 volte su 100.
+
+```python
+import zlib
+import numpy as np
+from scipy.stats import entropy
+
+print(entropy([4, 2, 1, 1], base=2))                                # 1.75
+print(entropy([0.2, 0.8], [0.5, 0.5], base=2).round(3))             # 0.278
+
+rng = np.random.default_rng(1)
+fair = np.packbits(rng.random(80_000) < 0.5).tobytes()
+loaded = np.packbits(rng.random(80_000) < 0.05).tobytes()
+print(len(fair), len(zlib.compress(fair, 9)))                       # 10000 10011
+print(len(loaded), len(zlib.compress(loaded, 9)))                   # 10000 3704
+print(round(entropy([0.05, 0.95], base=2) * 10_000))                # 2864
+```
+
+Il codice non gira in questa pagina. L’abbiamo eseguito il 24 dicembre 2026 con SciPy 1.18.1, NumPy 2.5.5 e Python 3.13. Il file della moneta equilibrata non si accorcia, anzi cresce di 11 byte. L’altro scende a 3704 byte, contro un limite di circa 2864.
+
+<Deepen title="Perché proprio il logaritmo">
+
+Due notizie indipendenti dovrebbero sorprendere quanto la somma delle due sorprese. Le loro probabilità però si moltiplicano: due monete che danno entrambe testa hanno probabilità 1/2 × 1/2 = 1/4.
+
+Serve una funzione che trasformi i prodotti in somme, ed è il logaritmo: log₂ 4 = log₂ 2 + log₂ 2 = 2 bit. Se si chiede anche che la sorpresa cambi con continuità e cresca quando la probabilità scende, non ce ne sono altre, a parte la scelta della base.
+
+</Deepen>
+
+<Deepen title="Bit e nat">
+
+Con il logaritmo naturale al posto di quello in base 2 l’unità si chiama nat. Un nat vale circa 1,443 bit, e un bit circa 0,693 nat.
+
+Molti programmi scrivono la perdita di un modello in nat, senza dirlo. Per ottenere la perplessità si eleva allora e, non 2. È un errore frequente quando si confrontano numeri presi da posti diversi.
+
+</Deepen>
+
+<Deepen title="La divergenza non è una distanza">
+
+Una distanza è uguale nei due versi, la divergenza no. Se la probabilità vera è 50% e il modello dice 1%, paghi 2,33 bit in più. Se la vera è 1% e il modello dice 50%, ne paghi 0,92.
+
+Il primo errore è peggiore: dichiarare quasi impossibile una cosa che capita spesso. Per questo l’ordine conta, e quando leggi KL conviene sempre chiedersi quale delle due è quella vera.
+
+</Deepen>
+
+</InPractice>
+
+## Da dove viene, dove porta
+
+In <LessonTitle id="massima-verosimiglianza" /> si cercava il modello che rende i dati meno sorprendenti. Adesso la sorpresa ha un’unità di misura.
+
+| Misura | La domanda a cui risponde |
+| --- | --- |
+| Entropia | Quanto sono incerto? |
+| Entropia incrociata | Quanto mi sorprendo, con le mie credenze? |
+| Divergenza | Quanto di quella sorpresa è colpa mia? |
+| Informazione mutua | Quanto mi aiuta un indizio? |
+
+### Come si evolve il metodo
+
+Nella lezione <LessonTitle id="albero-decisionale" /> le domande si scelgono con l’informazione mutua, una alla volta. I modelli che generano immagini e testi usano la divergenza per avvicinare quello che producono a quello che hanno visto. E un modello di linguaggio, che dà una probabilità a ogni parola, è anche un ottimo compressore: prevedere bene e scrivere corto sono la stessa abilità.

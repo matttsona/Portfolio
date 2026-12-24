@@ -20,6 +20,7 @@ import LessonNav from "./LessonNav.astro";
 import LessonTitle from "./LessonTitle.astro";
 import Library from "./Library.astro";
 import Lineage from "./Lineage.astro";
+import Sheet from "./Sheet.astro";
 import Sources from "./Sources.astro";
 import Split from "./Split.astro";
 import Term from "./Term.astro";
@@ -32,7 +33,7 @@ const { id } = Astro.props;
 const lesson = (await getCatalogue()).lesson(id);
 const { it, en } = await getLessonTexts(id);
 // Only the sections ("##") keep an id, given by the layout: the smaller headings of the two languages could clash.
-const components = { h3: BodyH3, h4: BodyH4, Concept, Demo, Deepen, En, Formula, CodePanel, Exercise, InPractice, Library, Split, Term, LessonTitle, CourseTitle };
+const components = { h3: BodyH3, h4: BodyH4, Concept, Demo, Deepen, En, Formula, CodePanel, Exercise, InPractice, Library, Sheet, Split, Term, LessonTitle, CourseTitle };
 const title = { it: `${lesson.title.it} | Matteo Sonaglioni`, en: `${lesson.title.en} | Matteo Sonaglioni` };
 ---
 

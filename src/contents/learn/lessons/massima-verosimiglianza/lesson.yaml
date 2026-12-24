@@ -1,0 +1,30 @@
+title:
+  it: La massima verosimiglianza
+  en: Maximum likelihood
+summary:
+  it: Scegliere i numeri di un modello in modo che i dati visti siano i meno sorprendenti possibile. Da qui vengono quasi tutti i costi che si usano per addestrare.
+  en: Choosing a model’s numbers so that the data seen are as unsurprising as possible. Almost all the costs used in training come from here.
+status: published
+version: 1
+minutes: 35
+explains:
+  - massima-verosimiglianza
+  - log-verosimiglianza
+  - massimo-a-posteriori
+needs:
+  - probabilita-e-bayes
+  - distribuzioni
+sources:
+  - title: "On the Mathematical Foundations of Theoretical Statistics (Fisher, 1922)"
+    url: https://doi.org/10.1098/rsta.1922.0009
+    kind: paper
+    checked: 2026-12-24
+  - title: "palmerpenguins: Palmer Archipelago (Antarctica) penguin data (Horst, Hill, Gorman)"
+    url: https://github.com/allisonhorst/palmerpenguins
+    kind: dataset
+    checked: 2026-12-24
+  - title: "scipy.stats: rv_continuous.fit, SciPy 1.18"
+    url: https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.rv_continuous.fit.html
+    kind: docs
+    checked: 2026-12-24
+checked: 2026-12-24

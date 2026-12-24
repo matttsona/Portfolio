@@ -1,0 +1,7 @@
+name:
+  it: Bias induttivo
+  en: Inductive bias
+reminder:
+  it: "Ciò che un metodo dà per vero prima di vedere i dati, e che usa per scegliere fra le tante regole che li spiegano ugualmente bene."
+  en: "What a method takes for granted before seeing the data, and uses to choose among the many rules that explain them equally well."
+home: nessun-metodo-vince-sempre

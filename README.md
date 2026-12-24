@@ -98,6 +98,8 @@ L'ordine delle lezioni è in `courses/<corso>.yaml`; i concetti, con la frase ch
 6. `intro` in `courses/<corso>.yaml` è la lezione 0 del corso, `/learn/ai/<corso>`: che cos'è, dove si usa, le lezioni raggruppate per la domanda a cui rispondono. Una lezione pubblicata va messa in un gruppo, con una frase che dice a che cosa serve: se manca, la build si ferma. Un corso senza `intro` parte dalla lezione 1.
 7. `npm run learn:map nome-lezione` dice a quali lezioni è legata e quali parole spiegate altrove nomina senza collegarle: quelle usate in quel senso vanno in `<Concept id="…" />`, una volta. Da lì vengono anche i legami sulla mappa dell'indice, dove la lezione compare da sola.
 
+8. Ogni lezione ha la sezione «Costi e limiti» (`## Costs and limits`), prima di «In pratica», uguale in tutte: un blocco `<Sheet>` con la tabella a due colonne (Ipotesi, Obiettivo, Tempo, Memoria, Garanzie, Iperparametri: solo le voci che hanno senso per quella lezione, Tempo e Memoria sempre) e tre elenchi negli slot `for` (vantaggi), `against` (svantaggi), `fails` (quando fallisce: la situazione, che cosa succede, che cosa fare). Tempo e memoria si dicono con `<Concept id="notazione-o">` e con un conto sui dati della lezione. Il modello è in `knn`.
+
 Gli errori nei file del corso fermano la build, elencati tutti insieme con il file, il campo e il rimedio.
 
 Nel testo italiano le parole inglesi vanno in `<En>training set</En>`, così uno screen reader le pronuncia da inglesi; non serve per quelle ormai italiane, come "browser". Per lo stesso motivo una fonte ha `lang`, la lingua del suo titolo: `en` se non è scritto, `it` per una fonte italiana.

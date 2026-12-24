@@ -1,0 +1,296 @@
+import model from "./model.ts?raw";
+
+“The sun rises tomorrow” and “it snows in Palermo tomorrow” are two sentences of about the same length, but the second tells you much more. In this lesson you learn to measure how much a piece of news says, and in which unit. It is the same measure used to compress a file, to choose the best question and to train a model.
+
+## How many questions it takes
+
+There is a coin in one of four boxes: A, B, C or D. You can only ask questions answered with yes or no. How many do you need to find it?
+
+There are two natural ways of asking.
+
+- By halves: “is it in A or in B?”, and then which of the two. It always takes 2 questions.
+- One at a time: “is it in A?”, “is it in B?”, “is it in C?”. Sometimes one question is enough, sometimes it takes 3.
+
+Which is better depends on how <Concept id="probabilita">probable</Concept> each box is. When they are unequal, the probabilities of A, B, C and D are 1/2, 1/4, 1/8 and 1/8.
+
+<Demo id="scatole" title="Find the coin" manual>
+Each column is a box: it is as wide as the box is probable, as tall as the questions it takes to get there. The total area is the mean number of questions.
+</Demo>
+
+<Exercise id="less" kind="goal" demo="scatole" goal="less">
+Find the case where fewer than 2 questions are enough, on average.
+
+  <p slot="explain">Unequal boxes, one at a time: 1/2 × 1 + 1/4 × 2 + 1/8 × 3 + 1/8 × 3 = 1.75. It pays to get quickly to what happens often, and to pay more for what happens rarely.</p>
+</Exercise>
+
+With equal boxes there is no way to go below 2. With the unequal ones there is no way to go below 1.75. That number does not depend on how good you are at asking, only on the probabilities. Let us see where it comes from.
+
+## Surprise
+
+If the coin is in A, which has probability 1/2, 1 question is enough. If it is in C, which has probability 1/8, it takes 3. This is the <Concept id="logaritmo">base-2 logarithm</Concept>, written log₂, and it counts halvings: 8 → 4 → 2 → 1 makes three, so log₂ 8 = 3.
+
+This number is the <Term id="contenuto-informativo">information content</Term> of an event. Its surprise, for short. If the event has probability p, it is log₂ (1/p).
+
+- A certain event has surprise 0: learning of it tells you nothing.
+- One that happens once in 2 times is worth 1, one that happens once in 1000 almost 10.
+
+The unit is the <Term id="bit">bit</Term>: the answer to a yes-or-no question, when the two answers are equally likely. It is also the digit 0 or 1 of computers, and that is no coincidence. With one digit you write the answer to one question.
+
+<Exercise id="rare" kind="number" answer={5} unit="bits">
+An event happens once in 32 times. How many bits of surprise is it worth?
+
+  <p slot="explain">32 → 16 → 8 → 4 → 2 → 1: five halvings, so log₂ 32 = 5.</p>
+</Exercise>
+
+## The average uncertainty
+
+Before opening the boxes you do not know which surprise is waiting for you. But you can work out its mean, giving each box the weight of its probability. It is called <Term id="entropia">entropy</Term>, and it says how uncertain you are.
+
+<Formula
+  words="Entropy is the surprise of each case, multiplied by its probability, added up over all the cases."
+  legend={[
+    { symbol: "H", sign: "H", text: "the entropy, in bits" },
+    { symbol: "p", sign: "p", text: "the probability of a case; the i says which" },
+    { symbol: "surprise", sign: "log₂ (1/p)", text: "the surprise of that case" },
+  ]}
+>
+  <math display="block"><mi data-symbol="H">H</mi><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><mrow data-symbol="p"><msub><mi>p</mi><mi>i</mi></msub></mrow><mo>⋅</mo><mrow data-symbol="surprise"><msub><mi mathvariant="normal">log</mi><mn>2</mn></msub><mfrac><mn>1</mn><msub><mi>p</mi><mi>i</mi></msub></mfrac></mrow></math>
+</Formula>
+
+For the four unequal boxes: 1/2 × 1 + 1/4 × 2 + 1/8 × 3 + 1/8 × 3 = 1.75 bits. It is exactly the mean number of questions.
+
+In TypeScript we start from the counts: 4, 2, 1 and 1 times out of 8.
+
+<CodePanel
+  demo="codice" title="The counts" source={model} region="values"
+  params={[{ name: "counts", least: 2, most: 8, min: 0, max: 100, whole: true, label: "The counts", hint: "counts needs from 2 to 8 whole numbers between 0 and 100, separated by commas, not all zero." }]}
+/>
+
+<CodePanel demo="codice" title="Surprise" source={model} region="surprise" symbols={{ surprise: "surprise" }} />
+
+<CodePanel demo="codice" title="Entropy" source={model} region="entropy" symbols={{ bits: "H", p: "p" }} />
+
+- The first loop counts how many there are in all, the second adds up the weighted surprises.
+- `if (p > 0)` skips the cases never seen: 1/0 cannot be calculated, and an impossible case adds no uncertainty.
+
+<Demo id="codice" title="Your own counts" manual>
+Change the counts in the box above. Each column is as wide as the case is probable and as tall as it is surprising. The total area is the entropy.
+</Demo>
+
+<Exercise id="most" kind="goal" demo="codice" goal="most">
+With four numbers, bring the entropy as high as it can go.
+
+  <p slot="explain">Four equal counts give 2 bits, the maximum. When everything is equally likely you have nothing to go on for a guess. At the other end, with a single count other than zero, the entropy is 0.</p>
+</Exercise>
+
+With two cases the maximum is 1 bit, with four it is 2, with eight it is 3. Doubling the possibilities costs one more question.
+
+## Writing with fewer bits
+
+Questions are also a way of writing: yes becomes 1, no becomes 0. So finding the right questions means finding the shortest way to write. This is what the programs that compress files do.
+
+Take an Italian tongue-twister: “sopra la panca la capra campa, sotto la panca la capra crepa” (on the bench the goat lives, under the bench the goat dies), without the comma. It has 12 different symbols, counting the space. If they all have the same number of digits they need 4 each, because 3 can only tell 8 apart. In all, 59 × 4 = 236 bits.
+
+But “a” appears 16 times and “m” only once. It pays to give a short code to the first and a long one to the second. <Term id="codifica-di-huffman">Huffman coding</Term> finds the best choice with a single rule: join the two rarest groups, and repeat until only one is left.
+
+<Demo id="frase" title="Building the code">
+Go forward one join at a time. At the end the code of a letter is the path from the top down to it: 0 to the left, 1 to the right.
+</Demo>
+
+The “a” ends up with 2 bits, the “m” with 6. The sentence takes 185 bits instead of 236, that is 3.14 per symbol.
+
+The entropy of the letters in this sentence is 3.10 bits. In 1948 Shannon proved that this is a limit: if each symbol has its own code, on average you cannot go below the entropy. Huffman always gets within 1 bit of it, and here almost touches it.
+
+<Exercise
+  id="shrink" kind="choice"
+  options={[
+    { id: "long", text: "A very long text in Italian", why: "A text has frequent letters and words that repeat: it compresses a lot, even if it is long." },
+    { id: "random", text: "A file of digits 0 and 1 drawn by tossing a coin", right: true },
+    { id: "same", text: "A file with a million zeros", why: "Here there is no surprise at all. Writing “a million zeros” is enough." },
+  ]}
+>
+Which of these files cannot be made shorter?
+
+  <p slot="explain">With the coin every digit is worth 1 whole bit of surprise, the maximum. There is nothing predictable to make use of. For the same reason, compressing a file that is already compressed is hardly ever useful.</p>
+</Exercise>
+
+## The price of a wrong belief
+
+The best code is built on the true probabilities. What if yours are wrong? You will give short codes to things that happen rarely, and you will pay more.
+
+In a certain place it rains 20 days out of 100. A model states the same probability of rain every day. Its mean surprise is called <Concept id="entropia-incrociata">cross-entropy</Concept>: the model works out the surprises, but the world sends the days.
+
+<Demo id="credenza" title="The price of a belief" manual>
+The dashed line is the entropy of the rain, the part nobody can avoid. What lies above it is the price of the wrong belief.
+</Demo>
+
+<Exercise id="none" kind="goal" demo="credenza" goal="none">
+Bring the price of the wrong belief to zero.
+
+  <p slot="explain">It happens only when the model states the true probability. That leaves 0.722 bits a day: even knowing everything about the climate of that place, tomorrow’s weather stays a little uncertain.</p>
+</Exercise>
+
+The extra part is called the <Term id="divergenza-kl">Kullback-Leibler divergence</Term>, KL for short. With the model stuck at 50% the cross-entropy is 1 bit, so the divergence is 1 − 0.722 = 0.278.
+
+Now look at training with these eyes. You cannot change the entropy of the data. Making the cross-entropy small means making the divergence small, that is bringing the model’s probabilities closer to those of the data. It is <Concept id="massima-verosimiglianza">maximum likelihood</Concept>, said in bits.
+
+<Exercise
+  id="never" kind="choice"
+  options={[
+    { id: "one", text: "1 bit, because it was wrong once", why: "Surprise does not count mistakes. It depends on how improbable the event was thought to be." },
+    { id: "infinite", text: "An infinite surprise, which ruins the mean", right: true },
+    { id: "zero", text: "Nothing, if it happens only once", why: "Once is enough: log₂ (1/p) grows without end as p gets close to 0." },
+  ]}
+>
+A model says that rain has probability 0. Then it rains. How much does it pay?
+
+  <p slot="explain">Whoever says “impossible” can no longer make up for it. This is why <Concept id="lisciamento">smoothing</Concept> is used, or probabilities are kept a little away from 0 and 1.</p>
+</Exercise>
+
+## How much a clue tells
+
+Entropy measures what you do not know. A clue lowers it, and how much it lowers it is a measure of what the clue is worth.
+
+Take the 4070 messages that <Concept id="naive-bayes">Naive Bayes</Concept> learnt from: 476 spam and 3594 good. Before reading, the uncertainty is 0.521 bits. Then you find out whether a certain word is there or not, and the uncertainty changes.
+
+<Demo id="indizi" title="Which word tells you more?" manual>
+The first column is the messages with the word, the second those without. They are as tall as the uncertainty left. The dashed line is the uncertainty before.
+</Demo>
+
+<Exercise id="tell" kind="goal" demo="indizi" goal="most">
+Find the word that removes the most uncertainty, on average.
+
+  <p slot="explain">It is “call”, with 0.0836 bits. The word “you” is much more common, but in almost the same proportion in spam and in good messages: it removes only 0.0003 bits.</p>
+</Exercise>
+
+This quantity is called <Term id="informazione-mutua">mutual information</Term>: the uncertainty before, minus what is left on average after seeing the clue. In a <Concept id="albero-decisionale">decision tree</Concept> it is the <Concept id="guadagno-informativo">information gain</Concept> of a question. It is 0 only if the two things are <Concept id="indipendenza">independent</Concept>.
+
+<Exercise
+  id="claim" kind="choice"
+  options={[
+    { id: "wrong", text: "It is a mistake: a word found only in spam must tell you more", why: "It tells you a great deal when it is there. But it is in 65 messages out of 4070, and in the others it changes almost nothing." },
+    { id: "absence", text: "Because “call” is in many more messages, and says something even when it is missing", right: true },
+    { id: "spam", text: "Because whoever reads it is surer that it is spam", why: "On the contrary: with “call” there are 190 spam and 137 good ones. Reading it leaves almost 1 bit of uncertainty." },
+  ]}
+>
+“claim” appears in 65 messages, all spam. Yet it removes 0.0509 bits, less than “call”. Why?
+
+  <p slot="explain">Mutual information is a mean over all the messages. With “call” the gain comes mostly from where the word is not: there the uncertainty goes down from 0.521 to 0.389 bits, and those are 9 messages out of 10.</p>
+</Exercise>
+
+## Exercises
+
+<Exercise id="words" kind="number" answer={8} unit="words">
+A model that writes text has a cross-entropy of 3 bits per word. Among how many equally probable words is it, in effect, hesitating each time?
+
+  <p slot="explain">2³ = 8. This number is called <Term id="perplessita">perplexity</Term>, and it is used to compare language models: the lower it is, the less the text surprises them.</p>
+</Exercise>
+
+<Exercise
+  id="code" kind="choice"
+  options={[
+    { id: "keep", text: "Yes, it is the best column", why: "It is, but only on the data already seen. A new customer has a new code, which the model has never met." },
+    { id: "drop", text: "No: it identifies each customer, but teaches nothing about the next ones", right: true },
+    { id: "zero", text: "No, because its entropy is zero", why: "It is the opposite: if every row has a different code, its entropy is as high as it can be." },
+  ]}
+>
+In a table of customers the customer code is different in every row. Its mutual information with “has cancelled” turns out to be the highest of all. Do you use it?
+
+  <p slot="explain">If you know the code you know everything about that row, so the uncertainty goes to zero. But each group holds a single case: it is <Concept id="overfitting">overfitting</Concept>. When there are many possible values, the information measured on the data is always inflated.</p>
+</Exercise>
+
+<Exercise
+  id="noise" kind="choice"
+  options={[
+    { id: "useful", text: "No: it measures how unpredictable it is, not how useful", right: true },
+    { id: "yes", text: "Yes, more entropy means more content", why: "Letters typed at random on a keyboard have more entropy than a poem. You would not read them." },
+    { id: "short", text: "Yes, but only if the texts have the same length", why: "Not even then: at the same length, the random text has higher entropy than the one that makes sense." },
+  ]}
+>
+One text has a higher entropy per letter than another. Is it more interesting?
+
+  <p slot="explain">Shannon says so on the very first page: meaning does not count here. A clue is useful when it removes uncertainty about something you care about, and for that you need mutual information.</p>
+</Exercise>
+
+## In practice
+
+<InPractice checked="2026-12-24">
+
+<Library name="A Mathematical Theory of Communication" url="https://doi.org/10.1002/j.1538-7305.1948.tb01338.x" kind="founding" task="The measure of information, and the limit of all compression. Claude Shannon, 1948.">
+
+The word “bit” appears here in print for the first time. Shannon credits it to his colleague John Tukey.
+
+</Library>
+
+<Library name="SciPy" url="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.entropy.html" kind="today" status="active" version="1.18" task="Entropy and divergence, starting from counts or from probabilities.">
+
+`entropy(p)` is the entropy, `entropy(p, q)` the divergence. Without `base=2` it uses the natural logarithm.
+
+</Library>
+
+<Library name="scikit-learn" url="https://scikit-learn.org/stable/modules/generated/sklearn.feature_selection.mutual_info_classif.html" kind="today" status="active" version="1.10" task="Ranking the columns of a table by how much they say about the answer.">
+
+`mutual_info_classif` estimates mutual information with continuous measures too. It looks at one column at a time: it misses two columns that are useful only together.
+
+</Library>
+
+In Python, with a check on a real compressor: 80,000 random digits, first with a balanced coin, then with one that gives 1 only 5 times in 100.
+
+```python
+import zlib
+import numpy as np
+from scipy.stats import entropy
+
+print(entropy([4, 2, 1, 1], base=2))                                # 1.75
+print(entropy([0.2, 0.8], [0.5, 0.5], base=2).round(3))             # 0.278
+
+rng = np.random.default_rng(1)
+fair = np.packbits(rng.random(80_000) < 0.5).tobytes()
+loaded = np.packbits(rng.random(80_000) < 0.05).tobytes()
+print(len(fair), len(zlib.compress(fair, 9)))                       # 10000 10011
+print(len(loaded), len(zlib.compress(loaded, 9)))                   # 10000 3704
+print(round(entropy([0.05, 0.95], base=2) * 10_000))                # 2864
+```
+
+The code does not run in this page. We ran it on 24 December 2026 with SciPy 1.18.1, NumPy 2.5.5 and Python 3.13. The file of the balanced coin does not get shorter, in fact it grows by 11 bytes. The other goes down to 3704 bytes, against a limit of about 2864.
+
+<Deepen title="Why the logarithm">
+
+Two independent pieces of news should be as surprising as the sum of the two surprises. Their probabilities, however, multiply: two coins that both land heads have probability 1/2 × 1/2 = 1/4.
+
+You need a function that turns products into sums, and that is the logarithm: log₂ 4 = log₂ 2 + log₂ 2 = 2 bits. If you also ask that surprise change smoothly and grow as the probability goes down, there are no others, apart from the choice of the base.
+
+</Deepen>
+
+<Deepen title="Bits and nats">
+
+With the natural logarithm in place of the base-2 one, the unit is called a nat. One nat is about 1.443 bits, and one bit about 0.693 nats.
+
+Many programs write a model’s loss in nats, without saying so. To get the perplexity you then raise e, not 2. It is a common mistake when comparing numbers taken from different places.
+
+</Deepen>
+
+<Deepen title="Divergence is not a distance">
+
+A distance is the same both ways, divergence is not. If the true probability is 50% and the model says 1%, you pay 2.33 extra bits. If the true one is 1% and the model says 50%, you pay 0.92.
+
+The first mistake is worse: calling almost impossible something that happens often. So the order matters, and when you read KL it is always worth asking which of the two is the true one.
+
+</Deepen>
+
+</InPractice>
+
+## Where it comes from, where it leads
+
+In <LessonTitle id="massima-verosimiglianza" /> you looked for the model that makes the data least surprising. Now surprise has a unit of measure.
+
+| Measure | The question it answers |
+| --- | --- |
+| Entropy | How uncertain am I? |
+| Cross-entropy | How surprised am I, with my beliefs? |
+| Divergence | How much of that surprise is my own fault? |
+| Mutual information | How much does a clue help me? |
+
+### How the method evolves
+
+In the lesson <LessonTitle id="albero-decisionale" /> the questions are chosen with mutual information, one at a time. The models that generate images and text use divergence to bring what they produce closer to what they have seen. And a language model, which gives every word a probability, is also an excellent compressor: predicting well and writing short are the same skill.

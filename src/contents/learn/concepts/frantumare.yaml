@@ -1,0 +1,7 @@
+name:
+  it: Frantumare dei punti
+  en: Shattering
+reminder:
+  it: "Un tipo di modello frantuma dei punti se, comunque si scelgano le loro etichette, sa darle tutte giuste."
+  en: "A kind of model shatters some points if, however their labels are chosen, it can get them all right."
+home: dimensione-vc

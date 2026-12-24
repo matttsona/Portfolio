@@ -1,0 +1,322 @@
+import model from "./model.ts?raw";
+
+Lanci una puntina da disegno e guardi come cade: con la punta in su, oppure appoggiata di lato. Quanto è probabile che cada in su? Non è una moneta, non c’è motivo di pensare al 50%. L’unico modo di saperlo è lanciarla. In questa lezione impari il criterio che trasforma dei lanci in un numero, ed è lo stesso con cui si addestra gran parte dei modelli.
+
+## Gira la manopola
+
+Dieci lanci, inventati per la lezione, sono andati così: su, su, giù, su, su, su, giù, su, su, giù. Sette volte su, tre volte giù.
+
+Immagina una manopola che decide la <Concept id="probabilita">probabilità</Concept> di «su». I lanci ormai sono fatti e non cambiano. Puoi solo chiederti, per ogni posizione della manopola: se fosse questa, quanto spesso uscirebbero proprio questi dieci lanci?
+
+Con la manopola al 50% si moltiplica 0,5 per sé stesso dieci volte, una per lancio: fa 0,00098, circa 10 volte su 10 000.
+
+<Demo id="manopola" title="Quanto sono sorprendenti questi lanci?" manual>
+Sposta la manopola. Ogni posizione che provi lascia un segno: dopo un po’ si vede una curva.
+</Demo>
+
+<Exercise id="top" kind="goal" demo="manopola" goal="top">
+Trova la posizione in cui questi dieci lanci sono meno sorprendenti.
+
+  <p slot="explain">È 70%: escono 22,2 volte su 10 000, più che in ogni altra posizione. È anche la quota vista, 7 su 10. Non è un caso.</p>
+</Exercise>
+
+I numeri sono piccoli anche nel punto migliore, ed è normale: le sequenze possibili sono 1024, e questa è una sola. Conta il confronto fra una posizione e l’altra.
+
+## Un nome per ogni verso
+
+Quello che hai calcolato si chiama <Concept id="verosimiglianza">verosimiglianza</Concept>. L’hai già incontrata nel <Concept id="teorema-di-bayes">teorema di Bayes</Concept>: è quanto è facile vedere i dati, se una certa risposta è quella vera.
+
+Il calcolo è lo stesso di una probabilità, ma si guarda dal verso opposto.
+
+- Con la probabilità la manopola è ferma, e ti chiedi quali lanci usciranno.
+- Con la verosimiglianza i lanci sono fermi, e ti chiedi quale manopola li spiega meglio.
+
+Scegliere il valore che rende la verosimiglianza più grande si chiama <Term id="massima-verosimiglianza">massima verosimiglianza</Term>. In inglese «<En>maximum likelihood</En>», e nei programmi spesso «MLE».
+
+<Exercise
+  id="meaning" kind="choice"
+  options={[
+    { id: "chance", text: "C’è lo 0,22% di probabilità che la manopola sia al 70%", why: "Questa è la probabilità della manopola, dati i lanci. È il verso opposto, e per averla serve anche sapere quanto ci credevi prima." },
+    { id: "tosses", text: "Se la manopola è al 70%, questi lanci escono 0,22 volte su 100", right: true },
+    { id: "bad", text: "Il 70% è una spiegazione pessima, perché 0,0022 è quasi zero", why: "È piccolo per ogni posizione. Con 50% è 0,00098: meno della metà." },
+  ]}
+>
+La verosimiglianza di 70% è 0,0022. Che cosa vuol dire?
+
+  <p slot="explain">La verosimiglianza parla dei dati, non della manopola. Sommata su tutte le posizioni non fa nemmeno 1, quindi non è una distribuzione di probabilità.</p>
+</Exercise>
+
+## Sommare invece di moltiplicare
+
+Dieci lanci danno un numero piccolo. E mille? Ogni lancio moltiplica per un numero minore di 1, e il prodotto si restringe sempre.
+
+<Demo id="prodotto" title="Un prodotto che sparisce">
+Gli stessi dieci lanci, ripetuti tante volte, con la manopola al 70%. Vai avanti e guarda che fine fa il prodotto.
+</Demo>
+
+A un certo punto, dopo circa 1200 lanci, il prodotto è così piccolo che il computer lo scrive 0. Da lì in poi tutte le posizioni della manopola sembrano uguali.
+
+Il rimedio è il <Concept id="logaritmo-naturale">logaritmo naturale</Concept>, che si scrive ln. Ha due qualità che qui servono tutte e due.
+
+- Trasforma i prodotti in somme: ln(a × b) = ln a + ln b. Le somme di mille numeri normali restano numeri normali.
+- Non cambia la classifica: se un numero è più grande di un altro, lo è anche il suo logaritmo. La cima resta nello stesso posto.
+
+Il risultato si chiama <Term id="log-verosimiglianza">log-verosimiglianza</Term>. Con la manopola al 70% ogni «su» vale ln 0,7 = −0,357 e ogni «giù» ln 0,3 = −1,204. In tutto 7 × (−0,357) + 3 × (−1,204) = −6,11.
+
+È negativa, perché il logaritmo di un numero fra 0 e 1 è negativo. Più è vicina a zero, meglio è.
+
+<Exercise id="half" kind="number" answer={-6.93} tolerance={0.04}>
+Quanto fa la log-verosimiglianza degli stessi dieci lanci con la manopola al 50%? Il logaritmo naturale di 0,5 è −0,693.
+
+  <p slot="explain">Dieci lanci, tutti con lo stesso logaritmo: 10 × (−0,693) = −6,93. È più lontana da zero di −6,11, quindi 70% vince ancora.</p>
+</Exercise>
+
+<Formula
+  words="La log-verosimiglianza di un valore è la somma, su tutti i dati, del logaritmo della probabilità che quel valore dà a ciascun dato."
+  legend={[
+    { symbol: "log", sign: "ℓ(p)", text: "la log-verosimiglianza della posizione p" },
+    { symbol: "value", sign: "x", text: "un dato, qui un lancio; la i dice quale" },
+    { symbol: "chance", sign: "P(x | p)", text: "la probabilità di quel dato, se la manopola è in p" },
+  ]}
+>
+  <math display="block"><mrow data-symbol="log"><mi>ℓ</mi><mo>(</mo><mi>p</mi><mo>)</mo></mrow><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><mi>ln</mi><mrow data-symbol="chance"><mi>P</mi><mo>(</mo><mrow data-symbol="value"><msub><mi>x</mi><mi>i</mi></msub></mrow><mo>|</mo><mi>p</mi><mo>)</mo></mrow></math>
+</Formula>
+
+In TypeScript i lanci sono una lista: 1 vuol dire su, 0 vuol dire giù.
+
+<CodePanel
+  demo="codice" title="I lanci" source={model} region="values"
+  params={[{ name: "tosses", least: 2, most: 20, min: 0, max: 1, whole: true, label: "I lanci", hint: "In tosses servono da 2 a 20 cifre, 1 o 0, separate da virgole." }]}
+/>
+
+<CodePanel demo="codice" title="La log-verosimiglianza" source={model} region="sum" symbols={{ toss: "value", sum: "log" }} />
+
+<CodePanel demo="codice" title="Cercare la cima" source={model} region="best" />
+
+- `toss === 1 ? p : 1 - p` si legge: se il lancio è 1 prendi `p`, altrimenti `1 - p`.
+- `Math.log` è il logaritmo naturale.
+- `best` prova tutte le percentuali intere da 1 a 99 e tiene la migliore. È il modo più semplice di trovare una cima: guardare dappertutto.
+
+<Demo id="codice" title="I tuoi lanci" manual>
+Cambia i lanci nel riquadro qui sopra. La linea tratteggiata segna la posizione migliore.
+</Demo>
+
+<Exercise id="quarter" kind="goal" demo="codice" goal="quarter">
+Scrivi dei lanci per cui la posizione migliore è 25%.
+
+  <p slot="explain">Per esempio 1, 0, 0, 0. Va bene ogni lista con un «su» ogni quattro lanci, in qualunque ordine: per la posizione della cima contano solo i totali.</p>
+</Exercise>
+
+Con questo modello, quindi, non serve cercare: la cima è sempre la quota vista. Con modelli più grandi una scorciatoia così spesso non c’è, e si sale un passo alla volta. È la <Concept id="discesa-del-gradiente">discesa del gradiente</Concept>, applicata alla log-verosimiglianza cambiata di segno.
+
+## Quanto è stretta la cima
+
+Sette su dieci e settanta su cento hanno la cima nello stesso posto. Ma non dicono la stessa cosa.
+
+<Demo id="cima" title="Stessa quota, più lanci" manual>
+La curva è la verosimiglianza, divisa per il suo valore più alto. La trama copre le posizioni plausibili: quelle che arrivano almeno a un settimo della cima.
+</Demo>
+
+<Exercise id="narrow" kind="goal" demo="cima" goal="narrow">
+Quanti lanci servono perché le posizioni plausibili stiano in meno di 10 punti?
+
+  <p slot="explain">Con 640 lanci vanno da 66% a 73%. Con 160 vanno ancora da 63% a 77%.</p>
+</Exercise>
+
+Con 10 lanci è plausibile quasi tutto, da 39% a 92%, compresa la moneta equilibrata. A ogni passo i lanci sono quattro volte tanti, e la larghezza circa si dimezza: è la regola dell’<Concept id="errore-standard">errore standard</Concept>.
+
+Il «settimo» non è scelto a caso. Se ripetessi l’esperimento molte volte, un intervallo costruito così conterrebbe la posizione vera circa 95 volte su 100. Con pochissimi lanci la regola è meno precisa.
+
+## Due manopole
+
+Lo stesso criterio vale per qualunque modello che dia una probabilità ai dati. Prendi le pinne di 151 pinguini di Adelia. Vuoi descriverle con una <Concept id="gaussiana">gaussiana</Concept>, che ha due manopole: dove sta il centro e quanto è larga.
+
+Per una misura come una lunghezza si usa l’altezza della campana in quel punto, al posto della probabilità. Una campana è plausibile se è alta dove ci sono tanti pinguini.
+
+<Demo id="campana" title="La campana più plausibile" manual>
+Muovi il centro e la larghezza. Sotto trovi la log-verosimiglianza media: il totale diviso per 151.
+</Demo>
+
+<Exercise id="bell" kind="goal" demo="campana" goal="fit">
+Trova la campana per cui il numero è più alto.
+
+  <p slot="explain">Centro 190 e larghezza 6,5, con −3,294. Se la campana è troppo stretta, i pinguini ai lati diventano quasi impossibili. Se è troppo larga, spreca altezza dove non c’è nessuno.</p>
+</Exercise>
+
+I due numeri li conosci già: sono la <Concept id="media">media</Concept> e la <Concept id="deviazione-standard">deviazione standard</Concept> delle pinne. Finora erano due modi comodi di riassumere dei valori. Adesso hanno un motivo in più: sono le manopole della campana più plausibile.
+
+## Da dove vengono i costi
+
+Addestrare un modello vuol dire rendere piccolo un costo. Ma chi decide quale? Molto spesso il costo è la log-verosimiglianza con il segno cambiato: renderla grande e rendere piccolo il suo contrario è la stessa cosa.
+
+| Il modello dice | Che cosa si suppone | Il costo che ne esce |
+| --- | --- | --- |
+| La probabilità di un sì | Ogni risposta è un lancio, con la sua manopola | <Concept id="entropia-incrociata">Entropia incrociata</Concept> |
+| Un numero | Gli errori seguono una campana, larga uguale dappertutto | <Concept id="minimi-quadrati">Minimi quadrati</Concept> |
+
+La seconda riga si vede nella formula della campana. Il logaritmo della sua altezza è un numero fisso meno il quadrato della distanza dal centro, diviso per una costante. Per rendere grande la somma dei logaritmi bisogna rendere piccola la somma dei quadrati.
+
+<Exercise
+  id="squares" kind="choice"
+  options={[
+    { id: "never", text: "Che la retta passi vicino a tutti i punti", why: "È quello che si vorrebbe ottenere, non quello che si suppone sugli errori." },
+    { id: "bell", text: "Che gli errori siano raccolti intorno allo zero come una campana, e quelli enormi rarissimi", right: true },
+    { id: "zero", text: "Che gli errori siano tutti uguali", why: "Una campana è fatta proprio di errori diversi: tanti piccoli, pochi grandi." },
+  ]}
+>
+Addestri una <Concept id="regressione-lineare">regressione lineare</Concept> con i minimi quadrati. Che cosa stai supponendo, in pratica?
+
+  <p slot="explain">Per questo un <Concept id="valore-anomalo">valore anomalo</Concept> sposta tanto la retta: per la campana è quasi impossibile, e il modello fa di tutto per spiegarlo. Se gli errori enormi sono comuni, conviene un costo diverso.</p>
+</Exercise>
+
+## Quando i dati sono pochi
+
+Tre lanci, tutti in su. La massima verosimiglianza risponde 100%: la puntina non cadrà mai di lato. È la risposta che rende i tre lanci meno sorprendenti, ed è una risposta poco saggia.
+
+Il criterio guarda solo i dati, e di quelli si fida del tutto. Se sai qualcosa prima di cominciare, puoi dirglielo con dei lanci immaginari, uguali dalle due parti.
+
+<Demo id="pochi" title="Qualche lancio immaginario" manual>
+La curva tratteggiata usa solo i lanci veri, quella piena anche gli immaginari. Aggiungine qualcuno, poi prova con più lanci veri.
+</Demo>
+
+<Exercise id="less" kind="goal" demo="pochi" goal="less">
+Con i 3 lanci veri, porta la risposta sotto il 70%.
+
+  <p slot="explain">Bastano 3 lanci immaginari per parte: (3 + 3) / (3 + 6) = 66,7%. Con 300 lanci veri gli stessi immaginari spostano la risposta da 70% a 69,6%: quando i dati sono tanti, parlano loro.</p>
+</Exercise>
+
+I lanci immaginari sono una <Concept id="a-priori">probabilità a priori</Concept>: quanto credevi a ogni posizione prima di guardare. Moltiplicarla per la verosimiglianza e prendere la cima si chiama <Term id="massimo-a-posteriori">massimo a posteriori</Term>, in breve MAP.
+
+Hai già usato questa idea nel <Concept id="naive-bayes">Naive Bayes</Concept>, dove si aggiungeva un caso inventato a ogni conteggio. Era il <Concept id="lisciamento">lisciamento di Laplace</Concept>.
+
+<Exercise id="word" kind="number" answer={4.5} tolerance={0.06} unit="%">
+Una parola non compare in nessuno di 20 spam. Aggiungi un messaggio immaginario con la parola e uno senza. Quale probabilità le dai?
+
+  <p slot="explain">(0 + 1) / (20 + 2) = 1/22, circa 4,5%. Senza i due messaggi immaginari sarebbe 0, e al primo spam con quella parola il modello direbbe che è impossibile.</p>
+</Exercise>
+
+## Esercizi
+
+<Exercise
+  id="compare" kind="choice"
+  options={[
+    { id: "b", text: "Sì, −118 è più vicino a zero", why: "Una manopola in più non può peggiorare la cima: al massimo la si lascia ferma. Salire sui dati già visti non basta." },
+    { id: "test", text: "Non si sa: bisogna misurarla su dati che nessuno dei due ha visto", right: true },
+    { id: "a", text: "No, il modello con meno manopole è sempre migliore", why: "A volte le manopole in più servono davvero. Va controllato, non deciso prima." },
+  ]}
+>
+Sugli stessi dati di addestramento il modello A arriva a una log-verosimiglianza di −120. Il modello B contiene A, ha dieci manopole in più, e arriva a −118. B è migliore?
+
+  <p slot="explain">Più manopole vuol dire una cima almeno altrettanto alta, anche quando si impara il rumore. Si confronta su <Concept id="dati-di-test">dati di test</Concept>, oppure si fa pagare ogni manopola, come fa il <Concept id="bic">BIC</Concept>.</p>
+</Exercise>
+
+<Exercise
+  id="family" kind="choice"
+  options={[
+    { id: "true", text: "La forma vera dei prezzi", why: "La forma l’hai decisa tu, scegliendo una campana. Il criterio ha regolato solo le manopole." },
+    { id: "least", text: "La meno peggio fra le campane, che descrive comunque male i prezzi", right: true },
+    { id: "error", text: "Un errore: il calcolo non può riuscire", why: "Il calcolo riesce benissimo e dà due numeri. È questo il pericolo: niente ti avvisa." },
+  ]}
+>
+I prezzi dei biglietti del Titanic hanno una lunga coda a destra. Cerchi comunque la campana più plausibile. Che cosa trovi?
+
+  <p slot="explain">La massima verosimiglianza sceglie dentro la famiglia che le dai. Se la famiglia è sbagliata, trova il migliore dei modelli sbagliati. Conviene sempre disegnare il risultato sopra i dati.</p>
+</Exercise>
+
+<Exercise
+  id="copies" kind="choice"
+  options={[
+    { id: "same", text: "Niente: la cima resta a 70%", why: "La cima sì, ma la curva non è solo la sua cima. Guarda quanto è larga." },
+    { id: "sure", text: "La cima resta a 70% ma diventa più stretta: ti credi più sicuro di quanto sei", right: true },
+    { id: "up", text: "La cima si sposta verso il 100%", why: "Le copie aggiungono «su» e «giù» nella stessa proporzione, quindi la quota non cambia." },
+  ]}
+>
+Per sbaglio i tuoi 10 lanci finiscono nel file quattro volte. Che cosa succede?
+
+  <p slot="explain">Il criterio moltiplica le probabilità dei dati, come se ognuno fosse indipendente dagli altri. Quattro copie sembrano 40 lanci veri. Con dati ripetuti o legati fra loro la posizione può essere buona, ma la sicurezza è finta.</p>
+</Exercise>
+
+## In pratica
+
+<InPractice checked="2026-12-24">
+
+<Library name="On the Mathematical Foundations of Theoretical Statistics" url="https://doi.org/10.1098/rsta.1922.0009" kind="founding" task="Il criterio con il nome che ha ancora oggi. Ronald Fisher, 1922.">
+
+Fisher separa per la prima volta con chiarezza la probabilità dalla verosimiglianza. L’idea di prendere il valore che rende i dati più probabili era più antica, ma da qui diventa un metodo generale.
+
+</Library>
+
+<Library name="SciPy" url="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.rv_continuous.fit.html" kind="today" status="active" version="1.18" task="Trovare le manopole di una distribuzione conosciuta, a partire dai dati.">
+
+Ogni distribuzione di `scipy.stats` che descrive misure ha un metodo `fit`, che usa la massima verosimiglianza se non chiedi altro.
+
+</Library>
+
+<Library name="scikit-learn" url="https://scikit-learn.org/stable/modules/generated/sklearn.metrics.log_loss.html" kind="today" status="active" version="1.10" task="Giudicare le probabilità di un classificatore.">
+
+`log_loss` è la log-verosimiglianza media con il segno cambiato. Più è bassa, meglio è.
+
+</Library>
+
+I due esempi della lezione, in Python: la puntina, e una campana sulle pinne di dieci pinguini.
+
+```python
+import numpy as np
+from scipy import stats
+from scipy.optimize import minimize_scalar
+
+tosses = np.array([1, 1, 0, 1, 1, 1, 0, 1, 1, 0])
+
+def cost(p):
+    return -np.log(np.where(tosses == 1, p, 1 - p)).sum()
+
+best = minimize_scalar(cost, bounds=(0.01, 0.99), method="bounded")
+print(best.x.round(3), -cost(0.7).round(2))    # 0.7 -6.11
+
+flippers = np.array([181, 186, 195, 193, 190, 181, 195, 182, 191, 198])
+center, spread = stats.norm.fit(flippers)
+print(center.round(1), spread.round(2), flippers.std().round(2))    # 189.2 6.0 6.0
+```
+
+Il codice non gira in questa pagina. L’abbiamo eseguito il 24 dicembre 2026 con SciPy 1.18.1, NumPy 2.5.5 e Python 3.13. Le librerie cercano quasi sempre un minimo, per questo `cost` ha il segno meno.
+
+<Deepen title="Perché la cima è proprio la quota">
+
+Con k volte «su» in n lanci, la log-verosimiglianza è k ln p + (n − k) ln(1 − p). In cima la <Concept id="derivata">derivata</Concept> è zero.
+
+La derivata di ln p è 1/p, quella di ln(1 − p) è −1/(1 − p). Quindi k/p = (n − k)/(1 − p). Moltiplicando in croce: k − kp = np − kp, cioè p = k/n. Con 7 su 10 fa 0,7.
+
+</Deepen>
+
+<Deepen title="I lanci immaginari e la regolarizzazione">
+
+In una regressione le manopole sono i pesi. Se prima di guardare i dati credi che siano probabilmente piccoli, puoi descriverlo con una campana centrata sullo zero.
+
+Il logaritmo di quella campana è meno il quadrato di ogni peso, diviso per una costante. Aggiunto al costo diventa la <Concept id="regolarizzazione">regolarizzazione</Concept> che penalizza i quadrati dei pesi. Una campana più stretta vuol dire crederci di più, e quindi una penalità più forte.
+
+</Deepen>
+
+<Deepen title="La campana è un po’ troppo stretta">
+
+La larghezza più plausibile divide la somma dei quadrati per n, non per n − 1. In media viene quindi un po’ più piccola di quella vera, soprattutto con pochi dati.
+
+La massima verosimiglianza non promette di avere <Concept id="bias">bias</Concept> zero. Promette altro: se la famiglia è quella giusta e i dati crescono, con condizioni che di solito valgono, la risposta si avvicina a quella vera, e pochi altri metodi fanno meglio.
+
+</Deepen>
+
+</InPractice>
+
+## Da dove viene, dove porta
+
+In <LessonTitle id="probabilita-e-bayes" /> la verosimiglianza pesava un indizio alla volta. Qui pesa tutti i dati insieme, e serve a scegliere un modello.
+
+| Domanda | Risposta |
+| --- | --- |
+| Che cosa sceglie | Le manopole che rendono i dati visti meno sorprendenti |
+| Come si calcola | Una somma di logaritmi, un addendo per dato |
+| Che cosa suppone | Che la famiglia sia adatta, e i dati indipendenti |
+| Quando inganna | Con pochi dati, o confrontando modelli con manopole diverse sui dati già visti |
+
+### Come si evolve il metodo
+
+Se una parte dei dati è nascosta, per esempio a quale gruppo appartiene ogni punto, la cima non si trova in un colpo solo. L’<Concept id="algoritmo-em">algoritmo EM</Concept> sale alternando due mosse. E i modelli che scrivono testo si addestrano ancora così: si regolano miliardi di manopole perché la parola che segue davvero sia la meno sorprendente possibile.

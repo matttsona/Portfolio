@@ -1,0 +1,24 @@
+/* The lesson's own marks, inside the stage of its demos (view.ts). */
+.demo .stage canvas {
+  margin-block: 0.5rem;
+}
+/* Small phones: three choices and their words fit side by side. */
+@media (max-width: 767.98px) {
+  .demo[data-demo] .stage[data-demo-stage] .demo-choice label {
+    min-width: 4rem;
+    padding-inline: 0.625rem;
+  }
+}
+/* Six words in two rows of three, where one row does not fit. */
+@media (max-width: 767.98px) {
+  .demo[data-demo] .stage[data-demo-stage] .demo-choice.words div {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .demo[data-demo] .stage[data-demo-stage] .demo-choice.words label:nth-child(3n + 1) {
+    border-left: 0;
+  }
+  .demo[data-demo] .stage[data-demo-stage] .demo-choice.words label:nth-child(n + 4) {
+    border-top: 1px solid var(--line);
+  }
+}

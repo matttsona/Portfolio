@@ -1,0 +1,7 @@
+name:
+  it: Dimensione VC
+  en: VC dimension
+reminder:
+  it: "Il numero più grande di punti che un tipo di modello riesce a frantumare. Misura quanto è flessibile, e non coincide sempre con il numero dei suoi parametri."
+  en: "The largest number of points that a kind of model can shatter. It measures how flexible the model is, and is not always the number of its parameters."
+home: dimensione-vc

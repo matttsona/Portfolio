@@ -1,0 +1,7 @@
+name:
+  it: Funzione di crescita
+  en: Growth function
+reminder:
+  it: "In quanti modi diversi un tipo di modello può rispondere su n punti, al massimo. Con due risposte possibili non può superare 2 alla n."
+  en: "In how many different ways a kind of model can answer on n points, at most. With two possible answers it cannot exceed 2 to the n."
+home: dimensione-vc

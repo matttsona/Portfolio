@@ -1,0 +1,7 @@
+name:
+  it: Log-verosimiglianza
+  en: Log-likelihood
+reminder:
+  it: "Il logaritmo della verosimiglianza: una somma, un addendo per ogni dato. Ha la cima nello stesso punto."
+  en: "The logarithm of the likelihood: a sum, with one term for each piece of data. Its top is at the same point."
+home: massima-verosimiglianza

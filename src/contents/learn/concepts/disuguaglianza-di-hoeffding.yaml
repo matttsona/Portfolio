@@ -1,0 +1,7 @@
+name:
+  it: Disuguaglianza di Hoeffding
+  en: Hoeffding’s inequality
+reminder:
+  it: "Dice quanto è raro che la quota vista in un campione sia lontana da quella vera. Con più esempi la probabilità scende molto in fretta."
+  en: "It says how rare it is for the share seen in a sample to be far from the true one. With more examples the probability falls very fast."
+home: imparare-dagli-esempi

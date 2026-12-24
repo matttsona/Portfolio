@@ -1,0 +1,7 @@
+name:
+  it: Codifica di Huffman
+  en: Huffman coding
+reminder:
+  it: "Un modo di scrivere simboli con 0 e 1: pochi bit a quelli frequenti, tanti a quelli rari. Si costruisce unendo ogni volta i due più rari."
+  en: "A way of writing symbols with 0 and 1: few bits for the common ones, many for the rare ones. It is built by joining the two rarest each time."
+home: entropia-e-informazione

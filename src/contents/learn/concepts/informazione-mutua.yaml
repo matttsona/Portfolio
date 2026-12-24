@@ -1,0 +1,7 @@
+name:
+  it: Informazione mutua
+  en: Mutual information
+reminder:
+  it: "Quanti bit di incertezza su una cosa toglie, in media, conoscerne un’altra."
+  en: "How many bits of uncertainty about one thing you remove, on average, by knowing another."
+home: entropia-e-informazione

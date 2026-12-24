@@ -1,0 +1,14 @@
+title:
+  it: "Quanto costa un algoritmo: tempo, memoria e notazione O"
+  en: "What an algorithm costs: time, memory and big O"
+summary:
+  it: "Contare le operazioni e i byte, per sapere prima di cominciare se un metodo finirà fra un secondo o fra un anno."
+  en: "Counting operations and bytes, to know before starting whether a method will finish in a second or in a year."
+status: planned
+explains:
+  - ricerca-binaria
+  - complessita
+  - notazione-o
+  - virgola-mobile
+needs:
+  - che-cos-e-un-modello

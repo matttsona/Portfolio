@@ -1,0 +1,7 @@
+name:
+  it: Bit
+  en: Bit
+reminder:
+  it: "La risposta a una domanda sì o no, quando le due risposte sono ugualmente probabili. Si scrive con una cifra, 0 o 1."
+  en: "The answer to a yes-or-no question, when the two answers are equally likely. It is written with one digit, 0 or 1."
+home: entropia-e-informazione

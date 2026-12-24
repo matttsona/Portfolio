@@ -1,0 +1,7 @@
+name:
+  it: Dati indipendenti e della stessa fonte
+  en: Independent and identically distributed data
+reminder:
+  it: "Esempi presi uno alla volta dalla stessa fonte, senza che uno influenzi l’altro. In breve si dice dati i.i.d. Quasi tutto l’apprendimento dà per vero che i dati siano così."
+  en: "Examples taken one at a time from the same source, with none affecting another: i.i.d. data for short. Almost all of learning takes for granted that data are like this."
+home: imparare-dagli-esempi
