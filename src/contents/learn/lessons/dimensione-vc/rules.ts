@@ -91,5 +91,37 @@ export function ruleFor(kind: Kind, points: readonly Place[], colouring: string)
   if (kind === "line") return widest(full, points.filter((_, i) => colouring[i] === "0"));
   return CANDIDATES[kind](points, full).find((rule) => colour(points, rule.full) === colouring) ?? null;
 }
+/** The smallest figure with straight sides around these points: its corners in order, and the first again. */
+export function hull(points: readonly Place[]): Place[] {
+  const sorted = [...points].sort((a, b) => a.x - b.x || a.y - b.y);
+  if (sorted.length < 3) return sorted;
+  const half = (list: Place[]) => {
+    const kept: Place[] = [];
+    for (const p of list) {
+      // (A corner that would bend the wrong way, or not at all, goes.)
+      while (kept.length > 1 && (kept.at(-1)!.x - kept.at(-2)!.x) * (p.y - kept.at(-2)!.y) <= (kept.at(-1)!.y - kept.at(-2)!.y) * (p.x - kept.at(-2)!.x)) kept.pop();
+      kept.push(p);
+    }
+    return kept.slice(0, -1);
+  };
+  const around = [...half(sorted), ...half([...sorted].reverse())];
+  return [...around, around[0]];
+}
+/**
+ * What stands in the way of a colouring that cannot be done, to be drawn: for a line, the figures around the two groups,
+ * which touch; for the others the smallest full side that takes all the full points, and an empty one with them. With two
+ * ways, each place where the colour changes: there is more than one.
+ */
+export function obstacle(kind: Kind, points: readonly Place[], colouring: string): Place[][] {
+  const full = points.filter((_, i) => colouring[i] === "1"), empty = points.filter((_, i) => colouring[i] === "0");
+  if (kind === "line") return [hull(full), hull(empty)];
+  if (kind === "either") {
+    const row = [...points].sort((a, b) => a.x - b.x);
+    return row.slice(1).flatMap((point, i) => (full.includes(point) === full.includes(row[i]) ? [] : [upright((point.x + row[i].x) / 2)]));
+  }
+  if (kind === "threshold") return [upright(Math.min(...full.map(({ x }) => x)) - 0.4)];
+  const [box] = CANDIDATES.rectangle(points, full);
+  return kind === "rectangle" ? box.edges : [upright(Math.min(...full.map(({ x }) => x)) - 0.4), upright(Math.max(...full.map(({ x }) => x)) + 0.4)];
+}
 /** Which colourings this kind of model can give to these points, in the order of `allColourings`. */
 export const reach = (kind: Kind, points: readonly Place[]) => allColourings(points.length).map((colouring) => ruleFor(kind, points, colouring) !== null);

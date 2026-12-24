@@ -1,0 +1,124 @@
+/* The lesson's own marks, inside the stage of its demos (view.ts). */
+.demo .stage canvas {
+  margin-block: 0.5rem;
+}
+/* The small pictures of the colourings: the ones found in full ink, the others waiting. */
+.demo[data-demo] :is([data-demo-stage], [data-demo-more]) .minis {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 2.75rem));
+  gap: 0.25rem;
+  margin-top: 0.75rem;
+}
+.demo[data-demo] .minis .mini {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+  color: var(--rail-tick);
+  font: inherit;
+}
+.demo[data-demo] .minis .mini svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.demo[data-demo] .minis .mini small:empty {
+  display: none;
+}
+.demo[data-demo] .minis .mini[data-done] {
+  border-color: var(--foreground);
+  color: var(--foreground);
+}
+.demo[data-demo] .minis .mini[data-now] {
+  outline: 2px solid var(--foreground);
+}
+.demo[data-demo] .minis button.mini {
+  cursor: pointer;
+}
+.demo[data-demo] .minis button.mini:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 3px;
+}
+/* Two short choices side by side. */
+.demo[data-demo] .stage[data-demo-stage] .together {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 2rem;
+}
+@media (max-width: 767.98px) {
+  .demo[data-demo] .stage[data-demo-stage] .together {
+    gap: 0 1rem;
+  }
+  .demo[data-demo] .stage[data-demo-stage] .demo-choice label {
+    min-width: 3rem;
+    padding-inline: 0.5rem;
+  }
+}
+/* The waves' colourings: four points in a row, and under them the number that gives them. */
+.demo[data-demo] .minis.rows {
+  grid-template-columns: repeat(4, minmax(0, 6rem));
+}
+.demo[data-demo] .minis.rows .mini {
+  justify-items: center;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+/* The four results of the experiment. */
+.demo[data-demo] .stage[data-demo-stage] .results {
+  display: table;
+  width: 100%;
+  max-width: 26rem;
+  margin: 1rem 0 0;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.demo[data-demo] .stage[data-demo-stage] .results caption {
+  padding: 0;
+  color: var(--muted);
+  text-align: left;
+}
+.demo[data-demo] .stage[data-demo-stage] .results :is(th, td) {
+  padding: 0.25rem 0.375rem;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  font-weight: 400;
+  text-align: right;
+}
+.demo[data-demo] .stage[data-demo-stage] .results th[scope="row"] {
+  padding-left: 0;
+  text-align: left;
+}
+.demo[data-demo] .stage[data-demo-stage] .results thead th {
+  color: var(--muted);
+}
+.demo[data-demo] .stage[data-demo-stage] .results td[data-now] {
+  border-bottom: 2px solid var(--foreground);
+  font-weight: 700;
+}
+/* Small phones: five kinds of model in two rows. */
+@media (max-width: 767.98px) {
+  .demo[data-demo] .stage[data-demo-stage] .kinds div {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    width: 100%;
+  }
+  .demo[data-demo] .stage[data-demo-stage] .kinds label {
+    grid-column: span 2;
+    padding-inline: 0.25rem;
+  }
+  .demo[data-demo] .stage[data-demo-stage] .kinds label:nth-child(n + 4) {
+    grid-column: span 3;
+    border-top: 1px solid var(--line);
+  }
+  .demo[data-demo] .stage[data-demo-stage] .kinds label:nth-child(4) {
+    border-left: 0;
+  }
+}
+@media (max-width: 359.98px) {
+  .demo[data-demo] .stage[data-demo-stage] .kinds label {
+    font-size: 0.875rem;
+  }
+}

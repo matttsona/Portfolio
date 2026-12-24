@@ -4,7 +4,9 @@ title:
 summary:
   it: "Contare quante risposte diverse può dare un tipo di modello, per sapere di quanti esempi ha bisogno."
   en: "Counting how many different answers a kind of model can give, to know how many examples it needs."
-status: planned
+status: draft
+version: 1
+minutes: 40
 explains:
   - capacita
   - funzione-di-crescita
@@ -12,3 +14,9 @@ explains:
   - dimensione-vc
 needs:
   - imparare-dagli-esempi
+sources:
+  - title: "On the Uniform Convergence of Relative Frequencies of Events to Their Probabilities (Vapnik, Chervonenkis, 1971)"
+    url: https://doi.org/10.1137/1116025
+    kind: paper
+    checked: 2026-12-24
+checked: 2026-12-24
