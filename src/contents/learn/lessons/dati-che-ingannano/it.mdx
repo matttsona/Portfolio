@@ -1,6 +1,6 @@
 import model from "./model.ts?raw";
 
-Un modello ha ragione 95 volte su 100, sulla carta. Poi lo usi, e sbaglia una volta su due. Spesso il calcolo era giusto: erano i dati a raccontare un’altra storia. In questa lezione vedi cinque modi in cui succede, e per ognuno la domanda che lo scopre prima degli altri.
+Un modello ha ragione 95 volte su 100, sulla carta. Poi lo usi, e sbaglia una volta su due. Spesso il calcolo era giusto: erano i dati a raccontare un’altra storia. In questa lezione vedi sei modi in cui succede, e per ognuno la domanda che lo scopre prima degli altri.
 
 ## Prova a mano
 
@@ -19,7 +19,7 @@ Sono due errori diversi, e li conosci dalla lezione <LessonTitle id="bias-e-vari
 - Il <Concept id="rumore">rumore</Concept> viene dal sorteggio: a volte in su, a volte in giù. Con più persone cala.
 - Il <Concept id="bias">bias</Concept> è sempre dalla stessa parte. Qui è di −15 punti, e resta lì anche con 6400 risposte.
 
-Quando il campione non somiglia al gruppo di cui vuoi parlare, perché qualcuno aveva più probabilità di entrarci, si parla di <Term id="distorsione-di-selezione">distorsione di selezione</Term>. Chiedere a 6400 persone con il telefono dà un errore tipico di 15 punti. Chiedere a 25 persone sorteggiate fra tutti ne dà 9,9.
+Quando il campione non somiglia al gruppo di cui vuoi parlare, perché qualcuno aveva più <Concept id="probabilita">probabilità</Concept> di entrarci, si parla di <Term id="distorsione-di-selezione">distorsione di selezione</Term>. Chiedere a 6400 persone con il telefono dà un errore tipico di 15 punti. Chiedere a 25 persone sorteggiate fra tutti ne dà 9,9.
 
 <Formula
   name="Errore tipico di un sondaggio"
@@ -62,7 +62,7 @@ Con così tante risposte il rumore è di 0,03 punti. L’errore fu di circa 20 p
 Da dove veniva? Le schede tornate non bastano a dirlo. Le cause possibili sono due: chi era nell’elenco, e chi ha risposto.
 
 <Demo id="schede" title="Due strade per lo stesso risultato" manual>
-Una colonna è un gruppo di elettori: larga quanti sono nell’elenco, alta quanti rispondono. La parte a retino sono le schede che tornano. Si parte da un elenco perfetto, dove tutti rispondono allo stesso modo. Prova a ottenere il risultato della rivista: 24% di schede tornate, 41% per Roosevelt.
+Una colonna è un gruppo di elettori: larga quanti sono nell’elenco, alta quanti rispondono. La parte ombreggiata sono le schede che tornano. Si parte da un elenco perfetto, dove tutti rispondono allo stesso modo. Prova a ottenere il risultato della rivista: 24% di schede tornate, 41% per Roosevelt.
 </Demo>
 
 <Exercise id="answers" kind="goal" demo="schede" goal="answers">
@@ -102,7 +102,7 @@ Succede ogni volta che i casi andati male spariscono dai dati: aziende chiuse, c
 
 La storia si racconta spesso con Wald che ferma i generali un attimo prima dell’errore. L’articolo di Mangel e Samaniego del 1984, che ripercorre il suo lavoro, di quella scena non parla. Racconta di otto rapporti tecnici, più di cento pagine, con un metodo per stimare la probabilità di sopravvivere a un colpo.
 
-La regola per le parti dell’aereo si può scrivere in una riga. La probabilità di sopravvivere a un colpo in una parte è la quota di fori che si vede lì, divisa per la quota di superficie, per la probabilità di sopravvivere a un colpo qualsiasi.
+La regola per le parti dell’aereo si può scrivere in una riga. La probabilità di sopravvivere a un colpo in una parte si trova così: la quota di fori che si vede lì, divisa per la quota di superficie, il tutto moltiplicato per la probabilità di sopravvivere a un colpo qualsiasi.
 
 Con i nostri aerei un colpo qualsiasi lascia tornare 851 volte su 1000. Per i motori: 0,11 / 0,16 × 0,851 = 0,59. Il valore deciso da noi è 0,5. Con soli 200 aerei il rumore si sente, ma la parte indicata è quella giusta, senza avere mai visto un aereo abbattuto.
 
@@ -203,7 +203,7 @@ I dati sono di «titanic3». La fonte, con le parole che chiede di riportare: <E
 
 ## Una validazione che mente
 
-L’ultimo inganno lo prepariamo noi, senza accorgercene. I dati sono 50 righe e 2000 colonne di numeri a caso. Anche le etichette sono tirate a sorte: non c’è niente da imparare, e nessun modello può indovinare più di una volta su due.
+Questo inganno lo prepariamo da soli, senza accorgercene. I dati sono 50 righe e 2000 colonne di numeri a caso. Anche le <Concept id="etichetta">etichette</Concept> sono tirate a sorte: non c’è niente da imparare, e nessun modello può indovinare più di una volta su due.
 
 Con tante colonne viene naturale tenere le 20 che separano meglio le due etichette, e poi fare la validazione incrociata.
 
@@ -415,4 +415,4 @@ In <LessonTitle id="valutare-un-modello" /> hai imparato a giudicare un modello 
 
 ### Come si evolve il metodo
 
-Con i metodi che scelgono da soli fra tante colonne, come la <LessonTitle id="foresta-casuale" />, una colonna che viene dal futuro si riconosce spesso perché è di gran lunga la più importante. E un modello di linguaggio che ha letto le domande di un esame durante l’addestramento cade nell’ultimo inganno: chi giudica ha già insegnato.
+Con i metodi che scelgono da soli fra tante colonne, come la <LessonTitle id="foresta-casuale" />, una colonna che viene dal futuro si riconosce spesso perché è di gran lunga la più importante. E un modello di linguaggio che ha letto le domande di un esame durante l’addestramento sembra più bravo di quello che è: le righe che lo giudicano gli avevano già insegnato.

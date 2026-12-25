@@ -1,6 +1,6 @@
 import model from "./model.ts?raw";
 
-A model is right 95 times out of 100, on paper. Then you use it, and it is wrong every other time. Often the calculation was correct: it was the data that told a different story. In this lesson you see five ways in which it happens and, for each, the question that uncovers it before others do.
+A model is right 95 times out of 100, on paper. Then you use it, and it is wrong every other time. Often the calculation was correct: it was the data that told a different story. In this lesson you see six ways in which it happens and, for each, the question that uncovers it before others do.
 
 ## Try it by hand
 
@@ -19,7 +19,7 @@ These are two different errors, and you know them from the lesson <LessonTitle i
 - <Concept id="rumore">Noise</Concept> comes from the draw: sometimes up, sometimes down. With more people it shrinks.
 - <Concept id="bias">Bias</Concept> is always on the same side. Here it is −15 points, and it stays there even with 6400 answers.
 
-When the sample does not resemble the group you want to talk about, because some were more likely to get into it, it is called <Term id="distorsione-di-selezione">selection bias</Term>. Asking 6400 people with a telephone gives a typical error of 15 points. Asking 25 people drawn from everybody gives 9.9.
+When the sample does not resemble the group you want to talk about, because some had a higher <Concept id="probabilita">probability</Concept> of getting into it, it is called <Term id="distorsione-di-selezione">selection bias</Term>. Asking 6400 people with a telephone gives a typical error of 15 points. Asking 25 people drawn from everybody gives 9.9.
 
 <Formula
   name="Typical error of a poll"
@@ -102,7 +102,7 @@ It happens whenever the cases that went badly disappear from the data: companies
 
 The story is often told with Wald stopping the generals a moment before the mistake. The 1984 article by Mangel and Samaniego, which goes through his work, does not mention that scene. It tells of eight technical memoranda, over a hundred pages, with a method for estimating the probability of surviving a hit.
 
-The rule for the parts of the plane fits in one line. The probability of surviving a hit to a part is the share of holes seen there, divided by the share of the surface, times the probability of surviving any hit.
+The rule for the parts of the plane fits in one line. The probability of surviving a hit to a part is found like this: the share of holes seen there, divided by the share of the surface, all multiplied by the probability of surviving any one hit.
 
 With our planes, any one hit lets the plane return 851 times out of 1000. For the engines: 0.11 / 0.16 × 0.851 = 0.59. The value we had decided is 0.5. With only 200 planes the noise is felt, but the part it points to is the right one, without ever having seen a downed plane.
 
@@ -203,7 +203,7 @@ The data are “titanic3”. The source, in the words it asks to be credited wit
 
 ## A validation that lies
 
-The last deception we prepare ourselves, without noticing. The data are 50 rows and 2000 columns of random numbers. The labels are drawn by chance too: there is nothing to learn, and no model can be right more than every other time.
+This deception we prepare ourselves, without noticing. The data are 50 rows and 2000 columns of random numbers. The <Concept id="etichetta">labels</Concept> are drawn by chance too: there is nothing to learn, and no model can be right more than every other time.
 
 With so many columns it is natural to keep the 20 that best separate the two labels, and then do the cross-validation.
 
@@ -415,4 +415,4 @@ In <LessonTitle id="valutare-un-modello" /> you learned to judge a model on rows
 
 ### How the method evolves
 
-With the methods that choose by themselves among many columns, such as the <LessonTitle id="foresta-casuale" />, a column that comes from the future can often be recognised because it is by far the most important. And a language model that has read the questions of an exam during training falls for the last deception: the judge has already taught.
+With the methods that choose by themselves among many columns, such as the <LessonTitle id="foresta-casuale" />, a column that comes from the future can often be recognised because it is by far the most important. And a language model that has read the questions of an exam during training looks better than it is: the rows that judge it had already taught it.
