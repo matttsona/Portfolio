@@ -2,7 +2,7 @@
 import { defineDemo } from "@/scripts/learn/kit/demo";
 import { type Board, board, free, isOver, winner } from "../../model";
 import { follow, type Place } from "../../samples";
-import { createKey, drawn, markOf } from "../../view";
+import { drawn, element, markOf } from "../../view";
 
 const WIDE = 300, SIDE = 36, HIGH = 72;
 interface Step {
@@ -20,14 +20,14 @@ export default defineDemo({
   accepts: ({ board }) => sum(board) === 0 && free(board).length === 3 && winner(board) === 0,
   text: {
     it: {
-      yours: "tocca a te (✕)", other: "tocca all’altro (○)", tree: "Tutte le continuazioni della partita. La frase sotto dice il passo di adesso.",
+      turns: "Riga per riga, dall’alto: tocca a te (✕), all’altro (○), a te.", tree: "Tutte le continuazioni della partita. La frase sotto dice il passo di adesso.",
       reach: "Tocca {who}. Le caselle libere sono {n}: si provano una alla volta.", reachOne: "Tocca {who}. È rimasta una casella sola: si prova quella.", you: "a te", its: "all’altro",
       won: "Partita finita, hai vinto: vale 1.", lost: "Partita finita, ha vinto l’altro: vale −1.", draw: "Partita finita in pari: vale 0.",
       most: "I valori delle tue mosse sono {list}. Prendi il più alto: questa posizione vale {n}.", least: "I valori delle sue mosse sono {list}. L’altro prende il più basso: questa posizione vale {n}.",
       one: "C’era una mossa sola: il suo valore, {n}, sale così com’è.", top: "Finito: giocando bene, da qui {what}.", win: "vinci", even: "pareggi", lose: "perdi",
     },
     en: {
-      yours: "your turn (✕)", other: "the other’s turn (○)", tree: "Every way the game can go on. The sentence below tells the present step.",
+      turns: "Row by row, from the top: your turn (✕), the other’s (○), yours.", tree: "Every way the game can go on. The sentence below tells the present step.",
       reach: "{who} to move. There are {n} free squares: they are tried one at a time.", reachOne: "{who} to move. One square is left: that is the one to try.", you: "You are", its: "The other is",
       won: "The game is over and you have won: worth 1.", lost: "The game is over and the other has won: worth −1.", draw: "The game is over and it is a draw: worth 0.",
       most: "The values of your moves are {list}. You take the highest: this position is worth {n}.", least: "The values of the other’s moves are {list}. The lowest is taken: this position is worth {n}.",
@@ -49,7 +49,7 @@ export default defineDemo({
   },
   mount(root, context) {
     const { store, stepper, t } = context, picture = drawn("svg", { viewBox: `0 0 ${WIDE} ${3 * HIGH + SIDE + 18}`, class: "end-tree", role: "img", "aria-label": t("tree") });
-    root.append(createKey(t("yours"), t("other")), picture);
+    root.append(element("p", "end-turns", t("turns")), picture);
     let shown: Board | undefined, parts: { group: SVGElement; way?: SVGElement; value: SVGElement }[] = [];
     function build(): void {
       const { places, ends } = follow(shown!), slot = WIDE / ends;

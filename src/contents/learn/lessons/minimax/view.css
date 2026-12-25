@@ -200,7 +200,7 @@
 .demo .end-tree {
   display: block;
   width: 100%;
-  max-width: 27rem;
+  max-width: 23rem;
   height: auto;
 }
 .end-tree .way {
@@ -240,8 +240,18 @@
 .end-tree text[data-lit] {
   text-decoration: underline;
 }
-.end-tree [data-off] {
+.demo .stage .end-turns {
+  max-width: none;
+  margin: 0 0 0.5rem;
+  font-size: 0.9375rem;
+}
+/* Not reached yet: only the shape of what is to come. */
+.end-tree .place[data-off] :is(.grid, .mark, text) {
   opacity: 0;
+}
+.end-tree :is(.way, .field)[data-off],
+.end-tree .place[data-off] .field {
+  stroke: var(--line);
 }
 /* Connect four. */
 .demo .four-board {
@@ -341,6 +351,24 @@
   font-weight: 700;
 }
 @media (max-width: 767.98px) {
+  .demo .tris-desk {
+    gap: 0.75rem;
+  }
+  /* (The words beside their buttons: board, choices and sentence are seen together.) */
+  .demo .tris-side .game-row {
+    flex-direction: column;
+    align-items: start;
+  }
+  .demo[data-demo] .stage[data-demo-stage] .tris-side .demo-choice legend {
+    float: left;
+    width: 4.5rem;
+    margin: 0;
+    line-height: 46px;
+  }
+  .demo[data-demo] .stage[data-demo-stage] .tris-side .demo-choice label {
+    min-width: 3.5rem;
+    padding-inline: 0.75rem;
+  }
   .demo .four-board {
     max-width: 17.5rem;
   }
@@ -361,11 +389,21 @@
   }
 }
 @media (max-width: 374.98px) {
+  .demo[data-demo] .stage[data-demo-stage] .game-key {
+    gap: 0.75rem;
+  }
+  .demo[data-demo] .stage[data-demo-stage] .tris-side .demo-choice legend {
+    width: 4.25rem;
+  }
+  .demo[data-demo] .stage[data-demo-stage] .tris-side .demo-choice label {
+    min-width: 0;
+    padding-inline: 0.5rem;
+  }
   .demo .stage .game-tree .knot {
     width: 32px;
     height: 32px;
   }
   .demo .stage .game-tree .knot.end {
-    width: 29px;
+    width: 26px;
   }
 }

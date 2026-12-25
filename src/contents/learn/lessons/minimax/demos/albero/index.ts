@@ -25,7 +25,7 @@ export default defineDemo({
       done: "In cima arriva {n}: è quello che ti assicuri giocando bene, qualunque cosa faccia l’altro.",
     },
     en: {
-      tree: "The tree of moves, from the first position at the top to the eight endings at the bottom", yours: "you choose", other: "the other chooses", again: "Start again",
+      tree: "The tree of moves, from the first position at the top to the eight endings at the bottom", yours: "your choice", other: "the other’s", again: "Start again",
       end: "Ending {i} of 8: {n} points", asked: "Position where {who}, still to be settled", settled: "Position where {who}: worth {n}", you: "you choose", its: "the other chooses",
       start: "Start from the bottom: in each pair of endings touch the number that goes up.", go: "Right: here {n} goes up. Positions still to be settled: {left}.",
       notYours: "Here you choose, and {n} is not the higher of the two.", notOther: "Here the other chooses: you will not be left {n} if you can be given less.", wait: "First the number of the other branch is needed too.",

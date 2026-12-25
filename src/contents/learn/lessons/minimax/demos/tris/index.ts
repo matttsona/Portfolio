@@ -21,14 +21,14 @@ export default defineDemo({
   initial: { moves: "", first: "you", marks: "hidden" } as State,
   text: {
     it: {
-      board: "Il campo, tre righe di tre caselle", first: "Comincia", you: "Tu", machine: "La macchina", marks: "Quanto vale", hidden: "Nascosto", shown: "In vista", again: "Nuova partita",
+      board: "Il campo, tre righe di tre caselle", first: "Comincia", you: "Tu", machine: "Macchina", marks: "Valori", hidden: "Nascosti", shown: "In vista", again: "Nuova partita",
       square: "Riga {row}, colonna {column}: {what}", free: "libera", worth: "libera, vale {value}", mine: "✕, tua", its: "○, della macchina",
       yours: "Tocca a te. Caselle libere: {n}.", best: "Tocca a te. La casella migliore vale {value}: {meaning}.", wait: "Tocca alla macchina.",
       won: "Hai vinto tu.", lost: "Ha vinto la macchina.", draw: "Pari: nessuno ha tre segni in fila.",
       win: "da lì vinci, se non sbagli più", even: "da lì finisce pari, se nessuno dei due sbaglia", lose: "comunque giochi, la macchina può vincere",
     },
     en: {
-      board: "The board, three rows of three squares", first: "First to move", you: "You", machine: "The machine", marks: "What it is worth", hidden: "Hidden", shown: "In sight", again: "New game",
+      board: "The board, three rows of three squares", first: "First", you: "You", machine: "Machine", marks: "Values", hidden: "Hidden", shown: "Shown", again: "New game",
       square: "Row {row}, column {column}: {what}", free: "free", worth: "free, worth {value}", mine: "✕, yours", its: "○, the machine’s",
       yours: "Your turn. Free squares: {n}.", best: "Your turn. The best square is worth {value}: {meaning}.", wait: "The machine’s turn.",
       won: "You have won.", lost: "The machine has won.", draw: "A draw: nobody has three in a row.",

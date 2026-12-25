@@ -12,7 +12,7 @@ export default defineDemo({
       say: "Finali guardati: {n} su 8. In cima il valore è sempre {top}.", all: "Non si salta niente.", least: "Meno di così non si può.",
     },
     en: {
-      tree: "The tree. Every position is a button that swaps its two branches", yours: "you choose", other: "the other chooses", again: "As it was at first",
+      tree: "The tree. Every position is a button that swaps its two branches", yours: "your choice", other: "the other’s", again: "As it was at first",
       swap: "Position where {who}, worth {n}: swap its two branches", you: "you choose", its: "the other chooses", seen: "Ending worth {n} points, looked at", skipped: "Ending worth {n} points, skipped",
       say: "Endings looked at: {n} out of 8. At the top the value is always {top}.", all: "Nothing is skipped.", least: "It cannot be fewer than this.",
     },

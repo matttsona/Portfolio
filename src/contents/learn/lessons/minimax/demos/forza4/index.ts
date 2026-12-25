@@ -31,7 +31,7 @@ export default defineDemo({
       start: "Tocca a te: scegli una colonna. I tuoi gettoni sono quelli pieni.", wait: "La macchina sta guardando avanti.",
       played: "La macchina ha giocato la colonna {i}, quella con il voto più basso. Posizioni guardate: {n}, contro un massimo di {most} senza tagli.",
       won: "Hai vinto tu.", lost: "Ha vinto la macchina.", draw: "Pari: il campo è pieno.",
-      sheet: "Il voto della posizione di adesso", line: "Che cosa si conta", you: "Tu", machine: "Macchina", each: "Vale", part: "Differenza", two: "Quaterne con 2 gettoni", three: "Quaterne con 3 gettoni", centre: "Gettoni al centro", total: "Voto",
+      sheet: "Il voto della posizione di adesso", line: "Che cosa si conta", you: "Tu", machine: "Macchina", part: "Punti", two: "Quaterne con 2 gettoni, da {n}", three: "Quaterne con 3 gettoni, da {n}", centre: "Gettoni al centro, da {n}", total: "Voto",
       closed: "A partita finita il voto non serve più: conta chi ha vinto.",
     },
     en: {
@@ -40,7 +40,7 @@ export default defineDemo({
       start: "Your turn: choose a column. Your discs are the solid ones.", wait: "The machine is looking ahead.",
       played: "The machine has played column {i}, the one with the lowest mark. Positions looked at: {n}, against at most {most} without cuts.",
       won: "You have won.", lost: "The machine has won.", draw: "A draw: the board is full.",
-      sheet: "The mark of the present position", line: "What is counted", you: "You", machine: "Machine", each: "Worth", part: "Difference", two: "Fours with 2 discs", three: "Fours with 3 discs", centre: "Discs in the middle", total: "Mark",
+      sheet: "The mark of the present position", line: "What is counted", you: "You", machine: "Machine", part: "Points", two: "Fours with 2 discs, worth {n}", three: "Fours with 3 discs, worth {n}", centre: "Discs in the middle, worth {n}", total: "Mark",
       closed: "With the game over the mark is of no use: what counts is who has won.",
     },
   },
@@ -91,7 +91,7 @@ export default defineDemo({
     function createMarkSheet({ t }: Pick<typeof context, "t">) {
       const table = element("table", "mark-sheet"), closed = element("p", "", t("closed")), box = element("div"), body = element("tbody"), head = element("tr");
       table.append(element("caption", "", t("sheet")));
-      for (const key of ["line", "you", "machine", "each", "part"] as const) head.append(Object.assign(element("th", "", t(key)), { scope: "col" }));
+      for (const key of ["line", "you", "machine", "part"] as const) head.append(Object.assign(element("th", "", t(key)), { scope: "col" }));
       table.append(element("thead"), body);
       table.tHead!.append(head);
       box.append(table, closed);
@@ -106,11 +106,11 @@ export default defineDemo({
           rows.push({ key: "centre", you: discs(1), machine: discs(-1) });
           body.replaceChildren(...rows.map(({ key, you, machine }) => {
             const line = element("tr");
-            line.append(Object.assign(element("th", "", t(key)), { scope: "row" }), ...[you, machine, state[key], (you - machine) * state[key]].map((value) => element("td", "", number(value))));
+            line.append(Object.assign(element("th", "", t(key, { n: state[key] })), { scope: "row" }), ...[you, machine, (you - machine) * state[key]].map((value) => element("td", "", number(value))));
             return line;
           }));
           const total = element("tr");
-          total.append(Object.assign(element("th", "", t("total")), { scope: "row", colSpan: 4 }), element("td", "", number(mark(grid, state.two, state.three, state.centre))));
+          total.append(Object.assign(element("th", "", t("total")), { scope: "row", colSpan: 3 }), element("td", "", number(mark(grid, state.two, state.three, state.centre))));
           body.append(total);
         },
       };

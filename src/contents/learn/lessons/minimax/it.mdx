@@ -164,7 +164,7 @@ Il taglio nelle tue posizioni è lo stesso ragionamento allo specchio, con β. C
 
 ## L’ordine conta
 
-Prima è andata bene: i rami buoni erano davanti. Ecco lo stesso albero, con ogni coppia di rami scambiata.
+Prima è andata bene: dove si poteva tagliare, il ramo buono era davanti. Ecco lo stesso albero, con ogni coppia di rami scambiata.
 
 <Demo id="ordine" title="Metti i rami in ordine" manual>
 Tocca una posizione per scambiare i suoi due rami, con tutto quello che c’è sotto. Qui i valori sono già scritti, per aiutarti. I finali tratteggiati sono quelli saltati.
@@ -173,7 +173,7 @@ Tocca una posizione per scambiare i suoi due rami, con tutto quello che c’è s
 <Exercise id="five" kind="goal" demo="ordine" goal="five">
 Trova un ordine in cui bastano cinque finali.
 
-  <p slot="explain">In ogni posizione che si guarda va per prima la mossa migliore per chi sceglie: la più alta per te, la più bassa per l’altro. Il primo valore buono fissa α o β, e il resto si può tagliare.</p>
+  <p slot="explain">Un modo sicuro: in ogni posizione va per prima la mossa migliore per chi sceglie, la più alta per te, la più bassa per l’altro. Il primo valore buono fissa α o β, e il resto si può tagliare.</p>
 </Exercise>
 
 Quanto si può risparmiare al massimo lo calcolarono Donald Knuth e Ronald Moore nel 1975, per un albero regolare: b mosse a ogni turno, m mosse in tutto, e la migliore sempre davanti.
@@ -201,7 +201,7 @@ Per il nostro albero b = 2 e m = 3: 2 × 2 + 2 − 1 = 5. Con 35 mosse per turno
 
 L’ordine migliore però non si conosce: chi lo sapesse avrebbe già risolto il gioco. Si va a naso, provando prima le mosse che di solito sono buone. Ecco il tris, dal campo vuoto alla fine di ogni partita:
 
-| Che cosa si guarda | Posizioni |
+| Che cosa si guarda | Chiamate della funzione |
 | --- | --- |
 | Tutto, senza tagli | 549.946 |
 | Tagli, provando prima i lati | 42.094 |
@@ -244,7 +244,7 @@ Tocca una colonna per far cadere il tuo gettone. Sotto le colonne restano i voti
 <Exercise id="win" kind="goal" demo="forza4" goal="win">
 Abbassa la profondità a 1 e batti la macchina.
 
-  <p slot="explain">A profondità 1 prova le sue mosse, ma non le tue risposte. Metti tre gettoni vicini in basso, con una casella libera da ogni lato: per esempio 4, 3 e 5. Può chiuderne una sola. Con profondità 2 vede la tua risposta, e ti ferma prima.</p>
+  <p slot="explain">A profondità 1 prova le sue mosse, ma non le tue risposte. Metti tre gettoni vicini in basso, con una casella libera da ogni lato: per esempio 4, 3 e 5. Può chiuderne una sola. Con profondità 2 considera anche la tua risposta, e questa stessa idea la ferma in tempo.</p>
 </Exercise>
 
 Cambia i tre numeri del voto e la macchina gioca in un altro modo. Con tutti a zero non vede differenze finché non c’è una vittoria in vista. Il voto è un’<Concept id="euristica">euristica</Concept>: un’idea ragionevole di chi sta meglio, non una dimostrazione.
