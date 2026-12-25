@@ -15,7 +15,7 @@ const SHAPES: Record<MethodName, Shape> = { near: "disc", cut: "square", common:
 export default defineDemo({
   initial: { share: 0 },
   text: {
-    it: { ...words.it, slider: "Specie decise dalla moneta, su 100", x: "decisi dalla moneta, %", y: "indovinati, %", flipper: "pinna, mm", bill: "becco, mm", adelie: "Adelie", gentoo: "Gentoo", say: "{world} Su 100 pinguini nuovi il più simile ne indovina {near}, una soglia {cut}, la più comune {common}, il contrario {opposite}.", real: "Le specie sono quelle vere.", tossed: "La moneta decide per {share} pinguini su 100." },
+    it: { ...words.it, slider: "Specie decise dalla moneta, su 100", x: "decisi dalla moneta, %", y: "indovinati, %", flipper: "pinna, mm", bill: "becco, mm", adelie: "Adelia", gentoo: "Gentoo", say: "{world} Su 100 pinguini nuovi il più simile ne indovina {near}, una soglia {cut}, la più comune {common}, il contrario {opposite}.", real: "Le specie sono quelle vere.", tossed: "La moneta decide per {share} pinguini su 100." },
     en: { ...words.en, slider: "Species decided by the coin, in 100", x: "decided by the coin, %", y: "guessed, %", flipper: "flipper, mm", bill: "bill, mm", adelie: "Adelie", gentoo: "Gentoo", say: "{world} Out of 100 new penguins, most alike gets {near} right, a threshold {cut}, most common {common}, the opposite {opposite}.", real: "The species are the true ones.", tossed: "The coin decides for {share} penguins in 100." },
   },
   mount(root, context) {
