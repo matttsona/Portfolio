@@ -35,6 +35,9 @@ const freshPages = {
 };
 
 export default defineConfig({
+  // Where the site is online. (A report on a lesson carries it when the page has no script to say where it is:
+  // components/learn/Report.astro.)
+  site: 'https://matttsona.vercel.app',
   devToolbar: { enabled: false },
   trailingSlash: 'ignore',
   redirects: { '/': '/home', '/en': '/home', '/curriculum': '/about' },
