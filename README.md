@@ -31,7 +31,7 @@ Al primo utilizzo dei test installare i browser con `npx playwright install chro
 
 - `/` redirige a **/home**; `/en` e `/en/` sono redirect di compatibilità alla stessa home.
 - `/manifest/ai` e `/manifest/wetware` sono le storie, con `/read` il testo intero. `/manifest/<id>/read-<n>` porta al capitolo.
-- `/learn/ai` è il sommario del corso, `/learn/ai/<corso>/<lezione>` una lezione. Senza lezioni visibili queste pagine non vengono generate.
+- `/learn/ai` è il sommario del corso, `/learn/ai/<corso>/<lezione>` una lezione. `/learn/ai/glossario` e `/learn/ai/formule` raccolgono parole e formule delle lezioni pubblicate e si riempiono da sole; `glossario` e `formule` non possono essere nomi di corsi. Senza lezioni visibili queste pagine non vengono generate.
 - `/about` è la home con il pannello aperto; da ogni pagina ABOUT apre il pannello sul posto. `/curriculum` vi redirige.
 - ClientRouter Astro gestisce i link interni e la cronologia senza ricaricare il documento; la posizione nelle pagine di lettura è tenuta dal sito nella voce di cronologia. Nuove pagine ereditano il comportamento dal layout condiviso.
 - Tema iniziale **dark**, salvo preferenza salvata. Contratto unico: `html[data-theme]`, chiave `portfolio-theme`.
@@ -97,8 +97,8 @@ L'ordine delle lezioni è in `courses/<corso>.yaml`; i concetti, con la frase ch
 5. `topics` in `courses/<corso>.yaml` divide il corso negli argomenti che si vedono nell'indice: ognuno ha un titolo e parte da una lezione (`from`), fino all'argomento dopo. Senza `from` compare come «in arrivo».
 6. `intro` in `courses/<corso>.yaml` è la lezione 0 del corso, `/learn/ai/<corso>`: che cos'è, dove si usa, le lezioni raggruppate per la domanda a cui rispondono. Una lezione pubblicata va messa in un gruppo, con una frase che dice a che cosa serve: se manca, la build si ferma. Un corso senza `intro` parte dalla lezione 1.
 7. `npm run learn:map nome-lezione` dice a quali lezioni è legata e quali parole spiegate altrove nomina senza collegarle: quelle usate in quel senso vanno in `<Concept id="…" />`, una volta. Da lì vengono anche i legami sulla mappa dell'indice, dove la lezione compare da sola.
-
 8. Ogni lezione ha la sezione «Costi e limiti» (`## Costs and limits`), prima di «In pratica», uguale in tutte: un blocco `<Sheet>` con la tabella a due colonne (Ipotesi, Obiettivo, Tempo, Memoria, Garanzie, Iperparametri: solo le voci che hanno senso per quella lezione, Tempo e Memoria sempre) e tre elenchi negli slot `for` (vantaggi), `against` (svantaggi), `fails` (quando fallisce: la situazione, che cosa succede, che cosa fare). Tempo e memoria si dicono con `<Concept id="notazione-o">` e con un conto sui dati della lezione. Il modello è in `knn`.
+9. Ogni `<Formula>` ha un `name` in tutte e due le lingue, che nessun'altra lezione usa: è il suo titolo nel formulario e da lì viene il suo indirizzo, quindi cambiarlo cambia il collegamento. Ogni sezione ha lo stesso numero di formule in italiano e in inglese.
 
 Gli errori nei file del corso fermano la build, elencati tutti insieme con il file, il campo e il rimedio.
 
