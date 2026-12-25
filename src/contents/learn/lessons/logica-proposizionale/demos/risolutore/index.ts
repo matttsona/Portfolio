@@ -22,7 +22,7 @@ export default defineDemo({
       clauses: "Le clausole", roads: "Le strade", or: "∨",
       start: "Clausole: {clauses}. Lettere: {letters}. La tavola avrebbe {rows} righe.",
       forced: "In una clausola resta solo {sign}: {name} deve essere {value}.", guess: "Nessuna clausola ha una lettera sola. Proviamo {name} vera.", other: "Con {name} vera non c’era soluzione. Proviamo {name} falsa.",
-      dead: " Ma ora una clausola non può più essere vera: strada chiusa.", never: " Le strade sono finite: queste clausole non si possono soddisfare. Provate {n} su {rows} righe della tavola.",
+      dead: " Ma ora una clausola non può più essere vera: strada chiusa.", never: " Le strade sono finite: queste clausole non si possono soddisfare. Strade provate {n}, contro {rows} righe della tavola.",
       found: " Tutte le clausole sono vere: {values}. Strade provate {n}, contro {rows} righe della tavola.", free: " Le altre lettere possono valere come vuoi.",
       true: "vera", false: "falsa", and: "e", none: "Nessun valore ancora",
     },

@@ -128,7 +128,7 @@ test("the table, the arguments, the solver and the random formulas", async ({ pa
   await expect(demo.locator(".roads li")).toHaveCount(2);
   await goal(page, "never", () => page.locator('.body[data-locale="it"] input[data-param="clauses"]').fill("1, 2, 0, 1, -2, 0, -1, 2, 0, -1, -2, 0"));
   await toEnd(demo);
-  await expect(say(demo)).toContainText("queste clausole non si possono soddisfare");
+  await expect(say(demo)).toContainText("queste clausole non si possono soddisfare. Strade provate 2, contro 4 righe della tavola.");
 
   demo = await ready(page, "casuali");
   const slide = (value: number) => demo.getByRole("slider").evaluate((el: HTMLInputElement, v) => {
@@ -140,7 +140,7 @@ test("the table, the arguments, the solver and the random formulas", async ({ pa
     await pick(demo, "40");
     await slide(18);
   });
-  await expect(say(demo)).toContainText("Con 40 lettere e 184 clausole ha una soluzione il 36,8% delle formule.");
+  await expect(say(demo)).toContainText("Con 40 lettere e 184 clausole, formule con una soluzione: 36,8%.");
   const before = await say(demo).innerText();
   await demo.locator(".another").click();
   await expect(say(demo)).not.toHaveText(before);
@@ -156,6 +156,17 @@ test("the other exercises, wrong and right", async ({ page }) => {
       await exercise(page, id).locator(`label:has(input[value="${option}"])`).click();
       await check(exercise(page, id), verdict);
     }
+  }
+});
+
+test("on a phone the rows, the sentence and the buttons of a table fit on one screen", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "The phones have the small screen");
+  for (const name of ["ragionamento", "tavola"]) {
+    const demo = await ready(page, name);
+    await toEnd(demo);
+    // From the head of the table to the end of the sentence, and the bar of the buttons (64), between the page's own two bars (52 and 64).
+    const [high, room] = await demo.evaluate((el) => [el.querySelector("[data-demo-say]")!.getBoundingClientRect().bottom - el.querySelector(".truth")!.getBoundingClientRect().top + 64, innerHeight - 116]);
+    expect(high, name).toBeLessThanOrEqual(room);
   }
 });
 

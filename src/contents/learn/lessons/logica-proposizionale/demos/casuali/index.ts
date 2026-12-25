@@ -1,4 +1,4 @@
-// Clauses drawn by chance: the more there are for each letter, the fewer formulas have a solution; the hardest lie between.
+// Clauses drawn at random: the more there are for each letter, the fewer formulas have a solution; the hardest lie between.
 import { createChoice, createSlider } from "@/scripts/learn/kit/controls";
 import { defineDemo } from "@/scripts/learn/kit/demo";
 import { createPlot } from "@/scripts/learn/kit/plot";
@@ -15,7 +15,7 @@ export default defineDemo({
   text: {
     it: {
       size: "Lettere", ratio: "Clausole per lettera", another: "Un’altra formula", x: "clausole per lettera", share: "formule con una soluzione, %", roads: "strade provate, mediana",
-      say: "Con {letters} lettere e {clauses} clausole ha una soluzione il {share}% delle formule. {this} La tavola avrebbe {rows} righe.",
+      say: "Con {letters} lettere e {clauses} clausole, formule con una soluzione: {share}%. {this} La tavola avrebbe {rows} righe.",
       first: "Quella estratta ce l’ha, trovata alla prima strada.", found: "Quella estratta ce l’ha, trovata alla strada numero {n}.", single: "Quella estratta non ce l’ha: c’era una strada sola, ed è chiusa.", none: "Quella estratta non ce l’ha: {n} strade, tutte chiuse.",
     },
     en: {

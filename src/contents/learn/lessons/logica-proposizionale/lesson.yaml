@@ -91,6 +91,10 @@ sources:
     url: https://doi.org/10.1111/j.2044-8295.1979.tb01720.x
     kind: paper
     checked: 2026-12-25
+  - title: "The Effects of Problem Content and Negation on Wason's Selection Task (Griggs, Cox, 1983)"
+    url: https://doi.org/10.1080/14640748308402486
+    kind: paper
+    checked: 2026-12-25
   - title: "An Investigation of the Laws of Thought (Boole, 1854)"
     url: https://www.gutenberg.org/ebooks/15114
     kind: book

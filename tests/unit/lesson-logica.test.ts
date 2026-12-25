@@ -161,8 +161,8 @@ test("in the texts: the cards of Wason", () => {
   const { people, versions: { letters, journeys } } = STUDY, both = picked(["p", "q"]), alone = picked(["p"]), right = picked(CARDS.filter(needed));
   assert.deepEqual([people, both, alone, right], [128, 59, 42, 5]);
   assert.equal(STUDY.picked.reduce((sum, one) => sum + one.people, STUDY.others), people);
-  said([`su ${people} studenti, ${both} girarono le carte che qui sono D e 3, e ${alone} solo la D. La risposta giusta la diedero in ${right}.`, `la risolsero ${journeys.right} persone su ${journeys.people}, contro ${letters.right} su ${letters.people}`],
-    [`out of ${people} students, ${both} turned over what here are D and 3, and ${alone} only the D. Five gave the right answer.`, `${journeys.right} people out of ${journeys.people} solved it, against ${letters.right} out of ${letters.people}`]);
+  said([`su ${people} studenti ${both} girarono le carte che qui sono D e 3, e ${alone} solo la D. La risposta giusta la diedero in ${right}.`, `la risolsero ${journeys.right} persone su ${journeys.people}, contro ${letters.right} su ${letters.people}`],
+    [`out of ${people} students ${both} turned over what here are D and 3, and ${alone} only the D. Five gave the right answer.`, `${journeys.right} people out of ${journeys.people} solved it, against ${letters.right} out of ${letters.people}`]);
 });
 
 test("in the texts: the rows, and the time they take", () => {
@@ -182,11 +182,36 @@ test("in the texts: the solver on the island", () => {
   const dead = steps.find((step) => endOf(step) === "dead")!;
   assert.deepEqual(dead.given, [1, -2, -3]);
   assert.deepEqual(steps.map(({ why }) => why), ["start", "guess", "forced", "forced", "other", "forced", "forced"]);
-  said([`bastano ${list.length} clausole`, `per l'isola ${roads} invece di ${CASES.length}`, `al massimo ${copies} copie, la prima di ${list.length} clausole`, "Due strade invece di otto righe"],
-    [`${list.length} clauses are enough`, `${roads} instead of ${CASES.length} for the island`, `at most ${copies} copies, the first with ${list.length} clauses`, "Two roads instead of eight rows"]);
+  said([`al massimo ${copies} copie, la prima di ${list.length} clausole`],
+    [`at most ${copies} copies, the first with ${list.length} clauses`]);
   // The Python of the lesson has the same clauses, in the same order.
   const python = `clauses = [${list.map((clause) => `[${clause.join(", ")}]`).join(", ")}]`;
   said([python], [python]);
+});
+
+test("in the texts: from the false rows of the island's three sentences to its clauses", () => {
+  // A clause for each false row, that forbids it: the letter as it is not on that row.
+  const rowsOf = ISLANDERS.map((who) => CASES.filter((one) => !fits(who, one)).map((one) => ISLANDERS.map((name, i) => (one[name] ? -(i + 1) : i + 1))));
+  // (B's sentence says nothing of C: its table has A and B alone.)
+  rowsOf[1] = rowsOf[1].filter((clause) => clause[2] > 0).map((clause) => clause.slice(0, 2));
+  assert.deepEqual(rowsOf.map(({ length }) => length), [4, 2, 4]);
+  // Shortened: two clauses that differ in the sign of one letter alone become one, without it.
+  const shorten = (list: number[][]): number[][] => {
+    const joined = new Set<number[]>(), next = new Map<string, number[]>();
+    for (const one of list) for (const other of list) {
+      const turned = one.filter((letter) => !other.includes(letter));
+      if (one.length !== other.length || turned.length !== 1 || !other.includes(-turned[0])) continue;
+      for (const clause of [one, other]) joined.add(clause);
+      const short = one.filter((letter) => letter !== turned[0]);
+      next.set(String(short), short);
+    }
+    return [...list.filter((clause) => !joined.has(clause)), ...(next.size ? shorten([...next.values()]) : [])];
+  };
+  assert.deepEqual(shorten([[-1, -2, 3], [-1, -2, -3]]), [[-1, -2]]);
+  const short = rowsOf.flatMap(shorten), left = new Set(short.map(String));
+  assert.deepEqual([rowsOf.flat().length, short.length, left.size], [10, 8, 7]);
+  assert.deepEqual([...left].sort(), split(clauses).map(String).sort());
+  said(["vengono 10 clausole", "`¬A ∨ ¬B ∨ C` e `¬A ∨ ¬B ∨ ¬C` insieme dicono `¬A ∨ ¬B`", "tolta una ripetizione, ne restano 7."], ["give 10 clauses", "`¬A ∨ ¬B ∨ C` and `¬A ∨ ¬B ∨ ¬C` together say `¬A ∨ ¬B`", "one repetition removed, 7 are left."]);
 });
 
 test("in the texts: ten brackets, as clauses", () => {
@@ -208,14 +233,14 @@ test("in the texts: the formulas drawn by chance", () => {
   // The number of clauses at which one formula in two has a solution: the nearest point of the curve.
   const half = RATIOS.reduce((best, ratio) => (Math.abs(satisfied[at(ratio)] - DRAWN / 2) < Math.abs(satisfied[at(best)] - DRAWN / 2) ? ratio : best));
   assert.equal(half.toFixed(1), "4.4");
-  said([`A 4,6 o a 4,8 clausole per lettera: metà delle formule chiede almeno ${top} strade. La mediana con 2 è ${roads[at(2)]}, con 8 è ${roads[at(8)]}.`, "una formula su due, qui 4,4", `risolto ${DRAWN} formule`],
-    [`At 4.6 or 4.8 clauses per letter: half of the formulas take at least ${top} roads. The median at 2 is ${roads[at(2)]}, at 8 it is ${roads[at(8)]}.`, "one formula in two has a solution, here 4.4", `solved ${DRAWN} formulas`]);
+  said([`A 4,6 o a 4,8 clausole per lettera: metà delle formule chiede almeno ${top} strade. Con 2 clausole per lettera la mediana è ${roads[at(2)]} strada, con 8 è ${roads[at(8)]}.`, "una formula su due: qui 4,4 clausole per lettera", `risolto ${DRAWN} formule`],
+    [`At 4.6 or 4.8 clauses per letter: half of the formulas take at least ${top} roads. With 2 clauses per letter the median is ${roads[at(2)]} road, with 8 it is ${roads[at(8)]}.`, "one formula in two has a solution: here 4.4 clauses per letter", `solved ${DRAWN} formulas`]);
   // With 10 letters the median climbs and never comes down; the passage is less sharp than with 40.
   const small = random.curves["10"];
   assert.deepEqual([Math.max(...small.roads), small.roads.at(-1), small.roads.every((n, i) => !i || n >= small.roads[i - 1])], [5, 5, true]);
   const wide = (curve: number[]) => curve.filter((n) => n < 0.9 * DRAWN && n > 0.1 * DRAWN).length;
   assert.ok(wide(small.satisfied) > wide(satisfied));
-  said(["la mediana sale a 5 strade e non ridiscende"], ["the median climbs to 5 roads and does not come down"]);
+  said(["la mediana sale a 5 strade e fino a 8 non ridiscende"], ["the median climbs to 5 roads and up to 8 does not come down"]);
 });
 
 test("in the texts: every formula with P, Q and R is well made", () => {
