@@ -15,7 +15,7 @@ export default defineDemo({
       same: "Tutti i mondi hanno la stessa probabilità, e ogni metodo ne indovina in media 1,5.", up: "Ogni coppia di funghi simili con la stessa risposta rende un mondo {n} volte più probabile. In testa: il più simile, {best} su 3.", down: "Ogni coppia di funghi simili con la stessa risposta rende un mondo {n} volte meno probabile. In testa: il contrario, {best} su 3.",
     },
     en: {
-      ...words.en, title: "How probable each world is, %", slider: "What a pair that agrees is worth", axis: "right on average, out of 3", equal: "the same", more: "× {n}", less: "× 1/{n}",
+      ...words.en, title: "How probable each world is, %", slider: "A pair that agrees is worth", axis: "right on average, out of 3", equal: "the same", more: "× {n}", less: "× 1/{n}",
       same: "All the worlds have the same probability, and every method gets 1.5 right on average.", up: "Each pair of similar mushrooms with the same answer makes a world {n} times more probable. In the lead: most alike, {best} out of 3.", down: "Each pair of similar mushrooms with the same answer makes a world {n} times less probable. In the lead: the opposite, {best} out of 3.",
     },
   },
@@ -42,7 +42,8 @@ export default defineDemo({
         scoresOf(store.get().notch).forEach((value, m) => {
           plot.line([{ x: 0, y: rowOf(m) }, { x: value, y: rowOf(m) }]);
           plot.points([{ x: value, y: rowOf(m) }], { size: 9 });
-          plot.text(`${t(NAMES[m])}: ${number(value, 2)}`, { x: 0, y: rowOf(m) + 0.42 }, { align: "left", dy: 4 });
+          plot.text(t(NAMES[m]), { x: 0, y: rowOf(m) + 0.42 }, { align: "left", dy: 4 });
+          plot.text(number(value, 2), { x: 3, y: rowOf(m) + 0.42 }, { align: "right", dy: 4 });
         });
       },
     }, context);

@@ -7,8 +7,8 @@
 }
 .demo .stage .mushroom {
   display: block;
-  width: 48px;
-  height: 48px;
+  width: min(48px, 100%);
+  aspect-ratio: 1;
   margin-inline: auto;
   fill: currentColor;
   shape-rendering: crispEdges;
@@ -242,5 +242,21 @@
   .demo[data-demo] .stage[data-demo-stage] .unseen .demo-choice label + label {
     border-top: 1px solid var(--line);
     border-left: 0;
+  }
+}
+@media (max-width: 359.98px) {
+  .demo .stage .known p {
+    font-size: 0.75rem;
+  }
+  .demo .stage .stack .labels {
+    gap: 3px;
+    padding: 4px 4px 6px;
+  }
+  .demo .stage .stack .labels i {
+    width: 9px;
+    height: 9px;
+  }
+  .demo[data-demo] .stage[data-demo-stage] .demo-choice div:has(> :nth-child(4)) {
+    font-size: 0.875rem;
   }
 }

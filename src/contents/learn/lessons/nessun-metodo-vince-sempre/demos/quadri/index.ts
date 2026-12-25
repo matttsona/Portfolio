@@ -25,12 +25,14 @@ export default defineDemo({
     it: {
       data: "Il disegno", border: "Confine obliquo", cloud: "Due nuvole", spirals: "Due spirali", stripes: "Strisce", logistic: "Logistica", bayes: "Naive Bayes", near: "Vicini", tree: "Albero",
       "the-logistic": "la logistica", "the-bayes": "il Naive Bayes", "the-near": "i vicini", "the-tree": "l’albero",
-      say: "Su 100 punti nuovi vince {first}, con {right}. La validazione incrociata, che vede solo i 200 punti, avrebbe scelto {picked}.",
+      "wins-logistic": "vince la logistica", "wins-bayes": "vince il Naive Bayes", "wins-near": "vincono i vicini", "wins-tree": "vince l’albero",
+      say: "Su 100 punti nuovi {wins}, con {right} giusti. La validazione incrociata, che vede solo i 200 punti, sceglie {picked}.",
     },
     en: {
       data: "The drawing", border: "Slanted border", cloud: "Two clouds", spirals: "Two spirals", stripes: "Stripes", logistic: "Logistic", bayes: "Naive Bayes", near: "Neighbours", tree: "Tree",
       "the-logistic": "logistic regression", "the-bayes": "Naive Bayes", "the-near": "the neighbours", "the-tree": "the tree",
-      say: "Out of 100 new points the winner is {first}, with {right}. Cross-validation, which sees only the 200 points, would have chosen {picked}.",
+      "wins-logistic": "logistic regression wins", "wins-bayes": "Naive Bayes wins", "wins-near": "the neighbours win", "wins-tree": "the tree wins",
+      say: "Out of 100 new points {wins}, with {right} right. Cross-validation, which sees only the 200 points, chooses {picked}.",
     },
   },
   mount(root, context) {
@@ -57,7 +59,7 @@ export default defineDemo({
   },
   say({ store, t, number }) {
     const { scores } = setOf(store.get().shape as Shape), first = winner(scores, "fresh");
-    return t("say", { first: t(`the-${first}`), right: number(100 * scores[first].fresh, 1), picked: t(`the-${winner(scores, "tried")}`) });
+    return t("say", { wins: t(`wins-${first}`), right: number(100 * scores[first].fresh, 1), picked: t(`the-${winner(scores, "tried")}`) });
   },
   goals: { bells: ({ shape }) => winner(setOf(shape as Shape).scores, "fresh") === "bayes" },
 });

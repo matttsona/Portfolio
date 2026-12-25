@@ -2,6 +2,7 @@
 import { createSlider } from "@/scripts/learn/kit/controls";
 import { defineDemo } from "@/scripts/learn/kit/demo";
 import { createPlot } from "@/scripts/learn/kit/plot";
+import { createKey } from "@/scripts/learn/kit/strip";
 import { nearest, type Rule, tree } from "../../methods";
 import { POINTS, type Sample, turn, TURN_SEED, turned } from "../../samples";
 import { createField, element, share } from "../../view";
@@ -45,7 +46,7 @@ export default defineDemo({
         plot.points([{ x: degrees, y: 100 * table()[at].near }], { shape: "square", size: 9 });
       },
     }, context);
-    last.append(chart);
+    last.append(chart, createKey([{ mark: "disc", text: t("tree") }, { mark: "square", text: t("near") }]));
     trio.append(last);
     const slider = createSlider(context, "degrees", { label: t("slider"), min: 0, max: 90, step: 5, show: (n) => t("degrees", { n }) });
     root.append(trio, slider.element);
