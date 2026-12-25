@@ -82,8 +82,10 @@
   font-variant-numeric: tabular-nums;
   text-align: center;
 }
+/* (An input: with place-items, what stands in for its value goes to the left.) */
 .demo .stage .side-9 .box-cell {
   display: block;
+  place-items: normal;
   font-size: 1.125rem;
 }
 .demo .side-4 .box-cell:nth-child(-n + 4),
@@ -220,7 +222,8 @@
   stroke-linejoin: round;
   cursor: pointer;
 }
-.map-region[data-now] {
+/* (The region chosen in the list, while the list or its button is in use.) */
+.map-desk:has(+ .map-row :focus-visible) .map-region[data-now] {
   stroke-width: 4;
 }
 .map-region[data-bad] {

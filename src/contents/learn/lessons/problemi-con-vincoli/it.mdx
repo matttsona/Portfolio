@@ -151,7 +151,7 @@ Ecco gli indizi del sudoku piccolo, casella per casella, con 0 per le vuote, e l
 - `return null` vuol dire: una casella è rimasta senza valori, strada chiusa.
 - Con `chain` falso si guardano solo le vicine dirette, come nella demo di prima. `see` racconta alla figura che cosa succede.
 
-È una versione dell’algoritmo che Alan Mackworth chiamò AC-3 nel 1977. L’idea è più vecchia: nel 1972 David Waltz la usò per capire disegni di solidi fatti di sole linee, e nel 1974 Ugo Montanari ne scrisse la teoria.
+È una versione dell’algoritmo che Alan Mackworth chiamò AC-3 nel 1977. L’idea è più vecchia: nel 1972 David Waltz la usò per capire disegni di solidi fatti a linee, con le ombre, e nel 1974 Ugo Montanari ne scrisse la teoria.
 
 Togli un indizio dalla lista, scrivendo 0 al posto del 3. La propagazione si ferma prima, con più valori in alcune caselle. Da lì bisogna provare.
 
@@ -239,7 +239,7 @@ I due sudoku li abbiamo fatti noi: 30 indizi il facile, 24 il difficile, una sol
 
 ## Quando è difficile
 
-Non conta solo quanto è grande il problema. Abbiamo inventato delle mappe a caso, con 100 paesi e tre colori: 200 mappe per riga della tabella, con sorteggi ripetibili. Cambia solo quanti confini ha in media un paese. Per ogni mappa abbiamo contato i tentativi, con tutte e due le regole. La <Concept id="mediana">mediana</Concept> è il valore che sta a metà.
+Non conta solo quanto è grande il problema. Abbiamo inventato problemi come quello della carta, con 100 paesi e tre colori: 200 per riga della tabella. Quali coppie confinano è sorteggiato, in modo ripetibile: non sono mappe che si possono disegnare su un foglio, ma il risolutore non se ne accorge. Cambia solo quanti confini ha in media un paese. Per ognuno abbiamo contato i tentativi, a catena e con meno valori prima. La <Concept id="mediana">mediana</Concept> è il valore che sta a metà.
 
 | Confini per paese | Si possono colorare | Tentativi, mediana |
 | --- | --- | --- |
@@ -391,7 +391,7 @@ Unisce la propagazione dei vincoli a un risolutore per la soddisfacibilità, che
 
 <Library name="MiniZinc" url="https://www.minizinc.org/" kind="today" status="active" version="2.11.1" task="Un linguaggio per descrivere il problema, senza dire come risolverlo.">
 
-La stessa descrizione si può dare a risolutori diversi. Viene dall’università Monash, in Australia.
+La stessa descrizione si può dare a risolutori diversi.
 
 </Library>
 
