@@ -595,6 +595,7 @@ test("back to top, About and the scroll memory work as on the reading page", asy
   await page.locator("#nav-back").click();
   await expect(page).toHaveURL(new RegExp(`${RULE}$`));
   await expect.poll(() => scrollTop(page)).toBeGreaterThan(at - 2);
+  await expect(page.locator(".passage")).toHaveCount(0); // (what is still under the paper does not answer)
   await page.locator("[data-back-to-top]").click();
   await expect.poll(() => scrollTop(page), { timeout: 4000 }).toBe(0);
   await expect(page.locator(".lesson h1")).toBeFocused();
