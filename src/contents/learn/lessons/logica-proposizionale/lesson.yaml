@@ -18,11 +18,149 @@ explains:
   - soddisfacibilita
   - clausola
   - forma-normale-congiuntiva
+terms:
+  letterale:
+    name:
+      it: "Letterale"
+      en: "Literal"
+    definition:
+      it: "Una lettera, o la sua negazione: P oppure ¬P."
+      en: "A letter, or its negation: P or ¬P."
+  inversa:
+    name:
+      it: "Inversa"
+      en: "Converse"
+    definition:
+      it: "Di «se P, allora Q» è «se Q, allora P». Dice un’altra cosa."
+      en: "Of “if P, then Q” it is “if Q, then P”. It says something else."
+  contronominale:
+    name:
+      it: "Contronominale"
+      en: "Contrapositive"
+    definition:
+      it: "Di «se P, allora Q» è «se non Q, allora non P». Dice la stessa cosa."
+      en: "Of “if P, then Q” it is “if not Q, then not P”. It says the same thing."
+  tautologia:
+    name:
+      it: "Tautologia"
+      en: "Tautology"
+    definition:
+      it: "Una formula vera in tutti i casi, come «P o non P»."
+      en: "A formula true in every case, such as “P or not P”."
+  contraddizione:
+    name:
+      it: "Contraddizione"
+      en: "Contradiction"
+    definition:
+      it: "Una formula falsa in tutti i casi, come «P e non P»."
+      en: "A formula false in every case, such as “P and not P”."
+  modus-ponens:
+    name:
+      it: "Modus ponens"
+      en: "Modus ponens"
+    definition:
+      it: "Il ragionamento: se P allora Q; P; quindi Q."
+      en: "The argument: if P then Q; P; so Q."
+  modus-tollens:
+    name:
+      it: "Modus tollens"
+      en: "Modus tollens"
+    definition:
+      it: "Il ragionamento: se P allora Q; non Q; quindi non P."
+      en: "The argument: if P then Q; not Q; so not P."
 needs:
   - fatti-e-regole
 sources:
+  - title: "What Is the Name of This Book? (Smullyan, 1978)"
+    url: https://raymondsmullyan.com/books/what-is-the-name-of-this-book/
+    kind: book
+    checked: 2026-12-25
+  - title: "A symbolic analysis of relay and switching circuits (Shannon, 1938)"
+    url: https://doi.org/10.1109/T-AIEE.1938.5057767
+    kind: paper
+    checked: 2026-12-25
+  - title: "Reasoning about a rule (Wason, 1968)"
+    url: https://doi.org/10.1080/14640746808400161
+    kind: paper
+    checked: 2026-12-25
+  - title: "Natural and contrived experience in a reasoning problem (Wason, Shapiro, 1971)"
+    url: https://doi.org/10.1080/00335557143000068
+    kind: paper
+    checked: 2026-12-25
+  - title: "Facilitation of reasoning by realism: Effect or non-effect? (Manktelow, Evans, 1979)"
+    url: https://doi.org/10.1111/j.2044-8295.1979.tb01720.x
+    kind: paper
+    checked: 2026-12-25
+  - title: "An Investigation of the Laws of Thought (Boole, 1854)"
+    url: https://www.gutenberg.org/ebooks/15114
+    kind: book
+    checked: 2026-12-25
+  - title: "Introduction to a General Theory of Elementary Propositions (Post, 1921)"
+    url: https://doi.org/10.2307/2370324
+    kind: paper
+    checked: 2026-12-25
+  - title: "Peirce's truth-functional analysis and the origin of truth tables (Anellis, 2012)"
+    url: https://arxiv.org/abs/1108.2429
+    kind: paper
+    checked: 2026-12-25
+  - title: "Ludwig Wittgenstein (Stanford Encyclopedia of Philosophy)"
+    url: https://plato.stanford.edu/entries/wittgenstein/
+    kind: docs
+    checked: 2026-12-25
+  - title: "Propositional Logic (Stanford Encyclopedia of Philosophy)"
+    url: https://plato.stanford.edu/entries/logic-propositional/
+    kind: docs
+    checked: 2026-12-25
+  - title: "A Computing Procedure for Quantification Theory (Davis, Putnam, 1960)"
+    url: https://doi.org/10.1145/321033.321034
+    kind: paper
+    checked: 2026-12-25
+  - title: "A machine program for theorem-proving (Davis, Logemann, Loveland, 1962)"
+    url: https://doi.org/10.1145/368273.368557
+    kind: paper
+    checked: 2026-12-25
+  - title: "On the Complexity of Derivation in Propositional Calculus (Tseitin)"
+    url: https://doi.org/10.1007/978-3-642-81955-1_28
+    kind: paper
+    checked: 2026-12-25
   - title: "The complexity of theorem-proving procedures (Cook, 1971)"
     url: https://doi.org/10.1145/800157.805047
     kind: paper
+    checked: 2026-12-25
+  - title: "P vs NP (Clay Mathematics Institute)"
+    url: https://www.claymath.org/millennium/p-vs-np/
+    kind: docs
+    checked: 2026-12-25
+  - title: "Where the Really Hard Problems Are (Cheeseman, Kanefsky, Taylor, 1991)"
+    url: https://www.ijcai.org/Proceedings/91-1/Papers/052.pdf
+    kind: paper
+    checked: 2026-12-25
+  - title: "Hard and Easy Distributions of SAT Problems (Mitchell, Selman, Levesque, 1992)"
+    url: https://cdn.aaai.org/AAAI/1992/AAAI92-071.pdf
+    kind: paper
+    checked: 2026-12-25
+  - title: "An Extensible SAT-solver (Eén, Sörensson, 2004)"
+    url: http://minisat.se/downloads/MiniSat.pdf
+    kind: paper
+    checked: 2026-12-25
+  - title: "Performance, conda documentation"
+    url: https://docs.conda.io/projects/conda/en/stable/user-guide/concepts/conda-performance.html
+    kind: docs
+    checked: 2026-12-25
+  - title: "Verifying x86 Instruction Implementations (Goel, Slobodova, Sumners, Swords, 2019)"
+    url: https://arxiv.org/abs/1912.10285
+    kind: paper
+    checked: 2026-12-25
+  - title: "Solving and Verifying the boolean Pythagorean Triples problem via Cube-and-Conquer (Heule, Kullmann, Marek, 2016)"
+    url: https://arxiv.org/abs/1605.00723
+    kind: paper
+    checked: 2026-12-25
+  - title: "python-sat, Python package index"
+    url: https://pypi.org/project/python-sat/
+    kind: docs
+    checked: 2026-12-25
+  - title: "z3-solver, Python package index"
+    url: https://pypi.org/project/z3-solver/
+    kind: docs
     checked: 2026-12-25
 checked: 2026-12-25
