@@ -4,7 +4,7 @@ A model is right 95 times out of 100, on paper. Then you use it, and it is wrong
 
 ## Try it by hand
 
-A town of 100,000 people is discussing whether to build a swimming pool. The town is invented, so the truth is known: 55% are in favour. Whoever runs a poll does not know it, and asks a <Term id="campione">sample</Term>, that is, some of the residents, drawn from a list.
+A town of 100,000 people is discussing whether to build a swimming pool. The town is invented, so the truth is known: 55% are in favour. Whoever runs a poll does not know it, and asks a sample, that is, some of the residents, drawn from a list. It is the handful of <LessonTitle id="imparare-dagli-esempi" />.
 
 There are two lists. One has everybody. The other has only the 40,000 who own a telephone, and among them 40% are in favour.
 
@@ -71,7 +71,7 @@ Leave the list perfect, at 61%. Get the magazine’s result by moving only who a
   <p slot="explain">For example, 16% of Roosevelt’s voters answer and 36% of the others. But you also get there with a list at 41% in which everybody answers at 24%. The ballots are the same: the data collected cannot tell which of the two things happened.</p>
 </Exercise>
 
-Telling them apart takes another source. In 1937 a Gallup survey asked people whether they had taken part in the magazine’s poll. Two scholars have used it, and they do not say the same thing.
+Telling them apart takes another source. In 1937 a Gallup survey asked people whether they had taken part in the magazine’s poll. Two scholars used it, and they disagree.
 
 - Squire (1988) concludes that both the list and the answers were biased. But if everybody had answered, the magazine would at least have got the winner right.
 - Lusinchi (2012) writes that the best-known explanation, “they had asked the rich”, is wrong: people with telephones and cars preferred Roosevelt too. The blame lies mostly with those who did not answer, largely Roosevelt voters.
@@ -122,7 +122,7 @@ In four departments out of six, women are admitted more often than men. In depar
 
 The explanation is in the width of the columns. More than half of the men, 51%, applied to A and B, where it is easy to get in. Among the women it is 7%. The others chose departments that turn away between six and nine applications out of ten, from men and women alike.
 
-When a difference that is there in the groups disappears or turns around once they are added up, it is a <Term id="paradosso-di-simpson">Simpson’s paradox</Term>. The result of all together is a mean, and each group enters it with its own weight.
+When a difference that is there in all the groups, or almost all, disappears or turns around once they are added up, it is a <Term id="paradosso-di-simpson">Simpson’s paradox</Term>. The result of all together is a mean, and each group enters it with its own weight.
 
 <Formula
   name="Overall rate"
@@ -150,10 +150,10 @@ One faculty admits 80% of its applications, another 20%. A group of 100 people s
 
 So should you always split? No, and the numbers will not tell you. It depends on what causes what.
 
-- The department is chosen before the decision, and it affects the result. To know how a committee decides, you split.
-- If instead the group is a consequence of what you are studying, splitting erases the very effect you are looking for.
+- Do you want to know how a committee decides? When it decides, the department is already chosen, and it affects the result: split.
+- Do you want the effect of a cause, and the group is a consequence of it? Splitting takes part of the effect out of the sum, or all of it.
 
-And the answer holds only for the question asked. The study’s authors write that the bias comes from earlier on: upbringing and education steer women towards fields that are more crowded and less well funded. Seeing that takes other data.
+The answer holds only for the question asked. Split by department, and you no longer see why women choose others. The study’s authors write that the bias comes from earlier on: upbringing and education steer women towards fields that are more crowded and less well funded. Seeing that takes other data.
 
 <Exercise
   id="split" kind="choice"
@@ -170,7 +170,7 @@ A drug lowers blood pressure, and in this way prevents some strokes. Somebody sp
 
 ## The answer hidden in a column
 
-You want to predict who survived on the Titanic. The list we use has 1309 passengers: behind each row there is a real person. Among the columns there is one, `boat`, with the number of the lifeboat. Another, `body`, has the number given to the bodies that were recovered.
+You want to predict who survived on the Titanic, from the 1309 passengers of the lesson <LessonTitle id="preparare-i-dati" />. Behind each row there is a real person. Among the columns we did not use there is one, `boat`, with the number of the lifeboat. Another, `body`, has the number given to the bodies that were recovered.
 
 The model is a table: it looks at those with the same values, and answers like the majority. We judged it with five rounds of <Concept id="validazione-incrociata">cross-validation</Concept>.
 
@@ -180,7 +180,7 @@ Each row is a column of the data, with the right answers it gives by itself. The
 
 With port, class and sex the model reaches 80.1%. Always answering “died”, our <Concept id="modello-di-riferimento">baseline</Concept>, gives 61.8%. With the lifeboat it rises to 97.6%, with 32 mistakes in all.
 
-The validation is done properly, and the number is useless: if you know who got into a lifeboat, the ship has already sunk. It is a <Concept id="fuga-di-dati">data leak</Concept>. In the lesson <LessonTitle id="valutare-un-modello" /> it came through the test rows, here it comes through a column.
+The validation is done properly, and the number is useless: if you know who got into a lifeboat, the ship has already sunk. It is a <Concept id="fuga-di-dati">data leak</Concept>. In the lesson <LessonTitle id="valutare-un-modello" /> it came through the test rows, in <LessonTitle id="preparare-i-dati" /> through an age written in a gap after looking at the answer. Here it comes through a whole column.
 
 There is a single question to ask of each column: when I have to answer, will this value already be there?
 
@@ -203,7 +203,7 @@ The data are “titanic3”. The source, in the words it asks to be credited wit
 
 ## A validation that lies
 
-This deception we prepare ourselves, without noticing. The data are 50 rows and 2000 columns of random numbers. The <Concept id="etichetta">labels</Concept> are drawn by chance too: there is nothing to learn, and no model can be right more than every other time.
+This deception we prepare ourselves, without noticing. The data are 50 rows and 2000 columns of random numbers. The <Concept id="etichetta">labels</Concept> are drawn by chance too: there is nothing to learn, and on new rows no model can be right, on average, more than every other time.
 
 With so many columns it is natural to keep the 20 that best separate the two labels, and then do the cross-validation.
 
@@ -213,7 +213,7 @@ In each round 10 rows judge and 40 teach. The crosses are the mistakes. Above, t
 
 Above, the model gets 3 rows out of 50 wrong, 6%. Below, it gets 26 wrong, 52%. It is not a lucky draw: with 200 different seeds the means are 5.3% and 50.0%.
 
-Among 2000 columns of noise, some happen to separate these very 50 rows well. If you look at all the rows to choose them, you have already looked at the ones that will act as judges. This holds for everything that learns from the data: choosing the columns, computing a mean to fill the gaps, turning a knob. It has to be done again inside each round.
+Among 2000 columns of noise, some happen to separate these very 50 rows well. It is the crowd guessing coins, in <LessonTitle id="imparare-dagli-esempi" />. If you look at all the rows to choose them, you have already looked at the ones that will act as judges. This holds for everything that learns from the data: the median that fills the gaps, the scale, and the choice of columns too. It has to be done again inside each round, and the <Concept id="pipeline">pipeline</Concept> takes care of it.
 
 <Exercise id="same" kind="goal" demo="rumore" goal="same">
 Change the number of columns until the two ways give the same error.
@@ -221,7 +221,7 @@ Change the number of columns until the two ways give the same error.
   <p slot="explain">With 20 columns, 20 are kept: there is nothing to choose, and 24 mistakes out of 50 tell the truth. The more columns there are to choose from, the more the choice made beforehand misleads.</p>
 </Exercise>
 
-Here is the code, the same that moves the demo. The first function prepares the noise: `draw` gives a random number between 0 and 1, a different one at each call.
+This is the code that moves the demo. The first function prepares the noise: `draw` gives a random number between 0 and 1, a different one at each call.
 
 <CodePanel
   demo="rumore" title="Fifty rows of noise" source={model} region="noise"
@@ -264,20 +264,20 @@ In the 1990s a large project wanted to predict which pneumonia patients were at 
 
 In the data it was true. Patients with asthma were usually sent straight to intensive care, and the treatment was so effective that fewer of them died than of the others. The model did not see the cause, it saw only the result. Used to decide whom to send home, it would have taken care away from those who needed it most.
 
-They noticed because the rules could be read. The project’s neural networks were more accurate, and had certainly learned the same thing, but it did not show. For this reason they were not used with patients.
+They noticed because the rules could be read. The project’s neural networks were more accurate. They had certainly learned it too, the authors write, but it did not show. They were judged too risky for patients.
 
 Data describe the world as it was under the decisions of the time. If the model is meant to change those decisions, a <Concept id="correlazione">correlation</Concept> is not enough.
 
 ## Which check for which doubt
 
-| The question | The deception | What to do |
-| --- | --- | --- |
-| Who is not in the data, and why? | Selection, survivors | Compare the sample with what is known of everybody; look for who is missing |
-| Does the result hold, one group at a time? | Simpson | Split by what comes before the cause |
-| Will this value be there when I have to answer? | A column that comes later | Write next to each column when it is known |
-| Did the judges help to choose? | Choice made outside the rounds | Redo every choice inside each round |
-| Do two rows speak of the same thing? | Repeated people, time, copies | Split by person or by date |
-| What was being done when the data were born? | Hidden treatments and decisions | Ask those who collected them |
+| The question | The deception, and what to do |
+| --- | --- |
+| Who is not in the data, and why? | Selection, survivors. Compare the sample with what is known of everybody; look for who is missing |
+| Does the result hold, one group at a time? | Simpson. Draw what causes what, then decide whether to split |
+| Will this value be there when I have to answer? | A column that comes later. Write next to each column when it is known |
+| Did the judges help to choose? | A choice made outside the rounds. Redo every choice inside each round |
+| Do two rows speak of the same thing? | Repeated people, time, copies. Split by person or by date |
+| What was being done when the data were born? | Hidden treatments and decisions. Ask those who collected them |
 
 Now three invented cases. For each, choose the question to ask first.
 
@@ -330,9 +330,9 @@ Here the method is the series of checks.
 | --- | --- |
 | Assumptions | It is known how the data were born: who collected them, when, choosing whom |
 | Goal | A measured error that resembles the one the model will make in use |
-| Time | Redoing the choice of columns in every round costs <Concept id="notazione-o">O(rounds × rows × columns)</Concept>. Here 5 × 40 × 2000 = 400,000 numbers read, against 100,000 for the choice made once |
-| Memory | The table: O(rows × columns), that is 50 × 2000 = 100,000 numbers. The two ways take the same space |
-| Guarantees | None on the bias of the collection. If the test rows are really new, the measured error is right on average |
+| Time | Choosing the columns in every round: <Concept id="notazione-o">O(rounds × rows × columns)</Concept> to read them. Here 5 × 40 × 2000 = 400,000 numbers, against 100,000 for the choice made once. Then they are put in order: O(rounds × columns × log columns), here about 19,000 comparisons a round |
+| Memory | The table: O(rows × columns), that is 50 × 2000 = 100,000 numbers, 800 kB at 8 bytes each. The two ways take the same space |
+| Guarantees | None on the bias of the collection. If the test rows come from the <Concept id="dati-iid">same source</Concept> as the future cases, and no choice has looked at them, the measured error is right on average |
 
 <Fragment slot="for">
 
@@ -405,14 +405,14 @@ print(before.mean().round(2), inside.mean().round(2))    # 0.98 0.58
 
 The code does not run in this page. We ran it on 25 December 2026 with scikit-learn 1.10.0, NumPy 2.5.5 and Python 3.13. The two numbers are shares of right answers: 98% with the columns chosen before, 58% with the choice inside the rounds. The truth is 50%, and with 50 rows the measurement wavers by some points.
 
-It is not a beginner’s mistake. In 2023 Kapoor and Narayanan gathered the reviews already published in 17 scientific fields, from medicine to political science: data leakage affected 294 papers. They warn that this is a minimum. In a case they worked out again, the prediction of civil wars, once the leaks were removed the complex models did not do much better than a <Concept id="regressione-logistica">logistic regression</Concept>.
+It is not a beginner’s mistake: in <LessonTitle id="preparare-i-dati" /> you saw how many scientific papers it affects, according to Kapoor and Narayanan. In the same work, from 2023, they redo one case: predicting civil wars. With the leaks removed, the complex models did not do much better than <Concept id="regressione-logistica">logistic regression</Concept>, a simple method you will meet later.
 
 </InPractice>
 
 ## Where it comes from, where it leads
 
-In <LessonTitle id="valutare-un-modello" /> you learned to judge a model on rows it has not seen. Here you have seen that this may not be enough, if those rows do not resemble the world or have already helped to choose. In <LessonTitle id="preparare-i-dati" /> the same rules hold for filling the gaps and changing the scale: the numbers are learned only from the rows that teach.
+In <LessonTitle id="valutare-un-modello" /> you learned to judge a model on rows it has not seen. Here you have seen that this may not be enough, if those rows do not resemble the world or have already helped to choose. <LessonTitle id="preparare-i-dati" /> applied the same rule to gaps and scales: learn only from the rows that teach. The condition of the same source, in <LessonTitle id="imparare-dagli-esempi" />, now has two names for when it breaks: selection and survivors.
 
 ### How the method evolves
 
-With the methods that choose by themselves among many columns, such as the <LessonTitle id="foresta-casuale" />, a column that comes from the future can often be recognised because it is by far the most important. And a language model that has read the questions of an exam during training looks better than it is: the rows that judge it had already taught it.
+In <LessonTitle id="foresta-casuale" /> you will see how to measure how much a model relies on each column. If one counts far more than all the others, it is time to ask when it was written. And a language model that has read the questions of an exam during training can look better than it is: the rows that judge it had already taught it.

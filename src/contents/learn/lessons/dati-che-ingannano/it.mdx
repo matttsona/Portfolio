@@ -4,7 +4,7 @@ Un modello ha ragione 95 volte su 100, sulla carta. Poi lo usi, e sbaglia una vo
 
 ## Prova a mano
 
-In una città di 100.000 abitanti si discute se costruire una piscina. La città è inventata, quindi la verità si conosce: il 55% è a favore. Chi fa un sondaggio non lo sa, e chiede a un <Term id="campione">campione</Term>, cioè a una parte degli abitanti sorteggiata da un elenco.
+In una città di 100.000 abitanti si discute se costruire una piscina. La città è inventata, quindi la verità si conosce: il 55% è a favore. Chi fa un sondaggio non lo sa, e chiede a un campione, cioè a una parte degli abitanti sorteggiata da un elenco. È la manciata di <LessonTitle id="imparare-dagli-esempi" />.
 
 Gli elenchi sono due. In uno ci sono tutti. Nell’altro solo i 40.000 che hanno il telefono, e fra loro i favorevoli sono il 40%.
 
@@ -122,7 +122,7 @@ In quattro dipartimenti su sei le donne sono ammesse più degli uomini. Nel dipa
 
 La spiegazione sta nella larghezza delle colonne. Più di metà degli uomini, il 51%, ha fatto domanda ad A e B, dove si entra facilmente. Fra le donne è il 7%. Le altre hanno scelto dipartimenti che respingono fra sei e nove domande su dieci, di uomini e di donne.
 
-Quando una differenza che c’è nei gruppi sparisce o si rovescia sommandoli, è un <Term id="paradosso-di-simpson">paradosso di Simpson</Term>. Il risultato di tutti insieme è una media, e ogni gruppo ci entra con il suo peso.
+Quando una differenza che c’è in tutti i gruppi, o in quasi tutti, sparisce o si rovescia sommandoli, è un <Term id="paradosso-di-simpson">paradosso di Simpson</Term>. Il risultato di tutti insieme è una media, e ogni gruppo ci entra con il suo peso.
 
 <Formula
   name="Tasso complessivo"
@@ -150,10 +150,10 @@ Una facoltà ammette l’80% delle domande, un’altra il 20%. Un gruppo di 100 
 
 Allora bisogna sempre dividere? No, e i numeri non lo dicono. Dipende da che cosa causa che cosa.
 
-- Il dipartimento si sceglie prima della decisione, e pesa sul risultato. Per sapere come decide una commissione si divide.
-- Se invece il gruppo è una conseguenza di ciò che studi, dividere cancella proprio l’effetto che cerchi.
+- Vuoi sapere come decide una commissione? Quando decide, il dipartimento è già scelto, e pesa sul risultato: si divide.
+- Vuoi l’effetto di una causa, e il gruppo è una sua conseguenza? Dividere toglie dal conto una parte dell’effetto, o tutto.
 
-E la risposta vale solo per la domanda fatta. Gli autori dello studio scrivono che la distorsione viene da prima: educazione e abitudini spingono le donne verso campi più affollati e con meno fondi. Per vederla servono altri dati.
+La risposta vale solo per la domanda fatta. Dividendo per dipartimento non vedi più perché le donne ne scelgono altri. Gli autori dello studio scrivono che la distorsione viene da prima: educazione e abitudini spingono le donne verso campi più affollati e con meno fondi. Per vederla servono altri dati.
 
 <Exercise
   id="split" kind="choice"
@@ -170,7 +170,7 @@ Un farmaco abbassa la pressione, e per questo evita degli ictus. Qualcuno divide
 
 ## La risposta nascosta in una colonna
 
-Vuoi prevedere chi sopravvisse sul Titanic. L’elenco che usiamo ha 1309 passeggeri: dietro ogni riga c’è una persona vera. Fra le colonne ce n’è una, `boat`, con il numero della scialuppa. Un’altra, `body`, ha il numero dato ai corpi recuperati.
+Vuoi prevedere chi sopravvisse sul Titanic, dai 1309 passeggeri della lezione <LessonTitle id="preparare-i-dati" />. Dietro ogni riga c’è una persona vera. Fra le colonne che lì non abbiamo usato ce n’è una, `boat`, con il numero della scialuppa. Un’altra, `body`, ha il numero dato ai corpi recuperati.
 
 Il modello è una tabella: guarda chi ha gli stessi valori, e risponde come la maggioranza. L’abbiamo giudicato con cinque giri di <Concept id="validazione-incrociata">validazione incrociata</Concept>.
 
@@ -180,7 +180,7 @@ Ogni riga è una colonna dei dati, con le risposte giuste che dà da sola. I cer
 
 Con porto, classe e sesso il modello arriva all’80,1%. Rispondere sempre «morto», il nostro <Concept id="modello-di-riferimento">modello di riferimento</Concept>, dà il 61,8%. Con la scialuppa si sale al 97,6%, con 32 errori in tutto.
 
-La validazione è fatta bene, e il numero è inutile: se sai chi è salito su una scialuppa il naufragio è già avvenuto. È una <Concept id="fuga-di-dati">fuga di dati</Concept>. Nella lezione <LessonTitle id="valutare-un-modello" /> passava dalle righe di test, qui passa da una colonna.
+La validazione è fatta bene, e il numero è inutile: se sai chi è salito su una scialuppa il naufragio è già avvenuto. È una <Concept id="fuga-di-dati">fuga di dati</Concept>. Nella lezione <LessonTitle id="valutare-un-modello" /> passava dalle righe di test, in <LessonTitle id="preparare-i-dati" /> da un’età scritta nel buco guardando la risposta. Qui passa da una colonna intera.
 
 La domanda da fare a ogni colonna è una sola: quando dovrò rispondere, questo valore ci sarà già?
 
@@ -203,7 +203,7 @@ I dati sono di «titanic3». La fonte, con le parole che chiede di riportare: <E
 
 ## Una validazione che mente
 
-Questo inganno lo prepariamo da soli, senza accorgercene. I dati sono 50 righe e 2000 colonne di numeri a caso. Anche le <Concept id="etichetta">etichette</Concept> sono tirate a sorte: non c’è niente da imparare, e nessun modello può indovinare più di una volta su due.
+Questo inganno lo prepariamo da soli, senza accorgercene. I dati sono 50 righe e 2000 colonne di numeri a caso. Anche le <Concept id="etichetta">etichette</Concept> sono tirate a sorte: non c’è niente da imparare, e su righe nuove nessun modello può indovinare, in media, più di una volta su due.
 
 Con tante colonne viene naturale tenere le 20 che separano meglio le due etichette, e poi fare la validazione incrociata.
 
@@ -213,7 +213,7 @@ A ogni giro 10 righe giudicano e 40 insegnano. Le croci sono gli errori. Sopra, 
 
 Sopra il modello sbaglia 3 righe su 50, il 6%. Sotto ne sbaglia 26, il 52%. Non è un sorteggio fortunato: con 200 semi diversi le medie sono 5,3% e 50,0%.
 
-Fra 2000 colonne di rumore, qualcuna separa bene per caso proprio queste 50 righe. Se le guardi tutte per sceglierla, hai già guardato anche quelle che faranno da giudice. Vale per tutto ciò che impara dai dati: scegliere le colonne, calcolare una media per riempire i vuoti, girare una manopola. Va rifatto dentro ogni giro.
+Fra 2000 colonne di rumore, qualcuna separa bene per caso proprio queste 50 righe. È la folla che indovina le monete, in <LessonTitle id="imparare-dagli-esempi" />. Se le guardi tutte per sceglierla, hai già guardato anche quelle che faranno da giudice. Vale per tutto ciò che impara dai dati: la mediana che riempie i vuoti, la scala, e anche la scelta delle colonne. Va rifatto dentro ogni giro, e se ne occupa la <Concept id="pipeline">pipeline</Concept>.
 
 <Exercise id="same" kind="goal" demo="rumore" goal="same">
 Cambia il numero di colonne, finché i due modi danno lo stesso errore.
@@ -264,20 +264,20 @@ Negli anni Novanta un grande progetto voleva prevedere quali malati di polmonite
 
 Nei dati era vero. I malati con l’asma di solito andavano subito in terapia intensiva, e le cure erano così efficaci che morivano meno degli altri. Il modello non vedeva la causa, vedeva solo il risultato. Usato per decidere chi mandare a casa, avrebbe tolto le cure a chi ne aveva più bisogno.
 
-Se ne accorsero perché le regole si potevano leggere. Le reti neurali del progetto erano più precise, e avevano di certo imparato la stessa cosa, ma non si vedeva. Per questo non furono usate con i pazienti.
+Se ne accorsero perché le regole si potevano leggere. Le reti neurali del progetto erano più precise. Di certo l’avevano imparato anche loro, scrivono gli autori, ma non si vedeva. Furono giudicate troppo rischiose per i pazienti.
 
 I dati descrivono il mondo com’era con le decisioni di allora. Se il modello serve a cambiare quelle decisioni, una <Concept id="correlazione">correlazione</Concept> non basta.
 
 ## Quale controllo per quale dubbio
 
-| La domanda | L’inganno | Che cosa fare |
-| --- | --- | --- |
-| Chi non è nei dati, e perché? | Selezione, sopravvissuti | Confrontare il campione con ciò che si sa di tutti; cercare chi manca |
-| Il risultato resta, un gruppo alla volta? | Simpson | Dividere per ciò che viene prima della causa |
-| Questo valore ci sarà già, quando dovrò rispondere? | Colonna che viene dopo | Scrivere accanto a ogni colonna quando è nota |
-| Chi giudica ha aiutato a scegliere? | Scelta fuori dai giri | Rifare ogni scelta dentro ogni giro |
-| Due righe parlano della stessa cosa? | Persone ripetute, tempo, copie | Dividere per persona o per data |
-| Che cosa si faceva, quando sono nati i dati? | Cure e decisioni nascoste | Chiedere a chi li ha raccolti |
+| La domanda | L’inganno, e che cosa fare |
+| --- | --- |
+| Chi non è nei dati, e perché? | Selezione, sopravvissuti. Confrontare il campione con ciò che si sa di tutti; cercare chi manca |
+| Il risultato resta, un gruppo alla volta? | Simpson. Disegnare che cosa causa che cosa, poi decidere se dividere |
+| Questo valore ci sarà già, quando dovrò rispondere? | Una colonna che viene dopo. Scrivere accanto a ogni colonna quando è nota |
+| Chi giudica ha aiutato a scegliere? | Una scelta fuori dai giri. Rifare ogni scelta dentro ogni giro |
+| Due righe parlano della stessa cosa? | Persone ripetute, tempo, copie. Dividere per persona o per data |
+| Che cosa si faceva, quando sono nati i dati? | Cure e decisioni nascoste. Chiedere a chi li ha raccolti |
 
 Ora tre casi inventati. Per ognuno, scegli la domanda da fare per prima.
 
@@ -330,9 +330,9 @@ Qui il metodo è la serie dei controlli.
 | --- | --- |
 | Ipotesi | Si sa come sono nati i dati: chi li ha raccolti, quando, scegliendo chi |
 | Obiettivo | Un errore misurato che assomigli a quello che si avrà usando il modello |
-| Tempo | Rifare la scelta delle colonne in ogni giro costa <Concept id="notazione-o">O(giri × righe × colonne)</Concept>. Qui 5 × 40 × 2000 = 400.000 numeri letti, contro 100.000 per la scelta fatta una volta |
-| Memoria | La tabella: O(righe × colonne), cioè 50 × 2000 = 100.000 numeri. I due modi occupano lo stesso spazio |
-| Garanzie | Nessuna sul bias di raccolta. Se le righe di test sono davvero nuove, l’errore misurato è giusto in media |
+| Tempo | Scegliere le colonne in ogni giro: <Concept id="notazione-o">O(giri × righe × colonne)</Concept> per leggerle. Qui 5 × 40 × 2000 = 400.000 numeri, contro 100.000 per la scelta fatta una volta. Poi vanno messe in fila: O(giri × colonne × log colonne), qui circa 19.000 confronti a giro |
+| Memoria | La tabella: O(righe × colonne), cioè 50 × 2000 = 100.000 numeri, 800 kB a 8 byte l’uno. I due modi occupano lo stesso spazio |
+| Garanzie | Nessuna sul bias di raccolta. Se le righe di test vengono dalla <Concept id="dati-iid">stessa fonte</Concept> dei casi futuri, e nessuna scelta le ha guardate, l’errore misurato è giusto in media |
 
 <Fragment slot="for">
 
@@ -405,14 +405,14 @@ print(before.mean().round(2), inside.mean().round(2))    # 0.98 0.58
 
 Il codice non gira in questa pagina. L’abbiamo eseguito il 25 dicembre 2026 con scikit-learn 1.10.0, NumPy 2.5.5 e Python 3.13. I due numeri sono quote di risposte giuste: 98% con le colonne scelte prima, 58% con la scelta dentro i giri. Il vero è 50%, e con 50 righe la misura balla di qualche punto.
 
-Non è un errore da principianti. Nel 2023 Kapoor e Narayanan hanno raccolto le revisioni già uscite in 17 campi scientifici, dalla medicina alle scienze politiche: la fuga di dati toccava 294 articoli. Avvertono che è un minimo. In un caso che hanno rifatto, la previsione delle guerre civili, tolte le fughe i modelli complessi non andavano molto meglio di una <Concept id="regressione-logistica">regressione logistica</Concept>.
+Non è un errore da principianti: nella lezione <LessonTitle id="preparare-i-dati" /> hai visto quanti articoli scientifici tocca, secondo Kapoor e Narayanan. Nello stesso lavoro, del 2023, rifanno un caso: prevedere le guerre civili. Tolte le fughe, i modelli complessi non andavano molto meglio della <Concept id="regressione-logistica">regressione logistica</Concept>, un metodo semplice che vedrai più avanti.
 
 </InPractice>
 
 ## Da dove viene, dove porta
 
-In <LessonTitle id="valutare-un-modello" /> hai imparato a giudicare un modello su righe che non ha visto. Qui hai visto che può non bastare, se quelle righe non somigliano al mondo o hanno già aiutato a scegliere. In <LessonTitle id="preparare-i-dati" /> le stesse regole valgono per riempire i vuoti e cambiare scala: i numeri si imparano solo dalle righe che insegnano.
+In <LessonTitle id="valutare-un-modello" /> hai imparato a giudicare un modello su righe che non ha visto. Qui hai visto che può non bastare, se quelle righe non somigliano al mondo o hanno già aiutato a scegliere. <LessonTitle id="preparare-i-dati" /> applicava la stessa regola ai vuoti e alle scale: si impara solo dalle righe che insegnano. La condizione della stessa fonte, in <LessonTitle id="imparare-dagli-esempi" />, adesso ha due nomi per quando si rompe: selezione e sopravvissuti.
 
 ### Come si evolve il metodo
 
-Con i metodi che scelgono da soli fra tante colonne, come la <LessonTitle id="foresta-casuale" />, una colonna che viene dal futuro si riconosce spesso perché è di gran lunga la più importante. E un modello di linguaggio che ha letto le domande di un esame durante l’addestramento sembra più bravo di quello che è: le righe che lo giudicano gli avevano già insegnato.
+Nella <LessonTitle id="foresta-casuale" /> vedrai come si misura quanto un modello si serve di ogni colonna. Se una sola conta molto più di tutte le altre, è il momento di chiedere quando è stata scritta. E un modello di linguaggio che ha letto le domande di un esame durante l’addestramento può sembrare più bravo di quello che è: le righe che lo giudicano gli avevano già insegnato.

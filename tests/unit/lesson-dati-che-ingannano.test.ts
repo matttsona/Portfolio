@@ -98,6 +98,24 @@ test("the Titanic: what each column gives, and the one that already knows", () =
   said([`arriva all'${share(right(known(0)))}%`, `dà il ${share(right([]))}%`, `sale al ${share(right(known(1)))}%, con ${PASSENGERS - right(known(1))} errori`], [`reaches ${share(right(known(0)))}%`, `gives ${share(right([]))}%`, `rises to ${share(right(known(1)))}%, with ${PASSENGERS - right(known(1))} mistakes`]);
 });
 
+test("the smaller numbers: the exercises, the counts of the costs, what the texts only mention", () => {
+  const counts = (text: string) => textOf("it").replace(/(\d)\.(\d{3})/g, "$1$2").includes(text) && textOf("en").replace(/(\d),(\d{3})/g, "$1$2").includes(text);
+  // The two number exercises, and the clinic's X-rays.
+  assert.deepEqual([Math.hypot(3, 4), 0.25 * 80 + 0.75 * 20, 0.75 * 80 + 0.25 * 20, 1000 / 200], [5, 35, 65, 5]);
+  for (const locale of ["it", "en"]) assert.match(textOf(locale), /answer=\{5\}[\s\S]*answer=\{35\}/);
+  assert.equal(total("men", "asked") + total("women", "asked"), 4526);
+  assert.equal((100 * noiseOf("everybody", 100)).toFixed(0), "5");
+  assert.equal(DEADLY.engines, 0.5);
+  const rows = noise(), round = rows.filter((_, i) => i % 5 !== 0);
+  assert.deepEqual([5 * round.length * rows[0].x.length, rows.length * rows[0].x.length, (8 * rows.length * rows[0].x.length) / 1000], [400_000, 100_000, 800]);
+  let compared = 0;
+  rows[0].x.map((_, j) => Math.abs(compare(round, j).gap)).sort((a, b) => (compared++, b - a));
+  close(compared, 19_000, 500, "comparisons");
+  assert.ok(counts("5 × 40 × 2000 = 400000") && counts("50 × 2000 = 100000") && counts("1309") && counts("4526") && counts("19000"));
+  said(["lascia tornare 851 volte su 1000", "deciso da noi è 0.5", "Con 100 persone erano 5", "i 121 passeggeri", "Con 5 lastre a testa"],
+    ["lets the plane return 851 times out of 1000", "we had decided is 0.5", "With 100 people it was 5", "the 121 passengers", "100,000 numbers, 800 kB", "With 5 X-rays each"]);
+});
+
 test("the data say where they come from, and name nobody", () => {
   for (const name of ["titanic", "berkeley"]) {
     const file = JSON.parse(readFileSync(resolve(import.meta.dirname, `../../src/contents/learn/lessons/dati-che-ingannano/data/${name}.json`), "utf-8"));

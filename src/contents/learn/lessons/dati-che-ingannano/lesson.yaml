@@ -14,14 +14,6 @@ explains:
   - distorsione-di-selezione
   - distorsione-del-sopravvissuto
   - paradosso-di-simpson
-terms:
-  campione:
-    name:
-      it: Campione
-      en: Sample
-    definition:
-      it: "La parte che si guarda per dire qualcosa di tutti: le persone chiamate da un sondaggio, le righe di una tabella."
-      en: "The part one looks at to say something about everyone: the people called by a poll, the rows of a table."
 needs:
   - valutare-un-modello
   - probabilita-e-bayes
