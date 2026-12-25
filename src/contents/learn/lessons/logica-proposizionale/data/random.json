@@ -1,0 +1,22 @@
+{
+ "source": "https://cdn.aaai.org/AAAI/1992/AAAI92-071.pdf",
+ "licence": "None needed: computed for this lesson",
+ "title": "Random clauses of three letters, drawn as in that paper and solved with the lesson's solver",
+ "kept": "For each number of letters and each of 36 numbers of clauses per letter (from 1 to 8, a fifth at a time), 500 formulas from samples.ts (draw, point): how many can be satisfied, and the median number of roads the solver tries.",
+ "checked": "2026-12-25",
+ "drawn": 500,
+ "curves": {
+  "10": {
+   "satisfied": [ 500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 498, 495, 490, 468, 454, 434, 404, 360, 328, 285, 261, 197, 168, 125, 118, 105, 67, 62, 56, 51, 32, 33, 20, 16, 9, 7 ],
+   "roads": [ 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 3, 3, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5 ]
+  },
+  "20": {
+   "satisfied": [ 500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 499, 499, 495, 485, 466, 418, 371, 290, 254, 209, 148, 105, 62, 45, 31, 23, 12, 9, 9, 4, 2, 2, 0, 1, 0, 0 ],
+   "roads": [ 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 3, 3, 4, 6, 8, 11, 11, 12, 12, 12, 12, 12, 11, 10, 10, 10, 9, 9, 9, 9, 8, 8, 8, 8 ]
+  },
+  "40": {
+   "satisfied": [ 500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 499, 493, 479, 424, 338, 257, 184, 83, 44, 26, 8, 10, 2, 1, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0 ],
+   "roads": [ 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 3, 4, 5, 9, 16, 26, 45, 57, 59, 59, 55, 49, 44, 40, 38, 34, 32, 30, 27, 25, 23, 22, 21, 20, 19, 18 ]
+  }
+ }
+}

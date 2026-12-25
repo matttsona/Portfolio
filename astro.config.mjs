@@ -43,6 +43,9 @@ export default defineConfig({
   redirects: { '/': '/home', '/en': '/home', '/curriculum': '/about' },
   vite: {
     plugins: [tailwindcss(), learnDemos(), freshPages],
+    // What tests/unit/learn-build.test.ts makes and removes: it would restart the development server, or load the page
+    // being read again.
+    server: { watch: { ignored: ['**/tests/fixtures/learn/*-with-draft/**', '**/tests/fixtures/learn/*/dist/**'] } },
     // Small files go inside the styles, but for the old .woff: the browsers of today take the .woff2 beside
     // it, and it would only make every page's styles twice as heavy.
     build: { assetsInlineLimit: (file) => (file.endsWith('.woff') ? false : undefined) },

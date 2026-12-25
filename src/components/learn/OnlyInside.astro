@@ -1,0 +1,7 @@
+---
+// In the place of every other component of a lesson's text when it is rendered for the formula sheet (FormulaSheet.astro):
+// what is inside it goes through, for there may be a formula; of the rest, a demo and its scripts, nothing.
+const inside = await Promise.all(Object.keys(Astro.slots).map((name) => Astro.slots.render(name)));
+---
+
+<Fragment set:html={inside.join("")} />

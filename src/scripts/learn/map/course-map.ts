@@ -1,4 +1,5 @@
-// The index's other view: the lessons as a map to move around in (CourseMap.astro has everything a reader can open).
+// The index's views, and one of them: the lessons as a map to move around in (CourseMap.astro has everything a reader
+// can open). The other two are the list and the path (path/course-path.ts).
 // A lesson chosen shows all its links and why they are there; its words open on a sphere (sphere.ts). Which view, which
 // lesson and where on the map are kept for the visit (visit.ts): whoever comes back from a lesson finds the map as it was.
 import { gsap } from "gsap";
@@ -6,7 +7,8 @@ import type { PageFeature } from "../../page-features";
 import { keepScroll } from "../../scroll-memory";
 import { glideTo } from "../../smooth-scroll";
 import { loadProgress, loadSolved, stateOf } from "../progress-store";
-import { VISIT } from "../visit";
+import { createViewSweep } from "../view-sweep";
+import { keep, readKept, type Kept } from "../visit";
 import { around, fit, fitOver, HALF, leanOf, placeNames, reveal, within, zoom, type Size, type View } from "./geometry";
 import { forgetPoint, leaveForPoint } from "./map-return";
 import { createSphere } from "./sphere";
@@ -15,7 +17,6 @@ import { createViewChange } from "./view-change";
 /** On the root, by index-filters.ts: some lessons are in or out (data-out on their nodes). */
 export const FILTERED = "learn:filtered";
 
-const KEY = VISIT.map;
 /** px before a press becomes a drag. */
 const SLOP = 6;
 /** How wide the button of a lesson is, where there is room: what a thumb needs. */
@@ -25,34 +26,11 @@ const APART = 0.2, SMALLEST = 11;
 /** px: both sides of a name's paper (CourseMap.astro), and the room for it around the lessons the filters leave in. */
 const PAPER = 8, AROUND = { width: 200, height: 90 };
 
-interface Kept {
-  view: "list" | "map";
-  lesson: string | null;
-  /** Its words are open, and the one being read. */
-  inside: boolean;
-  word: string | null;
-}
-function readKept(): Kept {
-  try {
-    const { view, lesson, inside, word } = JSON.parse(sessionStorage.getItem(KEY) ?? "{}");
-    return { view: view === "map" ? "map" : "list", lesson: typeof lesson === "string" ? lesson : null, inside: inside === true, word: typeof word === "string" ? word : null };
-  } catch {
-    return { view: "list", lesson: null, inside: false, word: null };
-  }
-}
-function keep(kept: Kept): void {
-  try {
-    sessionStorage.setItem(KEY, JSON.stringify(kept));
-  } catch {
-    // Not remembered: the index opens as a list.
-  }
-}
-
 export function mountCourseMap(root: HTMLElement): PageFeature {
   const lifecycle = new AbortController(), { signal } = lifecycle;
   const one = <T extends Element = HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
   const every = <T extends Element = HTMLElement>(selector: string) => [...root.querySelectorAll<T>(selector)];
-  const map = one("[data-map]"), stage = one("[data-stage]"), ground = one("[data-ground]"), list = one("[data-list]"), views = one("[data-views]"), why = one("[data-why]");
+  const map = one("[data-map]"), stage = one("[data-stage]"), ground = one("[data-ground]"), list = one("[data-list]"), why = one("[data-why]");
   const lines = one<SVGGElement>("[data-links]"), links = every<SVGGElement>("[data-link]"), panels = every("[data-panel-of]"), controls = one("[data-zoom]");
   const points = (written: string) => written.split(",").map((pair) => pair.split(" ").map(Number));
   const worlds = points(stage.dataset.worlds!).map(([width, height]) => ({ width, height }));
@@ -326,7 +304,7 @@ export function mountCourseMap(root: HTMLElement): PageFeature {
     }
   }, { signal });
   root.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape" || shown === "list" || !(event.target as Element).closest("[data-map]")) return;
+    if (event.key !== "Escape" || shown !== "map" || !(event.target as Element).closest("[data-map]")) return;
     if (sphere.shown) closeWords();
     else if (chosen) choose(null);
   }, { signal });
@@ -428,22 +406,24 @@ export function mountCourseMap(root: HTMLElement): PageFeature {
   }, { signal });
 
   // ---- One view or the other ----
+  const views = { list, path: one("[data-path]"), map }, sweep = createViewSweep(root);
   function show(which: Kept["view"], pressed = false): void {
-    const other = which !== shown;
     change.finish();
+    sweep.finish();
+    const before = shown, other = which !== before;
     shown = which;
     for (const button of every("[data-view]")) button.setAttribute("aria-pressed", String(button.dataset.view === which));
     const place = () => {
-      (which === "map" ? map : list).hidden = false;
+      views[which].hidden = false;
       if (which === "map" && !inside) choose(chosen);
       measure();
       remember();
     };
-    if (pressed && other && !calm()) change.start(which, place);
-    else {
+    if (!pressed || !other || calm()) {
       place();
-      (which === "map" ? list : map).hidden = true;
-    }
+      for (const view of Object.values(views)) if (view !== views[which]) view.hidden = true;
+    } else if (which === "path" || before === "path") sweep.start(views[before], views[which], which, place);
+    else change.start(which, place);
     if (pressed && which === "map" && !inside) settle();
   }
 
@@ -454,6 +434,7 @@ export function mountCourseMap(root: HTMLElement): PageFeature {
   void document.fonts?.ready.then(() => !signal.aborted && measure());
 
   if (kept.lesson && nodeOf.has(kept.lesson)) chosen = kept.lesson;
+  if (kept.view === "path") show("path");
   if (kept.view === "map") {
     show("map");
     // Back from where a word is explained: its sphere, with that word in front.
@@ -464,7 +445,7 @@ export function mountCourseMap(root: HTMLElement): PageFeature {
         sphere.show(kept.word, true);
       }
     }
-    if (chosen) settle(true);
+    if (chosen || kept.asked) settle(true);
   }
   forgetPoint();
   open = true;
@@ -473,6 +454,7 @@ export function mountCourseMap(root: HTMLElement): PageFeature {
     root,
     destroy() {
       change.finish();
+      sweep.finish();
       sizes.disconnect();
       words.disconnect();
       gsap.killTweensOf(view);

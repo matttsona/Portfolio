@@ -2,7 +2,9 @@
 // The course as a map, beside the list of the index: the lessons and what ties them, all from contents/learn/graph.ts.
 // Everything a reader can open is written here, once in each language: scripts/learn/map/course-map.ts only shows it,
 // moves the map and turns the sphere of a lesson's words. Without scripts the index is the list alone.
+import { glossaryWords } from "../../contents/learn/glossary";
 import type { LearnGraph, MapLink, MapNode } from "../../contents/learn/graph";
+import { getCatalogue } from "../../contents/learn/query";
 import { ANCHORS } from "../../contents/learn/sections";
 import { learn, named } from "../../i18n/pages/learn";
 import Localized from "../manifest/Localized.astro";
@@ -16,6 +18,8 @@ const { graph } = Astro.props;
 const { nodes, links, layouts } = graph;
 const node = new Map(nodes.map((one) => [one.lesson.id, one]));
 const STATES = ["todo", "started", "seen", "completed"] as const;
+/** Where each word is in the glossary, for the words a search finds (scripts/learn/index-filters.ts). */
+const inGlossary = new Map(glossaryWords(await getCatalogue()).map(({ id, anchor, lesson }) => [`${lesson.id}/${id}`, anchor]));
 
 /** The lessons tied to one, the closest first: `links` is in that order. */
 const linked = (id: string) => links.filter(({ from, to }) => from === id || to === id).map((link) => ({ link, other: node.get(link.from === id ? link.to : link.from)! }));
@@ -59,7 +63,7 @@ const thick = (weight: number) => Math.min(5, 0.75 + weight * 0.4).toFixed(2);
       {nodes.filter(({ words }) => words.length > 0).map(({ lesson, course, words }) => (
         <ul data-words={lesson.id} data-ink={course.ink} hidden>
           {words.map(({ id, name }) => (
-            <li><button type="button" data-word-of={`${lesson.id}/${id}`} aria-pressed="false"><Localized {...named(name)} /></button></li>
+            <li><button type="button" data-word-of={`${lesson.id}/${id}`} data-glossary={inGlossary.get(`${lesson.id}/${id}`)} aria-pressed="false"><Localized {...named(name)} /></button></li>
           ))}
         </ul>
       ))}

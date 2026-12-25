@@ -268,7 +268,7 @@ In quale situazione KNN è una buona scelta?
 | --- | --- |
 | Ipotesi | Casi vicini hanno la stessa risposta, e la distanza scelta misura la somiglianza che conta |
 | Obiettivo | Nessuno: non c’è un costo da rendere piccolo |
-| Tempo | Prima, niente. A ogni risposta si confrontano tutti i casi, colonna per colonna: <Concept id="notazione-o">O(casi × colonne)</Concept>. Per un messaggio sono 4070 distanze |
+| Tempo | Prima, niente. A ogni risposta si confrontano tutti i casi, colonna per colonna: <Concept id="notazione-o">O(casi × colonne)</Concept>. Per un messaggio sono 4070 distanze. Con poche colonne si può preparare prima un indice: costa qualcosa all’inizio, e poi ogni risposta guarda molti meno casi |
 | Memoria | Tutti i casi: O(casi × colonne). I messaggi sono 4070 × 300 = 1.221.000 caselle: 153 kB se ognuna è un sì o un no in un bit, 9,8 MB se è un numero da 8 byte |
 | Garanzie | Con moltissimi casi, un solo vicino sbaglia al massimo il doppio del minimo possibile |
 | Iperparametri | k e la distanza, scelti con la validazione |

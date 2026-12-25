@@ -58,7 +58,7 @@ async function open(page: Page, url: string) {
 async function on(page: Page, url: string) {
   await expect(page).toHaveURL(new RegExp(`${url}$`));
   if (url === "/home") await expect(page.locator("[data-harbour]")).toHaveCount(1);
-  else await expect(page.locator(url === INDEX ? ".overview" : "[data-lesson]")).toHaveCount(1);
+  else await expect(page.locator(url === INDEX ? "[data-course-map]" : "[data-lesson]")).toHaveCount(1);
   await expect(page.locator(LAYER)).toHaveCount(0);
   await expect(page.locator("[data-in-flight]")).toHaveCount(0);
   expect(await page.evaluate(() => [(Reflect.get(window, "passageTickers") as number | undefined) ?? 0, Object.hasOwn(document, "startViewTransition")])).toEqual([0, false]);
@@ -387,7 +387,7 @@ test("a row that can be seen again answers, with the rest still on its way", asy
   await page.clock.pauseAt(new Date("2026-12-23T11:00:00"));
   await page.evaluate(() => history.back());
   const row = titleAt(page, FIRST);
-  await expect.poll(async () => (await page.clock.runFor(16), page.locator(".overview").count()), { intervals: [10] }).toBe(1);
+  await expect.poll(async () => (await page.clock.runFor(16), page.locator("[data-course-map]").count()), { intervals: [10] }).toBe(1);
   // How far the paper has gone back at that height, in shares of its band.
   const past = () => row.evaluate((el) => {
     const strips = [...document.querySelectorAll(".passage__paper polygon")].map((strip) => strip.getAttribute("points")!.split(/[ ,]/).map(Number));

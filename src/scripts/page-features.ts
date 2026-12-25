@@ -7,7 +7,9 @@ import { mountConceptCards } from "./learn/concept-card";
 import { mountDeepen } from "./learn/deepen";
 import { mountIndexFilters } from "./learn/index-filters";
 import { mountDemos } from "./learn/demos";
+import { mountLookup } from "./learn/lookup";
 import { mountCourseMap } from "./learn/map/course-map";
+import { mountCoursePath } from "./learn/path/course-path";
 import { mountMapReturn } from "./learn/map/map-return";
 import { mountProgress } from "./learn/progress";
 import { mountReport } from "./learn/report";
@@ -54,8 +56,12 @@ const FEATURES: ReadonlyArray<readonly [selector: string, mount: MountFeature]> 
   ["[data-progress]", mountProgress],
   ["[data-map-return]", mountMapReturn],
   ["[data-course-map]", mountCourseMap],
+  // After the one that says which view is there.
+  ["[data-course-map]", mountCoursePath],
   // After the map, which shows what they leave out.
   ["[data-course-map]", mountIndexFilters],
+  ["[data-lookup]", mountLookup],
+  ["[data-lookup]", mountTables],
 ];
 
 const active: { mount: MountFeature; feature: PageFeature }[] = [];

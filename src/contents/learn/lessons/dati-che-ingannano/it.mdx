@@ -1,0 +1,415 @@
+import model from "./model.ts?raw";
+
+Un modello ha ragione 95 volte su 100, sulla carta. Poi lo usi, e sbaglia una volta su due. Spesso il calcolo era giusto: erano i dati a raccontare un’altra storia. In questa lezione vedi sei modi in cui succede, e per ognuno la domanda che lo scopre prima degli altri.
+
+## Prova a mano
+
+In una città di 100.000 abitanti si discute se costruire una piscina. La città è inventata, quindi la verità si conosce: il 55% è a favore. Chi fa un sondaggio non lo sa, e chiede a un campione, cioè a una parte degli abitanti sorteggiata da un elenco. È la manciata presa dal barattolo, nella lezione <LessonTitle id="imparare-dagli-esempi" />.
+
+Gli elenchi sono due. In uno ci sono tutti. Nell’altro solo i 40.000 che hanno il telefono, e fra loro i favorevoli sono il 40%.
+
+<Demo id="sondaggio" title="Quaranta sondaggi" manual>
+Ogni punto è un sondaggio, 40 in tutto, con sorteggi fissati da un <Concept id="seme">seme</Concept>. Scegli l’elenco e quante persone chiedere, poi guarda dove cadono i punti rispetto alla linea tratteggiata, che è la verità.
+</Demo>
+
+Con più persone i punti si stringono, con tutti e due gli elenchi. Ma con l’elenco del telefono si stringono intorno al numero sbagliato.
+
+Sono due errori diversi, e li conosci dalla lezione <LessonTitle id="bias-e-varianza" />.
+
+- Il <Concept id="rumore">rumore</Concept> viene dal sorteggio: a volte in su, a volte in giù. Con più persone cala.
+- Il <Concept id="bias">bias</Concept> è sempre dalla stessa parte. Qui è di −15 punti, e resta lì anche con 6400 risposte.
+
+Quando il campione non somiglia al gruppo di cui vuoi parlare, perché qualcuno aveva più <Concept id="probabilita">probabilità</Concept> di entrarci, si parla di <Term id="distorsione-di-selezione">distorsione di selezione</Term>. Chiedere a 6400 persone con il telefono dà un errore tipico di 15 punti. Chiedere a 25 persone sorteggiate fra tutti ne dà 9,9.
+
+<Formula
+  name="Errore tipico di un sondaggio"
+  words="L’errore tipico è la radice del bias al quadrato più il rumore al quadrato."
+  legend={[
+    { symbol: "E", sign: "E", text: "l’errore tipico: di quanto un sondaggio così si allontana di solito dalla verità" },
+    { symbol: "b", sign: "b", text: "il bias: la quota di sì nell’elenco, meno quella vera" },
+    { symbol: "p", sign: "p", text: "la quota di sì nell’elenco, fra 0 e 1" },
+    { symbol: "n", sign: "n", text: "quante persone rispondono. p(1 − p)/n è il rumore al quadrato" },
+  ]}
+>
+  <math display="block"><mi data-symbol="E">E</mi><mo>=</mo><msqrt><msup><mi data-symbol="b">b</mi><mn>2</mn></msup><mo>+</mo><mfrac><mrow><mi data-symbol="p">p</mi><mo>(</mo><mn>1</mn><mo>−</mo><mi data-symbol="p">p</mi><mo>)</mo></mrow><mi data-symbol="n">n</mi></mfrac></msqrt></math>
+</Formula>
+
+Il numero di persone sta solo nel secondo pezzo. Se n diventa quattro volte tanto, il rumore si dimezza e il bias non si muove. È lo stesso rumore dell’<Concept id="errore-standard">errore standard</Concept>.
+
+<Exercise id="least" kind="goal" demo="sondaggio" goal="least">
+Con l’elenco di tutti, trova il numero più piccolo di persone che porta il rumore sotto i 3 punti.
+
+  <p slot="explain">Sono 400: √(0,55 × 0,45 / 400) = 0,025, cioè 2,5 punti. Con 100 persone erano 5.</p>
+</Exercise>
+
+<Exercise id="five" kind="number" answer={5} unit="punti">
+Un sondaggio ha un bias di 3 punti e un rumore di 4. Qual è il suo errore tipico?
+
+  <p slot="explain">√(3² + 4²) = √(9 + 16) = √25 = 5.</p>
+</Exercise>
+
+## Dieci milioni di schede
+
+È successo davvero. Nel 1936 la rivista americana «<En>Literary Digest</En>» spedì 10 milioni di schede per prevedere l’elezione del presidente. Gli indirizzi venivano dagli elenchi del telefono, da quelli di club e associazioni, dai registri degli elettori e da altre liste. Ne tornarono 2.376.523.
+
+| Candidato | Schede tornate | Voto vero |
+| --- | --- | --- |
+| Landon | 54% | meno del 40% |
+| Roosevelt | 41% | più del 60% |
+
+Con così tante risposte il rumore è di 0,03 punti. L’errore fu di circa 20 punti: tutto bias.
+
+Da dove veniva? Le schede tornate non bastano a dirlo. Le cause possibili sono due: chi era nell’elenco, e chi ha risposto.
+
+<Demo id="schede" title="Due strade per lo stesso risultato" manual>
+Una colonna è un gruppo di elettori: larga quanti sono nell’elenco, alta quanti rispondono. La parte ombreggiata sono le schede che tornano. Si parte da un elenco perfetto, dove tutti rispondono allo stesso modo. Prova a ottenere il risultato della rivista: 24% di schede tornate, 41% per Roosevelt.
+</Demo>
+
+<Exercise id="answers" kind="goal" demo="schede" goal="answers">
+Lascia l’elenco perfetto, al 61%. Arriva al risultato della rivista, o a un punto da lì, muovendo solo chi risponde.
+
+  <p slot="explain">Parti dal numero di schede: su 100 spedite ne tornano 24, circa 10 per Roosevelt e 14 per gli altri. 10 su 61 è il 16%, 14 su 39 è il 36%. Ma ci si arriva anche con un elenco al 41% in cui tutti rispondono al 24%. Le schede sono le stesse: i dati raccolti non sanno dire quale delle due cose è successa.</p>
+</Exercise>
+
+Per distinguerle serve un’altra fonte. Nel 1937 un sondaggio Gallup chiese alle persone se avevano partecipato a quello della rivista. Due studiosi l’hanno usato, e non danno lo stesso peso alle due cause.
+
+- Squire (1988) conclude che erano distorti sia l’elenco sia le risposte. Se però avessero risposto tutti, la rivista avrebbe almeno indovinato il vincitore.
+- Lusinchi (2012) scrive che la spiegazione più nota, «avevano chiesto ai ricchi», è sbagliata: anche chi aveva telefono e automobile preferiva Roosevelt. La colpa è soprattutto di chi non rispose, in gran parte elettori di Roosevelt.
+
+Su questo concordano: chi risponde non è un campione di chi ha ricevuto la domanda.
+
+## Quello che non torna indietro
+
+Durante la Seconda guerra mondiale lo statistico Abraham Wald studiò come stimare la vulnerabilità degli aerei. Aveva i dati dei colpi ricevuti, ma solo per gli aerei tornati alla base. La corazza pesa, quindi non si può mettere dappertutto. Dove?
+
+Qui sotto ci sono 200 aerei inventati da noi. Ognuno prende da 0 a 5 colpi, in punti a caso. Anche quanto è grave un colpo in ogni parte l’abbiamo deciso noi. Il sorteggio è fissato da un seme, scelto perché ne tornino circa quanti in media. La risposta quasi non dipende dal seme: su 500, la corazza migliore è quella dei motori 499 volte.
+
+<Demo id="aerei" title="Dove metti la corazza?" manual>
+Vedi un aereo dall’alto, con i fori di tutti quelli che sono tornati. Scegli una parte da corazzare: lì i colpi non fanno più danni. Quanti ne tornano? Solo dopo guarda anche i fori degli altri, segnati con una croce.
+</Demo>
+
+<Exercise id="armour" kind="goal" demo="aerei" goal="armour">
+Trova la corazza che riporta a casa più aerei.
+
+  <p slot="explain">I motori: tornano 167 aerei invece di 137. Le ali hanno molti più fori, ma sono anche la parte più grande, e chi è stato colpito lì è tornato a raccontarlo.</p>
+</Exercise>
+
+I motori sono il 16% della superficie, e fra gli aerei tornati hanno solo l’11% dei fori. I colpi mancanti non sono fortuna: sono sugli aerei che non vedi. Guardare solo ciò che è arrivato fino a te, e dimenticare il resto, si chiama <Term id="distorsione-del-sopravvissuto">distorsione del sopravvissuto</Term>. È una distorsione di selezione in cui a scegliere il campione è il risultato stesso.
+
+Succede ogni volta che i casi andati male spariscono dai dati: aziende chiuse, clienti che hanno disdetto, pazienti che non si presentano più alle visite.
+
+<Deepen title="Che cosa fece davvero Wald">
+
+La storia si racconta spesso con Wald che ferma i generali un attimo prima dell’errore. L’articolo di Mangel e Samaniego del 1984 non parla di quella scena. Racconta di otto rapporti tecnici, più di cento pagine, con un metodo per stimare la probabilità di sopravvivere a un colpo.
+
+La regola per le parti dell’aereo si può scrivere in una riga. La probabilità di sopravvivere a un colpo in una parte si trova così: la quota di fori che si vede lì, divisa per la quota di superficie, il tutto moltiplicato per la probabilità di sopravvivere a un colpo qualsiasi.
+
+Con i nostri aerei un colpo qualsiasi lascia tornare 851 volte su 1000. Noi lo sappiamo perché li abbiamo inventati; Wald ricavava anche questo numero dagli aerei tornati, sapendo quanti erano partiti. Per i motori: 0,11 / 0,16 × 0,851 = 0,59. Per la cabina: 0,037 / 0,06 × 0,851 = 0,52. Il valore deciso da noi è 0,5 per tutti e due. La cabina è fragile quanto i motori ma molto più piccola: riceve meno colpi, e corazzarla salva meno aerei. Con soli 200 aerei il rumore si sente: con altri semi la stima per la cabina cade, nove volte su dieci, fra 0,25 e 0,77.
+
+</Deepen>
+
+## Sommare può rovesciare il risultato
+
+Finora mancavano dei dati. Adesso ci sono tutti, e ingannano lo stesso.
+
+Per l’autunno del 1973 i sei dipartimenti più grandi dei corsi avanzati di Berkeley ricevettero 4526 domande. Fu ammesso il 44,5% degli uomini e il 30,4% delle donne. Sembra una discriminazione netta. Ora guarda un dipartimento alla volta.
+
+<Demo id="facolta" title="Sei dipartimenti, poi tutti insieme" manual>
+Ogni colonna è un dipartimento: larga quanta parte delle domande degli uomini, o delle donne, arriva lì; alta quanta parte ne ammette. La linea tratteggiata è il risultato di tutti insieme. Con la manopola sposti le domande delle donne verso i dipartimenti scelti dagli uomini. Le percentuali di ammissione, dipartimento per dipartimento, non cambiano mai.
+</Demo>
+
+In quattro dipartimenti su sei le donne sono ammesse più degli uomini. Nel dipartimento A sono l’82% contro il 62%.
+
+La spiegazione sta nella larghezza delle colonne. Più di metà degli uomini, il 51%, ha fatto domanda ad A e B, dove si entra facilmente. Fra le donne è il 7%. Le altre hanno scelto dipartimenti che respingono fra sei e nove domande su dieci, di uomini e di donne.
+
+Quando la differenza che si vede in tutti insieme sparisce o si rovescia guardando un gruppo alla volta, è un <Term id="paradosso-di-simpson">paradosso di Simpson</Term>. Nel caso più netto tutti i gruppi dicono una cosa e il totale il contrario. Qui cinque gruppi su sei sono quasi pari, nel sesto sono avanti le donne, e il totale dice uomini. Il risultato di tutti insieme è una media, e ogni gruppo ci entra con il suo peso.
+
+<Formula
+  name="Tasso complessivo"
+  words="Il tasso complessivo è il tasso di ogni gruppo, moltiplicato per il peso del gruppo, sommato su tutti i gruppi."
+  legend={[
+    { symbol: "t", sign: "T", text: "il tasso di tutti insieme" },
+    { symbol: "w", sign: "w", text: "il peso di un gruppo: quale parte del totale sta lì. I pesi sommati fanno 1; la i dice quale gruppo" },
+    { symbol: "r", sign: "r", text: "il tasso di quel gruppo, per esempio quante domande ammette" },
+  ]}
+>
+  <math display="block"><mi data-symbol="t">T</mi><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><mrow data-symbol="w"><msub><mi>w</mi><mi>i</mi></msub></mrow><mo>⋅</mo><mrow data-symbol="r"><msub><mi>r</mi><mi>i</mi></msub></mrow></math>
+</Formula>
+
+<Exercise id="ahead" kind="goal" demo="facolta" goal="ahead">
+Sposta le domande delle donne finché il risultato complessivo si rovescia.
+
+  <p slot="explain">Basta il 67%: le donne passano al 44,6%, contro il 44,5% degli uomini. Con tutte le domande spostate arrivano al 51,6%. Nessun dipartimento ha cambiato un solo giudizio: sono cambiati i pesi.</p>
+</Exercise>
+
+<Exercise id="mean" kind="number" answer={35} unit="%">
+Una facoltà ammette l’80% delle domande, un’altra il 20%. Un gruppo di 100 persone ne manda 25 alla prima e 75 alla seconda. Quale percentuale è ammessa in tutto?
+
+  <p slot="explain">0,25 × 80 + 0,75 × 20 = 20 + 15 = 35.</p>
+</Exercise>
+
+Allora bisogna sempre dividere? No, e i numeri non lo dicono. Dipende da che cosa causa che cosa.
+
+- Vuoi sapere come decide una commissione? Quando decide, il dipartimento è già scelto, e pesa sul risultato: si divide.
+- Vuoi l’effetto di una causa, e il gruppo è una sua conseguenza? Dividere toglie dal conto una parte dell’effetto, o tutto.
+- Il gruppo viene prima, e pesa sia sulla causa sia sul risultato, come l’età? Si divide.
+
+La risposta vale solo per la domanda fatta. Dividendo per dipartimento non vedi più perché le donne ne scelgono altri. Gli autori dello studio scrivono che la distorsione, a quanto pare, viene da prima: il modo in cui crescono e studiano spinge le donne verso campi più affollati e con meno fondi.
+
+<Exercise
+  id="split" kind="choice"
+  options={[
+    { id: "useless", text: "Il farmaco non serve: la differenza era un’illusione", why: "La differenza sparisce perché hai confrontato persone con la stessa pressione. Ma alcune ce l’hanno grazie al farmaco." },
+    { id: "effect", text: "Dividendo così si nasconde l’effetto: il farmaco agisce proprio sulla pressione", right: true },
+    { id: "more", text: "Servono più pazienti", why: "Con più pazienti avresti lo stesso risultato, solo con meno rumore." },
+  ]}
+>
+Un farmaco abbassa la pressione, e per questo evita degli ictus. Qualcuno divide i pazienti secondo la pressione misurata dopo la cura: dentro ogni gruppo, con o senza farmaco, gli ictus sono gli stessi. Che cosa concludi?
+
+  <p slot="explain">La pressione dopo la cura è una conseguenza della cura. Si può dividere per quella misurata prima.</p>
+</Exercise>
+
+## La risposta nascosta in una colonna
+
+Vuoi prevedere chi sopravvisse sul Titanic, dai 1309 passeggeri della lezione <LessonTitle id="preparare-i-dati" />. Dietro ogni riga c’è una persona vera. Fra le colonne che lì non abbiamo usato ce n’è una, `boat`, con il numero della scialuppa. Un’altra, `body`, ha il numero dato ai corpi recuperati.
+
+Il modello è una tabella: guarda chi ha gli stessi valori, e risponde come la maggioranza. L’abbiamo giudicato con cinque giri di <Concept id="validazione-incrociata">validazione incrociata</Concept>.
+
+<Demo id="colonne" title="Che cosa sai, e quando" manual>
+Ogni riga è una colonna dei dati, con le risposte giuste che dà da sola. I cerchi vuoti sono colonne non ancora scritte. In basso, il modello con tutte quelle che ci sono. Cambia il momento in cui devi rispondere.
+</Demo>
+
+Con porto, classe e sesso il modello arriva all’80,1%. Rispondere sempre «morto», il nostro <Concept id="modello-di-riferimento">modello di riferimento</Concept>, dà il 61,8%. Con la scialuppa si sale al 97,6%, con 32 errori in tutto.
+
+La validazione è fatta bene, e il numero è inutile: se sai chi è salito su una scialuppa il naufragio è già avvenuto. È una <Concept id="fuga-di-dati">fuga di dati</Concept>. Nella lezione <LessonTitle id="valutare-un-modello" /> passava dalle righe di test. Preparando i dati, da un’età scritta nel buco guardando la risposta. Qui passa da una colonna intera.
+
+La domanda da fare a ogni colonna è una sola: quando dovrò rispondere, questo valore ci sarà già?
+
+Un punteggio alto è un indizio, ma non sempre la fuga lo alza. Da sola, la colonna `body` dà il 61,8%, come il modello di riferimento. Eppure i 121 passeggeri che hanno un numero sono tutti morti.
+
+<Exercise
+  id="column" kind="choice"
+  options={[
+    { id: "age", text: "L’età", why: "Si conosce all’ingresso, prima di qualsiasi diagnosi." },
+    { id: "fever", text: "La temperatura misurata all’arrivo", why: "È misurata prima della risposta: è un indizio lecito." },
+    { id: "drug", text: "L’antibiotico dato durante il ricovero", right: true },
+  ]}
+>
+Un modello deve dire, appena un paziente arriva in ospedale, se ha la polmonite. Quale colonna va tolta?
+
+  <p slot="explain">L’antibiotico lo sceglie un medico che ha già fatto la diagnosi. Nei dati vecchi c’è per tutti, all’arrivo di un paziente nuovo no.</p>
+</Exercise>
+
+I dati sono di «titanic3». La fonte, con le parole che chiede di riportare: <En>Data obtained from http://hbiostat.org/data courtesy of the Vanderbilt University Department of Biostatistics.</En>
+
+## Una validazione che mente
+
+Questo inganno lo prepariamo da soli, senza accorgercene. I dati sono 50 righe e 2000 colonne di numeri a caso. Anche le <Concept id="etichetta">etichette</Concept> sono tirate a sorte: non c’è niente da imparare, e su righe nuove nessun modello può indovinare, in media, più di una volta su due.
+
+Con tante colonne viene naturale tenere le 20 che separano meglio le due etichette, e poi fare la validazione incrociata.
+
+<Demo id="rumore" title="Imparare dal nulla">
+A ogni giro 10 righe giudicano e 40 insegnano. Le croci sono gli errori. Sopra, le 20 colonne sono state scelte una volta sola, guardando tutte le 50 righe. Sotto si scelgono di nuovo a ogni giro, guardando solo le 40 che insegnano.
+</Demo>
+
+Sopra il modello sbaglia 3 righe su 50, il 6%. Sotto ne sbaglia 26, il 52%. Non è un sorteggio fortunato: con 200 semi diversi le medie sono 5,3% e 50,0%.
+
+Fra 2000 colonne di rumore, qualcuna separa bene per caso proprio queste 50 righe. È la folla che indovinava le monete, nella lezione <LessonTitle id="imparare-dagli-esempi" />. Se le guardi tutte per sceglierla, hai già guardato anche quelle che faranno da giudice. Vale per tutto ciò che impara dai dati: la mediana che riempie i vuoti, la scala, e anche la scelta delle colonne. Va rifatto dentro ogni giro, e se ne occupa la <Concept id="pipeline">pipeline</Concept>.
+
+<Exercise id="same" kind="goal" demo="rumore" goal="same">
+Cambia il numero di colonne, finché i due modi danno lo stesso errore.
+
+  <p slot="explain">Con 20 colonne se ne tengono 20: non c’è niente da scegliere, e 24 errori su 50 dicono la verità. Più sono le colonne fra cui scegliere, più la scelta fatta prima inganna.</p>
+</Exercise>
+
+Ecco il codice, lo stesso che muove la demo. La prima funzione prepara il rumore: `draw` dà un numero a caso fra 0 e 1, diverso a ogni chiamata.
+
+<CodePanel
+  demo="rumore" title="Cinquanta righe di rumore" source={model} region="noise"
+  params={[
+    { name: "columns", min: 20, max: 3000, whole: true, label: "Quante colonne", hint: "In columns serve un numero intero fra 20 e 3000." },
+    { name: "seed", min: 1, max: 9999, whole: true, label: "Seme del sorteggio", hint: "In seed serve un numero intero fra 1 e 9999." },
+  ]}
+/>
+
+La seconda guarda una colonna. Fa la media dei valori delle righe con etichetta 0 e di quelle con etichetta 1. `gap` è quanto sono lontane le due medie, `middle` è il punto a metà.
+
+<CodePanel demo="rumore" title="Quanto separa una colonna" source={model} region="compare" />
+
+La terza mette le colonne in fila, dalla più lontana alla più vicina, e tiene le prime. `Math.abs` toglie il segno.
+
+<CodePanel demo="rumore" title="La scelta delle colonne" source={model} region="choose" />
+
+La quarta è il modello. Ogni colonna dà punti alla risposta 1 o alla 0, secondo da che parte di `middle` sta il valore. Contano di più le colonne con `gap` grande. La funzione dice, riga per riga, se la risposta è sbagliata.
+
+<CodePanel demo="rumore" title="Le risposte sbagliate" source={model} region="answers" />
+
+L’ultima fa i cinque giri. La differenza fra i due modi è tutta in dove si chiama `choose`: con `rows`, tutte le righe, o con `seen`, quelle che insegnano.
+
+<CodePanel
+  demo="rumore" title="I due modi" source={model} region="rounds"
+  params={[{ name: "keep", min: 1, max: 100, whole: true, label: "Quante colonne tenere", hint: "In keep serve un numero intero fra 1 e 100." }]}
+/>
+
+Altre tre fughe passano dalla divisione delle righe.
+
+- La stessa persona da tutte e due le parti: il modello la riconosce, invece di capire la malattia. Si dividono le persone, non le righe.
+- Il futuro che insegna il passato: se mescoli i giorni, il modello prevede martedì sapendo com’è andato mercoledì. Si impara dal prima e si giudica sul dopo.
+- Le copie: una riga ripetuta finisce sia fra chi insegna sia fra chi giudica. Si tolgono prima di dividere.
+
+## Una scorciatoia che avrebbe fatto danni
+
+A volte i dati sono completi, la validazione è giusta, e il modello impara comunque la cosa sbagliata.
+
+Negli anni Novanta un grande progetto voleva prevedere quali malati di polmonite rischiavano di morire, per curare a casa gli altri. Un sistema a regole imparò questo: chi ha l’asma rischia di meno. Lo racconta un articolo di Caruana e altri del 2015.
+
+Nei dati era vero. I malati con l’asma di solito andavano subito in terapia intensiva, e le cure erano così efficaci che morivano meno degli altri. Il modello non vedeva la causa, vedeva solo il risultato. Usato per decidere chi mandare a casa, avrebbe tolto le cure a chi ne aveva più bisogno.
+
+Se ne accorsero perché le regole si potevano leggere. Le reti neurali del progetto erano più precise. Di certo l’avevano imparato anche loro, scrivono gli autori, ma non si vedeva. Quella regola si poteva correggere. Ma nessuno sapeva quali altre avessero imparato, e furono giudicate troppo rischiose per i pazienti.
+
+I dati descrivono il mondo com’era con le decisioni di allora. Se il modello serve a cambiare quelle decisioni, una <Concept id="correlazione">correlazione</Concept> non basta.
+
+## Quale controllo per quale dubbio
+
+| La domanda | L’inganno, e che cosa fare |
+| --- | --- |
+| Chi non è nei dati, e perché? | Selezione, sopravvissuti. Confrontare il campione con ciò che si sa di tutti; cercare chi manca |
+| Il risultato resta, un gruppo alla volta? | Simpson. Disegnare che cosa causa che cosa, poi decidere se dividere |
+| Questo valore ci sarà già, quando dovrò rispondere? | Una colonna che viene dopo. Scrivere accanto a ogni colonna quando è nota |
+| Chi giudica ha aiutato a scegliere? | Una scelta fuori dai giri. Rifare ogni scelta dentro ogni giro |
+| Due righe parlano della stessa cosa? | Persone ripetute, tempo, copie. Dividere per persona o per data |
+| Che cosa si faceva, quando sono nati i dati? | Cure e decisioni nascoste. Chiedere a chi li ha raccolti |
+
+Ora tre casi inventati. Per ognuno, scegli la domanda da fare per prima.
+
+<Exercise
+  id="app" kind="choice"
+  options={[
+    { id: "many", text: "Quante persone sono?", why: "Più persone tolgono il rumore. Il bias resta." },
+    { id: "left", text: "Chi ha smesso prima di un anno, e come andava?", right: true },
+    { id: "groups", text: "Il risultato vale per uomini e donne separati?", why: "È una buona domanda, ma viene dopo: anche divisi così, ci sono solo quelli rimasti." },
+  ]}
+>
+Un’app per correre scrive: «Chi la usa da un anno corre il 20% in più di quando ha iniziato».
+
+  <p slot="explain">Forse chi non migliorava ha smesso, e non è più nella media. Se è così, è distorsione del sopravvissuto. Forse l’app aiuta, ma da qui non si capisce.</p>
+</Exercise>
+
+<Exercise
+  id="scans" kind="choice"
+  options={[
+    { id: "rows", text: "Perché non usare più lastre?", why: "Altre lastre degli stessi pazienti non cambiano niente: il modello continuerebbe a riconoscerli." },
+    { id: "when", text: "L’ora della lastra era già nota?", why: "Lo era: ogni lastra ha la sua data. Il problema è chi c’è nelle due metà." },
+    { id: "person", text: "Lo stesso paziente è sia nell’addestramento sia nel test?", right: true },
+  ]}
+>
+1000 lastre di 200 pazienti, divise a caso fra addestramento e test. Il modello riconosce la malattia 96 volte su 100.
+
+  <p slot="explain">Con 5 lastre a testa, quasi ogni paziente del test è anche nell’addestramento. Il modello può riconoscere la persona e ripetere la sua diagnosi. Si dividono i pazienti.</p>
+</Exercise>
+
+<Exercise
+  id="power" kind="choice"
+  options={[
+    { id: "after", text: "Il modello ha imparato da giorni che vengono dopo quelli che prevede?", right: true },
+    { id: "who", text: "Quali giorni mancano dall’elenco?", why: "Qui ci sono tutti. L’inganno è nel modo di dividerli." },
+    { id: "cause", text: "Il freddo fa consumare di più, o è una coincidenza?", why: "Per prevedere non serve saperlo. Prima va controllato se il numero è credibile." },
+  ]}
+>
+Un modello prevede il consumo elettrico di domani. Sui dati di tre anni, senza giorni mancanti, con i giorni mescolati e divisi a caso, sbaglia del 2%.
+
+  <p slot="explain">Mescolando, per prevedere un martedì ha spesso già visto il lunedì e il mercoledì. Domani il giorno dopo non ce l’avrà. Si impara dai primi due anni e si giudica sul terzo.</p>
+</Exercise>
+
+## Costi e limiti
+
+<Sheet>
+
+| Voce | I controlli sui dati |
+| --- | --- |
+| Ipotesi | Si sa come sono nati i dati: chi li ha raccolti, quando, scegliendo chi |
+| Obiettivo | Un errore misurato che assomigli a quello che si avrà usando il modello |
+| Tempo | Scegliere le colonne in ogni giro: <Concept id="notazione-o">O(giri × righe × colonne)</Concept> per leggerle. Qui 5 × 40 × 2000 = 400.000 numeri, contro 100.000 per la scelta fatta una volta. Poi vanno messe in fila: O(giri × colonne × log colonne), al massimo circa 2000 × 11 = 22.000 confronti a giro, qui ne bastano 19.000 |
+| Memoria | La tabella: O(righe × colonne), cioè 50 × 2000 = 100.000 numeri, 800 kB a 8 byte l’uno |
+| Garanzie | Nessuna sul bias di raccolta. Se le righe di test vengono dalla <Concept id="dati-iid">stessa fonte</Concept> dei casi futuri, e nessuna scelta le ha guardate, l’errore misurato è giusto in media |
+
+<Fragment slot="for">
+
+- Quasi tutti sono domande: si fanno prima di addestrare, senza calcoli.
+- Scegliere dentro i giri scopre la fuga anche dove nessuno la sospettava: qui l’errore passa dal 6% al 52%.
+
+</Fragment>
+<Fragment slot="against">
+
+- Un campione nuovo costa molto più di un calcolo: per dimezzare il rumore serve quattro volte la gente.
+- Alcune risposte non sono nella tabella. Bisogna trovare chi l’ha compilata.
+
+</Fragment>
+<Fragment slot="fails">
+
+- Chi manca non ha lasciato traccia: i dati sembrano in ordine, e nessun calcolo se ne accorge. Serve una fonte esterna, come il sondaggio del 1937.
+- Una colonna tradisce la risposta ma non alza il punteggio, come `body`: guardando solo il punteggio non la trovi. Va chiesto quando è stata scritta.
+- Si provano tanti modi di dividere e si tiene quello che piace: è di nuovo una scelta fatta sui dati. I gruppi si decidono prima.
+
+</Fragment>
+</Sheet>
+
+## In pratica
+
+<InPractice checked="2026-12-25">
+
+<Library name="Sex Bias in Graduate Admissions: Data from Berkeley" url="https://doi.org/10.1126/science.187.4175.398" kind="founding" task="Il caso di Berkeley. Peter Bickel, Eugene Hammel e William O’Connell, 1975.">
+
+Lo studio considera tutti i dipartimenti. Tenendo conto di dove si fa domanda, trova una piccola differenza a favore delle donne.
+
+</Library>
+
+<Library name="Abraham Wald’s Work on Aircraft Survivability" url="https://doi.org/10.1080/01621459.1984.10478038" kind="founding" task="I rapporti di Wald sugli aerei, spiegati e ricalcolati. Marc Mangel e Francisco Samaniego, 1984.">
+
+L’articolo rifà i conti su un esempio, e anche lì la parte più vulnerabile sono i motori.
+
+</Library>
+
+<Library name="Selection bias in gene extraction on the basis of microarray gene-expression data" url="https://doi.org/10.1073/pnas.102102699" kind="founding" task="La scelta delle colonne fuori dalla validazione, in medicina. Christophe Ambroise e Geoffrey McLachlan, 2002.">
+
+Con pochi geni alcuni studi trovavano un errore quasi nullo. Rifatta la scelta dentro i giri, su due raccolte di dati già pubblicate, l’errore non è più zero.
+
+</Library>
+
+<Library name="scikit-learn" url="https://scikit-learn.org/stable/common_pitfalls.html" kind="today" status="active" version="1.10" task="Tenere scelta e modello insieme, e dividere le righe nel modo giusto.">
+
+Una <Concept id="pipeline">`Pipeline`</Concept> rifà ogni passaggio dentro ogni giro. `GroupKFold` tiene una persona da una parte sola, `TimeSeriesSplit` giudica sempre sul dopo.
+
+</Library>
+
+Lo stesso esperimento in Python, con altri numeri a caso.
+
+```python
+import numpy as np
+from sklearn.feature_selection import SelectKBest, f_classif
+from sklearn.model_selection import cross_val_score
+from sklearn.neighbors import NearestCentroid
+from sklearn.pipeline import make_pipeline
+
+rng = np.random.default_rng(1)
+X, y = rng.normal(size=(50, 2000)), rng.integers(0, 2, 50)
+choose, model = SelectKBest(f_classif, k=20), NearestCentroid()
+
+before = cross_val_score(model, choose.fit_transform(X, y), y, cv=5)
+inside = cross_val_score(make_pipeline(choose, model), X, y, cv=5)
+print(before.mean().round(2), inside.mean().round(2))    # 0.98 0.58
+```
+
+Il codice non gira in questa pagina. L’abbiamo eseguito il 25 dicembre 2026 con scikit-learn 1.10.0, NumPy 2.5.5 e Python 3.13. I due numeri sono quote di risposte giuste: 98% con le colonne scelte prima, 58% con la scelta dentro i giri. Il vero è 50%, e con 50 righe la misura balla di una decina di punti.
+
+Non è un errore da principianti: nella lezione prima di questa hai visto quanti articoli scientifici tocca, secondo Kapoor e Narayanan. Nello stesso lavoro, del 2023, rifanno un caso: prevedere le guerre civili. Tolte le fughe, i modelli complessi non andavano molto meglio della <Concept id="regressione-logistica">regressione logistica</Concept>, un metodo semplice che vedrai più avanti.
+
+</InPractice>
+
+## Da dove viene, dove porta
+
+In <LessonTitle id="valutare-un-modello" /> hai imparato a giudicare un modello su righe che non ha visto. Qui hai visto che può non bastare, se quelle righe non somigliano al mondo o hanno già aiutato a scegliere. La lezione <LessonTitle id="preparare-i-dati" /> applica la stessa regola ai vuoti e alle scale. Nella lezione <LessonTitle id="imparare-dagli-esempi" /> c’era una condizione, la stessa fonte per esempi e casi nuovi. Adesso conosci due modi in cui si rompe: selezione e sopravvissuti.
+
+### Come si evolve il metodo
+
+Nella lezione <LessonTitle id="foresta-casuale" /> vedrai come si misura quanto un modello si serve di ogni colonna. Se una sola conta molto più di tutte le altre, è il momento di chiedere quando è stata scritta. E un modello di linguaggio che ha letto le domande di un esame durante l’addestramento può sembrare più bravo di quello che è: le righe che lo giudicano gli avevano già insegnato.
