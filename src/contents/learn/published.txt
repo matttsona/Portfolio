@@ -34,5 +34,5 @@
 /learn/ai/fondamenti/nessun-metodo-vince-sempre
 /learn/ai/fondamenti/quanto-costa-un-algoritmo
 /learn/ai/fondamenti/preparare-i-dati
-/learn/ai/ai-simbolica/logica-proposizionale
 /learn/ai/fondamenti/dati-che-ingannano
+/learn/ai/ai-simbolica/logica-proposizionale
