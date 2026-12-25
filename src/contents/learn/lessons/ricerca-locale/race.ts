@@ -2,7 +2,7 @@
 import { anneal, bestOf, descend, draws, evolve, lengthOf, movesOf, orderCross, type Problem, type Random, shuffled, turn, upTo } from "./model.ts";
 
 /** The settings that did best on other draws (1001 and on), on both maps together. */
-export const HOT = 100, COLD = 5, SIZE = 50, CHANCE = 0.3;
+export const HOT = 100, COLD = 5, SIZE = 20, CHANCE = 0.3;
 
 /** Down from a trip drawn at random, and again from another, keeping the shortest. */
 export function restarts(km: number[][], tries: number, random: Random): number {

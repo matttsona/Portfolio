@@ -31,7 +31,7 @@ export function distances({ lat, lon }: Places): number[][] {
 export const KM = distances(capitals);
 export const NAMES = { it: capitals.it, en: capitals.en };
 /** The shortest round trips there are, worked out once by exact methods (the unit test says how). */
-export const BEST = 3444, BEST_110 = 5843;
+export const BEST = 3444, BEST_110 = 5841;
 export const MAPS = { few: { places: capitals as Places, km: KM, best: BEST }, many: { places: provinces as Places, km: distances(provinces), best: BEST_110 } };
 export type MapName = keyof typeof MAPS;
 /** Italy in degrees, longitude and latitude in turn: the mainland, Sicily, Sardinia. */

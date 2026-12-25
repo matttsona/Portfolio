@@ -7,10 +7,61 @@ short:
 summary:
   it: "Quando le soluzioni sono troppe per guardarle tutte: partirne da una e migliorarla, o farne evolvere tante."
   en: "When there are too many solutions to look at them all: starting from one and improving it, or letting many evolve."
-status: planned
+status: draft
 explains:
   - ricerca-locale
   - ricottura-simulata
   - algoritmo-genetico
+terms:
+  vicina:
+    name:
+      it: Soluzione vicina
+      en: Neighbour
+    definition:
+      it: "Una soluzione a cui si arriva da un’altra con una mossa sola, cioè con un cambiamento piccolo."
+      en: "A solution reached from another with a single move, that is, one small change."
+  due-opt:
+    name:
+      it: 2-opt
+      en: 2-opt
+    definition:
+      it: "La mossa che percorre al contrario un pezzo del giro: toglie due tratti e ne mette altri due."
+      en: "The move that travels a stretch of the trip backwards: it takes out two roads and puts in two others."
+  temperatura:
+    name:
+      it: Temperatura (nella ricottura)
+      en: Temperature (in annealing)
+    definition:
+      it: "Il numero che decide quanto spesso si accetta un peggioramento: alta, quasi sempre; vicina a zero, quasi mai."
+      en: "The number that decides how often a worsening is accepted: high, nearly always; close to zero, hardly ever."
+  popolazione:
+    name:
+      it: Popolazione
+      en: Population
+    definition:
+      it: "Le soluzioni che un algoritmo genetico tiene insieme nello stesso momento."
+      en: "The solutions a genetic algorithm keeps together at the same time."
+  selezione:
+    name:
+      it: Selezione
+      en: Selection
+    definition:
+      it: "Il modo in cui si scelgono i genitori: a sorte, ma favorendo le soluzioni che costano meno."
+      en: "How the parents are chosen: at random, but in favour of the solutions that cost less."
+  incrocio:
+    name:
+      it: Incrocio
+      en: Crossover
+    definition:
+      it: "Unire un pezzo di una soluzione e un pezzo di un’altra per farne una nuova."
+      en: "Joining a piece of one solution and a piece of another to make a new one."
+  mutazione:
+    name:
+      it: Mutazione
+      en: Mutation
+    definition:
+      it: "Un cambiamento piccolo e casuale in una soluzione appena nata. Porta pezzi che nessun genitore aveva."
+      en: "A small random change in a newborn solution. It brings in pieces that neither parent had."
 needs:
   - ricerca
+evolvesFrom: ricerca

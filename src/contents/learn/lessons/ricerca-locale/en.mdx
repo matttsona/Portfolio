@@ -1,0 +1,452 @@
+import model from "./model.ts?raw";
+
+You have to pass through twenty cities, once each, and go back home. In what order, to travel the least? There are more than 60 million billion possible orders. You cannot look at them all, and this time no map says which way to go. Can a good trip be found all the same?
+
+## Try it by hand
+
+You are in a boat, looking for the deepest point. The water is dark. With a weight on a rope you measure the depth here below and on the two sides, and then you move. The sea floor is invented.
+
+<Demo id="fondale" title="What lies under the boat" manual>
+Move to where it is deeper, until both sides are shallower. The square is the boat, the lines are the measurements made so far. Then uncover the sea floor.
+</Demo>
+
+<Exercise id="deepest" kind="goal" demo="fondale" goal="deepest">
+Take the boat to the deepest point of all.
+
+  <p slot="explain">It is 1500 metres from the shore, 224 m deep. There are six pits. If you always go where it is deeper, you get there from 9 starting places out of 48. From the other 39 you stop sooner, in another pit.</p>
+</Exercise>
+
+You have done a <Term id="ricerca-locale">local search</Term>. You keep a single solution, look at the ones near it and move to a better one, as long as there is one. A <Term id="vicina">neighbour</Term> is a solution reached with one small change, which we shall call a move. The place where you stop is a <Concept id="minimo-locale">local minimum</Concept>: everything around it is worse, but there may be better elsewhere.
+
+It is like <Concept id="discesa-del-gradiente">gradient descent</Concept>. There, though, the slope told you which way to go. Here there is no slope: you try, measure and choose.
+
+## A trip through twenty cities
+
+The twenty cities are the capitals of the Italian regions. Distances are as the crow flies, rounded to the kilometre: we fly over the sea too. A trip is an order of the cities, and from the last one you go back to the first. This is the travelling salesman problem, one of the most studied in computer science.
+
+How many trips are there? Start from Ancona. For the second city you have 19 choices, for the third 18, and so on down to 1. Then divide by 2, because a trip made backwards is just as long.
+
+<Formula
+  name="Possible trips"
+  words="Multiply all the whole numbers from 1 to the number of cities minus one. Then divide by 2."
+  legend={[
+    { symbol: "count", sign: "G", text: "how many different trips there are" },
+    { symbol: "cities", sign: "n", text: "how many cities there are: at least 3" },
+    { symbol: "factorial", sign: "!", text: "read “factorial”: the product of the whole numbers from 1 to the one before the sign. 4! = 1 × 2 × 3 × 4 = 24" },
+  ]}
+>
+  <math display="block"><mi data-symbol="count">G</mi><mo>=</mo><mfrac><mrow data-symbol="factorial"><mo>(</mo><mi data-symbol="cities">n</mi><mo>−</mo><mn>1</mn><mo>)</mo><mo>!</mo></mrow><mn>2</mn></mfrac></math>
+</Formula>
+
+With 20 cities there are 19!/2 = 60,822,550,204,416,000. At a million a second it takes more than 1900 years.
+
+<Exercise id="five" kind="number" answer={12}>
+How many different trips are there with 5 cities?
+
+  <p slot="explain">4! = 1 × 2 × 3 × 4 = 24, and 24/2 = 12. With 6 cities there are 60, with 10 there are 181,440.</p>
+</Exercise>
+
+To know how good a trip is we need something to measure it against. With an exact method, once and for all, we worked out the shortest: 3444 km.
+
+<Deepen title="How we know it is the shortest">
+
+There is no need to look at every trip. Take a group of cities already visited and the last of them: of all the ways of getting there only the shortest counts, because the rest of the journey does not depend on the order so far. You fill in a table, from small groups to large ones. It is the method of Held and Karp, from 1962.
+
+The boxes are 2¹⁹ × 19 = 9,961,472: a few seconds’ work. But every extra city more than doubles them, and with 40 there would be more than 21,000 billion. For the travelling salesman there are exact methods that go much further. For many other problems there are none, and the ideas of this lesson work for those too.
+
+</Deepen>
+
+## Turning a stretch round
+
+We need a move: a small change that still visits every city once. Here is one. Take a stretch of the trip and travel it backwards. The stretch begins at b and ends at c; before it comes a, after it comes d. Inside the stretch the lengths do not change. Only the two roads at its ends do. That is why it is called <Term id="due-opt">2-opt</Term>.
+
+<Formula
+  name="Change in the length of a trip"
+  words="The change in length is the sum of the two roads you put in, minus the two you take out."
+  legend={[
+    { symbol: "change", sign: "Δ", text: "read “delta”: by how much the trip changes. Below zero the trip gets shorter" },
+    { symbol: "put", sign: "|ac|, |bd|", text: "the distance between a and c and the one between b and d: the new roads" },
+    { symbol: "taken", sign: "|ab|, |cd|", text: "the distance between a and b and the one between c and d: the roads taken out" },
+  ]}
+>
+  <math display="block" style="font-size: min(1em, 5.2vw)"><mi data-symbol="change" mathvariant="normal">Δ</mi><mo>=</mo><mrow data-symbol="put"><mo>|</mo><mi>a</mi><mi>c</mi><mo>|</mo><mo>+</mo><mo>|</mo><mi>b</mi><mi>d</mi><mo>|</mo></mrow><mo>−</mo><mrow data-symbol="taken"><mo>|</mo><mi>a</mi><mi>b</mi><mo>|</mo><mo>−</mo><mo>|</mo><mi>c</mi><mi>d</mi><mo>|</mo></mrow></math>
+</Formula>
+
+<Exercise id="delta" kind="number" answer={-150} unit="km">
+Between a and b there are 300 km, between c and d 250, between a and c 180, between b and d 220. You turn the stretch from b to c round. What is Δ?
+
+  <p slot="explain">180 + 220 − 300 − 250 = −150. The trip gets 150 km shorter. Four numbers were enough to know it: with twenty cities, you never looked at the other eighteen roads.</p>
+</Exercise>
+
+Let us start from the cities in alphabetical order: Ancona, Aosta, Bari… The trip measures 8955 km.
+
+<Demo id="mossa" title="The alphabetical trip, one stretch at a time" manual>
+Choose where the stretch begins and where it ends. The dashes are what you take out, the thick lines are what you put in. Try it yourself, then leave it to the machine: at every move the sentence says how many it tried.
+</Demo>
+
+<Exercise id="one" kind="goal" demo="mossa" goal="one">
+From the alphabetical trip, bring the length under 8000 km with a single move.
+
+  <p slot="explain">Two moves out of 170 manage it: turning round from Bari to Milan, which brings the trip to 7741 km, and from Bologna to Catanzaro, 7995 km. It pays to take out two long roads together.</p>
+</Exercise>
+
+With 20 cities the neighbouring trips are 170. The machine tries them one after the other, makes the first move that shortens the trip and goes on from there. When 170 tries in a row fail, it stops. Starting from the alphabetical trip, that happens after 33 moves and 528 tries, at 3505 km: 61 more than the best trip. We shall call every solution whose length is worked out a try: it will be our unit of work.
+
+<CodePanel demo="mossa" title="The change in length" source={model} region="change" symbols={{ a: "ends", b: "ends", c: "ends", d: "ends" }} />
+
+<CodePanel demo="mossa" title="The descent" source={model} region="descend" symbols={{ change: "change" }} />
+
+- `trip` is the list of the cities in the order of the trip, `km` the table of distances: `km[a][c]` is the one between a and c.
+- `i` and `j` are the places where the stretch begins and ends. Counting starts from 0.
+- `%` is the remainder of a division: after the last place comes the first again.
+- `turn` gives the trip with that stretch backwards. `failed` counts the failed tries in a row.
+
+<Exercise
+  id="local" kind="choice"
+  options={[
+    { id: "best", text: "That the trip is the shortest possible", why: "You have looked at 170 trips out of 60 million billion. Starting from the alphabetical one you stop at 3505 km, and there is one of 3444." },
+    { id: "near", text: "That no trip one move away is shorter", right: true },
+    { id: "wrong", text: "That the starting point was wrong", why: "Perhaps, but you cannot tell from here. The shortest trip of all would stop just the same." },
+  ]}
+>
+The descent stops: none of the 170 moves shortens the trip. What do you know?
+
+  <p slot="explain">You only know what lies around you, as in the boat. A shorter trip may be two moves away, with the first one making it longer.</p>
+</Exercise>
+
+## Starting again
+
+You know the first remedy from <LessonTitle id="k-means" />: start again from another point and keep the best result. Here every start is a trip drawn at random, from a fixed <Concept id="seme">seed</Concept>.
+
+<Demo id="ripartenze" title="Two hundred descents" manual>
+Add one descent at a time. Each column counts how many stopped at that length; the darkest, with the triangle, is where the last one ended.
+</Demo>
+
+Of 200 descents, 56 reach the shortest trip. The worst stops at 4000 km. On average each one takes 584 tries.
+
+If a descent succeeds 56 times out of 200, that is 28%, it fails 72% of the time. Two both fail with <Concept id="probabilita">probability</Concept> 0.72 × 0.72 = 0.52, ten with 0.72 multiplied by itself ten times: 0.04.
+
+<Exercise id="again" kind="number" answer={43.75} tolerance={0.05} unit="%">
+In another problem a descent finds the best one time in 4. You make two, from random starts. With what probability does at least one find it?
+
+  <p slot="explain">Both fail with probability 0.75 × 0.75 = 0.5625. In all other cases at least one succeeds: 1 − 0.5625 = 0.4375, that is 43.75%. Not 50%: sometimes both succeed.</p>
+</Exercise>
+
+Starting again is easy, and often enough. But every time it throws everything away, even the stretches that were already good. And when the cities are many, a descent that gets right to the bottom becomes rare.
+
+## Accepting a worse trip
+
+The second remedy: to get out of a pit you have to climb a little. So now and then a move that lengthens the trip is accepted too. Not always, and not all of them alike. A number decides, the <Term id="temperatura">temperature</Term> T.
+
+<Formula
+  name="Probability of accepting a worse solution"
+  words="Divide the worsening by the temperature. Then raise e to that number, with a minus in front."
+  legend={[
+    { symbol: "p", sign: "p", text: "the probability of accepting the move" },
+    { symbol: "e", sign: "e", text: "about 2.718: the number of the natural logarithm. With a minus in the exponent you divide: e⁻² = 1/e² = 0.14" },
+    { symbol: "change", sign: "Δ", text: "by how much the trip gets longer: here it is above zero. If it does not get longer, the move is always made" },
+    { symbol: "T", sign: "T", text: "the temperature, above zero. It is measured like Δ, in kilometres" },
+  ]}
+>
+  <math display="block"><mi data-symbol="p">p</mi><mo>=</mo><msup><mi data-symbol="e">e</mi><mrow><mo>−</mo><mi data-symbol="change" mathvariant="normal">Δ</mi><mo>/</mo><mi data-symbol="T">T</mi></mrow></msup></math>
+</Formula>
+
+<Demo id="accettare" title="How often the answer is yes" manual>
+Move the worsening and the temperature. Every small square is a draw: full if the move is accepted.
+</Demo>
+
+<Exercise id="half" kind="goal" demo="accettare" goal="half">
+Find a temperature at which a worsening of 100 km is accepted about one time in two.
+
+  <p slot="explain">140, 145 and 150 will do. The exact half is where Δ/T = 0.693, the <Concept id="logaritmo-naturale">natural logarithm</Concept> of 2: T = 100/0.693 = 144.</p>
+</Exercise>
+
+<CodePanel demo="raffredda" title="To accept or not" source={model} region="accept" symbols={{ change: "change", temperature: "T" }} />
+
+`random()` draws a number between 0 and 1: it falls under p with probability p. `Math.exp` raises e to a number.
+
+## Cooling slowly
+
+You start hot and cool a little at a time. At first the search wanders everywhere, at the end it accepts only the moves that shorten the trip. This is <Term id="ricottura-simulata">simulated annealing</Term>. The name comes from metals: when they are heated and then cooled slowly, their atoms settle in order.
+
+<Formula
+  name="Cooling by equal steps"
+  words="The temperature starts at the initial one and ends at the final one. At every try it is multiplied by the same number, a little smaller than 1."
+  legend={[
+    { symbol: "T", sign: "T sub k", text: "the temperature after k tries" },
+    { symbol: "hot", sign: "T sub 0", text: "the initial temperature. In the code it is hot" },
+    { symbol: "cold", sign: "T sub N", text: "the final one. In the code it is cold" },
+    { symbol: "time", sign: "k/N", text: "the share of the work already done: k tries out of N. It goes from 0 to 1" },
+  ]}
+>
+  <math display="block"><msub data-symbol="T"><mi>T</mi><mi>k</mi></msub><mo>=</mo><msub data-symbol="hot"><mi>T</mi><mn>0</mn></msub><mo>⋅</mo><msup><mrow><mo>(</mo><mfrac><msub data-symbol="cold"><mi>T</mi><mi>N</mi></msub><msub data-symbol="hot"><mi>T</mi><mn>0</mn></msub></mfrac><mo>)</mo></mrow><mrow data-symbol="time"><mi>k</mi><mo>/</mo><mi>N</mi></mrow></msup></math>
+</Formula>
+
+From 500 to 5, halfway through, the temperature is 500 × (1/100)^½ = 500/10 = 50.
+
+<CodePanel
+  demo="raffredda" title="Simulated annealing" source={model} region="anneal" symbols={{ temperature: "T", hot: "hot", cold: "cold", change: "change" }}
+  params={[
+    { name: "hot", min: 1, max: 5000, label: "Initial temperature", hint: "hot needs a number between 1 and 5000, no smaller than cold." },
+    { name: "cold", min: 1, max: 5000, label: "Final temperature", hint: "cold needs a number between 1 and 5000, no larger than hot." },
+    { name: "tries", min: 60, max: 200000, whole: true, label: "Tries", hint: "tries needs a whole number between 60 and 200000." },
+  ]}
+/>
+
+Every time round the loop, `upTo` draws a move. `**` raises to a power.
+
+<Demo id="raffredda" title="The trip while it cools">
+Start it and watch the length: first it goes up and down, then it falls. The dashed line is the shortest trip there is. Change the draw, then the numbers in the code box.
+</Demo>
+
+A single draw does not say much. Here are 200 draws, always from 500 to 5:
+
+| Tries | How often, out of 200, it finds the shortest trip |
+| --- | --- |
+| 500 | 1 |
+| 2000 | 65 |
+| 20,000 | 173 |
+
+Too fast, and the trip freezes where it is. Slower works better, but every time it costs more and gains less.
+
+<Exercise id="slow" kind="goal" demo="raffredda" goal="slow">
+Switch to 110 cities, the capitals of regions and provinces. Bring the trip under 6100 km.
+
+  <p slot="explain">With 2000 tries you stay above 15,000 km. It takes 100,000 or more, depending on the draw. Starting less hot helps too, from 100 for instance: at a high temperature you spend tries without building anything.</p>
+</Exercise>
+
+<Deepen title="A guarantee nobody can use">
+
+In 1988 Bruce Hajek proved when annealing is sure to get to the best. The temperature has to go down extremely slowly, for example as c/ln(k + 1), where k counts the tries. And c must be at least the depth of the deepest wrong pit: how far you have to climb, at the least, to get out of it towards something better. Then, going on without end, the probability of being on a shortest trip tends to 1.
+
+Let us do the sum. Suppose that pit is 200 km deep. To get down to temperature 5 you need ln(k + 1) = 200/5 = 40, that is k = e⁴⁰, about 235 million billion tries. There are 61 million billion possible trips: looking at them all is quicker. In practice one cools much faster, and the guarantee is lost.
+
+</Deepen>
+
+## Many solutions together
+
+So far there was a single solution. A <Term id="algoritmo-genetico">genetic algorithm</Term> keeps many, the <Term id="popolazione">population</Term>, and borrows its words from evolution. Every solution is a string, that is, a row of numbers, and has a cost: the lower, the better. To go from one generation to the next:
+
+1. <Term id="selezione">Selection</Term>: two strings are drawn at random, and the one that costs less becomes a parent. The same for the second parent.
+2. <Term id="incrocio">Crossover</Term>: the child takes its beginning from the first parent and its end from the second.
+3. <Term id="mutazione">Mutation</Term>: sometimes a small piece of the child changes at random.
+
+The best one passes as it is, so as not to lose it. The others make way for the children.
+
+Let us see it on a small problem: eight queens on a chessboard, none on the same row, column or diagonal as another. One queen for each column; the digit says the row, counting from the bottom. The cost is the number of pairs that attack each other. There are 8⁸ = 16,777,216 strings, and only 92 have cost zero.
+
+<Demo id="generazione" title="How a generation is born">
+On the left are the eight strings and their costs. In the child, the dark digits come from the second parent and the circled one has mutated. Dashes join the queens that attack each other. After the seventh child, every step is a generation.
+</Demo>
+
+With draw 10, 15 generations are enough. That was lucky: out of 200 draws, 80 had found a solution within 300 generations.
+
+<Exercise
+  id="child" kind="choice"
+  options={[
+    { id: "swap", text: "36815724", why: "The beginning comes from the first parent, the end from the second. This is the other way round." },
+    { id: "right", text: "24736815", right: true },
+    { id: "head", text: "24715724", why: "The end of the second parent is its last five digits, not its first five." },
+  ]}
+>
+The parents are 24748552 and 15736815. The cut comes after the third digit and there is no mutation. Which is the child?
+
+  <p slot="explain">The first three digits of the first, 247, then from the fourth on those of the second, 36815.</p>
+</Exercise>
+
+The next lines know nothing about queens. They are given four functions from outside: create, cost, cross, mutate. Change those, and the same code works on another problem.
+
+<CodePanel demo="generazione" title="Who becomes a parent" source={model} region="select" />
+
+<CodePanel demo="generazione" title="The genetic algorithm" source={model} region="evolve" />
+
+- `rate` puts together a string, `genes`, and its cost.
+- `next` is the new generation: it begins with the best one and fills up with children until there are `size`.
+- `while (true)` repeats without end: whoever uses it decides when to stop.
+
+## Crossing two trips
+
+With cities, plain crossover breaks. If you join the beginning of one trip and the end of another, a city may come twice and another may be missing. Lawrence Davis described a remedy in 1985: keep the beginning of the first, then add the missing cities in the order the second visits them.
+
+<Demo id="incrocio" title="Two parents, two ways of crossing them" manual>
+The letters are eight cities. Move the cut and compare the two children. The dark boxes come from the second parent, a dashed edge marks the repeated cities.
+</Demo>
+
+<Exercise id="valid" kind="goal" demo="incrocio" goal="valid">
+Find the cut where plain crossover gives a valid trip too.
+
+  <p slot="explain">After the fifth city. There the beginnings of the two parents hold the same five cities, in a different order: A, B, C, D and E. So the end of the second has exactly the three that are missing.</p>
+</Exercise>
+
+<CodePanel demo="incrocio" title="The crossover that keeps the order" source={model} region="order" />
+
+`filter` keeps only the cities that meet the condition: here, those not already in the beginning.
+
+## The race
+
+Three methods, the same number of tries. We chose the settings beforehand, on other draws: annealing goes from 100 to 5, the population is 20 trips, and 30% of the children have a stretch turned round.
+
+<Demo id="gara" title="Who finds the shortest trip" manual>
+Each row is a method, each column says how many draws ended at that distance from the shortest trip. Further left is better. Change cities and tries.
+</Demo>
+
+With 20 cities the simplest method wins. In 2000 tries repeated descents find the shortest trip 122 times out of 200, annealing 96, the genetic algorithm 1. With 10,000 tries it is 200, 166 and 74.
+
+With 110 cities everything changes. In a million tries nobody finds the shortest trip, 5841 km. But in 30 draws annealing always ends between 5848 and 5923 km, the descents between 5921 and 6084. The genetic algorithm goes from 5921 to 6610.
+
+The genetic algorithm comes last three times out of three. And each of its tries costs more: it adds up all the roads of the child, while the other two look at four. This is the result of one problem, with one kind of crossover, and it does not hold for all the others: <LessonTitle id="nessun-metodo-vince-sempre" />. A genetic algorithm is more useful when there is no move that can be judged quickly, and every solution has to be tested whole. In 2006 NASA put into orbit [an antenna](https://ntrs.nasa.gov/citations/20060024675) found this way, by a program that evolved shapes of bent wire.
+
+## Exercises
+
+<Exercise
+  id="hot" kind="choice"
+  options={[
+    { id: "wander", text: "It keeps changing trip, almost at random", right: true },
+    { id: "stop", text: "It stops in the first local minimum", why: "That happens at a temperature close to zero, when worsenings are always refused." },
+    { id: "best", text: "It finds the shortest trip, because it gets out of every pit", why: "It gets out of every pit, the right one included. It accepts almost everything, so it has no reason to stay where the trip is short." },
+  ]}
+>
+You leave the temperature of annealing fixed at 100,000 km. What does the search do?
+
+  <p slot="explain">With T so large, Δ/T is almost zero and p almost 1: any move will do. A high temperature is useful at the start, to wander. Then it has to come down.</p>
+</Exercise>
+
+<Exercise
+  id="proof" kind="choice"
+  options={[
+    { id: "none", text: "That there is no such timetable", why: "Not finding is not proving. With the queens 120 draws out of 200 found nothing, and yet there are 92 solutions." },
+    { id: "bigger", text: "That it needs a larger population", why: "It may, but the result does not say so. Perhaps it needs more time, another mutation, or there is no such timetable." },
+    { id: "nothing", text: "Nothing for certain", right: true },
+  ]}
+>
+A genetic algorithm looks for a school timetable without clashes. After an hour it has not found one. What can you conclude?
+
+  <p slot="explain">These methods look at a small part of the solutions. If they find one, it is easy to check. If they do not, you cannot tell whether there is none or they have missed it. To say there is none you need a method that rules them all out.</p>
+</Exercise>
+
+## Costs and limits
+
+<Sheet>
+
+| Entry | Local search, annealing, genetic algorithm |
+| --- | --- |
+| Assumptions | Every solution has a cost, and similar solutions have similar costs. Otherwise looking nearby does not help |
+| Goal | The lowest cost that can be found in the time given |
+| Time | You decide it: it is the number of tries. A try costs four distances in the descent and in annealing, n in the genetic algorithm, where n is the number of cities. To know that a descent has stopped takes n × (n − 3)/2 tries, that is <Concept id="notazione-o">O</Concept>(n²): 170 with 20 cities, 5885 with 110 |
+| Memory | A single trip, O(n): 20 numbers. The genetic algorithm keeps as many as there are in the population: 20 × 20 = 400 numbers |
+| Guarantees | The descent stops in a local minimum, and does not know whether it is the best. Annealing and the genetic algorithm, in a given time, do not guarantee even that |
+| Hyperparameters | The moves. For annealing the two temperatures and the number of tries. For the genetic algorithm the population, the crossover, the mutation and when to stop |
+
+<Fragment slot="for">
+
+- It is enough to be able to work out a cost and make a small change. The problem can be almost anything.
+- There is always a solution: you can stop when you like and keep the best found so far.
+- They take little memory: the descent and annealing keep a single trip, not a table of millions of boxes.
+
+</Fragment>
+<Fragment slot="against">
+
+- You do not know how far you are from the best. We do, because we worked it out with another method.
+- Another draw gives another result: it takes several draws before saying that a method works well.
+- The settings matter, and those good for one problem may do badly on another.
+
+</Fragment>
+<Fragment slot="fails">
+
+- The descent stops early: from alphabetical order, 61 km above the shortest trip. Start again from other points, or use annealing.
+- The cooling is too fast: with 500 tries the shortest trip comes out once in 200 draws. Give it more tries, or start less hot.
+- The population becomes all alike: crossing two equal trips gives the same trip. Increase the mutation or the population.
+- The cost only says yes or no: from a wrong solution you cannot see whether you are getting closer. Count the mistakes, like the pairs of queens, or use a method based on constraints.
+
+</Fragment>
+</Sheet>
+
+## In practice
+
+<InPractice checked="2026-12-25">
+
+<Library name="A Method for Solving Traveling-Salesman Problems" url="https://doi.org/10.1287/opre.6.6.791" kind="founding" task="Improving a trip by turning a stretch round. G. A. Croes, 1958.">
+
+The moves that shorten the trip are made as long as there are any. Then the paper looks for a way to get to the best trip of all.
+
+</Library>
+
+<Library name="Optimization by Simulated Annealing" url="https://doi.org/10.1126/science.220.4598.671" kind="founding" task="Simulated annealing. Scott Kirkpatrick, C. D. Gelatt and M. P. Vecchi, 1983.">
+
+It uses it to lay out the circuits of a computer and for the travelling salesman, with up to 6000 cities. Vlado Černý reached the same idea independently, in a paper of 1985.
+
+</Library>
+
+<Library name="Adaptation in Natural and Artificial Systems" url="https://doi.org/10.7551/mitpress/1090.001.0001" kind="founding" task="The book the field of genetic algorithms grew from. John Holland, 1975.">
+
+Evolution had already been simulated on a computer, for instance by Alex Fraser in 1957, to study genetics. Holland puts it forward as a general way of adapting to a problem.
+
+</Library>
+
+<Library name="OR-Tools" url="https://developers.google.com/optimization/routing" kind="today" status="active" version="9.15" task="Delivery rounds, timetables and other problems of choice. Free, by Google.">
+
+For rounds it uses local search, with many different moves. [The guide](https://developers.google.com/optimization/routing/routing_options) generally recommends guided search: when it gets stuck, it charges more for the roads that keep coming back, and goes on from there.
+
+</Library>
+
+<Library name="pymoo" url="https://pymoo.org/" kind="today" status="active" version="0.6.2" task="Genetic algorithms in Python, also with several goals at once.">
+
+It comes with crossovers and mutations for [orderings](https://pymoo.org/customization/permutation.html), such as our trips.
+
+</Library>
+
+Here is OR-Tools on the twenty cities, with three methods and two seconds each.
+
+```python
+from math import asin, cos, radians, sin, sqrt
+from ortools.constraint_solver import pywrapcp, routing_enums_pb2 as options
+
+names = "Ancona Aosta Bari Bologna Cagliari Campobasso Catanzaro Firenze Genova L’Aquila Milano Napoli Palermo Perugia Potenza Roma Torino Trento Trieste Venezia".split()
+lat = [43.607, 45.738, 41.121, 44.494, 39.231, 41.559, 38.882, 43.779, 44.405, 42.351,
+       45.464, 40.852, 38.117, 43.112, 40.642, 41.892, 45.07, 46.068, 45.65, 45.437]
+lon = [13.51, 7.317, 16.87, 11.339, 9.119, 14.667, 16.601, 11.246, 8.944, 13.4,
+       9.19, 14.268, 13.364, 12.389, 15.808, 12.511, 7.687, 11.121, 13.777, 12.333]
+
+def km(a, b):
+    p, q = radians(lat[a]), radians(lat[b])
+    h = sin((q - p) / 2) ** 2 + cos(p) * cos(q) * sin(radians(lon[b] - lon[a]) / 2) ** 2
+    return round(2 * 6371 * asin(sqrt(h)))
+
+cities = pywrapcp.RoutingIndexManager(20, 1, 0)  # 20 cities, 1 traveller, from Ancona
+trip = pywrapcp.RoutingModel(cities)
+cost = trip.RegisterTransitCallback(lambda i, j: km(cities.IndexToNode(i), cities.IndexToNode(j)))
+trip.SetArcCostEvaluatorOfAllVehicles(cost)
+
+for name in ("GREEDY_DESCENT", "SIMULATED_ANNEALING", "GUIDED_LOCAL_SEARCH"):
+    search = pywrapcp.DefaultRoutingSearchParameters()
+    search.local_search_metaheuristic = getattr(options.LocalSearchMetaheuristic, name)
+    search.time_limit.seconds = 2
+    found = trip.SolveWithParameters(search)
+    print(name, found.ObjectiveValue())
+
+i, order = trip.Start(0), []
+while not trip.IsEnd(i):
+    order.append(names[cities.IndexToNode(i)])
+    i = found.Value(trip.NextVar(i))
+print(" ".join(order))
+```
+
+The code does not run here. We ran it on 25 December 2026 with OR-Tools 9.15 and Python 3.13. The descent stops at 3535 km, annealing at 3520, and guided search finds the trip of 3444. On another computer the first two numbers may change, because the limit is in seconds.
+
+</InPractice>
+
+## Where it comes from, where it leads
+
+In <LessonTitle id="ricerca" /> a way was built one step at a time, keeping all the others open. Here you start from a solution that is already whole, and change it. Everything else is forgotten, and the guarantee goes with it.
+
+| Question | Search on a map | Local search |
+| --- | --- | --- |
+| What is kept | all the open ways | one solution, or a population |
+| What counts | the way there | only where you arrive |
+| When it stops | when it has the best way | when time is up, or everything around is worse |
+
+### How the method evolves
+
+The rule that accepts worsenings dates from 1953: Nicholas Metropolis and four colleagues wrote it to simulate molecules. Thirty years later it became annealing. The idea of changing a little and measuring comes back whenever the slope cannot be worked out. When it can, gradient descent wins, and that is what trains neural networks.
+
+The next lesson, <LessonTitle id="un-orario-in-tre-modi" />, tests rules, constraints and a genetic algorithm on the same problem.
