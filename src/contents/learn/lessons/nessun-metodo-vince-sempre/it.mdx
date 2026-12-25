@@ -19,7 +19,7 @@ Decidi se le tre specie mai viste sono buone o velenose, poi vai avanti un passo
 
 Cambia le risposte e riprova. Le pile sono sempre alte 1, 3, 3 e 1, e la media è sempre 1,5 su 3.
 
-Eppure i cinque funghi noti sembrano dire qualcosa. Per esempio, queste due regole li spiegano senza un errore:
+Eppure i cinque funghi noti sembrano dire qualcosa. Queste due regole, per esempio, li spiegano senza un errore:
 
 - è velenoso chi ha almeno due segni;
 - è velenoso chi ha la punta insieme a un altro segno.
@@ -78,7 +78,7 @@ Il teorema vale a tre condizioni.
 <Exercise id="weights" kind="number" answer={1.5}>
 Cambia la terza condizione. Mangiare un fungo velenoso costa 10, buttarne uno buono costa 1. Un metodo prudente risponde «velenoso» a tutte e tre le specie mai viste. Quanto paga in media, sugli otto mondi?
 
-  <p slot="explain">Ogni specie è buona in metà dei mondi, e in quelli la butti: 3 × 1/2 × 1 = 1,5. Chi risponde sempre «buono» paga dieci volte tanto, 3 × 1/2 × 10 = 15. Se gli errori non pesano uguale, un metodo può essere migliore anche in media su tutti i mondi.</p>
+  <p slot="explain">Ogni specie è buona in metà dei mondi, e in quelli la butti: 3 × 1/2 × 1 = 1,5. Chi risponde sempre «buono» paga 3 × 1/2 × 10 = 15. Se gli errori non pesano uguale, un metodo può essere migliore anche nella media su tutti i mondi.</p>
 </Exercise>
 
 <Deepen title="La dimostrazione">
@@ -101,7 +101,7 @@ Si può provare ad aggirare il teorema: metto alla prova tanti metodi con la <Co
 
 David Wolpert, che ha dimostrato il teorema nel 1996, arriva a un esempio estremo. Nella media su tutti i mondi, scegliere il metodo che nella validazione va meglio vale quanto scegliere quello che va peggio.
 
-Con i dati veri la validazione funziona, come vedrai fra poco. Funziona perché i casi messi da parte somigliano a quelli che arriveranno.
+Con i dati veri la validazione funziona, perché i casi messi da parte somigliano a quelli che arriveranno.
 
 </Deepen>
 
@@ -145,7 +145,7 @@ Il conto che fa la demo è una media in cui ogni mondo pesa quanto è probabile.
   <math display="block"><mover data-symbol="mean"><mi>g</mi><mo>¯</mo></mover><mo>=</mo><munder><mo>∑</mo><mi>m</mi></munder><mrow data-symbol="P"><msub><mi>P</mi><mi>m</mi></msub></mrow><mo>⋅</mo><mrow data-symbol="g"><msub><mi>g</mi><mi>m</mi></msub></mrow></math>
 </Formula>
 
-Se le P sono tutte uguali a 1/2ᵘ si torna al teorema. Altrimenti la media è alta quando g è grande proprio nei mondi con P grande. Un metodo è buono per un problema se va bene nei mondi che quel problema rende probabili.
+Se le P sono tutte uguali a 1/2ᵘ si torna al teorema. Altrimenti la media è alta quando g è grande proprio nei mondi con P grande. Un metodo è adatto a un problema se va bene nei mondi che quel problema rende probabili.
 
 Lo stesso si vede con 274 pinguini veri di due specie, Adelia e Gentoo, misurati nella pinna e nel becco. I quattro metodi imparano da 219 pinguini e rispondono sugli altri 55. Si ripete 60 volte, con divisioni tirate a sorte da un <Concept id="seme">seme</Concept> fisso.
 
@@ -289,7 +289,6 @@ Un questionario ha 10 domande a cui si risponde sì o no, quindi si può compila
 </Exercise>
 
 <Exercise id="house" kind="choice" options={[
-    { id: "famous", text: "Dal metodo che ha vinto più gare", why: "Ha scommesso bene sui dati di quelle gare. Può essere un candidato, ma sulle tue case va messo alla prova come gli altri." },
     { id: "raw", text: "Dai 5 vicini, con le colonne così come sono", why: "Il prezzo ha numeri migliaia di volte più grandi del piano, e la distanza guarderebbe quasi solo lui. Prima serve una scala comune." },
     { id: "all", text: "Da cento metodi diversi, e tengo il primo in classifica", why: "Con cento tentativi qualcuno va bene per fortuna, e il primo posto inganna. Meglio pochi metodi, scelti per scommesse diverse." },
     { id: "few", text: "Da un riferimento semplice, una logistica e una foresta di alberi, con la stessa validazione", why: "Ogni colonna ha un senso da sola, e la tabella è piccola: qui gli alberi sono un buon punto di partenza. Il riferimento e la logistica dicono se il guadagno vale la fatica.", right: true },

@@ -1,42 +1,432 @@
 import model from "./model.ts?raw";
 
-Text.
+There are hundreds of methods for making a machine learn. Why not always use the best one? Because, if you know nothing about the problem, there is no better method: it is a theorem. Here you prove it with eight mushrooms. Then you see what makes one method suit a problem and another not.
 
-## Try
+## Eight mushrooms, five already known
 
-<Term id="no-free-lunch">x</Term> <Term id="bias-induttivo">y</Term>
+The mushrooms on this page are invented. Each is described by three signs: spots on the cap, a ring on the stem and a pointed cap. Each sign is there or not, so the kinds are 2 × 2 × 2 = 8. (Have real mushrooms checked by an expert: three signs are not enough.)
 
-<Demo id="a-mano" title="a-mano">
-Text.
+Five kinds are already known.
+
+- Those with a single sign are good: there are three of them.
+- Those with a pointed cap and spots, or a pointed cap and a ring, are toxic: there are two.
+
+That leaves three kinds never seen: the one with no signs, the one with spots and a ring, and the one with all three signs. What are they really like? Each can be good or toxic, so the possibilities are again 2 × 2 × 2 = 8. Let us call each of these eight possibilities a world.
+
+<Demo id="a-mano" title="Three answers, eight worlds">
+Decide whether the three kinds never seen are good or toxic, then go on one step at a time. Each card is a world and has one small square per kind: full if it is toxic, underlined if you got it right.
 </Demo>
 
-<Demo id="metodi" title="metodi">
-Text.
+Change the answers and try again. The piles are always 1, 3, 3 and 1 high, and the mean is always 1.5 out of 3.
+
+Yet the five known mushrooms seem to say something. These two rules, for example, explain them without an error:
+
+- a mushroom is toxic if it has at least two signs;
+- a mushroom is toxic if it has a pointed cap along with another sign.
+
+On the mushroom with spots and a ring, however, they contradict each other. For the first it is toxic, for the second it is good. The data cannot say which is right, because they agree with both.
+
+<Exercise id="friend" kind="choice" options={[
+    { id: "me", text: "I do, if I thought about the five known kinds", why: "The five known kinds are the same in all eight worlds. They do not say which world you are in." },
+    { id: "same", text: "Neither of us", why: "Where you get 2 right, your friend gets 1. But the worlds where you get 2 right are as many as those where you get 1. The mean is 1.5 for both.", right: true },
+    { id: "friend", text: "My friend does, if my answers are wrong", why: "In a given world, yes. But for each world where your friend beats you there is another where you win by the same amount." },
+  ]}>
+A friend always gives the opposite answer to yours, on all three kinds never seen. Which of you gets more right, on average over the eight worlds?
+</Exercise>
+
+## Four methods, the same total
+
+Your answers may have been a hunch. A method always follows the same recipe: it takes the known cases and gives back a rule for the new ones. Here are four.
+
+- Most alike: it copies the answer of the known kind that differs in the fewest signs. It is <Concept id="knn">KNN</Concept> with a single neighbour.
+- A threshold: it counts the signs and looks for the number that best separates good from toxic. Here it finds “toxic from 2 signs up”.
+- Most common: among the known kinds 3 in 5 are good, so it always answers “good”.
+- The opposite: it finds the most similar kind and gives the opposite answer.
+
+The last one is absurd on purpose: it would get every known kind wrong.
+
+<Demo id="metodi" title="Four methods, eight worlds">
+Next to each name are its three answers. At each step a world arrives, and a full disc is a kind guessed right. The worlds where similar mushrooms more often have the same answer come first.
 </Demo>
 
-<Demo id="pesi" title="pesi" manual>
-Text.
+After four worlds most alike has 9 right answers, its opposite 3. At the end they are all at 12 out of 24. What a method gains in the first worlds it loses in the others.
+
+## The theorem: on average nobody wins
+
+The sum works out for any method and any number of cases. It is the <Term id="no-free-lunch">no free lunch theorem</Term>. The name comes from an American saying, “there is no such thing as a free lunch”: what looks free is paid for somewhere else.
+
+<Formula
+  name="No free lunch theorem"
+  words="Add up a method’s right answers in all the worlds, then divide by the number of worlds. You always get half of the cases never seen."
+  legend={[
+    { symbol: "worlds", sign: "2ᵘ", text: "how many worlds there are: two possibilities for each case never seen" },
+    { symbol: "g", sign: "g", text: "the method’s right answers in one world; the m says which" },
+    { symbol: "u", sign: "u", text: "how many cases have never been seen" },
+  ]}
+>
+  <math display="block"><mfrac><mn>1</mn><mrow data-symbol="worlds"><msup><mn>2</mn><mi>u</mi></msup></mrow></mfrac><munder><mo>∑</mo><mi>m</mi></munder><mrow data-symbol="g"><msub><mi>g</mi><mi>m</mi></msub></mrow><mo>=</mo><mfrac><mi data-symbol="u">u</mi><mn>2</mn></mfrac></math>
+</Formula>
+
+With the mushrooms u is 3: the worlds are 2³ = 8, the right answers 12 in all, and 12/8 = 1.5 = 3/2. To the right of the equals sign the method does not appear. All that counts is how many cases have never been seen.
+
+The theorem holds under three conditions.
+
+- Only the cases never seen are counted. For those already seen, memory is enough.
+- All the worlds that agree with the data have the same <Concept id="probabilita">probability</Concept>.
+- Every error weighs the same.
+
+<Exercise id="weights" kind="number" answer={1.5}>
+Change the third condition. Eating a toxic mushroom costs 10, throwing away a good one costs 1. A cautious method answers “toxic” for all three kinds never seen. How much does it pay on average, over the eight worlds?
+
+  <p slot="explain">Each kind is good in half of the worlds, and there you throw it away: 3 × 1/2 × 1 = 1.5. Always answering “good” costs 3 × 1/2 × 10 = 15. If errors do not weigh the same, one method can be better even in the average over all worlds.</p>
+</Exercise>
+
+<Deepen title="The proof">
+
+Take a single case never seen. A method looks only at the known cases, which are the same in every world. So on that case it always gives the same answer, whichever world it is in.
+
+Now put the worlds in pairs: each with the one identical in everything except that case. In one of the two the true answer is “good”, in the other it is “toxic”. The method gets exactly one of them right. On that case, then, it is right in half of the worlds: 2ᵘ/2.
+
+The same reasoning holds for each of the u cases. In all, the right answers are u × 2ᵘ/2. Divide by the 2ᵘ worlds and u/2 is left.
+
+More can be said. In how many worlds does a method get exactly k right? In as many as there are ways of choosing which k cases are right, because each choice corresponds to a single world. Here too the method does not appear. That is why the piles are 1, 3, 3 and 1 for everyone: neither the worst world nor the best one tells one method from another.
+
+If the possible answers are K instead of two, each case is right in one world out of K, and the mean is u/K. If a method draws lots, for each draw its answers are fixed and the sum is the same. Then it is the same on average over the draws too.
+
+</Deepen>
+
+<Deepen title="Choosing the method is a method too">
+
+One can try to get around the theorem: I test many methods with <Concept id="validazione-incrociata">cross-validation</Concept> and keep the one that does best. But this too is a recipe that takes the known cases and gives back a rule. It is a method, and the theorem holds for it as well.
+
+David Wolpert, who proved the theorem in 1996, takes this to an extreme. In the average over all worlds, choosing the method that does best in validation is worth as much as choosing the one that does worst.
+
+With real data validation works, because the cases set aside resemble those that will arrive.
+
+</Deepen>
+
+<Deepen title="And the guarantee of the exam?">
+
+The lesson <LessonTitle id="imparare-dagli-esempi" /> gives a guarantee that holds in any world, with <Concept id="disuguaglianza-di-hoeffding">Hoeffding’s inequality</Concept>. If there are enough cases in the exam, the error measured there is close to the true one.
+
+The two results agree. The guarantee says that the two errors are close, not that they are small. In a world drawn by lot the exam would say, rightly, that the method gets about half of the cases never seen right.
+
+</Deepen>
+
+## Our world is not drawn by lot
+
+If all the worlds have the same probability, knowing everything about seven kinds says nothing about the eighth. In the world we live in, similar things usually behave in a similar way.
+
+Let us put it in numbers. Among the eight kinds there are 12 pairs that differ in a single sign. In each world we count the pairs that agree, that is, with the same answer on both kinds. The knob says how much each is worth: at × 2, each extra pair that agrees makes a world twice as probable.
+
+<Demo id="pesi" title="Worlds more probable than others" manual>
+At the top, the probability of each world. At the bottom, how many of the three kinds each method gets right on average. The dashed line is at 1.5.
 </Demo>
 
-<Demo id="pinguini" title="pinguini" manual>
-Text.
+At × 2 most alike goes up to 2.34 out of 3 and its opposite goes down to 0.66. The methods are the same as before: what has changed is the probability of the worlds.
+
+<Exercise id="reverse" kind="goal" demo="pesi" goal="reverse">
+Find a position of the knob where it pays to answer the opposite of most alike.
+
+  <p slot="explain">Already at × 1/2 a pair that agrees makes a world less probable, and the opposite gets 2.60 out of 3 right. Such cases exist: on a chessboard each square has the opposite colour to the squares that share a side with it.</p>
+</Exercise>
+
+The sum the demo does is a mean in which each world weighs as much as it is probable.
+
+<Formula
+  name="Right answers on average"
+  words="For each world multiply its probability by the right answers the method gives there, then add up all the worlds."
+  legend={[
+    { symbol: "mean", sign: "ḡ", text: "the method’s right answers, on average" },
+    { symbol: "P", sign: "P", text: "the probability of a world; the m says which" },
+    { symbol: "g", sign: "g", text: "the method’s right answers in that world" },
+  ]}
+>
+  <math display="block"><mover data-symbol="mean"><mi>g</mi><mo>¯</mo></mover><mo>=</mo><munder><mo>∑</mo><mi>m</mi></munder><mrow data-symbol="P"><msub><mi>P</mi><mi>m</mi></msub></mrow><mo>⋅</mo><mrow data-symbol="g"><msub><mi>g</mi><mi>m</mi></msub></mrow></math>
+</Formula>
+
+If every P equals 1/2ᵘ we are back to the theorem. Otherwise the mean is high when g is large in the very worlds where P is large. A method suits a problem if it does well in the worlds that the problem makes probable.
+
+The same can be seen with 274 real penguins of two species, Adelie and Gentoo, with their flipper and bill measured. The four methods learn from 219 penguins and answer for the other 55. This is repeated 60 times, with splits drawn from a fixed <Concept id="seme">seed</Concept>.
+
+Then a coin comes in: for some of the penguins, known and new, it decides the species.
+
+<Demo id="pinguini" title="Real penguins and a coin" manual>
+One drawing shows the penguins with the species they have in that world: the dots are where the threshold answers Gentoo. The other says how many new penguins each method gets right, out of 100. Move the knob towards the coin.
 </Demo>
 
-<Demo id="quadri" title="quadri" manual>
-Text.
+With the true species most alike gets 99.6 out of 100 right. When the coin decides everything the methods are all around 50, and nobody can do better: the measures no longer say anything about the species.
+
+The 99.6 is not luck. If a coin decided the species of the 55 new penguins, getting at least 54 right would happen about once in 643 thousand billion times. In the real world the measures and the species are linked, and this link is what can be learned.
+
+<Exercise id="lose" kind="goal" demo="pinguini" goal="lose">
+Most alike starts in the lead. Find the first position of the knob where the threshold overtakes it.
+
+  <p slot="explain">5% is enough: 96.5 against 95.2. Most alike copies the answer of a single penguin, and if the coin decided that one it copies an error. The threshold is set on all 219 together, and a few errors move it little.</p>
+</Exercise>
+
+## Every method makes a bet
+
+Many rules explain the same data. To choose one, a method must take something for granted before it even looks at them. This something is its <Term id="bias-induttivo">inductive bias</Term>: a bet on how the world is made.
+
+There is no doing without it. Tom Mitchell showed this in 1980 with a count like ours. On a case never seen, half of the rules that explain the data say yes and half say no. A program without a bias can only repeat from memory the cases it has seen.
+
+The bet lies in two places.
+
+- In the rules the method is able to write. A <Concept id="regressione-logistica">logistic regression</Concept> on two measures divides the plane with a straight line. It cannot separate two spirals, not even with a million examples.
+- In which rule it prefers, among those it is able to write. A <Concept id="albero-decisionale">decision tree</Concept> can isolate every point, but it starts with the questions that separate the most.
+
+| Method | What it takes for granted | How it divides the plane |
+| --- | --- | --- |
+| Logistic regression | A weighted sum of the measures is enough | With a straight line |
+| <Concept id="naive-bayes">Naive Bayes</Concept> | In each class every measure follows a bell curve, and the measures do not depend on one another | With a smooth curve, such as an oval |
+| KNN, the 5 neighbours | Those nearby have the same answer | With an edge that follows the points |
+| Decision tree | A few thresholds matter, one measure at a time | Into rectangles |
+
+Let us test them on four different drawings. In each they learn from the same 200 points, invented and drawn from a fixed seed.
+
+<Demo id="quadri" title="Four methods, four drawings" manual>
+Each panel is a method. The discs and the squares are the two classes, the dots are where the method answers “disc”. The percentage is on 2,000 new points of the same drawing.
 </Demo>
 
-<Demo id="gira" title="gira" manual>
-Text.
+Each drawing has a different winner.
+
+- Slanted border: logistic regression, with 99.3%.
+- Two clouds: Naive Bayes, with 85.0%.
+- Two spirals: the neighbours, with 99.8%.
+- Stripes: the tree, with 98.4%.
+
+And the winner in one place can come last in another: on the two clouds logistic regression stops at 55.4%. It does not depend on the draw: with other points, 30 times for each drawing, the same method always won.
+
+<Exercise id="bells" kind="goal" demo="quadri" goal="bells">
+In which drawing is the right border a circle? Think of which method can trace it, then choose the drawing where it wins.
+
+  <p slot="explain">The two clouds have the same centre, one narrow and one wide, and are drawn from bell curves: the bet of Naive Bayes. Not even that method gets to 100%, because at the centre the two clouds mix.</p>
+</Exercise>
+
+<Exercise id="oven" kind="choice" options={[
+    { id: "more", text: "With enough batches it learns the right rule", why: "With more data it chooses the threshold better, but it is still a single threshold. The right rule has two, and is not among those it can write." },
+    { id: "scale", text: "It works, if I first put the temperature on a common scale", why: "Changing the scale changes the numbers, not their order. A single cut is still a single cut." },
+    { id: "cut", text: "It cannot succeed: with a single cut it separates hot from cold", why: "An interval is needed, and it has a single threshold. The remedy is a new column: the distance from 215 degrees. There one threshold is enough, because the bread is good when the distance is at most 15.", right: true },
+  ]}>
+In an oven the bread comes out well between 200 and 230 degrees. Below that it stays raw, above it burns. You have 5,000 batches with temperature and outcome, and you try a logistic regression on the temperature. What happens?
+</Exercise>
+
+## Turning the data is enough
+
+A bet can be hidden. The tree asks questions about one measure at a time, so it takes for granted that the measures are the right ones just as they are written in the table.
+
+Take some stripes and turn them. The distances between the points stay the same, only the direction of the stripes with respect to the two measures changes.
+
+<Demo id="gira" title="The same stripes, turned" manual>
+Turn the data with the knob. The two panels show how the tree and the 5 neighbours answer, the chart how many new points they get right at each angle.
 </Demo>
 
-<CodePanel demo="codice" title="V" source={model} region="values" params={[{ name: "answers", least: 1, most: 10, min: 0, max: 1, whole: true, label: "V", hint: "V" }]} />
+At 0° the tree gets 98.6 out of 100 right: each edge of a stripe takes a single question. At 45° it drops to 79.3, because it has to imitate a slanted edge with many steps. The neighbours look only at distances, and stay at 89.2 at every angle.
 
-<CodePanel demo="codice" title="W" source={model} region="worlds" />
+<Exercise id="overtake" kind="goal" demo="gira" goal="overtake">
+Turn the data until the neighbours overtake the tree.
 
-<CodePanel demo="codice" title="M" source={model} region="mean" />
+  <p slot="explain">10° is enough: 88.0 for the tree and 89.2 for the neighbours. At 90° the stripes lie along a measure again, and the tree is back at 98.6.</p>
+</Exercise>
 
-<Demo id="codice" title="codice" manual>
-Text.
+It happens with real data too. In 2022 a study compared trees and neural networks on 45 tables, learning from 10,000 rows at most. The trees, used by the hundreds together, were in the lead. Then some of the tables were turned at random, and the order was reversed. In a table each column usually means something on its own: age, income, square metres. This is what the tree bets on, and this is why it wins.
+
+## How to choose, then
+
+There is no winner for all problems. You look for the one for the problem in front of you.
+
+1. Write down what you know. Does each column make sense on its own? Do similar cases have similar answers? When a measure grows, does the answer always move the same way?
+2. Start from a simple <Concept id="modello-di-riferimento">baseline</Concept>. If always answering the most common label gets to 95%, 96% is not worth much.
+3. Try a few methods that bet in different ways, all with the same rounds of cross-validation.
+4. Keep the best one, and measure it once only on the <Concept id="dati-di-test">test set</Concept>.
+
+Does the third step work? On the four drawings above, redone 30 times, validation on the 200 points chose the method that then won on the new points in 119 cases out of 120.
+
+The large comparisons help to decide where to start. In 2014 a study tried 179 methods on 121 data sets. The method most often in first place was there in 16 cases, 13%. A <Concept id="foresta-casuale">random forest</Concept> was first in only 12, but on average it reached 94.1% of the best <Concept id="accuratezza">accuracy</Concept>. Two years later came a criticism: part of the test data had also been used to tune the methods, and the advantage of the forests over their closest rivals could have been chance.
+
+<Exercise id="colleague" kind="choice" options={[
+    { id: "wrong", text: "The theorem is wrong: in practice some methods do better", why: "The theorem is proved. In practice some methods do better because one of its conditions is not met: the worlds do not all have the same probability." },
+    { id: "around", text: "Cross-validation gets around the theorem", why: "Validation is a method too, and in the average over all worlds it does not help. It helps with customers because tomorrow’s resemble yesterday’s." },
+    { id: "one", text: "The theorem averages over all worlds, and our customers live in only one", why: "In that world methods are not all equal. Which one bets best is told by what you know about the customers and by validation.", right: true },
+  ]}>
+A colleague says: “By the theorem one method is as good as another. For the customer table let us take the first that comes to hand.” What do you answer?
+</Exercise>
+
+## The count in a few lines
+
+Let us write the count of the first demo, in TypeScript: 0 means good, 1 toxic. This list is your answers.
+
+<CodePanel
+  demo="codice" title="The answers" source={model} region="values"
+  params={[{ name: "answers", least: 1, most: 10, min: 0, max: 1, whole: true, label: "The answers", hint: "In answers you need 1 to 10 answers, each 0 or 1, separated by commas." }]}
+/>
+
+<CodePanel demo="codice" title="How many right in each world" source={model} region="worlds" symbols={{ count: "g" }} />
+
+<CodePanel demo="codice" title="The mean" source={model} region="mean" />
+
+- The worlds are numbered from 0 up to, but not including, `2 ** answers.length`, that is 2ᵘ.
+- The number of a world, written in base 2, is the row of its true answers. `rest % 2` is the remainder after dividing by 2, that is the last digit. The line with `rest = …` takes it off, and we move on to the next digit.
+- `count++` adds 1 when the answer is right.
+
+<Demo id="codice" title="Your answers in all the worlds" manual>
+Change the answers in the box above. Each column says in how many worlds you get 0, 1, 2 and so on right. The dashed line is the mean.
 </Demo>
 
+<Exercise id="four" kind="goal" demo="codice" goal="four">
+Bring the mean to 4.
+
+  <p slot="explain">You need 8 answers, and any will do: 8/2 = 4. What counts is how many they are, not which.</p>
+</Exercise>
+
+## Exercises
+
+<Exercise id="questions" kind="number" answer={12}>
+A questionnaire has 10 yes-or-no questions, so it can be filled in in 2¹⁰ = 1,024 ways. For 1,000 of them you already know whether people who answer that way buy or do not buy. If all the worlds are equally probable, how many of the missing ways does the most powerful method there is get right on average?
+
+  <p slot="explain">The ways never seen are 1,024 − 1,000 = 24, and 24/2 = 12. In a world drawn by lot the 1,000 known outcomes do not help, and nor does the power of the method.</p>
+</Exercise>
+
+<Exercise id="house" kind="choice" options={[
+    { id: "raw", text: "From the 5 neighbours, with the columns as they are", why: "The price has numbers thousands of times larger than the floor, and the distance would look almost only at it. A common scale is needed first." },
+    { id: "all", text: "From a hundred different methods, keeping the first in the ranking", why: "With a hundred attempts some do well by luck, and first place misleads. Better a few methods, chosen for their different bets." },
+    { id: "few", text: "From a simple baseline, a logistic regression and a forest of trees, with the same validation", why: "Each column makes sense on its own, and the table is small: here trees are a good place to start. The baseline and the logistic regression tell you whether the gain is worth the effort.", right: true },
+  ]}>
+You have to predict whether a house will sell within a month. You have 3,000 rows with price, square metres, floor, area and year. Where do you start?
+</Exercise>
+
+## Costs and limits
+
+<Sheet>
+
+| Entry | No free lunch |
+| --- | --- |
+| Assumptions | Only the cases never seen are counted, all the worlds are equally probable, every error weighs the same |
+| Goal | None: it is a theorem. In practice you choose the method with the fewest errors in validation |
+| Time | Counting the worlds one by one: <Concept id="notazione-o">O(2ᵘ × u)</Concept>. With 3 cases that is 8 × 3 = 24 comparisons, with 20 it is 1,048,576 × 20 = 20,971,520. Choosing between methods: O(methods × parts) trainings. Four methods in 5 parts make 20 |
+| Memory | Our code keeps one number per world, O(2ᵘ). The formula does not need it |
+| Guarantees | The mean is exactly u/2 for every method. And for every method there is a world where it gets all the cases never seen wrong |
+| Hyperparameters | In the theorem, none. In the choice: which methods to try and into how many parts to split the data |
+
+<Fragment slot="for">
+
+- It holds for every method, even those nobody has invented yet.
+- It changes the question: from “which is the best method?” to “what do I know about this problem?”.
+- It says why a result on other data does not replace a test on your own.
+
+</Fragment>
+<Fragment slot="against">
+
+- It speaks of an average over all worlds, and real problems are not picked at random from all of them.
+- On its own it does not say which method to use, nor how hard your problem is.
+
+</Fragment>
+<Fragment slot="fails">
+
+- It is used to say that one method is as good as another: people take the first, and lose right answers. Compare a few methods with the same validation.
+- Many methods and little data: first place may be luck. Try only a few, and keep a test set aside.
+- Tomorrow’s cases come from a world that has changed: validation chooses well for yesterday. Test on the most recent period, and repeat the test now and then.
+
+</Fragment>
+</Sheet>
+
+## In practice
+
+<InPractice checked="2026-12-25">
+
+<Library name="Mitchell, The Need for Biases in Learning Generalizations" url="https://www.cs.cmu.edu/~tom/pubs/NeedForBias_1980.pdf" kind="founding" task="Why whoever learns must take something for granted. Rutgers University report, 1980.">
+
+It calls bias anything that makes one rule be chosen over another, apart from agreement with the cases seen.
+
+</Library>
+
+<Library name="Wolpert, The Lack of A Priori Distinctions Between Learning Algorithms" url="https://doi.org/10.1162/neco.1996.8.7.1341" kind="founding" task="The theorem for learning from examples. 1996.">
+
+For any two methods, the worlds where the first beats the second on cases never seen are as many as those where the opposite happens.
+
+</Library>
+
+<Library name="Wolpert and Macready, No Free Lunch Theorems for Optimization" url="https://doi.org/10.1109/4235.585893" kind="founding" task="The same result for searching for the best point, such as the lowest one. 1997.">
+
+In the average over all possible problems, no way of searching is better than another.
+
+</Library>
+
+<Library name="scikit-learn" url="https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.cross_val_score.html" kind="today" status="active" version="1.10.0" task="Comparing several methods, in Python.">
+
+`cross_val_score` cross-validates any model in one line.
+
+</Library>
+
+<Library name="AutoGluon" url="https://auto.gluon.ai/stable/index.html" kind="today" status="active" version="1.6.4" task="Trying many methods by itself.">
+
+Instead of choosing one method it trains several, and then puts them together.
+
+</Library>
+
+<Library name="TabPFN" url="https://github.com/PriorLabs/TabPFN" kind="today" status="active" version="10.5.0" task="Answering on small tables with a network already trained.">
+
+Its bet is learned: the network trained on millions of invented tables. The code is free, while the licence of the newest models rules out commercial use.
+
+</Library>
+
+Four methods on three real data sets: handwritten digits, breast tumours and wines.
+
+```python
+from sklearn.datasets import load_breast_cancer, load_digits, load_wine
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import StratifiedKFold, cross_val_score
+from sklearn.naive_bayes import GaussianNB
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+models = {
+    "logistic": make_pipeline(StandardScaler(), LogisticRegression()),
+    "neighbours": KNeighborsClassifier(),
+    "forest": RandomForestClassifier(random_state=0),
+    "bayes": GaussianNB(),
+}
+folds = StratifiedKFold(n_splits=5, shuffle=True, random_state=0)
+for load in (load_digits, load_breast_cancer, load_wine):
+    X, y = load(return_X_y=True)
+    print(load.__name__, *X.shape)
+    for name, model in models.items():
+        print(f"  {name:10} {cross_val_score(model, X, y, cv=folds).mean():.3f}")
+
+# load_digits 1797 64
+#   logistic   0.969
+#   neighbours 0.986
+#   forest     0.973
+#   bayes      0.851
+# load_breast_cancer 569 30
+#   logistic   0.979
+#   neighbours 0.932
+#   forest     0.965
+#   bayes      0.939
+# load_wine 178 13
+#   logistic   0.983
+#   neighbours 0.663
+#   forest     0.972
+#   bayes      0.972
+```
+
+The code does not run on this page. We ran it on 25 December 2026 with scikit-learn 1.10.0 and Python 3.13.
+
+The neighbours are first on the digits and last on the other two. On the wines one column, proline, goes from 278 to 1,680, and all the others stay below 163. The distance looks almost only at that one. With a <Concept id="scala-comune">common scale</Concept> the neighbours go from 0.663 to 0.961: a different distance is a different bet.
+
+</InPractice>
+
+## Where it comes from, where it leads
+
+In <LessonTitle id="imparare-dagli-esempi" /> you saw when you can trust what you have measured. Here you have seen what it takes for that measurement to be good: a method that bets well on the problem. Four bets put to the test on the same messages are in <LessonTitle id="quattro-classificatori" />.
+
+### How the method evolves
+
+For years the bet was written by whoever invented the method: a straight line, a distance, some thresholds. Today people also try to learn it. TabPFN trains on millions of invented tables, and from those it works out what to expect from a real one. A 2026 comparison on 142 data sets finds that models of this kind are level or ahead up to 100,000 rows. On larger data, or data divided into groups, trees and other networks stay ahead.
+
+How many different bets are really needed? It is debated. A 2024 study argues that real data, even from distant fields, are much simpler than data drawn by lot. Then a method that prefers simple rules can do well in many fields. The theorem stays true, because it is about the average over all worlds.
+
+How many rules a method is able to write can be counted: the lesson <LessonTitle id="dimensione-vc" /> does it. What it costs to try many of them is told in <LessonTitle id="quanto-costa-un-algoritmo" />.
