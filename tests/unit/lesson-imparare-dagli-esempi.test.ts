@@ -77,7 +77,7 @@ test("in the texts: Hoeffding by hand, and the examples needed", () => {
   close(hundred / really, 7.7, 0.05);
   assert.equal(Math.exp(-2).toFixed(3), "0.135");
   said([`Al massimo il ${percent(hundred, 0)}% dei campioni inganna`, `davvero sono il ${percent(really)}%, quasi otto volte meno`, `Con 200 la promessa scende a ${percent(two)}%, con 400 a ${percent(four, 2)}%`],
-    [`At most ${percent(hundred, 0)}% of the samples mislead`, `really ${percent(really)}% of them do, almost eight times fewer`, `With 200 the promise drops to ${percent(two)}%, with 400 to ${percent(four, 2)}%`]);
+    [`At most ${percent(hundred, 0)}% of the samples mislead`, `only ${percent(really)}% really do, almost eight times fewer`, `With 200 the promise drops to ${percent(two)}%, with 400 to ${percent(four, 2)}%`]);
   said([`Con 180 esempi la promessa è ${percent(promise(180, 0.1, 1))}%, con 190 è ${percent(promise(190, 0.1, 1))}%`], [`With 180 examples the promise is ${percent(promise(180, 0.1, 1))}%, with 190 it is ${percent(promise(190, 0.1, 1))}%`]);
   assert.equal(Math.log(40).toFixed(3), "3.689");
   said([`${(Math.log(40) / 0.005).toFixed(1)}. Servono ${needed(0.05, 1, 0.05)} esempi`], [`${(Math.log(40) / 0.005).toFixed(1)}. You need ${needed(0.05, 1, 0.05)} examples`]);
