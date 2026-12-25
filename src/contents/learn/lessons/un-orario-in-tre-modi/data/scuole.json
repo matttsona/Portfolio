@@ -1,0 +1,43 @@
+{
+  "source": "https://matttsona.vercel.app/learn/ai/ai-simbolica/un-orario-in-tre-modi",
+  "note": "Inventate per il corso. Quella media è la scuola di «Problemi con vincoli», uguale. Un insegnante per materia, lo stesso in tutte le classi. Scienze e tecnologia si fanno nello stesso laboratorio.",
+  "licence": "CC0",
+  "small": {
+    "classes": 2,
+    "days": 3,
+    "hours": 2,
+    "subjects": [
+      { "id": "italian", "hours": 2 },
+      { "id": "maths", "hours": 2 },
+      { "id": "science", "hours": 1, "room": "laboratory" },
+      { "id": "technology", "hours": 1, "room": "laboratory" }
+    ]
+  },
+  "medium": {
+    "classes": 3,
+    "days": 5,
+    "hours": 3,
+    "subjects": [
+      { "id": "italian", "hours": 4 },
+      { "id": "maths", "hours": 4 },
+      { "id": "science", "hours": 2, "room": "laboratory" },
+      { "id": "technology", "hours": 2, "room": "laboratory" },
+      { "id": "english", "hours": 3 }
+    ]
+  },
+  "large": {
+    "classes": 5,
+    "days": 5,
+    "hours": 5,
+    "subjects": [
+      { "id": "italian", "hours": 4 },
+      { "id": "maths", "hours": 4 },
+      { "id": "english", "hours": 4 },
+      { "id": "history", "hours": 3 },
+      { "id": "geography", "hours": 3 },
+      { "id": "art", "hours": 3 },
+      { "id": "science", "hours": 2, "room": "laboratory" },
+      { "id": "technology", "hours": 2, "room": "laboratory" }
+    ]
+  }
+}
