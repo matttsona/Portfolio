@@ -143,7 +143,7 @@ Choose a measure. The dark cells go above the line of the fraction; below the li
     { symbol: "all", sign: "N", text: "all the answers: TP + TN + FP + FN. Here 23 + 262 + 4 + 15 = 304" },
   ]}
 >
-  <math display="block"><mtext>accuracy</mtext><mo>=</mo><mfrac><mrow><mi data-symbol="tp">TP</mi><mo>+</mo><mi data-symbol="tn">TN</mi></mrow><mi data-symbol="all">N</mi></mfrac></math>
+  <math display="block"><mrow><mtext>accuracy</mtext><mo>=</mo><mfrac><mrow><mi data-symbol="tp">TP</mi><mo>+</mo><mi data-symbol="tn">TN</mi></mrow><mi data-symbol="all">N</mi></mfrac></mrow></math>
 </Formula>
 
 With the threshold at 53: (23 + 262) / 304 = 285 / 304, or 93.8%.
@@ -156,7 +156,7 @@ With the threshold at 53: (23 + 262) / 304 = 285 / 304, or 93.8%.
     { symbol: "fp", sign: "FP", text: "the false alarms. Together with the found they are every “positive” the model gave" },
   ]}
 >
-  <math display="block"><mtext>precision</mtext><mo>=</mo><mfrac><mi data-symbol="tp">TP</mi><mrow><mi data-symbol="tp">TP</mi><mo>+</mo><mi data-symbol="fp">FP</mi></mrow></mfrac></math>
+  <math display="block"><mrow><mtext>precision</mtext><mo>=</mo><mfrac><mi data-symbol="tp">TP</mi><mrow><mi data-symbol="tp">TP</mi><mo>+</mo><mi data-symbol="fp">FP</mi></mrow></mfrac></mrow></math>
 </Formula>
 
 With the threshold at 53: 23 / (23 + 4) = 23 / 27, or 85.2%.
@@ -169,7 +169,7 @@ With the threshold at 53: 23 / (23 + 4) = 23 / 27, or 85.2%.
     { symbol: "fn", sign: "FN", text: "the missed. Together with the found they are all the patients" },
   ]}
 >
-  <math display="block"><mtext>recall</mtext><mo>=</mo><mfrac><mi data-symbol="tp">TP</mi><mrow><mi data-symbol="tp">TP</mi><mo>+</mo><mi data-symbol="fn">FN</mi></mrow></mfrac></math>
+  <math display="block"><mrow><mtext>recall</mtext><mo>=</mo><mfrac><mi data-symbol="tp">TP</mi><mrow><mi data-symbol="tp">TP</mi><mo>+</mo><mi data-symbol="fn">FN</mi></mrow></mfrac></mrow></math>
 </Formula>
 
 With the threshold at 53: 23 / (23 + 15) = 23 / 38, or 60.5%.
