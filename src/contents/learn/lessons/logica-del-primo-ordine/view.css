@@ -1,0 +1,495 @@
+/* The lesson's own marks, inside the stage of its demos (view.ts). */
+.demo[data-demo] .stage[data-demo-stage] :is(.square, .fill, button.line, .another) {
+  border: 1px solid var(--muted);
+  border-radius: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font: inherit;
+  cursor: pointer;
+}
+.demo[data-demo] .stage[data-demo-stage] button:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 2px;
+}
+.demo .desk {
+  display: grid;
+  gap: 1.25rem;
+}
+@media (min-width: 768px) {
+  .demo .desk {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    column-gap: 2.5rem;
+  }
+}
+
+/* A figure, with its name. */
+.demo .figure {
+  display: block;
+  width: 40px;
+  height: 40px;
+}
+.demo .figure path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+.demo .figure text {
+  fill: currentColor;
+  font: 700 16px var(--font-mono);
+}
+.demo .figure[data-full] path {
+  fill: currentColor;
+}
+.demo .figure[data-full] text {
+  fill: var(--background);
+}
+
+/* The grid of figures. */
+.demo .grid {
+  display: grid;
+  grid-template-columns: repeat(4, 56px);
+  width: fit-content;
+  border: 1px solid var(--muted);
+}
+.demo[data-demo] .stage[data-demo-stage] .grid .square {
+  display: grid;
+  place-items: center;
+  height: 56px;
+  padding: 0;
+  border-color: var(--line);
+}
+.demo[data-demo] .stage[data-demo-stage] .grid .square[aria-pressed="true"] {
+  background: var(--foreground);
+  color: var(--background);
+}
+.demo[data-demo] .stage[data-demo-stage] .grid .square[data-open]::after {
+  width: 6px;
+  height: 6px;
+  background: var(--muted);
+  content: "";
+}
+.demo .grid .square:focus-visible {
+  z-index: 1;
+}
+
+/* Sentences with what the page makes of them. */
+.demo[data-demo] .stage[data-demo-stage] .sentences {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.demo[data-demo] .stage[data-demo-stage] .sentences li {
+  display: grid;
+  margin: 0;
+  padding: 0.375rem 0 0.375rem 0.75rem;
+  border-left: 3px solid transparent;
+  line-height: 1.4;
+}
+.demo[data-demo] .stage[data-demo-stage] .sentences li + li {
+  margin-top: 0.375rem;
+}
+.demo[data-demo] .stage[data-demo-stage] .sentences li[data-broken] {
+  border-left-color: var(--foreground);
+}
+.demo .sentences .verdict {
+  color: var(--muted);
+}
+.demo .sentences li[data-broken] .verdict {
+  color: var(--foreground);
+}
+.demo .sentences code {
+  font-family: var(--font-mono);
+  font-size: 1rem;
+}
+
+/* The formula and its value for each figure: a full cell is true, an empty one is false. */
+.demo .knobs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2rem;
+}
+.demo[data-demo] .stage[data-demo-stage] .knobs .demo-choice {
+  margin: 0;
+}
+.demo .stage .written {
+  max-width: none;
+  margin: 1rem 0 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+.demo[data-demo] .stage[data-demo-stage] .truth {
+  display: table;
+  width: auto;
+  margin: 0;
+  border: 0;
+  border-collapse: separate;
+  border-spacing: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+}
+.demo[data-demo] .stage[data-demo-stage] .truth tr {
+  border: 0;
+}
+.demo[data-demo] .stage[data-demo-stage] .truth :is(th, td) {
+  padding: 0 0.5rem;
+  border: 0;
+  background: transparent;
+  text-align: center;
+  white-space: nowrap;
+}
+.demo[data-demo] .stage[data-demo-stage] .truth th {
+  color: var(--foreground);
+  font: inherit;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.demo[data-demo] .stage[data-demo-stage] .truth td[data-value] {
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.demo[data-demo] .stage[data-demo-stage] .truth td[data-value="true"] {
+  background: var(--foreground);
+  color: var(--background);
+}
+.demo[data-demo] .stage[data-demo-stage] .truth td.who {
+  padding: 0;
+}
+.demo[data-demo] .stage[data-demo-stage] .fill {
+  display: block;
+  padding: 1px;
+}
+
+.demo[data-demo] .stage[data-demo-stage] .truth :is(th, td):last-child {
+  min-width: 3.5rem;
+  border-left: 0.5rem solid transparent;
+  background-clip: padding-box;
+}
+
+/* Who sees whom. */
+.demo .sees {
+  display: grid;
+  grid-template-columns: 1.25rem repeat(4, 44px) 1.5rem;
+  grid-template-rows: 1.5rem repeat(4, 44px) 1.5rem;
+  gap: 2px;
+  align-items: center;
+  width: fit-content;
+  font-family: var(--font-mono);
+  text-align: center;
+}
+.demo .sees .name {
+  font-weight: 700;
+}
+.demo[data-demo] .stage[data-demo-stage] .sees .square {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+}
+.demo[data-demo] .stage[data-demo-stage] .sees .square[aria-pressed="true"] {
+  background: var(--foreground);
+}
+.demo .stage .corner {
+  margin: 0 0 0.25rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+/* A sentence in words, and its formula after each change. */
+.demo .stage .rule {
+  max-width: 60ch;
+  margin: 1rem 0;
+  font-weight: 700;
+}
+.demo[data-demo] .stage[data-demo-stage] .stages {
+  min-height: 15rem;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.demo[data-demo] .stage[data-demo-stage] .stages li {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0.3125rem 0.75rem;
+  border-left: 3px solid transparent;
+  color: var(--muted);
+}
+.demo[data-demo] .stage[data-demo-stage] .stages li[data-now] {
+  border-left-color: var(--foreground);
+  background: color-mix(in srgb, var(--foreground) 8%, transparent);
+  color: var(--foreground);
+  font-weight: 700;
+}
+.demo .stages code {
+  font-family: var(--font-mono);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+/* Clauses, numbered: to choose from, or to read. */
+.demo[data-demo] .clauses {
+  display: grid;
+  gap: 4px;
+  max-width: 46rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.demo[data-demo] .clauses li {
+  margin: 0;
+  padding: 0;
+}
+.demo[data-demo] .stage[data-demo-stage] .pick {
+  margin-top: 0.75rem;
+}
+.demo .line {
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 0.5rem;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+.demo .line > b,
+.demo .now b {
+  font-family: var(--font-mono);
+}
+.demo :is(.line, .now) code {
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+}
+.demo .line .origin {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.demo[data-demo] .stage[data-demo-stage] button.line {
+  width: 100%;
+  min-height: 40px;
+  padding: 0.125rem 0.75rem;
+  border-color: var(--line);
+  text-align: left;
+}
+.demo[data-demo] .stage[data-demo-stage] button.line[data-new] {
+  border-color: var(--foreground);
+  outline: 1px solid var(--foreground);
+  outline-offset: 0;
+}
+.demo[data-demo] .stage[data-demo-stage] button.line[aria-pressed="true"] {
+  background: var(--foreground);
+  color: var(--background);
+}
+.demo[data-demo] .stage[data-demo-stage] button.line[aria-pressed="true"] .origin {
+  color: inherit;
+}
+.demo[data-demo] .stage[data-demo-stage] button[aria-disabled="true"] {
+  cursor: default;
+}
+.demo[data-demo] .stage[data-demo-stage] .another {
+  min-height: 44px;
+  margin-top: 0.75rem;
+  padding-inline: 1rem;
+  font-weight: 700;
+}
+.demo[data-demo] .stage[data-demo-stage] .another[aria-disabled="true"] {
+  border-color: var(--line);
+  color: var(--muted);
+}
+
+/* The machine: what it holds, and a square for each clause. */
+.demo[data-demo] .stage[data-demo-stage] .now {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.375rem 1rem;
+  align-content: start;
+  align-items: baseline;
+  min-height: 7.75rem;
+  margin: 1rem 0;
+}
+.demo[data-demo] .stage[data-demo-stage] .now.single {
+  min-height: 3rem;
+}
+.demo[data-demo] .stage[data-demo-stage] .now :is(dt, dd) {
+  margin: 0;
+}
+.demo .now dt {
+  font-weight: 700;
+}
+.demo .now .line + .line {
+  margin-top: 0.125rem;
+}
+.demo .now .rest {
+  display: block;
+  color: var(--muted);
+}
+.demo[data-demo] .stage[data-demo-stage] .births {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  align-content: flex-start;
+  max-width: none;
+  min-height: 8.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.demo[data-demo] .stage[data-demo-stage] .births li {
+  width: 27px;
+  margin: 0;
+  border: 1px solid var(--muted);
+  font: 700 12px/21px var(--font-mono);
+  text-align: center;
+}
+.demo .births li[data-state="used"],
+.demo .legend i[data-state="used"] {
+  background: color-mix(in srgb, var(--foreground) 22%, transparent);
+}
+.demo .births li[data-state="useful"],
+.demo .legend i[data-state="useful"] {
+  border-color: var(--foreground);
+  background: var(--foreground);
+  color: var(--background);
+}
+.demo .legend i[data-state="wasted"] {
+  border-color: var(--line);
+}
+.demo[data-demo] .stage[data-demo-stage] .births li[data-state="wasted"] {
+  border-color: var(--line);
+  color: var(--muted);
+  font-weight: 400;
+}
+.demo .births li[data-now] {
+  outline: 2px solid var(--foreground);
+}
+.demo .stage .legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.125rem 1.25rem;
+  margin: 0.5rem 0 0;
+  font-size: 0.875rem;
+}
+.demo .legend i {
+  display: inline-block;
+  width: 0.875rem;
+  height: 0.875rem;
+  margin-right: 0.375rem;
+  border: 1px solid var(--muted);
+  vertical-align: -1px;
+}
+
+/* How many clauses are waiting, round by round. */
+.demo .waiting {
+  position: relative;
+}
+.demo .waiting svg {
+  display: block;
+  width: 100%;
+  height: 8.5rem;
+  border: solid var(--muted);
+  border-width: 0 0 1px 1px;
+}
+.demo .waiting .pile {
+  fill: url("#waiting-dots");
+  stroke: currentColor;
+  stroke-width: 0.5;
+}
+.demo .waiting pattern rect {
+  fill: currentColor;
+}
+.demo .waiting .most,
+.demo .waiting .rounds {
+  display: block;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.demo .waiting .rounds {
+  text-align: right;
+}
+
+@media (max-width: 767.98px) {
+  .demo .desk {
+    gap: 0.75rem;
+  }
+  .demo .grid {
+    margin-inline: auto;
+  }
+  .demo[data-demo] .stage[data-demo-stage] .sentences li {
+    padding-block: 0.125rem;
+    font-size: 0.9375rem;
+    line-height: 1.35;
+  }
+  .demo .knobs {
+    gap: 0.5rem 1rem;
+  }
+  /* The choices say by themselves what they are: what changes stays on one screen with the buttons. */
+  .demo[data-demo] .stage[data-demo-stage] .demo-choice {
+    margin-top: 0;
+  }
+  .demo[data-demo] .stage[data-demo-stage] .demo-choice legend {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .demo[data-demo] .stage[data-demo-stage] .demo-choice label {
+    min-width: 0;
+    padding-inline: 0.75rem;
+  }
+  .demo .stage .rule {
+    margin: 0.5rem 0;
+  }
+  /* The last three formulas: the new one, the sentence and the buttons on one screen. */
+  .demo[data-demo] .stage[data-demo-stage] .stages {
+    min-height: 11rem;
+  }
+  .demo[data-demo] .stage[data-demo-stage] .stages li:not(:nth-last-child(-n + 3)) {
+    display: none;
+  }
+  .demo[data-demo] .line {
+    grid-template-columns: 1.375rem minmax(0, 1fr) auto;
+  }
+  .demo .line .given {
+    display: none;
+  }
+  /* Small squares, without their numbers: all of them, the sentence and the buttons on one screen. */
+  .demo[data-demo] .stage[data-demo-stage] .births {
+    min-height: 5.75rem;
+  }
+  .demo[data-demo] .stage[data-demo-stage] .births li {
+    width: 16px;
+    height: 12px;
+    font-size: 0;
+  }
+  .demo[data-demo] .stage[data-demo-stage] .now {
+    margin: 0.5rem 0;
+  }
+}
+@media (max-width: 374.98px) {
+  .demo[data-demo] .stage[data-demo-stage] .truth {
+    font-size: 0.75rem;
+    border-spacing: 2px;
+  }
+  .demo[data-demo] .stage[data-demo-stage] .truth :is(th, td) {
+    padding-inline: 0.125rem;
+  }
+  .demo[data-demo] .stage[data-demo-stage] .truth :is(th, td):last-child {
+    min-width: 2.75rem;
+    border-left-width: 0.25rem;
+  }
+  .demo[data-demo] .stage[data-demo-stage] .demo-choice label {
+    padding-inline: 0.5rem;
+  }
+  .demo .stage .written {
+    font-size: 0.9375rem;
+  }
+  .demo .now .line .origin {
+    grid-column: 2;
+  }
+  .demo[data-demo] .stage[data-demo-stage] button.line {
+    padding-inline: 0.5rem;
+  }
+}

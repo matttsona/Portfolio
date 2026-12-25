@@ -2,6 +2,6 @@ name:
   it: "Risoluzione"
   en: "Resolution"
 reminder:
-  it: "Una sola regola per dimostrare: da due clausole che si contraddicono in un punto se ne ricava una senza quel punto. Se si arriva alla clausola vuota, il punto di partenza era assurdo."
-  en: "A single rule to prove things: from two clauses that contradict each other in one point comes one without that point. If the empty clause is reached, the starting point was absurd."
+  it: "Una regola sola per dimostrare: da due clausole che si contraddicono in un punto se ne ricava una senza quel punto. Se si arriva alla clausola vuota, le clausole di partenza non possono essere vere insieme."
+  en: "A single rule to prove things: from two clauses that contradict each other at one point comes one without that point. If the empty clause is reached, the clauses at the start cannot all be true together."
 home: logica-del-primo-ordine

@@ -1,0 +1,24 @@
+/* A formula stays on one line, where there is room for the longest. */
+html:has([data-demo^="logica-del-primo-ordine/"]) .chapter .body :is(p, li, th, td) code:not(pre *, .demo *) {
+  white-space: nowrap;
+}
+@media (max-width: 767.98px) {
+  html:has([data-demo^="logica-del-primo-ordine/"]) .chapter .body :is(th, td):not(.sheet *, .demo *) {
+    padding-inline: 0.5rem;
+  }
+}
+@media (max-width: 374.98px) {
+  /* The whole formula in sight, with the wider letters of Safari too. */
+  html:has([data-demo^="logica-del-primo-ordine/"]) .chapter .body .formula .signs math {
+    font-size: 0.8em;
+  }
+  html:has([data-demo^="logica-del-primo-ordine/"]) .chapter .body :is(p, li, th, td) code:not(pre *, .demo *) {
+    white-space: normal;
+  }
+  html:has([data-demo^="logica-del-primo-ordine/"]) .chapter .body table:not(.sheet *, .demo *) {
+    font-size: 0.875rem;
+  }
+  html:has([data-demo^="logica-del-primo-ordine/"]) .chapter .body :is(th, td):not(.sheet *, .demo *) {
+    padding: 0.25rem;
+  }
+}

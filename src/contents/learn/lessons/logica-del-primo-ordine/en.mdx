@@ -1,0 +1,464 @@
+import model from "./model.ts?raw";
+import "./tables.css";
+
+“All men are mortal. Socrates is a man. So Socrates is mortal.” The argument holds, but the letters of the last lesson cannot show it: these are three different sentences, `P`, `Q` and `R`, and R does not follow from P and Q. We have to look inside the sentences. Here you learn to write “all” and “some”, and to have a machine reason with them even when nobody knows how many things are being talked about.
+
+## Try it by hand
+
+On a grid there are two squares, two circles and a triangle. “To the right” means in a column further to the right, in any row.
+
+<Demo id="mondo" title="Three sentences on a grid" manual>
+Touch a figure, then the empty square where you want it. Under each false sentence you can read which figure makes it false.
+</Demo>
+
+<Exercise id="all" kind="goal" demo="mondo" goal="all">
+Move the figures until the three sentences are all true together.
+
+  <p slot="explain">One way: the squares in the first two columns, the circles in the third, the triangle in the fourth, and no circle in the row of a square.</p>
+</Exercise>
+
+The sentences do not fall in the same way. To make “every square…” false, one square is enough. To make “there is a triangle…” true, one triangle is enough.
+
+## Inside the proposition
+
+A <Concept id="predicato">predicate</Concept> states a property of one thing, or a relation between several. `Circle(a)` reads “a is a circle”, `RightOf(a, b)` reads “a is to the right of b”. Here predicates have a capital letter. The letters `a`, `b`, `c` are constants, that is names of particular things. The letters `x`, `y`, `z` are variables, places to be filled. (In <Concept id="prolog">Prolog</Concept> it is the other way round: variables have the capitals.)
+
+`Circle(a)` is a <Concept id="proposizione">proposition</Concept>, true or false. `Circle(x)` on its own is not: which x is it about? Two signs say so, the <Term id="quantificatore">quantifiers</Term>.
+
+- `∀x` reads “for every x”.
+- `∃x` reads “there is an x”, that is, at least one.
+
+Like `¬`, they apply only to what comes straight after them. That is why a bracket usually opens there.
+
+<Demo id="tranello" title="Four formulas that look alike" manual>
+Choose a quantifier and a sign, and touch the figures to fill or empty them. Each row of the table puts one figure in the place of x. With ∀ they must all be T, with ∃ one T is enough.
+</Demo>
+
+“Every circle is filled” needs the arrow: `∀x (Circle(x) → Filled(x))`. The square is not a circle, so for it the <Concept id="implicazione">implication</Concept> is true: the sentence was not about it. With `∧` it would say that all the figures are circles.
+
+“Some circle is filled” needs the `∧`: `∃x (Circle(x) ∧ Filled(x))`. With the arrow there is a trap.
+
+<Exercise id="trap" kind="goal" demo="tranello" goal="trap">
+Choose `∃` and `→`, and make the formula true even though no circle is filled.
+
+  <p slot="explain">Empty the two circles. The square c already gives T: it is not a circle, so “if it is a circle, it is filled” is true for it. That is enough for the formula, which says nothing about filled circles.</p>
+</Exercise>
+
+## The order of the signs
+
+Four people, a, b, c and d, are in a room. `Sees(x, y)` means “x sees y”. Someone might see themselves too, in a mirror.
+
+<Demo id="ordine" title="Who sees whom" manual>
+Touch a square: full means that the person of the row sees the one of the column. The two formulas have the same signs, in a different order.
+</Demo>
+
+<Exercise id="order" kind="goal" demo="ordine" goal="apart">
+Make the first formula true and the second false.
+
+  <p slot="explain">You need at least one full square in every row, and no column that is all full. With `∀x ∃y` the person seen may change from one x to another. With `∃y ∀x` it has to be the same for everyone.</p>
+</Exercise>
+
+If the second is true the first is true as well: whoever is seen by everyone fills a square in each row. The reverse does not hold. In words the difference gets lost: “everyone is watching a film” may be a single film, or one each. The formula makes you say which.
+
+<Exercise
+  id="late" kind="choice"
+  options={[
+    { id: "all", text: "No train is on time", why: "That says too much: one train is enough to refute “all”." },
+    { id: "one", text: "There is a train that is not on time", right: true },
+    { id: "some", text: "There is a train that is on time", why: "They might all be late." },
+  ]}
+>
+“All the trains are on time” is false. What follows from that?
+
+  <p slot="explain">“Not for all” means “for at least one, no”.</p>
+</Exercise>
+
+<Formula
+  name="Negation of “for all”"
+  words="To say that not all things have a property amounts to saying that there is one that does not have it."
+  legend={[
+    { symbol: "notall", sign: "¬∀x", text: "not for every x" },
+    { symbol: "p", sign: "P(x)", text: "any predicate: x has the property P" },
+    { symbol: "same", sign: "↔", text: "“if and only if”: the two sides are true together or false together" },
+    { symbol: "some", sign: "∃x", text: "there is at least one x" },
+    { symbol: "notp", sign: "¬P(x)", text: "x does not have the property P" },
+  ]}
+>
+  <math display="block"><mrow data-symbol="notall"><mo>¬</mo><mo>∀</mo><mi>x</mi></mrow><mspace width="0.2em"/><mrow data-symbol="p"><mi>P</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><mo data-symbol="same">↔</mo><mrow data-symbol="some"><mo>∃</mo><mi>x</mi></mrow><mspace width="0.2em"/><mrow data-symbol="notp"><mo>¬</mo><mi>P</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow></math>
+</Formula>
+
+In the same way `¬∃x P(x)` amounts to `∀x ¬P(x)`. As it goes through a quantifier, `¬` turns it into the other one.
+
+## When the table is not enough
+
+If there are three figures, `∀x Filled(x)` is an `∧` of three propositions: `Filled(a) ∧ Filled(b) ∧ Filled(c)`. And `∃x` is an `∨`. So will the <Concept id="tavola-di-verita">truth table</Concept> of the last lesson do? The cases grow fast. With 4 people, `Sees` has one proposition for each square, 4 × 4 = 16, and each one doubles the cases.
+
+| People | Propositions | Cases |
+| --- | --- | --- |
+| 4 | 16 | 65,536 |
+| 5 | 25 | 33,554,432 |
+| 6 | 36 | 68,719,476,736 |
+
+There is a more serious problem: nobody tells us how many things there are. Let us call a <Term id="mondo">world</Term> a set of things, at least one, with a note of which thing each name stands for and which things make each predicate true. A conclusion is a <Concept id="conseguenza-logica">logical consequence</Concept> of the premises, `⊨`, if it is true in all the worlds where the premises are: with three things, with a million, with infinitely many.
+
+<Exercise
+  id="row" kind="choice"
+  options={[
+    { id: "large", text: "On a grid that is large enough", why: "However large it is, there is a last column in use, and the figure there has nothing to its right." },
+    { id: "one", text: "Where there is only one figure", why: "It would have to be to the right of itself, that is in two different columns." },
+    { id: "endless", text: "Only on a grid that has no end on the right", right: true },
+  ]}
+>
+There is at least one figure. Where can “every figure has one to its right” be true?
+
+  <p slot="explain">It takes infinitely many figures, for instance one in each column. No truth table holds a world like that.</p>
+</Exercise>
+
+We cannot look at all the worlds. We have to work on the formulas.
+
+## From the sentence to the clauses
+
+Like the solver of the last lesson, the machine wants <Concept id="clausola">clauses</Concept>, that is literals joined by `∨`. A literal is now a predicate with what stands in its brackets, on its own or with `¬` in front. It takes six steps, always the same ones.
+
+1. The arrows go: `P → Q` becomes `¬P ∨ Q`, and `P ↔ Q` is `(P → Q) ∧ (Q → P)`.
+2. The `¬` signs go in, as far as the predicate.
+3. Each quantifier has a letter of its own.
+4. What exists gets a name never used before: `∃x Filled(x)` becomes `Filled(k)`.
+5. The `∀` signs are dropped: a variable that is left means “for every”.
+6. The `∨` goes inside the brackets: `A ∨ (B ∧ C)` becomes `(A ∨ B) ∧ (A ∨ C)`. The parts joined by `∧` are the clauses.
+
+At step 4, if what exists stands inside a “for every x”, it may change with x. Its name is then `f(x)`, “the one that belongs to x”, with an f never used before. It is called a <Term id="funzione-di-skolem">Skolem function</Term>, after the logician Thoralf Skolem.
+
+<Demo id="clausole" title="Six steps, when they are needed">
+Choose a sentence and go forward. Steps that change nothing are skipped. In the third sentence watch what happens to the ∀.
+</Demo>
+
+Step 4 changes the formula: `Filled(k)` also says what the filled thing is called. But if there is a world where the first is true, there is one where the second is true, and vice versa. We are about to prove things by contradiction, that is by showing that no world makes the premises and the negated conclusion true together: for that, this is enough.
+
+<Exercise
+  id="skolem" kind="choice"
+  options={[
+    { id: "constant", text: "`Sees(x, k)`", why: "Here k is the same for every x: it is “there is someone whom everyone sees”." },
+    { id: "function", text: "`Sees(x, f(x))`", right: true },
+    { id: "both", text: "`Sees(k, f(k))`", why: "It is about one person only, k. The x came from “for every”, and stays a variable." },
+  ]}
+>
+Which clause comes from `∀x ∃y Sees(x, y)`, “everyone sees someone”?
+
+  <p slot="explain">Who is seen may change with x, so their name depends on x.</p>
+</Exercise>
+
+## A single rule
+
+Take `Circle(a) ∨ Square(a)` and `¬Circle(a) ∨ Filled(a)`. Figure a is a circle, or it is not. If it is, by the second clause it is filled. If it is not, by the first it is a square. In both cases `Square(a) ∨ Filled(a)` is true.
+
+This is <Term id="risoluzione">resolution</Term>: two clauses have the same predicate, with the same things in its brackets, one with `¬` and the other without. Remove those two literals, and join what is left.
+
+<Formula
+  name="Resolution"
+  words="If P or Q is true, and not P or R is true, then Q or R is true."
+  legend={[
+    { symbol: "one", sign: "P ∨ Q", text: "the first clause" },
+    { symbol: "two", sign: "¬P ∨ R", text: "the second, with the same P negated" },
+    { symbol: "follows", sign: "⊨", text: "“it follows that”" },
+    { symbol: "rest", sign: "Q ∨ R", text: "the new clause. Q and R may be several literals, one, or none" },
+  ]}
+>
+  <math display="block"><mrow data-symbol="one"><mi>P</mi><mo>∨</mo><mi>Q</mi></mrow><mo>,</mo><mspace width="0.4em"/><mrow data-symbol="two"><mo>¬</mo><mi>P</mi><mo>∨</mo><mi>R</mi></mrow><mspace width="0.4em"/><mo data-symbol="follows">⊨</mo><mspace width="0.4em"/><mrow data-symbol="rest"><mi>Q</mi><mo>∨</mo><mi>R</mi></mrow></math>
+</Formula>
+
+With variables, the two literals must first be made to match. This is <Concept id="unificazione">unification</Concept>, which you met with Prolog. Here we always check that a variable does not end up inside itself: x cannot stand for f(x). A clause holds for every x, so it also holds for the value we need. From `¬Man(x) ∨ Mortal(x)` and `Man(socrates)`, with x = socrates, `Mortal(socrates)` is left.
+
+We prove things by contradiction: the conclusion, negated, is added to the premises. With Socrates it is `¬Mortal(socrates)`. Together with `Mortal(socrates)` it leaves nothing: that is the <Term id="clausola-vuota">empty clause</Term>, written `□`. With no literals, nothing can make it true. So the clauses we started from cannot be true together: if the premises are, the conclusion is too.
+
+Now a case that you cannot see at a glance. All you know about a grid is four things:
+
+1. every figure is a circle, a square or a triangle;
+2. every circle is filled;
+3. every triangle is filled;
+4. every square has a circle to its right.
+
+You do not know how many figures there are, or where. Must one of them be filled?
+
+<Demo id="prova" title="Your turn to prove it" manual>
+Touch two clauses that contradict each other at one point: a new one is born. Start with Socrates, then move on to the filled figure. Premise 4 gives two clauses, 4 and 5. A small number, x₁, tells the variables of the second clause you touch from those of the first.
+</Demo>
+
+<Exercise id="empty" kind="goal" demo="prova" goal="empty">
+With “The filled figure”, reach the empty clause.
+
+  <p slot="explain">One way: 2 and 6 give `¬Circle(x)`; 3 and 6 give `¬Triangle(x)`. With these two, clause 1 comes down to `Square(x)`, in two steps. Clause 4 and `¬Circle(x)` give `¬Square(x)`: nothing is a circle, so f(x) is not one either. From the last two nothing is left. That makes 6 steps, and it cannot be done in fewer. Clause 5 is not needed.</p>
+</Exercise>
+
+So there is a filled figure, in any world where the four premises hold. The proof does not say which one it is, though.
+
+<Deepen title="Why the rule makes no mistakes, and what it lacks">
+
+The new clause is true in every world where the two it comes from are true: it is the reasoning about figure a, repeated for every value of the variables. So if the empty clause comes out, which is true in no world, the clauses we started from cannot be true together.
+
+To miss no proofs, though, one addition is needed. `P(x) ∨ P(y)` and `¬P(x) ∨ ¬P(y)` contradict each other: the first, with the same thing in the place of x and y, says that P holds for everything, the second that it holds for nothing. But if you remove one literal from each, two are always left. We must also be able to join two literals of the same clause, when they can match: from `P(x) ∨ P(y)` comes `P(x)`. Our program does it with the function `merge`.
+
+With this addition, if the clauses contradict one another the empty clause can always be reached. This is the theorem that John Alan Robinson proved in 1965.
+
+</Deepen>
+
+## The machine on its own
+
+The machine keeps the clauses in two groups: those waiting and those already used. At each round it takes one that is waiting and tries it with all the used ones, and with itself. New clauses go and wait. It stops when the empty clause comes out, or when nothing is left waiting. It can take the oldest first, or the shortest: the one with the fewest predicates, names and variables.
+
+Besides the filled figure we give it a problem by Lewis Carroll, the author of “Alice”: ten premises about cats, mice and kangaroos, from his book on logic. The conclusion is “I always avoid a kangaroo”.
+
+<Demo id="macchina" title="How many clauses are needed, how many are not">
+Each small square is a clause. Go to the end, then change which clause to take first, and compare how many it has made. Below the controls, at the end, there is the proof.
+</Demo>
+
+<Deepen title="Carroll’s ten premises">
+
+1. The only animals in this house are cats.
+2. Every animal that loves to gaze at the moon is suitable for a pet: `Pet(x)`.
+3. When I detest an animal, I avoid it.
+4. No animals are carnivorous, unless they prowl at night: `Prowler(x)`.
+5. No cat fails to kill mice: `Mouser(x)`.
+6. No animals ever take to me, except those in this house.
+7. Kangaroos are not suitable for pets.
+8. Only carnivores kill mice.
+9. I detest animals that do not take to me.
+10. Animals that prowl at night always love to gaze at the moon.
+
+The conclusion negated is “there is a kangaroo that I do not avoid”: the kangaroo is given a name, k, and yields clauses 11 and 12.
+
+</Deepen>
+
+| Takes first | The filled figure | The kangaroo |
+| --- | --- | --- |
+| the shortest | 18 made, 6 needed | 22 made, 11 needed |
+| the oldest | 38 made, 6 needed | 66 made, 11 needed |
+
+The proof uses the same number of new clauses. What changes is how many are made to find it: here, taking the oldest first, more than twice as many and three times as many.
+
+<CodePanel demo="macchina" title="A pair of clauses" source={model} region="resolve" />
+
+<CodePanel
+  demo="macchina" title="The search" source={model} region="prove"
+  params={[{ name: "most", min: 1, max: 100, whole: true, label: "How many rounds at most", hint: "It takes a whole number from 1 to 100." }]}
+/>
+
+- In `resolve`, the two `for` loops try each literal of the first clause with each one of the second. If both are negated, or neither is (`one.not === other.not`), it moves on. `apart` renames the variables of the second clause.
+- `unify` says which values make the two predicates match, or `null` if there are none. `without` removes the literal, `tidy` puts the values in their place.
+- In `prove`, `choose` decides which waiting clause to take, `splice` takes it from those waiting, `add` adds one if it is not there already, and throws away those that are always true, such as `P ∨ ¬P`. `merge` joins two literals of one clause that can match.
+
+<Exercise id="limit" kind="goal" demo="macchina" goal="limit">
+In the panel of the search lower `most`, the greatest number of rounds, until the machine stops without an answer.
+
+  <p slot="explain">With “The filled figure” and the shortest first, put 10 or less: the empty clause comes out at the eleventh round. The conclusion follows all the same: the machine has only stopped looking.</p>
+</Exercise>
+
+## What Prolog does with it
+
+Prolog uses this same rule, but only with <Concept id="clausola-di-horn">Horn clauses</Concept>: at most one literal without `¬`. “Every circle is filled” in Prolog is `filled(X) :- circle(X)`, and as a clause it is `¬Circle(x) ∨ Filled(x)`. The query plays the part of the negated conclusion.
+
+It gains by this: it starts from the query, follows one way at a time and normally keeps only that one in memory. But it loses too. It cannot say “A or B” without knowing which. It can go down a way that never ends, even if the answer lies on another. And its “no” means “I have not proved it”, not “it is false”.
+
+<Exercise
+  id="horn" kind="choice"
+  options={[
+    { id: "circles", text: "Every triangle is filled", why: "It is `filled(X) :- triangle(X)`." },
+    { id: "right", text: "Every square has a circle to its right", why: "It gives two clauses, and each has just one literal without ¬. The first is `circle(f(X)) :- square(X)`." },
+    { id: "shapes", text: "Every figure is a circle, a square or a triangle", right: true },
+  ]}
+>
+Which of these premises is not made of Horn clauses?
+
+  <p slot="explain">`Circle(x) ∨ Square(x) ∨ Triangle(x)` has three literals without ¬. Prolog wants a single conclusion, and here we do not know which of the three is true.</p>
+</Exercise>
+
+## When it never ends
+
+And if the conclusion does not follow? Here are two cases.
+
+<Demo id="senza-fine" title="Does it end, or not?">
+The height of the columns says how many clauses are waiting. Press Play, and stop it whenever you like. Then change the premises.
+</Demo>
+
+Without “every triangle is filled”, after 22 rounds nothing is left waiting. The empty clause can no longer come out, so the conclusion does not follow. Indeed there is a world that refutes it: an empty triangle, on its own.
+
+With the row the answer is again “it does not follow”, and the world that shows it has infinitely many figures, one in each column. But the machine does not notice: it goes on making clauses, longer and longer. `f(f(x))` is the figure to the right of the one to the right of x. After 60 rounds it has made 690.
+
+<Exercise
+  id="hour" kind="choice"
+  options={[
+    { id: "no", text: "That the conclusion does not follow", why: "The empty clause might be just one round away." },
+    { id: "long", text: "That the conclusion follows, but the proof is long", why: "It would look just the same with the row, where the conclusion does not follow." },
+    { id: "nothing", text: "Nothing yet", right: true },
+  ]}
+>
+The machine has been running for an hour on a new problem. What do you know?
+
+  <p slot="explain">As long as it runs, you cannot tell a long proof from one that is not there.</p>
+</Exercise>
+
+Our program is not to blame. Two theorems say what can be had.
+
+- If the conclusion follows, a proof of finite length exists: Kurt Gödel, 1930. This is the completeness theorem. And resolution, with the addition of `merge`, finds it sooner or later, if it has the time and the memory, and if no clause is left waiting for ever.
+- If it does not follow, no program can always notice. Alonzo Church and Alan Turing proved it in 1936, each on their own: there is no method that, for any formula, says in a finite time whether it follows or not.
+
+This is the <Term id="indecidibilita">undecidability</Term> of first-order logic. “First-order” means that `∀` and `∃` speak of things, not of predicates. (Gödel’s incompleteness theorem, of 1931, is another one: it is about theories of numbers.)
+
+<Deepen title="Why “the shortest first” misses no proofs">
+
+The length is the number of predicates, names and variables in the clause. The names available are few, so there are only finitely many different clauses of a given length. A waiting clause can be overtaken only by those no longer than itself: sooner or later its turn comes.
+
+</Deepen>
+
+## Exercises
+
+<Exercise
+  id="none" kind="choice"
+  options={[
+    { id: "and", text: "`∀x (Triangle(x) ∧ ¬Filled(x))`", why: "It says that every figure is a triangle, and is empty." },
+    { id: "outside", text: "`¬∀x (Triangle(x) → Filled(x))`", why: "It says only that not all the triangles are filled: some might be." },
+    { id: "arrow", text: "`∀x (Triangle(x) → ¬Filled(x))`", right: true },
+  ]}
+>
+How do you write “no triangle is filled”?
+
+  <p slot="explain">“Whatever x may be, if it is a triangle it is not filled.” `¬∃x (Triangle(x) ∧ Filled(x))` says the same: there is no filled triangle.</p>
+</Exercise>
+
+<Exercise
+  id="big" kind="choice"
+  options={[
+    { id: "yes", text: "Yes, it follows", why: "“Some filled figure” might not be a circle: the first premise does not say that only circles are filled." },
+    { id: "no", text: "No: there is a world that refutes it", right: true },
+    { id: "depends", text: "It depends on how many figures there are", why: "“Follows” looks at all the worlds together: if just one refutes it, it does not follow." },
+  ]}
+>
+“Every circle is filled. Some filled figure is large. So some circle is large.” Does it follow?
+
+  <p slot="explain">Take a large filled square, and a small filled circle. The premises are true and the conclusion is false.</p>
+</Exercise>
+
+## Costs and limits
+
+<Sheet>
+
+| Item | Resolution |
+| --- | --- |
+| Assumptions | There is at least one thing to talk about, and each predicate is true or false. Someone writes the premises, and they are taken as true |
+| Time | No limit that holds for every problem can be worked out in advance. Round number n tries the clause taken with n clauses, <Concept id="notazione-o">O(clauses used)</Concept> pairs: in 60 rounds that is 1 + 2 + … + 60 = 1830 pairs |
+| Memory | All the clauses made. With the row, after 60 rounds: 3 given and 690 made, 633 of them still waiting |
+| Guarantees | If the conclusion follows, it proves it sooner or later, given enough time and memory, if no clause is left waiting for ever and if literals of the same clause are joined too. If it does not follow, it may stop and say so, or never end |
+| Hyperparameters | Which clause to take first, and after how many rounds to give up |
+
+<Fragment slot="for">
+
+- It holds for worlds of any size, infinite ones too, without looking at any of them.
+- Each step is small: another program can check the proof again.
+- It says that a thing exists even when we do not know which one it is.
+
+</Fragment>
+<Fragment slot="against">
+
+- Many of the clauses made are no use: for the kangaroo, with the oldest first, 55 out of 66.
+- Translating the sentences is up to you. A `→` in the place of an `∧` changes everything, and nobody warns you.
+
+</Fragment>
+<Fragment slot="fails">
+
+- A conclusion that does not follow: the search may never end. Set a time limit, and meanwhile look for a small world that refutes it.
+- Premises that contradict one another: it proves anything. First try looking for the empty clause with the premises alone.
+- Numbers: to this machine `Greater(3, 2)` is a predicate like any other, and 3 is only a name. You need a program that knows arithmetic, such as Z3.
+- Rules with exceptions: “birds fly”, written with `∀`, is refuted by a penguin. If what matters is how often it is true, you need a <Concept id="probabilita">probability</Concept>.
+
+</Fragment>
+</Sheet>
+
+## In practice
+
+<InPractice checked="2026-12-25">
+
+<Library name="Begriffsschrift" url="https://archive.org/details/rcin.org.pl.WA35_20448_6464_Begriffsschrift_50430" kind="founding" task="A notation for reasoning, with quantifiers one inside the other. Gottlob Frege, 1879.">
+
+Charles Peirce got there by another road, in works of 1883 and 1885. He wrote Π and Σ, not ∀ and ∃.
+
+</Library>
+
+<Library name="A note on the Entscheidungsproblem" url="https://doi.org/10.2307/2269326" kind="founding" task="No method decides all formulas. Alonzo Church, 1936.">
+
+Turing reached the same result a few months later, with the imaginary machine that bears his name.
+
+</Library>
+
+<Library name="A Machine-Oriented Logic Based on the Resolution Principle" url="https://doi.org/10.1145/321250.321253" kind="founding" task="Resolution, and the proof that it is enough. John Alan Robinson, 1965.">
+
+Paul Gilmore’s program and the method of Martin Davis and Hilary Putnam, in 1960, put one value after another in the place of the variables, following a theorem of Jacques Herbrand. Here unification finds the values needed, an idea already in Herbrand’s thesis of 1930.
+
+</Library>
+
+<Library name="Vampire" url="https://vprover.github.io/" kind="today" status="active" version="5.1.2" task="Proving first-order formulas, and looking for finite worlds that refute them.">
+
+It works on clauses, as we do here, with richer rules and many ways of throwing out the useless ones. At the CASC competition of 2026 version 5.0.1 solved 381 problems out of 400 in the category of this logic, more than any other.
+
+</Library>
+
+<Library name="Z3" url="https://github.com/Z3Prover/z3" kind="today" status="active" version="5.5.0" task="Formulas with numbers, and with quantifiers too, from Python.">
+
+It does not use the resolution of this lesson. When it does not reach an answer it says `unknown`.
+
+</Library>
+
+<Library name="Lean" url="https://lean-lang.org/" kind="today" status="active" version="4.37.1" task="Writing a proof together with the machine, which checks every step.">
+
+Its logic is richer than this one.
+
+</Library>
+
+The grid and the row in Python, with the formulas written as they are.
+
+```python
+from z3 import *
+
+Thing = DeclareSort("Thing")
+Circle, Square, Triangle, Filled = [Function(name, Thing, BoolSort()) for name in ("Circle", "Square", "Triangle", "Filled")]
+RightOf = Function("RightOf", Thing, Thing, BoolSort())
+x, y, z = Consts("x y z", Thing)
+
+premises = [
+    ForAll(x, Or(Circle(x), Square(x), Triangle(x))),
+    ForAll(x, Implies(Circle(x), Filled(x))),
+    ForAll(x, Implies(Triangle(x), Filled(x))),
+    ForAll(x, Implies(Square(x), Exists(y, And(Circle(y), RightOf(y, x))))),
+]
+row = [
+    ForAll(x, Exists(y, RightOf(y, x))),
+    ForAll([x, y, z], Implies(And(RightOf(x, y), RightOf(y, z)), RightOf(x, z))),
+]
+
+def check(premises, conclusion):
+    solver = Solver()
+    solver.set(timeout=5000)
+    solver.add(premises)
+    solver.add(Not(conclusion))
+    return solver.check()
+
+print(check(premises, Exists(x, Filled(x))))     # unsat
+del premises[2]
+print(check(premises, Exists(x, Filled(x))))     # sat
+print(check(row, Exists(x, RightOf(x, x))))      # unknown
+```
+
+These are the three answers of this lesson. `unsat`: the premises and the negated conclusion cannot stand together, so it follows. `sat`: there is a world that refutes it, so it does not follow. `unknown`: after 5 seconds, the 5000 thousandths of `timeout`, it gave up. The code does not run on this page. We ran it on 25 December 2026 with Z3 5.5.0 and Python 3.13.
+
+Where it is really used:
+
+- An open problem. In 1996 William McCune’s program EQP proved that Robbins algebras are Boolean algebras, a question from the 1930s. It took about 8 days. It worked only with equations, by a rule related to resolution.
+- Checked programs. Dafny is a language in which you also write what the program must do. It translates this into formulas, and usually has Z3 check them.
+- Help for mathematicians. Inside Isabelle, another program for writing proofs, the command Sledgehammer hands the problem to Vampire, Z3 and others. If one of them succeeds, the proof is usually redone and checked inside Isabelle.
+
+</InPractice>
+
+## Where it comes from, where it leads
+
+In <LessonTitle id="logica-proposizionale" /> the cases were many, but they always came to an end. Here the logic says more, and the price is that the search may never end. <LessonTitle id="fatti-e-regole" /> stands in between: a part of this logic, chosen so that a machine can move through it fast.
+
+The next lesson, <LessonTitle id="sistemi-esperti" />, fills the rules with what an expert in the field knows. There the problem is no longer proving, but writing the right rules.
