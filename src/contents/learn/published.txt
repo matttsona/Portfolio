@@ -29,3 +29,8 @@
 /learn/ai/fondamenti/calibrazione
 /learn/ai/fondamenti/massima-verosimiglianza
 /learn/ai/fondamenti/entropia-e-informazione
+/learn/ai/fondamenti/imparare-dagli-esempi
+/learn/ai/fondamenti/dimensione-vc
+/learn/ai/fondamenti/nessun-metodo-vince-sempre
+/learn/ai/fondamenti/quanto-costa-un-algoritmo
+/learn/ai/fondamenti/preparare-i-dati

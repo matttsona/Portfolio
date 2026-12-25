@@ -210,6 +210,19 @@ test("the texts: everything done again 1000 times", () => {
   assert.equal(from(2500), average("final"));
   said([`partendo da 2400 g è il ${from(2400)}%, da 2600 g il ${from(2600)}%`], [`starting from 2400 g it is ${from(2400)}%, from 2600 g ${from(2600)}%`]);
 });
+test("the texts: costs and limits", () => {
+  const seeds = Array.from({ length: 10 }, (_, i) => i + 1), k = 5, positions = KNOB.length, n = rest.length;
+  const range = (errors: number[]) => [Math.min(...errors), Math.max(...errors)].map((error) => `${(100 * error).toFixed(1)}%`);
+  const rounds = range(seeds.map((seed) => crossError(rest, 16, k, seed))), once = range(seeds.map((seed) => errorShare(split(seed).validation, learn(split(seed).training, 16))));
+  // 5 cases out of 1000 dealt into 5 groups of 200: only when each group gets one is none left without.
+  let one = 1;
+  for (let i = 0; i < 5; i++) one *= ((5 - i) * 200) / (1000 - i);
+  const without = Math.round(100 * (1 - one));
+  said(
+    [`Qui ${k} × ${positions} = ${k * positions}, più quello finale su tutti i ${n} pinguini. Con un pinguino per giro sarebbero ${n} × ${positions} = ${n * positions}`, `Sono ${k * positions} numeri, oltre ai ${n} pinguini`, `la stima va dal ${rounds[0]} al ${rounds[1]}, quella di una divisione sola dal ${once[0]} al ${once[1]}`, `se un apprendimento dura un'ora, ${k * positions} durano quasi due giorni`, `almeno uno resta senza malati ${without} volte su 100`],
+    [`Here ${k} × ${positions} = ${k * positions}, plus the final one on all ${n} penguins. With one penguin per round there would be ${n} × ${positions} = ${n * positions}`, `That is ${k * positions} numbers, on top of the ${n} penguins`, `the estimate goes from ${rounds[0]} to ${rounds[1]}, that of a single split from ${once[0]} to ${once[1]}`, `if one training takes an hour, ${k * positions} take nearly two days`, `with nobody ill ${without} times out of 100`],
+  );
+});
 /** byTable in one pass: a thousand repeats are many. */
 function byCounts(judged: Penguin[], seen: Penguin[], m: number, from: number): number {
   const at = (p: Penguin) => Math.floor(((p.x - from) * m) / 4000), lead = new Array(m).fill(0);

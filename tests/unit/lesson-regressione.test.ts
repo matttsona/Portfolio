@@ -137,6 +137,17 @@ test("the texts: where the line misleads", () => {
   near(rSquared(seen.y, seen.x, fitted(seen.y, seen.x)), rSquared(seen.x, seen.y, line));
 });
 
+test("the texts: costs and limits", () => {
+  const code = readFileSync(resolve(folder, "model.ts"), "utf-8").split("#region fit")[1], loop = code.slice(code.indexOf("for ("), code.indexOf("yield"));
+  const days = [...fit(seen.x, seen.y)].filter((step) => !("a" in step)).length, times = loop.split(" * ").length - 1;
+  assert.deepEqual([days, times], [134, 2]);
+  said([`Con ${days} giorni sono ${days} prodotti e ${days} quadrati, ${times * days} moltiplicazioni`], [`With ${days} days that is ${days} products and ${days} squares, ${times * days} multiplications`]);
+  const { a, b } = fitted(seen.x, seen.y), hotter = predict(33, a, b), real = mean(hot.x.flatMap((v, i) => (Math.abs(v - 33) <= 1 ? hot.y[i] : [])));
+  near(a, 1, 0.05);
+  assert.ok(predict(-10, a, b) < 0 && hotter / real > 1.85 && hotter / real < 2);
+  said(["circa mille bici in più", "a −10 gradi prevede già meno di zero bici", `A 33 gradi promette ${comma(hotter, 1)} mila bici, quasi il doppio`], ["about a thousand bikes more", "at −10 degrees it already predicts fewer than zero bikes", `At 33 degrees it promises ${point(hotter, 1)} thousand bikes, almost twice`]);
+});
+
 test("the four sets of Anscombe: the same line, means and error to two digits", () => {
   const { sets } = read("data/anscombe.json") as { sets: Days[] };
   assert.equal(sets.length, 4);

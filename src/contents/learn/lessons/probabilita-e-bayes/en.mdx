@@ -125,6 +125,7 @@ The steps you have taken have a name: <Term id="teorema-di-bayes">Bayes’ theor
 - The <Term id="a-posteriori">posterior probability</Term> is the one you have after the clue: 0.28.
 
 <Formula
+  name="Bayes’ theorem"
   words="The probability that it is spam, given that the word is there, is the share of spam times how often the word is in spam, divided by the probability of finding the word in any message."
   legend={[
     { symbol: "after", sign: "P(S|w)", text: "the posterior: the probability that it is spam, S, given that it contains the word, w" },
@@ -139,6 +140,7 @@ The steps you have taken have a name: <Term id="teorema-di-bayes">Bayes’ theor
 The part below the line is worked out as in the demo, by adding the two groups. Let G stand for the good messages.
 
 <Formula
+  name="Probability of finding a clue"
   words="The probability of finding the word is the share of spam times how often the word is in spam, plus the share of good messages times how often the word is in good ones."
   legend={[
     { symbol: "all", sign: "P(w)", text: "how often the word turns up overall" },
@@ -272,6 +274,43 @@ A filter finds “win” and “winner”, two words that almost always go toget
 
   <p slot="explain">It is the case of “free” and “call”: the same clue counted twice. The filter feels surer than it should.</p>
 </Exercise>
+
+## Costs and limits
+
+<Sheet>
+
+| Entry | Bayes’ theorem |
+| --- | --- |
+| Assumptions | The frequencies counted in the collection hold for the messages that reach you too. With several clues, that they are independent within each group |
+| Goal | To go from the question you can count, P(word \| spam), to the one you need, P(spam \| word) |
+| Time | Counting a word means reading the messages once: <Concept id="notazione-o">O(messages)</Concept>, here 5574. After that, each answer costs two multiplications and one division |
+| Memory | Two numbers per word: with 6 words, 12. Counting every combination of words present and absent takes instead a table that doubles with each word: with 6 it has 64 cells per group, with 20 it has 1048576 |
+| Guarantees | It is proved: with the right numbers the answer is exact. And the order in which the clues arrive does not matter |
+| Hyperparameters | None. The share you start from, if it cannot be counted, is up to you |
+
+<Fragment slot="for">
+
+- It keeps apart what changes from place to place: if spam is 2% where you are, you correct one number, and the frequencies of the words stay as they were.
+- It adds one clue at a time: the last answer is where the next one starts, and nothing is read again.
+- It gives a probability, not a yes or a no: with 28% you can decide for yourself whether to open the message.
+
+</Fragment>
+<Fragment slot="against">
+
+- It needs messages already labelled on both sides: counting how often a word is in spam is no use if you do not know how often it is in the good ones.
+- It does not know how many cases its frequencies come from: 3 out of 10 and 300 out of 1000 are the same number to it, even though the first may be down to chance.
+- The result is easily read the wrong way round: with “free”, 74.7% of the messages are spam, but only 23.3% of the spam contains “free”.
+
+</Fragment>
+<Fragment slot="fails">
+
+- Clues that often come together, like “free” and “call”: the sum takes them for two separate pieces of evidence, and says 96.6% where the real messages say 83.3%. Keep only one of them, or correct the percentage at the end, as in the lesson <LessonTitle id="calibrazione" />.
+- A frequency of zero, like “prize” among the good ones: “never seen” becomes “impossible”, and no other clue can change its mind any more. The remedy is <Concept id="lisciamento">smoothing</Concept>.
+- The share you start from belongs to another place: with the 13.4% of the collection “free” gives 74.7%, with your 2% it gives 28%. Use the share of the place where you have to answer.
+- People change: those who send spam learn to stop writing “free”, and the frequency counted last year no longer holds. Count again on recent messages.
+
+</Fragment>
+</Sheet>
 
 ## In practice
 

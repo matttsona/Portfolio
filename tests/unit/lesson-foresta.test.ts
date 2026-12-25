@@ -11,7 +11,7 @@ import { ask, chanceOf, CASES, leftOut, majorityRight, most } from "../../src/co
 import { byGain, byShuffling, changes, counting, errorsOf, FEW, forestOf, LIMIT, OUT, parts, stability, sumsByDepth, withNoise } from "../../src/contents/learn/lessons/foresta-casuale/forest.ts";
 import * as model from "../../src/contents/learn/lessons/foresta-casuale/model.ts";
 import { draw as divide } from "../../src/scripts/learn/kit/trees/passengers.ts";
-import { bestQuestion, countErrors, depthOf, gini, grown, nodesOf, predict, pruned, split, twelve, type Passenger, type TreeNode } from "../../src/scripts/learn/kit/trees/tree.ts";
+import { bestQuestion, countErrors, depthOf, gini, grown, nodesOf, path, predict, pruned, split, twelve, type Passenger, type TreeNode } from "../../src/scripts/learn/kit/trees/tree.ts";
 
 const { bestAmong, draw, generator, grow, growOne, strangers, vote } = model;
 const lesson = resolve(import.meta.dirname, "../../src/contents/learn/lessons/foresta-casuale");
@@ -194,6 +194,20 @@ test("the texts: what matters to the forest, and the column that means nothing",
     ...[0, 2, 4].map((k, i) => `| ${names[k]} | ${number(round(100 * noise[k]))} | ${number(round(shuffled[i]))} |`),
   ];
   said(rows(["Sesso", "Classe", "Età", "Familiari", "Numero a caso"], comma), rows(["Sex", "Class", "Age", "Relatives", "Random number"], point));
+});
+
+test("the texts: costs and limits", () => {
+  const alone = grown(training), short = grow(training, 100, 2, LIMIT, 1), many = (forest: readonly model.Grown[]) => forest.reduce((sum, { root }) => sum + nodesOf(root).length, 0);
+  const asked = (root: TreeNode) => mean(last.map(({ x }) => path(root, x).length - 1)), all = forest.reduce((sum, { root }) => sum + asked(root), 0);
+  // The values read to choose the questions: a hundred trees against one with every feature.
+  const read = (root: model.Node) => nodesOf(root).reduce((sum, { people, picked }: model.Node) => sum + (gini(people) ? people.length * (picked?.length ?? 4) : 0), 0);
+  assert.equal(Math.round(forest.reduce((sum, { root }) => sum + read(root), 0) / read(alone)), 50);
+  const nodes = many(forest), share = 1 - leftOut(523);
+  assert.ok(share > 0.63 && share < 2 / 3);
+  said(
+    [`in media ${Math.round(all)} domande, contro le ${comma(asked(alone))} di un albero solo`, `Qui sono ${Math.floor(nodes / 1000)}.${nodes % 1000}, contro i ${nodesOf(alone).length} dell'albero intero`, `scendono a ${many(short)}`, `cambiavano ${comma(draws.changed[0][1] / 10)} risposte invece di ${comma(draws.changed[0][0] / 10)}`],
+    [`${Math.round(all)} questions on average, against the ${point(asked(alone))} of a single tree`, `Here there are ${Math.floor(nodes / 1000)},${nodes % 1000}, against the ${nodesOf(alone).length} of the whole tree`, `go down to ${many(short)}`, `${point(draws.changed[0][1] / 10)} answers changed instead of ${point(draws.changed[0][0] / 10)}`],
+  );
 });
 
 test("the exercises' answers, and the Python example", () => {

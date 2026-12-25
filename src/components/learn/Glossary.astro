@@ -1,0 +1,196 @@
+---
+// /learn/ai/glossario: every word the lessons explain, for whoever does not remember one: its definition, the point of
+// the lesson that explains it, the lessons that use it. All of it comes from the lessons (contents/learn/glossary.ts).
+// Each language has its own list, in its own order, and shows one. On a phone the list is of names alone, and each opens;
+// with more room everything is there. The search and the filter: scripts/learn/lookup.ts; without scripts, the letters.
+import { byLetter, glossaryWords } from "../../contents/learn/glossary";
+import { markOf } from "../../contents/learn/graph";
+import { getCatalogue } from "../../contents/learn/query";
+import type { Localized as Text } from "../../contents/learn/schema";
+import { ANCHORS } from "../../contents/learn/sections";
+import { learn } from "../../i18n/pages/learn";
+import Localized from "../manifest/Localized.astro";
+import PageButton from "../manifest/PageButton.astro";
+import CourseFrame from "./CourseFrame.astro";
+import LessonFilters from "./LessonFilters.astro";
+import Lookup from "./Lookup.astro";
+
+const catalogue = await getCatalogue(), words = glossaryWords(catalogue);
+const courses = catalogue.courses
+  .map(({ id, title, position }) => ({ id, title, ...markOf(position), count: words.filter(({ course }) => course === id).length }))
+  .filter(({ count }) => count > 0);
+const lists = (["it", "en"] as const).map((locale) => ({ locale, at: ANCHORS[locale], letters: byLetter(words, locale) }));
+/** What is the same in both languages is English, and says so on the Italian page. */
+const lang = (text: Text, locale: "it" | "en") => (locale === "it" && text.it === text.en ? "en" : undefined);
+---
+
+<CourseFrame at="glossary" data-lookup>
+  <Lookup>
+    <Fragment slot="tools">
+      <LessonFilters words="glossary" courses={courses} total={words.length} />
+      {
+        lists.map(({ locale, at, letters }) => (
+          <nav class="letters" data-locale={locale} aria-label={learn("glossary.letters")[locale]} data-jumps>
+            {letters.map(({ letter, anchor }) => <a href={`#${at.letter}-${anchor}`}>{letter}</a>)}
+          </nav>
+        ))
+      }
+    </Fragment>
+    <p class="inside" data-inside hidden><Localized {...learn("glossary.inside")} /></p>
+    {
+      lists.map(({ locale, at, letters }) => (
+        <div class="glossary" data-locale={locale}>
+          {letters.map(({ letter, anchor, words }) => (
+            <section data-group aria-labelledby={`${at.letter}-${anchor}`}>
+              <h2 id={`${at.letter}-${anchor}`}>{letter}</h2>
+              {words.map(({ id, anchor, name, definition, lesson, course, usedBy }) => (
+                <details class="word" id={`${at.term}-${anchor}`} data-entry={anchor} data-course={course}>
+                  <summary>
+                    <h3 data-says>
+                      <span lang={lang(name, locale)}>{name[locale]}</span>
+                      {locale === "it" && name.it !== name.en && <span class="english" lang="en">{name.en}</span>}
+                    </h3>
+                  </summary>
+                  <div class="about">
+                    <p data-tells>{definition[locale]}</p>
+                    <p class="where">
+                      {learn("glossary.in")[locale]} <a href={`${lesson.url}#${at.term}-${id}`} lang={lang(lesson.title, locale)}>{lesson.title[locale]}</a>
+                    </p>
+                    {usedBy.length > 0 && (
+                      <p class="where">
+                        {learn("map.usedBy")[locale]} {usedBy.map(({ title, url }, i) => <Fragment>{i > 0 && ", "}<a href={url} lang={lang(title, locale)}>{title[locale]}</a></Fragment>)}
+                      </p>
+                    )}
+                  </div>
+                </details>
+              ))}
+            </section>
+          ))}
+        </div>
+      ))
+    }
+  </Lookup>
+  <PageButton class="back-to-top" href="#top" icon="up" data-back-to-top><Localized {...learn("backToTop")} /></PageButton>
+</CourseFrame>
+
+<style>
+  /* As wide as a thumb each, as many in a row as there is room for. */
+  .letters {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(2.75rem, 1fr));
+    margin: 0 0 1.5rem;
+    padding: 0 1px 1px 0;
+  }
+  .letters a {
+    display: grid;
+    place-items: center;
+    min-height: 2.75rem;
+    margin: 0 -1px -1px 0;
+    border: 1px solid var(--line);
+    font-size: 1.0625rem;
+  }
+  .letters a:hover {
+    background: var(--control-hover);
+  }
+  .letters a:focus-visible {
+    z-index: 1;
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  /* The filters leave nothing under it (no address: it leads nowhere). */
+  .letters a:not([href]) {
+    background: none;
+    color: var(--muted);
+    opacity: 0.45;
+  }
+</style>
+
+<!-- (Not scoped: the mark on each of some thousands of elements would weigh more than the words.) -->
+<style is:global>
+  .glossary h2 {
+    margin: 0;
+    padding: 0.75rem 0 0.5rem;
+    border-top: 1px solid var(--foreground);
+    font-size: 1.5rem;
+    font-weight: 400;
+    line-height: 1.2;
+    scroll-margin-top: 1rem;
+  }
+  .glossary section {
+    margin-bottom: 2rem;
+  }
+  .glossary .word {
+    border-top: 1px solid var(--line);
+    scroll-margin-top: 1rem;
+  }
+  .glossary h3 {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.625rem;
+    margin: 0;
+    font-size: 1.0625rem;
+    font-weight: 700;
+    line-height: 1.55;
+  }
+  .glossary .english {
+    color: var(--muted);
+    font-weight: 400;
+  }
+  .glossary p {
+    max-width: 68ch;
+    margin: 0;
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+  .glossary .where {
+    margin-top: 0.25rem;
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+  .glossary .where a {
+    color: var(--foreground);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+  .glossary .where a:hover {
+    text-decoration-thickness: 2px;
+  }
+  @media (max-width: 767.98px) {
+    .glossary .about {
+      padding-bottom: 1rem;
+    }
+  }
+  /* Room for a thumb around each, and none added inside a long title. */
+  @media (max-width: 767.98px), (pointer: coarse) {
+    .glossary .where {
+      margin-top: 0;
+    }
+    .glossary .where a {
+      display: inline-block;
+      padding-block: 0.6875rem;
+      line-height: 1.4;
+    }
+  }
+  @media (min-width: 768px) {
+    .glossary .word {
+      display: grid;
+      grid-template-columns: 13rem minmax(0, 1fr);
+      gap: 0 1.5rem;
+      padding-block: 0.875rem;
+    }
+    .glossary .word > summary {
+      align-items: start;
+    }
+    .glossary h3 {
+      display: block;
+    }
+    .glossary h3 span {
+      display: block;
+    }
+    .glossary .english {
+      font-size: 0.9375rem;
+    }
+  }
+</style>

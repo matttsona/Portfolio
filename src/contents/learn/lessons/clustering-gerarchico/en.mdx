@@ -72,6 +72,7 @@ You know the distance between two points: it is the <Concept id="distanza-euclid
 - Ward: you join the two groups that make the k-means total grow least, that is the sum of the squares from the centres.
 
 <Formula
+  name="Average linkage between two groups"
   words="The distance between groups A and B is the sum of the distances of all the pairs, divided by the number of pairs."
   legend={[
     { symbol: "D", sign: "D", text: "the distance between the two groups, with “average” linkage" },
@@ -260,16 +261,42 @@ When is hierarchical clustering a good choice?
   <p slot="explain">Few cases, any kind of distance, and a tree that is already an answer: you see who is related to whom, at every level.</p>
 </Exercise>
 
-## Technical sheet
+## Costs and limits
 
-| Item | Hierarchical clustering |
+<Sheet>
+
+| Entry | Hierarchical clustering |
 | --- | --- |
 | Assumptions | The chosen distance measures the similarity that matters. Each linkage adds its own: Ward wants compact groups, “nearest” wants groups without bridges |
-| Objective | At each step, join the nearest pair of groups. No total is made smallest at the end |
-| Cost | Memory for all the pairs, n × (n − 1) / 2. If the points double, the time becomes at least four times as long |
-| Guarantees | It always stops, after n − 1 joins, and with no draws. The division may not be the best |
+| Goal | At each step, join the two nearest groups. No total is made smallest at the end |
+| Time | Libraries, with a few shortcuts, work as much as there are pairs of points: <Concept id="notazione-o">O(points × points)</Concept>, that is four times as much if the points double. The code of this lesson goes over all the pairs of groups again at each join, and is O(points × points × points): eight times as much. For 342 penguins it would make 6,666,891 comparisons |
+| Memory | With SciPy, the distances between all the pairs: O(points × points). For the penguins that is 58,311 numbers of 8 bytes, about 466 kB. With the “nearest” linkage they can be done without, and O(points) on top of the data is enough: scikit-learn does so |
+| Guarantees | It always stops, and the joins are one fewer than the points. There are no draws. That the division is the best is not guaranteed |
 | Hyperparameters | The distance, the linkage, the height of the cut |
-| When it fails | Many points; bridges between the groups with “nearest”; many equal distances, which leave the decision to the order of the rows |
+
+<Fragment slot="for">
+
+- The number of groups is chosen afterwards. A single tree already holds the division into two groups, into three, into four and so on.
+- It shows the groups inside the groups: first the Romance languages and the Slavic ones, then the Indo-European ones that contain them.
+- All it needs is how far apart two things are. It works even with words, which nobody could average.
+
+</Fragment>
+<Fragment slot="against">
+
+- A join once made is never undone. A mistake low down stays all the way to the top.
+- For a new case there is no ready rule: the tree has to be built again.
+- The linkage changes the groups, and the data do not say which to choose. With three groups Ward put 328 penguins out of 342 with their species, while “nearest” left 340 all together.
+
+</Fragment>
+<Fragment slot="fails">
+
+- Many points: 100,000 need 40 gigabytes for the distances alone, if they are all kept. Group them first with <Concept id="k-means">k-means</Concept>, into a few hundred small groups, and build the tree of their centres.
+- A bridge of a few points, with the “nearest” linkage: two groups become one. Switch to Ward or to “average”.
+- Strips and rings, with the other three linkages: they are broken up. Try “nearest”, or <Concept id="dbscan">DBSCAN</Concept>, which does not cross thin bridges.
+- Many equal distances: the order of the rows decides. Shuffle the rows, repeat, and trust only the groups that remain.
+
+</Fragment>
+</Sheet>
 
 ## In practice
 

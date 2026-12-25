@@ -53,6 +53,7 @@ Make a group of 10 people with a Gini index of 0.32.
 The formula needs two letters: `p` is the share of the group that survived, `q` the share that died. With 5 survivors and 1 death, `p` is 5/6 and `q` is 1/6. The small ² means “multiplied by itself”: `p²` is `p` × `p`, the probability of choosing two survivors in a row.
 
 <Formula
+  name="Gini index"
   words="The Gini index is 1 minus the probability of choosing two people who survived, minus that of choosing two who died."
   legend={[
     { symbol: "G", sign: "G", text: "the Gini index of the group: the probability that two people chosen at random have different labels" },
@@ -84,6 +85,7 @@ At the top are the two groups made by the question on trial, each with its index
 “A woman?” wins, with a gain of 0.125. The runner-up, “3rd class?”, gets no further than 0.048.
 
 <Formula
+  name="Gain of a question"
   words="The gain is the index of the starting group minus the average of the two groups’ indices, each weighted by how many people it holds."
   legend={[
     { symbol: "gain", sign: "Δ", text: "read “delta”, the sign for a difference: the gain of the question" },
@@ -384,6 +386,7 @@ An event that happens once in 8 is as surprising as the answer to 3 yes-or-no qu
 In a group, the share that survived is `p`. Choosing one of them at random happens once in 1/`p`, so the surprise is log₂ (1/`p`). <Concept id="entropia">Entropy</Concept> is the average surprise when you choose a person at random. Its unit is the bit: one bit is the answer to a yes-or-no question whose two outcomes are equally likely.
 
 <Formula
+  name="Entropy of a group"
   words="Entropy is the surprise of finding someone who survived, times how often it happens, plus the surprise of finding someone who died, times how often it happens."
   legend={[
     { symbol: "H", sign: "H", text: "the entropy of the group, in bits" },
@@ -429,6 +432,42 @@ Each pair of numbers is survived and died. Gini prefers the question about relat
 Neither is the right one. Which works better is for the validation data to say, and the difference is usually small: here the whole tree makes 67 errors with Gini and 71 with entropy.
 
 </Deepen>
+
+## Costs and limits
+
+<Sheet>
+
+| Entry | Decision tree |
+| --- | --- |
+| Assumptions | The groups can be told apart by questions about one column at a time, each with a threshold |
+| Goal | At each node, the question with the highest gain. While it grows, the whole tree is never given a score |
+| Time | To grow, at each level the rows of every group are put in order, one column at a time: <Concept id="notazione-o">O(columns × rows × log rows)</Concept>. The logarithm grows very slowly: for 523 rows it is about 9. At the first level that is 4 × 523 = 2092 values to sort and 77 questions to try, and here there are 15 levels. If the tree comes out lopsided the levels can be almost as many as the rows, and the total goes up to O(columns × rows² × log rows). One can also keep the order aside instead of making it again in every group: for this way the scikit-learn guide gives O(columns × rows × log rows) for the whole tree. An answer costs one question per level: in the whole tree, 8.7 on average |
+| Memory | Only the nodes, which are fewer than twice the rows: O(rows). The whole tree has 149 questions and 150 leaves, that is 299 nodes; the pruned one has 67. Once it has grown, the data are no longer needed |
+| Guarantees | None. Each question is the best at that moment, but the tree may not be the best possible |
+| Hyperparameters | The maximum depth, the fewest people a leaf may hold, how much to prune. Validation chooses them |
+
+<Fragment slot="for">
+
+- The columns are used as they are. Age in years or in months: the threshold moves, and the tree stays the same.
+- It can ask the women one thing and the men another: what matters for one group need not matter for everybody.
+- Every answer comes with its own reason: the few questions met on the way.
+
+</Fragment>
+<Fragment slot="against">
+
+- It answers in steps. At 13 one thing, at 14 the opposite, and inside a leaf everybody is alike.
+- It cuts one column at a time: a slanting border, such as a ratio between weight and height, costs it a staircase of questions.
+- It does not say how sure it is. In the whole tree 58 leaves come from a single person, and they answer like the others.
+
+</Fragment>
+<Fragment slot="fails">
+
+- Left to grow to the end: it learns by heart, with 51 errors out of 523 in training and 67 out of 261 in validation. Limit the depth, or prune.
+- Data that are only slightly different: without one person in ten the questions changed almost every time. Grow many trees and let them vote, in a <Concept id="foresta-casuale">random forest</Concept>.
+- Two columns that matter only together: neither of them has a gain, and our algorithm stops at once. Add a column that joins them, for example “are they different?”.
+
+</Fragment>
+</Sheet>
 
 ## In practice
 

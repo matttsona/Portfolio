@@ -135,6 +135,7 @@ Choose a measure. The dark cells go above the line of the fraction; below the li
 </Demo>
 
 <Formula
+  name="Accuracy"
   words="Accuracy is the number of right answers divided by the number of all the answers."
   legend={[
     { symbol: "tp", sign: "TP", text: "true positives: the patients found. Here 23" },
@@ -142,31 +143,33 @@ Choose a measure. The dark cells go above the line of the fraction; below the li
     { symbol: "all", sign: "N", text: "all the answers: TP + TN + FP + FN. Here 23 + 262 + 4 + 15 = 304" },
   ]}
 >
-  <math display="block"><mtext>accuracy</mtext><mo>=</mo><mfrac><mrow><mi data-symbol="tp">TP</mi><mo>+</mo><mi data-symbol="tn">TN</mi></mrow><mi data-symbol="all">N</mi></mfrac></math>
+  <math display="block"><mrow><mtext>accuracy</mtext><mo>=</mo><mfrac><mrow><mi data-symbol="tp">TP</mi><mo>+</mo><mi data-symbol="tn">TN</mi></mrow><mi data-symbol="all">N</mi></mfrac></mrow></math>
 </Formula>
 
 With the threshold at 53: (23 + 262) / 304 = 285 / 304, or 93.8%.
 
 <Formula
+  name="Precision"
   words="Precision is the number of patients found divided by all the times the model said positive."
   legend={[
     { symbol: "tp", sign: "TP", text: "the found" },
     { symbol: "fp", sign: "FP", text: "the false alarms. Together with the found they are every “positive” the model gave" },
   ]}
 >
-  <math display="block"><mtext>precision</mtext><mo>=</mo><mfrac><mi data-symbol="tp">TP</mi><mrow><mi data-symbol="tp">TP</mi><mo>+</mo><mi data-symbol="fp">FP</mi></mrow></mfrac></math>
+  <math display="block"><mrow><mtext>precision</mtext><mo>=</mo><mfrac><mi data-symbol="tp">TP</mi><mrow><mi data-symbol="tp">TP</mi><mo>+</mo><mi data-symbol="fp">FP</mi></mrow></mfrac></mrow></math>
 </Formula>
 
 With the threshold at 53: 23 / (23 + 4) = 23 / 27, or 85.2%.
 
 <Formula
+  name="Recall"
   words="Recall is the number of patients found divided by all the patients there are."
   legend={[
     { symbol: "tp", sign: "TP", text: "the found" },
     { symbol: "fn", sign: "FN", text: "the missed. Together with the found they are all the patients" },
   ]}
 >
-  <math display="block"><mtext>recall</mtext><mo>=</mo><mfrac><mi data-symbol="tp">TP</mi><mrow><mi data-symbol="tp">TP</mi><mo>+</mo><mi data-symbol="fn">FN</mi></mrow></mfrac></math>
+  <math display="block"><mrow><mtext>recall</mtext><mo>=</mo><mfrac><mi data-symbol="tp">TP</mi><mrow><mi data-symbol="tp">TP</mi><mo>+</mo><mi data-symbol="fn">FN</mi></mrow></mfrac></mrow></math>
 </Formula>
 
 With the threshold at 53: 23 / (23 + 15) = 23 / 38, or 60.5%.
@@ -245,6 +248,7 @@ The AUC judges the measurement, not a threshold: it does not say which one to ch
 To choose a threshold you have to say how much each error weighs. The <Term id="costo-errore">cost of an error</Term> is a number you set: for example, one missed patient weighs as much as 10 false alarms. It need not be money. The data do not say it: it is for those who know the consequences to decide, and for a medical test that is certainly not whoever writes the code, alone.
 
 <Formula
+  name="Cost of the errors"
   words="The total cost of a threshold is the number of missed patients times the cost of one, plus the number of false alarms times the cost of one."
   legend={[
     { symbol: "C", sign: "C", text: "the total cost of that threshold" },
@@ -298,6 +302,7 @@ Sometimes the costs are not known and there are many models to compare: a single
 The <Term id="punteggio-f1">F1 score</Term> is a stricter average, called the harmonic mean: if one of the two values is low, it stays low too.
 
 <Formula
+  name="F1 score"
   words="F1 is twice the product of precision and recall, divided by their sum."
   legend={[
     { symbol: "F1", sign: "F₁", text: "read “F one”. It goes from 0 to 1, that is from 0% to 100%" },
@@ -429,6 +434,43 @@ You are offered a model that finds fraud among card payments. “99% accuracy,�
 
   <p slot="explain">With one fraud in every 100 payments, a model that always says no already has 99%. Ask for the confusion matrix, or for precision and recall on the frauds, measured on data the model has not seen.</p>
 </Exercise>
+
+## Costs and limits
+
+<Sheet>
+
+| Entry | Four cells and their measures |
+| --- | --- |
+| Assumptions | The true label of every case is known, and the model answers only yes or no |
+| Goal | To say which errors a model makes, not just how many |
+| Time | Filling the cells takes one look at each case: <Concept id="notazione-o">O(cases)</Concept>, here 304 comparisons. Trying the 101 thresholds from 20 to 120 means counting again each time: O(thresholds × cases), 101 × 304 = 30,704. The ROC curve has a better way: sort the cases once, and each threshold moves only a few of them |
+| Memory | Four numbers, with 304 cases or with a million: they can be looked at one at a time. Only the ROC curve wants them all together, O(cases). With more labels there are O(labels²) cells: with ten labels, 100 |
+| Guarantees | On these cases the counts are exact. When the threshold goes up, recall never does; precision may go either way |
+| Hyperparameters | How much a missed patient weighs, and how much a false alarm: a person decides, and the threshold follows |
+
+<Fragment slot="for">
+
+- It says who pays for the errors: at 38 and at 100 the threshold makes 27 of them, but it misses 6 patients in one case and 26 in the other.
+- Anyone can follow it: “it finds 23 out of 38” makes sense without knowing how the model works.
+- With the costs, choosing the threshold becomes a sum that can be redone and argued about.
+
+</Fragment>
+<Fragment slot="against">
+
+- No measure is enough alone: always answering yes gives a recall of 100%, always answering no an accuracy of 87.5%. Read at least two.
+- It does not say how far off the model was: with the threshold at 53, a patient at 48.4 and one at 16.7 are missed in just the same way.
+- The costs are not in the data, and the answer depends on them: if a missed patient weighs 10 instead of 1, the threshold drops from 53 to 31.
+
+</Fragment>
+<Fragment slot="fails">
+
+- Ill people are rarer than in the data collected: the model finds the same share of them, but precision falls, here from 60% to 9.3%. Before using it, redo the sum with the real share, as <Concept id="teorema-di-bayes">Bayes’ theorem</Concept> teaches.
+- There are few cases to find: with 38 patients, one more or one fewer moves recall by 2.6 points, and that may be all the difference between two models. Always say how many cases a share was counted on.
+- The model never says yes: precision is 0 divided by 0, a number that does not exist. scikit-learn writes 0 and warns you. Look at recall, which really is zero.
+- The label is wrong: an ill person nobody has diagnosed yet, if the model flags them, ends up among the false alarms. Before you trust the count, check exactly those again, one by one.
+
+</Fragment>
+</Sheet>
 
 ## In practice
 

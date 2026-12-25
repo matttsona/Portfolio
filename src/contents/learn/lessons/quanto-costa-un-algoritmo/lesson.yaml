@@ -4,7 +4,9 @@ title:
 summary:
   it: "Contare le operazioni e i byte, per sapere prima di cominciare se un metodo finirà fra un secondo o fra un anno."
   en: "Counting operations and bytes, to know before starting whether a method will finish in a second or in a year."
-status: planned
+status: published
+version: 1
+minutes: 40
 explains:
   - ricerca-binaria
   - complessita
@@ -12,3 +14,33 @@ explains:
   - virgola-mobile
 needs:
   - che-cos-e-un-modello
+sources:
+  - title: "On the computational complexity of algorithms (Hartmanis, Stearns, 1965)"
+    url: https://doi.org/10.1090/S0002-9947-1965-0170805-7
+    kind: paper
+    checked: 2026-12-24
+  - title: "Big Omicron and big Omega and big Theta (Knuth, 1976)"
+    url: https://doi.org/10.1145/1008328.1008329
+    kind: paper
+    checked: 2026-12-24
+  - title: "What every computer scientist should know about floating-point arithmetic (Goldberg, 1991)"
+    url: https://doi.org/10.1145/103162.103163
+    kind: paper
+    checked: 2026-12-24
+  - title: "IEEE Standard for Floating-Point Arithmetic (IEEE 754-2019)"
+    url: https://doi.org/10.1109/IEEESTD.2019.8766229
+    kind: docs
+    checked: 2026-12-24
+  - title: "scikit-learn User Guide, Decision Trees: Complexity"
+    url: https://scikit-learn.org/stable/modules/tree.html#complexity
+    kind: docs
+    checked: 2026-12-24
+  - title: "How Python sorts a list (listsort.txt, CPython)"
+    url: https://github.com/python/cpython/blob/main/Objects/listsort.txt
+    kind: docs
+    checked: 2026-12-24
+  - title: "Palmer penguins (Horst, Hill, Gorman)"
+    url: https://github.com/allisonhorst/palmerpenguins/blob/main/inst/extdata/penguins.csv
+    kind: dataset
+    checked: 2026-12-24
+checked: 2026-12-24

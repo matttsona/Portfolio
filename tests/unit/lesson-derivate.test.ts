@@ -62,6 +62,22 @@ test("in the texts: the trail", () => {
   assert.equal(6 * 2 + 2, 14);
 });
 
+test("in the texts: costs and limits", () => {
+  const { slope } = [...measure(1)].at(-1)!, tiny = 1e-15, many = 1e6;
+  // The two heights are the same number for the computer, and the slope is lost.
+  assert.equal((altitude(1 + tiny) - altitude(1)) / tiny, 0);
+  assert.equal(slopeAt(2), 0);
+  assert.ok(0.5 ** 20 < 1e-6);
+  // With east in metres the arrow has another direction, on the same ground.
+  const [east, north] = EXACT.peak(2, 1);
+  assert.notEqual(east / 1000 / north, east / north);
+  const step = tiny.toFixed(15);
+  said(
+    [`Sulla mappa ne bastano ${2 + 1}, con un milione di parametri ne servono ${many + 1}`, `Per un milione, a 8 byte l'una, sono ${(many * 8) / 1e6} MB`, `la regola dà ${slopeAt(1)}, e la misura con un passo di un metro dà ${slope.toFixed(2)}`, `al km 1 segna ${percent(slopeAt(1))}%`, `con h = ${step} il computer, al km 1, misura 0 invece di 90`],
+    [`On the map ${2 + 1} are enough, with a million parameters it takes ${many + 1}`, `For a million, at 8 bytes each, that is ${(many * 8) / 1e6} MB`, `the rule gives ${slopeAt(1)}, and the measure with a step of one metre gives ${slope.toFixed(2)}`, `at km 1 it reads ${percent(slopeAt(1))}%`, `with h = ${step} the computer measures 0 at km 1 instead of 90`],
+  );
+});
+
 test("in the texts: the mountain and the temperature", () => {
   assert.deepEqual(EXACT.peak(2, 1).map(percent), [-4, -6]);
   said(["la pendenza è -4% verso est e -6% verso nord"], ["the slope is -4% to the east and -6% to the north"]);

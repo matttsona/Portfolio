@@ -62,6 +62,7 @@ Il filtro ordina bene i messaggi: più il totale è alto, più spesso è spam. S
 Se i totali vanno troppo lontano da zero, basta accorciarli: moltiplicarli per un numero più piccolo di 1. E se la curva è spostata di lato, basta aggiungere un numero. È la <Term id="scalatura-di-platt">scalatura di Platt</Term>, dal nome di chi la propose, John Platt.
 
 <Formula
+  name="Scalatura di Platt"
   words="La probabilità corretta è 1 diviso 1 più e elevato a meno il totale nuovo. Il totale nuovo è a per il totale del filtro, più b."
   legend={[
     { symbol: "p", sign: "p", text: "la probabilità corretta che sia spam" },
@@ -249,18 +250,44 @@ Porti il filtro in un’azienda dove lo spam è 2 messaggi su 100. Che cosa fai 
   <p slot="explain">Una correzione vale per dati simili a quelli con cui è stata fatta. Se cambia la quota di spam, cambiano tutte le probabilità: è la <Concept id="a-priori">probabilità a priori</Concept> del <Concept id="teorema-di-bayes">teorema di Bayes</Concept>.</p>
 </Exercise>
 
-## Scheda tecnica
+## Costi e limiti
 
-| Voce | Scalatura di Platt | Regressione isotonica |
-| --- | --- | --- |
-| Ipotesi | L’errore ha la forma di una S: totali da stringere e spostare | Se il totale sale, la probabilità non scende |
-| Obiettivo | Rendere minima la perdita, scegliendo due numeri | Rendere minimi i quadrati delle distanze, con gradini che non scendono mai |
-| Costo | Pochi passi, ognuno una volta sola su tutti gli esempi | Mettere in ordine gli esempi, poi un solo passaggio |
-| Garanzie | Un solo minimo. L’ordine degli esempi non cambia, se `a` è positivo | Un solo risultato. L’ordine può solo creare pareggi |
-| Iperparametri | Nessuno | Nessuno |
-| Quando fallisce | L’errore ha un’altra forma | Pochi esempi: copia il caso |
+<Sheet>
 
-Tutte e due falliscono se i dati su cui si usa il modello non somigliano a quelli della correzione.
+| Voce | Correggere le probabilità |
+| --- | --- |
+| Ipotesi | Gli esempi per correggere somigliano a quelli che arriveranno. Platt: l’errore ha la forma di una S. Gradini: se il totale sale, la probabilità non scende |
+| Obiettivo | Platt: la perdita più bassa possibile, scegliendo due numeri. Gradini: i quadrati delle distanze più bassi possibile, con gradini che non scendono mai |
+| Tempo di Platt | Si parte da due numeri provvisori e si migliorano un giro alla volta. Ogni giro rilegge tutti i totali: <Concept id="notazione-o">O(esempi)</Concept>. Qui bastano 9 giri su 1696 totali |
+| Tempo dei gradini | Prima si mettono in ordine gli esempi, e con il doppio degli esempi costa poco più del doppio: O(esempi × <Concept id="logaritmo">logaritmo</Concept> degli esempi), qui circa 18000 confronti. Poi basta un passaggio, con al massimo 1695 unioni |
+| Memoria | Platt tiene 2 numeri, qualunque sia la quantità di esempi. I gradini ne tengono due ciascuno, da dove partono e la loro quota: qui sono 12, quindi 24 numeri |
+| Garanzie | Platt: un solo minimo, se i totali degli spam e dei buoni si mescolano almeno un po’, come qui. Se `a` è positivo l’ordine dei messaggi non cambia. Gradini: un solo risultato, e l’ordine può solo creare pareggi |
+| Iperparametri | Nessuno. Decidi solo quanti esempi tenere da parte per correggere |
+
+<Fragment slot="for">
+
+- Il modello resta com’è: servono solo i suoi totali su esempi messi da parte. Va bene anche per un modello che non puoi cambiare, o che non sai come è fatto dentro.
+- La soglia calcolata dai costi comincia a funzionare: se un buono bloccato costa come 50 spam, il costo medio scende da 162,9 a 137,5.
+- Si controlla facilmente, contando: sui messaggi della prova finale Platt promette 33,2 errori e ne fa 29.
+
+</Fragment>
+<Fragment slot="against">
+
+- Consuma esempi con la risposta giusta che il modello non ha mai visto: qui 1696, un terzo della raccolta, tolti a chi deve imparare.
+- Non toglie errori: il filtro ne faceva 28, e con Platt ne fa 29. Per farne meno serve un modello migliore.
+- È una promessa sui gruppi, non sul messaggio che hai davanti. Anche un filtro che dice «11,5%» a tutti la mantiene, e non serve a niente.
+- I gradini cancellano le differenze: 668 messaggi su 1696 finiscono nel primo, e ricevono tutti la stessa probabilità.
+
+</Fragment>
+<Fragment slot="fails">
+
+- Pochi esempi per correggere: con 100 messaggi, in media su 20 sorteggi, il punteggio di Brier peggiora, da 0,0171 a 0,0210 con Platt e a 0,0257 con i gradini. Meglio non correggere finché non ne hai di più: con 1696 Platt arriva a 0,0167.
+- Un gradino a 0%: nel primo non c’era nemmeno uno spam, quindi la risposta è «impossibile». Nella prova finale ci cadono 649 messaggi, e 3 sono spam. Se uno sbaglio così costa caro usa Platt, che non arriva mai a zero.
+- Un errore che non ha la forma di una S: se il modello è troppo sicuro solo da una parte, stringere i totali rovina l’altra. Con almeno un migliaio di esempi si passa ai gradini.
+- Lo spam diventa più raro: la correzione è fatta con l’11,9% di spam, e dove ce n’è il 2% le percentuali sono troppo alte. Si rifà con messaggi recenti di quel posto.
+
+</Fragment>
+</Sheet>
 
 ## In pratica
 
