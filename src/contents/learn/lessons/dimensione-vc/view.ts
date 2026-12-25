@@ -36,15 +36,15 @@ export interface Field {
   points(places: readonly Place[], colouring: string): void;
 }
 export const LETTERS = "ABCDE";
-/** The field goes up and down this far; sideways as far as there is room. */
-const REACH = 4, PAD = 4;
+/** The field goes up and down this far; sideways as far as there is room, and never less than SIDE. */
+const REACH = 4, SIDE = 3.5, PAD = 4;
 
 export function createField(context: Context, { height, paint }: { height(): number; paint(field: Field): void }): Field {
   const canvas = document.createElement("canvas");
   canvas.setAttribute("aria-hidden", "true");
   const wide = () => canvas.clientWidth - 2 * PAD, high = () => canvas.clientHeight - 2 * PAD;
   const x = () => ({ min: (-REACH * wide()) / high(), max: (REACH * wide()) / high(), step: 0 }), y = { min: -REACH, max: REACH, step: 0 };
-  const plot = createPlot(canvas, { x, y, padding: { top: PAD, right: PAD, bottom: PAD, left: PAD }, height, paint: () => paint(field) }, context);
+  const plot = createPlot(canvas, { x, y, padding: { top: PAD, right: PAD, bottom: PAD, left: PAD }, height: (width) => Math.min(height(), Math.floor((width * REACH) / SIDE)), paint: () => paint(field) }, context);
   const field: Field = {
     canvas, plot,
     unit: () => high() / (2 * REACH),

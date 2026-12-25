@@ -86,7 +86,7 @@ Il rettangolo ha i lati dritti, orizzontali e verticali. Trova 4 punti che riesc
   <p slot="explain">A rombo funziona: il rettangolo più piccolo attorno a un gruppo qualsiasi non tocca mai gli altri. Con 5 punti non c’è modo. Prendi il più alto, il più basso, il più a sinistra e il più a destra: il rettangolo che li contiene prende anche quello che resta. La dimensione è 4.</p>
 </Exercise>
 
-| Tipo di modello | Colorazioni di n punti, al massimo | Dimensione VC |
+| Tipo di modello | Colorazioni di n punti, al massimo | Dim. VC |
 | --- | --- | --- |
 | Soglia | n + 1 | 1 |
 | Soglia con due versi | 2n | 2 |
@@ -203,7 +203,7 @@ Adesso il conto della lezione scorsa si può rifare. Con la <Concept id="disugua
     { symbol: "risk", sign: "δ", text: "il rischio che la promessa non valga; delta" },
   ]}
 >
-  <math display="block"><mtext data-symbol="price">prezzo</mtext><mo>=</mo><msqrt><mfrac><mn>8</mn><mi data-symbol="n">n</mi></mfrac><mi mathvariant="normal">ln</mi><mfrac><mrow><mn>4</mn><mrow data-symbol="m"><mi>m</mi><mo>(</mo><mn>2</mn><mi>n</mi><mo>)</mo></mrow></mrow><mi data-symbol="risk">δ</mi></mfrac></msqrt></math>
+  <math display="block"><mrow data-symbol="price"><mtext>prezzo</mtext></mrow><mo>=</mo><msqrt><mfrac><mn>8</mn><mi data-symbol="n">n</mi></mfrac><mi mathvariant="normal">ln</mi><mfrac><mrow><mn>4</mn><mrow data-symbol="m"><mi>m</mi><mo>(</mo><mn>2</mn><mi>n</mi><mo>)</mo></mrow></mrow><mi data-symbol="risk">δ</mi></mfrac></msqrt></math>
 </Formula>
 
 Perché 2n e non n? L’errore vero riguarda infiniti casi. La dimostrazione lo sostituisce con l’errore su un secondo gruppo di n esempi, immaginario. I punti in gioco diventano 2n, e contano solo le loro colorazioni.
@@ -246,7 +246,7 @@ Metti un punto in ogni intervallo: ognuno prende la risposta che vuole, e gli m 
 Qui le regole sono in numero finito, 2 × 2 × … × 2, cioè 2ᵐ. Vale quindi il prezzo della lezione scorsa, che è più basso: la radice quadrata di (m · ln 2 + ln (2/δ)) / (2n). Lo sommiamo all’errore visto, con δ = 5%.
 
 <Demo id="prezzo" title="Errore visto più prezzo" manual>
-Ogni colonna è un numero di intervalli. La parte scura è l’errore sui pinguini visti, quella chiara è il prezzo. La loro somma è quanto si può promettere sui pinguini nuovi.
+Ogni colonna è un numero di intervalli. La parte fitta è l’errore sui pinguini visti, quella rada è il prezzo. La loro somma è quanto si può promettere sui pinguini nuovi.
 </Demo>
 
 Più intervalli abbassano l’errore visto e alzano il prezzo. In mezzo c’è un punto più basso, e si sposta. È a 4 intervalli con 25 pinguini, a 8 con 100. Con più esempi ci si può permettere più flessibilità.
