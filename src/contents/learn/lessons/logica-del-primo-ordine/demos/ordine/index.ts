@@ -37,7 +37,9 @@ export default defineDemo({
     grid.append(element("span"), ...tails, element("span"));
     const lines = (["every", "some"] as const).map((name) => {
       const line = element("li"), verdict = element("span", "verdict");
-      line.append(element("code", "", t(name)), element("b", "", t(`${name}_words`)), verdict);
+      const words = element("span");
+      words.append(element("b", "", `${t(`${name}_words`)}: `), verdict);
+      line.append(element("code", "", t(name)), words);
       return { name, line, verdict };
     });
     list.append(...lines.map(({ line }) => line));

@@ -162,11 +162,17 @@
   padding: 1px;
 }
 
+.demo[data-demo] .stage[data-demo-stage] .truth :is(th, td):last-child {
+  min-width: 3.5rem;
+  border-left: 0.5rem solid transparent;
+  background-clip: padding-box;
+}
+
 /* Who sees whom. */
 .demo .sees {
   display: grid;
   grid-template-columns: 1.25rem repeat(4, 44px) 1.5rem;
-  grid-auto-rows: 44px;
+  grid-template-rows: 1.5rem repeat(4, 44px) 1.5rem;
   gap: 2px;
   align-items: center;
   width: fit-content;
@@ -175,13 +181,6 @@
 }
 .demo .sees .name {
   font-weight: 700;
-}
-.demo .sees > span:is(:nth-child(-n + 6), :nth-last-child(-n + 6)) {
-  align-self: center;
-  line-height: 1.5rem;
-}
-.demo .sees {
-  grid-template-rows: 1.5rem repeat(4, 44px) 1.5rem;
 }
 .demo[data-demo] .stage[data-demo-stage] .sees .square {
   width: 44px;
@@ -438,6 +437,12 @@
   }
   .demo .stage .rule {
     margin: 0.5rem 0;
+  }
+  .demo[data-demo] .line {
+    grid-template-columns: 1.375rem minmax(0, 1fr) auto;
+  }
+  .demo .line .given {
+    display: none;
   }
   .demo[data-demo] .stage[data-demo-stage] .now {
     margin: 0.5rem 0;

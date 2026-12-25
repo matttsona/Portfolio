@@ -4,7 +4,7 @@ import { defineDemo } from "@/scripts/learn/kit/demo";
 import { writeClause, writeTerm } from "../../formula";
 import { filled } from "../../model";
 import { clash, given, played, type Problem, PROBLEMS } from "../../samples";
-import { button, element, nameIn } from "../../view";
+import { button, element, nameIn, whole } from "../../view";
 
 type Name = "socrates" | "filled";
 interface State {
@@ -27,14 +27,14 @@ export default defineDemo({
   initial: { problem: "socrates", socrates: "", filled: "", held: "", missed: "" } as State,
   text: {
     it: {
-      problem: "Il ragionamento", socrates: "Socrate", filled: "La figura piena", clauses: "Le clausole", premise: "premessa", denied: "negata", from: "da {a} e {b}", back: "Annulla l’ultima", empty: "clausola vuota",
+      problem: "Il ragionamento", socrates: "Socrate", filled: "La figura piena", clauses: "Le clausole", premise: "premessa", denied: "conclusione negata", from: "da {a} e {b}", back: "Annulla l’ultima", empty: "clausola vuota",
       start: "Tocca due clausole che si contraddicono in un punto.", held: "Hai preso la {a}. Con quale la provi?",
       none: "La {a} e la {b} non hanno un predicato che compaia in una con ¬ e nell’altra senza, e che combaci.", old: "Dalla {a} e dalla {b} esce una clausola che c’è già: la {n}.",
       made: "{left} e {right} combaciano{known}. Tolti quei due, resta la {n}.", with: " con {known}", plain: "",
       over: "Tolti {left} e {right} non resta niente: è la clausola vuota. Hai finito in {n} passi: la conclusione segue.",
     },
     en: {
-      problem: "The argument", socrates: "Socrates", filled: "The filled figure", clauses: "The clauses", premise: "premise", denied: "denied", from: "from {a} and {b}", back: "Undo the last one", empty: "empty clause",
+      problem: "The argument", socrates: "Socrates", filled: "The filled figure", clauses: "The clauses", premise: "premise", denied: "conclusion denied", from: "from {a} and {b}", back: "Undo the last one", empty: "empty clause",
       start: "Touch two clauses that contradict each other at one point.", held: "You are holding {a}. Which one do you try it with?",
       none: "{a} and {b} have no predicate that appears in one with ¬ and in the other without, and that matches.", old: "From {a} and {b} comes a clause that is there already: {n}.",
       made: "{left} and {right} match{known}. With those two removed, {n} is left.", with: " with {known}", plain: "",
@@ -72,7 +72,7 @@ export default defineDemo({
       }
       rows.forEach((el, i) => {
         const { clause, from: [a, b] } = lines[i];
-        el.replaceChildren(element("b", "", `${i + 1}`), element("code", "", writeClause(clause, nameIn(locale))), element("span", "origin", i < start - 1 ? t("premise") : i < start ? t("denied") : t("from", { a: a + 1, b: b + 1 })));
+        el.replaceChildren(element("b", "", `${i + 1}`), element("code", "", whole(writeClause(clause, nameIn(locale)))), element("span", i < start ? "origin given" : "origin", i < start - 1 ? t("premise") : i < start ? t("denied") : t("from", { a: a + 1, b: b + 1 })));
         if (!clause.length) el.setAttribute("aria-label", `${i + 1}: ${t("empty")}`);
         else el.removeAttribute("aria-label");
         el.setAttribute("aria-pressed", String(i === held));

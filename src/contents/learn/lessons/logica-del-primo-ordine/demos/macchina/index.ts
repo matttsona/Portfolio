@@ -4,7 +4,7 @@ import { defineDemo } from "@/scripts/learn/kit/demo";
 import { writeClause } from "../../formula";
 import { ancestors, type Line, type Order, prove, type Step } from "../../model";
 import { type Problem, PROBLEMS } from "../../samples";
-import { element, nameIn } from "../../view";
+import { element, nameIn, whole } from "../../view";
 
 /** The most new clauses written out at a step. */
 const SHOWN = 3;
@@ -54,7 +54,7 @@ export default defineDemo({
     const origin = ([a, b]: number[]) => (b === undefined ? t("alone", { a: a + 1 }) : t("from", { a: a + 1, b: b + 1 }));
     const written = (lines: readonly Line[], i: number) => {
       const line = element("span", "line");
-      line.append(element("b", "", `${i + 1}`), element("code", "", writeClause(lines[i].clause, say)));
+      line.append(element("b", "", `${i + 1}`), element("code", "", whole(writeClause(lines[i].clause, say))));
       if (lines[i].from.length) line.append(element("span", "origin", origin(lines[i].from)));
       return line;
     };

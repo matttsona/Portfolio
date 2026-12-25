@@ -39,5 +39,7 @@ const ITALIAN: Record<string, string> = {
   Circle: "Cerchio", Square: "Quadrato", Triangle: "Triangolo", Filled: "Pieno", RightOf: "ADestra", Man: "Uomo", Mortal: "Mortale", socrates: "socrate",
   House: "Casa", Cat: "Gatto", Moon: "Luna", Pet: "Domestico", Detested: "Detestato", Avoided: "Evitato", Carnivore: "Carnivoro", Prowler: "Notturno", Mouser: "Topi", Friendly: "Affezionato", Kangaroo: "Canguro",
 };
+/** Brackets stay on one line with what they hold: "f(x), x" is not cut. */
+export const whole = (written: string) => written.replaceAll(", ", ",\u00a0");
 /** A predicate or a constant, in the reader's language: the code has the English ones. */
 export const nameIn = (locale: Locale) => (name: string) => (locale === "it" ? ITALIAN[name] ?? name : name);

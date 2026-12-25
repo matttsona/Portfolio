@@ -4,7 +4,7 @@ import { defineDemo } from "@/scripts/learn/kit/demo";
 import { writeClause } from "../../formula";
 import { prove, type Step } from "../../model";
 import { type Problem, PROBLEMS } from "../../samples";
-import { drawn, element, nameIn } from "../../view";
+import { drawn, element, nameIn, whole } from "../../view";
 
 /** Where we stop it. */
 const MOST = 60;
@@ -51,9 +51,10 @@ export default defineDemo({
       words.textContent = t(`${which}_words`);
       const line = element("dd");
       if (taken < 0) line.textContent = t("none");
-      else line.append(element("b", "", `${taken + 1}`), " ", element("code", "", writeClause(lines[taken].clause, nameIn(locale))));
+      else line.append(element("b", "", `${taken + 1}`), " ", element("code", "", whole(writeClause(lines[taken].clause, nameIn(locale)))));
       now.replaceChildren(element("dt", "", t("taken")), line);
-      const most = Math.max(...steps.map(({ waiting }) => waiting)), wide = WIDTH / (MOST + 1);
+      // (Twenty at least: with a few clauses the first columns would already touch the top.)
+      const most = Math.max(20, ...steps.map(({ waiting }) => waiting)), wide = WIDTH / (MOST + 1);
       top.textContent = t("most", { n: most });
       path.setAttribute("d", steps.map(({ waiting }, i) => {
         const high = (waiting / most) * (HEIGHT - 2);

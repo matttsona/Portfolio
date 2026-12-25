@@ -3,7 +3,7 @@ import { createChoice } from "@/scripts/learn/kit/controls";
 import { defineDemo } from "@/scripts/learn/kit/demo";
 import { type Stage, toClauses, write } from "../../formula";
 import { type FormulaName, FORMULAS } from "../../samples";
-import { element, nameIn } from "../../view";
+import { element, nameIn, whole } from "../../view";
 
 const NAMES = Object.keys(FORMULAS) as FormulaName[];
 
@@ -11,7 +11,7 @@ export default defineDemo({
   initial: { formula: "square" },
   text: {
     it: {
-      formula: "La frase", square: "Ogni quadrato…", none: "Nessuna piena", if: "Se tutte…", stages: "La formula, dopo ogni passo",
+      formula: "La frase", square: "Ogni…", none: "Nessuna…", if: "Se…", stages: "La formula, dopo ogni passo",
       square_words: "«Ogni quadrato ha un cerchio alla sua destra.»", none_words: "«Non c’è nessuna figura piena.»", if_words: "«Se tutte le figure sono piene, c’è un cerchio.»",
       start: "Da qui si parte.", arrows: "Via la freccia: «se P, allora Q» vale quanto «non P, o Q».", inwards: "Il ¬ va dentro, fino al predicato. Per strada ∀ diventa ∃, e ∃ diventa ∀.",
       apart: "Due segni usano la stessa lettera x, ma parlano di cose diverse: la seconda diventa y.",
@@ -19,7 +19,7 @@ export default defineDemo({
       open: "Resta solo «per ogni», e si sottintende.", split_one: "È già una clausola: abbiamo finito.", split_many: "La ∨ entra nella parentesi. Le due parti unite da ∧ sono {n} clausole.",
     },
     en: {
-      formula: "The sentence", square: "Every square…", none: "None filled", if: "If all…", stages: "The formula, after each step",
+      formula: "The sentence", square: "Every…", none: "No…", if: "If…", stages: "The formula, after each step",
       square_words: "“Every square has a circle to its right.”", none_words: "“There is no filled figure.”", if_words: "“If all the figures are filled, there is a circle.”",
       start: "This is where we start.", arrows: "The arrow goes: “if P, then Q” amounts to “not P, or Q”.", inwards: "The ¬ goes in, as far as the predicate. On the way ∀ becomes ∃, and ∃ becomes ∀.",
       apart: "Two signs use the same letter x, but speak of different things: the second becomes y.",
@@ -44,7 +44,7 @@ export default defineDemo({
       list.replaceChildren(...Array.from({ length: stepper.index + 1 }, (_, i) => {
         const { lines } = stepper.at(i) as Stage, item = element("li");
         item.toggleAttribute("data-now", i === stepper.index);
-        item.append(...lines.map((line) => element("code", lines.length > 1 ? "one" : "", write(line, nameIn(locale)))));
+        item.append(...lines.map((line) => element("code", lines.length > 1 ? "one" : "", whole(write(line, nameIn(locale))))));
         return item;
       }));
     };

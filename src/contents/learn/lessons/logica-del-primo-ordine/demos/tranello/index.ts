@@ -54,7 +54,7 @@ export default defineDemo({
       joint.update();
       const sign = how === "if" ? "→" : "∧";
       formula.textContent = t("formula").replace("∀", which === "all" ? "∀" : "∃").replace("→", sign);
-      marks[3].textContent = `${t("circle")} ${sign} ${t("full")}`.replaceAll("(x)", "");
+      marks[3].textContent = sign;
       rows.forEach(({ one, press, cells }, i) => {
         press.replaceChildren(figure(one.shape, one.name, full[i]));
         press.setAttribute("aria-label", `${one.name}, ${t(`shape_${one.shape}`)}: ${t(full[i] ? "filled" : "hollow")}`);
