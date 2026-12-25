@@ -1,27 +1,427 @@
 import model from "./model.ts?raw";
 
-Bozza. <Term id="distorsione-di-selezione">a</Term> <Term id="distorsione-del-sopravvissuto">b</Term> <Term id="paradosso-di-simpson">c</Term> <Term id="campione">d</Term>
+A model is right 95 times out of 100, on paper. Then you use it, and it is wrong every other time. Often the calculation was correct: it was the data that told a different story. In this lesson you see five ways in which it happens and, for each, the question that uncovers it before others do.
 
-## sondaggio
+## Try it by hand
 
-<Demo id="sondaggio" title="sondaggio" manual>x</Demo>
+A town of 100,000 people is discussing whether to build a swimming pool. The town is invented, so we know the truth: 55% are in favour. You do not know it, and you ask a <Term id="campione">sample</Term>, that is, some of the residents, drawn from a list.
 
-## schede
+There are two lists. One has everybody. The other has only the 40,000 who own a telephone, and among them 40% are in favour.
 
-<Demo id="schede" title="schede" manual>x</Demo>
+<Demo id="sondaggio" title="Forty polls" manual>
+Each point is a poll, 40 in all, with draws fixed by a <Concept id="seme">seed</Concept>. Choose the list and how many people to ask, then look at where the points fall with respect to the dashed line, which is the truth.
+</Demo>
 
-## aerei
+With more people the points draw closer together, with either list. But with the telephone list they gather around the wrong number.
 
-<Demo id="aerei" title="aerei" manual>x</Demo>
+These are two different errors, and you know them from the lesson <LessonTitle id="bias-e-varianza" />.
 
-## facolta
+- <Concept id="rumore">Noise</Concept> comes from the draw: sometimes up, sometimes down. With more people it shrinks.
+- <Concept id="bias">Bias</Concept> is always on the same side. Here it is −15 points, and it stays there even with 6400 answers.
 
-<Demo id="facolta" title="facolta" manual>x</Demo>
+When the sample does not resemble the group you want to talk about, because some were more likely to get into it, it is called <Term id="distorsione-di-selezione">selection bias</Term>. Asking 6400 people with a telephone gives a typical error of 15 points. Asking 25 people drawn from everybody gives 9.9.
 
-## colonne
+<Formula
+  name="Typical error of a poll"
+  words="The typical error is the square root of the bias squared plus the noise squared."
+  legend={[
+    { symbol: "E", sign: "E", text: "the typical error: how far a poll like this usually is from the truth" },
+    { symbol: "b", sign: "b", text: "the bias: the share of yes in the list, minus the true one" },
+    { symbol: "p", sign: "p", text: "the share of yes in the list, between 0 and 1" },
+    { symbol: "n", sign: "n", text: "how many people answer. p(1 − p)/n is the noise squared" },
+  ]}
+>
+  <math display="block"><mi data-symbol="E">E</mi><mo>=</mo><msqrt><msup><mi data-symbol="b">b</mi><mn>2</mn></msup><mo>+</mo><mfrac><mrow><mi data-symbol="p">p</mi><mo>(</mo><mn>1</mn><mo>−</mo><mi data-symbol="p">p</mi><mo>)</mo></mrow><mi data-symbol="n">n</mi></mfrac></msqrt></math>
+</Formula>
 
-<Demo id="colonne" title="colonne" manual>x</Demo>
+The number of people is only in the second piece. If n becomes four times as large, the noise halves and the bias does not move. It is the same noise as in the <Concept id="errore-standard">standard error</Concept>.
 
-## rumore
+<Exercise id="least" kind="goal" demo="sondaggio" goal="least">
+With the list of everybody, find the smallest number of people that brings the noise under 3 points.
 
-<Demo id="rumore" title="rumore">x</Demo>
+  <p slot="explain">It is 400: √(0.55 × 0.45 / 400) = 0.025, that is, 2.5 points. With 100 people it was 5. Halving the noise takes four times the people.</p>
+</Exercise>
+
+<Exercise id="five" kind="number" answer={5} unit="points">
+A poll has a bias of 3 points and a noise of 4. What is its typical error?
+
+  <p slot="explain">√(3² + 4²) = √(9 + 16) = √25 = 5. With endless people it would go down to 3, and stop there.</p>
+</Exercise>
+
+## Ten million ballots
+
+It really happened. In 1936 the American magazine Literary Digest posted 10 million ballots to predict the presidential election. The addresses came from telephone books, from the rosters of clubs and associations, from lists of registered voters and from other lists. 2,376,523 came back.
+
+| | Ballots returned | Real vote |
+| --- | --- | --- |
+| Landon | 54% | less than 40% |
+| Roosevelt | 41% | more than 60% |
+
+With so many answers the noise is 0.03 points. The error was about 20 points: all bias.
+
+Where did it come from? The returned ballots are not enough to say. There are two possible causes: who was on the list, and who answered.
+
+<Demo id="schede" title="Two roads to the same result" manual>
+A column is a group of voters: as wide as its share of the list, as tall as the share that answers. The shaded part is the ballots that come back. It starts from a perfect list, where everybody answers equally often. Try to get the magazine’s result: 24% of the ballots returned, 41% for Roosevelt.
+</Demo>
+
+<Exercise id="answers" kind="goal" demo="schede" goal="answers">
+Leave the list perfect, at 61%. Get the magazine’s result by moving only who answers.
+
+  <p slot="explain">For example, 16% of Roosevelt’s voters answer and 36% of the others. But you also get there with a list at 41% in which everybody answers at 24%. The ballots are the same: the data collected cannot tell which of the two things happened.</p>
+</Exercise>
+
+Telling them apart takes another source. In 1937 a Gallup survey asked people whether they had received the ballot, and whether they had sent it back. Scholars have used it, and they do not say the same thing.
+
+- Squire (1988) concludes that both the list and the answers were biased. But if everybody had answered, the magazine would at least have got the winner right.
+- Lusinchi (2012) writes that the best-known explanation, “they had asked the rich”, is wrong: people with telephones and cars preferred Roosevelt too. The blame lies mostly with those who did not answer, largely Roosevelt voters.
+
+They agree on one thing: those who answer are not a sample of those who were asked.
+
+## What does not come back
+
+During the Second World War the statistician Abraham Wald studied how to estimate the vulnerability of aircraft. He had data on the hits they had taken, but only for the planes that had returned to base. Armour is heavy, so it cannot go everywhere. Where should it go?
+
+Below are 200 planes that we invented. Each takes 0 to 5 hits, at random points. How serious a hit is in each part was also decided by us.
+
+<Demo id="aerei" title="Where do you put the armour?" manual>
+You see a plane from above, with the holes of all those that came back. Choose a part to armour: hits there do no more damage. How many return? Only afterwards, look at the holes of the others too, marked with a cross.
+</Demo>
+
+<Exercise id="armour" kind="goal" demo="aerei" goal="armour">
+Find the armour that brings the most planes home.
+
+  <p slot="explain">The engines: 174 planes come back instead of 141. The wings have many more holes, but they are also the largest part, and those hit there came back to tell the tale.</p>
+</Exercise>
+
+The engines are 16% of the surface, and among the planes that came back they have only 11% of the holes. The missing hits are not luck: they are on the planes you cannot see. Looking only at what has reached you, and forgetting the rest, is called <Term id="distorsione-del-sopravvissuto">survivorship bias</Term>. It is a selection bias in which the outcome itself chooses the sample.
+
+It happens whenever the cases that went badly disappear from the data: companies that closed, customers who cancelled, patients who stop coming to their check-ups.
+
+<Deepen title="What Wald really did">
+
+A drawing goes around the internet, of a plane covered in red dots, with Wald stopping the generals a moment before the mistake. The source we read, the 1984 article by Mangel and Samaniego, tells something more sober: eight technical memoranda, over a hundred pages, with a method for estimating the probability of surviving a hit. There is no trace in it of the scene with the generals.
+
+The rule for the parts of the plane fits in one line. The probability of surviving a hit to a part is the share of holes seen there, divided by the share of the surface, times the probability of surviving any hit.
+
+With our planes, any one hit lets the plane return 851 times out of 1000. For the engines: 0.11 / 0.16 × 0.851 = 0.58. The value we had decided is 0.5. It is not exact because the planes are only 200, but it points to the right part without ever having seen a downed plane.
+
+</Deepen>
+
+## Adding up can turn the result around
+
+So far some data were missing. Now they are all there, and they mislead just the same.
+
+In the autumn of 1973 the six largest departments of the graduate school at Berkeley received 4526 applications. 44.5% of the men and 30.4% of the women were admitted. It looks like plain discrimination. Now look at one department at a time.
+
+<Demo id="facolta" title="Six departments, then all together" manual>
+Each column is a department: as wide as the share of that group’s applications it receives, as tall as the share it admits. The dashed line is the result of all of them together. The slider moves the women’s applications towards the departments the men chose. The admission rates, department by department, never change.
+</Demo>
+
+In four departments out of six, women are admitted more often than men. In department A it is 82% against 62%. In the other two the difference is a few points.
+
+The explanation is in the width of the columns. More than half of the men, 51%, applied to A and B, where it is easy to get in. Among the women it is 7%. The others chose departments that turn almost everybody away, men and women.
+
+When a difference that is there in the groups disappears or turns around once they are added up, it is a <Term id="paradosso-di-simpson">Simpson’s paradox</Term>. The result of all together is a mean, and each group enters it with its own weight.
+
+<Formula
+  name="Overall rate"
+  words="The overall rate is the rate of each group, multiplied by the group’s weight, added up over all the groups."
+  legend={[
+    { symbol: "t", sign: "T", text: "the rate of all together" },
+    { symbol: "w", sign: "w", text: "the weight of a group: what part of the total is there. The weights add up to 1; the i says which group" },
+    { symbol: "r", sign: "r", text: "the rate of that group, for example how many applications it admits" },
+  ]}
+>
+  <math display="block"><mi data-symbol="t">T</mi><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><mrow data-symbol="w"><msub><mi>w</mi><mi>i</mi></msub></mrow><mo>⋅</mo><mrow data-symbol="r"><msub><mi>r</mi><mi>i</mi></msub></mrow></math>
+</Formula>
+
+<Exercise id="ahead" kind="goal" demo="facolta" goal="ahead">
+Move the women’s applications until the overall result turns around.
+
+  <p slot="explain">67% is enough: women go to 44.6%, against 44.5% for men. With all the applications moved they reach 51.6%. No department has changed a single judgement: the weights have changed.</p>
+</Exercise>
+
+<Exercise id="mean" kind="number" answer={35} unit="%">
+One faculty admits 80% of its applications, another 20%. A group of 100 people sends 25 to the first and 75 to the second. What percentage is admitted overall?
+
+  <p slot="explain">0.25 × 80 + 0.75 × 20 = 20 + 15 = 35. With 75 applications to the first and 25 to the second it would be 65%.</p>
+</Exercise>
+
+So should you always split? No, and the numbers will not tell you. It depends on what causes what.
+
+- The department is chosen before the decision, and it affects the result. To know how a committee decides, you split.
+- If instead the group is a consequence of what you are studying, splitting erases the very effect you are looking for.
+
+And the answer holds only for the question asked. The study’s authors write that the bias comes from earlier on: upbringing and education steer women towards fields that are more crowded and less well funded. Seeing that takes other data.
+
+<Exercise
+  id="split" kind="choice"
+  options={[
+    { id: "useless", text: "The drug is useless: the difference was an illusion", why: "The difference disappears because you have compared people with the same pressure. But some of them have it thanks to the drug." },
+    { id: "effect", text: "Split like this, the effect is hidden: the drug works precisely through the pressure", right: true },
+    { id: "more", text: "More patients are needed", why: "With more patients you would get the same result, only with less noise." },
+  ]}
+>
+A drug lowers blood pressure, and in this way prevents some strokes. Somebody splits the patients by the pressure measured after the treatment: within each group, with or without the drug, the strokes are the same. What do you conclude?
+
+  <p slot="explain">The pressure after the treatment is a consequence of the treatment. You can split by the one measured before.</p>
+</Exercise>
+
+## The answer hidden in a column
+
+Back to models. You want to predict who survived on the Titanic. The list we use has 1309 passengers: behind each row there is a real person. Among the columns there is one, `boat`, with the number of the lifeboat. Another, `body`, has the number given to the bodies that were recovered.
+
+The model is a table: it looks at those with the same values, and answers like the majority. We judged it with five rounds of <Concept id="validazione-incrociata">cross-validation</Concept>.
+
+<Demo id="colonne" title="What you know, and when" manual>
+Each row is a column of the data, with the right answers it gives by itself. The empty circles are columns not written yet. At the bottom, the model with all those there are. Change the moment at which you have to answer.
+</Demo>
+
+With port, class and sex the model reaches 80.1%. Always answering “died”, our <Concept id="modello-di-riferimento">baseline</Concept>, gives 61.8%. With the lifeboat it rises to 97.6%, with 32 mistakes in all.
+
+The validation is done properly, and the number is useless. If you know who got into a lifeboat, the ship has already sunk, and the answer is all but written. It is a <Concept id="fuga-di-dati">data leak</Concept>. In the lesson <LessonTitle id="valutare-un-modello" /> it came through the test rows, here it comes through a column.
+
+There is a single question to ask of each column: when I have to answer, will this value already be there?
+
+A high score is a clue, but a leak does not always raise it. By itself, the column `body` gives 61.8%, like the baseline. And yet the 121 passengers who have a number all died.
+
+<Exercise
+  id="column" kind="choice"
+  options={[
+    { id: "age", text: "Age", why: "It is known on arrival, before any diagnosis." },
+    { id: "fever", text: "The temperature measured on arrival", why: "It is measured before the answer: it is a legitimate clue." },
+    { id: "drug", text: "The antibiotic given during the stay", right: true },
+  ]}
+>
+A model has to say, as soon as a patient reaches the hospital, whether they have pneumonia. Which column should be removed?
+
+  <p slot="explain">The antibiotic is chosen by a doctor who has already made the diagnosis. In the old data it is there for everybody, when a new patient arrives it is not.</p>
+</Exercise>
+
+The data are “titanic3”. The source, in the words it asks to be credited with: Data obtained from http://hbiostat.org/data courtesy of the Vanderbilt University Department of Biostatistics.
+
+## A validation that lies
+
+The last deception we prepare ourselves, without noticing. The data are 50 rows and 2000 columns of random numbers. The labels are drawn by chance too: there is nothing to learn, and no model can be right more than every other time.
+
+With so many columns it is natural to keep the 20 that best separate the two labels, and then do the cross-validation.
+
+<Demo id="rumore" title="Learning from nothing">
+In each round 10 rows judge and 40 teach. The crosses are the mistakes. Above, the 20 columns were chosen once only, by looking at all 50 rows. Below, they are chosen again in each round, by looking only at the 40 that teach.
+</Demo>
+
+Above, the model gets 3 rows out of 50 wrong, 6%. Below, it gets 26 wrong, 52%. It is not a lucky draw: with 200 different seeds the means are 5.3% and 50.0%.
+
+Among 2000 columns of noise, some happen to separate these very 50 rows well. If you choose them by looking at all the rows, the choice already contains the ones that will act as judges. This holds for everything that learns from the data: choosing the columns, computing a mean to fill the gaps, turning a knob. It has to be done again inside each round.
+
+<Exercise id="same" kind="goal" demo="rumore" goal="same">
+Change the number of columns until the two ways give the same error.
+
+  <p slot="explain">With 20 columns, 20 are kept: there is nothing to choose, and 24 mistakes out of 50 tell the truth. The more columns there are to choose from, the more the choice made beforehand misleads.</p>
+</Exercise>
+
+Here is the code, the same that moves the demo. The first function prepares the noise: `draw` gives a random number between 0 and 1, a different one at each call.
+
+<CodePanel
+  demo="rumore" title="Fifty rows of noise" source={model} region="noise"
+  params={[
+    { name: "columns", min: 20, max: 3000, whole: true, label: "How many columns", hint: "columns takes a whole number between 20 and 3000." },
+    { name: "seed", min: 1, max: 9999, whole: true, label: "Seed of the draw", hint: "seed takes a whole number between 1 and 9999." },
+  ]}
+/>
+
+The second looks at one column. It takes the mean of the values in the rows with label 0 and in those with label 1. `gap` is how far apart the two means are, `middle` is the point halfway.
+
+<CodePanel demo="rumore" title="How well a column separates" source={model} region="compare" />
+
+The third puts the columns in order, from the widest gap to the narrowest, and keeps the first ones. `Math.abs` removes the sign.
+
+<CodePanel demo="rumore" title="Choosing the columns" source={model} region="choose" />
+
+The fourth is the model. Each column gives points to answer 1 or to answer 0, according to which side of `middle` the value is on. The columns with a large `gap` count more. The function says, row by row, whether the answer is wrong.
+
+<CodePanel demo="rumore" title="The wrong answers" source={model} region="answers" />
+
+The last one goes through the five rounds. The whole difference between the two ways is where `choose` is called: with `rows`, all the rows, or with `seen`, the ones that teach.
+
+<CodePanel
+  demo="rumore" title="The two ways" source={model} region="rounds"
+  params={[{ name: "keep", min: 1, max: 100, whole: true, label: "How many columns to keep", hint: "keep takes a whole number between 1 and 100." }]}
+/>
+
+Three more leaks come from the way the rows are split.
+
+- The same person on both sides: the model recognises them, instead of understanding the illness. Split the people, not the rows.
+- The future teaching the past: if you shuffle the days, the model predicts Tuesday knowing how Wednesday went. Learn from before and judge on after.
+- Copies: a repeated row ends up both among those that teach and among those that judge. Remove them before splitting.
+
+## A shortcut that would have done harm
+
+Sometimes the data are complete, the validation is right, and the model still learns the wrong thing.
+
+In the 1990s an American project wanted to predict which pneumonia patients were at risk of dying, so as to treat the others at home. A rule-based system learned this: people with asthma are at lower risk. The story is told in a 2015 paper by Caruana and others.
+
+In the data it was true. Patients with asthma were usually sent straight to intensive care, and the treatment was so effective that fewer of them died than of the others. The model did not see the cause, it saw only the result. Used to decide whom to send home, it would have taken care away from those who needed it most.
+
+They noticed because the rules could be read. The project’s neural networks were more accurate, and had certainly learned the same thing, but it did not show. For this reason they were not used with patients.
+
+Data describe the world as it was under the decisions of the time. If the model is meant to change those decisions, a <Concept id="correlazione">correlation</Concept> is not enough.
+
+## Which check for which doubt
+
+| The question | The deception | What to do |
+| --- | --- | --- |
+| Who is not in the data, and why? | Selection, survivors | Compare the sample with what is known of everybody; look for who is missing |
+| Does the result hold, one group at a time? | Simpson | Split by what comes before the cause |
+| Will this value be there when I have to answer? | A column that comes later | Write next to each column when it is known |
+| Did the judges help to choose? | Choice made outside the rounds | Redo every choice inside each round |
+| Do two rows speak of the same thing? | Repeated people, time, copies | Split by person or by date |
+| What was being done when the data were born? | Hidden treatments and decisions | Ask those who collected them |
+
+Now three invented cases. For each, choose the question to ask first.
+
+<Exercise
+  id="app" kind="choice"
+  options={[
+    { id: "many", text: "How many people are there?", why: "More people remove the noise. The bias stays." },
+    { id: "left", text: "Who stopped before a year, and how were they doing?", right: true },
+    { id: "groups", text: "Does the result hold for men and women separately?", why: "It is a good question, but it comes later: even split like this, there are only those who stayed." },
+  ]}
+>
+A running app writes: “People who have used it for a year run 20% more than when they started”.
+
+  <p slot="explain">Those who were not improving stopped, and are no longer in the mean. It is survivorship bias: perhaps the app helps, but you cannot tell from this.</p>
+</Exercise>
+
+<Exercise
+  id="scans" kind="choice"
+  options={[
+    { id: "rows", text: "Why not use more X-rays?", why: "More X-rays of the same patients change nothing: the model would go on recognising them." },
+    { id: "when", text: "Was the time of the X-ray already known?", why: "It was: every X-ray has its date. The problem is who is in the two halves." },
+    { id: "person", text: "Is the same patient in both the training and the test data?", right: true },
+  ]}
+>
+1000 X-rays of 200 patients, split by chance between training and test. The model recognises the illness 96 times out of 100.
+
+  <p slot="explain">With 5 X-rays each, almost every patient in the test is in the training data too. The model can recognise the person and repeat their diagnosis. Split the patients.</p>
+</Exercise>
+
+<Exercise
+  id="power" kind="choice"
+  options={[
+    { id: "after", text: "Did the model learn from days that come after the ones it predicts?", right: true },
+    { id: "who", text: "Which days are missing from the list?", why: "Here they are all there. The deception is in the way they are split." },
+    { id: "cause", text: "Does the cold raise consumption, or is it a coincidence?", why: "You need not know that to predict. First check whether the number can be believed." },
+  ]}
+>
+A model predicts tomorrow’s electricity consumption. On three years of data, with the days shuffled and split by chance, it is off by 2%.
+
+  <p slot="explain">After shuffling, to predict a Tuesday it has already seen the Monday and the Wednesday. Tomorrow it will not have the day after. Learn from the first two years and judge on the third.</p>
+</Exercise>
+
+## Costs and limits
+
+Here the method is the series of checks.
+
+<Sheet>
+
+| Entry | Checks on the data |
+| --- | --- |
+| Assumptions | It is known how the data were born: who collected them, when, choosing whom |
+| Goal | A measured error that resembles the one the model will make in use |
+| Time | Redoing the choice of columns in every round costs <Concept id="notazione-o">O(rounds × rows × columns)</Concept>. Here 5 × 40 × 2000 = 400,000 numbers read, against 100,000 for the choice made once |
+| Memory | The table: O(rows × columns), that is 50 × 2000 = 100,000 numbers. The two ways take the same space |
+| Guarantees | None on the bias of the collection. If the test rows are really new, the measured error is right on average |
+
+<Fragment slot="for">
+
+- Almost all of them are questions: they are asked before training, with no calculation.
+- Choosing inside the rounds uncovers the leak even where nobody suspected it: here the error goes from 6% to 52%.
+- Splitting by person or by date costs one line of code.
+
+</Fragment>
+<Fragment slot="against">
+
+- A new sample costs far more than a calculation: halving the noise takes four times the people.
+- The score after the checks is usually lower, and has to be explained to those who had seen the first one.
+- Some answers are not in the table. You have to find whoever filled it in.
+
+</Fragment>
+<Fragment slot="fails">
+
+- Those missing have left no trace: the data look in order, and no calculation notices. It takes an outside source, like the 1937 survey.
+- A column gives the answer away but does not raise the score, like `body`: you will not find it by looking at the numbers alone. Ask when it was written.
+- The split is by a consequence: the real effect disappears. First draw what causes what.
+- Many ways of splitting are tried and the one that pleases is kept: that is once more a choice made on the data. Decide the groups beforehand.
+
+</Fragment>
+</Sheet>
+
+## In practice
+
+<InPractice checked="2026-12-25">
+
+<Library name="Sex Bias in Graduate Admissions: Data from Berkeley" url="https://doi.org/10.1126/science.187.4175.398" kind="founding" task="The Berkeley case. Peter Bickel, Eugene Hammel and William O’Connell, 1975.">
+
+The study looks at all the departments. Taking into account where people apply, it finds a small difference in favour of women.
+
+</Library>
+
+<Library name="Abraham Wald’s Work on Aircraft Survivability" url="https://doi.org/10.1080/01621459.1984.10478038" kind="founding" task="Wald’s memoranda on aircraft, explained and worked out again. Marc Mangel and Francisco Samaniego, 1984.">
+
+The original memoranda stayed out of the journals for a long time. The article redoes the calculations on an example, and there too the most vulnerable part is the engines.
+
+</Library>
+
+<Library name="Selection bias in gene extraction on the basis of microarray gene-expression data" url="https://doi.org/10.1073/pnas.102102699" kind="founding" task="Choosing the columns outside the validation, in medicine. Christophe Ambroise and Geoffrey McLachlan, 2002.">
+
+With a few genes, some studies found almost no error. With the choice redone inside the rounds, on two published data sets, the error is no longer zero.
+
+</Library>
+
+<Library name="scikit-learn" url="https://scikit-learn.org/stable/common_pitfalls.html" kind="today" status="active" version="1.10" task="Keeping choice and model together, and splitting the rows the right way.">
+
+A <Concept id="pipeline">`Pipeline`</Concept> redoes every step inside each round. `GroupKFold` keeps a person on one side only, `TimeSeriesSplit` always judges on what comes after.
+
+</Library>
+
+The same experiment in Python, with other random numbers. In addition, 25 people with 4 rows each: here too the labels are drawn by chance.
+
+```python
+import numpy as np
+from sklearn.feature_selection import SelectKBest, f_classif
+from sklearn.model_selection import GroupKFold, StratifiedKFold, cross_val_score
+from sklearn.neighbors import KNeighborsClassifier, NearestCentroid
+from sklearn.pipeline import make_pipeline
+
+rng = np.random.default_rng(1)
+X, y = rng.normal(size=(50, 2000)), rng.integers(0, 2, 50)
+choose, model = SelectKBest(f_classif, k=20), NearestCentroid()
+
+before = cross_val_score(model, choose.fit_transform(X, y), y, cv=5)
+inside = cross_val_score(make_pipeline(choose, model), X, y, cv=5)
+print(before.mean().round(2), inside.mean().round(2))    # 0.98 0.58
+
+person = np.repeat(np.arange(25), 4)
+X = rng.normal(size=(25, 10))[person] + rng.normal(scale=0.3, size=(100, 10))
+y = rng.integers(0, 2, 25)[person]
+near = KNeighborsClassifier(1)
+mixed = cross_val_score(near, X, y, cv=StratifiedKFold(5, shuffle=True, random_state=1))
+apart = cross_val_score(near, X, y, groups=person, cv=GroupKFold(5))
+print(mixed.mean().round(2), apart.mean().round(2))      # 1.0 0.6
+```
+
+The code does not run in this page. We ran it on 25 December 2026 with scikit-learn 1.10.0, NumPy 2.5.5 and Python 3.13. The numbers are shares of right answers. The first of each pair is the deception: 98% and 100%, where the truth is 50%. The second ones, 58% and 60%, waver around 50% because the rows are few.
+
+It is not a beginner’s mistake. In 2023 Kapoor and Narayanan gathered the reviews already published in 17 scientific fields, from medicine to political science: data leakage affected 294 papers. They warn that this is a minimum. In a case they worked out again, the prediction of civil wars, once the leaks were removed the complex models did not do much better than a <Concept id="regressione-logistica">logistic regression</Concept>.
+
+</InPractice>
+
+## Where it comes from, where it leads
+
+In <LessonTitle id="valutare-un-modello" /> you learned to judge a model on rows it has not seen. Here you have seen that this may not be enough, if those rows do not resemble the world or have already helped to choose. In <LessonTitle id="preparare-i-dati" /> the same rules hold for filling the gaps and changing the scale: the numbers are learned only from the rows that teach.
+
+### How the method evolves
+
+The checks of this lesson come back in every course. With the methods that choose by themselves among many columns, such as the <LessonTitle id="foresta-casuale" />, a column that comes from the future can often be recognised because it is by far the most important. And a language model that has read the questions of an exam during training falls for the last deception: the judge has already taught.

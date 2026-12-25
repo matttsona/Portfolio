@@ -72,8 +72,10 @@ export interface Flight {
   back: boolean;
 }
 export const PLANES = 200;
+/** The draw of the lesson: one that gives about as many planes back as they are on average (139). */
+const FLIGHT_SEED = 5;
 /** 200 planes, each with 0 to 5 hits anywhere on it. The part with armour stops them. The same hits, whatever the armour. */
-export function fly(armour: Part | "none", seed = 1): Flight[] {
+export function fly(armour: Part | "none", seed = FLIGHT_SEED): Flight[] {
   const draw = dice(seed);
   return Array.from({ length: PLANES }, () => {
     const hits: Hit[] = [], count = Math.floor(draw() * 6);

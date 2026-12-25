@@ -31,7 +31,7 @@ export default defineDemo({
         if (list === "phone") plot.region({ x0: middle, x1: truth }, { level: 0.125, symbol: "b" });
         plot.line([{ x: truth, y: 0 }, { x: truth, y: rows }], { dashed: true });
         const places = pile(shares, (MARK + 1) / plot.distanceX(0, 1));
-        plot.points(shares.map((x, i) => ({ x, y: places[i] + 0.7 })), { size: MARK, packed: true, symbol: "r" });
+        plot.points(shares.map((x, i) => ({ x, y: places[i] + 0.7 })), { size: MARK, packed: true });
         plot.text(t("truth"), { x: truth, y: rows }, { align: "left", dy: -8 });
         if (list === "phone") plot.text(t("bias"), { x: middle, y: rows }, { align: "right", dy: -8, symbol: "b" });
       },
