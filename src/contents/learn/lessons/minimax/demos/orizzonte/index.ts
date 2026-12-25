@@ -6,7 +6,9 @@ import { TRAP } from "../../samples";
 import { createGrid, markText } from "../../view";
 
 const DEEPEST = 7, grid = gridOf(TRAP), weights = { two: 1, three: 5, centre: 1 };
-const marks = Array.from({ length: DEEPEST }, (_, i) => valuesOf(grid, 1, i + 1, weights));
+const known: ReturnType<typeof valuesOf>[] = [];
+/** The seven values at a depth: worked out when it is asked for, once. */
+const marksAt = (depth: number) => (known[depth] ??= valuesOf(grid, 1, depth, weights));
 
 export default defineDemo({
   initial: { depth: 4 },
@@ -24,7 +26,7 @@ export default defineDemo({
     const { store, t } = context, board = createGrid(context, t("board")), depth = createSlider(context, "depth", { label: t("depth"), min: 1, max: DEEPEST });
     root.append(board.element, depth.element);
     return () => {
-      const values = marks[store.get().depth - 1], written = values.map((value) => markText(context, value, { win: t("win"), lose: t("lose") }));
+      const values = marksAt(store.get().depth), written = values.map((value) => markText(context, value, { win: t("win"), lose: t("lose") }));
       depth.update();
       board.update({
         grid, marks: written, chosen: pick(values, 1),
@@ -33,7 +35,7 @@ export default defineDemo({
     };
   },
   say({ store, t }) {
-    const { depth } = store.get(), values = marks[depth - 1];
+    const { depth } = store.get(), values = marksAt(depth);
     const lost = Array.from({ length: COLUMNS }, (_, column) => column + 1).filter((i) => values[i - 1] !== null && values[i - 1]! <= -WIN);
     return t(depth === 1 ? "sayOne" : "say", { depth, i: pick(values, 1) + 1, lost: lost.length ? t("seen", { list: lost.join(", ") }) : t("none") });
   },

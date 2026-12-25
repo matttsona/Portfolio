@@ -7,7 +7,7 @@ short:
 summary:
   it: "Scegliere una mossa pensando alla risposta dell’altro, e saltare i calcoli che non possono cambiare niente."
   en: "Choosing a move by thinking of the other’s reply, and skipping the calculations that cannot change anything."
-status: draft
+status: published
 version: 1
 minutes: 40
 explains:

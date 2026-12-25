@@ -56,9 +56,12 @@ intro:
         ricerca:
           it: "Da Dijkstra ad A*: esplorare prima le strade che promettono di più, e trovare comunque la più corta."
           en: "From Dijkstra to A*: exploring first the ways that promise most, and still finding the shortest."
+        minimax:
+          it: "Quando a ogni mossa risponde un avversario: scegliere la migliore, e saltare i calcoli che non possono cambiarla."
+          en: "When an opponent answers every move: choosing the best one, and skipping the calculations that cannot change it."
   later:
-    it: "Arriveranno anche i giochi contro un avversario e i problemi con tanti vincoli, come il sudoku."
-    en: "Games against an opponent and problems with many constraints, such as sudoku, are on their way too."
+    it: "Arriveranno anche i problemi con tanti vincoli, come il sudoku."
+    en: "Problems with many constraints, such as sudoku, are on their way too."
   start:
     it: "Dalla prima lezione. Se non l’hai già fatto, leggi prima «Che cos’è un modello», nei Fondamenti: serve per vedere la differenza fra imparare una regola e riceverla."
     en: "From the first lesson. If you have not done so yet, read “What a model is” in the Foundations first: it helps to see the difference between learning a rule and being given one."

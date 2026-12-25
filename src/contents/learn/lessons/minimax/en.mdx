@@ -1,7 +1,7 @@
 import model from "./model.ts?raw";
 import four from "./four.ts?raw";
 
-On the map, the road stood still and waited for you. In a game it does not: every move of yours is answered by somebody who wants you to lose. How do you choose a move, when you alone do not decide what comes next?
+On the map, the road stood still and waited. In a game it does not: every move of yours is answered by somebody who wants you to lose. How do you choose a move, when you alone do not decide what comes next?
 
 ## Try it by hand
 
@@ -54,7 +54,7 @@ The rule is called <Term id="minimax">minimax</Term>: the maximum when it is you
     { symbol: "result", sign: "r(s)", text: "the result of a finished game. In noughts and crosses: 1, 0 or −1" },
   ]}
 >
-  <math display="block"><mrow data-symbol="value"><mi>V</mi><mo>(</mo><mi>s</mi><mo>)</mo></mrow><mo>=</mo><mrow><mo stretchy="true">{"{"}</mo><mtable columnalign="left left"><mtr><mtd><mrow data-symbol="result"><mi>r</mi><mo>(</mo><mi>s</mi><mo>)</mo></mrow></mtd><mtd><mtext>if the game is over</mtext></mtd></mtr><mtr><mtd><munder><mi>max</mi><mrow data-symbol="after"><mi>s′</mi></mrow></munder><mi>V</mi><mo>(</mo><mi>s′</mi><mo>)</mo></mtd><mtd><mtext>on your turn</mtext></mtd></mtr><mtr><mtd><munder><mi>min</mi><mrow data-symbol="after"><mi>s′</mi></mrow></munder><mi>V</mi><mo>(</mo><mi>s′</mi><mo>)</mo></mtd><mtd><mtext>on the other’s turn</mtext></mtd></mtr></mtable></mrow></math>
+  <math display="block" style="font-size: min(1em, 4.6vw)"><mrow data-symbol="value"><mi>V</mi><mo>(</mo><mi>s</mi><mo>)</mo></mrow><mo>=</mo><mrow><mo stretchy="true">{"{"}</mo><mtable columnalign="left left"><mtr><mtd><mrow data-symbol="result"><mi>r</mi><mo>(</mo><mi>s</mi><mo>)</mo></mrow></mtd><mtd><mtext>game over</mtext></mtd></mtr><mtr><mtd><munder><mi>max</mi><mrow data-symbol="after"><mi>s′</mi></mrow></munder><mi>V</mi><mo>(</mo><mi>s′</mi><mo>)</mo></mtd><mtd><mtext>your turn</mtext></mtd></mtr><mtr><mtd><munder><mi>min</mi><mrow data-symbol="after"><mi>s′</mi></mrow></munder><mi>V</mi><mo>(</mo><mi>s′</mi><mo>)</mo></mtd><mtd><mtext>the other’s</mtext></mtd></mtr></mtable></mrow></math>
 </Formula>
 
 The definition calls on itself: to know what `s` is worth, you need the values of what comes after. It is a <Concept id="ricorsione">recursion</Concept>, and it ends because every move fills a square.
@@ -75,7 +75,7 @@ In TypeScript the board is a list of nine numbers, starting from the top left sq
 - The last choice reads: if `turn` is 1 take the maximum, otherwise the minimum.
 
 <Demo id="finale" title="Your turn, three squares to go">
-Go forward one step at a time. The function is looking at the board with the thick frame, the heavier symbol is the last move. Under each board its value appears, as soon as it is known.
+Go forward one step at a time. The function is looking at the board with the thick frame, the heavier symbol is the last move. Each board’s value appears under it, as soon as it is known.
 </Demo>
 
 Only one of the three moves wins, the one at the bottom left: it stops the other and opens two rows at once, which cannot both be closed. The other two are worth −1, even though some games after them are won: the other does not choose those.
@@ -90,7 +90,7 @@ Only one of the three moves wins, the one at the bottom left: it stops the other
 >
 Minimax says that your move is worth 0, a draw. Then the other does not reply in the best way. What can happen?
 
-  <p slot="explain">The value is a guarantee: it is the least you get against anybody, if you always play the move it points to. Against somebody who makes mistakes you may get more, never less.</p>
+  <p slot="explain">The value is a guarantee: the least you get against anybody, if you always play the move it points to. Against mistakes you may get more, never less.</p>
 </Exercise>
 
 ## How many games there are
@@ -127,7 +127,7 @@ To do this every time, just carry two numbers on the way down:
 At the start nobody has anything in hand: α is −∞, lower than any number, and β is ∞, higher than any number. When α reaches or passes β, the rest of the position is skipped. This is <Term id="potatura-alfa-beta">alpha-beta pruning</Term>.
 
 <Demo id="tagli" title="With α and β in hand">
-These are the eight endings of before. Follow the two numbers at the top: they go down with the search, and change when it comes back up. The dashed branches are the ones skipped.
+The same eight endings. Follow the two numbers at the top: they go down with the search, and change when it comes back up. The dashed branches are skipped.
 </Demo>
 
 Five endings out of eight, and the same 5 at the top. The two cuts are of different kinds. The ending worth 2 is skipped in a position of yours: there you already have an 8, and the other, who has a 5 higher up, will not let you get there. The branch with 9 and 6 is skipped in a position of the other’s: there you can be left with 4, and you already have 5.
@@ -167,7 +167,7 @@ The cut in your own positions is the same reasoning in a mirror, with β. With �
 It went well before: where a cut was possible, the good branch came first. Here is the same tree, with every pair of branches swapped.
 
 <Demo id="ordine" title="Put the branches in order" manual>
-Touch a position to swap its two branches, with everything under them. Here the values are already written in, to help you. The dashed endings are the ones skipped.
+Touch a position to swap its two branches, with everything under them. Here the values are already written in, to help you. The dashed endings are skipped.
 </Demo>
 
 <Exercise id="five" kind="goal" demo="ordine" goal="five">
@@ -188,7 +188,7 @@ The most that can be saved was worked out by Donald Knuth and Ronald Moore in 19
     { symbol: "half", sign: "⌈m/2⌉, ⌊m/2⌋", text: "half of m, rounded up and rounded down. With m = 3 they are 2 and 1" },
   ]}
 >
-  <math display="block"><mi data-symbol="leaves">N</mi><mo>=</mo><msup><mi data-symbol="moves">b</mi><mrow data-symbol="half"><mo>⌈</mo><mi>m</mi><mo>/</mo><mn>2</mn><mo>⌉</mo></mrow></msup><mo>+</mo><msup><mi data-symbol="moves">b</mi><mrow data-symbol="half"><mo>⌊</mo><mi>m</mi><mo>/</mo><mn>2</mn><mo>⌋</mo></mrow></msup><mo>−</mo><mn>1</mn></math>
+  <math display="block" style="font-size: min(1em, 5.8vw)"><mi data-symbol="leaves">N</mi><mo>=</mo><msup><mi data-symbol="moves">b</mi><mrow data-symbol="half"><mo>⌈</mo><mi>m</mi><mo>/</mo><mn>2</mn><mo>⌉</mo></mrow></msup><mo>+</mo><msup><mi data-symbol="moves">b</mi><mrow data-symbol="half"><mo>⌊</mo><mi>m</mi><mo>/</mo><mn>2</mn><mo>⌋</mo></mrow></msup><mo>−</mo><mn>1</mn></math>
 </Formula>
 
 For our tree b = 2 and m = 3: 2 × 2 + 2 − 1 = 5. With 35 moves a turn, as in chess, looking 4 moves ahead without cuts costs 1,500,625 endings. With cuts and the best order, 3,001,249 are enough to look 8 ahead. Twice the depth for twice the work.
@@ -238,7 +238,7 @@ We made up our own mark. Any group of four cells in line we call a four: the boa
 A high mark is good for you. So the machine looks for the lowest. A win is worth more than any mark, and is worth more if it comes sooner.
 
 <Demo id="forza4" title="Connect four against the machine" manual>
-Touch a column to drop your disc. The marks that the machine gave to its own moves stay under the columns. The table works out the present mark again.
+Touch a column to drop your disc. The marks the machine gave its own moves stay under the columns. The table works out the present mark again.
 </Demo>
 
 <Exercise id="win" kind="goal" demo="forza4" goal="win">
@@ -268,7 +268,7 @@ Change the depth. Under each column is the mark, or how it ends, if that can be 
 <Exercise id="sees" kind="goal" demo="orizzonte" goal="sees">
 Find the first depth at which the machine sees that column 4 loses.
 
-  <p slot="explain">It is 6. At 4 it sees five columns as lost, but not the 4. The reason: by playing 4 you threaten to win in 5, and the other has to close it at once. That is two more moves: the defeat goes from the fourth move to the sixth, where it cannot be seen at depths 4 and 5. Then it comes all the same.</p>
+  <p slot="explain">It is 6. At 4 it sees five columns as lost, but not the 4. The reason: by playing 4 you threaten to win in 5, and the other has to close it at once. That is two more moves: the defeat goes from the fourth to the sixth, out of sight at depths 4 and 5. Then it comes all the same.</p>
 </Exercise>
 
 This is the <Term id="effetto-orizzonte">horizon effect</Term>, which Hans Berliner named in 1973: a move that puts the damage off looks like a move that avoids it. At depths 2 and 3 the machine was already advising column 3, the only one that holds even looking 12 moves ahead. But that was chance: it had seen nothing. Looking further ahead usually helps, but not at every step.
@@ -330,9 +330,9 @@ In a game a die is rolled before every move. Does minimax work as it is?
 
 <Fragment slot="for">
 
-- No examples to learn from are needed: the rules of the game are enough, and a mark in order to stop earlier.
+- No examples are needed: the rules of the game are enough, plus a mark to stop earlier.
 - Alpha-beta gives the same value as minimax: a saving that costs nothing in quality.
-- Every choice can be checked: there is a sequence of moves and replies that explains it.
+- Every choice can be checked: a sequence of moves and replies explains it.
 
 </Fragment>
 <Fragment slot="against">
@@ -346,8 +346,8 @@ In a game a die is rolled before every move. Does minimax work as it is?
 
 - The damage comes just after the last move looked at: at depth 4 it advises column 4, which loses. Look further ahead in the positions with an open threat.
 - Too many moves a turn: in Go, with 250, four moves ahead are almost 4 billion endings. Only some of the branches are looked at, as Monte Carlo search does.
-- Hidden cards: you do not know which position you are in, and the maximum and the minimum are worked out on one definite position. It takes methods that reason about all the possible hands.
-- Three players: those who are not you do not necessarily play against you, and “the lowest for you” is no longer their choice. It takes a score for each of them.
+- Hidden cards: you do not know which position you are in, and the maximum and the minimum need one definite position. It takes methods that reason about all the possible hands.
+- Three players: the others do not necessarily play against you, and “the lowest for you” is no longer their choice. It takes a score for each.
 
 </Fragment>
 </Sheet>

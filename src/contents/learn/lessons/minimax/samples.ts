@@ -62,7 +62,7 @@ export function follow(board: Board): { places: Place[]; told: Told[]; ends: num
 /** The points at the bottom of the small tree: two choices of the reader's around one of the other's. */
 export const POINTS = [3, 5, 8, 2, 1, 4, 9, 6];
 /** The same branches, each pair the wrong way round. */
-export const BADLY = [9, 6, 1, 4, 8, 2, 3, 5];
+export const BADLY = [6, 9, 4, 1, 2, 8, 5, 3];
 /** Its positions are numbered as in a list: 1 on top, 2n and 2n + 1 under n, from 8 the bottom. */
 export const FIRST_END = 8;
 export const isYours = (node: number) => node === 1 || (node >= 4 && node < FIRST_END);
