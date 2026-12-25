@@ -1,10 +1,15 @@
 title:
   it: "Dati che ingannano: campioni distorti e fuga di dati"
   en: "Data that mislead: biased samples and data leakage"
+short:
+  it: Dati che ingannano
+  en: Data that mislead
 summary:
   it: "Un modello può sembrare perfetto perché i dati raccontano una storia sbagliata. Come accorgersene prima degli altri."
   en: "A model can look perfect because the data tell the wrong story. How to notice before others do."
-status: planned
+status: published
+version: 1
+minutes: 40
 explains:
   - distorsione-di-selezione
   - distorsione-del-sopravvissuto
@@ -12,3 +17,49 @@ explains:
 needs:
   - valutare-un-modello
   - probabilita-e-bayes
+sources:
+  - title: "Roosevelt Predicted to Win: Revisiting the 1936 Literary Digest Poll (Lohr, Brick, 2017)"
+    url: https://doi.org/10.1515/spp-2016-0006
+    kind: paper
+    checked: 2026-12-25
+  - title: "Why the 1936 Literary Digest Poll Failed (Squire, 1988)"
+    url: https://doi.org/10.1086/269085
+    kind: paper
+    checked: 2026-12-25
+  - title: "“President” Landon and the 1936 Literary Digest Poll (Lusinchi, 2012)"
+    url: https://doi.org/10.1017/S014555320001035X
+    kind: paper
+    checked: 2026-12-25
+  - title: "Abraham Wald’s Work on Aircraft Survivability (Mangel, Samaniego, 1984)"
+    url: https://doi.org/10.1080/01621459.1984.10478038
+    kind: paper
+    checked: 2026-12-25
+  - title: "Sex Bias in Graduate Admissions: Data from Berkeley (Bickel, Hammel, O’Connell, 1975)"
+    url: https://doi.org/10.1126/science.187.4175.398
+    kind: paper
+    checked: 2026-12-25
+  - title: "Student Admissions at UC Berkeley, R datasets"
+    url: https://stat.ethz.ch/R-manual/R-devel/library/datasets/html/UCBAdmissions.html
+    kind: dataset
+    checked: 2026-12-25
+  - title: "titanic3, Vanderbilt Biostatistics Datasets (Thomas Cason, Frank E. Harrell Jr.)"
+    url: https://hbiostat.org/data/
+    kind: dataset
+    checked: 2026-12-25
+  - title: "Selection bias in gene extraction on the basis of microarray gene-expression data (Ambroise, McLachlan, 2002)"
+    url: https://doi.org/10.1073/pnas.102102699
+    kind: paper
+    checked: 2026-12-25
+  - title: "Intelligible Models for HealthCare: Predicting Pneumonia Risk and Hospital 30-day Readmission (Caruana and others, 2015)"
+    url: https://doi.org/10.1145/2783258.2788613
+    kind: paper
+    checked: 2026-12-25
+  - title: "Leakage and the reproducibility crisis in machine-learning-based science (Kapoor, Narayanan, 2023)"
+    url: https://doi.org/10.1016/j.patter.2023.100804
+    kind: paper
+    checked: 2026-12-25
+  - title: "Common pitfalls and recommended practices, scikit-learn 1.10.0 User Guide"
+    url: https://scikit-learn.org/stable/common_pitfalls.html
+    kind: docs
+    checked: 2026-12-25
+checked: 2026-12-25

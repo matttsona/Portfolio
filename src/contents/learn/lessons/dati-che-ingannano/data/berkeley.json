@@ -1,0 +1,14 @@
+{
+  "source": "https://stat.ethz.ch/R-manual/R-devel/library/datasets/html/UCBAdmissions.html",
+  "licence": "R datasets package, GPL-2 | GPL-3; the counts are facts published in Bickel, Hammel, O'Connell, Science 187 (1975), 398-404",
+  "checked": "2026-12-25",
+  "kept": "applications to the six largest departments of the graduate school at Berkeley, autumn 1973: for each department men who applied and were admitted, women who applied and were admitted",
+  "departments": [
+    ["A", 825, 512, 108, 89],
+    ["B", 560, 353, 25, 17],
+    ["C", 325, 120, 593, 202],
+    ["D", 417, 138, 375, 131],
+    ["E", 191, 53, 393, 94],
+    ["F", 373, 22, 341, 24]
+  ]
+}
