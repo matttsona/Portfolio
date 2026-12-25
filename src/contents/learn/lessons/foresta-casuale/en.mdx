@@ -81,6 +81,7 @@ Try with 3 people and 3 draws. What is the probability that one of them never co
 </Exercise>
 
 <Formula
+  name="Probability of being left out of the bootstrap"
   words="The probability of being left out is that of not coming out in one draw, multiplied by itself as many times as there are draws."
   legend={[
     { symbol: "P", sign: "P", text: "the probability that a given person never comes out" },
@@ -142,6 +143,7 @@ A new passenger goes down all the trees, one by one. Each tree gives its answer,
 A sum is enough to count the votes. Whoever says “survived” is worth +1, whoever says “died” is worth −1. If the sum ends up above zero, there are more of the former.
 
 <Formula
+  name="Vote of a random forest"
   words="S is the sum of the votes of all the trees. If it is greater than zero, the forest answers “survived”; otherwise “died”."
   legend={[
     { symbol: "S", sign: "S", text: "the sum of the votes" },
@@ -352,6 +354,42 @@ The pruned tree needed the 261 people of the validation set to decide what to cu
 We tried it, with the same limit of 5 questions: on the test it makes 40 errors instead of 38. More data did not help here. We report it all the same, because showing only the trials that worked is a way of misleading.
 
 </Deepen>
+
+## Costs and limits
+
+<Sheet>
+
+| Entry | Random forest |
+| --- | --- |
+| Assumptions | That of a tree, and one more: the trees go wrong in different places. The errors they all make together are not removed by the vote |
+| Goal | At each node, the highest gain among a few features drawn at random. The forest as a whole has no cost to bring down |
+| Time | Many trees, which can all grow at once on several processors, because none waits for the others. At each level: <Concept id="notazione-o">O(trees × features per node × rows × log rows)</Concept>. Here a node looks at 2 out of 4, and a hundred trees cost about as much as 50 whole trees. An answer goes through all of them: 800 questions on average, against the 8.7 of a single tree |
+| Memory | The nodes of all the trees: O(trees × rows). Here there are 21,696, against the 299 of the whole tree. With the limit of 5 questions in a row they go down to 4830 |
+| Guarantees | As trees are added the error settles on a value, instead of climbing back up: Breiman proves it in 2001. How low that value is, nobody promises |
+| Hyperparameters | How many trees, how many features per node, how deep. The out-of-bag error can judge them |
+
+<Fragment slot="for">
+
+- It judges itself: with the out-of-bag error there is no need to put more data aside for validation.
+- It is steadier than a tree. Without one person in ten, 7.3 answers changed instead of 13.1.
+- It copes with tens or hundreds of columns, each holding a small piece of information, without having to choose them first.
+
+</Fragment>
+<Fragment slot="against">
+
+- Behind every answer there are a hundred paths, and no single one is enough to explain it.
+- Twice the trees means twice the memory and twice the wait for every answer. After the first few, the error hardly moves.
+- The importance worked out from the gains can mislead: a column of random numbers came out above sex.
+
+</Fragment>
+<Fragment slot="fails">
+
+- Whole trees and an odd case in the data: almost two trees in three have seen it, and they all remember it together. That is how the woman of 50 was given “died”, 63 votes to 37. Limit the depth, watching the out-of-bag error.
+- Few columns, and one that dominates: the trees are alike and the vote adds little. Here, on average, the forest ties with the pruned tree. Keep the tree, which can at least be read.
+- The same person on several rows: whoever is left out of a draw has a copy inside it, and the out-of-bag error promises too much. It is a <Concept id="fuga-di-dati">data leak</Concept>. Draw the people, not the rows.
+
+</Fragment>
+</Sheet>
 
 ## In practice
 

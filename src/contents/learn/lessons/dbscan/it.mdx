@@ -217,16 +217,42 @@ Dove useresti DBSCAN per primo?
   <p slot="explain">Posizioni su una mappa, forme allungate lungo le strade, molte corse isolate da lasciare fuori: è il suo caso. Con molte colonne torna invece la <Concept id="maledizione-della-dimensionalita">maledizione della dimensionalità</Concept>.</p>
 </Exercise>
 
-## Scheda tecnica
+## Costi e limiti
+
+<Sheet>
 
 | Voce | DBSCAN |
 | --- | --- |
 | Ipotesi | Un gruppo è una zona fitta, separata da zone rade. Tutti i gruppi sono fitti più o meno allo stesso modo: HDBSCAN toglie questa seconda ipotesi |
 | Obiettivo | Nessun totale da rendere piccolo: trova tutte le catene di punti centrali vicini fra loro |
-| Costo | Un elenco di vicini per ogni punto. Con poche colonne un indice li trova in fretta, nel caso peggiore si confrontano tutte le coppie |
+| Tempo | Per sapere chi c’è in ogni cerchio, il nostro codice misura tutte le distanze: <Concept id="notazione-o">O(punti × punti)</Concept>, cioè quattro volte tanto se i punti raddoppiano. Per i terremoti sono 1363 × 1363 = 1.857.769. Le librerie dividono lo spazio in zone e guardano solo quelle vicine: con poche colonne e un raggio adatto, il tempo cresce poco più dei punti |
+| Memoria | L’elenco dei vicini di ogni punto: O(punti × vicini). A 15 km ogni terremoto ne ha in media 15,6, lui compreso; a 40 km ne ha 47. Più largo è il cerchio, più l’elenco si allunga |
 | Garanzie | Si ferma sempre. L’ordine dei punti non cambia i gruppi, tranne per i punti di bordo contesi fra due |
 | Iperparametri | Il raggio e quanti punti deve contenere. Per HDBSCAN, la dimensione minima di un gruppo |
-| Quando fallisce | Gruppi più e meno fitti insieme, ponti fitti fra due gruppi, molte colonne, misure su scale diverse |
+
+<Fragment slot="for">
+
+- Non chiede quanti gruppi ci sono. Ha trovato dieci gruppi di terremoti partendo solo dalle posizioni.
+- Segue qualunque forma, strisce e anelli compresi: il gruppo si allunga finché trova folla.
+- Lascia fuori chi è solo, 823 terremoti su 1363. E a volte i casi isolati, come una frode o un guasto, sono proprio quelli che cerchi.
+
+</Fragment>
+<Fragment slot="against">
+
+- Il raggio lo devi trovare tu, e decide tutto. A 15 km l’Appennino centrale è un gruppo di 250 scosse, a 40 km una catena di 474.
+- Un gruppo non ha un centro che lo riassuma. Per capire che cos’è bisogna guardare i suoi punti, come abbiamo fatto con le date.
+- I gruppi non restano fermi: un punto nuovo può fare da ponte e unirne due. Ogni tanto bisogna rifare tutto.
+
+</Fragment>
+<Fragment slot="fails">
+
+- Gruppi fitti e gruppi radi insieme: nessun raggio va bene per tutti. Si usa HDBSCAN, che li prova tutti.
+- Due gruppi che si toccano in una zona fitta: diventano uno solo. Si prova una <Concept id="mistura-di-gaussiane">mistura di gaussiane</Concept>, che sa descrivere anche gruppi sovrapposti.
+- Molte colonne: quasi tutti i punti sono lontani uguale, e nessun raggio separa il fitto dal rado. È la <Concept id="maledizione-della-dimensionalita">maledizione della dimensionalità</Concept>: si scelgono poche colonne che contano.
+- Misure su scale diverse, come gradi e chilometri: i cerchi diventano ovali. Prima si sceglie una <Concept id="scala-comune">scala comune</Concept>, poi il raggio.
+
+</Fragment>
+</Sheet>
 
 ## In pratica
 

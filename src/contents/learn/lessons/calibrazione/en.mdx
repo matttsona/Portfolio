@@ -62,6 +62,7 @@ The filter puts the messages in a good order: the higher the total, the more oft
 If the totals go too far from zero, it is enough to shorten them: to multiply them by a number smaller than 1. And if the curve is shifted to one side, it is enough to add a number. This is <Term id="scalatura-di-platt">Platt scaling</Term>, from the name of the person who proposed it, John Platt.
 
 <Formula
+  name="Platt scaling"
   words="The corrected probability is 1 divided by 1 plus e to the power of minus the new total. The new total is a times the filter’s total, plus b."
   legend={[
     { symbol: "p", sign: "p", text: "the corrected probability that it is spam" },
@@ -249,18 +250,44 @@ You take the filter to a company where spam is 2 messages in 100. What do you do
   <p slot="explain">A correction holds for data similar to those it was made with. If the share of spam changes, all the probabilities change: it is the <Concept id="a-priori">prior probability</Concept> of <Concept id="teorema-di-bayes">Bayes’ theorem</Concept>.</p>
 </Exercise>
 
-## Technical sheet
+## Costs and limits
 
-| Item | Platt scaling | Isotonic regression |
-| --- | --- | --- |
-| Assumptions | The error has the shape of an S: totals to be shrunk and shifted | If the total goes up, the probability does not go down |
-| Objective | Making the loss as small as possible, by choosing two numbers | Making the squared distances as small as possible, with steps that never go down |
-| Cost | A few rounds, each going once over all the examples | Putting the examples in order, then a single pass |
-| Guarantees | One minimum only. The order of the examples does not change, if `a` is positive | One result only. The order can only gain ties |
-| Hyperparameters | None | None |
-| When it fails | The error has another shape | Few examples: it copies chance |
+<Sheet>
 
-Both fail if the data the model is used on are not like those of the correction.
+| Entry | Correcting the probabilities |
+| --- | --- |
+| Assumptions | The examples used to correct are like the ones that will arrive. Platt: the error has the shape of an S. Steps: if the total goes up, the probability does not go down |
+| Goal | Platt: the lowest possible loss, by choosing two numbers. Steps: the lowest possible squared distances, with steps that never go down |
+| Time for Platt | It starts from two provisional numbers and improves them one round at a time. Each round reads all the totals again: <Concept id="notazione-o">O(examples)</Concept>. Here 9 rounds over 1696 totals are enough |
+| Time for the steps | First the examples are put in order, and with twice the examples this costs a little more than twice as much: O(examples × <Concept id="logaritmo">logarithm</Concept> of the examples), here about 18000 comparisons. Then one pass is enough, with at most 1695 merges |
+| Memory | Platt keeps 2 numbers, however many examples there are. The steps keep two each, where they start and their share: here there are 12, so 24 numbers |
+| Guarantees | Platt: one minimum only, if the totals of the spam and of the good messages overlap at least a little, as they do here. If `a` is positive the order of the messages does not change. Steps: one result only, and the order can only gain ties |
+| Hyperparameters | None. You only decide how many examples to set aside for the correction |
+
+<Fragment slot="for">
+
+- The model stays as it is: all you need is its totals on examples set aside. It works even for a model you cannot change, or one you cannot see inside.
+- The threshold worked out from the costs starts to do its job: if a blocked good message costs as much as 50 spam, the mean cost goes down from 162.9 to 137.5.
+- It is easy to check, by counting: on the messages of the final test Platt promises 33.2 errors and makes 29.
+
+</Fragment>
+<Fragment slot="against">
+
+- It uses up examples with the right answer that the model has never seen: here 1696, a third of the collection, which the model could have learnt from.
+- It does not remove errors: the filter made 28, and with Platt it makes 29. To make fewer you need a better model.
+- It is a promise about groups, not about the message in front of you. Even a filter that says “11.5%” to everything keeps it, and is of no use.
+- The steps wipe out differences: 668 messages out of 1696 end up in the first one, and all get the same probability.
+
+</Fragment>
+<Fragment slot="fails">
+
+- Few examples to correct with: with 100 messages, on average over 20 draws, the Brier score gets worse, from 0.0171 to 0.0210 with Platt and to 0.0257 with the steps. It is better not to correct until you have more: with 1696 Platt gets to 0.0167.
+- A step at 0%: there was not a single spam in the first one, so its answer is “impossible”. In the final test 649 messages fall on it, and 3 are spam. If a mistake like that is expensive use Platt, which never reaches zero.
+- An error that does not have the shape of an S: if the model is too sure on one side only, shrinking the totals spoils the other side. With at least a thousand examples or so, switch to the steps.
+- Spam becomes rarer: the correction was made with 11.9% spam, and where there is 2% the percentages are too high. Make it again with recent messages from that place.
+
+</Fragment>
+</Sheet>
 
 ## In practice
 

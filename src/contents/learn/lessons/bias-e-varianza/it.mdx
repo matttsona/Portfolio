@@ -88,6 +88,7 @@ Restano i primi due. Vale per qualsiasi modello che risponde con un numero, se l
 Manca un pezzo. Di solito la verità non la vediamo: vediamo una misura nuova, che ha il suo errore. Anche un modello perfetto, che rispondesse sempre 20 gradi, sarebbe lontano da quella misura. Questa parte si chiama <Term id="rumore">rumore</Term>: è il caso che c’è nei dati, e nessun modello la può togliere. Il nostro strumento ha una deviazione standard di 2 gradi, quindi il rumore è 2 × 2 = 4.
 
 <Formula
+  name="Errore diviso in bias, varianza e rumore"
   words="L’errore atteso su una misura nuova è il bias al quadrato, più la varianza, più il rumore."
   legend={[
     { symbol: "error", sign: "E", text: "l’errore atteso: la media dei quadrati delle distanze fra le risposte e le misure nuove" },
@@ -257,6 +258,43 @@ Con 48 intervalli l’errore di addestramento è 0, eppure il rumore è 4. Che c
 
   <p slot="explain">Un errore molto più basso del rumore è un segnale: il modello ha ricopiato il caso che c’era in quelle misure. Domani il caso sarà un altro.</p>
 </Exercise>
+
+## Costi e limiti
+
+<Sheet>
+
+| Voce | L’errore in tre pezzi |
+| --- | --- |
+| Ipotesi | L’errore si misura con il quadrato, e il caso che c’è in una misura nuova non ha legami con quello delle misure da cui si è imparato |
+| Obiettivo | Capire quale pezzo pesa di più, per scegliere il rimedio |
+| Tempo | Si impara da capo per ogni giornata, a ogni posizione della manopola: <Concept id="notazione-o">O(giornate × posizioni)</Concept> apprendimenti. Qui sono 20 × 9 = 180 |
+| Memoria | Per ogni domanda bastano due numeri, la media e la varianza, da aggiornare a ogni giornata: O(domande). Con una domanda ogni mezz’ora sono 48 × 2 = 96. A tenere tutte le risposte sarebbero 48 × 20 = 960 |
+| Garanzie | La somma dei tre pezzi è esatta per qualunque modello che risponde con un numero. In media nessuno scende sotto il rumore |
+| Iperparametri | Quante giornate usare. Con 20, la varianza trovata è di solito più alta o più bassa di quella vera di circa un terzo |
+
+<Fragment slot="for">
+
+- Dice quale rimedio provare, e quale no: se domina il bias, raccogliere altri dati è fatica sprecata.
+- Dice quanto resta da guadagnare: con 12 intervalli l’errore è 5,38 e il rumore 4, quindi al massimo 1,38.
+- Spiega perché conviene un metodo che sembra uno spreco, come addestrare tanti modelli e farne la media: la varianza scende e il bias resta com’era.
+
+</Fragment>
+<Fragment slot="against">
+
+- Parla del metodo, non del modello che hai in mano: quello nato dalla tua giornata può essere molto migliore della media, o molto peggiore.
+- La media su tutta la giornata nasconde le ore peggiori: con 6 intervalli il bias al quadrato è 1,56 in media, ma 7,05 alle 8 e un quarto.
+- I tre pezzi sono in gradi al quadrato, e a occhio non dicono molto. Per tornare ai gradi serve la radice: 5,38 diventa 2,3.
+
+</Fragment>
+<Fragment slot="fails">
+
+- Dati veri, e una raccolta sola: la verità non si vede, e i pezzi non si separano. Restano gli indizi, cioè l’errore di addestramento e quello di validazione messi uno accanto all’altro.
+- Il rumore non si conosce: due errori alti e vicini sembrano bias, ma forse i dati non dicono più di così. Si prova un modello molto più ricco: se non migliora nemmeno lui, è probabile che sia rumore.
+- La risposta è un sì o un no: i pezzi non si sommano più in questo modo, e dove il modello di solito sbaglia un po’ di varianza può perfino aiutare. Lì si guarda la <Concept id="matrice-di-confusione">matrice di confusione</Concept>.
+- Modelli enormi: ci si aspetta che dopo il fondo della U l’errore salga e basta, e invece può scendere di nuovo. Non si decide a tavolino, si misura con la validazione.
+
+</Fragment>
+</Sheet>
 
 ## In pratica
 

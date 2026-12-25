@@ -19,6 +19,8 @@ export interface Mixture {
   own: number[][];
   /** The sum of the logarithms over the points. */
   total: number;
+  /** How many rounds it took. */
+  rounds: number;
 }
 /** The course's draw: the same seed, the same numbers. */
 function draws(seed: number): () => number {
@@ -86,14 +88,14 @@ function slices(points: readonly Point[], k: number, random: () => number): numb
 }
 /** EM from these groups, until it hardly climbs any more. */
 export function climb(points: readonly Point[], k: number, groups: readonly number[]): Mixture {
-  let hills = refit(points, groups.map((g) => Array.from({ length: k }, (_, h) => Number(h === g)))), now = shares(points, hills);
-  for (let round = 0; round < 1000; round++) {
+  let hills = refit(points, groups.map((g) => Array.from({ length: k }, (_, h) => Number(h === g)))), now = shares(points, hills), rounds = 0;
+  while (rounds++ < 1000) {
     hills = refit(points, now.own);
     const next = shares(points, hills), gain = next.total - now.total;
     now = next;
     if (gain < 1e-6 * points.length) break;
   }
-  return { hills, ...now };
+  return { hills, rounds, ...now };
 }
 /** The best of many starts, of three kinds in turn: the groups of k-means, slices, whoever is nearest to k points drawn. */
 export function mixture(points: readonly Point[], k: number, starts = 18): Mixture {

@@ -158,6 +158,7 @@ A tree sets the three spam messages apart. Its leaf does not answer with the mea
 The first line says what tree number `m` learns.
 
 <Formula
+  name="Residual after the previous trees"
   words="The residual of a day is the true value minus the prediction made by the trees before."
   legend={[
     { symbol: "r", sign: "rᵢ", text: "the residual of day i: the number the new tree has to learn" },
@@ -172,6 +173,7 @@ The first line says what tree number `m` learns.
 The second says how the prediction is updated.
 
 <Formula
+  name="Gradient boosting step"
   words="The new prediction is the one before, plus a share of the new tree’s answer."
   legend={[
     { symbol: "Fnew", sign: "Fₘ", text: "read “F sub m”: the prediction after m trees" },
@@ -299,22 +301,44 @@ The hottest training day has 33.4 degrees. How many bikes does boosting with tem
   <p slot="explain">All the thresholds lie between values it has seen. At 34 and at 45 degrees a day answers “yes” to the same questions, ends up in the same leaves and gets the same number.</p>
 </Exercise>
 
-## When to use it
+## Costs and limits
 
-It pays when:
+<Sheet>
 
-- the data are in a table, with columns of different kinds and at least a few hundred rows;
-- the columns matter in combination, and the relation bends or jumps;
-- a lower error is worth the time spent trying settings.
+| Entry | Gradient boosting |
+| --- | --- |
+| Assumptions | No shape for the relation. But new days must look like the ones seen: all the thresholds lie between the values of the training days |
+| Goal | The sum of the squares of the residuals, brought down one tree at a time. It can be another error too |
+| Time | At each level of questions, <Concept id="notazione-o">O(trees × columns × rows × log rows)</Concept>. The logarithm comes from putting the values in order at each question: group them into intervals first, and it goes. Here 94 trees of 4 levels, on 7 columns and 212 days, look at no more than 94 × 4 × 7 × 212 = 557,984 values. An answer takes at most 94 × 4 = 376 questions |
+| Memory | The row of trees: here 1172 questions, and about twice as many with twice the trees. To learn, all the data as well: 212 × 7 = 1484 values, of 8 bytes each, or of 1 byte if they are grouped into 255 intervals or fewer |
+| Guarantees | With a share between 0 and 1, the error on the days seen never goes up. On new days there is no guarantee: that is why some are kept aside |
+| Hyperparameters | The share (here 0.1), the questions in a row (4) and when to stop (94 trees, with a patience of 50) |
 
-Better something else when:
+<Fragment slot="for">
 
-- you must explain the answer on a sheet of paper: our model has 94 trees and 1172 questions. A single tree or a line can be read;
-- you must go beyond the values seen, for example forward in time;
-- you have a few dozen rows, or little time for tuning. A forest is more forgiving: there is no number of trees beyond which it gets worse;
-- the data are pictures, sounds or texts. A pixel on its own says almost nothing, and questions on one column at a time do not find a cat.
+- It is made for tables: columns of different kinds, that matter in combination, with bends and jumps. With at least a few hundred rows it is often the most accurate. Here it beats the forest 69 times out of 100.
+- Change the error, and the algorithm stays the same: it can predict an amount, a <Concept id="mediana">median</Concept> or a probability.
+- The finished model is small, because the trees are short: 1172 questions. The forest it was compared with has 13,328.
+- It tells which columns matter, with <Concept id="importanza-delle-caratteristiche">feature importance</Concept>. The warning is the one of the forest: important to the model does not mean a cause.
 
-Here too you can ask which columns matter, with <Concept id="importanza-delle-caratteristiche">feature importance</Concept>. The warnings are those of the forest: important to the model does not mean a cause.
+</Fragment>
+<Fragment slot="against">
+
+- It needs tuning. The share, the questions in a row and the number of trees depend on one another: here we tried 15 pairs, and choosing takes days kept aside.
+- A line or a single tree can be read on a sheet of paper; this cannot. Each tree corrects the ones before it: on its own it means nothing.
+- The trees grow one after the other, because each waits for the residuals of the one before. More processors speed up a single tree, not the row.
+- It chases wrong data too. If a day is recorded with ten times its bikes, its residual is huge, and the next trees deal mostly with that day. The plain distance, in place of the square, suffers less.
+
+</Fragment>
+<Fragment slot="fails">
+
+- Too many trees: once the regular part is over they learn chance, and the error on new days climbs back. Stop at the lowest point in validation.
+- Values never seen, for example further on in time: beyond the last threshold the answer is always the same. Try the models in order of time, and a <Concept id="regressione-lineare">line</Concept> among them.
+- A few dozen rows: when to stop is then decided by too few days. A <Concept id="foresta-casuale">forest</Concept> is more forgiving, because there is no number of trees beyond which it gets worse.
+- Pictures, sounds or texts: a pixel on its own says almost nothing, and questions on one column at a time do not find a cat. Neural networks are used there.
+
+</Fragment>
+</Sheet>
 
 <Exercise
   id="tool" kind="choice"
@@ -413,7 +437,7 @@ On tables it is still the method to beat. A 2022 comparison on 45 datasets, arou
 
 ### What to read now
 
-Until now every example came with the right answer. What if there are no answers? The next lesson is <LessonTitle id="k-means" />, here in the course <CourseTitle of="k-means" />.
+Here the answer was a number. The next lesson is <LessonTitle id="naive-bayes" />, here in the course <CourseTitle of="naive-bayes" />: the answer is a choice, spam or good, and learning means counting words. And if there are no right answers at all? That is the subject of <LessonTitle id="k-means" />.
 
 If you skipped <LessonTitle id="discesa-del-gradiente" />, this is the right moment: you will find the same idea of the short step, applied to the parameters.
 

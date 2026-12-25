@@ -70,6 +70,10 @@ sources:
     url: https://cdn.aaai.org/KDD/1996/KDD96-037.pdf
     kind: paper
     checked: 2026-12-23
+  - title: "k-means Requires Exponentially Many Iterations Even in the Plane (Vattani, 2011)"
+    url: https://doi.org/10.1007/s00454-011-9340-1
+    kind: paper
+    checked: 2026-12-24
   - title: "e-means: outperforming k-means (in one-tenth the epochs) (Bessa and others, 2026)"
     url: https://arxiv.org/abs/2611.09501
     kind: paper

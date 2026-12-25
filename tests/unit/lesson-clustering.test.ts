@@ -108,3 +108,20 @@ test("again on 80% of the points: the first draws made again, and the means", ()
   assert.deepEqual([row("strips", "kmeans"), row("empty", "kmeans"), Math.min(...AGAIN.penguins.ward.same)], [[0.96, 0], [0.92, 0], 0.73]);
   said(["| K-means | 1 | 0.89 |", "| Campane | 0.98 | 0.86 |", "| Gerarchico | 0.87 | 0.79 |", "| HDBSCAN | 0.82 | 0.62 |", "scende a 0.73", "0.96 con sé stesso, 0 con"], ["| K-means | 1 | 0.89 |", "| Bells | 0.98 | 0.86 |", "| Hierarchical | 0.87 | 0.79 |", "| HDBSCAN | 0.82 | 0.62 |", "drops to 0.73", "0.96 with itself, 0 with"]);
 });
+
+test("the texts: costs and limits", () => {
+  const between = (name: Shape, a: Method, b: Method) => adjusted(groupsOf(name, a), groupsOf(name, b)), sets = Object.keys(SETS).length, again = Object.keys(AGAIN).length, draws = AGAIN.penguins.ward.same.length;
+  const couples = METHODS.flatMap((a, i) => METHODS.slice(i + 1).map((b) => [a, b] as const)), penguins = "penguins" as Shape, asked = couples.filter((couple) => !couple.includes("hdbscan"));
+  const most = two(Math.max(...couples.map(([a, b]) => between("empty", a, b)))), ring = two(between("ring", "ward", "mixture"));
+  assert.ok(asked.length === 3 && asked.every(([a, b]) => between(penguins, a, b) > 0.9));
+  assert.ok((["ward", "mixture"] as const).every((method) => adjusted(SETS.ring.made, groupsOf("ring", method)) < 0));
+  // The points HDBSCAN puts in a group, and the score of two methods on those alone.
+  const kept = groupsOf(penguins, "hdbscan").flatMap((group, i) => (group >= 0 ? [i] : [])), alone = (method: Method) => two(adjusted(kept.map((i) => KIND[i]), kept.map((i) => groupsOf(penguins, method)[i])));
+  assert.equal(alone("hdbscan"), alone("kmeans"));
+  const [steady, shaky] = [Math.min(...AGAIN.penguins.kmeans.same), Math.min(...AGAIN.penguins.ward.same)], n = SCALED.length, all = (n * (n - 1)) / 2;
+  said(
+    [`${sets} insiemi per ${METHODS.length} metodi sono ${sets * METHODS.length} divisioni`, `${again} × ${draws} × ${METHODS.length} = ${again * draws * METHODS.length}`, `non scende mai sotto ${steady} e il secondo arriva a ${shaky}`, `nessuna coppia di metodi supera ${most}`, `d'accordo a ${ring}`, `Sui soli ${kept.length} che ha messo in un gruppo prenderebbe ${alone("hdbscan")}`, "la silhouette dà 0.52 a k-means e 0.25 alla verità"],
+    [`${sets} sets for ${METHODS.length} methods make ${sets * METHODS.length} divisions`, `${again} × ${draws} × ${METHODS.length} = ${again * draws * METHODS.length}`, `never drops below ${steady}, and the second goes down to ${shaky}`, `no two methods get past ${most}`, `agree at ${ring}`, `On just the ${kept.length} it did put in a group it would get ${alone("hdbscan")}`, "the silhouette gives 0.52 to k-means and 0.25 to the truth"],
+  );
+  assert.ok(textOf("it").includes(`per i pinguini ${all.toLocaleString("de")}`) && textOf("en").includes(`${all.toLocaleString("en")} for the penguins`));
+});
