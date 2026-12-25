@@ -27,6 +27,8 @@ export function mountTocTracker(root: HTMLElement): PageFeature {
   const chapters = Array.from(root.querySelectorAll<HTMLElement>("section[data-chapter-n]"));
   if (!scroller || !toc || !chapters.length) return { root, destroy() {} };
 
+  // What scrolls: the whole column, or only its list, when something after it stays in sight (learn/LessonLayout.astro).
+  const column = toc.querySelector<HTMLElement>("[data-toc-list]") ?? toc;
   const links = new Map<string, HTMLAnchorElement>();
   for (const link of toc.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')) links.set(link.hash.slice(1), link);
 
@@ -35,12 +37,12 @@ export function mountTocTracker(root: HTMLElement): PageFeature {
 
   const keepInView = (link: HTMLElement) => {
     // Only a TOC that scrolls itself (sticky column): inline, the page scroller is its container.
-    if (toc.scrollHeight <= toc.clientHeight + 1 || getComputedStyle(toc).overflowY === "visible") return;
-    const box = toc.getBoundingClientRect();
+    if (column.scrollHeight <= column.clientHeight + 1 || getComputedStyle(column).overflowY === "visible") return;
+    const box = column.getBoundingClientRect();
     const item = link.getBoundingClientRect();
     const margin = Math.min(48, box.height / 4);
-    if (item.top < box.top + margin) toc.scrollTop += item.top - box.top - margin;
-    else if (item.bottom > box.bottom - margin) toc.scrollTop += item.bottom - box.bottom + margin;
+    if (item.top < box.top + margin) column.scrollTop += item.top - box.top - margin;
+    else if (item.bottom > box.bottom - margin) column.scrollTop += item.bottom - box.bottom + margin;
   };
 
   const update = () => {
