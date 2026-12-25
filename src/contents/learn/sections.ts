@@ -68,15 +68,18 @@ export function formulaAddresses(names: readonly string[], locale: keyof typeof 
   });
 }
 
+/** (Astro writes an empty one without its value: a formula that has no name.) */
+const FORMULA = / data-formula(?:="([^"]*)")?(?=[\s>])/g;
+
 /**
  * The ids and the links of the words a text explains (Term.astro), of its formulas and of the signs in their legends
  * (Formula.astro): only here, where the language is known, since the page holds both.
  */
 export function languageAnchors(html: string, locale: keyof typeof ANCHORS): string {
   const { term, definition, sign } = ANCHORS[locale], signs = new Set<string>();
-  const formulas = formulaAddresses([...html.matchAll(/ data-formula="([^"]*)"/g)].map(([, name]) => name), locale)[Symbol.iterator]();
+  const formulas = formulaAddresses([...html.matchAll(FORMULA)].map(([, name = ""]) => name), locale)[Symbol.iterator]();
   return html
-    .replace(/ data-formula="[^"]*"/g, (attribute) => ` id="${formulas.next().value}"${attribute}`)
+    .replace(FORMULA, (attribute) => ` id="${formulas.next().value}"${attribute}`)
     .replace(/ data-term="([^"]+)"/g, (attribute, id) => ` id="${term}-${id}"${attribute}`)
     .replace(/ data-term-back="([^"]+)"/g, (attribute, id) => ` href="#${definition}-${id}"${attribute}`)
     .replace(/ data-symbol="([^"]+)" data-sign/g, (attribute, symbol) => (signs.has(symbol) ? attribute : (signs.add(symbol), ` id="${sign}-${symbol}"${attribute}`)));

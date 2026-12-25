@@ -71,7 +71,8 @@ test("a formula without a name has that of its section, or of the lesson before 
 
 test("the lesson gives its formulas the same addresses, and two with one name are told apart", () => {
   const names = ["Regola di Bayes", undefined, "Regola di Bayes"];
-  const lesson = languageAnchors(names.map((name) => `<div class="formula" data-formula="${nameInAddress(name)}">`).join(""), "it");
+  // (As Astro writes them: an empty attribute without its value.)
+  const lesson = languageAnchors(names.map((name) => `<div class="formula" data-formula${name ? `="${nameInAddress(name)}"` : ""}>`).join(""), "it");
   const taken = takeFormulas({ it: text(...names.map(gini)), en: text(...names.map(gini)) }, { it: "L", en: "L" });
   assert.deepEqual([...lesson.matchAll(/ id="([^"]+)"/g)].map(([, id]) => id), taken.map(({ anchor }) => anchor.it));
   assert.deepEqual(taken.map(({ anchor }) => anchor.en), ["equation-regola-di-bayes", "equation-2", "equation-regola-di-bayes-2"]);

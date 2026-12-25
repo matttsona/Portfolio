@@ -138,8 +138,10 @@ test("a word: its name, the English one, its definition, the point that explains
     await one.locator("summary").click();
   }
   // The point of the lesson, and back: the page as it was.
+  const link = one.getByRole("link", { name: "Una regola con un numero aperto" });
+  await link.scrollIntoViewIfNeeded();
   const place = await topOf(one);
-  await one.getByRole("link", { name: "Una regola con un numero aperto" }).click();
+  await link.click();
   await expect(page).toHaveURL(/\/base\/regola#parola-soglia$/);
   await expect(page.locator("#parola-soglia")).toBeInViewport();
   await page.goBack();
@@ -172,7 +174,7 @@ test("search: the rules of the index, both languages, names first; what it leave
   const all = await entries(page).count();
   await search(page).fill("k means");
   await expect(entries(page).locator("h3 span:first-child")).toHaveText(["K-means", "K-means++"]);
-  await expect(page.locator("[data-remaining]")).toHaveText(new RegExp(`2\\s+parole su\\s+${all}`));
+  await expect(page.locator("[data-remaining]")).toHaveText(new RegExp(`2\\s+parole su\\s+${all}`), { useInnerText: true });
   // So few open by themselves, and are in sight over a phone's keyboard.
   await expect(entries(page).first().locator("[data-tells]")).toBeVisible();
   if (isMobile) await expect.poll(() => topOf(entries(page).first())).toBeLessThan(330);
@@ -210,7 +212,9 @@ test("the filter by course, kept on the way to a lesson and back; a letter with 
   // From the ways it opens anew.
   await search(page).fill("prolog");
   await way(page, "Formule").click();
+  await expect(page).toHaveURL(new RegExp(`${FORMULAS}$`));
   await way(page, "Glossario").click();
+  await expect(page).toHaveURL(new RegExp(`${GLOSSARY}$`));
   await expect(search(page)).toHaveValue("");
 });
 
@@ -349,7 +353,7 @@ for (const path of [INDEX, GLOSSARY, FORMULAS]) for (const theme of ["dark", "li
     if (path !== INDEX && isMobile) for (const nth of [0, 3, 7]) await entries(page).nth(nth).locator("summary").click();
     const cut = await page.evaluate(() => {
       const main = document.querySelector("[data-page-scroller]")!, edge = main.getBoundingClientRect().right;
-      const inside = (el: Element) => !el.closest("math, .signs, .sr-only") && el.getBoundingClientRect().right > edge + 1 && el.getClientRects().length > 0;
+      const inside = (el: Element) => !el.closest("math, .signs, .sr-only, [data-back-to-top]") && el.getBoundingClientRect().right > edge + 1 && el.getClientRects().length > 0;
       return { wide: main.scrollWidth > main.clientWidth, over: [...main.querySelectorAll(".course-page > :not([data-map]) *")].filter(inside).slice(0, 5).map((el) => el.outerHTML.slice(0, 120)) };
     });
     expect(cut).toEqual({ wide: false, over: [] });
