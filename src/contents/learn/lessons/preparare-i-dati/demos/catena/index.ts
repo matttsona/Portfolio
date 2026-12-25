@@ -20,11 +20,11 @@ export default defineDemo({
   initial: { method: "knn", ...START } as State,
   text: {
     it: {
-      method: "Metodo", knn: "KNN", tree: "Albero", gaps: "Età mancanti", median: "Mediana", group: "Del gruppo", flag: "Mediana e «mancava»", words: "Sesso e porto", out: "Fuori", order: "Numeri", hot: "Sì o no", scale: "Scala", none: "Nessuna", minmax: "Min-max", standard: "Media", quartiles: "Quartili",
+      method: "Metodo", knn: "KNN", tree: "Albero", gaps: "Età mancanti", median: "Mediana", group: "Del gruppo", flag: "Più «mancava»", words: "Sesso e porto", out: "Fuori", order: "Numeri", hot: "Sì o no", scale: "Scala", none: "Nessuna", minmax: "Min-max", standard: "Media", quartiles: "Quartili",
       x: "errori su {out}", first: "tabella di partenza", yours: "la tua catena", same: "La tabella di partenza: {mean} errori su {out}, in media su 20 sorteggi, da {least} a {most}.", say: "La tua catena: {mean} errori su {out}, in media. Rispetto alla partenza ({start}) ne fa meno in {fewer} sorteggi su 20, di più in {more}.",
     },
     en: {
-      method: "Method", knn: "KNN", tree: "Tree", gaps: "Missing ages", median: "Median", group: "Of the group", flag: "Median and “missing”", words: "Sex and port", out: "Out", order: "Numbers", hot: "Yes or no", scale: "Scale", none: "None", minmax: "Min-max", standard: "Mean", quartiles: "Quartiles",
+      method: "Method", knn: "KNN", tree: "Tree", gaps: "Missing ages", median: "Median", group: "Of the group", flag: "Plus “missing”", words: "Sex and port", out: "Out", order: "Numbers", hot: "Yes or no", scale: "Scale", none: "None", minmax: "Min-max", standard: "Mean", quartiles: "Quartiles",
       x: "errors out of {out}", first: "table at the start", yours: "your chain", same: "The table at the start: {mean} errors out of {out}, on average over 20 draws, from {least} to {most}.", say: "Your chain: {mean} errors out of {out}, on average. Against the start ({start}) it makes fewer in {fewer} draws out of 20, more in {more}.",
     },
   },
