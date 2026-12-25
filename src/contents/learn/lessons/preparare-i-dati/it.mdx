@@ -374,9 +374,9 @@ Il terzo modo fa meno errori di tutti. Che cosa ne fai?
 <Fragment slot="fails">
 
 - I buchi dipendono dal valore che manca: il riempimento è spostato, e i dati non lo dicono. Chiedi come sono stati raccolti, e prova a vedere quanto cambia il risultato con ipotesi diverse.
-- Un valore enorme per errore: min-max schiaccia tutti gli altri. Correggi l’errore, o usa mediana e quartili.
+- Un valore enorme per errore: la scala minimo-massimo schiaccia tutti gli altri. Correggi l’errore, o usa mediana e quartili.
 - Arriva una categoria mai vista: la catena si ferma, o la riga resta di soli zeri. Decidi prima, e conta quante volte succede.
-- I numeri sono imparati anche sui dati di prova: il giudizio è troppo ottimista. Metti tutto nella pipeline, prima di dividere non calcolare niente.
+- I numeri sono imparati anche sui dati di prova: il giudizio può diventare troppo ottimista. Metti tutto nella pipeline, prima di dividere non calcolare niente.
 
 </Fragment>
 </Sheet>
@@ -464,7 +464,7 @@ Nella ricerca, Kapoor e Narayanan hanno raccolto nel 2023 le fughe di dati trova
 
 Alcuni alberi non hanno bisogno di riempire. A ogni domanda provano a mandare chi ha il buco da una parte e dall’altra, e tengono la parte che separa meglio. Lo fanno XGBoost e `HistGradientBoostingClassifier` di scikit-learn, due versioni del <Concept id="gradient-boosting">gradient boosting</Concept>.
 
-È quello che fa `trees` nel codice qui sopra: riceve i buchi e le parole come sono, e arriva alla stessa accuratezza della catena. Il motivo dei buchi conta anche per lui: se in futuro mancheranno per ragioni diverse, la strada imparata sarà sbagliata.
+È quello che fa `trees` nel codice qui sopra: riceve i buchi e le parole come sono, e arriva alla stessa accuratezza della catena. Il motivo dei buchi conta anche per lui: se in futuro mancheranno per ragioni diverse, la strada imparata può essere sbagliata.
 
 </Deepen>
 

@@ -376,7 +376,7 @@ The third way makes the fewest errors of all. What do you do with it?
 - The gaps depend on the missing value: what is filled in is off, and the data do not say so. Ask how they were collected, and see how much the result changes under different guesses.
 - A huge value by mistake: min-max crushes all the others. Correct the mistake, or use median and quartiles.
 - A category never seen turns up: the chain stops, or the row is left with zeros only. Decide beforehand, and count how often it happens.
-- The numbers are learnt on the test data too: the verdict is too optimistic. Put everything in the pipeline, and work nothing out before splitting.
+- The numbers are learnt on the test data too: the verdict may become too optimistic. Put everything in the pipeline, and work nothing out before splitting.
 
 </Fragment>
 </Sheet>
@@ -464,7 +464,7 @@ In research, in 2023 Kapoor and Narayanan gathered the cases of data leakage fou
 
 Some trees do not need any filling in. At each question they try sending those with the gap to one side and to the other, and keep the side that separates better. XGBoost does it, and so does scikit-learn’s `HistGradientBoostingClassifier`: two versions of <Concept id="gradient-boosting">gradient boosting</Concept>.
 
-It is what `trees` does in the code above: it takes the gaps and the words as they are, and reaches the same accuracy as the chain. The reason for the gaps matters to it too: if in future values go missing for other reasons, the way it has learnt will be wrong.
+It is what `trees` does in the code above: it takes the gaps and the words as they are, and reaches the same accuracy as the chain. The reason for the gaps matters to it too: if in future values go missing for other reasons, the way it has learnt may be wrong.
 
 </Deepen>
 
