@@ -7,19 +7,22 @@ import { createDrawing, percent, tall } from "../../view";
 
 type State = { list: number; his: number; others: number };
 const counted = ({ list, his, others }: Readonly<State>) => ballots(list / 100, his / 100, others / 100);
-/** The Digest's own result, to the point. */
-const same = (state: Readonly<State>) => Math.round(percent(counted(state).share)) === Math.round(percent(DIGEST.roosevelt / DIGEST.back)) && Math.round(percent(counted(state).back)) === Math.round(percent(DIGEST.back / DIGEST.sent));
+/** How far from the Digest's own result, in whole points: the worse of the two shares. */
+function away(state: Readonly<State>): number {
+  const { back, share } = counted(state), gap = (mine: number, its: number) => Math.abs(Math.round(percent(mine)) - Math.round(percent(its)));
+  return Math.max(gap(share, DIGEST.roosevelt / DIGEST.back), gap(back, DIGEST.back / DIGEST.sent));
+}
 
 export default defineDemo({
   initial: { list: 61, his: 24, others: 24 } as State,
   text: {
     it: {
       list: "Elettori di Roosevelt nell’elenco", his: "Di loro, rispondono", others: "Degli altri, rispondono", x: "elenco, %", y: "rispondono, %", roosevelt: "Roosevelt", rest: "gli altri",
-      say: "Torna il {back}% delle schede, e il {share}% è per Roosevelt.", digest: "È il risultato della rivista.",
+      say: "Torna il {back}% delle schede, e il {share}% è per Roosevelt.", digest: "È il risultato della rivista.", near: "È a un punto dal risultato della rivista.",
     },
     en: {
       list: "Roosevelt voters in the list", his: "Of them, answer", others: "Of the others, answer", x: "list, %", y: "answer, %", roosevelt: "Roosevelt", rest: "the others",
-      say: "{back}% of the ballots come back, and {share}% are for Roosevelt.", digest: "This is the magazine’s result.",
+      say: "{back}% of the ballots come back, and {share}% are for Roosevelt.", digest: "This is the magazine’s result.", near: "This is one point away from the magazine’s result.",
     },
   },
   mount(root, context) {
@@ -50,7 +53,7 @@ export default defineDemo({
   },
   say({ store, t, number }) {
     const state = store.get(), { back, share } = counted(state), said = t("say", { back: number(percent(back), 0), share: number(percent(share), 0) });
-    return same(state) ? `${said} ${t("digest")}` : said;
+    return away(state) > 1 ? said : `${said} ${t(away(state) ? "near" : "digest")}`;
   },
-  goals: { answers: (state) => state.list === 61 && same(state) },
+  goals: { answers: (state) => state.list === 61 && away(state) <= 1 },
 });

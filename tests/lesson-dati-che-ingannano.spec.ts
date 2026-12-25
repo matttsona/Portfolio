@@ -74,18 +74,22 @@ test("the demos, and the exercises that ask for them", async ({ page }) => {
   await expect(say(demo)).toHaveText("Torna il 24% delle schede, e il 61% è per Roosevelt.");
   await slide(demo.getByRole("slider").nth(0), 41);
   await expect(say(demo)).toContainText("È il risultato della rivista.");
+  await slide(demo.getByRole("slider").nth(0), 61);
+  for (const [i, value] of [15, 35].entries()) await slide(demo.getByRole("slider").nth(i + 1), value);
+  await expect(say(demo)).toContainText("È a un punto dal risultato della rivista.");
+  await slide(demo.getByRole("slider").nth(1), 24);
   await goal("answers", async () => {
     for (const [i, value] of [61, 16, 36].entries()) await slide(demo.getByRole("slider").nth(i), value);
   });
   await expect(say(demo)).toHaveText("Torna il 24% delle schede, e il 41% è per Roosevelt. È il risultato della rivista.");
   demo = await ready(page, "aerei");
-  await expect(say(demo)).toHaveText("Tornano 141 aerei su 200.");
+  await expect(say(demo)).toHaveText("Tornano 137 aerei su 200.");
   await expect(demo.locator("tbody tr").first()).toHaveText(/Motori\s*16%\s*11%\s*\?/);
   await pick(demo, "Di tutti");
-  await expect(demo.locator("tbody tr").first()).toHaveText(/Motori\s*16%\s*11%\s*19%/);
+  await expect(demo.locator("tbody tr").first()).toHaveText(/Motori\s*16%\s*11%\s*16%/);
   await pick(demo, "Ali");
   await goal("armour", () => pick(demo, "Motori"));
-  await expect(say(demo)).toHaveText("Tornano 174 aerei su 200. La corazza ne salva 33.");
+  await expect(say(demo)).toHaveText("Tornano 167 aerei su 200. La corazza ne salva 30.");
   demo = await ready(page, "facolta");
   await expect(say(demo)).toHaveText("In tutto è ammesso il 44,5% degli uomini e il 30,4% delle donne. Le donne sembrano sfavorite.");
   await slide(demo.getByRole("slider"), 66);

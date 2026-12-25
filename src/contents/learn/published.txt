@@ -33,4 +33,5 @@
 /learn/ai/fondamenti/dimensione-vc
 /learn/ai/fondamenti/nessun-metodo-vince-sempre
 /learn/ai/fondamenti/quanto-costa-un-algoritmo
+/learn/ai/fondamenti/preparare-i-dati
 /learn/ai/fondamenti/dati-che-ingannano

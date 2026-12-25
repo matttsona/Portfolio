@@ -6,7 +6,7 @@ A model is right 95 times out of 100, on paper. Then you use it, and it is wrong
 
 A town of 100,000 people is discussing whether to build a swimming pool. The town is invented, so the truth is known: 55% are in favour. Whoever runs a poll does not know it, and asks a sample, that is, some of the residents, drawn from a list. It is the handful from the jar, in the lesson <LessonTitle id="imparare-dagli-esempi" />.
 
-There are two lists. One has everybody. The other has only the 40,000 who own a telephone, and among them 40% are in favour.
+There are two lists: one has everybody, the other only the 40,000 who own a telephone, and among them 40% are in favour.
 
 <Demo id="sondaggio" title="Forty polls" manual>
 Each point is a poll, 40 in all, with draws fixed by a <Concept id="seme">seed</Concept>. Choose the list and how many people to ask, then look at where the points fall with respect to the dashed line, which is the truth.
@@ -39,18 +39,18 @@ The number of people is only in the second piece. If n becomes four times as lar
 <Exercise id="least" kind="goal" demo="sondaggio" goal="least">
 With the list of everybody, find the smallest number of people that brings the noise under 3 points.
 
-  <p slot="explain">It is 400: √(0.55 × 0.45 / 400) = 0.025, that is, 2.5 points. With 100 people it was 5. Halving the noise takes four times the people.</p>
+  <p slot="explain">It is 400: √(0.55 × 0.45 / 400) = 0.025, that is, 2.5 points. With 100 people it was 5.</p>
 </Exercise>
 
 <Exercise id="five" kind="number" answer={5} unit="points">
 A poll has a bias of 3 points and a noise of 4. What is its typical error?
 
-  <p slot="explain">√(3² + 4²) = √(9 + 16) = √25 = 5. With endless people it would go down to 3, and stop there.</p>
+  <p slot="explain">√(3² + 4²) = √(9 + 16) = √25 = 5.</p>
 </Exercise>
 
 ## Ten million ballots
 
-It really happened. In 1936 the American magazine Literary Digest posted 10 million ballots to predict the presidential election. The addresses came from telephone books, from the rosters of clubs and associations, from lists of registered voters and from other lists. 2,376,523 came back.
+It really happened. In 1936 the American magazine Literary Digest posted 10 million ballots to predict the presidential election. The addresses came from telephone books, rosters of clubs and associations, lists of registered voters and other lists. 2,376,523 came back.
 
 | Candidate | Ballots returned | Real vote |
 | --- | --- | --- |
@@ -59,30 +59,30 @@ It really happened. In 1936 the American magazine Literary Digest posted 10 mill
 
 With so many answers the noise is 0.03 points. The error was about 20 points: all bias.
 
-Where did it come from? The returned ballots are not enough to say. There are two possible causes: who was on the list, and who answered.
+The returned ballots are not enough to say where it came from. There are two possible causes: who was on the list, and who answered.
 
 <Demo id="schede" title="Two roads to the same result" manual>
 A column is a group of voters: as wide as its share of the list, as tall as the share that answers. The shaded part is the ballots that come back. It starts from a perfect list, where everybody answers equally often. Try to get the magazine’s result: 24% of the ballots returned, 41% for Roosevelt.
 </Demo>
 
 <Exercise id="answers" kind="goal" demo="schede" goal="answers">
-Leave the list perfect, at 61%. Get the magazine’s result by moving only who answers.
+Leave the list perfect, at 61%. Reach the magazine’s result, or one point from it, by moving only who answers.
 
-  <p slot="explain">For example, 16% of Roosevelt’s voters answer and 36% of the others. But you also get there with a list at 41% in which everybody answers at 24%. The ballots are the same: the data collected cannot tell which of the two things happened.</p>
+  <p slot="explain">Start from the ballots: of 100 posted 24 come back, about 10 for Roosevelt and 14 for the others. 10 out of 61 is 16%, 14 out of 39 is 36%. But you also get there with a list at 41% in which everybody answers at 24%. The data collected cannot tell which of the two things happened.</p>
 </Exercise>
 
-Telling them apart takes another source. In 1937 a Gallup survey asked people if they had taken part. Two scholars used it, and they disagree.
+Telling them apart takes another source. In 1937 a Gallup survey asked people if they had taken part. Two scholars used it, and they weigh the two causes differently.
 
 - Squire (1988) concludes that both the list and the answers were biased. But if everybody had answered, the magazine would at least have got the winner right.
 - Lusinchi (2012) writes that the best-known explanation, “they had asked the rich”, is wrong: people with telephones and cars preferred Roosevelt too. The blame lies mostly with those who did not answer, largely Roosevelt voters.
 
-They agree on one thing: those who answer are not a sample of those who were asked.
+On this they agree: those who answer are not a sample of those who were asked.
 
 ## What does not come back
 
-During the Second World War the statistician Abraham Wald studied how to estimate the vulnerability of aircraft. He had data on the hits they had taken, but only for the planes that had returned to base. Armour is heavy, so it cannot go everywhere. Where should it go?
+During the Second World War the statistician Abraham Wald studied how to estimate the vulnerability of aircraft. He had data on the hits they had taken, but only for the planes that had returned to base. Armour is heavy, so it cannot go everywhere. Where, then?
 
-Below are 200 planes that we invented. Each takes 0 to 5 hits, at random points. How serious a hit is in each part was also decided by us.
+Below are 200 planes that we invented. Each takes 0 to 5 hits, at random points. How serious a hit is in each part was also decided by us. The draw is fixed by a seed, picked so that about the average number come back. The answer hardly depends on it: out of 500 seeds, the engines are the best armour 499 times.
 
 <Demo id="aerei" title="Where do you put the armour?" manual>
 You see a plane from above, with the holes of all those that came back. Choose a part to armour: hits there do no more damage. How many return? Only afterwards, look at the holes of the others too, marked with a cross.
@@ -91,7 +91,7 @@ You see a plane from above, with the holes of all those that came back. Choose a
 <Exercise id="armour" kind="goal" demo="aerei" goal="armour">
 Find the armour that brings the most planes home.
 
-  <p slot="explain">The engines: 174 planes come back instead of 141. The wings have many more holes, but they are also the largest part, and those hit there came back to tell the tale.</p>
+  <p slot="explain">The engines: 167 planes come back instead of 137. The wings have many more holes, but they are also the largest part, and those hit there came back.</p>
 </Exercise>
 
 The engines are 16% of the surface, and among the planes that came back they have only 11% of the holes. The missing hits are not luck: they are on the planes you cannot see. Looking only at what has reached you, and forgetting the rest, is called <Term id="distorsione-del-sopravvissuto">survivorship bias</Term>. It is a selection bias in which the outcome itself chooses the sample.
@@ -100,29 +100,29 @@ It happens whenever the cases that went badly disappear from the data: companies
 
 <Deepen title="What Wald really did">
 
-The story is often told with Wald stopping the generals a moment before the mistake. The 1984 article by Mangel and Samaniego, which goes through his work, does not mention that scene. It tells of eight technical memoranda, over a hundred pages, with a method for estimating the probability of surviving a hit.
+Wald is often pictured stopping the generals a moment before the mistake. The 1984 article by Mangel and Samaniego does not mention it. It tells of eight technical memoranda, over a hundred pages, with a method for estimating the probability of surviving a hit.
 
-The rule for the parts of the plane fits in one line. The probability of surviving a hit to a part is found like this: the share of holes seen there, divided by the share of the surface, all multiplied by the probability of surviving any one hit.
+The probability of surviving a hit to a part is found like this: the share of holes seen there, divided by the share of the surface, all multiplied by the probability of surviving any one hit.
 
-With our planes, any one hit lets the plane return 851 times out of 1000. For the engines: 0.11 / 0.16 × 0.851 = 0.59. The value we had decided is 0.5. With only 200 planes the noise is felt, but the part it points to is the right one, without ever having seen a downed plane.
+With our planes, any one hit lets the plane return 851 times out of 1000. We know because we invented them; Wald worked out this number too from the planes that returned, knowing how many had left. For the engines: 0.11 / 0.16 × 0.851 = 0.59. For the cockpit: 0.037 / 0.06 × 0.851 = 0.52. The value we had decided is 0.5 for both. The cockpit is as fragile as the engines but much smaller: it takes fewer hits, and armouring it saves fewer planes. With only 200 planes the noise is felt: with other seeds the cockpit’s estimate falls, nine times out of ten, between 0.25 and 0.77.
 
 </Deepen>
 
 ## Adding up can turn the result around
 
-So far some data were missing. Now they are all there, and they mislead just the same.
+Now no data are missing, and they mislead just the same.
 
 For the autumn of 1973 the six largest departments of the graduate school at Berkeley received 4526 applications. 44.5% of the men and 30.4% of the women were admitted. It looks like plain discrimination. Now look at one department at a time.
 
 <Demo id="facolta" title="Six departments, then all together" manual>
-Each column is a department: as wide as the share of that group’s applications it receives, as tall as the share it admits. The dashed line is the result of all of them together. The slider moves the women’s applications towards the departments the men chose. The admission rates, department by department, never change.
+Each column is a department: as wide as the share of the men’s, or the women’s, applications it receives, as tall as the share it admits. The dashed line is the result of all of them together. The slider moves the women’s applications towards the departments the men chose. The admission rates, department by department, never change.
 </Demo>
 
-In four departments out of six, women are admitted more often than men. In department A it is 82% against 62%. In the other two the difference is a few points.
+In four departments out of six, women are admitted more often than men. In department A it is 82% against 62%.
 
 The explanation is in the width of the columns. More than half of the men, 51%, applied to A and B, where it is easy to get in. Among the women it is 7%. The others chose departments that turn away between six and nine applications out of ten, from men and women alike.
 
-When a difference that is there in all the groups, or almost all, disappears or turns around once they are added up, it is a <Term id="paradosso-di-simpson">Simpson’s paradox</Term>. The result of all together is a mean, and each group enters it with its own weight.
+When the difference seen in everybody together disappears or turns around once you look at one group at a time, it is a <Term id="paradosso-di-simpson">Simpson’s paradox</Term>. In the clearest case all the groups say one thing and the total says the opposite. Here five groups out of six are almost level, in the sixth women are ahead, and the total says men. The result of all together is a mean, and each group enters it with its own weight.
 
 <Formula
   name="Overall rate"
@@ -139,21 +139,22 @@ When a difference that is there in all the groups, or almost all, disappears or 
 <Exercise id="ahead" kind="goal" demo="facolta" goal="ahead">
 Move the women’s applications until the overall result turns around.
 
-  <p slot="explain">67% is enough: women go to 44.6%, against 44.5% for men. With all the applications moved they reach 51.6%. No department has changed a single judgement: the weights have changed.</p>
+  <p slot="explain">67% is enough: women go to 44.6%, against 44.5% for men. With all the applications moved they reach 51.6%. No department has judged differently: the weights have changed.</p>
 </Exercise>
 
 <Exercise id="mean" kind="number" answer={35} unit="%">
 One faculty admits 80% of its applications, another 20%. A group of 100 people sends 25 to the first and 75 to the second. What percentage is admitted overall?
 
-  <p slot="explain">0.25 × 80 + 0.75 × 20 = 20 + 15 = 35. With 75 applications to the first and 25 to the second it would be 65%.</p>
+  <p slot="explain">0.25 × 80 + 0.75 × 20 = 20 + 15 = 35.</p>
 </Exercise>
 
 So should you always split? No, and the numbers will not tell you. It depends on what causes what.
 
 - Do you want to know how a committee decides? When it decides, the department is already chosen, and it affects the result: split.
-- Do you want the effect of a cause, and the group is a consequence of it? Splitting takes part of the effect out of the sum, or all of it.
+- Do you want the effect of a cause, and the group is a consequence of it? Splitting takes part of the effect out of the calculation, or all of it.
+- Does the group come first and affect both the cause and the result, like age? Split.
 
-The answer holds only for the question asked. Split by department, and you no longer see why women choose others. The study’s authors write that the bias comes from earlier on: upbringing and education steer women towards fields that are more crowded and less well funded. Seeing that takes other data.
+The answer holds only for the question asked. Split by department, and you no longer see why women choose others. The study’s authors write that the bias apparently comes from earlier on: upbringing and education steer women towards fields that are more crowded and less well funded.
 
 <Exercise
   id="split" kind="choice"
@@ -170,7 +171,7 @@ A drug lowers blood pressure, and in this way prevents some strokes. Somebody sp
 
 ## The answer hidden in a column
 
-You want to predict who survived on the Titanic, from the 1309 passengers of the lesson <LessonTitle id="preparare-i-dati" />. Behind each row there is a real person. Among the columns we did not use there is one, `boat`, with the number of the lifeboat. Another, `body`, has the number given to the bodies that were recovered.
+You want to predict who survived on the Titanic, from the 1309 passengers of the lesson <LessonTitle id="preparare-i-dati" />. Behind each row there is a real person. Among the columns we did not use there is one, `boat`, with the number of the lifeboat. Another, `body`, has the number given to recovered bodies.
 
 The model is a table: it looks at those with the same values, and answers like the majority. We judged it with five rounds of <Concept id="validazione-incrociata">cross-validation</Concept>.
 
@@ -196,14 +197,14 @@ A high score is a clue, but a leak does not always raise it. By itself, the colu
 >
 A model has to say, as soon as a patient reaches the hospital, whether they have pneumonia. Which column should be removed?
 
-  <p slot="explain">The antibiotic is chosen by a doctor who has already made the diagnosis. In the old data it is there for everybody, when a new patient arrives it is not.</p>
+  <p slot="explain">The antibiotic is chosen by a doctor who has already made the diagnosis. In the old data it is there for everybody; when a new patient arrives it is not.</p>
 </Exercise>
 
-The data are “titanic3”. The source, in the words it asks to be credited with: Data obtained from http://hbiostat.org/data courtesy of the Vanderbilt University Department of Biostatistics.
+The data are “titanic3”. Data obtained from http://hbiostat.org/data courtesy of the Vanderbilt University Department of Biostatistics.
 
 ## A validation that lies
 
-This deception we prepare ourselves, without noticing. The data are 50 rows and 2000 columns of random numbers. The <Concept id="etichetta">labels</Concept> are drawn by chance too: there is nothing to learn, and on new rows no model can be right, on average, more than every other time.
+We set this trap for ourselves, without noticing. The data are 50 rows and 2000 columns of random numbers. The <Concept id="etichetta">labels</Concept> are drawn by chance too: there is nothing to learn, and on new rows no model can be right, on average, more than every other time.
 
 With so many columns it is natural to keep the 20 that best separate the two labels, and then do the cross-validation.
 
@@ -211,7 +212,7 @@ With so many columns it is natural to keep the 20 that best separate the two lab
 In each round 10 rows judge and 40 teach. The crosses are the mistakes. Above, the 20 columns were chosen once only, by looking at all 50 rows. Below, they are chosen again in each round, by looking only at the 40 that teach.
 </Demo>
 
-Above, the model gets 3 rows out of 50 wrong, 6%. Below, it gets 26 wrong, 52%. It is not a lucky draw: with 200 different seeds the means are 5.3% and 50.0%.
+Above, the model gets 3 rows out of 50 wrong, 6%. Below, it gets 26 wrong, 52%. With 200 different seeds the means are 5.3% and 50.0%.
 
 Among 2000 columns of noise, some happen to separate these very 50 rows well. It is the crowd that guessed the coins, in the lesson <LessonTitle id="imparare-dagli-esempi" />. If you look at all the rows to choose them, you have already looked at the ones that will act as judges. This holds for everything that learns from the data: the median that fills the gaps, the scale, and the choice of columns too. It has to be done again inside each round, and the <Concept id="pipeline">pipeline</Concept> takes care of it.
 
@@ -254,7 +255,7 @@ Three more leaks come from the way the rows are split.
 
 - The same person on both sides: the model recognises them, instead of understanding the illness. Split the people, not the rows.
 - The future teaching the past: if you shuffle the days, the model predicts Tuesday knowing how Wednesday went. Learn from before and judge on after.
-- Copies: a repeated row ends up both among those that teach and among those that judge. Remove them before splitting.
+- Copies: a repeated row ends up on both sides. Remove them before splitting.
 
 ## A shortcut that would have done harm
 
@@ -264,7 +265,7 @@ In the 1990s a large project wanted to predict which pneumonia patients were at 
 
 In the data it was true. Patients with asthma were usually sent straight to intensive care, and the treatment was so effective that fewer of them died than of the others. The model did not see the cause, it saw only the result. Used to decide whom to send home, it would have taken care away from those who needed it most.
 
-They noticed because the rules could be read. The project’s neural networks were more accurate. They had certainly learned it too, the authors write, but it did not show. They were judged too risky for patients.
+They noticed because the rules could be read. The project’s neural networks were more accurate. They had certainly learned it too, the authors write, but it did not show. That rule could be corrected. But nobody knew what others they had learned, and they were judged too risky for patients.
 
 Data describe the world as it was under the decisions of the time. If the model is meant to change those decisions, a <Concept id="correlazione">correlation</Concept> is not enough.
 
@@ -279,7 +280,7 @@ Data describe the world as it was under the decisions of the time. If the model 
 | Do two rows speak of the same thing? | Repeated people, time, copies. Split by person or by date |
 | What was being done when the data were born? | Hidden treatments and decisions. Ask those who collected them |
 
-Now three invented cases. For each, choose the question to ask first.
+Three invented cases: which question comes first?
 
 <Exercise
   id="app" kind="choice"
@@ -291,7 +292,7 @@ Now three invented cases. For each, choose the question to ask first.
 >
 A running app writes: “People who have used it for a year run 20% more than when they started”.
 
-  <p slot="explain">Those who were not improving stopped, and are no longer in the mean. It is survivorship bias: perhaps the app helps, but you cannot tell from this.</p>
+  <p slot="explain">Perhaps those who were not improving stopped, and are no longer in the mean. If so, it is survivorship bias. Perhaps the app helps, but you cannot tell from this.</p>
 </Exercise>
 
 <Exercise
@@ -315,14 +316,12 @@ A running app writes: “People who have used it for a year run 20% more than wh
     { id: "cause", text: "Does the cold raise consumption, or is it a coincidence?", why: "You need not know that to predict. First check whether the number can be believed." },
   ]}
 >
-A model predicts tomorrow’s electricity consumption. On three years of data, with the days shuffled and split by chance, it is off by 2%.
+A model predicts tomorrow’s electricity consumption. On three years of data, none missing, with the days shuffled and split by chance, it is off by 2%.
 
-  <p slot="explain">After shuffling, to predict a Tuesday it has already seen the Monday and the Wednesday. Tomorrow it will not have the day after. Learn from the first two years and judge on the third.</p>
+  <p slot="explain">After shuffling, to predict a Tuesday it has often already seen the Monday and the Wednesday. Tomorrow it will not have the day after. Learn from the first two years and judge on the third.</p>
 </Exercise>
 
 ## Costs and limits
-
-Here the method is the series of checks.
 
 <Sheet>
 
@@ -330,28 +329,26 @@ Here the method is the series of checks.
 | --- | --- |
 | Assumptions | It is known how the data were born: who collected them, when, choosing whom |
 | Goal | A measured error that resembles the one the model will make in use |
-| Time | Choosing the columns in every round: <Concept id="notazione-o">O(rounds × rows × columns)</Concept> to read them. Here 5 × 40 × 2000 = 400,000 numbers, against 100,000 for the choice made once. Then they are put in order: O(rounds × columns × log columns), here about 19,000 comparisons a round |
-| Memory | The table: O(rows × columns), that is 50 × 2000 = 100,000 numbers, 800 kB at 8 bytes each. The two ways take the same space |
+| Time | Choosing the columns in every round: <Concept id="notazione-o">O(rounds × rows × columns)</Concept> to read them. Here 5 × 40 × 2000 = 400,000 numbers, against 100,000 choosing once. Then they are put in order: O(rounds × columns × log columns), at most about 2000 × 11 = 22,000 comparisons a round; here 19,000 are enough |
+| Memory | The table: O(rows × columns), that is 50 × 2000 = 100,000 numbers, 800 kB at 8 bytes each. |
 | Guarantees | None on the bias of the collection. If the test rows come from the <Concept id="dati-iid">same source</Concept> as the future cases, and no choice has looked at them, the measured error is right on average |
 
 <Fragment slot="for">
 
-- Almost all of them are questions: they are asked before training, with no calculation.
+- Almost all are questions, asked before training, with no calculation.
 - Choosing inside the rounds uncovers the leak even where nobody suspected it: here the error goes from 6% to 52%.
-- Splitting by person or by date takes no extra calculation.
 
 </Fragment>
 <Fragment slot="against">
 
 - A new sample costs far more than a calculation: halving the noise takes four times the people.
-- Some answers are not in the table. You have to find whoever filled it in.
+- Some answers are not in the table: find whoever filled it in.
 
 </Fragment>
 <Fragment slot="fails">
 
 - Those missing have left no trace: the data look in order, and no calculation notices. It takes an outside source, like the 1937 survey.
-- A column gives the answer away but does not raise the score, like `body`: you will not find it by looking at the numbers alone. Ask when it was written.
-- The split is by a consequence: the real effect disappears. First draw what causes what.
+- A column gives the answer away but does not raise the score, like `body`: you will not find it by looking at the score alone. Ask when it was written.
 - Many ways of splitting are tried and the one that pleases is kept: that is once more a choice made on the data. Decide the groups beforehand.
 
 </Fragment>
@@ -363,13 +360,13 @@ Here the method is the series of checks.
 
 <Library name="Sex Bias in Graduate Admissions: Data from Berkeley" url="https://doi.org/10.1126/science.187.4175.398" kind="founding" task="The Berkeley case. Peter Bickel, Eugene Hammel and William O’Connell, 1975.">
 
-The study looks at all the departments. Taking into account where people apply, it finds a small difference in favour of women.
+The study looks at all the departments. Given where people apply, it finds a small difference in favour of women.
 
 </Library>
 
 <Library name="Abraham Wald’s Work on Aircraft Survivability" url="https://doi.org/10.1080/01621459.1984.10478038" kind="founding" task="Wald’s memoranda on aircraft, explained and worked out again. Marc Mangel and Francisco Samaniego, 1984.">
 
-The original memoranda stayed out of the journals for a long time. The article redoes the calculations on an example, and there too the most vulnerable part is the engines.
+The article redoes the calculations on an example, and there too the most vulnerable part is the engines.
 
 </Library>
 
@@ -403,15 +400,15 @@ inside = cross_val_score(make_pipeline(choose, model), X, y, cv=5)
 print(before.mean().round(2), inside.mean().round(2))    # 0.98 0.58
 ```
 
-The code does not run in this page. We ran it on 25 December 2026 with scikit-learn 1.10.0, NumPy 2.5.5 and Python 3.13. The two numbers are shares of right answers: 98% with the columns chosen before, 58% with the choice inside the rounds. The truth is 50%, and with 50 rows the measurement wavers by some points.
+The code does not run in this page. We ran it on 25 December 2026 with scikit-learn 1.10.0, NumPy 2.5.5 and Python 3.13. The two numbers are shares of right answers, with the columns chosen before and inside the rounds. The truth is 50%, and with 50 rows the measurement wavers by ten points or so.
 
-It is not a beginner’s mistake: in the lesson before this one you saw how many scientific papers it affects, according to Kapoor and Narayanan. In the same work, from 2023, they redo one case: predicting civil wars. With the leaks removed, the complex models did not do much better than <Concept id="regressione-logistica">logistic regression</Concept>, a simple method you will meet later.
+It is not a beginner’s mistake: the lesson before this one says how many scientific papers it affects. In that same work, from 2023, Kapoor and Narayanan redo one case: predicting civil wars. With the leaks removed, the complex models did not do much better than <Concept id="regressione-logistica">logistic regression</Concept>, a simple method you will meet later.
 
 </InPractice>
 
 ## Where it comes from, where it leads
 
-In <LessonTitle id="valutare-un-modello" /> you learned to judge a model on rows it has not seen. Here you have seen that this may not be enough, if those rows do not resemble the world or have already helped to choose. The lesson <LessonTitle id="preparare-i-dati" /> applies the same rule to gaps and scales. In the lesson <LessonTitle id="imparare-dagli-esempi" /> there was a condition, the same source for examples and new cases. Now you know two ways it breaks: selection and survivors.
+In <LessonTitle id="valutare-un-modello" /> you learned to judge a model on rows it has not seen. Here you have seen that this may not be enough, if those rows do not resemble the world or have already helped to choose. The lesson <LessonTitle id="preparare-i-dati" /> applies the same rule to gaps and scales. In the lesson <LessonTitle id="imparare-dagli-esempi" /> there was a condition: the same source for examples and new cases. Selection and survivors are two ways it breaks.
 
 ### How the method evolves
 

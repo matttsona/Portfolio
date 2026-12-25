@@ -50,16 +50,19 @@ export const PARTS = {
   engines: [[-7, -5, 2, 4], [-4, -2, 2, 4], [2, 4, 2, 4], [5, 7, 2, 4]],
   cockpit: [[-1, 1, 4, 7]],
   body: [[-1, 1, -7, 4]],
-  wings: [[-10, -1, 0, 3.5], [1, 10, 0, 3.5]],
+  wings: [[-10, -1, 0, 3.1], [1, 10, 0, 3.1]],
   tail: [[-4, -1, -7, -5.5], [1, 4, -7, -5.5]],
 } as const;
 export type Part = keyof typeof PARTS;
 export const PART_NAMES = Object.keys(PARTS) as Part[];
-const area = (part: Part) => PARTS[part].reduce((sum, [x0, x1, y0, y1]) => sum + (x1 - x0) * (y1 - y0), 0);
+type Corners = readonly [number, number, number, number];
+const area = ([x0, x1, y0, y1]: Corners) => Math.max(0, x1 - x0) * Math.max(0, y1 - y0);
+const shared = (a: Corners, b: Corners) => area([Math.max(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.min(a[3], b[3])]);
+const sum = (all: readonly number[]) => all.reduce((a, b) => a + b, 0);
 const inside = ([x0, x1, y0, y1]: readonly number[], x: number, y: number) => x >= x0 && x < x1 && y >= y0 && y < y1;
-/** (The engines are cut out of the wings: they come first.) */
+/** (The engines stand out of the wings, and cover part of them: they come first.) */
 const partAt = (x: number, y: number) => PART_NAMES.find((part) => PARTS[part].some((box) => inside(box, x, y)));
-export const AREA = Object.fromEntries(PART_NAMES.map((part) => [part, area(part) - (part === "wings" ? area("engines") : 0)])) as Record<Part, number>;
+export const AREA = Object.fromEntries(PART_NAMES.map((part) => [part, Math.round(10 * sum(PARTS[part].map((box) => area(box) - (part === "wings" ? sum(PARTS.engines.map((engine) => shared(box, engine))) : 0)))) / 10])) as Record<Part, number>;
 /** How often a hit there brings the plane down. We made these up. */
 export const DEADLY: Record<Part, number> = { engines: 0.5, cockpit: 0.5, body: 0.05, wings: 0.05, tail: 0.05 };
 export interface Hit {
@@ -73,7 +76,7 @@ export interface Flight {
 }
 export const PLANES = 200;
 /** The draw of the lesson: one that gives about as many planes back as they are on average (139). */
-const FLIGHT_SEED = 5;
+const FLIGHT_SEED = 22;
 /** 200 planes, each with 0 to 5 hits anywhere on it. The part with armour stops them. The same hits, whatever the armour. */
 export function fly(armour: Part | "none", seed = FLIGHT_SEED): Flight[] {
   const draw = dice(seed);

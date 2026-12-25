@@ -2,6 +2,6 @@ name:
   it: "Paradosso di Simpson"
   en: "Simpson’s paradox"
 reminder:
-  it: "Una differenza che c’è in tutti i gruppi, o quasi, e sparisce, o si rovescia, quando i gruppi si sommano."
-  en: "A difference that is there in all the groups, or almost, and disappears, or turns around, when the groups are added up."
+  it: "Una differenza che si vede in tutti insieme, e che sparisce o si rovescia guardando un gruppo alla volta."
+  en: "A difference seen in everybody together, which disappears or turns around once you look at one group at a time."
 home: dati-che-ingannano
