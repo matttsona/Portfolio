@@ -37,6 +37,7 @@ The S curve never leaves it. It is called the <Term id="sigmoide">sigmoid</Term>
 You already know the idea. In Naive Bayes you added up the pushes and went back to the probability through the ratio between spam and good messages. Here it is the same, with two differences. First, the total comes from a straight line: a weight for the number of digits, plus a starting point. Second, instead of doublings you count multiplications by e, a fixed number of about 2.718. With e the sums of the descent come out simpler.
 
 <Formula
+  name="Probability in logistic regression"
   words="The total is the weight times the measure, plus the starting point. The probability is 1 divided by 1 plus e raised to minus the total."
   legend={[
     { symbol: "z", sign: "z", text: "the total: above 0 spam is more likely, below 0 good" },
@@ -77,6 +78,7 @@ The message is good. Find an answer that costs at least 3.
 The mean of these costs over all the messages is called <Term id="entropia-incrociata">cross-entropy</Term>, or log loss.
 
 <Formula
+  name="Mean cross-entropy"
   words="The mean cost is the mean, over all the messages, of minus the logarithm of the probability given to the true answer."
   legend={[
     { symbol: "C", sign: "C", text: "the mean cost, to be made as small as possible" },
@@ -118,6 +120,7 @@ No formula gives w and b at once. But you already know what to do: <Concept id="
 The slope is surprisingly simple. For each message take the difference between the answer and the truth, p − y, where y is 1 for spam and 0 for good. For w you multiply it by the measure, for b you leave it as it is. Then you take the mean. It is the same rule as for the straight line, except for a 2 that is absorbed by the rate: only the way the answer is worked out has changed.
 
 <Formula
+  name="Descent step of logistic regression"
   words="The slope for the weight is the mean, over all the messages, of the answer minus the truth, times the measure. At each step the weight moves the opposite way."
   legend={[
     { symbol: "slope", sign: "s", text: "the slope of the cost for the weight" },
@@ -190,6 +193,7 @@ The answer is: possibly very far. If a word is found only in spam, the cost alwa
 The remedy is to charge for the weights too: to the cost you add the sum of their squares, multiplied by a number you choose. A weight grows only if it saves more than it costs. This is called <Term id="regolarizzazione">regularization</Term>.
 
 <Formula
+  name="Cost with regularisation"
   words="The cost to make small is the sum of the costs of the messages, plus half the brake times the sum of the squares of the weights."
   legend={[
     { symbol: "sum", sign: "∑", text: "the first is a sum over the messages i, the second over the weights j" },
@@ -326,16 +330,42 @@ Blocking a good message is much worse than letting a spam one through. The model
   <p slot="explain">The model gives a probability, the <Concept id="soglia">threshold</Concept> is up to you. 50% is right only if the two errors weigh the same: you saw it in the lesson <LessonTitle id="tipi-di-errore" />.</p>
 </Exercise>
 
-## Technical card
+## Costs and limits
+
+<Sheet>
 
 | Entry | Logistic regression |
 | --- | --- |
 | Assumptions | The logarithm of the ratio between the classes is a sum: each measure always pushes the same way |
 | Goal | The lowest cross-entropy, plus the brake on the weights |
-| Cost | Each step reads all the data once: messages times measures. To answer, one sum |
-| Guarantees | The cost has a single bottom. With the brake there is one solution and the weights do not grow for ever |
+| Time | Each step of the descent reads all the data: <Concept id="notazione-o">O(messages × measures)</Concept>. With the 300 words that is 4070 × 300 = 1,221,000 cells, and 400 steps read 488 million of them. To answer, one sum is enough: O(measures) |
+| Memory | One weight for each measure, plus the starting point: here 301 numbers. The messages are needed only while it learns |
+| Guarantees | The cost has a single bottom, and the descent gets there if the steps are not too long. With the brake there is one solution, and the weights do not grow for ever |
 | Hyperparameters | The brake α, chosen with validation. Rate and number of steps, if you write the descent yourself |
-| When it fails | When a measure helps only within a range, or two measures count only together. It wants a <Concept id="scala-comune">common scale</Concept> |
+
+<Fragment slot="for">
+
+- Measures that say the same thing share the weight. That makes the probabilities more honest than those of Naive Bayes: with the 300 words it promised 23 errors, and made 22.
+- It takes measures of any kind, side by side. With the number of digits added to the words, the errors went down from 22 to 9.
+- A weight can be put into words: here each extra digit almost doubles the ratio between spam and good messages.
+
+</Fragment>
+<Fragment slot="against">
+
+- It wants the measures on a <Concept id="scala-comune">common scale</Concept>. Otherwise the descent is slow, and the brake is harder on the measures made of small numbers, which need large weights.
+- In Naive Bayes a new message is added to the counts. Not here: to take it into account, the descent has to go on from where it was.
+- A weight has to be read together with the others. Take one measure away and the ones that are left change: on its own, it does not say how important a measure is.
+
+</Fragment>
+<Fragment slot="fails">
+
+- A measure that helps only within a range, such as length: the spam is in the middle, and the curve can only go up or down. Add a column “between 140 and 159 characters”, or use a <Concept id="albero-decisionale">tree</Concept>.
+- Two measures that count only together: a sum cannot say “this one matters if the other is there too”. Add a column that joins them.
+- No brake, or one that is too loose: the weights grow and the model learns by heart. With α = 0.001 it got 4 of the messages already seen wrong, and 167 in validation. Try a few values of α with <Concept id="validazione-incrociata">cross-validation</Concept>.
+- A value much larger than those seen: the total grows, and the answer is almost 100% even if nothing like it has ever come through. That is <Concept id="estrapolazione">extrapolation</Concept>: first check that the new data lie among the known ones.
+
+</Fragment>
+</Sheet>
 
 ## In practice
 

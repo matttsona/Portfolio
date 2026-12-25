@@ -232,6 +232,7 @@ The full circle is the line now, the empty square the one after the step. The tw
 The rule is the same for both parameters.
 
 <Formula
+  name="Gradient descent step"
   words="The new value of a is the old one, minus the rate times the slope of the error in the direction of a. For b you do the same, with its own slope."
   legend={[
     { symbol: "next", sign: "aₜ₊₁", text: "the value of a after the step" },
@@ -246,6 +247,7 @@ The rule is the same for both parameters.
 The two slopes are the calculations you have already seen.
 
 <Formula
+  name="Derivative of the error with respect to the slope"
   words="The slope of the error in the direction of a is minus two times the sum, over all the days, of the residual times the temperature."
   legend={[
     { symbol: "da", sign: "∂S/∂a", text: "the slope of the error when a moves" },
@@ -258,6 +260,7 @@ The two slopes are the calculations you have already seen.
 </Formula>
 
 <Formula
+  name="Derivative of the error with respect to the intercept"
   words="The slope of the error in the direction of b is minus two times the sum of the residuals."
   legend={[
     { symbol: "db", sign: "∂S/∂b", text: "the slope of the error when b moves" },
@@ -474,6 +477,43 @@ Which line is wrong?
 
   <p slot="explain">It needs the minus: `b = b - rate * slope`. With the plus you go where the error rises. It is a climb, and lowering the rate only makes it slower.</p>
 </Exercise>
+
+## Costs and limits
+
+<Sheet>
+
+| Entry | Gradient descent |
+| --- | --- |
+| Assumptions | The error has a slope at every point, and you know how to work it out |
+| Goal | The lowest possible value of the error you choose: here the sum of squares |
+| Time | Each step reads all the rows, column by column: <Concept id="notazione-o">O(rows × columns)</Concept>. Then it matters how many steps it takes. On the six days, to get below 33.3: 6 × 6 = 36 days read on the common scale, 1017 × 6 = 6102 in degrees |
+| Memory | For each parameter its value and its slope: O(parameters), 4 numbers for the line. The data can be read one mini-batch at a time |
+| Guarantees | With a line, squares and a small enough rate it gets as close to the bottom as you like, from any start. With other models the error goes down, but the bottom it finds may not be the lowest |
+| Hyperparameters | The rate, the start, when to stop, how many examples in a mini-batch |
+
+<Fragment slot="for">
+
+- The rule is the same for a line and for a neural network: only the way to work out the slopes changes.
+- With many columns it can cost far less than the formula: a step grows with the columns, least squares with their square.
+- You can stop it at any moment, and pick up from there when new data arrive.
+
+</Fragment>
+<Fragment slot="against">
+
+- The rate is found by trying, and the good window can be narrow: in degrees it went from 0.00055 to 0.00085.
+- It usually gets near the bottom without touching it. It is up to you to say when that is enough.
+- The steps have to be taken in a row, because each one starts from where the last one arrived. Ten computers can share the work of one step, not the steps.
+
+</Fragment>
+<Fragment slot="fails">
+
+- Too large a rate: every step jumps over the bottom and the error grows. Lower the rate.
+- Measures on different scales: the valley becomes narrow, and a single rate does not suit all the parameters. Put them on the same scale before you start.
+- Several bottoms, or a plateau: you stop at the first place that is almost flat, and nothing tells you whether there is better elsewhere. Start again from different points and keep the best result.
+- An error that changes in jumps, such as the number of wrong answers: between one jump and the next the slope is zero, and the descent does not move. Lower a smooth error instead, such as <Concept id="entropia-incrociata">cross-entropy</Concept>, and count the wrong answers only to judge.
+
+</Fragment>
+</Sheet>
 
 ## In practice
 
