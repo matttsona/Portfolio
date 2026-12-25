@@ -80,7 +80,7 @@ In 1971 Wason and Diana Shapiro tried journeys: 10 people out of 16 solved it, a
 
 The sentence of the rule is an <Term id="implicazione">implication</Term>, `P → Q`: “if P, then Q”. It is false in one case only, when P is true and Q is false.
 
-| P | Q | P → Q | With the cards |
+| P | Q | `P → Q` | With the cards |
 | --- | --- | --- | --- |
 | T | T | T | D and 3: it holds |
 | T | F | F | D and another number: broken |
@@ -356,7 +356,7 @@ You give a solver the premises and the negated conclusion. It answers that there
 <Fragment slot="fails">
 
 - Sentences with “all” and “some”: “all men are mortal” becomes a single letter, and the argument about Socrates is lost. You need <LessonTitle id="logica-del-primo-ordine" />.
-- Uncertain facts: “it is probably raining” is neither true nor false. Better give it a <Concept id="probabilita">probability</Concept>.
+- Uncertain facts: “it is probably raining” is neither true nor false. This needs a <Concept id="probabilita">probability</Concept>.
 - Premises that contradict each other: anything follows from them, even `P` and `¬P` together. First check that the premises alone have a solution.
 - Many letters: the time can become enormous. Use a modern solver, with a time limit after which you are left without an answer.
 
@@ -424,7 +424,7 @@ Where it is really used:
 
 - Installing programs. “A requires B” is a clause, `¬A ∨ B`. Conda, a package installer used in data work, lists among its steps writing packages and constraints as a SAT problem.
 - Checking processors. In a 2019 article Centaur Technology tells how it verified the instructions of its x86 processors, with SAT solvers among the tools.
-- Proving theorems. Can the numbers 1, 2, 3… be coloured red or blue so that no three numbers with a² + b² = c² have the same colour? Up to 7824 yes, up to 7825 no. Marijn Heule, Oliver Kullmann and Victor Marek proved it in 2016: about 2 days on 800 processors, and a proof of almost 200 terabytes.
+- Proving theorems. Can the numbers 1, 2, 3… be coloured red or blue so that no three numbers with a² + b² = c² have the same colour? Up to 7824 yes, up to 7825 no. Marijn Heule, Oliver Kullmann and Victor Marek proved it in 2016: about 2 days on 800 processor cores, and a proof of almost 200 terabytes.
 
 </InPractice>
 

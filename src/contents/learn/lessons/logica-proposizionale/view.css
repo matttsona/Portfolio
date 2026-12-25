@@ -354,6 +354,7 @@
   }
   .demo[data-demo="logica-proposizionale/tavola"] .stage[data-demo-stage] .desk {
     grid-template-columns: minmax(0, 1fr);
+    align-content: start;
     min-height: 22rem;
   }
 }

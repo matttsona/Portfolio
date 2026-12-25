@@ -80,7 +80,7 @@ Nel 1971 Wason e Diana Shapiro provarono con i viaggi: la risolsero 10 persone s
 
 La frase della regola è un’<Term id="implicazione">implicazione</Term>, `P → Q`: «se P, allora Q». È falsa in un caso solo, quando P è vera e Q è falsa.
 
-| P | Q | P → Q | Con le carte |
+| P | Q | `P → Q` | Con le carte |
 | --- | --- | --- | --- |
 | V | V | V | D e 3: regge |
 | V | F | F | D e un altro numero: rotta |
@@ -356,7 +356,7 @@ Dai a un risolutore le premesse e la conclusione negata. Risponde che non c’è
 <Fragment slot="fails">
 
 - Frasi con «tutti» e «qualcuno»: «tutti gli uomini sono mortali» diventa una lettera sola, e il ragionamento su Socrate non torna. Serve la <LessonTitle id="logica-del-primo-ordine" />.
-- Fatti incerti: «probabilmente piove» non è né vero né falso. Meglio dargli una <Concept id="probabilita">probabilità</Concept>.
+- Fatti incerti: «probabilmente piove» non è né vero né falso. Qui serve una <Concept id="probabilita">probabilità</Concept>.
 - Premesse che si contraddicono: ne segue qualunque cosa, anche `P` e `¬P` insieme. Prima controlla che le premesse da sole abbiano una soluzione.
 - Molte lettere: il tempo può diventare enorme. Si usa un risolutore moderno, con un limite di tempo oltre il quale si resta senza risposta.
 
@@ -424,7 +424,7 @@ Dove si usa davvero:
 
 - Installare programmi. «A richiede B» è una clausola, `¬A ∨ B`. Conda, che installa pacchetti per chi lavora con i dati, elenca fra i suoi passi quello di scrivere pacchetti e vincoli come un problema SAT.
 - Controllare i processori. Centaur Technology racconta in un articolo del 2019 come verificava le istruzioni dei suoi processori x86 anche con risolutori SAT.
-- Dimostrare teoremi. Si possono colorare di rosso o di blu i numeri 1, 2, 3… senza che tre numeri con a² + b² = c² abbiano lo stesso colore? Fino a 7824 sì, fino a 7825 no. L’hanno dimostrato nel 2016 Marijn Heule, Oliver Kullmann e Victor Marek: circa 2 giorni su 800 processori, e una dimostrazione di quasi 200 terabyte.
+- Dimostrare teoremi. Si possono colorare di rosso o di blu i numeri 1, 2, 3… senza che tre numeri con a² + b² = c² abbiano lo stesso colore? Fino a 7824 sì, fino a 7825 no. L’hanno dimostrato nel 2016 Marijn Heule, Oliver Kullmann e Victor Marek: circa 2 giorni su 800 nuclei di processore, e una dimostrazione di quasi 200 terabyte.
 
 </InPractice>
 

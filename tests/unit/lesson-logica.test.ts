@@ -150,7 +150,7 @@ function tableOf(locale: string, head: string): string[][] {
 }
 
 test("in the texts: the two tables of values", () => {
-  for (const [locale, values, [no, yes], cards, island] of [["it", ["V", "F"], ["no", "sì"], "| P | Q | P → Q |", "| A | B | C | Torna A?"], ["en", ["T", "F"], ["no", "yes"], "| P | Q | P → Q |", "| A | B | C | Does A fit?"]] as const) {
+  for (const [locale, values, [no, yes], cards, island] of [["it", ["V", "F"], ["no", "sì"], "| P | Q | `P → Q` |", "| A | B | C | Torna A?"], ["en", ["T", "F"], ["no", "yes"], "| P | Q | `P → Q` |", "| A | B | C | Does A fit?"]] as const) {
     const sign = (is: boolean) => values[is ? 0 : 1], rule = read("P→Q")!;
     assert.deepEqual(tableOf(locale, cards).map((row) => row.slice(0, 3)), rows(["P", "Q"]).map((row) => [row.P, row.Q, value(rule, row)].map(sign)));
     assert.deepEqual(tableOf(locale, island), CASES.map((one) => [...ISLANDERS.map((who) => sign(one[who])), ...ISLANDERS.map((who) => (fits(who, one) ? yes : no))]));
