@@ -1,6 +1,6 @@
 // src/contents/learn/text.ts
-// Reads from a lesson's MDX what the checks need: its sections, the words it explains, and the concepts, demos and
-// exercises it names.
+// Reads from a lesson's MDX what the checks need: its sections, the words it explains, its formulas, and the concepts,
+// demos and exercises it names.
 // A demo is named by its short id in all three tags that take one: <Demo id>, <CodePanel demo>, <Exercise demo>.
 import type { ConceptId } from "./schema.ts";
 
@@ -10,9 +10,11 @@ export interface Section {
   demos: string[];
   /** "id (kind)", in order. */
   exercises: string[];
+  /** The names of its formulas, in order: "" for one that has none. */
+  formulas: string[];
 }
 
-export type Tag = "Concept" | "Term" | "LessonTitle" | "CourseTitle" | "Demo" | "CodePanel" | "Exercise";
+export type Tag = "Concept" | "Term" | "LessonTitle" | "CourseTitle" | "Demo" | "CodePanel" | "Exercise" | "Formula";
 
 export interface LessonText {
   sections: Section[];
@@ -39,7 +41,7 @@ export interface LessonText {
 const NOT_TEXT =
   /^[ \t]*(?:(?:[-*+]|\d+[.)])[ \t]+)*(`{3,}(?=[^`\n]*\n)|~{3,})[^\n]*\n(?:[\s\S]*?^[ \t]*\1[`~]*[ \t]*$|[\s\S]*)|\{\s*\/\*[\s\S]*?\*\/\s*\}|(?<![`\\])(`+)(?!`)(?:(?!\n[ \t]*\n)[\s\S])*?(?<!`)\2(?!`)/gm;
 const COMMENT = /\{\s*\/\*[\s\S]*?\*\/\s*\}/g;
-const HEADING_OR_TAG = /^[ \t]*(#{1,6})[ \t]+(.+?)[ \t]*#*$|(?<!\\)<(Concept|Term|LessonTitle|CourseTitle|Demo|CodePanel|Exercise)(?=[\s/>])/gm;
+const HEADING_OR_TAG = /^[ \t]*(#{1,6})[ \t]+(.+?)[ \t]*#*$|(?<!\\)<(Concept|Term|LessonTitle|CourseTitle|Demo|CodePanel|Exercise|Formula)(?=[\s/>])/gm;
 // Headings the page and the checks do not find: in a quote or a list, as HTML, or a line of text underlined.
 const OTHER_HEADING =
   /^[ \t]*(?:>|[-*+][ \t]|\d+[.)][ \t])[ \t>]*#{1,6}[ \t].*$|(?<!\\)<h[1-6][\s>].*$|^[ \t]*(?![-*+][ \t]|\d+[.)][ \t])[^\s<>#|{}\]/].*(?=\n {0,3}(?:-+|=+)[ \t]*$)/gm;
@@ -117,7 +119,7 @@ export function readText(body: string): LessonText {
   read.bold = [...visible.matchAll(BOLD)].map(({ 0: whole, index }) => text.slice(index, index + whole.length));
   read.empty = !text.replace(COMMENT, "").replace(/^[ \t]*(?:#{1,6}[ \t].*|(?:import|export)\b.*)$/gm, "").trim();
   // Demos placed before the first heading belong to a section without a title.
-  const section = () => read.sections.at(-1) ?? read.sections[read.sections.push({ title: "", level: 0, demos: [], exercises: [] }) - 1];
+  const section = () => read.sections.at(-1) ?? read.sections[read.sections.push({ title: "", level: 0, demos: [], exercises: [], formulas: [] }) - 1];
 
   const pattern = new RegExp(HEADING_OR_TAG);
   for (let match = pattern.exec(visible); match; match = pattern.exec(visible)) {
@@ -125,7 +127,7 @@ export function readText(body: string): LessonText {
     if (hashes) {
       // From the original, so that a title keeps its `code`.
       const title = text.slice(match.index, match.index + whole.length).trim().replace(/^#+[ \t]+|[ \t]+#+$/g, "");
-      read.sections.push({ title, level: hashes.length, demos: [], exercises: [] });
+      read.sections.push({ title, level: hashes.length, demos: [], exercises: [], formulas: [] });
       continue;
     }
     const tag = match[3] as Tag;
@@ -155,6 +157,8 @@ export function readText(body: string): LessonText {
       if (id) section().demos.push(id);
     } else if (tag === "CodePanel") {
       demo("demo");
+    } else if (tag === "Formula") {
+      section().formulas.push(attributes.get("name") ?? "");
     } else {
       const id = plain("id"), kind = plain("kind");
       if (kind === "goal") demo("demo");

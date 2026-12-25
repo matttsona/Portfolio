@@ -1,4 +1,5 @@
-// Where the reader is in a lesson, for a switch of language and for the way back (scripts/scroll-memory.ts).
+// Where the reader is in a lesson, for a switch of language and for the way back (scripts/scroll-memory.ts); and in the
+// glossary, for a switch of language.
 import type { Locale } from "@/i18n";
 import { endVerdict } from "./kit/verdict-motion";
 
@@ -125,6 +126,27 @@ export function holdLook(scroller: HTMLElement, from: Locale): ((to: Locale, don
     put();
     for (const el of [...scroller.children, ...all(scroller, "[data-learn] section")]) resizes.observe(el);
   };
+}
+
+// ---- In the glossary and in the formula sheet ----
+
+/** From this width up every entry is whole (Lookup.astro). */
+export const ROOMY = "(min-width: 768px)";
+
+/**
+ * The entry that stays where it is on screen while the language changes: the one the reader was led to or has opened, or
+ * else the first one. `twin`: the same in the language on screen (the words of the glossary change places). Null at the
+ * top of the page, which stays the top.
+ */
+export function heldEntry(scroller: HTMLElement): { element: HTMLElement; twin(): HTMLElement } | null {
+  if (scroller.scrollTop < 1) return null;
+  const view = scroller.getBoundingClientRect(), shown = (all: HTMLElement[]) => all.find((el) => el.getClientRects().length > 0);
+  const seen = all(scroller, "[data-entry]").filter((el) => {
+    const { top, bottom } = el.getBoundingClientRect();
+    return bottom > view.top + 24 && top < view.bottom;
+  });
+  const element = seen.find((el) => el.matches(":target, [data-target]")) ?? (matchMedia(ROOMY).matches ? undefined : seen.find((el) => el.matches("details[open], :has(> details[open])"))) ?? seen[0];
+  return element ? { element, twin: () => shown(all(scroller, `[data-entry="${CSS.escape(element.dataset.entry!)}"]`)) ?? element } : null;
 }
 
 // ---- The way back ----

@@ -1,0 +1,9 @@
+---
+// In the place of <Formula> when a lesson's text is rendered for the formula sheet (FormulaSheet.astro): it only writes
+// the formula down (contents/learn/formulas.ts).
+import { formulaMark } from "../../contents/learn/formulas";
+
+const { name, words, legend } = Astro.props;
+---
+
+<Fragment set:html={formulaMark({ name, words, legend, signs: (await Astro.slots.render("default")).trim() })} />
