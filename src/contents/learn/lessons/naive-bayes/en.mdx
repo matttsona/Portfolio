@@ -288,7 +288,7 @@ In which of these cases can Naive Bayes on words not succeed?
 | --- | --- |
 | Assumptions | Inside each group the words are independent. New messages are like those already seen |
 | Goal | The frequencies that make the data seen most probable, that is those of <Concept id="massima-verosimiglianza">maximum likelihood</Concept>, corrected with α. They are found by counting, with no trial and error |
-| Time | To learn, a single reading: <Concept id="notazione-o">O(messages × words of the vocabulary)</Concept>, here 4070 × 300 = 1,221,000 cells. To answer, one push for each word of the vocabulary: 300 additions. With twice the messages learning costs twice as much, and answering costs the same |
+| Time | To learn, a single reading: <Concept id="notazione-o">O(messages × words of the vocabulary)</Concept>, here 4070 × 300 = 1,221,000 cells. To answer, one push for each word of the vocabulary: 300 additions; with more groups, one sum per group: O(words × groups). With twice the messages learning costs twice as much, and answering costs the same |
 | Memory | One frequency for each word in each group: O(words × groups), here 300 × 2 = 600 numbers. Once counted, the messages are no longer needed |
 | Guarantees | It always ends, and the same data always give the same result. If the words really were independent and the frequencies exact, no rule on the same words would make fewer mistakes |
 | <Concept id="iperparametro">Hyperparameters</Concept> | α and the size of the vocabulary. They are chosen with <Concept id="validazione-incrociata">cross-validation</Concept>, never on the test data |
