@@ -1,0 +1,314 @@
+/* The lesson's own marks, inside the stage of its demos (view.ts). */
+.demo .stage .local-button {
+  min-height: 44px;
+  margin: 0;
+  padding: 0 0.875rem;
+  border: 1px solid var(--muted);
+  border-radius: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.demo .stage .local-button[aria-disabled="true"] {
+  border-color: var(--line);
+  color: var(--muted);
+  cursor: default;
+}
+.demo .stage .local-button:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 2px;
+}
+.demo .stage .local-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+.demo .stage .local-knobs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 2rem;
+}
+/* The map. */
+.demo .stage .local-map {
+  display: block;
+  flex: none;
+  max-width: 100%;
+  overflow: visible;
+}
+.local-map path {
+  fill: none;
+}
+.demo .local-map .coast {
+  fill: color-mix(in srgb, var(--foreground) 5%, transparent);
+  stroke: var(--rail-tick);
+  stroke-width: 1;
+}
+.local-map .way {
+  stroke: var(--foreground);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.local-map .gone {
+  stroke: var(--foreground);
+  stroke-width: 1.5;
+  stroke-dasharray: 2 5;
+}
+.local-map .fresh {
+  stroke: var(--foreground);
+  stroke-width: 4;
+}
+.demo .local-map .dots {
+  fill: var(--foreground);
+  stroke: var(--background);
+  stroke-width: 1;
+}
+.local-map text {
+  fill: var(--foreground);
+  font-size: 13px;
+  font-weight: 700;
+  paint-order: stroke;
+  stroke: var(--background);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+.demo .stage .local-desk {
+  display: flex;
+  gap: 1rem 2.5rem;
+}
+.demo .local-side {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+/* The cooling: map and numbers, and the length under them. */
+.demo .stage .local-cooling {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.5rem 2.5rem;
+}
+.demo .stage .local-cooling .local-map {
+  grid-row: 1 / 3;
+}
+.demo .local-figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  align-content: start;
+  gap: 0.5rem 1rem;
+}
+.demo .stage .local-figure {
+  display: grid;
+  margin: 0;
+  line-height: 1.3;
+}
+.demo .local-figure span {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.demo .local-figure b {
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+}
+/* A hundred draws. */
+.demo .stage .local-draw-desk {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 12rem;
+  align-items: center;
+  gap: 1rem 2.5rem;
+}
+.demo .local-draws {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 3px;
+}
+.demo .local-draws i {
+  aspect-ratio: 1;
+  border: 1px solid var(--rail-tick);
+}
+.demo .local-draws i[data-yes] {
+  border-color: var(--foreground);
+  background: var(--foreground);
+}
+/* Solutions as lines of cells. */
+.demo .stage .local-people {
+  display: flex;
+  align-items: flex-start;
+  gap: 2.5rem;
+}
+.demo .local-line {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  width: fit-content;
+  padding: 1px 0.375rem;
+  border: 1px solid transparent;
+}
+.demo .local-line .who {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.demo .local-list .who {
+  min-width: 3rem;
+}
+.demo .local-line .cells {
+  display: flex;
+  gap: 1px;
+}
+.demo .local-line i {
+  display: grid;
+  place-items: center;
+  width: 1.375rem;
+  height: 1.5rem;
+  border: 1px solid var(--line);
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+.demo .local-line small {
+  min-width: 1.5rem;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.demo .local-line[data-parent] {
+  border-color: var(--foreground);
+}
+.demo .local-line[data-best] i {
+  border-color: var(--foreground);
+}
+.demo .local-line i[data-other] {
+  background: var(--foreground);
+  color: var(--background);
+}
+.demo .local-line i[data-fresh],
+.demo .local-line i[data-twice] {
+  outline: 2px solid var(--foreground);
+  outline-offset: 1px;
+  z-index: 1;
+}
+.demo .local-line.born {
+  margin-top: 0.5rem;
+}
+.demo .local-line.born[data-idle] {
+  opacity: 0;
+}
+.demo .local-line.letters .who {
+  width: 9rem;
+}
+.demo .local-line.letters i {
+  width: 2rem;
+  height: 2rem;
+  font-weight: 700;
+}
+.demo .local-line.letters {
+  margin-bottom: 0.25rem;
+}
+.demo .local-line.letters.result {
+  margin-top: 0.75rem;
+}
+.demo .local-line.letters i[data-twice] {
+  outline-style: dashed;
+  outline-offset: -5px;
+  outline-color: var(--background);
+}
+.demo .local-line.letters i[data-twice]:not([data-other]) {
+  outline-color: var(--foreground);
+}
+.demo .stage .local-board {
+  display: block;
+  width: 15rem;
+  height: 15rem;
+}
+.demo .local-board .dark {
+  fill: color-mix(in srgb, var(--foreground) 12%, transparent);
+}
+.demo .local-board .edge {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 0.04;
+}
+.demo .local-board .threats {
+  fill: none;
+  stroke: var(--foreground);
+  stroke-width: 0.07;
+  stroke-dasharray: 0.12 0.14;
+}
+.demo .local-board circle {
+  fill: var(--foreground);
+  stroke: var(--background);
+  stroke-width: 0.08;
+}
+@media (hover: hover) {
+  .demo .stage .local-button:not([aria-disabled="true"]):hover {
+    background: var(--foreground);
+    color: var(--background);
+  }
+}
+@media (max-width: 767.98px) {
+  .demo .stage .local-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .demo .stage .local-button {
+    padding: 0 0.25rem;
+    font-size: 0.9375rem;
+  }
+  .demo .stage .local-knobs {
+    gap: 0 1rem;
+  }
+  .demo .stage .local-desk {
+    display: block;
+  }
+  .demo .stage .local-desk .local-map {
+    margin-inline: auto;
+  }
+  .demo .stage .local-cooling {
+    gap: 0.25rem 1rem;
+  }
+  .demo .stage .local-cooling .local-map {
+    grid-row: auto;
+  }
+  .demo .stage .local-cooling canvas {
+    grid-column: 1 / -1;
+  }
+  .demo .local-figures {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .demo .stage .local-draw-desk {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+  }
+  .demo .local-draws {
+    grid-template-columns: repeat(25, 1fr);
+    gap: 2px;
+  }
+  .demo .stage .local-people {
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .demo .local-line {
+    gap: 0.25rem;
+    padding-inline: 0.125rem;
+  }
+  .demo .local-list .who {
+    min-width: 0.75rem;
+  }
+  .demo .local-list i {
+    width: 1rem;
+    height: 1.375rem;
+    font-size: 0.875rem;
+  }
+  .demo .stage .local-board {
+    flex: 0 1 10rem;
+    width: 10rem;
+    height: auto;
+    min-width: 0;
+  }
+  .demo .local-line.letters {
+    flex-wrap: wrap;
+    gap: 0.125rem 0.5rem;
+  }
+  .demo .local-line.letters .who {
+    width: 100%;
+  }
+}
