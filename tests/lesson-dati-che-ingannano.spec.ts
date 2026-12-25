@@ -130,6 +130,7 @@ test("both languages, nothing cut at 320 px, and no accessibility faults", async
       expect(out, `${lang} ${name}`).toEqual([]);
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    expect(await page.locator(`.body[data-locale="${lang}"] table`).evaluateAll((all) => all.filter((table) => [table, table.parentElement!].some((el) => el.scrollWidth > el.clientWidth + 1)).map((table) => table.querySelector("th")!.textContent)), `${lang}: a table wider than the screen`).toEqual([]);
     // (A button cut by the edge of the view would be measured too small.)
     await page.evaluate(() => scrollTo(0, 0));
     const { violations } = await new AxeBuilder({ page }).include(`.body[data-locale="${lang}"]`).analyze();

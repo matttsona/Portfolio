@@ -4,7 +4,7 @@ Un modello ha ragione 95 volte su 100, sulla carta. Poi lo usi, e sbaglia una vo
 
 ## Prova a mano
 
-In una città di 100.000 abitanti si discute se costruire una piscina. La città è inventata, quindi la verità si conosce: il 55% è a favore. Chi fa un sondaggio non lo sa, e chiede a un campione, cioè a una parte degli abitanti sorteggiata da un elenco. È la manciata di <LessonTitle id="imparare-dagli-esempi" />.
+In una città di 100.000 abitanti si discute se costruire una piscina. La città è inventata, quindi la verità si conosce: il 55% è a favore. Chi fa un sondaggio non lo sa, e chiede a un campione, cioè a una parte degli abitanti sorteggiata da un elenco. È la manciata presa dal barattolo, nella lezione <LessonTitle id="imparare-dagli-esempi" />.
 
 Gli elenchi sono due. In uno ci sono tutti. Nell’altro solo i 40.000 che hanno il telefono, e fra loro i favorevoli sono il 40%.
 
@@ -180,7 +180,7 @@ Ogni riga è una colonna dei dati, con le risposte giuste che dà da sola. I cer
 
 Con porto, classe e sesso il modello arriva all’80,1%. Rispondere sempre «morto», il nostro <Concept id="modello-di-riferimento">modello di riferimento</Concept>, dà il 61,8%. Con la scialuppa si sale al 97,6%, con 32 errori in tutto.
 
-La validazione è fatta bene, e il numero è inutile: se sai chi è salito su una scialuppa il naufragio è già avvenuto. È una <Concept id="fuga-di-dati">fuga di dati</Concept>. Nella lezione <LessonTitle id="valutare-un-modello" /> passava dalle righe di test, in <LessonTitle id="preparare-i-dati" /> da un’età scritta nel buco guardando la risposta. Qui passa da una colonna intera.
+La validazione è fatta bene, e il numero è inutile: se sai chi è salito su una scialuppa il naufragio è già avvenuto. È una <Concept id="fuga-di-dati">fuga di dati</Concept>. Nella lezione <LessonTitle id="valutare-un-modello" /> passava dalle righe di test. Preparando i dati, da un’età scritta nel buco guardando la risposta. Qui passa da una colonna intera.
 
 La domanda da fare a ogni colonna è una sola: quando dovrò rispondere, questo valore ci sarà già?
 
@@ -213,7 +213,7 @@ A ogni giro 10 righe giudicano e 40 insegnano. Le croci sono gli errori. Sopra, 
 
 Sopra il modello sbaglia 3 righe su 50, il 6%. Sotto ne sbaglia 26, il 52%. Non è un sorteggio fortunato: con 200 semi diversi le medie sono 5,3% e 50,0%.
 
-Fra 2000 colonne di rumore, qualcuna separa bene per caso proprio queste 50 righe. È la folla che indovina le monete, in <LessonTitle id="imparare-dagli-esempi" />. Se le guardi tutte per sceglierla, hai già guardato anche quelle che faranno da giudice. Vale per tutto ciò che impara dai dati: la mediana che riempie i vuoti, la scala, e anche la scelta delle colonne. Va rifatto dentro ogni giro, e se ne occupa la <Concept id="pipeline">pipeline</Concept>.
+Fra 2000 colonne di rumore, qualcuna separa bene per caso proprio queste 50 righe. È la folla che indovinava le monete, nella lezione <LessonTitle id="imparare-dagli-esempi" />. Se le guardi tutte per sceglierla, hai già guardato anche quelle che faranno da giudice. Vale per tutto ciò che impara dai dati: la mediana che riempie i vuoti, la scala, e anche la scelta delle colonne. Va rifatto dentro ogni giro, e se ne occupa la <Concept id="pipeline">pipeline</Concept>.
 
 <Exercise id="same" kind="goal" demo="rumore" goal="same">
 Cambia il numero di colonne, finché i due modi danno lo stesso errore.
@@ -405,14 +405,14 @@ print(before.mean().round(2), inside.mean().round(2))    # 0.98 0.58
 
 Il codice non gira in questa pagina. L’abbiamo eseguito il 25 dicembre 2026 con scikit-learn 1.10.0, NumPy 2.5.5 e Python 3.13. I due numeri sono quote di risposte giuste: 98% con le colonne scelte prima, 58% con la scelta dentro i giri. Il vero è 50%, e con 50 righe la misura balla di qualche punto.
 
-Non è un errore da principianti: nella lezione <LessonTitle id="preparare-i-dati" /> hai visto quanti articoli scientifici tocca, secondo Kapoor e Narayanan. Nello stesso lavoro, del 2023, rifanno un caso: prevedere le guerre civili. Tolte le fughe, i modelli complessi non andavano molto meglio della <Concept id="regressione-logistica">regressione logistica</Concept>, un metodo semplice che vedrai più avanti.
+Non è un errore da principianti: nella lezione prima di questa hai visto quanti articoli scientifici tocca, secondo Kapoor e Narayanan. Nello stesso lavoro, del 2023, rifanno un caso: prevedere le guerre civili. Tolte le fughe, i modelli complessi non andavano molto meglio della <Concept id="regressione-logistica">regressione logistica</Concept>, un metodo semplice che vedrai più avanti.
 
 </InPractice>
 
 ## Da dove viene, dove porta
 
-In <LessonTitle id="valutare-un-modello" /> hai imparato a giudicare un modello su righe che non ha visto. Qui hai visto che può non bastare, se quelle righe non somigliano al mondo o hanno già aiutato a scegliere. <LessonTitle id="preparare-i-dati" /> applicava la stessa regola ai vuoti e alle scale: si impara solo dalle righe che insegnano. La condizione della stessa fonte, in <LessonTitle id="imparare-dagli-esempi" />, adesso ha due nomi per quando si rompe: selezione e sopravvissuti.
+In <LessonTitle id="valutare-un-modello" /> hai imparato a giudicare un modello su righe che non ha visto. Qui hai visto che può non bastare, se quelle righe non somigliano al mondo o hanno già aiutato a scegliere. La lezione <LessonTitle id="preparare-i-dati" /> applica la stessa regola ai vuoti e alle scale. Nella lezione <LessonTitle id="imparare-dagli-esempi" /> c’era una condizione, la stessa fonte per esempi e casi nuovi. Adesso conosci due modi in cui si rompe: selezione e sopravvissuti.
 
 ### Come si evolve il metodo
 
-Nella <LessonTitle id="foresta-casuale" /> vedrai come si misura quanto un modello si serve di ogni colonna. Se una sola conta molto più di tutte le altre, è il momento di chiedere quando è stata scritta. E un modello di linguaggio che ha letto le domande di un esame durante l’addestramento può sembrare più bravo di quello che è: le righe che lo giudicano gli avevano già insegnato.
+Nella lezione <LessonTitle id="foresta-casuale" /> vedrai come si misura quanto un modello si serve di ogni colonna. Se una sola conta molto più di tutte le altre, è il momento di chiedere quando è stata scritta. E un modello di linguaggio che ha letto le domande di un esame durante l’addestramento può sembrare più bravo di quello che è: le righe che lo giudicano gli avevano già insegnato.

@@ -4,7 +4,7 @@ A model is right 95 times out of 100, on paper. Then you use it, and it is wrong
 
 ## Try it by hand
 
-A town of 100,000 people is discussing whether to build a swimming pool. The town is invented, so the truth is known: 55% are in favour. Whoever runs a poll does not know it, and asks a sample, that is, some of the residents, drawn from a list. It is the handful of <LessonTitle id="imparare-dagli-esempi" />.
+A town of 100,000 people is discussing whether to build a swimming pool. The town is invented, so the truth is known: 55% are in favour. Whoever runs a poll does not know it, and asks a sample, that is, some of the residents, drawn from a list. It is the handful from the jar, in the lesson <LessonTitle id="imparare-dagli-esempi" />.
 
 There are two lists. One has everybody. The other has only the 40,000 who own a telephone, and among them 40% are in favour.
 
@@ -71,7 +71,7 @@ Leave the list perfect, at 61%. Get the magazine’s result by moving only who a
   <p slot="explain">For example, 16% of Roosevelt’s voters answer and 36% of the others. But you also get there with a list at 41% in which everybody answers at 24%. The ballots are the same: the data collected cannot tell which of the two things happened.</p>
 </Exercise>
 
-Telling them apart takes another source. In 1937 a Gallup survey asked people whether they had taken part in the magazine’s poll. Two scholars used it, and they disagree.
+Telling them apart takes another source. In 1937 a Gallup survey asked people if they had taken part. Two scholars used it, and they disagree.
 
 - Squire (1988) concludes that both the list and the answers were biased. But if everybody had answered, the magazine would at least have got the winner right.
 - Lusinchi (2012) writes that the best-known explanation, “they had asked the rich”, is wrong: people with telephones and cars preferred Roosevelt too. The blame lies mostly with those who did not answer, largely Roosevelt voters.
@@ -180,7 +180,7 @@ Each row is a column of the data, with the right answers it gives by itself. The
 
 With port, class and sex the model reaches 80.1%. Always answering “died”, our <Concept id="modello-di-riferimento">baseline</Concept>, gives 61.8%. With the lifeboat it rises to 97.6%, with 32 mistakes in all.
 
-The validation is done properly, and the number is useless: if you know who got into a lifeboat, the ship has already sunk. It is a <Concept id="fuga-di-dati">data leak</Concept>. In the lesson <LessonTitle id="valutare-un-modello" /> it came through the test rows, in <LessonTitle id="preparare-i-dati" /> through an age written in a gap after looking at the answer. Here it comes through a whole column.
+The validation is done properly, and the number is useless: if you know who got into a lifeboat, the ship has already sunk. It is a <Concept id="fuga-di-dati">data leak</Concept>. In the lesson <LessonTitle id="valutare-un-modello" /> it came through the test rows. When preparing data, through an age written in a gap after looking at the answer. Here it comes through a whole column.
 
 There is a single question to ask of each column: when I have to answer, will this value already be there?
 
@@ -213,7 +213,7 @@ In each round 10 rows judge and 40 teach. The crosses are the mistakes. Above, t
 
 Above, the model gets 3 rows out of 50 wrong, 6%. Below, it gets 26 wrong, 52%. It is not a lucky draw: with 200 different seeds the means are 5.3% and 50.0%.
 
-Among 2000 columns of noise, some happen to separate these very 50 rows well. It is the crowd guessing coins, in <LessonTitle id="imparare-dagli-esempi" />. If you look at all the rows to choose them, you have already looked at the ones that will act as judges. This holds for everything that learns from the data: the median that fills the gaps, the scale, and the choice of columns too. It has to be done again inside each round, and the <Concept id="pipeline">pipeline</Concept> takes care of it.
+Among 2000 columns of noise, some happen to separate these very 50 rows well. It is the crowd that guessed the coins, in the lesson <LessonTitle id="imparare-dagli-esempi" />. If you look at all the rows to choose them, you have already looked at the ones that will act as judges. This holds for everything that learns from the data: the median that fills the gaps, the scale, and the choice of columns too. It has to be done again inside each round, and the <Concept id="pipeline">pipeline</Concept> takes care of it.
 
 <Exercise id="same" kind="goal" demo="rumore" goal="same">
 Change the number of columns until the two ways give the same error.
@@ -405,14 +405,14 @@ print(before.mean().round(2), inside.mean().round(2))    # 0.98 0.58
 
 The code does not run in this page. We ran it on 25 December 2026 with scikit-learn 1.10.0, NumPy 2.5.5 and Python 3.13. The two numbers are shares of right answers: 98% with the columns chosen before, 58% with the choice inside the rounds. The truth is 50%, and with 50 rows the measurement wavers by some points.
 
-It is not a beginner’s mistake: in <LessonTitle id="preparare-i-dati" /> you saw how many scientific papers it affects, according to Kapoor and Narayanan. In the same work, from 2023, they redo one case: predicting civil wars. With the leaks removed, the complex models did not do much better than <Concept id="regressione-logistica">logistic regression</Concept>, a simple method you will meet later.
+It is not a beginner’s mistake: in the lesson before this one you saw how many scientific papers it affects, according to Kapoor and Narayanan. In the same work, from 2023, they redo one case: predicting civil wars. With the leaks removed, the complex models did not do much better than <Concept id="regressione-logistica">logistic regression</Concept>, a simple method you will meet later.
 
 </InPractice>
 
 ## Where it comes from, where it leads
 
-In <LessonTitle id="valutare-un-modello" /> you learned to judge a model on rows it has not seen. Here you have seen that this may not be enough, if those rows do not resemble the world or have already helped to choose. <LessonTitle id="preparare-i-dati" /> applied the same rule to gaps and scales: learn only from the rows that teach. The condition of the same source, in <LessonTitle id="imparare-dagli-esempi" />, now has two names for when it breaks: selection and survivors.
+In <LessonTitle id="valutare-un-modello" /> you learned to judge a model on rows it has not seen. Here you have seen that this may not be enough, if those rows do not resemble the world or have already helped to choose. The lesson <LessonTitle id="preparare-i-dati" /> applies the same rule to gaps and scales. In the lesson <LessonTitle id="imparare-dagli-esempi" /> there was a condition, the same source for examples and new cases. Now you know two ways it breaks: selection and survivors.
 
 ### How the method evolves
 
-In <LessonTitle id="foresta-casuale" /> you will see how to measure how much a model relies on each column. If one counts far more than all the others, it is time to ask when it was written. And a language model that has read the questions of an exam during training can look better than it is: the rows that judge it had already taught it.
+In the lesson <LessonTitle id="foresta-casuale" /> you will see how to measure how much a model relies on each column. If one counts far more than all the others, it is time to ask when it was written. And a language model that has read the questions of an exam during training can look better than it is: the rows that judge it had already taught it.
