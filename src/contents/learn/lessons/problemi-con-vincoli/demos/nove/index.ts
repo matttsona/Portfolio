@@ -3,7 +3,7 @@ import { createChoice } from "@/scripts/learn/kit/controls";
 import { defineDemo } from "@/scripts/learn/kit/demo";
 import { search, sudoku } from "../../model";
 import { clashing, EASY, HARD, isUnique, STRATEGIES } from "../../samples";
-import { columnOf, createButton, edge, element, rowOf } from "../../view";
+import { big, columnOf, createButton, edge, element, rowOf } from "../../view";
 
 const SIDE = 9, EMPTY: number[] = Array(SIDE * SIDE).fill(0);
 /** After so many attempts it gives up; it works for so many ms at a time, so that the page stays alive. */
@@ -34,7 +34,7 @@ export default defineDemo({
       ready: "Indizi: {n}. Tocca Risolvi, oppure cambia i numeri.", clash: "Numero ripetuto nella stessa riga, colonna o quadrato: riga {row}, colonna {column}. Così non si può riempire.",
       running: "Ci sto lavorando: {n} tentativi finora.", solved: "Risolto: {n} tentativi, {ms} millisecondi.", only: " È l’unica soluzione.", more: " Ma non è l’unica soluzione: mancano indizi.", unknown: " Non so se è l’unica soluzione.",
       none: "Nessuna soluzione: tutte le strade sono chiuse, dopo {n} tentativi.", stopped: "Fermata dopo {n} tentativi.", capped: "Mi fermo a {n} tentativi. Una soluzione può esserci: non lo so.",
-      table: "Tentativi su questa griglia", way: "Modo", attempts: "Tentativi", ms: "Millisecondi", way0: "In ordine", way1: "A catena", way2: "Meno valori prima", way3: "Tutte e due", over: "più di {n}",
+      table: "Tentativi su questa griglia", way: "Modo", attempts: "Tentativi", ms: "Tempo (ms)", way0: "In ordine", way1: "A catena", way2: "Meno valori", way3: "Tutte e due", over: "più di {n}",
     },
     en: {
       grid: "The sudoku, nine rows of nine boxes", box: "Row {row}, column {column}", found: "Row {row}, column {column}, the machine has found {n}",
@@ -42,11 +42,11 @@ export default defineDemo({
       ready: "Clues: {n}. Press Solve, or change the numbers.", clash: "A number repeated in the same row, column or square: row {row}, column {column}. It cannot be filled like this.",
       running: "Working on it: {n} attempts so far.", solved: "Solved: {n} attempts, {ms} milliseconds.", only: " It is the only solution.", more: " But it is not the only solution: clues are missing.", unknown: " I do not know whether it is the only solution.",
       none: "No solution: every road is a dead end, after {n} attempts.", stopped: "Stopped after {n} attempts.", capped: "I stop at {n} attempts. There may be a solution: I do not know.",
-      table: "Attempts on this grid", way: "Way", attempts: "Attempts", ms: "Milliseconds", way0: "In order", way1: "Chain", way2: "Fewest first", way3: "Both", over: "over {n}",
+      table: "Attempts on this grid", way: "Way", attempts: "Attempts", ms: "Time (ms)", way0: "In order", way1: "Chain", way2: "Fewest first", way3: "Both", over: "over {n}",
     },
   },
   mount(root, context) {
-    const { store, t, number, signal, more } = context;
+    const { store, t, number, locale, signal, more } = context;
     const load = (boxes: number[]) => store.set({ boxes, ...FRESH, table: NONE });
     const grid = element("div", "box-grid side-9");
     grid.setAttribute("role", "group");
@@ -71,7 +71,7 @@ export default defineDemo({
       made.element.classList.add("in-line");
       return made;
     };
-    const chain = choice("chain"), fewest = choice("fewest"), row = element("div", "box-row nine-row"), side = element("div", "box-side"), desk = element("div", "box-desk");
+    const chain = choice("chain"), fewest = choice("fewest"), row = element("div", "box-row"), side = element("div", "box-side nine-side"), desk = element("div", "box-desk");
     const solve = createButton(context, t("solve"), () => store.set(store.get().status === "running" ? { status: "stopped" } : { ...FRESH, status: "running" }));
     row.append(solve, createButton(context, t("easy"), () => load(EASY)), createButton(context, t("hard"), () => load(HARD)), createButton(context, t("empty"), () => load(EMPTY)));
     side.append(chain.element, fewest.element, row);
@@ -143,18 +143,18 @@ export default defineDemo({
       solve.textContent = t(status === "running" ? "stop" : "solve");
       solve.setAttribute("aria-disabled", String(bad.length > 0));
       lines.forEach(({ line, attempts, ms }, i) => {
-        const done = table[i], many = done && number(done.attempts);
+        const done = table[i], many = done && big(done.attempts, locale);
         line.toggleAttribute("data-now", i === way);
         attempts.textContent = !done ? "–" : done.status === "capped" ? t("over", { n: many! }) : many!;
-        ms.textContent = done ? number(done.ms, done.ms < 10 ? 1 : 0) : "–";
+        ms.textContent = done ? (done.ms < 10 ? number(done.ms, 1) : big(done.ms, locale)) : "–";
       });
     };
   },
-  say({ store, t, number }) {
-    const { boxes, status, attempts, ms, only } = store.get(), bad = clashing(boxes), n = number(attempts);
+  say({ store, t, number, locale }) {
+    const { boxes, status, attempts, ms, only } = store.get(), bad = clashing(boxes), n = big(attempts, locale);
     if (bad.length) return t("clash", { row: rowOf(bad[0], SIDE), column: columnOf(bad[0], SIDE) });
     if (status === "idle") return t("ready", { n: boxes.filter(Boolean).length });
-    if (status === "solved") return t("solved", { n, ms: number(ms, ms < 10 ? 1 : 0) }) + t(only ? "only" : only === null ? "unknown" : "more");
+    if (status === "solved") return t("solved", { n, ms: ms < 10 ? number(ms, 1) : big(ms, locale) }) + t(only ? "only" : only === null ? "unknown" : "more");
     return t(status, { n });
   },
   goals: { fast: ({ boxes, status, attempts }) => status === "solved" && attempts < 200 && boxes.join() === HARD.join() },

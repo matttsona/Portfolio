@@ -1,5 +1,6 @@
 {
- "source": "Regioni: confini ISTAT al 1 gennaio 2026, dal repository openpolis/geojson-italy (https://github.com/openpolis/geojson-italy), semplificati. I confini in comune sono gli archi condivisi, confrontati con Wikidata (P47).",
+ "source": "https://github.com/openpolis/geojson-italy",
+ "note": "Regioni: confini ISTAT al 1 gennaio 2026, dal repository openpolis/geojson-italy, semplificati. I confini in comune sono gli archi condivisi, confrontati con Wikidata (P47).",
  "licence": "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)",
  "width": 455,
  "height": 540,

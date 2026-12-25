@@ -2,7 +2,7 @@
 import { defineDemo } from "@/scripts/learn/kit/demo";
 import data from "../../data/orario.json";
 import { type Answer, clash, gapsIn, insist, type Request, type School, timetable, weekOf } from "../../timetable";
-import { createButton, element } from "../../view";
+import { big, element } from "../../view";
 
 const SCHOOL: School = data, GROUPS = ["1A", "1B", "1C"];
 /** So many attempts for a question: about a second at most, then it says that it does not know. */
@@ -28,16 +28,16 @@ export default defineDemo({
   initial: { asked: [] as string[] },
   text: {
     it: {
-      table: "In alto le richieste degli insegnanti, sotto l’orario delle tre classi", clear: "Togli le richieste",
+      table: "In alto le richieste degli insegnanti, sotto l’orario delle tre classi", clear: "Azzera", clearAll: "Togli tutte le richieste",
       days: "Lun Mar Mer Gio Ven", longDays: "lunedì martedì mercoledì giovedì venerdì", subjects: "Italiano Matematica Scienze Tecnologia Inglese", short: "Ita Mat Sci Tec Ing",
       off: "{subject}, a casa {day}", hour: "{group}, ora {n}", home: "casa",
       found: "Orario trovato, in {attempts} tentativi. Richieste: {n}. Ore buche degli insegnanti: {gaps}.", never: "Nessun orario possibile. Non possono stare insieme: {list}.",
       unsure: "Mi fermo dopo {attempts} tentativi: non so se un orario c’è.", one: "{subject} {day}", and: " e ",
     },
     en: {
-      table: "The teachers’ requests at the top, the timetable of the three classes below", clear: "Remove the requests",
+      table: "The teachers’ requests at the top, the timetable of the three classes below", clear: "Clear", clearAll: "Clear all the requests",
       days: "Mon Tue Wed Thu Fri", longDays: "Monday Tuesday Wednesday Thursday Friday", subjects: "Italian Maths Science Technology English", short: "Ita Mat Sci Tec Eng",
-      off: "{subject}, at home on {day}", hour: "{group}, hour {n}", home: "home",
+      off: "{subject}, at home on {day}", hour: "{group}, hour {n}", home: "off",
       found: "Timetable found, in {attempts} attempts. Requests: {n}. Teachers’ gap hours: {gaps}.", never: "No timetable is possible. These cannot go together: {list}.",
       unsure: "I stop after {attempts} attempts: I do not know whether there is a timetable.", one: "{subject} on {day}", and: " and ",
     },
@@ -45,9 +45,13 @@ export default defineDemo({
   mount(root, context) {
     const { store, t, signal } = context;
     const days = t("days").split(" "), longDays = t("longDays").split(" "), subjects = t("subjects").split(" "), short = t("short").split(" ");
-    const table = element("table", "plan"), head = table.createTHead().insertRow(), row = element("div", "box-row");
+    const table = element("table", "plan"), head = table.createTHead().insertRow();
     table.setAttribute("aria-label", t("table"));
-    head.append(element("td"), ...days.map((day) => Object.assign(element("th", "", day), { scope: "col" })));
+    const clear = Object.assign(element("button", "", t("clear")), { type: "button" });
+    clear.setAttribute("aria-label", t("clearAll"));
+    clear.addEventListener("click", () => store.set({ asked: [] }), { signal });
+    head.insertCell().append(clear);
+    head.append(...days.map((day) => Object.assign(element("th", "", day), { scope: "col" })));
     const asks = table.createTBody(), buttons: { el: HTMLButtonElement; key: string }[] = [];
     asks.className = "asked";
     subjects.forEach((subject, s) => {
@@ -72,9 +76,7 @@ export default defineDemo({
         return days.map(() => line.insertCell());
       });
     });
-    const clear = createButton(context, t("clear"), () => store.set({ asked: [] }));
-    row.append(clear);
-    root.append(table, row);
+    root.append(table);
     return () => {
       const { asked } = store.get(), { solution, clash: bad } = answerTo(asked), week = solution && weekOf(SCHOOL, solution), marked = bad?.map(keyOf) ?? [];
       for (const { el, key } of buttons) {
@@ -86,10 +88,10 @@ export default defineDemo({
       clear.setAttribute("aria-disabled", String(!asked.length));
     };
   },
-  say({ store, t, number }) {
+  say({ store, t, locale }) {
     const { asked } = store.get(), { solution, attempts, clash: bad } = answerTo(asked);
-    if (solution) return t("found", { attempts: number(attempts), n: asked.length, gaps: gapsIn(SCHOOL, weekOf(SCHOOL, solution)) });
-    if (!bad) return t("unsure", { attempts: number(attempts) });
+    if (solution) return t("found", { attempts: big(attempts, locale), n: asked.length, gaps: gapsIn(SCHOOL, weekOf(SCHOOL, solution)) });
+    if (!bad) return t("unsure", { attempts: big(attempts, locale) });
     const names = bad.map(({ subject, day }) => t("one", { subject: t("subjects").split(" ")[subject], day: t("longDays").split(" ")[day] }));
     return t("never", { list: names.length > 1 ? names.slice(0, -1).join(", ") + t("and") + names.at(-1) : names[0] });
   },

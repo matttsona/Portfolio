@@ -21,6 +21,8 @@ export function createButton({ signal }: { signal: AbortSignal }, text: string, 
   button.addEventListener("click", () => button.getAttribute("aria-disabled") !== "true" && act(), { signal });
   return button;
 }
+/** A large number, with its thousands marked as in the text: 1475 in Italian, 1,475 in English. */
+export const big = (value: number, locale: string) => new Intl.NumberFormat(locale, { maximumFractionDigits: 0, useGrouping: locale === "en" ? "always" : "min2" }).format(value);
 export const rowOf = (box: number, side: number) => Math.floor(box / side) + 1;
 export const columnOf = (box: number, side: number) => (box % side) + 1;
 
