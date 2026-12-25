@@ -42,6 +42,9 @@ intro:
         fatti-e-regole:
           it: "Scrivere quello che sai in Prolog, fare una domanda e seguire il ragionamento della macchina."
           en: "Writing what you know in Prolog, asking a question and following the machine’s reasoning."
+        logica-proposizionale:
+          it: "«E», «o», «non», «se… allora»: guardare tutti i casi per sapere se una conclusione segue, prima a mano e poi con un risolutore."
+          en: "“And”, “or”, “not”, “if… then”: looking at every case to know whether a conclusion follows, first by hand and then with a solver."
         sistemi-esperti:
           it: "Un motore e centinaia di regole scritte con gli esperti: come arriva a una risposta, e perché diventa difficile da cambiare."
           en: "An engine and hundreds of rules written with experts: how it reaches an answer, and why it becomes hard to change."

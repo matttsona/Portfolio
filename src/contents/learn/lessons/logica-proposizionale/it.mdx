@@ -1,0 +1,445 @@
+import model from "./model.ts?raw";
+import "./tables.css";
+
+«Se il blip è zurro, il gnac fischia. Il gnac non fischia. Quindi il blip non è zurro.» Non sai che cosa sia un blip, eppure puoi dire se il ragionamento regge. In questa lezione impari a controllarlo guardando tutti i casi, uno per uno. Poi lo fai fare a una macchina.
+
+## Prova a mano
+
+Su un’isola inventata ci sono due tipi di persone: chi dice sempre il vero e chi mente sempre. Incontri tre abitanti, A, B e C, e ognuno dice una frase sugli altri.
+
+<Demo id="isola" title="Chi mente?" manual>
+Decidi per ciascuno se dice il vero o mente. Una frase torna quando è vera e la dice chi dice il vero, oppure quando è falsa e la dice chi mente.
+</Demo>
+
+<Exercise id="fits" kind="goal" demo="isola" goal="fits">
+Trova la scelta in cui tornano tutte e tre le frasi.
+
+  <p slot="explain">A mente, B e C dicono il vero. Se A dicesse il vero, B e C mentirebbero tutti e due. Allora la frase di C, «almeno uno fra A e B mente», sarebbe vera in bocca a un bugiardo.</p>
+</Exercise>
+
+Rompicapi così li ha resi famosi Raymond Smullyan, con un libro del 1978; questo lo abbiamo scritto noi. I casi sono otto. Per sapere che non ci sono altre soluzioni li devi escludere tutti, e serve un modo ordinato di farlo.
+
+## Frasi vere o false
+
+Una <Term id="proposizione">proposizione</Term> è una frase che può essere solo vera o falsa: «piove», «A mente». Non lo sono una domanda, un ordine o «questo film è bello»: sul film ognuno ha la sua risposta.
+
+Al posto di una proposizione scriviamo una lettera maiuscola: `P`, `Q`, `R`. Vera si scrive V, falsa si scrive F. Le lettere si uniscono con poche parole, e ogni parola ha un segno.
+
+| Segno | Si legge | Quando è vera |
+| --- | --- | --- |
+| `¬P` | non P | quando P è falsa |
+| `P ∧ Q` | P e Q | quando sono vere tutte e due |
+| `P ∨ Q` | P o Q | quando è vera almeno una delle due |
+
+`¬` riguarda solo quello che ha subito dopo: `¬P ∨ Q` è `(¬P) ∨ Q`.
+
+Conta solo se le parti sono vere o false, non di che cosa parlano. Per questo può fare lo stesso lavoro una lampada: ogni proposizione diventa un interruttore, premuto se è vera.
+
+<Demo id="interruttori" title="Due interruttori e una lampada" manual>
+Tocca i due interruttori e cambia il collegamento. La lampada si accende quando la frase intera è vera. Nella tabella è segnato il caso di adesso.
+</Demo>
+
+In italiano «o» ha due sensi. «Chi ha la tessera o il biglietto può entrare» lascia passare anche chi li ha tutti e due. «O vieni in treno o vieni in auto» di solito ne vuole uno solo. In logica `∨` è sempre il primo: almeno uno.
+
+<Exercise id="stairs" kind="goal" demo="interruttori" goal="stairs">
+Tieni premuti tutti e due gli interruttori, e trova il collegamento in cui la lampada è spenta.
+
+  <p slot="explain">È «uno solo», il collegamento delle scale: ogni interruttore, da solo, cambia lo stato della lampada. Si può scrivere anche con i segni di prima: `(P ∨ Q) ∧ ¬(P ∧ Q)`, almeno uno ma non tutti e due.</p>
+</Exercise>
+
+Claude Shannon trattò i circuiti come formule in un articolo del 1938.
+
+<Exercise
+  id="negation" kind="choice"
+  options={[
+    { id: "both", text: "Non piove e non fa freddo", why: "Dice troppo. Se piove ma fa caldo, «piove e fa freddo» è falsa, ma lo è anche questa." },
+    { id: "either", text: "Non piove, o non fa freddo", right: true },
+    { id: "warm", text: "Piove, ma non fa freddo", why: "È uno dei casi, non tutti: «piove e fa freddo» è falsa anche quando non piove." },
+  ]}
+>
+Qualcuno dice «piove e fa freddo», e ha torto. Che cosa puoi concludere?
+
+  <p slot="explain">Per rendere falsa una «e» basta che una parte sia falsa. Quindi `¬(P ∧ Q)` vale quanto `¬P ∨ ¬Q`. Allo stesso modo `¬(P ∨ Q)` vale quanto `¬P ∧ ¬Q`. Sono le leggi di De Morgan.</p>
+</Exercise>
+
+## Se… allora
+
+Quattro carte hanno una lettera da un lato e un numero dall’altro. Vedi un lato solo: D, K, 3 e 7. Qualcuno afferma: «se da un lato c’è una D, dall’altro c’è un 3». Quali carte devi girare per sapere se è vero, per queste quattro?
+
+<Demo id="carte" title="Quali carte giri?" manual>
+Scegli le carte prima di guardare che cosa può esserci dietro. La stessa regola c’è anche con dei viaggi al posto di lettere e numeri.
+</Demo>
+
+<Exercise id="turn" kind="goal" demo="carte" goal="needed">
+Scegli tutte e sole le carte che possono smentire la regola.
+
+  <p slot="explain">La D e il 7. Dietro la D può non esserci un 3. Dietro il 7 può esserci una D: anche così la regola sarebbe rotta. La K non c’entra. E il 3 non serve: se dietro non c’è una D, la regola non ne parlava.</p>
+</Exercise>
+
+Il problema è dello psicologo Peter Wason. Sommando quattro esperimenti con regole astratte come questa, su 128 studenti 59 girarono le carte che qui sono D e 3, e 42 solo la D. La risposta giusta la diedero in 5.
+
+Nel 1971 Wason e Diana Shapiro provarono con i viaggi: la risolsero 10 persone su 16, contro 2 su 16 con lettere e numeri. Nel 1979 altri due ricercatori, in cinque esperimenti, non trovarono nessun vantaggio, e con i viaggi non lo trovarono neppure altri dopo di loro.
+
+Con una regola che si conosce bene, invece, il vantaggio c’è. «Chi beve birra deve avere più di 19 anni» la risolsero 14 studenti su 20, contro 1 su 20 con le lettere (Griggs e Cox, 1983). Perché aiuti è ancora discusso.
+
+La frase della regola è un’<Term id="implicazione">implicazione</Term>, `P → Q`: «se P, allora Q». È falsa in un caso solo, quando P è vera e Q è falsa.
+
+| P | Q | `P → Q` | Con le carte |
+| --- | --- | --- | --- |
+| V | V | V | D e 3: regge |
+| V | F | F | D e un altro numero: rotta |
+| F | V | V | K e 3: regge |
+| F | F | V | K e 7: regge |
+
+Le ultime due righe stupiscono. Se P è falsa la regola non è stata violata, e la contiamo come vera. Se le contassimo come false, «se P, allora Q» avrebbe la stessa colonna di «P e Q», e direbbe che P è vera.
+
+<Formula
+  name="Implicazione"
+  words="«Se P, allora Q» vale quanto «P è falsa, oppure Q è vera»: le due formule hanno lo stesso valore in tutti i casi."
+  legend={[
+    { symbol: "if", sign: "P → Q", text: "se P, allora Q" },
+    { symbol: "same", sign: "↔", text: "«se e solo se»: è vera quando le due parti hanno lo stesso valore" },
+    { symbol: "or", sign: "¬P ∨ Q", text: "non P, o Q" },
+  ]}
+>
+  <math display="block"><mrow data-symbol="if"><mo stretchy="false">(</mo><mi>P</mi><mo>→</mo><mi>Q</mi><mo stretchy="false">)</mo></mrow><mo data-symbol="same">↔</mo><mrow data-symbol="or"><mo stretchy="false">(</mo><mo>¬</mo><mi>P</mi><mo>∨</mo><mi>Q</mi><mo stretchy="false">)</mo></mrow></math>
+</Formula>
+
+La freccia non dice che P causa Q, né che c’entrino fra loro. «Se 2 + 2 fa 5, la Luna è di formaggio» per questa tabella è vera. Suona assurda perché di solito con «se» intendiamo anche un legame, che qui resta fuori.
+
+Una regola si può girare in due modi.
+
+- `Q → P` è l’<Term id="inversa">inversa</Term>. Dice un’altra cosa: ogni cane è un animale, ma non ogni animale è un cane.
+- `¬Q → ¬P` è la <Term id="contronominale">contronominale</Term>. Dice la stessa cosa della regola: è falsa solo quando Q è falsa e P è vera, lo stesso caso di prima.
+
+<Exercise
+  id="alarm" kind="choice"
+  options={[
+    { id: "converse", text: "Se la porta è aperta, l’allarme suona", why: "È l’inversa. La porta può essere aperta con l’allarme spento, e la regola non è violata." },
+    { id: "inverse", text: "Se l’allarme non suona, la porta è chiusa", why: "È di nuovo l’inversa, detta con due «non»: esclude una porta aperta in silenzio, che la regola permette." },
+    { id: "contrapositive", text: "Se la porta è chiusa, l’allarme non suona", right: true },
+  ]}
+>
+Regola: «se l’allarme suona, la porta è aperta». Quale frase dice esattamente la stessa cosa?
+
+  <p slot="explain">P è «l’allarme suona», Q è «la porta è aperta». La contronominale è «se non Q, allora non P»: porta chiusa, quindi allarme muto. Vietano tutte e due un caso solo, l’allarme che suona con la porta chiusa.</p>
+</Exercise>
+
+## Tutti i casi in una tavola
+
+L’elenco di tutti i casi, con il valore della formula in ognuno, è la <Term id="tavola-di-verita">tavola di verità</Term>. Con una formula più lunga si lavora dall’interno: si mettono i valori al posto delle lettere, poi si calcolano le parti piccole, poi quelle che le contengono.
+
+Quando mancano le parentesi, dopo `¬` si uniscono `∧`, poi `∨`, poi `→`, infine `↔`.
+
+<Demo id="tavola" title="Scrivi una formula">
+Componi la formula con i pulsanti: sono attivi solo i segni che possono venire dopo. Poi vai avanti: a ogni passo si riempie una riga, e accanto c’è il calcolo.
+</Demo>
+
+<Exercise id="arrow" kind="goal" demo="tavola" goal="arrow">
+Scrivi una formula con P e Q che abbia la stessa colonna di `P → Q`, cioè V, F, V, V, senza usare le frecce.
+
+  <p slot="explain">Una è `¬P ∨ Q`. Un’altra è `¬(P ∧ ¬Q)`: non succede che P sia vera e Q falsa. Due formule con la stessa colonna dicono la stessa cosa.</p>
+</Exercise>
+
+Una formula vera in tutte le righe, come `P ∨ ¬P`, si chiama <Term id="tautologia">tautologia</Term>. Una falsa in tutte, come `P ∧ ¬P`, è una <Term id="contraddizione">contraddizione</Term>.
+
+Quante sono le righe? Ogni lettera in più le raddoppia, perché ogni caso di prima si divide in due.
+
+<Formula
+  name="Righe della tavola"
+  words="Le righe sono 2 moltiplicato per sé stesso tante volte quante sono le lettere."
+  legend={[
+    { symbol: "r", sign: "r", text: "il numero di righe, cioè di casi" },
+    { symbol: "two", sign: "2", text: "i valori che può avere una lettera: vera o falsa" },
+    { symbol: "n", sign: "n", text: "il numero di lettere diverse nella formula" },
+  ]}
+>
+  <math display="block"><mi data-symbol="r">r</mi><mo>=</mo><msup><mn data-symbol="two">2</mn><mi data-symbol="n">n</mi></msup></math>
+</Formula>
+
+| Lettere | Righe | Tempo, a un milione di righe al secondo |
+| --- | --- | --- |
+| 20 | 1.048.576 | 1 secondo |
+| 40 | circa 1100 miliardi | quasi 13 giorni |
+| 60 | oltre 1 miliardo di miliardi | più di 36.000 anni |
+
+<Exercise id="rows" kind="number" answer={64} unit="righe">
+Una formula ha 6 lettere diverse, e una di loro compare tre volte. Quante righe ha la sua tavola?
+
+  <p slot="explain">2⁶ = 64. Conta quante lettere diverse ci sono, non quante volte compaiono: la stessa lettera ha lo stesso valore in tutta la riga.</p>
+</Exercise>
+
+## Quando una conclusione segue
+
+Un ragionamento ha delle premesse e una conclusione. Regge se non esiste nessun caso in cui le premesse sono tutte vere e la conclusione è falsa. Allora si dice che la conclusione è una <Term id="conseguenza-logica">conseguenza logica</Term> delle premesse, cioè che segue da loro. E la tavola basta per controllarlo.
+
+<Demo id="ragionamento" title="Quattro ragionamenti alla prova">
+La prima premessa è sempre «se P, allora Q». Vai avanti: escono le righe in cui una premessa è falsa, poi si guarda la conclusione in quelle rimaste. Cambia l’argomento e guarda che cosa cambia nella tavola.
+</Demo>
+
+Con la pioggia, il treno o parole inventate la tavola è identica. È la risposta alla domanda di partenza: per un ragionamento di questo tipo basta la forma.
+
+<Formula
+  name="Conseguenza logica"
+  words="Da «se P, allora Q» e da P segue Q: in ogni riga in cui le due premesse sono vere, è vera anche Q."
+  legend={[
+    { symbol: "rule", sign: "P → Q", text: "la prima premessa" },
+    { symbol: "premise", sign: "P", text: "la seconda premessa" },
+    { symbol: "follows", sign: "⊨", text: "«segue»: vera la conclusione in tutti i casi in cui sono vere le premesse" },
+    { symbol: "conclusion", sign: "Q", text: "la conclusione" },
+  ]}
+>
+  <math display="block"><mrow data-symbol="rule"><mi>P</mi><mo>→</mo><mi>Q</mi></mrow><mo>,</mo><mspace width="0.4em"/><mi data-symbol="premise">P</mi><mspace width="0.4em"/><mo data-symbol="follows">⊨</mo><mspace width="0.4em"/><mi data-symbol="conclusion">Q</mi></math>
+</Formula>
+
+I due ragionamenti che reggono hanno un nome latino: quello qui sopra è il <Term id="modus-ponens">modus ponens</Term>, l’altro, `P → Q`, `¬Q` ⊨ `¬P`, il <Term id="modus-tollens">modus tollens</Term>. Gli altri due ci somigliano e non reggono. La riga che li smentisce è la stessa: P falsa e Q vera.
+
+<Exercise id="friend" kind="goal" demo="ragionamento" goal="friend">
+Scegli un ragionamento che non regge, e segui i passi fino alla riga che lo smentisce.
+
+  <p slot="explain">Sono «Q quindi P» e «¬P quindi ¬Q». La strada può essere bagnata perché qualcuno l’ha lavata: le premesse sono vere, e non piove. Reggerebbero se «se» volesse dire «se e solo se».</p>
+</Exercise>
+
+Torniamo all’isola. Chiama `A` la proposizione «A dice il vero», e così `B` e `C`. La frase di A è `¬B ∧ ¬C`, e torna quando ha lo stesso valore di `A`: è `A ↔ (¬B ∧ ¬C)`. Le altre sono `B ↔ ¬A` e `C ↔ (¬A ∨ ¬B)`.
+
+| A | B | C | Torna A? | Torna B? | Torna C? |
+| --- | --- | --- | --- | --- | --- |
+| V | V | V | no | no | no |
+| V | V | F | no | no | sì |
+| V | F | V | no | sì | sì |
+| V | F | F | sì | sì | no |
+| F | V | V | sì | sì | sì |
+| F | V | F | sì | sì | no |
+| F | F | V | sì | no | sì |
+| F | F | F | no | no | no |
+
+Le premesse sono tutte vere in una riga sola. Quindi dalle tre frasi segue `¬A`, e seguono anche `B` e `C`. Adesso è dimostrato: non ci sono altre soluzioni.
+
+## La stessa domanda, per una macchina
+
+Con 60 lettere la tavola non si può scrivere. Conviene cambiare domanda: esiste almeno un caso in cui tutto è vero? È la <Term id="soddisfacibilita">soddisfacibilità</Term>, in breve SAT, dall’inglese <En>satisfiability</En>.
+
+Chi sa rispondere a questa sa rispondere anche a quella di prima. Aggiungi alle premesse la conclusione negata. Se non esiste nessun caso in cui sono tutte vere, non c’è riga che smentisca il ragionamento, e la conclusione segue. È la dimostrazione per assurdo.
+
+I programmi che risolvono SAT di solito vogliono la formula scritta in un modo solo. Una <Term id="clausola">clausola</Term> è una fila di lettere, negate o no, unite da `∨`: basta che una sia vera. Una formula fatta di clausole unite da `∧` è in <Term id="forma-normale-congiuntiva">forma normale congiuntiva</Term>: devono essere vere tutte. Ogni lettera, con il suo `¬` se c’è, si chiama <Term id="letterale">letterale</Term>.
+
+Ogni formula si può riscrivere così, partendo dalle righe false della sua tavola. Ogni riga falsa dà una clausola che vieta quel caso. `B ↔ ¬A` è falsa quando A e B sono tutte e due vere, e quando sono tutte e due false. Le due clausole sono allora `¬A ∨ ¬B` e `A ∨ B`.
+
+Con le tre frasi dell’isola vengono 10 clausole. Alcune si accorciano: `¬A ∨ ¬B ∨ C` e `¬A ∨ ¬B ∨ ¬C` insieme dicono `¬A ∨ ¬B`, perché C non conta. Accorciate, e tolta una ripetizione, ne restano 7.
+
+Nel programma A, B e C sono 1, 2 e 3, il meno vuol dire «non» e lo zero chiude una clausola.
+
+<CodePanel
+  demo="risolutore" title="Le clausole dell’isola" source={model} region="clauses"
+  params={[{ name: "clauses", least: 2, most: 60, min: -5, max: 5, whole: true, label: "Le clausole, chiuse ognuna da uno zero", hint: "Servono numeri interi fra −5 e 5, separati da virgole. Ogni clausola ha almeno un numero e finisce con 0; al massimo 10 clausole." }]}
+/>
+
+## Un valore alla volta
+
+Il risolutore dà un valore a una lettera e semplifica. Le clausole già vere si tolgono. Dalle altre si toglie il letterale diventato falso, che non può più aiutare. I valori dati fin lì, uno dopo l’altro, sono una strada. Poi guarda che cosa resta.
+
+1. Non resta nessuna clausola: ha trovato una soluzione.
+2. Una clausola è rimasta vuota: nessuno può più renderla vera, e la strada è chiusa.
+3. Una clausola ha un letterale solo: quel letterale deve essere vero. Non c’è da scegliere.
+4. Altrimenti prende una lettera e prova prima vera; se non va, falsa.
+
+Tornare indietro da una strada chiusa è il <Concept id="backtracking">backtracking</Concept> di Prolog.
+
+<Demo id="risolutore" title="Il risolutore sull’isola">
+Le clausole con il bordo punteggiato sono già vere, quella piena decide il prossimo valore. Sotto ci sono le strade provate: una casella piena è una lettera vera, una vuota è una lettera falsa.
+</Demo>
+
+Alla prima strada prova A vera. Allora B e C devono essere false, e la clausola `B ∨ C` resta vuota. Alla seconda, con A falsa, non deve più scegliere.
+
+<CodePanel demo="risolutore" title="Semplificare" source={model} region="simplify" />
+
+<CodePanel demo="risolutore" title="Cercare" source={model} region="solve" />
+
+- In `simplify`, `given` è il letterale appena reso vero. La funzione scorre le clausole. Se c’è il letterale (`includes`) passa oltre senza tenerle (`continue`). Altrimenti `filter` tiene i letterali diversi (`!==`) dall’opposto di `given`.
+- In `solve`, `left` sono le clausole rimaste e `given` è l’elenco dei valori già dati. I primi tre `if` sono i casi 1, 2 e 3.
+- `Math.abs` toglie il segno meno: resta il numero della lettera, che si prova vera e poi falsa.
+- `solve` richiama sé stessa sulle clausole rimaste: è una <Concept id="ricorsione">ricorsione</Concept>.
+
+<Exercise id="never" kind="goal" demo="risolutore" goal="never">
+Cambia i numeri nel riquadro delle clausole: scrivine alcune, con almeno due lettere, che nessuno possa soddisfare.
+
+  <p slot="explain">Il modo diretto è vietare tutti e quattro i casi: `1, 2, 0, 1, -2, 0, -1, 2, 0, -1, -2, 0`. Ne bastano anche tre: `1, 0, -1, 2, 0, -2, 0`, cioè A, «se A allora B» e non B.</p>
+</Exercise>
+
+<Deepen title="Perché non sbaglia, e quante strade può fare">
+
+Un valore obbligato non perde soluzioni: con l’altro quella clausola sarebbe falsa. Quando sceglie, prova tutti e due i valori. Quindi, se una soluzione c’è, una strada ci arriva. E finisce sempre, perché ogni passo dà un valore a una lettera nuova, e le lettere sono n.
+
+Due strade si separano su una lettera, vera in una e falsa nell’altra: nessuna riga della tavola sta in tutte e due. Quindi le strade non possono essere più delle righe, 2ⁿ.
+
+Con le <Concept id="clausola-di-horn">clausole di Horn</Concept>, che hanno al massimo un letterale senza `¬`, non serve nemmeno scegliere. Finiti i valori obbligati, se nessuna clausola è vuota ogni clausola rimasta ha almeno due letterali, quindi almeno uno negato. Basta mettere a falso tutte le altre lettere.
+
+</Deepen>
+
+<Deepen title="Quando le clausole diventano troppe">
+
+Riscrivere in clausole può costare caro. Prendi `(P₁ ∧ Q₁) ∨ (P₂ ∧ Q₂) ∨ …` con 10 parentesi. Ogni clausola prende un letterale da ciascuna, in tutti i modi possibili: sono 2¹⁰ = 1024 clausole da 10 letterali.
+
+Si rimedia con lettere nuove, un’idea di Grigori Tseitin. A ogni parentesi si dà un nome: `N₁ ↔ (P₁ ∧ Q₁)` si scrive con 3 clausole. Poi si chiede `N₁ ∨ N₂ ∨ …`. In tutto sono 3 × 10 + 1 = 31 clausole. La formula nuova ha più lettere, ma ha una soluzione esattamente quando ce l’ha quella di partenza.
+
+</Deepen>
+
+## Quando il problema è difficile
+
+Quanto lavora il risolutore? Tiriamo a sorte tante formule. Ogni clausola ha tre lettere diverse, e una moneta decide se ognuna è negata. Il numero che conta è quante clausole ci sono per ogni lettera.
+
+<Demo id="casuali" title="Poche clausole, molte clausole" manual>
+Per ogni punto delle curve abbiamo tirato e risolto 500 formule, con questo risolutore e un sorteggio fisso. Con il cursore e il pulsante ne scegli una, che viene risolta adesso.
+</Demo>
+
+<Exercise id="hard" kind="goal" demo="casuali" goal="hard">
+Con 40 lettere, porta il cursore dove servono più strade.
+
+  <p slot="explain">A 4,6 o a 4,8 clausole per lettera: metà delle formule chiede almeno 59 strade. Con 2 clausole per lettera la <Concept id="mediana">mediana</Concept> è 1 strada, con 8 è 18.</p>
+</Exercise>
+
+Lo descrissero nel 1992 David Mitchell, Bart Selman e Hector Levesque, dopo un lavoro di Peter Cheeseman e altri del 1991 su problemi simili. La loro spiegazione è questa. Con poche clausole le soluzioni sono tante, e se ne trova presto una. Con molte le strade si chiudono presto. In mezzo le soluzioni sono poche, se ci sono, e di avere sbagliato strada ci si accorge tardi.
+
+Il massimo è vicino al punto in cui ha una soluzione una formula su due: qui 4,4 clausole per lettera, nel loro studio, con 50 lettere, circa 4,3. Con poche lettere il passaggio è meno netto: confronta 10 e 40. Con 10, poi, la mediana sale a 5 strade e fino a 8 non ridiscende.
+
+Vale per formule tirate a sorte in questo modo. Una che viene da un circuito o da un orario ha una struttura, e può essere facile o difficile per altre ragioni.
+
+## Esercizi
+
+<Exercise
+  id="premise" kind="choice"
+  options={[
+    { id: "logic", text: "Il ragionamento non regge", why: "Regge: è un modus ponens. La forma è a posto, e dice che cosa segue, non che cosa è vero." },
+    { id: "one", text: "Almeno una premessa è falsa", right: true },
+    { id: "nothing", text: "Niente: la logica qui non si applica", why: "Si applica, e dice qualcosa di preciso: con premesse tutte vere quella conclusione non poteva essere falsa." },
+  ]}
+>
+«Se il pipistrello vola, è un uccello. Il pipistrello vola. Quindi il pipistrello è un uccello.» La conclusione è falsa. Che cosa ne ricavi?
+
+  <p slot="explain">È falsa la prima premessa: il pipistrello vola, ma è un mammifero. Un ragionamento che regge garantisce la conclusione solo se le premesse sono vere.</p>
+</Exercise>
+
+<Exercise
+  id="means" kind="choice"
+  options={[
+    { id: "false", text: "La conclusione è falsa", why: "È il contrario: è la sua negazione che non può stare con le premesse." },
+    { id: "bug", text: "Le clausole sono scritte male", why: "«Nessuna soluzione» è una risposta come le altre, e qui è quella che si sperava." },
+    { id: "follows", text: "La conclusione segue dalle premesse", right: true },
+  ]}
+>
+Dai a un risolutore le premesse e la conclusione negata. Risponde che non c’è nessuna soluzione. Che cosa vuol dire?
+
+  <p slot="explain">Non esiste un caso con le premesse vere e la conclusione falsa: è la definizione di conseguenza logica. Attenzione a un caso limite: se le premesse si contraddicono già fra loro, la risposta è la stessa per qualunque conclusione.</p>
+</Exercise>
+
+## Costi e limiti
+
+<Sheet>
+
+| Voce | Tavola di verità e risolutore |
+| --- | --- |
+| Ipotesi | Ogni proposizione è vera o falsa, senza vie di mezzo. Il valore della frase intera dipende solo da quello delle sue parti |
+| Tempo | La tavola calcola tutte le righe, <Concept id="notazione-o">O(2ⁿ × lunghezza della formula)</Concept>, dove n sono le lettere: con 20 lettere sono 1.048.576 righe, e ogni lettera in più raddoppia. Il risolutore prova al massimo 2ⁿ strade, e spesso molte meno |
+| Memoria | La tavola si può calcolare una riga alla volta, senza tenerla: O(n + lunghezza della formula). Il risolutore tiene solo la strada aperta. Il nostro copia le clausole rimaste a ogni valore dato, quindi O(n × lunghezza delle clausole): per l’isola al massimo 4 copie, la prima di 7 clausole |
+| Garanzie | Finiscono sempre, e la risposta è sicura: se c’è una soluzione la trovano, se non c’è lo dimostrano |
+
+<Fragment slot="for">
+
+- Quando un ragionamento non regge, dà il caso che lo smentisce, non solo un «no».
+- Il «no» del risolutore vale per tutti i casi, non per un campione.
+
+</Fragment>
+<Fragment slot="against">
+
+- Ogni lettera in più può raddoppiare il lavoro.
+- Tradurre le frasi in formule tocca a te, e un errore lì non lo segnala nessuno.
+
+</Fragment>
+<Fragment slot="fails">
+
+- Frasi con «tutti» e «qualcuno»: «tutti gli uomini sono mortali» diventa una lettera sola, e il ragionamento su Socrate non torna. Serve la <LessonTitle id="logica-del-primo-ordine" />.
+- Fatti incerti: «probabilmente piove» non si riduce a vero o falso. Qui serve una <Concept id="probabilita">probabilità</Concept>.
+- Premesse che si contraddicono: ne segue qualunque cosa, anche `P` e `¬P` insieme. Prima controlla che le premesse da sole abbiano una soluzione.
+- Formule difficili: il tempo può diventare enorme, e il numero di lettere da solo non lo dice. Si usa un risolutore moderno, con un limite di tempo: oltre, si resta senza risposta.
+
+</Fragment>
+</Sheet>
+
+Si può fare sempre in fretta? Un tempo che cresce come n² o n³ si considera veloce, uno come 2ⁿ no. Nessuno conosce un metodo veloce per ogni formula, e nessuno ha dimostrato che non esista. È il problema «P contro NP»: P sono le domande a cui si risponde in tempo veloce, NP quelle in cui una soluzione, una volta data, si controlla in tempo veloce. Stephen Cook dimostrò nel 1971 che SAT è fra le più difficili di NP: un metodo veloce per lei darebbe un metodo veloce per tutte.
+
+## In pratica
+
+<InPractice checked="2026-12-25">
+
+<Library name="An Investigation of the Laws of Thought" url="https://www.gutenberg.org/ebooks/15114" kind="founding" task="Trattare il ragionamento come un calcolo con dei simboli. George Boole, 1854.">
+
+Da lui viene l’aggettivo «booleano», che nei linguaggi di programmazione indica un valore vero o falso.
+
+</Library>
+
+<Library name="Introduction to a General Theory of Elementary Propositions" url="https://doi.org/10.2307/2370324" kind="founding" task="La tavola come metodo generale per ogni formula. Emil Post, 1921.">
+
+Nello stesso anno le tavole compaiono nel «<En>Tractatus</En>» di Ludwig Wittgenstein. Chi sia stato il primo è discusso: la tavola dell’implicazione è già in un manoscritto di Charles Peirce del 1893, mai pubblicato allora.
+
+</Library>
+
+<Library name="A machine program for theorem-proving" url="https://doi.org/10.1145/368273.368557" kind="founding" task="Il risolutore di questa lezione. Martin Davis, George Logemann e Donald Loveland, 1962.">
+
+Migliora un metodo di Davis e Hilary Putnam del 1960, che combinando le clausole fra loro le faceva crescere troppo per la memoria di allora. Dalle iniziali dei quattro si chiama DPLL. Il nostro lascia fuori una loro regola: una lettera che compare sempre con lo stesso segno si può fissare subito.
+
+</Library>
+
+<Library name="PySAT" url="https://pysathq.github.io/" kind="today" status="active" version="1.9.dev27" task="Usare da Python molti risolutori SAT, con le clausole scritte come qui.">
+
+Quasi tutti partono dalla stessa idea, e in più da una strada chiusa ricavano una clausola nuova, per non ripetere lo stesso errore.
+
+</Library>
+
+<Library name="Z3" url="https://github.com/Z3Prover/z3" kind="today" status="active" version="5.5.0" task="Formule scritte così come sono, anche con numeri e confronti, senza doverle riscrivere tu in clausole.">
+
+Comodo quando ci sono anche delle quantità.
+
+</Library>
+
+L’isola in Python, prima con le 7 clausole, poi con le tre frasi.
+
+```python
+from pysat.solvers import Solver
+from z3 import And, Bools, Not, Or, Solver as Z3
+
+clauses = [[-1, -2], [-1, -3], [1, 2, 3], [1, 2], [-1, -2, -3], [1, 3], [2, 3]]
+with Solver(name="cadical195", bootstrap_with=clauses) as solver:
+    print(solver.solve(), solver.get_model())     # True [-1, 2, 3]
+    print(solver.solve(assumptions=[1]))          # False
+
+A, B, C = Bools("A B C")
+island = Z3()
+island.add(A == And(Not(B), Not(C)), B == Not(A), C == Or(Not(A), Not(B)))
+print(island.check(), island.model())             # sat [C = True, A = False, B = True]
+island.add(A)
+print(island.check())                             # unsat
+```
+
+`-1, 2, 3` vuol dire A falsa, B e C vere. L’ultima riga è la dimostrazione per assurdo: con le tre frasi, A vera non può stare. Il codice non gira in questa pagina. L’abbiamo eseguito il 25 dicembre 2026 con PySAT 1.9.dev27, Z3 5.5.0 e Python 3.13.
+
+Dove si usa davvero:
+
+- Installare programmi. «A richiede B» è una clausola, `¬A ∨ B`. Conda, che installa pacchetti per chi lavora con i dati, elenca fra i suoi passi quello di scrivere pacchetti e vincoli come un problema SAT.
+- Controllare i processori. Centaur Technology racconta in un articolo del 2019 come verificava le istruzioni dei suoi processori x86 anche con risolutori SAT.
+- Dimostrare teoremi. Si possono colorare di rosso o di blu i numeri 1, 2, 3… senza che tre numeri con a² + b² = c² abbiano lo stesso colore? Fino a 7824 sì, fino a 7825 no. L’hanno dimostrato nel 2016 Marijn Heule, Oliver Kullmann e Victor Marek: circa 2 giorni su 800 nuclei di processore, e una dimostrazione di quasi 200 terabyte.
+
+</InPractice>
+
+## Da dove viene, dove porta
+
+In <LessonTitle id="fatti-e-regole" /> le regole avevano una forma sola: delle condizioni e una conclusione. Qui la forma è libera.
+
+| Domanda | Prolog | Risolutore SAT |
+| --- | --- | --- |
+| Che cosa gli dai | fatti e regole | qualunque formula, in clausole |
+| Che cosa cerca | una dimostrazione | un caso in cui tutto è vero |
+| «No» vuol dire | non l’ho dimostrato | non esiste nessun caso |
+
+### Come si evolve il metodo
+
+La prossima lezione, <LessonTitle id="logica-del-primo-ordine" />, apre le proposizioni e guarda dentro: le cose, le loro proprietà, «tutti» e «qualcuno». In <LessonTitle id="problemi-con-vincoli" /> vedrai la stessa idea, dare un valore e togliere subito quelli diventati impossibili, con più di due valori fra cui scegliere.
