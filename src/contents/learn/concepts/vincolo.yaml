@@ -1,0 +1,7 @@
+name:
+  it: "Vincolo"
+  en: "Constraint"
+reminder:
+  it: "Una regola che dice quali valori possono stare insieme."
+  en: "A rule that says which values can go together."
+home: problemi-con-vincoli

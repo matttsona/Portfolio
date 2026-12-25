@@ -1,0 +1,7 @@
+name:
+  it: "Implicazione"
+  en: "Implication"
+reminder:
+  it: "«Se A, allora B». È falsa in un caso solo: quando A è vera e B è falsa."
+  en: "“If A, then B”. It is false in one case only: when A is true and B is false."
+home: logica-proposizionale

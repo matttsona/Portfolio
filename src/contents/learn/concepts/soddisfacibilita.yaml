@@ -1,0 +1,7 @@
+name:
+  it: "Soddisfacibilità (SAT)"
+  en: "Satisfiability (SAT)"
+reminder:
+  it: "La domanda: esiste almeno un modo di scegliere vero e falso che rende vera questa formula?"
+  en: "The question: is there at least one way of choosing true and false that makes this formula true?"
+home: logica-proposizionale

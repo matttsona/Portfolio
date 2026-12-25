@@ -1,0 +1,15 @@
+title:
+  it: "Preparare i dati: scale, categorie, valori mancanti"
+  en: "Preparing data: scales, categories, missing values"
+summary:
+  it: "Una tabella vera ha buchi, parole e misure su scale diverse. Come metterla in ordine senza inventare niente."
+  en: "A real table has gaps, words and measures on different scales. How to put it in order without making anything up."
+status: planned
+explains:
+  - valore-mancante
+  - imputazione
+  - one-hot
+  - pipeline
+needs:
+  - valutare-un-modello
+  - distribuzioni

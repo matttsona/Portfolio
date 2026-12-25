@@ -1,6 +1,9 @@
 title:
   it: La discesa del gradiente
   en: Gradient descent
+short:
+  it: Discesa del gradiente
+  en: Gradient descent
 summary:
   it: Trovare il fondo dell’errore un passo alla volta, quando nessuna formula lo dà subito.
   en: Finding the bottom of the error one step at a time, when no formula gives it at once.

@@ -1,0 +1,7 @@
+name:
+  it: "Ricottura simulata"
+  en: "Simulated annealing"
+reminder:
+  it: "Una ricerca locale che a volte accetta di peggiorare: spesso all’inizio, quasi mai alla fine. Così esce dai vicoli ciechi."
+  en: "A local search that sometimes accepts getting worse: often at the beginning, hardly ever at the end. That is how it leaves dead ends."
+home: ricerca-locale

@@ -1,6 +1,9 @@
 title:
   it: "Quattro classificatori, gli stessi messaggi di spam"
   en: "Four classifiers, the same spam messages"
+short:
+  it: Quattro classificatori
+  en: Four classifiers
 summary:
   it: Naive Bayes, regressione logistica, KNN e foresta sugli stessi messaggi. Come si confrontano due metodi senza farsi ingannare dal caso.
   en: Naive Bayes, logistic regression, KNN and a forest on the same messages. How to compare two methods without being fooled by chance.

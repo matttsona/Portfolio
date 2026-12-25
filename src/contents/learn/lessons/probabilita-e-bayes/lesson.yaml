@@ -1,6 +1,9 @@
 title:
   it: Probabilità e teorema di Bayes
   en: Probability and Bayes’ theorem
+short:
+  it: Probabilità e Bayes
+  en: Probability and Bayes
 summary:
   it: Un messaggio contiene la parola «gratis». Quanto è probabile che sia spam? Come cambiare idea con un indizio, contando.
   en: A message contains the word “free”. How likely is it to be spam? How to change your mind with a clue, by counting.

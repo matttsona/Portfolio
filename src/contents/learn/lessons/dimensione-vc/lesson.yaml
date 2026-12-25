@@ -1,6 +1,9 @@
 title:
   it: "Quanto è flessibile un modello: la dimensione VC"
   en: "How flexible a model is: the VC dimension"
+short:
+  it: La dimensione VC
+  en: The VC dimension
 summary:
   it: "Contare quante risposte diverse può dare un tipo di modello, per sapere di quanti esempi ha bisogno."
   en: "Counting how many different answers a kind of model can give, to know how many examples it needs."
