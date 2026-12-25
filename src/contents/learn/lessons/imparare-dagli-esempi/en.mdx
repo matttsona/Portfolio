@@ -9,10 +9,10 @@ Picture a jar with one ball for every case in the world: every message that will
 The share of full balls in the whole jar is the rule’s <Term id="errore-vero">true error</Term>. You cannot count it, because the jar is too big. But you can take out a handful with your eyes closed, that is, a <Term id="campione">sample</Term>. The share of full balls in the handful is the <Term id="errore-visto">error seen</Term>.
 
 <Demo id="barattolo" title="One handful after another">
-Press “Play”: each step takes out more handfuls, each from the whole jar. At the top you see the latest one. Below, every dot is a handful, placed at its share of full balls. Then change how many balls you take.
+Press “Play”: each step takes out more handfuls, always from the whole jar. At the top is the latest one. Below, every dot is a handful, placed at its share of full balls.
 </Demo>
 
-With 10 balls the hundred handfuls go from 0% to 80%: a handful like that can say almost anything. With 100 balls they go from 21% to 46%, with 1000 from 30.6% to 37.1%. The larger the handful, the more it looks like the jar.
+By the end there are a hundred handfuls. With 10 balls each they go from 0% to 80%: a handful like that can say almost anything. Change how many you take: with 100 balls they go from 21% to 46%, with 1000 from 30.6% to 37.1%. The larger the handful, the more it looks like the jar.
 
 <Exercise id="hidden" kind="number" answer={34} tolerance={2} unit="%">
 In the jar of 10 thousand balls, how many are full? Use the large handfuls, and give the share as a percentage.
@@ -246,7 +246,7 @@ There are 2 + 3 + 2 = 7 crosses. The columns with at least one cross are 5: numb
 Take the thresholds from <LessonTitle id="che-cos-e-un-modello" />: from a certain flipper length up you answer gentoo, below it you answer Adelie. There are 64 thresholds in the race, one per millimetre, from 170 to 233 mm. The penguins measured are 274. For once, let us pretend they are all the penguins there are: that way the true error can be counted, and you can see whether the promise holds. Each sample is drawn from them at random, and the same penguin can come out more than once.
 
 <Demo id="pinguini" title="The threshold chosen, and what it promises" manual>
-The dotted area is the band where the promise expects the dashed line, for all 64 thresholds together. The hollow circle is the threshold chosen, with its error seen; the full dot is its true error. Add penguins, then change the draw.
+The hollow circle is the threshold chosen, with its error seen; the full dot is its true error. Add penguins, then change the draw.
 </Demo>
 
 We repeated the draw 1000 times for each sample size. With a risk of 5% the promise may fail 50 times at most.
@@ -278,10 +278,10 @@ Examples like these are called <Term id="dati-iid">independent and identically d
 
 Let us break the second condition. Go back to the penguins, bring them up to 1000 and choose “Torgersen”. On that island there are only Adelies. The threshold chosen is never wrong on the sample, but its true error is 8.8%, and the promise was 6.3 points. More examples do not help: they come from another jar.
 
-To break the first, days in a row are enough. From December 2017 to November 2018 the Seoul bike hire service counted each day’s rentals. A lazy rule says every morning: at least 10,000 rentals today. Over the year it is wrong on 117 days out of 352, or 33%. You have 30 days to judge it.
+To break the first, days in a row are enough. From December 2017 to November 2018 the Seoul bike hire service counted each day’s rentals. A lazy rule says every morning: at least 10,000 rentals today. Over the year it is wrong on 117 days out of 352, or 33%. (The missing 13 are days when the service stopped.) You have 30 days to judge it.
 
 <Demo id="giorni" title="Thirty days to judge" manual>
-Each mark is a day; the 13 empty places are days when the service stopped, at least for a few hours. Drag the band across the calendar, or use the slider. At the bottom you see where all the groups of 30 days fall. Then choose “by lot”.
+Each mark is a day. Drag the band across the calendar, or use the slider. At the bottom you see where all the groups of 30 days fall. Then choose “by lot”.
 </Demo>
 
 With 30 examples and a risk of 5% the margin is 24.8 points. Out of 1000 groups of days taken by lot, none falls outside it. Out of the 323 groups of days in a row 215 do, two in three. The formula is right, the examples are not: in winter one day with few rentals announces another. Thirty days of January are like a single example, seen thirty times.

@@ -9,10 +9,10 @@ Immagina un barattolo con una pallina per ogni caso del mondo: ogni messaggio ch
 La quota di palline piene in tutto il barattolo è l’<Term id="errore-vero">errore vero</Term> della regola. Non puoi contarlo, perché il barattolo è troppo grande. Puoi però pescare una manciata a occhi chiusi, cioè un <Term id="campione">campione</Term>. La quota di piene nella manciata è l’<Term id="errore-visto">errore visto</Term>.
 
 <Demo id="barattolo" title="Una manciata dopo l’altra">
-Premi «Avvia»: a ogni passo si pescano altre manciate, ognuna dal barattolo intero. In alto vedi l’ultima. Sotto, ogni punto è una manciata, messa sulla sua quota di palline piene. Poi cambia quante palline peschi.
+Premi «Avvia»: a ogni passo si pescano altre manciate, sempre dal barattolo intero. In alto c’è l’ultima. Sotto, ogni punto è una manciata, messa sulla sua quota di piene.
 </Demo>
 
-Con 10 palline le cento manciate vanno da 0% a 80%: una manciata così può dire quasi qualsiasi cosa. Con 100 palline vanno da 21% a 46%, con 1000 da 30,6% a 37,1%. Più una manciata è grande, più somiglia al barattolo.
+Alla fine le manciate sono cento. Con 10 palline ciascuna vanno da 0% a 80%: una manciata così può dire quasi qualsiasi cosa. Cambia quante ne peschi: con 100 palline vanno da 21% a 46%, con 1000 da 30,6% a 37,1%. Più una manciata è grande, più somiglia al barattolo.
 
 <Exercise id="hidden" kind="number" answer={34} tolerance={2} unit="%">
 Nel barattolo da 10 mila palline, quante sono piene? Usa le manciate grandi e dai la quota in percentuale.
@@ -246,7 +246,7 @@ Le croci sono 2 + 3 + 2 = 7. Le colonne con almeno una croce sono 5: la 1, la 2,
 Riprendi le soglie della lezione <LessonTitle id="che-cos-e-un-modello" />: da una certa lunghezza della pinna in su rispondi papua, sotto rispondi Adelia. Le soglie in gara sono 64, una per millimetro, da 170 a 233 mm. I pinguini misurati sono 274. Per una volta facciamo finta che siano tutti i pinguini che esistono: così l’errore vero si può contare, e si vede se la promessa tiene. Ogni campione è sorteggiato fra loro, e lo stesso pinguino può uscire più volte.
 
 <Demo id="pinguini" title="La soglia scelta, e quello che promette" manual>
-La trama è la fascia dove la promessa aspetta la linea tratteggiata, per tutte le 64 soglie insieme. Il cerchio vuoto è la soglia scelta, con il suo errore visto; il punto pieno è il suo errore vero. Aumenta i pinguini, poi cambia sorteggio.
+Il cerchio vuoto è la soglia scelta, con il suo errore visto; il punto pieno è il suo errore vero. Aumenta i pinguini, poi cambia sorteggio.
 </Demo>
 
 Abbiamo ripetuto il sorteggio 1000 volte per ogni grandezza del campione. Con un rischio del 5% la promessa può fallire al massimo 50 volte.
@@ -278,10 +278,10 @@ Esempi così si chiamano <Term id="dati-iid">dati indipendenti e della stessa fo
 
 Rompiamo la seconda condizione. Torna ai pinguini, portali a 1000 e scegli «Torgersen». Su quell’isola ci sono solo Adelia. La soglia scelta non sbaglia mai sul campione, ma il suo errore vero è 8,8%, e la promessa era di 6,3 punti. Altri esempi non aiutano: vengono da un altro barattolo.
 
-Per rompere la prima bastano i giorni di fila. Da dicembre 2017 a novembre 2018 il servizio di biciclette di Seoul ha contato i noleggi di ogni giorno. Una regola pigra dice ogni mattina: oggi almeno 10.000 noleggi. In un anno sbaglia 117 giorni su 352, il 33%. Tu hai 30 giorni per giudicarla.
+Per rompere la prima bastano i giorni di fila. Da dicembre 2017 a novembre 2018 il servizio di biciclette di Seoul ha contato i noleggi di ogni giorno. Una regola pigra dice ogni mattina: oggi almeno 10.000 noleggi. In un anno sbaglia 117 giorni su 352, il 33%. (I 13 che mancano sono giorni in cui il servizio si è fermato.) Tu hai 30 giorni per giudicarla.
 
 <Demo id="giorni" title="Trenta giorni per giudicare" manual>
-Ogni segno è un giorno; i 13 posti vuoti sono giorni in cui il servizio si è fermato, almeno per qualche ora. Trascina la fascia sul calendario, oppure usa il cursore. In basso vedi dove cadono tutti i gruppi di 30 giorni. Poi scegli «a sorte».
+Ogni segno è un giorno. Trascina la fascia sul calendario, oppure usa il cursore. In basso vedi dove cadono tutti i gruppi di 30 giorni. Poi scegli «a sorte».
 </Demo>
 
 Con 30 esempi e un rischio del 5% il margine è di 24,8 punti. Su 1000 gruppi di giorni presi a sorte non ne esce nessuno. Dei 323 gruppi di giorni di fila ne escono 215, due su tre. La formula è giusta, gli esempi no: d’inverno un giorno con pochi noleggi ne annuncia un altro. Trenta giorni di gennaio somigliano a un esempio solo, visto trenta volte.
