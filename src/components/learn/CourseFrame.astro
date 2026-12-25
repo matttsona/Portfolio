@@ -34,6 +34,11 @@ const called = (locale: "it" | "en") => [...(page ? [page[locale]] : []), name[l
     padding: 3rem clamp(1rem, 3vw, 3rem) 5rem;
     line-height: 1.6;
   }
+  @media print {
+    .course-page {
+      padding: 0;
+    }
+  }
   h1 {
     margin: 0 0 1rem;
     font-size: clamp(2rem, 1.4rem + 2.4vw, 3rem);

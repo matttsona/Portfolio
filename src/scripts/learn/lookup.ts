@@ -9,12 +9,15 @@ import { keepScroll } from "../scroll-memory";
 import { glideTo } from "../smooth-scroll";
 import { matches } from "./filter";
 import { createFilterBar, readWanted } from "./filter-bar";
+import { createSymbols } from "./kit/symbols";
 import { moveRows } from "./list-motion";
 import { ROOMY } from "./place";
 
 const KEY = "learnLookup";
 /** So many left by a search open by themselves. */
 const FEW = 3;
+/** From this width up the tools are beside the list (Lookup.astro). */
+const BESIDE = "(min-width: 1100px)";
 /** px between the search and the top of the screen, once it is brought there. */
 const ABOVE = 8;
 
@@ -46,7 +49,8 @@ export function mountLookup(root: HTMLElement): PageFeature {
   const lifecycle = new AbortController(), { signal } = lifecycle;
   const one = (selector: string) => root.querySelector<HTMLElement>(selector)!;
   const entries = entriesIn(root), groups = [...root.querySelectorAll<HTMLElement>("[data-group]")];
-  const letters = [...root.querySelectorAll<HTMLAnchorElement>("[data-letters] a")].map((link) => ({ link, href: link.getAttribute("href")!, group: document.getElementById(link.hash.slice(1))!.closest<HTMLElement>("[data-group]")! }));
+  /** To a letter, or to a lesson. */
+  const jumps = [...root.querySelectorAll<HTMLAnchorElement>("[data-jumps] a")].map((link) => ({ link, href: link.getAttribute("href")!, group: document.getElementById(link.hash.slice(1))!.closest<HTMLElement>("[data-group]")! }));
   const blocks = [...groups, ...entries.flatMap(({ elements }) => elements)], scroller = root.closest<HTMLElement>("[data-page-scroller]")!;
   const roomy = matchMedia(ROOMY), calm = matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -81,6 +85,14 @@ export function mountLookup(root: HTMLElement): PageFeature {
     }
   }
 
+  /** The lessons of the formula sheet: beside the list they are in sight; over it they close behind who chooses one. */
+  const contents = root.querySelector<HTMLDetailsElement>("[data-contents]"), beside = matchMedia(BESIDE);
+  function layContents(): void {
+    if (!contents) return;
+    contents.open = beside.matches;
+    contents.querySelector("summary")!.tabIndex = beside.matches ? -1 : 0;
+  }
+
   function apply(): void {
     const { wanted } = bar, by = (text: (entry: Entry) => string) => new Set(entries.filter((entry) => matches(wanted, { course: entry.course, state: null, text: text(entry), words: [] })));
     const searched = wanted.text.trim() !== "", named = by(({ name }) => name), left = named.size ? named : by(({ name, more }) => `${name} ${more}`);
@@ -90,8 +102,8 @@ export function mountLookup(root: HTMLElement): PageFeature {
       lay(entry, opened.has(entry.id) || (searched && !out && left.size <= FEW));
     }
     for (const group of groups) group.hidden = !group.querySelector("[data-entry]:not([hidden])");
-    // A letter with nothing under it leads nowhere.
-    for (const { link, href, group } of letters) {
+    // With nothing left there it leads nowhere.
+    for (const { link, href, group } of jumps) {
       if (group.hidden) link.removeAttribute("href");
       else link.setAttribute("href", href);
     }
@@ -106,10 +118,9 @@ export function mountLookup(root: HTMLElement): PageFeature {
    * to the top of the screen while one writes (a phone's keyboard takes the lower half): where to, if it is not there.
    */
   function settle(what: "text" | "filter"): number {
-    const view = scroller.getBoundingClientRect(), tools = one(".tools"), beside = getComputedStyle(tools).position === "sticky";
-    const top = (beside ? one(".found") : one("[data-filters]")).getBoundingClientRect().top - view.top - ABOVE;
-    if (beside && top < 0) scroller.scrollTop += top;
-    if (beside || what === "filter" || !bar.wanted.text || Math.abs(top) < 1) return NaN;
+    const top = one(beside.matches ? ".lookup > .found" : "[data-filters]").getBoundingClientRect().top - scroller.getBoundingClientRect().top - ABOVE;
+    if (beside.matches && top < 0) scroller.scrollTop += top;
+    if (beside.matches || what === "filter" || !bar.wanted.text || Math.abs(top) < 1) return NaN;
     if (!calm.matches) return scroller.scrollTop + top;
     scroller.scrollTop += top;
     return NaN;
@@ -134,7 +145,13 @@ export function mountLookup(root: HTMLElement): PageFeature {
   }
 
   root.addEventListener("click", (event) => {
-    const summary = (event.target as Element).closest("summary"), entry = summary && entries.find(({ elements }) => elements.some((element) => element.contains(summary)));
+    const target = event.target as Element, summary = target.closest("summary");
+    if (contents?.contains(target)) {
+      if (beside.matches && summary) event.preventDefault();
+      else if (!beside.matches && target.closest("a[href]")) contents.open = false;
+      return;
+    }
+    const entry = summary && entries.find(({ elements }) => elements.some((element) => element.contains(summary)));
     if (!entry) return;
     event.preventDefault();
     if (roomy.matches) return;
@@ -145,10 +162,13 @@ export function mountLookup(root: HTMLElement): PageFeature {
     remember();
   }, { signal });
   roomy.addEventListener("change", apply, { signal });
+  beside.addEventListener("change", layContents, { signal });
+  for (const formula of root.querySelectorAll<HTMLElement>("[data-symbols]")) createSymbols(formula, signal);
   window.addEventListener("hashchange", () => lead(true), { signal });
   const language = new MutationObserver(() => lead(false));
   language.observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
 
+  layContents();
   apply();
   lead(true);
 

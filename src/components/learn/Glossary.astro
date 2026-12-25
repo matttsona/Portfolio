@@ -30,7 +30,7 @@ const lang = (text: Text, locale: "it" | "en") => (locale === "it" && text.it ==
       <LessonFilters words="glossary" courses={courses} total={words.length} />
       {
         lists.map(({ locale, at, letters }) => (
-          <nav class="letters" data-locale={locale} aria-label={learn("glossary.letters")[locale]} data-letters>
+          <nav class="letters" data-locale={locale} aria-label={learn("glossary.letters")[locale]} data-jumps>
             {letters.map(({ letter, anchor }) => <a href={`#${at.letter}-${anchor}`}>{letter}</a>)}
           </nav>
         ))

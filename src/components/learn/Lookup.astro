@@ -64,17 +64,23 @@
   .lookup details:target::details-content {
     content-visibility: visible;
   }
+  /* While one searches on a small screen, what is found comes right under the search. */
+  @media (max-width: 1099.98px) {
+    [data-searching] > .lookup > .tools :is([data-jumps], [role="group"]) {
+      display: none;
+    }
+  }
   @media (min-width: 768px) {
-    .lookup details::details-content {
+    .lookup > .found details::details-content {
       content-visibility: visible;
     }
-    .lookup summary {
+    .lookup > .found summary {
       min-height: 0;
       padding: 0;
       cursor: auto;
     }
-    .lookup summary::before,
-    .lookup summary::after {
+    .lookup > .found summary::before,
+    .lookup > .found summary::after {
       content: none;
     }
   }
@@ -99,6 +105,16 @@
     }
     .lookup > .tools::-webkit-scrollbar {
       display: none;
+    }
+    .lookup > .tools details::details-content {
+      content-visibility: visible;
+    }
+    .lookup > .tools summary {
+      cursor: auto;
+    }
+    .lookup > .tools summary::before,
+    .lookup > .tools summary::after {
+      content: none;
     }
   }
 </style>

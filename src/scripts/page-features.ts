@@ -56,6 +56,7 @@ const FEATURES: ReadonlyArray<readonly [selector: string, mount: MountFeature]> 
   // After the map, which shows what they leave out.
   ["[data-course-map]", mountIndexFilters],
   ["[data-lookup]", mountLookup],
+  ["[data-lookup]", mountTables],
 ];
 
 const active: { mount: MountFeature; feature: PageFeature }[] = [];

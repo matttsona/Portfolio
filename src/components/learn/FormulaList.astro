@@ -1,0 +1,324 @@
+---
+// The formula sheet as a page: FormulaSheet.astro gives it the lessons' texts to take the formulas from. On a phone a
+// formula is its name and its signs, and what they mean opens under them. It can be printed: only what is on the sheet
+// then, all of it open, black on white.
+import { readTexts, takeFormulas, type LessonFormula } from "../../contents/learn/formulas";
+import { markOf } from "../../contents/learn/graph";
+import { getCatalogue } from "../../contents/learn/query";
+import { learn, named } from "../../i18n/pages/learn";
+import Localized from "../manifest/Localized.astro";
+import PageButton from "../manifest/PageButton.astro";
+import CourseFrame from "./CourseFrame.astro";
+import LessonFilters from "./LessonFilters.astro";
+import Lookup from "./Lookup.astro";
+
+const texts = readTexts(await Astro.slots.render("default"));
+const courses = (await getCatalogue()).courses
+  .map(({ id, title, position, lessons }) => {
+    const own = lessons.flatMap((lesson) => {
+      const formulas = texts.has(lesson.id) ? takeFormulas(texts.get(lesson.id)!, lesson.title) : [];
+      return formulas.length ? [{ id: lesson.id, title: lesson.title, url: lesson.url!, formulas }] : [];
+    });
+    return { id, title, ...markOf(position), lessons: own, count: own.reduce((sum, { formulas }) => sum + formulas.length, 0) };
+  })
+  .filter(({ count }) => count > 0);
+const total = courses.reduce((sum, { count }) => sum + count, 0);
+/** Nearly always the same signs in both languages: once, then. */
+const signsOf = ({ signs }: LessonFormula) => (signs.it === signs.en ? [{ signs: signs.it }] : (["it", "en"] as const).map((locale) => ({ locale, signs: signs[locale] })));
+---
+
+<CourseFrame at="formulas" data-lookup>
+  <Lookup>
+    <Fragment slot="tools">
+      <LessonFilters words="formulas" courses={courses} total={total} />
+      <nav class="contents" aria-labelledby="sheet-contents" data-jumps>
+        <details data-contents>
+          <summary><span id="sheet-contents"><Localized {...learn("formulas.lessons")} /></span></summary>
+          {courses.map((course) => (
+            <p><Localized {...named(course.title)} /></p>
+            <ul>
+              {course.lessons.map(({ id, title }) => <li><a href={`#${id}`}><Localized {...named(title)} /></a></li>)}
+            </ul>
+          ))}
+        </details>
+      </nav>
+    </Fragment>
+    <p class="inside" data-inside hidden><Localized {...learn("formulas.inside")} /></p>
+    <div class="sheet">
+      {courses.map((course) => (
+        <section data-group aria-labelledby={`course-${course.id}`}>
+          <h2 id={`course-${course.id}`}><Localized {...named(course.title)} /></h2>
+          {course.lessons.map(({ id, title, url, formulas }) => (
+            <section class="lesson" id={id} data-group aria-labelledby={`${id}-title`}>
+              <h3 id={`${id}-title`} data-part><Localized {...named(title)} /></h3>
+              {formulas.map((formula) => (
+                <article class="entry" data-entry={`${id}/${formula.anchor.it}`} data-course={course.id} data-symbols>
+                  <h4 data-says><Localized {...named(formula.name)} /></h4>
+                  {signsOf(formula).map(({ locale, signs }) => <div class="signs" data-locale={locale} data-scrolls set:html={signs} />)}
+                  <details>
+                    <summary><Localized {...learn("formulas.means")} /></summary>
+                    <div class="means">
+                      <div data-tells><Localized as="p" {...formula.words} /></div>
+                      <ul>
+                        {formula.legend.map(({ symbol, sign, text }) => (
+                          <li data-symbol={symbol}>
+                            <span class="sign">{sign.it === sign.en ? sign.it : <Localized {...sign} />}</span>
+                            <span data-tells><Localized {...text} /></span>
+                          </li>
+                        ))}
+                      </ul>
+                      <p class="point">
+                        {(["it", "en"] as const).map((locale) => <a data-locale={locale} href={`${url}#${formula.anchor[locale]}`}>{learn("map.point")[locale]}</a>)}
+                      </p>
+                    </div>
+                  </details>
+                </article>
+              ))}
+            </section>
+          ))}
+        </section>
+      ))}
+    </div>
+  </Lookup>
+  <PageButton class="back-to-top" href="#top" icon="up" data-back-to-top><Localized {...learn("backToTop")} /></PageButton>
+</CourseFrame>
+
+<style>
+  .contents {
+    margin: 0 0 1.5rem;
+    border-block: 1px solid var(--line);
+  }
+  .contents summary {
+    font-size: 1.0625rem;
+  }
+  .contents p {
+    margin: 0;
+    padding-top: 0.5rem;
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+  .contents ul {
+    margin: 0;
+    padding: 0 0 0.5rem;
+    list-style: none;
+  }
+  .contents a {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+  .contents a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+  .contents a:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+  .contents a:not([href]) {
+    color: var(--muted);
+    opacity: 0.45;
+    text-decoration: none;
+  }
+  @media (min-width: 1100px) and (pointer: fine) {
+    .contents a {
+      min-height: 2rem;
+      font-size: 0.9375rem;
+      line-height: 1.35;
+    }
+  }
+</style>
+
+<!-- (Not scoped: see Glossary.astro.) -->
+<style is:global>
+  .sheet > section {
+    margin-bottom: 3rem;
+  }
+  .sheet h2 {
+    margin: 0;
+    padding: 0.75rem 0 1rem;
+    border-top: 1px solid var(--foreground);
+    font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+    font-weight: 400;
+    line-height: 1.2;
+  }
+  .sheet .lesson {
+    margin-bottom: 2rem;
+    scroll-margin-top: 1rem;
+  }
+  .sheet h3 {
+    margin: 0;
+    padding: 0.75rem 0;
+    border-top: 1px solid var(--foreground);
+    font-size: 1.1875rem;
+    font-weight: 400;
+    line-height: 1.4;
+  }
+  .sheet .entry {
+    padding-block: 1rem;
+    border-top: 1px solid var(--line);
+  }
+  .sheet h4 {
+    margin: 0;
+    font-size: 1.0625rem;
+    font-weight: 700;
+    line-height: 1.55;
+  }
+  .sheet .signs {
+    padding: 0.875rem 0;
+    overflow-x: auto;
+    font-size: clamp(1.25rem, 1.05rem + 0.9vw, 1.625rem);
+    line-height: 1.2;
+  }
+  .sheet .signs:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  /* (As in the lessons: Formula.astro.) */
+  .sheet math {
+    width: fit-content;
+    font-family: "Cambria Math", "STIX Two Math", math, serif;
+  }
+  .sheet mtd {
+    padding: 0.2em 0.35em;
+  }
+  .sheet math [data-symbol] {
+    padding: 0.1em 0.15em;
+    cursor: pointer;
+  }
+  .sheet summary {
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+  .sheet p {
+    max-width: 68ch;
+    margin: 0;
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+  .sheet ul {
+    margin: 0.5rem 0;
+    padding: 0;
+    list-style: none;
+  }
+  .sheet li {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    align-items: baseline;
+    gap: 0 0.5rem;
+    max-width: 68ch;
+    padding: 0.25rem 0;
+    line-height: 1.5;
+    cursor: pointer;
+  }
+  .sheet .sign {
+    padding-left: 0.25rem;
+    font-family: "Cambria Math", "STIX Two Math", math, serif;
+    font-size: 1.125rem;
+    font-style: italic;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .sheet [data-lit] {
+    background: var(--foreground);
+    color: var(--background);
+  }
+  .sheet .point a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-size: 0.9375rem;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+  .sheet .point a:hover {
+    text-decoration-thickness: 2px;
+  }
+  @media (min-width: 768px) {
+    .sheet summary {
+      display: none;
+    }
+  }
+
+  /* On paper: the formulas and nothing else of the page, which there does not scroll. */
+  @media print {
+    @page {
+      margin: 1.5cm;
+    }
+    :root[data-theme][lang] {
+      --background: #fff;
+      --foreground: #000;
+      --muted: #444;
+      --line: #bbb;
+      overflow: visible;
+      background: #fff;
+      color-scheme: light;
+    }
+    html::before,
+    body::before,
+    body::after,
+    body > :not(.site-frame),
+    .course-page :is(.lead, .views, .tools, .inside, .back-to-top, summary, .point),
+    .scroll-rail {
+      display: none !important;
+    }
+    .site-frame:has([data-page-scroller]) {
+      height: auto;
+    }
+    .site-frame > main[data-page-scroller] {
+      position: static;
+      overflow: visible;
+    }
+    .course-page h1 {
+      font-size: 20pt;
+    }
+    .course-page h1 .sr-only {
+      position: static;
+      width: auto;
+      height: auto;
+      margin: 0;
+      overflow: visible;
+      clip-path: none;
+    }
+    .course-page > .lookup {
+      display: block;
+    }
+    .course-page > .lookup > .found {
+      margin: 0;
+    }
+    .lookup > .found details::details-content {
+      content-visibility: visible;
+    }
+    .sheet h2 {
+      font-size: 16pt;
+    }
+    .sheet :is(h2, h3, h4) {
+      break-after: avoid;
+    }
+    .sheet h3 {
+      font-size: 13pt;
+    }
+    .sheet .entry {
+      padding-block: 0.6rem;
+      break-inside: avoid;
+    }
+    .sheet .signs {
+      padding: 0.5rem 0;
+      overflow: visible;
+      font-size: 14pt;
+    }
+    .sheet :is(h4, p, li) {
+      font-size: 10.5pt;
+      line-height: 1.4;
+    }
+    .sheet li {
+      padding: 0;
+    }
+    .sheet .sign {
+      font-size: 11pt;
+    }
+  }
+</style>

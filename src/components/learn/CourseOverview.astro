@@ -115,6 +115,25 @@ const graph = buildGraph(catalogue);
     font-weight: 700;
     font-size: 0.9375rem;
   }
+  /* To the glossary: over the link that the whole row is. */
+  .lesson .found :global(a) {
+    position: relative;
+    z-index: 1;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+  .lesson .found :global(a:hover) {
+    text-decoration-thickness: 2px;
+  }
+  @media (pointer: coarse) {
+    .lesson .found {
+      line-height: 2.75rem;
+    }
+    .lesson .found :global(a) {
+      padding-block: 0.75rem;
+    }
+  }
   .course {
     padding-block: 2.5rem;
     border-top: 1px solid var(--line);

@@ -2,7 +2,7 @@
 // The formulas of the lessons, for the formula sheet: taken from the lessons' own texts, never written a second time.
 // The sheet renders each text with FormulaMark.astro in the place of <Formula>: the mark holds the whole formula, and
 // here it is read back with the section it was in. Pure: also run by `node --test`.
-import type { Localized } from "./schema.ts";
+import type { LessonId, Localized } from "./schema.ts";
 import { formulaAddresses, nameInAddress, pairSections } from "./sections.ts";
 
 /** A <Formula> of a text, in its language. */
@@ -29,6 +29,15 @@ export interface LessonFormula {
 const MARK = /<!--formula (\S+)-->/g;
 export const formulaMark = (formula: FormulaText) => `<!--formula ${encodeURIComponent(JSON.stringify(formula))}-->`;
 const marksIn = (html: string): FormulaText[] => [...html.matchAll(MARK)].map(([, mark]) => JSON.parse(decodeURIComponent(mark)));
+
+/** Before each text of the page that takes them out: whose it is. */
+export const textMark = (lesson: LessonId, locale: keyof Localized) => `<!--text ${lesson} ${locale}-->`;
+const TEXT = /<!--text (\S+) (it|en)-->/;
+export function readTexts(html: string): Map<LessonId, Localized> {
+  const texts = new Map<LessonId, Localized>(), [, ...parts] = html.split(TEXT);
+  for (let i = 0; i < parts.length; i += 3) texts.set(parts[i], { ...(texts.get(parts[i]) ?? { it: "", en: "" }), [parts[i + 1]]: parts[i + 2] });
+  return texts;
+}
 
 const SIGNS: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'" };
 /** A heading as plain text. */

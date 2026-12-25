@@ -415,7 +415,7 @@ test("without scripts the index is the list alone", async ({ browser, baseURL })
   const context = await browser.newContext({ javaScriptEnabled: false, baseURL }), page = await context.newPage();
   await page.goto(INDEX);
   await expect(page.locator("li.lesson").first()).toBeVisible();
-  for (const hidden of ["[data-views]", "[data-filters]", "[data-map]"]) await expect(page.locator(hidden)).toBeHidden();
+  for (const hidden of ['[data-view="map"]', "[data-filters]", "[data-map]"]) await expect(page.locator(hidden)).toBeHidden();
   await context.close();
 });
 

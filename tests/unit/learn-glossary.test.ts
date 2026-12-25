@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { buildCatalogue } from "../../src/contents/learn/catalogue.ts";
-import { formulaMark, takeFormulas, type FormulaText } from "../../src/contents/learn/formulas.ts";
+import { formulaMark, readTexts, takeFormulas, textMark, type FormulaText } from "../../src/contents/learn/formulas.ts";
 import { byLetter, glossaryWords, type GlossaryWord } from "../../src/contents/learn/glossary.ts";
 import { languageAnchors, nameInAddress } from "../../src/contents/learn/sections.ts";
 import { concept, edit, sample } from "./learn-helpers.ts";
@@ -80,4 +80,10 @@ test("the lesson gives its formulas the same addresses, and two with one name ar
 test("two languages with different formulas, or different signs, are refused", () => {
   assert.throws(() => takeFormulas({ it: text(h2("uno", "Uno"), gini()), en: h2("one") }, { it: "L", en: "L" }), /"Uno": 1 formulas in Italian, 0/);
   assert.throws(() => takeFormulas({ it: text(gini("G")), en: text({ ...gini("G"), legend: gini().legend.slice(1) }) }, { it: "L", en: "L" }), /"G".*signs/);
+});
+
+test("the texts of the lessons are told apart on their way to the sheet", () => {
+  const html = `x${textMark("uno", "it")}<p>1</p>${textMark("uno", "en")}<p>one</p>${textMark("due", "it")}<p>2</p>${textMark("due", "en")}`;
+  assert.deepEqual([...readTexts(html)], [["uno", { it: "<p>1</p>", en: "<p>one</p>" }], ["due", { it: "<p>2</p>", en: "" }]]);
+  assert.equal(readTexts("").size, 0);
 });

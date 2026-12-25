@@ -1,5 +1,7 @@
 // The search and the filters of the index (LessonFilters.astro), for the list and for the map alike: what is left out is
 // hidden from the one and steps back in the other. They stay for the visit, like the view (map/course-map.ts).
+import { COURSE_PAGES } from "../../config/routes";
+import { ANCHORS } from "../../contents/learn/sections";
 import type { PageFeature } from "../page-features";
 import { showLessonLeft } from "./course-passage";
 import { isIdle, matches, type Entry, type Wanted } from "./filter";
@@ -17,6 +19,18 @@ function readKept(): Wanted {
   } catch {
     return readWanted(null);
   }
+}
+
+/** The name of a word of the map, in both languages: a link to its place in the glossary, if it is there already. */
+function wordLinks(word: HTMLElement): Node[] {
+  return [...word.querySelectorAll<HTMLElement>("[data-locale]")].map((name) => {
+    if (!word.dataset.glossary) return name.cloneNode(true);
+    const link = document.createElement("a"), locale = name.dataset.locale as keyof typeof ANCHORS;
+    link.href = `${COURSE_PAGES.glossary}#${ANCHORS[locale].term}-${word.dataset.glossary}`;
+    link.dataset.locale = locale;
+    link.append(name.cloneNode(true));
+    return link;
+  });
 }
 
 export function mountIndexFilters(root: HTMLElement): PageFeature {
@@ -58,7 +72,7 @@ export function mountIndexFilters(root: HTMLElement): PageFeature {
       words.forEach((word, i) => word.toggleAttribute("data-named", !!by?.includes(i)));
       if (!found) continue;
       found.hidden = !by?.length;
-      found.querySelector("[data-found-words]")!.replaceChildren(...(by ?? []).flatMap((i, at) => [...(at ? [", "] : []), ...[...words[i].childNodes].map((child) => child.cloneNode(true))]));
+      found.querySelector("[data-found-words]")!.replaceChildren(...(by ?? []).flatMap((i, at) => [...(at ? [", "] : []), ...wordLinks(words[i])]));
     }
     // (A part still to come has nothing to find.)
     for (const topic of topics) topic.hidden = topic.querySelector("[data-row]") ? !topic.querySelector("[data-row]:not([hidden])") : !idle;
