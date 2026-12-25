@@ -452,6 +452,15 @@
   .demo .line .given {
     display: none;
   }
+  /* Small squares, without their numbers: all of them, the sentence and the buttons on one screen. */
+  .demo[data-demo] .stage[data-demo-stage] .births {
+    min-height: 5.75rem;
+  }
+  .demo[data-demo] .stage[data-demo-stage] .births li {
+    width: 16px;
+    height: 12px;
+    font-size: 0;
+  }
   .demo[data-demo] .stage[data-demo-stage] .now {
     margin: 0.5rem 0;
   }
