@@ -40,7 +40,7 @@ export default defineDemo({
     rule.element.classList.add("rule-choice");
     const block = (name: "prolog" | "constraints" | "genetic", ...parts: HTMLElement[]) => {
       const box = element("section", "way-block");
-      box.append(element("h4", "", t(name)), ...parts);
+      box.append(element("p", "way-name", t(name)), ...parts);
       return box;
     };
     const goal = element("code"), many = element("p"), boxes = element("p"), string = element("p", "gene-line"), marks = element("p");

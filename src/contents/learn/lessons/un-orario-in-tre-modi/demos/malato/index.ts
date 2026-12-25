@@ -28,7 +28,7 @@ export default defineDemo({
       say: "Ore cambiate: {n} su 45. Il minimo possibile è {least}.", bad: "Dopo 20.000 prove restano scontri: {clashes}. Questo orario non si può usare.",
     },
     en: {
-      table: "At the top who stays at home, the timetable of the three classes below", off: "{subject}, at home on {day}", home: "off", how: "How to redo it", again: "From scratch", mended: "Old first", evolved: "Evolve", seed: "Draw", wait: "Searching.",
+      table: "At the top who stays at home, the timetable of the three classes below", off: "{subject}, off on {day}", home: "off", how: "How to redo it", again: "From scratch", mended: "Old first", evolved: "Evolve", seed: "Draw", wait: "Searching.",
       say: "Hours changed: {n} out of 45. The least possible is {least}.", bad: "After 20,000 tries clashes are left: {clashes}. This timetable cannot be used.",
     },
   },

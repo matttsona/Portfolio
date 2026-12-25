@@ -145,9 +145,8 @@
   padding-top: 0.75rem;
   border-top: 1px solid var(--line);
 }
-.demo .stage .way-block h4 {
-  margin: 0 0 0.25rem;
-  font: inherit;
+.demo .stage .way-block .way-name {
+  margin: 0;
   font-weight: 700;
 }
 .demo .stage .way-block p {

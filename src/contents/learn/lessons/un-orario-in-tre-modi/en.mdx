@@ -24,7 +24,7 @@ Complete the timetable with no clashes.
 
 ## One school, three writings
 
-The rules are the same for all three. What changes is how you write them.
+The rules are the same for all three. How you write them changes.
 
 In Prolog you need six facts, one for each hour of the week. Then a single, very long question.
 
@@ -109,7 +109,7 @@ The genetic algorithm is the one of <LessonTitle id="ricerca-locale" />, without
 
 ## The race
 
-There are three schools. You know the small one. The medium one is that of <LessonTitle id="problemi-con-vincoli" />: three classes, five days of three hours. The large one has five classes, five days of five hours and eight subjects. Here the medium and the large one have no requests, and a timetable exists for all of them.
+There are three schools. You know the small one. The medium one is that of <LessonTitle id="problemi-con-vincoli" />: three classes, five days of three hours. The large one has five classes, five days of five hours and eight subjects. Here the medium and large ones have no requests, and a timetable exists for all.
 
 The strings of the medium school are 94,594,500 multiplied by itself three times: more than 800,000 billion billion.
 
@@ -120,7 +120,7 @@ In every draw each way has at most 3 seconds of work on this device. A circle is
 A draw changes the order of the facts for Prolog, the order of the values for the constraints, and all the chance the genetic algorithm lives on.
 
 <Exercise id="five" kind="goal" demo="gara" goal="five">
-Do at least five draws with the medium school, and look at how far the circles of each row spread.
+Do at least five draws with the medium school, and see how far the circles of each row spread.
 
   <p slot="explain">Prolog is the one that changes most: in our 200 draws it goes from 4,053 to 415,395 steps, a hundred times as many. A single draw does not say how fast a method is.</p>
 </Exercise>
@@ -135,7 +135,7 @@ We counted more patiently, once: 200 draws for the small and the medium school, 
 
 The first number is the <Concept id="mediana">median</Concept>. Read one column at a time. From the small school to the medium one Prolog takes 500 times as many steps: it chooses an hour for Italian without looking at what is left for maths, and finds out many lessons later. Constraints need only 36 times as many attempts, because the closed roads show earlier.
 
-On the large school the genetic algorithm wins: 100 out of 100. Perhaps you expected the constraints. But mind what we have measured: three programs written for this course, not three ideas. Our solver looks at two boxes at a time. Later a professional solver, which uses constraints too, makes the timetable of the large school in a tenth of a second.
+On the large school the genetic algorithm wins: 100 out of 100. Perhaps you expected the constraints. It is not a matter of patience: on our computer 200,000 attempts and a million tries last about the same, six or seven seconds. But we measured three programs written for this course, not three ideas. Our solver looks at two boxes at a time. Later a professional solver, which uses constraints too, makes the timetable of the large school in a tenth of a second.
 
 <Exercise
   id="units" kind="choice"
@@ -170,21 +170,21 @@ But look at the question before it, where a timetable does exist. In 20,000 trie
 
 A <Term id="metodo-completo">complete method</Term>, given all the time it needs, finds a solution or proves that there is none. Backtracking and constraints are complete, because they close the roads one by one without skipping any. The genetic algorithm is not.
 
-Complete does not mean fast. Prolog proves that the small school cannot leave Italian and maths at home on Monday, in 1,612 steps. In the medium one it finds the timetable with maths off on Friday after 17,383,616 steps. For the impossible question we gave it two billion, and it had not finished. The answer is there, at the end. Nobody waited for it.
+Complete does not mean fast. Prolog proves that the small school cannot leave Italian and maths at home on Monday, in 1,612 steps. In the medium one it finds the timetable with maths at home on Friday after 17,383,616 steps. For the impossible question we gave it two billion, and it had not finished. The answer is there, at the end.
 
-And the last row? Science and technology at home on Monday and Tuesday. Three classes with four laboratory hours each make 12 hours, and three days have 9. It is impossible, and a multiplication shows it. After 200,000 attempts our solver still does not know: it looks at the boxes in pairs, and no single pair is wrong. Saying “unknown” in that case is the right answer. “Not found” and “does not exist” are two different sentences.
+And the last row? Science and technology at home on Monday and Tuesday. Three classes with four laboratory hours each make 12 hours, and three days have 9. It is impossible, and a multiplication shows it. After 200,000 attempts our solver still does not know: it looks at the boxes in pairs, and no single pair is wrong. “Unknown” is then the right answer. “Not found” and “does not exist” are two different sentences.
 
 <Exercise
   id="stuck" kind="choice"
   options={[
-    { id: "none", text: "No timetable exists", why: "With the same tries, in a problem that does have a solution, 137 draws out of 200 end like this." },
+    { id: "none", text: "No timetable exists", why: "In a problem that has a solution, 137 draws out of 200 end like this." },
     { id: "almost", text: "It is nearly there: with more tries it will make it", why: "A single clash looks like very little, but the cost does not say whether it can be removed." },
     { id: "nothing", text: "To know whether one exists, another method is needed", right: true },
   ]}
 >
 A genetic algorithm works all night on a new school. In the morning the best timetable has one clash. What do you conclude?
 
-  <p slot="explain">You have a timetable that is almost good, and it may be useful. But about whether a perfect one exists you know nothing: you need a complete method that gets to the end, or some reasoning like the one on the laboratory hours.</p>
+  <p slot="explain">You have a timetable that is almost good, and may be useful. Whether a perfect one exists you do not know: you need a complete method that gets to the end, or reasoning like that on the laboratory hours.</p>
 </Exercise>
 
 <Exercise id="laboratory" kind="number" answer={20} unit="hours">
@@ -225,18 +225,18 @@ With “In the cost”, find a weight and a draw that give zero clashes and zero
 <Exercise id="weight" kind="number" answer={4}>
 One timetable has one clash and no gap hours. Another has zero clashes and 3 gap hours. What is the smallest whole weight that makes the second cost less?
 
-  <p slot="explain">The first costs p, the second 3. You need p greater than 3, so 4. With a weight that is too low the genetic algorithm prefers a timetable that cannot be used.</p>
+  <p slot="explain">The first costs p, the second 3. You need p greater than 3, so 4. With too low a weight the genetic algorithm prefers a timetable that cannot be used.</p>
 </Exercise>
 
 We repeated it for 200 draws. With weight 1 the timetables with no clashes are 127, with weight 2 they are 186, with weight 5 they are 194 and with weight 10 they are 195. Between 5 and 10 the difference is one draw: it says nothing. Those with no gap hours either are always between 114 and 131.
 
-And the constraints? If you do not ask, the gap hours go from 0 to 6, and they are zero only 2 times out of 200. If you write it as a rule, they always disappear: 200 out of 200, with a median of 137 attempts. It works here because a timetable with no gap hours exists. If it did not, the rule would leave you with nothing. A solver that takes an objective, like the one in “In practice”, looks for the least instead, and proves that it is the least.
+And the constraints? If you do not ask, the gap hours go from 0 to 6, and they are zero only 2 times out of 200. As a rule it takes one more box for each teacher and day, and the gap hours always disappear: 200 out of 200, with a median of 137 attempts. It works here because a timetable with no gap hours exists. If it did not, the rule would leave you with nothing. A solver that takes an objective, like the one in “In practice”, looks for the least instead, and proves that it is the least.
 
-Prolog gives the timetables in the order it meets them. To have the best one it would have to list them all, or nearly all.
+Prolog gives the timetables in the order it meets them. To have the best it would have to list all of them, or nearly.
 
 ## A change at the last moment
 
-The timetable has been on the wall for a month. A teacher falls ill, and for a while has to stay at home on a certain day. The new timetable must change as little as possible: every hour moved is a family to tell.
+The timetable has been on the wall for a month. A teacher falls ill, and for a while has to stay at home on a certain day. It must change as little as possible: every hour moved is a family to tell.
 
 <Demo id="malato" title="How many hours change" manual>
 At the top choose who stays at home, and when. The hours on a grey background have changed. “From scratch”: the constraints, as if the old timetable were not there. “Old first”: the constraints, which in each box try the old value first. “Evolve”: the genetic algorithm starts from the old timetable, and the cost is 8 for each clash plus 1 for each hour changed.
@@ -270,7 +270,7 @@ There are 25 possible requests. On average “From scratch” changes 19 hours o
   options={[
     { id: "genetic", text: "Genetic: it always leaves you with something", why: "A rota with a clash cannot be used here. And if it does not find one, you do not know whether to hire somebody." },
     { id: "constraints", text: "Constraints", right: true },
-    { id: "prolog", text: "Prolog, with a long question and the first line that fits", why: "It would answer with certainty, but perhaps in years: it chooses without looking ahead." },
+    { id: "prolog", text: "Prolog, with a long question and the first line that fits", why: "Its answer would be certain, but perhaps years away: it chooses without looking ahead." },
   ]}
 >
 A hospital draws up its night shifts. The rules come from the law. If the shifts are not possible, it needs to know, so as to call in more people. Where do you start?
@@ -412,4 +412,4 @@ In <LessonTitle id="fatti-e-regole" /> you said what is true, and the machine se
 
 ### How the method evolves
 
-The border between the three has worn away. Prolog has taken in constraints. Constraint solvers learn from closed roads, as those of logic do, and use local search to improve. One thing does not change: somebody writes the rules, by hand. When nobody can write them, but there are many examples, you move on to machine learning, starting from <LessonTitle id="che-cos-e-un-modello" />.
+The border between the three has worn away. Prolog has taken in constraints. A solver like CP-SAT learns from closed roads, as those of logic do, and has local search among its strategies. One thing does not change: somebody writes the rules, by hand. When nobody can write them, but there are many examples, you move on to machine learning, starting from <LessonTitle id="che-cos-e-un-modello" />.
