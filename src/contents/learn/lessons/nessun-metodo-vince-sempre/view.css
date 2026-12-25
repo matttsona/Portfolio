@@ -185,6 +185,10 @@
   line-height: 1.35;
   font-variant-numeric: tabular-nums;
 }
+.demo .stage .trio .demo-key {
+  justify-content: flex-start;
+  gap: 0 1.5rem;
+}
 .demo .stage .panels p[data-first] {
   outline: 1px solid var(--foreground);
   outline-offset: 2px;
