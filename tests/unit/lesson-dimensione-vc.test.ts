@@ -191,8 +191,8 @@ test("in the texts: the price", () => {
   assert.deepEqual([examples, dimension, risk], [1000, 3, 0.05]);
   const loose = 100 * price(examples, dimension, risk), [one, three, ten] = [1, 3, 10].map(enough);
   assert.ok(price(three - 1, 3, risk) > 0.1 && price(three, 3, risk) <= 0.1);
-  said((n) => [`Con ${n(50_000)} esempi sono ${n(100 * price(50_000, 3, risk), 1)} punti. Il numero esatto per scendere a 10 è ${n(three)}`, `Con 1000 esempi e dimensione 3 il prezzo è ancora di ${n(loose)} punti`, `molto alto: ${n(loose)} punti`, `servono ${n(one)} esempi con dimensione 1, ${n(three)} con 3, ${n(ten)} con 10`],
-    (n) => [`With ${n(50_000)} examples it is ${n(100 * price(50_000, 3, risk), 1)} points. The exact number for getting down to 10 is ${n(three)}`, `With 1000 examples and dimension 3 the price is still ${n(loose)} points`, `very high: ${n(loose)} points`, `you need ${n(one)} examples with dimension 1, ${n(three)} with 3 and ${n(ten)} with 10`]);
+  said((n) => [`Con ${n(50_000)} esempi il prezzo è ${n(100 * price(50_000, 3, risk), 1)}. Il numero esatto per scendere a 10 è ${n(three)}`, `Con 1000 esempi e dimensione 3 il prezzo è ancora di ${n(loose)} punti percentuali`, `molto alto: ${n(loose)} punti percentuali`, `Per scendere a 10 servono ${n(one)} esempi con dimensione 1, ${n(three)} con 3, ${n(ten)} con 10`],
+    (n) => [`With ${n(50_000)} examples the price is ${n(100 * price(50_000, 3, risk), 1)}. The exact number for getting down to 10 is ${n(three)}`, `With 1000 examples and dimension 3 the price is still ${n(loose)} percentage points`, `very high: ${n(loose)} percentage points`, `To get down to 10 you need ${n(one)} examples with dimension 1, ${n(three)} with 3 and ${n(ten)} with 10`]);
 });
 
 test("in the texts: the penguins and their intervals", () => {

@@ -125,7 +125,7 @@ With p + 1 points it can be done. Take the one with every measure at 0 and, for 
 
 The threshold has one <Concept id="parametro">parameter</Concept> and dimension 1. The line has three, two weights and a constant, and dimension 3. The dimension seems to count them, but it does not.
 
-Here is a model with a single number, k. It says full where the wave sin(kπx) is above zero. The sine, written sin, goes up and down between 1 and −1. Here it passes through zero every time kx is a whole number.
+Here is a model with a single number, k. A point at a distance x from zero is full if the wave sin(kπx) is above zero there. The sine, written sin, goes up and down between 1 and −1. Thanks to π, which is about 3.14, it passes through zero every time kx is a whole number.
 
 <Demo id="onda" title="A single number" manual>
 The four points are at 1/2, 1/4, 1/8 and 1/16. Change k: the crests draw closer, and the points end up above or below zero.
@@ -228,14 +228,14 @@ The curve gives the price, in percentage points, for each number of examples. Wh
 </Demo>
 
 <Exercise id="ten" kind="goal" demo="limite" goal="ten">
-Leave the dimension at 3 and bring the price down to 10 points or less.
+Leave the dimension at 3 and bring the price down to 10 percentage points or less.
 
-  <p slot="explain">With 50,000 examples it is 7.7 points. The exact number for getting down to 10 is 28,341.</p>
+  <p slot="explain">With 50,000 examples the price is 7.7. The exact number for getting down to 10 is 28,341.</p>
 </Exercise>
 
-With 1000 examples and dimension 3 the price is still 45 points. It is a very loose estimate, because it has to hold for any data and any choice. In practice a lighter rule is used, the one in Abu-Mostafa’s course at Caltech: at least 10 examples for each unit of dimension.
+With 1000 examples and dimension 3 the price is still 45 percentage points. It is a very loose estimate, because it has to hold for any data and any choice. In practice a lighter rule is used, the one in Abu-Mostafa’s course at Caltech: at least 10 examples for each unit of dimension.
 
-So what is the formula for? For giving the direction. To have 10 points you need 11,544 examples with dimension 1, 28,341 with 3 and 88,053 with 10. If the dimension is infinite, though, the price never comes below 100, with any number of examples.
+So what is the formula for? For giving the direction. To get down to 10 you need 11,544 examples with dimension 1, 28,341 with 3 and 88,053 with 10. If the dimension is infinite, though, the price never comes below 100, with any number of examples.
 
 ## The price of flexibility
 
@@ -328,7 +328,7 @@ One model has 3 parameters, another has 300. Which has the larger VC dimension?
 </Fragment>
 <Fragment slot="against">
 
-- The price it gives is very high: 45 points, with dimension 3 and 1000 examples.
+- The price it gives is very high: 45 percentage points, with dimension 3 and 1000 examples.
 - For complicated models, such as neural networks, only upper and lower limits are known.
 - It looks only at the kind of model: not at the data, nor at the way it is trained.
 

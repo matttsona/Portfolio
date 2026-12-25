@@ -125,7 +125,7 @@ Con p + 1 punti invece ci si riesce. Prendi quello con tutte le misure a 0 e, pe
 
 La soglia ha un <Concept id="parametro">parametro</Concept> e dimensione 1. La retta ne ha tre, due pesi e una costante, e ha dimensione 3. Sembra che la dimensione li conti, ma non è così.
 
-Ecco un modello con un solo numero, k. Dice pieno dove l’onda sin(kπx) sta sopra lo zero. Il seno, che si scrive sin, sale e scende fra 1 e −1. Qui passa per lo zero ogni volta che kx è un numero intero.
+Ecco un modello con un solo numero, k. Un punto a distanza x dallo zero è pieno se lì l’onda sin(kπx) sta sopra lo zero. Il seno, che si scrive sin, sale e scende fra 1 e −1. Grazie a π, che vale circa 3,14, passa per lo zero ogni volta che kx è un numero intero.
 
 <Demo id="onda" title="Un numero solo" manual>
 I quattro punti stanno a 1/2, 1/4, 1/8 e 1/16. Cambia k: le creste si avvicinano, e i punti finiscono sopra o sotto lo zero.
@@ -228,14 +228,14 @@ La curva dice il prezzo, in punti percentuali, per ogni numero di esempi. Dove m
 </Demo>
 
 <Exercise id="ten" kind="goal" demo="limite" goal="ten">
-Lascia la dimensione a 3 e porta il prezzo a 10 punti o meno.
+Lascia la dimensione a 3 e porta il prezzo a 10 punti percentuali o meno.
 
-  <p slot="explain">Con 50.000 esempi sono 7,7 punti. Il numero esatto per scendere a 10 è 28.341.</p>
+  <p slot="explain">Con 50.000 esempi il prezzo è 7,7. Il numero esatto per scendere a 10 è 28.341.</p>
 </Exercise>
 
-Con 1000 esempi e dimensione 3 il prezzo è ancora di 45 punti. È una stima molto larga, perché deve valere per qualunque dato e qualunque scelta. In pratica si usa una regola più leggera, quella del corso di Abu-Mostafa al Caltech: almeno 10 esempi per ogni unità di dimensione.
+Con 1000 esempi e dimensione 3 il prezzo è ancora di 45 punti percentuali. È una stima molto larga, perché deve valere per qualunque dato e qualunque scelta. In pratica si usa una regola più leggera, quella del corso di Abu-Mostafa al Caltech: almeno 10 esempi per ogni unità di dimensione.
 
-A che cosa serve allora la formula? A dire la direzione. Per avere 10 punti servono 11.544 esempi con dimensione 1, 28.341 con 3, 88.053 con 10. Se invece la dimensione è infinita il prezzo non scende mai sotto 100, con nessun numero di esempi.
+A che cosa serve allora la formula? A dire la direzione. Per scendere a 10 servono 11.544 esempi con dimensione 1, 28.341 con 3, 88.053 con 10. Se invece la dimensione è infinita il prezzo non scende mai sotto 100, con nessun numero di esempi.
 
 ## Il prezzo della flessibilità
 
@@ -328,7 +328,7 @@ Un modello ha 3 parametri, un altro ne ha 300. Quale ha la dimensione VC più gr
 </Fragment>
 <Fragment slot="against">
 
-- Il prezzo che ne esce è molto alto: 45 punti, con dimensione 3 e 1000 esempi.
+- Il prezzo che ne esce è molto alto: 45 punti percentuali, con dimensione 3 e 1000 esempi.
 - Per i modelli complicati, come le reti neurali, si conoscono solo limiti dall’alto e dal basso.
 - Guarda solo il tipo di modello: non i dati, e nemmeno il modo di addestrarlo.
 

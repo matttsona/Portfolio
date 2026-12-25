@@ -20,12 +20,12 @@ export default defineDemo({
   initial: { examples, dimension, risk },
   text: {
     it: {
-      examples: "Quanti esempi", dimension: "Dimensione", across: "esempi", up: "prezzo, in punti",
-      say: "Con {examples} esempi e dimensione {dimension}, le colorazioni di {twice} punti sono al massimo {most}. Il prezzo è {price} punti.", over: "Un errore non può passare il 100%: questa promessa non dice niente.",
+      examples: "Quanti esempi", dimension: "Dimensione", across: "esempi", up: "prezzo, in punti percentuali",
+      say: "Con {examples} esempi e dimensione {dimension}, le colorazioni di {twice} punti sono al massimo {most}. Il prezzo è {price} punti percentuali.", over: "Un errore non può passare il 100%: questa promessa non dice niente.",
     },
     en: {
-      examples: "How many examples", dimension: "Dimension", across: "examples", up: "price, in points",
-      say: "With {examples} examples and dimension {dimension}, the colourings of {twice} points are at most {most}. The price is {price} points.", over: "An error cannot go over 100%: this promise says nothing.",
+      examples: "How many examples", dimension: "Dimension", across: "examples", up: "price, in percentage points",
+      say: "With {examples} examples and dimension {dimension}, the colourings of {twice} points are at most {most}. The price is {price} percentage points.", over: "An error cannot go over 100%: this promise says nothing.",
     },
   },
   mount(root, context) {
