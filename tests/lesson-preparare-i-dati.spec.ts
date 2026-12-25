@@ -64,11 +64,11 @@ test("the demos, and the exercises that ask for them", async ({ page }) => {
   };
   const pick = (demo: Locator, value: string) => demo.locator(`label:has(input[value="${value}"])`).click();
   let demo = await ready(page, "a-mano");
-  await expect(say(demo)).toHaveText("Il più vicino a A è B: 4 + 20,25 = 24,25, e la radice è 4,92. 84% di quel numero viene dal prezzo.");
+  await expect(say(demo)).toHaveText("Il più vicino al passeggero A è B: 4 + 20,25 = 24,25, e la radice è 4,92. Nella somma, il prezzo conta 84 su 100.");
   await pick(demo, "words");
   await expect(say(demo)).toContainText("quanto fa «donna» meno «uomo»?");
   await pick(demo, "ages");
-  await expect(say(demo)).toContainText("Il più vicino a A è F");
+  await expect(say(demo)).toContainText("Il più vicino al passeggero A è F");
   await goal("stuck", () => pick(demo, "E"));
   await expect(say(demo)).toContainText("di E manca l’età");
   demo = await ready(page, "spariscono");
