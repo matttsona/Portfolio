@@ -441,7 +441,7 @@ for (const theme of ["dark", "light"]) for (const english of [false, true]) test
       const scroller = document.querySelector("[data-page-scroller]")!;
       return scroller.scrollWidth - scroller.clientWidth;
     }), what).toBeLessThanOrEqual(0);
-    const { violations } = await new AxeBuilder({ page }).include(".overview").analyze();
+    const { violations } = await new AxeBuilder({ page }).include(".course-page").analyze();
     expect(violations.map(({ id, nodes }) => [id, nodes.slice(0, 3).map(({ target, failureSummary }) => `${target} ${failureSummary}`)]), what).toEqual([]);
   };
   await check("map");

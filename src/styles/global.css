@@ -297,6 +297,10 @@ html:has(.about-panel:not([aria-hidden="true"])) .scroll-rail {
     bottom: 0;
     width: 44px;
   }
+  /* With something searched, not over the button that clears the search, at the edge of the text. */
+  html:has([data-clear]:not([hidden])) .scroll-rail__thumb::before {
+    width: 16px;
+  }
 }
 
 @media (hover: hover) {
