@@ -1,0 +1,7 @@
+name:
+  it: "Imputazione"
+  en: "Imputation"
+reminder:
+  it: "Riempire una casella vuota con un valore plausibile, per esempio la mediana della colonna, calcolato solo sui dati di addestramento."
+  en: "Filling an empty cell with a plausible value, for example the median of its column, worked out on the training data only."
+home: preparare-i-dati

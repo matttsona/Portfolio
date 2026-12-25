@@ -29,6 +29,7 @@ writeFileSync(
   `title:
   it: ${TEMPLATE.title.it}
   en: ${TEMPLATE.title.en}
+# short: { it: , en: } (its name on the map, when the title is long: one to three words; without it, the title up to its colon)
 summary:
   it: ${TEMPLATE.summary.it}
   en: ${TEMPLATE.summary.en}

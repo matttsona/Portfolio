@@ -7,7 +7,7 @@ import { keepScroll } from "../../scroll-memory";
 import { glideTo } from "../../smooth-scroll";
 import { loadProgress, loadSolved, stateOf } from "../progress-store";
 import { VISIT } from "../visit";
-import { fit, placeNames, reveal, within, zoom, type View } from "./geometry";
+import { around, fit, fitOver, HALF, leanOf, placeNames, reveal, within, zoom, type Size, type View } from "./geometry";
 import { forgetPoint, leaveForPoint } from "./map-return";
 import { createSphere } from "./sphere";
 import { createViewChange } from "./view-change";
@@ -20,6 +20,10 @@ const KEY = VISIT.map;
 const SLOP = 6;
 /** How wide the button of a lesson is, where there is room: what a thumb needs. */
 const TOUCH = 44;
+/** px: half a mark is this part of the way to the nearest one, and never less than so much: seen from afar they make room for the names. */
+const APART = 0.2, SMALLEST = 11;
+/** px: both sides of a name's paper (CourseMap.astro), and the room for it around the lessons the filters leave in. */
+const PAPER = 8, AROUND = { width: 200, height: 90 };
 
 interface Kept {
   view: "list" | "map";
@@ -50,12 +54,13 @@ export function mountCourseMap(root: HTMLElement): PageFeature {
   const every = <T extends Element = HTMLElement>(selector: string) => [...root.querySelectorAll<T>(selector)];
   const map = one("[data-map]"), stage = one("[data-stage]"), ground = one("[data-ground]"), list = one("[data-list]"), views = one("[data-views]"), why = one("[data-why]");
   const lines = one<SVGGElement>("[data-links]"), links = every<SVGGElement>("[data-link]"), panels = every("[data-panel-of]"), controls = one("[data-zoom]");
-  const pair = (written: string) => written.split(" ").map(Number);
-  const nodes = every("[data-node]").map((element) => ({ element, id: element.dataset.node!, x: 0, y: 0, name: element.querySelector<HTMLElement>("[data-name]")!, ties: 0, hit: 0, width: 0, height: 0, short: { width: 0, height: 0 } }));
-  let world = { width: 1, height: 1 }, layout = "";
+  const points = (written: string) => written.split(",").map((pair) => pair.split(" ").map(Number));
+  const worlds = points(stage.dataset.worlds!).map(([width, height]) => ({ width, height }));
+  const nodes = every("[data-node]").map((element) => ({ element, id: element.dataset.node!, x: 0, y: 0, name: element.querySelector<HTMLElement>("[data-name]")!, ties: 0, hit: 0, sizes: [] as Size[] }));
+  let world = { width: 1, height: 1 };
   const nodeOf = new Map(nodes.map((node) => [node.id, node]));
   for (const { dataset } of links) for (const id of [dataset.link!, dataset.to!]) nodeOf.get(id)!.ties++;
-  const motion = matchMedia("(prefers-reduced-motion: reduce)"), calm = () => motion.matches, narrow = matchMedia("(max-width: 999px)");
+  const motion = matchMedia("(prefers-reduced-motion: reduce)"), calm = () => motion.matches, narrow = matchMedia("(max-width: 1099px)");
 
   const kept = readKept();
   let view: View = { x: 0, y: 0, k: 1 }, whole = true, chosen: string | null = null, inside = false, word: string | null = null, shown: Kept["view"] = "list";
@@ -72,57 +77,75 @@ export function mountCourseMap(root: HTMLElement): PageFeature {
   }
 
   // ---- The map ----
-  /** How much room each name takes, whole and in short. (Read all together, not one after a change to the other.) */
+  /** How much room each name takes: whole, in short, in short on two lines. (Read all together, not one after a change to the other.) */
   function sizeNames(): void {
-    for (const { element } of nodes) element.toggleAttribute("data-short", true);
-    for (const node of nodes) node.short = { width: node.name.offsetWidth, height: node.name.offsetHeight };
-    for (const { element } of nodes) element.removeAttribute("data-short");
-    for (const node of nodes) Object.assign(node, { width: node.name.offsetWidth, height: node.name.offsetHeight });
+    const range = document.createRange();
+    const read = (short: boolean, width: (i: number) => string = () => "") => {
+      nodes.forEach(({ element, name }, i) => {
+        element.toggleAttribute("data-short", short);
+        name.style.width = width(i);
+      });
+      // (A text on two lines is narrower than its box: only its words count.)
+      return nodes.map(({ name }): Size => {
+        range.selectNodeContents(name.querySelector(short ? "[data-brief]" : "[data-whole]")!);
+        return { width: Math.ceil(range.getBoundingClientRect().width) + PAPER, height: name.offsetHeight };
+      });
+    };
+    const whole = read(false), brief = read(true), folded = read(true, (i) => `${brief[i].width * 0.75}px`);
+    // (Not one that takes no less room than another in either way.)
+    nodes.forEach((node, i) => (node.sizes = [whole[i], brief[i], folded[i]].filter(({ width, height }, j, all) => !all.slice(0, j).some((other) => other.width <= width && other.height <= height))));
   }
-  /** The one of the two maps that fills this stage better. */
+  /** The one of the maps that fills this stage better. */
   function arrange(): void {
-    const which = stage.clientWidth < stage.clientHeight ? "tall" : "wide";
-    if (which === layout) return;
-    layout = which;
+    const larger = (one: Size, other: Size) => (fit(other, size()).k > fit(one, size()).k ? other : one), best = worlds.reduce(larger);
+    if (best === world) return;
+    world = best;
     whole = true;
-    const [width, height] = pair(stage.dataset[which]!);
-    world = { width, height };
-    for (const node of nodes) [node.x, node.y] = pair(node.element.dataset[which]!);
+    for (const node of nodes) [node.x, node.y] = points(node.element.dataset.places!)[worlds.indexOf(best)];
     for (const link of links) {
       const [a, b] = [nodeOf.get(link.dataset.link!)!, nodeOf.get(link.dataset.to!)!];
       for (const path of link.children) path.setAttribute("d", `M${a.x} ${a.y}L${b.x} ${b.y}`);
     }
   }
+  const buttons = () => (controls.hidden ? [] : [{ left: controls.offsetLeft, right: controls.offsetLeft + controls.offsetWidth, top: controls.offsetTop, bottom: controls.offsetTop + controls.offsetHeight }]);
+  const entire = () => fitOver(world, size(), nodes, buttons());
+  /** All of the map; or the part with the lessons the filters leave in. */
+  function overall(): View {
+    const left = nodes.filter(({ element }) => !("out" in element.dataset));
+    return left.length && left.length < nodes.length ? fitOver(around(left, AROUND), size(), left, buttons()) : entire();
+  }
   const on = (node: { x: number; y: number }) => ({ x: view.x + node.x * view.k, y: view.y + node.y * view.k });
   function draw(): void {
     lines.setAttribute("transform", `translate(${view.x} ${view.y}) scale(${view.k})`);
-    const room = stage.clientWidth, places = nodes.map(on);
+    const places = nodes.map(on);
+    let closest = Infinity;
     // Each button as wide as it can be without lying on the middle of its neighbour (a thumb between two: nearest).
     nodes.forEach((node, i) => {
       const free = Math.min(...places.map((other, j) => (i === j ? Infinity : Math.max(Math.abs(other.x - places[i].x), Math.abs(other.y - places[i].y)))));
+      closest = Math.min(closest, free);
       const hit = Math.max(24, Math.min(TOUCH, Math.floor(free)));
       if (hit === node.hit) return;
       node.hit = hit;
       node.element.style.setProperty("--hit", `${hit}px`);
     });
-    const names = nodes.map(({ element, x, y, width, height, short }) => {
+    const half = Math.max(SMALLEST, Math.min(HALF, closest * APART));
+    ground.style.setProperty("--mark", (half / HALF).toFixed(3));
+    const names = nodes.map(({ element, x, y, sizes }) => {
       const at = on({ x, y }), now = change.at(element.dataset.node!, at);
       element.style.transform = `translate(${now.x.toFixed(1)}px, ${now.y.toFixed(1)}px)`;
       element.style.opacity = now.there < 1 ? now.there.toFixed(2) : "";
-      // A name near the side of the stage leans in, as long as it stays under its mark.
-      const lean = Math.max(0, 4 - at.x + width / 2) - Math.max(0, at.x + width / 2 - room + 4);
-      return { ...at, width, height, short, lean: Math.max(16 - width / 2, Math.min(width / 2 - 16, lean)) };
+      return { ...at, sizes };
     });
-    // (Nor under the buttons.)
-    const buttons = controls.hidden ? [] : [{ left: controls.offsetLeft, right: controls.offsetLeft + controls.offsetWidth, top: controls.offsetTop, bottom: controls.offsetTop + controls.offsetHeight }];
     const first = ({ id, element, ties }: (typeof nodes)[number]) => (id === chosen ? 1000 : "near" in element.dataset ? 100 : 0) + ties;
     const order = nodes.map((_, i) => i).filter((i) => !("out" in nodes[i].element.dataset)).sort((a, b) => first(nodes[b]) - first(nodes[a]) || a - b);
-    const placed = placeNames(names, buttons, order, size(), order.filter((i) => first(nodes[i]) >= 100).length);
-    nodes.forEach(({ id, element, name }, i) => {
-      const place = placed.get(i) ?? { x: names[i].lean, y: 0, short: false };
+    // (Nor under the buttons.)
+    const placed = placeNames(names, buttons(), order, size(), { firm: order.filter((i) => first(nodes[i]) >= 100).length, half });
+    nodes.forEach(({ id, element, name, sizes }, i) => {
+      const place = placed.get(i) ?? { x: leanOf(names[i].x, sizes[0].width, stage.clientWidth, half), y: 0, size: 0 };
       name.style.setProperty("--aside", `${place.x.toFixed(1)}px`);
       name.style.setProperty("--rise", `${place.y.toFixed(1)}px`);
-      element.toggleAttribute("data-short", place.short);
+      name.style.width = `${sizes[place.size].width}px`;
+      element.toggleAttribute("data-short", place.size > 0);
       element.toggleAttribute("data-quiet", id !== chosen && !placed.has(i));
     });
   }
@@ -140,15 +163,16 @@ export function mountCourseMap(root: HTMLElement): PageFeature {
     arrange();
     sizeNames();
     gsap.killTweensOf(view);
-    Object.assign(view, whole ? fit(world, size()) : within(view, world, size()));
+    Object.assign(view, whole ? overall() : within(view, world, size()));
     const node = chosen && nodeOf.get(chosen);
     if (node && !whole) Object.assign(view, reveal(view, node, size(), { x: 60, y: 60 }));
     draw();
   }
   const zoomBy = (by: number, at = { x: stage.clientWidth / 2, y: stage.clientHeight / 2 }, seconds = 0.35) => {
-    const to = by ? zoom(view, by, at, world, size()) : fit(world, size());
-    whole = to.k <= fit(world, size()).k + 0.001;
-    look(whole ? fit(world, size()) : to, seconds);
+    const least = entire().k, to = by ? zoom(view, by, at, world, size(), least) : overall();
+    const farthest = to.k <= least + 0.001;
+    whole = !by || (farthest && !nodes.some(({ element }) => "out" in element.dataset));
+    look(by && farthest ? entire() : to, seconds);
   };
 
   /** Some words take the place of others. (Not on a page that opens: they are there with it.) */
@@ -368,7 +392,7 @@ export function mountCourseMap(root: HTMLElement): PageFeature {
     if (!ground.hasPointerCapture(event.pointerId)) ground.setPointerCapture(event.pointerId);
     const before = middle();
     Object.assign(finger, { x: event.clientX, y: event.clientY });
-    const now = middle(), closer = before.wide ? zoom(view, now.wide / before.wide, before, world, size()) : view;
+    const now = middle(), closer = before.wide ? zoom(view, now.wide / before.wide, before, world, size(), entire().k) : view;
     whole = false;
     look(within({ k: closer.k, x: closer.x + now.x - before.x, y: closer.y + now.y - before.y }, world, size()), 0);
   }, { signal });
@@ -392,15 +416,15 @@ export function mountCourseMap(root: HTMLElement): PageFeature {
   }, { signal, passive: false });
 
   root.addEventListener(FILTERED, () => {
-    const out = new Set(nodes.filter(({ element }) => "out" in element.dataset).map(({ id }) => id)), left = nodes.filter(({ id }) => !out.has(id));
+    const out = new Set(nodes.filter(({ element }) => "out" in element.dataset).map(({ id }) => id));
     for (const link of links) link.toggleAttribute("data-out", out.has(link.dataset.link!) || out.has(link.dataset.to!));
     if (map.hidden) return;
     if (chosen && out.has(chosen)) {
       if (sphere.shown) closeWords(null);
       else choose(null);
     }
-    draw();
-    if (left.length === 1 && !sphere.shown) bring(left[0].id);
+    whole = true;
+    look(overall());
   }, { signal });
 
   // ---- One view or the other ----

@@ -55,10 +55,10 @@ test("a lesson out of sight comes in by the shortest way, one in sight does not 
 });
 
 test("names: under the mark, or in another place next to it; never on another name, on a mark or outside", () => {
-  const name = (x: number, y: number, width = 100) => ({ x, y, width, height: 20, lean: 0 }), stage = { width: 600, height: 400 }, order = [0, 1, 2];
-  const boxes = (names: ReturnType<typeof name>[], placed: ReturnType<typeof placeNames>) => [...placed].map(([i, by]) => ({ i, left: names[i].x + by.x - names[i].width / 2, right: names[i].x + by.x + names[i].width / 2, top: names[i].y + 18 + by.y, bottom: names[i].y + 38 + by.y }));
+  const name = (x: number, y: number, ...widths: number[]) => ({ x, y, sizes: (widths.length ? widths : [100]).map((width) => ({ width, height: 20 })) }), stage = { width: 600, height: 400 }, order = [0, 1, 2];
+  const boxes = (names: ReturnType<typeof name>[], placed: ReturnType<typeof placeNames>) => [...placed].map(([i, by]) => ({ i, left: names[i].x + by.x - names[i].sizes[by.size].width / 2, right: names[i].x + by.x + names[i].sizes[by.size].width / 2, top: names[i].y + 18 + by.y, bottom: names[i].y + 38 + by.y }));
   const far = [name(100, 100), name(300, 100), name(500, 100)];
-  assert.deepEqual([...placeNames(far, [], order, stage).values()], Array(3).fill({ x: 0, y: 0, short: false }));
+  assert.deepEqual([...placeNames(far, [], order, stage).values()], Array(3).fill({ x: 0, y: 0, size: 0 }));
   // Close together they make room for one another.
   const close = [name(200, 100), name(290, 104), name(245, 150)], placed = placeNames(close, [], order, stage), all = boxes(close, placed);
   assert.equal(placed.size, 3);
@@ -66,10 +66,16 @@ test("names: under the mark, or in another place next to it; never on another na
     for (const b of all) if (a.i !== b.i) assert.ok(a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top);
     close.forEach(({ x, y }, j) => j !== a.i && assert.ok(a.right <= x - 16 || a.left >= x + 16 || a.bottom <= y - 16 || a.top >= y + 16));
   }
-  // No room for all of it: the short of it, or it waits.
+  // No room for all of it: a smaller size, or it waits.
   const tight = [{ left: 0, top: 0, right: 600, bottom: 180 }, { left: 0, top: 0, right: 275, bottom: 400 }, { left: 325, top: 0, right: 600, bottom: 400 }];
-  assert.deepEqual(placeNames([{ ...name(300, 200), short: { width: 44, height: 20 } }], tight, [0], stage).get(0), { x: 0, y: 0, short: true });
+  assert.deepEqual(placeNames([name(300, 200, 100, 44)], tight, [0], stage).get(0), { x: 0, y: 0, size: 1 });
   assert.equal(placeNames([name(300, 200)], tight, [0], stage).size, 0);
+  // The one with no place left has the first of the others go elsewhere; not when that one is firm.
+  const wall = [{ left: 0, top: 0, right: 600, bottom: 210 }, { left: 0, top: 240, right: 600, bottom: 400 }], two = [name(300, 196, 100), name(390, 196, 100)];
+  assert.equal(placeNames(two, wall, [0, 1], stage).size, 2);
+  // Smaller marks, more room.
+  const row = Array.from({ length: 8 }, (_, i) => name(60 + i * 68, 200, 80)), all8 = row.map((_, i) => i);
+  assert.ok(placeNames(row, [], all8, stage, { half: 11 }).size >= placeNames(row, [], all8, stage).size);
   // No place at all: it waits. Something else is in the way: elsewhere.
   assert.equal(placeNames([name(60, 30, 110)], [{ left: 0, top: 0, right: 600, bottom: 400 }], [0], stage).size, 0);
   assert.ok(placeNames([name(300, 200)], [{ left: 200, top: 215, right: 400, bottom: 260 }], [0], stage).get(0)!.y < 0);

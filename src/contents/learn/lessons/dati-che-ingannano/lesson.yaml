@@ -1,0 +1,14 @@
+title:
+  it: "Dati che ingannano: campioni distorti e fuga di dati"
+  en: "Data that mislead: biased samples and data leakage"
+summary:
+  it: "Un modello può sembrare perfetto perché i dati raccontano una storia sbagliata. Come accorgersene prima degli altri."
+  en: "A model can look perfect because the data tell the wrong story. How to notice before others do."
+status: planned
+explains:
+  - distorsione-di-selezione
+  - distorsione-del-sopravvissuto
+  - paradosso-di-simpson
+needs:
+  - valutare-un-modello
+  - probabilita-e-bayes

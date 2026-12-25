@@ -10,7 +10,7 @@ const { props } = Astro;
 if ("redirect" in props) return Astro.redirect(props.redirect);
 const { it, en } = await getLessonTexts(props.id);
 // Stand-ins for the tags a lesson can use (components/learn/LessonPage.astro): here only the content is on trial.
-const components = { Concept: "span", Demo: "div", CodePanel: "div", Exercise: "div", Formula: "div", Deepen: "div", InPractice: "div", Library: "div", Split: "div", En: "span", Term: "strong", LessonTitle: "span", CourseTitle: "span" };
+const components = { Concept: "span", Demo: "div", CodePanel: "div", Exercise: "div", Formula: "div", Deepen: "div", InPractice: "div", Library: "div", Split: "div", Sheet: "div", En: "span", Term: "strong", LessonTitle: "span", CourseTitle: "span" };
 ---
 
 <html lang="it">
