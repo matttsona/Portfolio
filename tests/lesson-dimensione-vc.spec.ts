@@ -134,7 +134,7 @@ test("the wave, the price, the penguins and the coin", async ({ page }) => {
   await expect(say(demo)).toContainText("Con 1000 esempi e dimensione 3");
   await expect(say(demo)).toContainText("Il prezzo è 45,1 punti.");
   await goal(page, "ten", () => slide(demo, 0, 11));
-  await expect(say(demo)).toContainText("Con 50.000 esempi e dimensione 3");
+  await expect(say(demo)).toContainText("Con 50000 esempi e dimensione 3");
   await slide(demo, 0, 0);
   await expect(say(demo)).toContainText("questa promessa non dice niente");
   demo = await ready(page, "prezzo");
