@@ -12,14 +12,14 @@ export default defineDemo({
   text: {
     it: {
       who: "Passeggero", which: "Colonne nel conto", full: "Classe, prezzo", ages: "Più l’età", words: "Più le parole",
-      name: "chi", class: "classe", sex: "sesso", age: "età", fare: "prezzo", port: "porto", far: "distanza", caption: "Sei passeggeri, e quanto sono lontani da quello scelto",
+      name: "chi", class: "classe", sex: "sesso", age: "età", fare: "prezzo", port: "porto", far: "dista", caption: "Sei passeggeri, e quanto sono lontani da quello scelto",
       man: "uomo", woman: "donna", S: "S", C: "C", Q: "Q",
       say: "Il più vicino a {who} è {near}: {sum} = {total}, e la radice è {far}. {share}% di quel numero viene dal prezzo.", same: "Il più vicino a {who} è {near}: classe e prezzo sono uguali, la distanza è 0.",
       none: "Nessuna distanza: di {who} manca l’età, e una differenza con niente non si può fare.", word: "Nessuna distanza: quanto fa «donna» meno «uomo»?",
     },
     en: {
       who: "Passenger", which: "Columns that count", full: "Class, price", ages: "Age too", words: "Words too",
-      name: "who", class: "class", sex: "sex", age: "age", fare: "price", port: "port", far: "distance", caption: "Six passengers, and how far they are from the one chosen",
+      name: "who", class: "class", sex: "sex", age: "age", fare: "price", port: "port", far: "away", caption: "Six passengers, and how far they are from the one chosen",
       man: "man", woman: "woman", S: "S", C: "C", Q: "Q",
       say: "The nearest to {who} is {near}: {sum} = {total}, and its root is {far}. {share}% of that number comes from the price.", same: "The nearest to {who} is {near}: class and price are the same, the distance is 0.",
       none: "No distance at all: {who} has no age, and a difference with nothing cannot be worked out.", word: "No distance at all: how much is “woman” minus “man”?",

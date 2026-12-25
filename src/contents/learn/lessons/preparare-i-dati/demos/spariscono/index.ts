@@ -17,8 +17,8 @@ function after(why: string, share: number) {
 export default defineDemo({
   initial: { why: "chance", share: 30 },
   text: {
-    it: { why: "Chi non ha l’età", chance: "A caso", class: "Più spesso in 3ª", age: "Più spesso dai 40 in su", share: "Quante ne spariscono", x: "età, anni", y: "passeggeri", true: "vera", left: "rimaste", say: "Restano {left} età, con media {mean}. Quella vera è {true}. Corretta con le classi: {corrected}." },
-    en: { why: "Who has no age", chance: "Anybody", class: "More often in 3rd", age: "More often from 40 up", share: "How many disappear", x: "age, years", y: "passengers", true: "true", left: "left", say: "{left} ages are left, with a mean of {mean}. The true one is {true}. Corrected with the classes: {corrected}." },
+    it: { why: "Chi non ha l’età", chance: "A caso", class: "Di più in 3ª", age: "Di più dai 40", share: "Quante ne spariscono", x: "età, anni", y: "passeggeri", true: "vera", left: "rimaste", say: "Restano {left} età, con media {mean}. Quella vera è {true}. Corretta con le classi: {corrected}." },
+    en: { why: "Who has no age", chance: "At random", class: "More in 3rd", age: "More from 40", share: "How many disappear", x: "age, years", y: "passengers", true: "true", left: "left", say: "{left} ages are left, with a mean of {mean}. The true one is {true}. Corrected with the classes: {corrected}." },
   },
   mount(root, context) {
     const { store, t } = context;
@@ -29,8 +29,8 @@ export default defineDemo({
         const { why, share } = store.get(), { mean } = after(why, share), right = mean > TRUE;
         plot.line([{ x: TRUE, y: 0 }, { x: TRUE, y: top }], { dashed: true });
         plot.line([{ x: mean, y: 0 }, { x: mean, y: top }]);
-        plot.text(t("true"), { x: TRUE, y: top }, { align: right ? "right" : "left", dy: -6 });
-        plot.text(t("left"), { x: mean, y: top }, { align: right ? "left" : "right", dy: -6 });
+        plot.text(right ? `${t("true")}\u00a0` : `\u00a0${t("true")}`, { x: TRUE, y: top }, { align: right ? "right" : "left", dy: -6 });
+        plot.text(right ? `\u00a0${t("left")}` : `${t("left")}\u00a0`, { x: mean, y: top }, { align: right ? "left" : "right", dy: -6 });
       },
     });
     const why = createChoice(context, "why", { label: t("why"), options: WHYS.map((value) => ({ value, text: t(value) })) });

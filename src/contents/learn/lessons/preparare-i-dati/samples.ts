@@ -69,7 +69,7 @@ export function bins(values: readonly number[], wide: number, to = 82): Bin[] {
 /** How ages disappear: anybody's; more often in 3rd class; more often from 40 years up. */
 export const WHYS = ["chance", "class", "age"] as const;
 export type Why = (typeof WHYS)[number];
-/** How many times as often it happens to those it happens to more. */
+/** How many tickets they have in the draw, those it happens to more: the others have one. */
 export const TIMES = 6;
 const DATED = ALL.filter((person): person is Passenger & { age: number } => person.age !== null);
 const LUCK = (() => {
@@ -77,8 +77,8 @@ const LUCK = (() => {
   return DATED.map(() => next());
 })();
 /**
- * The passengers with a known age, a share of whom loses it. Each has the same luck in the three cases; whoever is
- * `TIMES` as likely to lose it goes earlier in the queue. (Efraimidis and Spirakis: the key is u to the power 1/w.)
+ * The passengers with a known age, a share of whom loses it. Each has the same luck in the three cases; whoever has
+ * `TIMES` tickets tends to come earlier in the queue. (Efraimidis and Spirakis: the key is u to the power 1/w.)
  */
 export function vanish(why: Why, share: number): { left: number[]; mean: number; corrected: number } {
   const weight = (person: Passenger & { age: number }) => (why === "class" && person.class === 3) || (why === "age" && person.age >= 40) ? TIMES : 1;

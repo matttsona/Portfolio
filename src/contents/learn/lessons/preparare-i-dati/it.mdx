@@ -1,44 +1,492 @@
+import model from "./model.ts?raw";
 
-## a-mano
+Un modello vuole una tabella di numeri. Una tabella vera ha caselle vuote, parole, e misure che non si possono confrontare: anni accanto a sterline. In questa lezione impari a metterla in ordine senza inventare niente, e a dire quando hai dovuto tirare a indovinare.
 
-<Demo id="a-mano" title="a-mano" manual>
-Prova.
+I dati sono i 1309 passeggeri del Titanic. Dietro ogni riga c’è una persona vera, e la maggior parte di loro morì.
+
+## Prova a mano
+
+Ecco sei passeggeri dell’elenco, scelti da noi. Viaggiavano tutti da soli. Leggi la tabella: quali due si somigliano di più?
+
+Probabilmente hai detto D ed E, oppure A ed F. Ora fallo dire a un calcolo. Per ogni colonna si fa la differenza fra due passeggeri, la si eleva al quadrato, si somma tutto e si prende la radice: è la <Concept id="distanza-euclidea">distanza euclidea</Concept>.
+
+<Demo id="a-mano" title="Chi somiglia a chi?" manual>
+Scegli un passeggero, poi quali colonne entrano nel conto. Le caselle col puntinato sono vuote: nell’elenco non c’è scritto niente. I porti sono Southampton (S), Cherbourg (C) e Queenstown (Q).
 </Demo>
 
-## spariscono
+<Exercise id="stuck" kind="goal" demo="a-mano" goal="stuck">
+Metti nel conto anche l’età, e trova un passeggero per cui non si può calcolare nessuna distanza.
 
-<Demo id="spariscono" title="spariscono" manual>
-Prova.
+  <p slot="explain">Sono B ed E: la loro età manca. Il conto si ferma con tutti gli altri, anche con chi ha tutte le caselle piene. Una casella vuota non rovina una differenza sola, rovina la riga.</p>
+</Exercise>
+
+Hai incontrato tre problemi.
+
+- Il prezzo decide tutto. Il più vicino ad A, uomo di 1ª classe, risulta B, che viaggiava in 3ª. F, di 1ª anche lui e quasi della stessa età, finisce molto più lontano: 25,45 contro 4,92. Due classi di differenza valgono 2, mentre 25 sterline valgono 25.
+- Le età mancanti fermano il calcolo.
+- Le parole lo fermano sempre.
+
+Li risolviamo uno per volta, cominciando dai buchi. Poi torneremo da questi sei.
+
+## Perché una casella è vuota
+
+Una casella senza niente scritto è un <Term id="valore-mancante">valore mancante</Term>. Nell’elenco dei passeggeri ce ne sono parecchi.
+
+| Colonna | Caselle vuote | Su 100 |
+| --- | --- | --- |
+| Cabina | 1014 | 77,5 |
+| Età | 263 | 20,1 |
+| Porto | 2 | 0,2 |
+| Prezzo | 1 | 0,1 |
+| Classe, sesso, familiari | 0 | 0 |
+
+La prima domanda non è come riempirli, ma perché ci sono. Guarda chi non ha l’età.
+
+| Gruppo | Senza età, su 100 |
+| --- | --- |
+| 1ª classe | 12,1 |
+| 2ª classe | 5,8 |
+| 3ª classe | 29,3 |
+| Sopravvissuti | 14,6 |
+| Morti | 23,5 |
+
+<Exercise
+  id="why" kind="choice"
+  options={[
+    { id: "death", text: "Che l’età manca perché la persona è morta", why: "In 3ª classe manca a 29,9 morti su 100 e a 27,6 sopravvissuti su 100: quasi lo stesso. Il divario grande è fra le classi." },
+    { id: "class", text: "Che il divario viene in gran parte dalla classe: in 3ª mancano più età, e si moriva di più", right: true },
+    { id: "chance", text: "Niente: i buchi capitano a caso", why: "A caso le tre classi avrebbero quote simili. Qui la 3ª ne ha cinque volte la 2ª." },
+  ]}
+>
+Fra i morti l’età manca più spesso che fra i sopravvissuti. Che cosa ti fa pensare la tabella?
+
+  <p slot="explain">Se si guarda dentro una classe sola il divario si restringe, soprattutto in 3ª, dove sta la maggior parte dei buchi. Non sparisce del tutto: in 1ª è 16,3 contro 9,5. Prima di dare la colpa a una colonna conviene sempre controllare le altre.</p>
+</Exercise>
+
+I motivi possibili sono di tre tipi, e il rimedio cambia.
+
+- <Term id="mcar">Manca a caso</Term>: è successo a chiunque con la stessa probabilità. Una pagina bagnata, un sensore spento. Chi resta è un campione più piccolo, ma onesto.
+- <Term id="mar">Manca secondo la tabella</Term>: dipende da altre colonne, che conosci. In 3ª classe più che in 2ª.
+- <Term id="mnar">Manca secondo il valore</Term>: dipende proprio da quello che non c’è scritto. Chi guadagna molto salta la domanda sullo stipendio.
+
+Per vedere la differenza serve sapere la verità. Prendiamo allora i 1046 passeggeri con l’età, e ne facciamo sparire una parte noi, con un sorteggio sempre uguale. Nel secondo e nel terzo caso alcuni hanno nel sorteggio 6 biglietti invece di 1: chi è in 3ª classe, oppure chi ha almeno 40 anni.
+
+<Demo id="spariscono" title="Dove va la media" manual>
+La linea sottile in alto è l’istogramma di tutti, le colonne sono le età rimaste. La riga tratteggiata è la media vera, quella piena la media di chi resta. La correzione fa la media di ogni classe, e poi le pesa con quanti passeggeri ha davvero la classe.
 </Demo>
 
-## riempire
+<Exercise id="lost" kind="goal" demo="spariscono" goal="lost">
+Trova un caso in cui la media di chi resta sbaglia di più di 2 anni, e nemmeno la correzione rimedia.
 
-<Demo id="riempire" title="riempire" manual>
-Prova.
+  <p slot="explain">Succede solo quando a sparire sono le età alte. Con il 30% dei buchi la media scende da 29,9 a 26,5, e la correzione arriva appena a 26,9. Quando i buchi dipendono dalla classe, invece, la classe la conosci e puoi rimediare: al 40% la media sale a 31,6, corretta torna a 29,5.</p>
+</Exercise>
+
+C’è un limite serio. Guardando la tabella puoi scoprire che i buchi dipendono da altre colonne, come qui dalla classe. Non puoi scoprire se dipendono anche dal valore che manca, perché quel valore non ce l’hai. Per saperlo bisogna chiedere a chi ha raccolto i dati.
+
+## Riempire è tirare a indovinare
+
+La strada più semplice è togliere le righe con un buco. È quello che abbiamo fatto in <LessonTitle id="albero-decisionale" />, e ha due prezzi: si perdono 263 passeggeri, e 208 di loro sono di 3ª classe.
+
+L’altra strada è l’<Term id="imputazione">imputazione</Term>: scrivere nella casella un valore plausibile. Di solito la <Concept id="media">media</Concept> o la <Concept id="mediana">mediana</Concept> della colonna. Oppure la mediana di chi somiglia di più a quella persona: qui, stessa classe e stesso sesso.
+
+<Demo id="riempire" title="Quattro modi di chiudere 263 buchi" manual>
+Le colonne sono le età dopo il rimedio, la linea sottile quelle note. In alto, il disco è la media e la barra arriva a una deviazione standard da ogni parte. Guarda la punta che si forma, e la barra che si accorcia.
 </Demo>
 
-## porti
+<Exercise id="kept" kind="goal" demo="riempire" goal="kept">
+Fra i tre modi di riempire, trova quello che restringe meno le età.
 
-<Demo id="porti" title="porti" manual>
-Prova.
+  <p slot="explain">È la mediana del gruppo: la deviazione standard scende da 14,4 a 13,2 anni, con le altre due a 12,9. Al posto di una punta sola ce ne sono di più piccole, una per gruppo. Anche così, le età riempite variano meno di quelle vere.</p>
+</Exercise>
+
+La media sembra un valore neutro, ma scrive la stessa età a 263 persone. In quella colonna compaiono 328 passeggeri fra 28 e 30 anni, quando quelli noti sono 65. La <Concept id="deviazione-standard">deviazione standard</Concept> scende, e i dati sembrano più sicuri di quello che sono.
+
+Per questo, insieme al valore, conviene conservare il fatto che mancava. Si aggiunge una colonna, 1 se l’età mancava e 0 se c’era: è la <Term id="indicatore">colonna indicatore</Term>. Il modello può così trattare in modo diverso un 28 letto e un 28 scritto da noi.
+
+La stessa idea vale quando i vuoti sono troppi per riempirli. La cabina manca a tre passeggeri su quattro, e non ha senso inventarla. «La cabina è nota» invece è una colonna completa: fra chi l’ha nota sopravvisse il 65,4%, fra gli altri il 30,3%. Attenzione però. Se la cabina si conosce proprio perché la persona si salvò e poté dirla, quella colonna racconta già la risposta. Prima di usarla bisogna sapere come è nata.
+
+## Le parole diventano numeri
+
+Per due valori basta una colonna: donna 1, uomo 0. Il porto ne ha tre. Verrebbe da scrivere 1, 2 e 3.
+
+<Demo id="porti" title="Tre porti alla stessa distanza" manual>
+Trascina i porti, o usa i cursori, per dare a ognuno un numero. Le tre righe sono le distanze fra i porti, a due a due.
 </Demo>
 
-## scale
+<Exercise id="equal" kind="goal" demo="porti" goal="equal">
+Fai in modo che i tre porti siano tutti alla stessa distanza, e non a zero.
 
-<Demo id="scale" title="scale" manual>
-Prova.
+  <p slot="explain">Con un numero solo è impossibile. Su una linea uno dei tre sta in mezzo, e la distanza più lunga è la somma delle altre due. Con tre colonne invece ogni coppia è a distanza 1,41, la radice di 2.</p>
+</Exercise>
+
+I numeri 1, 2 e 3 dicono al modello che Cherbourg sta fra Southampton e Queenstown, e che la distanza dal primo al terzo è doppia. Nessuno lo ha mai detto: è un ordine inventato.
+
+La <Term id="one-hot">codifica one-hot</Term> fa una colonna per ogni valore, e risponde sì o no. Southampton diventa 1 0 0, Cherbourg 0 1 0, Queenstown 0 0 1. In inglese vuol dire «una sola accesa».
+
+Se un ordine c’è davvero, un numero va bene. La classe è già 1, 2, 3, e la 2ª sta sul serio fra le altre due. Resta una scelta anche qui: scrivere 1, 2, 3 dice che i due salti sono uguali.
+
+<Exercise
+  id="sizes" kind="choice"
+  options={[
+    { id: "color", text: "Il colore: rosso, verde, blu", why: "Nessun colore sta in mezzo agli altri due. Servono tre colonne." },
+    { id: "size", text: "La taglia: piccola, media, grande", right: true },
+    { id: "zip", text: "Il codice postale", why: "È scritto con delle cifre, ma è un nome: 20121 non è il doppio di niente." },
+  ]}
+>
+Quale di queste colonne si può trasformare in un numero solo senza inventare un ordine?
+
+  <p slot="explain">La media sta fra la piccola e la grande. Una colonna fatta di cifre non è per forza un numero: chiediti se ha senso farne la differenza.</p>
+</Exercise>
+
+<Deepen title="Perché con una regressione si toglie una colonna">
+
+Nelle tre colonne dei porti c’è sempre un solo 1, quindi la loro somma fa 1 in ogni riga. Una <Concept id="regressione-lineare">regressione lineare</Concept> ha già un numero che si aggiunge sempre, l’<Concept id="intercetta">intercetta</Concept>. Così la stessa cosa si può dire in infiniti modi.
+
+Aggiungi 10 al peso di ogni porto e togli 10 all’intercetta: tutte le previsioni restano uguali. Il calcolo esatto non sa quale scegliere, e i pesi non si possono più leggere.
+
+Il rimedio è togliere una colonna, per esempio Southampton. Il suo effetto finisce nell’intercetta, e gli altri due pesi dicono quanto cambia rispetto a Southampton. Con la <Concept id="regolarizzazione">regolarizzazione</Concept>, che preferisce i pesi piccoli, la scelta torna a essere una sola. Per KNN e per gli alberi non si toglie niente.
+
+</Deepen>
+
+<Deepen title="Una categoria con migliaia di valori">
+
+Con 10.000 città le colonne diventano 10.000, quasi tutte zeri. Tre rimedi.
+
+- Mettere insieme i valori rari in una colonna sola, «altro».
+- Sostituire la città con un numero che la descrive: gli abitanti, la latitudine.
+- Sostituirla con la media delle risposte in quella città. È potente e pericoloso: in una città con un caso solo, quella media è la risposta. Va calcolata senza mai usare la riga che si sta preparando.
+
+Poi c’è la città mai vista. Con le colonne sì o no è una riga di soli zeri, e bisogna deciderlo prima che arrivi.
+
+</Deepen>
+
+## Un metro comune
+
+Resta il prezzo, che schiaccia tutto il resto. Lo sai già dalla lezione <LessonTitle id="distribuzioni" />: si toglie la media e si divide per la deviazione standard, ed è la <Concept id="scala-comune">scala comune</Concept>. Non è l’unico modo.
+
+Il più diretto è la <Term id="minimo-massimo">scala minimo-massimo</Term>: il valore più piccolo diventa 0, il più grande 1, gli altri stanno in mezzo in proporzione.
+
+<Formula
+  name="Scala minimo-massimo"
+  words="Il valore nuovo è la distanza dal minimo, divisa per la distanza fra il massimo e il minimo."
+  legend={[
+    { symbol: "new", sign: "x′", text: "il valore sulla nuova scala. Si legge «x primo»" },
+    { symbol: "value", sign: "x", text: "il valore di partenza" },
+    { symbol: "least", sign: "min", text: "il valore più piccolo della colonna" },
+    { symbol: "most", sign: "max", text: "il valore più grande della colonna" },
+  ]}
+>
+  <math display="block"><mrow data-symbol="new"><msup><mi>x</mi><mo>′</mo></msup></mrow><mo>=</mo><mfrac><mrow><mi data-symbol="value">x</mi><mo>−</mo><mi data-symbol="least" mathvariant="normal">min</mi></mrow><mrow><mi data-symbol="most" mathvariant="normal">max</mi><mo>−</mo><mi data-symbol="least" mathvariant="normal">min</mi></mrow></mfrac></math>
+</Formula>
+
+<Exercise id="quarter" kind="number" answer={0.25} tolerance={0.001}>
+Le età vanno da 0 a 80 anni. Dove finisce un ventenne, sulla scala minimo-massimo?
+
+  <p slot="explain">(20 − 0) / (80 − 0) = 0,25: un quarto della strada.</p>
+</Exercise>
+
+Tutto dipende da due valori soli, il più piccolo e il più grande. E se il più grande è strano? Prendiamo dodici biglietti veri, a passi uguali nella fila dal meno caro al più caro. L’ultimo costa 512,33 sterline.
+
+<Demo id="scale" title="Un biglietto carissimo" manual>
+Sposta il prezzo dell’ultimo biglietto. A 5123,3 è lo stesso prezzo con la virgola un posto più in là: un errore di battitura. La trama copre la metà centrale dei biglietti, quella senza i tre meno cari e i tre più cari.
 </Demo>
 
-## codice
+<Exercise id="crushed" kind="goal" demo="scale" goal="crushed">
+Schiaccia la metà centrale dei biglietti in meno di un centesimo della scala minimo-massimo.
 
-<Demo id="codice" title="codice">
-Prova.
+  <p slot="explain">Basta l’errore di battitura: undici biglietti corretti finiscono fra 0 e 0,016, e la metà centrale occupa 0,005. Per una distanza sono diventati tutti uguali. Un valore sbagliato ha cancellato una colonna.</p>
+</Exercise>
+
+La media e la deviazione standard resistono poco meglio, perché sentono anche loro ogni valore. Resistono i <Term id="quartile">quartili</Term>. In una fila ordinata il primo quartile ha un quarto dei valori sotto di sé, il terzo ne ha tre quarti; quello di mezzo è la mediana.
+
+<Formula
+  name="Scala con mediana e quartili"
+  words="Il valore nuovo è la distanza dalla mediana, divisa per la distanza fra il terzo e il primo quartile."
+  legend={[
+    { symbol: "robust-new", sign: "x′", text: "il valore sulla nuova scala" },
+    { symbol: "robust-value", sign: "x", text: "il valore di partenza" },
+    { symbol: "middle", sign: "Q₂", text: "la mediana, cioè il secondo quartile" },
+    { symbol: "high", sign: "Q₃", text: "il terzo quartile: tre quarti dei valori sono più piccoli" },
+    { symbol: "low", sign: "Q₁", text: "il primo quartile: un quarto dei valori è più piccolo" },
+  ]}
+>
+  <math display="block"><mrow data-symbol="robust-new"><msup><mi>x</mi><mo>′</mo></msup></mrow><mo>=</mo><mfrac><mrow><mi data-symbol="robust-value">x</mi><mo>−</mo><msub data-symbol="middle"><mi>Q</mi><mn>2</mn></msub></mrow><mrow><msub data-symbol="high"><mi>Q</mi><mn>3</mn></msub><mo>−</mo><msub data-symbol="low"><mi>Q</mi><mn>1</mn></msub></mrow></mfrac></math>
+</Formula>
+
+Con questa scala la metà centrale è sempre larga 1, qualunque cosa faccia l’ultimo biglietto. Il valore strano però resta lontanissimo: non è sparito, ha solo smesso di spostare gli altri. Se è un errore va corretto, nessuna scala lo fa al posto tuo.
+
+Non tutti i metodi hanno bisogno di una scala.
+
+| Metodo | La scala conta? | Perché |
+| --- | --- | --- |
+| <Concept id="knn">KNN</Concept>, <Concept id="k-means">k-means</Concept> | Sì | Sommano differenze di colonne diverse |
+| <Concept id="discesa-del-gradiente">Discesa del gradiente</Concept> | Sì | Con misure grandi e piccole insieme i passi sono lenti |
+| <Concept id="albero-decisionale">Alberi</Concept> e foreste | No | Guardano una colonna alla volta, e solo l’ordine dei valori |
+
+## Dove si imparano i numeri
+
+La mediana che riempie, la media e la deviazione che cambiano scala: sono numeri imparati dai dati, come i pesi di un modello. Quindi vale la stessa regola: si imparano solo sui <Concept id="dati-di-addestramento">dati di addestramento</Concept>. Ai dati nuovi si applicano quelli, già fermi.
+
+Ecco una colonna di età: sei righe per imparare, con un buco, e due passeggeri nuovi, inventati.
+
+<CodePanel
+  demo="codice" title="Le età" source={model} region="values"
+  params={[
+    { name: "ages", least: 3, most: 5, min: 0, max: 100, label: "Le età per imparare", hint: "In ages servono da 3 a 5 numeri fra 0 e 100, separati da virgole." },
+    { name: "newAge", min: 0, max: 100, label: "L’età del passeggero nuovo", hint: "Serve un numero fra 0 e 100." },
+  ]}
+/>
+
+La funzione `learn` legge una colonna e ne ricava tre numeri. Nel codice un buco si scrive `null`.
+
+- `column.filter(…)` tiene solo i valori che non sono `null`, e `median` ne trova la mediana.
+- `value ?? middle` vuol dire: usa `value`, e se è `null` usa `middle`.
+- `|| 1` serve se le età sono tutte uguali: la deviazione è 0, e per 0 non si divide.
+
+<CodePanel demo="codice" title="Imparare tre numeri" source={model} region="learn" />
+
+La funzione `apply` li usa. Non calcola nessuna mediana e nessuna media: riceve i tre numeri già pronti.
+
+<CodePanel demo="codice" title="Usarli" source={model} region="apply" symbols={{ center: "center", spread: "spread" }} />
+
+<Formula
+  name="Scala con media e deviazione standard"
+  words="Il valore nuovo è la distanza dalla media, divisa per la deviazione standard. Media e deviazione sono quelle dell’addestramento."
+  legend={[
+    { symbol: "scaled", sign: "x′", text: "il valore sulla nuova scala" },
+    { symbol: "raw", sign: "x", text: "il valore, dopo aver riempito i buchi" },
+    { symbol: "center", sign: "μ", text: "la media della colonna, nei dati di addestramento" },
+    { symbol: "spread", sign: "σ", text: "la deviazione standard, negli stessi dati" },
+  ]}
+>
+  <math display="block"><mrow data-symbol="scaled"><msup><mi>x</mi><mo>′</mo></msup></mrow><mo>=</mo><mfrac><mrow><mi data-symbol="raw">x</mi><mo>−</mo><mi data-symbol="center">μ</mi></mrow><mi data-symbol="spread">σ</mi></mfrac></math>
+</Formula>
+
+<Demo id="codice" title="Prima si impara, poi si usa">
+Vai avanti: prima i tre numeri, poi le righe una alla volta. Quindi impara su tutte le righe, e guarda se i tre numeri sono gli stessi.
 </Demo>
 
-## catena
+<Exercise id="moved" kind="goal" demo="codice" goal="moved">
+Fai cambiare la mediana imparata senza toccare le età per imparare.
 
-<Demo id="catena" title="catena" manual>
-Prova.
+  <p slot="explain">Si può solo imparando su tutte le righe: la mediana passa da 30 a 34 perché il settantenne nuovo è entrato nel conto. Imparando sull’addestramento, l’età del nuovo può essere qualsiasi: i tre numeri restano fermi.</p>
+</Exercise>
+
+Per le parole c’è una terza funzione, che fa le colonne sì o no. Anche l’elenco dei valori possibili, `values`, si impara sull’addestramento.
+
+<CodePanel demo="codice" title="Una colonna per ogni valore" source={model} region="oneHot" />
+
+Tutti questi passaggi, più il modello, si legano in un oggetto solo: la <Term id="pipeline">pipeline</Term>. Impara tutta insieme, sui dati che le dai, e poi risponde. Così non si può dimenticare un passaggio sui dati nuovi, né impararlo nel posto sbagliato: nella <Concept id="validazione-incrociata">validazione incrociata</Concept> l’intera catena ricomincia da capo a ogni giro.
+
+## Conviene?
+
+Torniamo ai sei passeggeri dell’inizio, con le età riempite dalla mediana del gruppo, le parole in colonne sì o no e una scala comune, imparata su tutto l’elenco. Qui non c’è niente da prevedere, quindi si può. Ora il più vicino ad A è F, a distanza 0,51, mentre B è a 2,91. D ed E coincidono, ma guarda come: l’età di E l’abbiamo scritta noi, ed è proprio 22.
+
+Sembra meglio. Per saperlo serve un compito: prevedere chi sopravvisse. Venti volte si sorteggiano 1000 passeggeri per imparare e 309 per la prova. Chi risponde sempre «morto» sbaglia in media circa 118 volte. In gara ci sono KNN con 15 vicini e un albero con 4 domande in fila.
+
+<Demo id="catena" title="Monta la catena" manual>
+Ogni segno è un sorteggio, la linea è la media. Sopra, la tabella di partenza: solo le colonne di numeri, con i buchi riempiti dalla mediana. Sotto, la catena che scegli tu. Cambia un pezzo alla volta.
 </Demo>
 
-<Term id="valore-mancante">a</Term> <Term id="imputazione">b</Term> <Term id="one-hot">c</Term> <Term id="pipeline">d</Term>
+<Exercise id="good" kind="goal" demo="catena" goal="good">
+Con KNN, porta gli errori sotto 65 in media.
+
+  <p slot="explain">Servono sia il sesso e il porto, sia una scala. Le sole parole fanno scendere poco: 1 o 0 sparisce accanto a decine di sterline. Con la media e la deviazione standard si arriva intorno a 62; minimo-massimo resta appena sotto 65, i quartili no.</p>
+</Exercise>
+
+Ecco la catena di KNN, un pezzo alla volta.
+
+| Passaggio | Errori medi su 309 | Rispetto alla riga sopra |
+| --- | --- | --- |
+| Solo i numeri, buchi con la mediana | 97,1 | |
+| Più sesso e porto, sì o no | 92,45 | meno errori in 16 sorteggi, di più in 2 |
+| Più la scala con media e deviazione | 62,05 | meno errori in 20 sorteggi su 20 |
+| Mediana del gruppo | 61,55 | meno in 10, di più in 9 |
+| Mediana e «mancava» | 61,5 | meno in 9, di più in 10 |
+
+La scala vale una trentina di errori. I modi più raffinati di riempire qui non si distinguono dalla mediana semplice. E il porto scritto 1, 2, 3 fa 61,3 errori contro 62,05 delle tre colonne: l’ordine inventato, su questi dati, non ha fatto danni. Non vuol dire che sia giusto. Vuol dire che il porto conta poco, e che un controllo serve sempre.
+
+Abbiamo provato tante catene sugli stessi sorteggi. La migliore sembra quindi un po’ più brava di quanto è: per un numero onesto servono dati mai usati per scegliere.
+
+<Exercise
+  id="tree" kind="choice"
+  options={[
+    { id: "bug", text: "La scala non è stata applicata", why: "È stata applicata: i numeri nelle domande sono diversi. Sono le risposte a non cambiare." },
+    { id: "order", text: "Ogni domanda divide i passeggeri nello stesso modo, con un altro numero", right: true },
+    { id: "luck", text: "È una coincidenza di questi dati", why: "Vale sempre: una scala non cambia l’ordine dei valori, e l’albero guarda solo quello." },
+  ]}
+>
+Scegli l’albero e cambia solo la scala: gli errori restano gli stessi, a parte uno ogni tanto. Perché?
+
+  <p slot="explain">«Prezzo almeno 26?» diventa, per esempio, «almeno −0,14?», e a sinistra e a destra vanno le stesse persone. L’errore ogni tanto viene dagli arrotondamenti, quando un valore cade esattamente sulla soglia.</p>
+</Exercise>
+
+E a imparare nel posto sbagliato? Abbiamo rifatto la catena con la mediana del gruppo in tre modi.
+
+| Dove si imparano i numeri | KNN | Albero |
+| --- | --- | --- |
+| Sui 1000 dell’addestramento | 61,55 | 61,95 |
+| Su tutti i 1309 | 61,4 | 61,95 |
+| Su tutti, con la mediana di chi ha la stessa classe e la stessa sorte | 58 | 57,85 |
+
+Con 1309 righe una mediana quasi non si sposta, e il secondo modo cambia poco o niente. È comunque un errore: hai usato dati che non avresti, e prima non potevi sapere che sarebbe andata bene. Il terzo modo è un disastro nascosto. L’età scritta nel buco dipende dalla risposta, e il modello la legge.
+
+<Exercise
+  id="answer" kind="choice"
+  options={[
+    { id: "adopt", text: "Usarlo: fa circa quattro errori in meno", why: "Li fa solo perché nei buchi c’è scritto un pezzo della risposta." },
+    { id: "impossible", text: "Scartarlo: per un passeggero nuovo quella mediana non si può scegliere", right: true },
+    { id: "train", text: "Tenerlo, ma calcolando la mediana sui soli 1000", why: "Non basta: per sapere quale mediana usare su un caso nuovo servirebbe la sua sorte, che è proprio la domanda." },
+  ]}
+>
+Il terzo modo fa meno errori di tutti. Che cosa ne fai?
+
+  <p slot="explain">È una <Concept id="fuga-di-dati">fuga di dati</Concept>. La prova da fare è sempre questa: quando arriva un caso nuovo, avrò tutto quello che serve per prepararlo?</p>
+</Exercise>
+
+## Costi e limiti
+
+<Sheet>
+
+| Voce | La preparazione di una tabella |
+| --- | --- |
+| Ipotesi | Un buco si può indovinare dalle altre righe, e i dati nuovi somigliano a quelli dell’addestramento |
+| Obiettivo | Nessuno suo: conta l’errore del modello che viene dopo |
+| Tempo | Una lettura di tutta la tabella: <Concept id="notazione-o">O(righe × colonne)</Concept>. Con 1309 righe e 7 colonne sono 9163 caselle. Mediana e quartili vogliono in più i valori in fila: O(righe × log righe) per colonna |
+| Memoria | Pochi numeri per colonna. La tabella però si allarga: con il porto in tre colonne passa da 7 a 9, cioè 1309 × 9 = 11.781 numeri, 94 kB a 8 byte l’uno |
+| Garanzie | Media, mediana e scala non usano la risposta. Se i buchi sono a caso, chi resta dà una media giusta in media |
+| Iperparametri | Come riempire, quale scala, quando una categoria è rara: si scelgono con la validazione, come quelli del modello |
+
+<Fragment slot="for">
+
+- Fa funzionare metodi che altrimenti si fermano o guardano una colonna sola: qui a KNN toglie un errore su tre.
+- Costa poco: di solito molto meno dell’addestramento.
+- Si può leggere e discutere: ogni numero imparato è una mediana, una media, un elenco di valori.
+
+</Fragment>
+<Fragment slot="against">
+
+- Ogni buco riempito è un’ipotesi. Dopo, nella tabella, non si distingue più da un dato, se non aggiungi l’indicatore.
+- Riempire con un valore solo restringe la colonna: le età passano da 14,4 a 12,9 anni di deviazione standard.
+- Le categorie con tanti valori fanno esplodere le colonne: un milione di righe con 10.000 città sono 80 GB. Se si scrivono solo gli 1, in una tabella detta sparsa, ne bastano circa 16 MB.
+
+</Fragment>
+<Fragment slot="fails">
+
+- I buchi dipendono dal valore che manca: ogni riempimento è spostato, e i dati non lo dicono. Chiedi come sono stati raccolti, e prova a vedere quanto cambia il risultato con ipotesi diverse.
+- Un valore enorme per errore: min-max schiaccia tutti gli altri. Correggi l’errore, o usa mediana e quartili.
+- Arriva una categoria mai vista: la catena si ferma, o la riga resta di soli zeri. Decidi prima, e conta quante volte succede.
+- I numeri sono imparati anche sui dati di prova: il giudizio è troppo ottimista. Metti tutto nella pipeline, prima di dividere non calcolare niente.
+
+</Fragment>
+</Sheet>
+
+## In pratica
+
+<InPractice checked="2026-12-25">
+
+<Library name="Rubin, Inference and Missing Data" url="https://doi.org/10.1093/biomet/63.3.581" kind="founding" task="Quando si può ignorare il motivo per cui un dato manca. Donald Rubin, 1976.">
+
+Da qui viene la distinzione fra i tipi di buchi. In inglese si dice «<En>missing at random</En>» anche quando i buchi dipendono da altre colonne: il nome inganna.
+
+</Library>
+
+<Library name="Little e Rubin, Statistical Analysis with Missing Data" url="https://doi.org/10.1002/9781119482260" kind="founding" task="Il libro di riferimento sui dati mancanti. Terza edizione, 2019.">
+
+Per chi deve stimare e non solo prevedere: spiega come tenere conto dell’incertezza dei valori riempiti.
+
+</Library>
+
+<Library name="pandas" url="https://pandas.pydata.org/docs/user_guide/missing_data.html" kind="today" status="active" version="3.1" task="Leggere una tabella e contare i suoi buchi.">
+
+`isna().sum()` dice quanti sono, colonna per colonna. È la prima riga da scrivere davanti a una tabella nuova.
+
+</Library>
+
+<Library name="scikit-learn" url="https://scikit-learn.org/stable/common_pitfalls.html" kind="today" status="active" version="1.10" task="Riempire, codificare, scalare e legare tutto in una Pipeline.">
+
+La pagina sugli errori comuni ha un esempio estremo: su numeri del tutto casuali, scegliere le colonne prima di dividere dà un’accuratezza di 0,76 invece di 0,5.
+
+</Library>
+
+Lo stesso file di questa lezione, in Python. `add_indicator` aggiunge la colonna «mancava», `handle_unknown="ignore"` lascia passare un porto mai visto.
+
+```python
+import pandas as pd
+from sklearn.compose import make_column_transformer
+from sklearn.ensemble import HistGradientBoostingClassifier
+from sklearn.impute import SimpleImputer
+from sklearn.model_selection import RepeatedKFold, cross_val_score
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
+
+people = pd.read_csv("https://hbiostat.org/data/repo/titanic3.csv")
+numbers, words = ["pclass", "age", "sibsp", "parch", "fare"], ["sex", "embarked"]
+x, y = people[numbers + words], people["survived"]
+print(x.isna().sum().to_dict())
+# {'pclass': 0, 'age': 263, 'sibsp': 0, 'parch': 0, 'fare': 1, 'sex': 0, 'embarked': 2}
+
+raw = make_pipeline(SimpleImputer(strategy="median"), KNeighborsClassifier(15))
+ready = make_pipeline(
+    make_column_transformer(
+        (make_pipeline(SimpleImputer(strategy="median", add_indicator=True), StandardScaler()), numbers),
+        (make_pipeline(SimpleImputer(strategy="most_frequent"), OneHotEncoder(handle_unknown="ignore")), words),
+    ),
+    KNeighborsClassifier(15),
+)
+trees = HistGradientBoostingClassifier(random_state=1)
+as_they_are = x.astype({"sex": "category", "embarked": "category"})
+
+folds = RepeatedKFold(n_splits=5, n_repeats=4, random_state=1)
+for name, model, table in [("raw", raw, x[numbers]), ("ready", ready, x), ("trees", trees, as_they_are)]:
+    right = cross_val_score(model, table, y, cv=folds)
+    print(name, right.mean().round(3), right.std().round(3))
+# raw 0.677 0.035
+# ready 0.795 0.023
+# trees 0.795 0.028
+
+new = pd.DataFrame([[3, None, 0, 0, 7.75, "female", "Napoli"]], columns=x.columns)
+print(ready.fit(x, y).predict(new))   # [1]
+```
+
+Il codice non gira in questa pagina. L’abbiamo eseguito il 25 dicembre 2026 con scikit-learn 1.10.0, pandas 3.1.2 e Python 3.13. I numeri sono accuratezze, su altre divisioni dei dati: raccontano la stessa storia dei nostri errori.
+
+La fonte dei dati, con le parole che chiede di riportare: <En>Data obtained from hbiostat.org/data courtesy of the Vanderbilt University Department of Biostatistics.</En>
+
+### Dove si usa davvero
+
+Negli studi sui farmaci i pazienti che smettono di presentarsi lasciano buchi, e a volte smettono proprio perché stanno peggio. L’Agenzia europea per i medicinali ha una linea guida su come trattarli e dichiararli prima di chiedere un’autorizzazione.
+
+Nella ricerca, Kapoor e Narayanan hanno raccolto nel 2023 le fughe di dati trovate in 17 campi, che toccano 294 articoli. Riempire i buchi su tutti i dati, prova compresa, è uno dei tipi del loro elenco.
+
+<Deepen title="Alberi che accettano i buchi">
+
+Alcuni alberi non hanno bisogno di riempire. A ogni domanda provano a mandare chi ha il buco da una parte e dall’altra, e tengono la parte che separa meglio. Lo fanno XGBoost e `HistGradientBoostingClassifier` di scikit-learn, due versioni del <Concept id="gradient-boosting">gradient boosting</Concept>.
+
+È quello che fa `trees` nel codice qui sopra: riceve i buchi e le parole come sono, e arriva alla stessa accuratezza della catena. Il motivo dei buchi conta anche per lui: se in futuro mancheranno per ragioni diverse, la strada imparata sarà sbagliata.
+
+</Deepen>
+
+<Deepen title="Riempire più volte">
+
+Se devi stimare un numero, e dire quanto è incerto, un valore solo per ogni buco non basta: fa finta di sapere. L’imputazione multipla, proposta da Rubin, riempie la tabella tante volte, ogni volta con valori diversi, sorteggiati fra quelli plausibili.
+
+Si fa il calcolo su ognuna delle tabelle. La media dei risultati è la stima, e quanto differiscono fra loro dice quanta incertezza viene dai buchi. Se le tabelle danno risultati molto diversi, i dati che mancano contano più di quelli che ci sono.
+
+</Deepen>
+
+</InPractice>
+
+## Da dove viene, dove porta
+
+In <LessonTitle id="valutare-un-modello" /> la regola era non toccare i dati di prova. Qui l’hai applicata a numeri che sembravano innocui, come una mediana. In <LessonTitle id="knn" /> hai visto una scala sbagliata cambiare i vicini.
+
+| Problema | Primo rimedio | Che cosa controllare |
+| --- | --- | --- |
+| Un buco | Mediana, e una colonna «mancava» | Perché manca |
+| Una parola | Una colonna sì o no per ogni valore | Se c’è un ordine vero |
+| Scale diverse | Media e deviazione standard | Se c’è un valore strano |
+| Dati nuovi | Una pipeline | Dove ha imparato i suoi numeri |
+
+Una tabella in ordine può ancora raccontare una storia falsa: le righe che non ci sono, una colonna che conosce già la risposta. Se ne occupa la prossima lezione, <LessonTitle id="dati-che-ingannano" />.

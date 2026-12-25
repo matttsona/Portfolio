@@ -8,8 +8,10 @@ import { tall } from "../../view";
 
 const PORTS = ["S", "C", "Q"] as const, PAIRS = [[0, 1], [1, 2], [0, 2]] as const;
 const HOT = oneHot([...PORTS], [...PORTS]);
+/** The highest number a port can have. */
+const TOP = 6;
 /** Three places at the same distance from one another, to draw them. */
-const CORNERS: Point[] = [{ x: 2, y: 1.2 }, { x: 8, y: 1.2 }, { x: 5, y: 4.4 }];
+const CORNERS: Point[] = [{ x: 1.2, y: 1.2 }, { x: 4.8, y: 1.2 }, { x: 3, y: 4.4 }];
 interface State {
   code: string;
   S: number;
@@ -21,15 +23,15 @@ const distances = ({ code, ...at }: State) => PAIRS.map(([a, b]) => (code === "h
 export default defineDemo({
   initial: { code: "line", S: 1, C: 2, Q: 3 } as State,
   text: {
-    it: { code: "Il porto diventa", line: "Un numero", hot: "Tre colonne sì o no", S: "Southampton (S)", C: "Cherbourg (C)", Q: "Queenstown (Q)", x: "il numero dato al porto", say: "Distanze: S-C {sc}, C-Q {cq}, S-Q {sq}. {then}", all: "Sono tutte uguali: nessun porto sta fra gli altri due.", zero: "Tutte zero: per il modello i tre porti sono lo stesso.", between: "Due uguali, ma la terza è la loro somma: il porto {port} sta in mezzo.", longest: "La più lunga è la somma delle altre due: il porto {port} sta in mezzo.", twin: "Due porti hanno lo stesso numero: per il modello sono uno solo." },
-    en: { code: "The port becomes", line: "One number", hot: "Three yes-or-no columns", S: "Southampton (S)", C: "Cherbourg (C)", Q: "Queenstown (Q)", x: "the number given to the port", say: "Distances: S-C {sc}, C-Q {cq}, S-Q {sq}. {then}", all: "They are all the same: no port lies between the other two.", zero: "All zero: to the model the three ports are the same.", between: "Two are the same, but the third is their sum: port {port} lies in between.", longest: "The longest is the sum of the other two: port {port} lies in between.", twin: "Two ports have the same number: to the model they are one." },
+    it: { code: "Il porto diventa", line: "Un numero", hot: "Tre colonne sì o no", S: "S, Southampton", C: "C, Cherbourg", Q: "Q, Queenstown", x: "il numero dato al porto", say: "Distanze: S-C {sc}, C-Q {cq}, S-Q {sq}. {then}", all: "Sono tutte uguali: nessun porto sta fra gli altri due.", zero: "Tutte zero: per il modello i tre porti sono lo stesso.", between: "Due uguali, ma la terza è la loro somma: il porto {port} sta in mezzo.", longest: "La più lunga è la somma delle altre due: il porto {port} sta in mezzo.", twin: "Due porti hanno lo stesso numero: per il modello sono uno solo." },
+    en: { code: "The port becomes", line: "One number", hot: "Three yes-or-no columns", S: "S, Southampton", C: "C, Cherbourg", Q: "Q, Queenstown", x: "the number given to the port", say: "Distances: S-C {sc}, C-Q {cq}, S-Q {sq}. {then}", all: "They are all the same: no port lies between the other two.", zero: "All zero: to the model the three ports are the same.", between: "Two are the same, but the third is their sum: port {port} lies in between.", longest: "The longest is the sum of the other two: port {port} lies in between.", twin: "Two ports have the same number: to the model they are one." },
   },
   mount(root, context) {
     const { store, t, number } = context, canvas = document.createElement("canvas");
     canvas.setAttribute("aria-hidden", "true");
     const hot = () => store.get().code === "hot";
     const plot = createPlot(canvas, {
-      x: () => ({ min: -0.4, max: 10.4, step: hot() ? 0 : 2, label: hot() ? "" : t("x") }), y: () => ({ min: 0, max: 5.4, step: 0 }),
+      x: () => ({ min: -0.4, max: 6.4, step: hot() ? 0 : 1, label: hot() ? "" : t("x") }), y: () => ({ min: 0, max: 5.4, step: 0 }),
       padding: { top: 12, right: 14, bottom: 38, left: 14 }, height: () => tall(context, 400, 190, 260),
       paint(plot) {
         const state = store.get(), far = distances(state);
@@ -62,10 +64,10 @@ export default defineDemo({
         const [port, near] = PORTS.map((port) => [port, plot.distanceX(at.x, store.get()[port])] as const).reduce((a, b) => (b[1] < a[1] ? b : a));
         return near <= (touch ? 30 : 16) ? { x: store.get()[port], port } : null;
       },
-      move: ({ port }, x) => void store.set({ [port]: Math.max(0, Math.min(10, Math.round(x))) }),
+      move: ({ port }, x) => void store.set({ [port]: Math.max(0, Math.min(TOP, Math.round(x))) }),
     });
     const code = createChoice(context, "code", { label: t("code"), options: (["line", "hot"] as const).map((value) => ({ value, text: t(value) })) });
-    const sliders = PORTS.map((port) => createSlider(context, port, { label: t(port), min: 0, max: 10 }));
+    const sliders = PORTS.map((port) => createSlider(context, port, { label: t(port), min: 0, max: TOP }));
     const knobs = document.createElement("div");
     knobs.className = "knobs";
     knobs.append(...sliders.map(({ element }) => element));
