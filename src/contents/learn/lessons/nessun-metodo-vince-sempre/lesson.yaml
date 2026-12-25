@@ -15,6 +15,7 @@ explains:
   - bias-induttivo
 needs:
   - imparare-dagli-esempi
+  - quattro-classificatori
 sources:
   - title: "The Need for Biases in Learning Generalizations (Mitchell, 1980)"
     url: https://www.cs.cmu.edu/~tom/pubs/NeedForBias_1980.pdf
@@ -48,14 +49,10 @@ sources:
     url: https://doi.org/10.1038/s41586-024-08328-6
     kind: paper
     checked: 2026-12-24
-  - title: "Beyond IID: How General Are Tabular Foundation Models, Really? (2026)"
+  - title: "Beyond IID: How General Are Tabular Foundation Models, Really? (Purucker et al., 2026)"
     url: https://arxiv.org/abs/2606.30410
     kind: paper
     checked: 2026-12-24
-  - title: "Position: The No Free Lunch Theorem, Kolmogorov Complexity, and the Role of Inductive Biases in Machine Learning (Goldblum et al., 2024)"
-    url: https://arxiv.org/abs/2304.05366
-    kind: paper
-    checked: 2026-12-25
   - title: "palmerpenguins: Palmer Archipelago (Antarctica) penguin data"
     url: https://github.com/allisonhorst/palmerpenguins
     kind: dataset

@@ -9,7 +9,7 @@ The mushrooms on this page are invented. Each is described by three signs: spots
 Five kinds are already known.
 
 - Those with a single sign are good: there are three of them.
-- Those with a pointed cap and spots, or a pointed cap and a ring, are toxic: there are two.
+- Those with exactly two signs, a pointed cap and spots or a pointed cap and a ring, are toxic: there are two.
 
 That leaves three kinds never seen: the one with no signs, the one with spots and a ring, and the one with all three signs. What are they really like? Each can be good or toxic, so the possibilities are again 2 × 2 × 2 = 8. Let us call each of these eight possibilities a world.
 
@@ -48,7 +48,7 @@ Your answers may have been a hunch. A method always follows the same recipe: it 
 The last one is absurd on purpose: it would get every known kind wrong.
 
 <Demo id="metodi" title="Four methods, eight worlds">
-Next to each name are its three answers. At each step a world arrives, and a full disc is a kind guessed right. The worlds where similar mushrooms more often have the same answer come first.
+Next to each name are its three answers. Methods and worlds have the kinds in the same order: 0, 2 and 3 signs. At each step a world arrives, and a full disc is a kind guessed right. The worlds where similar mushrooms more often have the same answer come first.
 </Demo>
 
 After four worlds most alike has 9 right answers, its opposite 3. At the end they are all at 12 out of 24. What a method gains in the first worlds it loses in the others.
@@ -103,13 +103,13 @@ One can try to get around the theorem: I test many methods with <Concept id="val
 
 David Wolpert, who proved the theorem in 1996, takes this to an extreme. In the average over all worlds, choosing the method that does best in validation is worth as much as choosing the one that does worst.
 
-With real data validation works, because the cases set aside resemble those that will arrive.
+With real data validation usually works, because the cases set aside resemble those that will arrive.
 
 </Deepen>
 
 <Deepen title="And the guarantee of the exam?">
 
-The lesson <LessonTitle id="imparare-dagli-esempi" /> gives a guarantee that holds in any world, with <Concept id="disuguaglianza-di-hoeffding">Hoeffding’s inequality</Concept>. If there are enough cases in the exam, the error measured there is close to the true one.
+The lesson <LessonTitle id="imparare-dagli-esempi" /> gives a guarantee that holds in any world, with <Concept id="disuguaglianza-di-hoeffding">Hoeffding’s inequality</Concept>. If there are enough cases in the exam, and they are drawn like those to come, the error measured there is close to the true one.
 
 The two results agree. The guarantee says that the two errors are close, not that they are small. In a world drawn by lot the exam would say, rightly, that the method gets about half of the cases never seen right.
 
@@ -159,19 +159,19 @@ One drawing shows the penguins with the species they have in that world: the dot
 
 With the true species most alike gets 99.6 out of 100 right. When the coin decides everything the methods are all around 50, and nobody can do better: the measures no longer say anything about the species.
 
-The 99.6 is not luck. If a coin decided the species of the 55 new penguins, getting at least 54 right would happen about once in 643 thousand billion times. In the real world the measures and the species are linked, and this link is what can be learned.
+The 99.6 is not luck. If a coin decided the species of the 55 new penguins, getting at least 54 right would happen about once in 643 trillion times. In the real world the measures and the species are linked, and this link is what can be learned.
 
 <Exercise id="lose" kind="goal" demo="pinguini" goal="lose">
 Most alike starts in the lead. Find the first position of the knob where the threshold overtakes it.
 
-  <p slot="explain">5% is enough: 96.5 against 95.2. Most alike copies the answer of a single penguin, and if the coin decided that one it copies an error. The threshold is set on all 219 together, and a few errors move it little.</p>
+  <p slot="explain">5% is enough: 96.5 against 95.2. Most alike copies the answer of a single penguin, and if the coin gave that one the wrong species, it copies the error. The threshold is set on all 219 together, and a few errors move it little.</p>
 </Exercise>
 
 ## Every method makes a bet
 
 Many rules explain the same data. To choose one, a method must take something for granted before it even looks at them. This something is its <Term id="bias-induttivo">inductive bias</Term>: a bet on how the world is made. The <Concept id="bias">bias</Concept> of the lesson <LessonTitle id="bias-e-varianza" /> is an error that is measured, this one is an assumption.
 
-There is no doing without it. Tom Mitchell showed this in 1980 with a count like ours. On a case never seen, half of the rules that explain the data say yes and half say no. A program without a bias can only repeat from memory the cases it has seen.
+There is no doing without it. Tom Mitchell showed this in 1980 with a count like ours. Take all the possible rules that explain the data: on a case never seen, half say yes and half say no. A program without a bias can only repeat from memory the cases it has seen.
 
 The bet lies in two places.
 
@@ -181,7 +181,7 @@ The bet lies in two places.
 | Method | What it bets on |
 | --- | --- |
 | Logistic regression | A weighted sum of the measures is enough. It divides the plane with a straight line |
-| <Concept id="naive-bayes">Naive Bayes</Concept> | In each class every measure follows a bell curve, and the measures do not depend on one another. It divides with a smooth curve, such as an oval |
+| <Concept id="naive-bayes">Naive Bayes</Concept>, in the version with bell curves | In each class every measure follows a bell curve, and the measures do not depend on one another. It divides with a smooth curve, such as an oval |
 | KNN, the 5 neighbours | Those nearby have the same answer. It divides with an edge that follows the points |
 | Decision tree | A few thresholds matter, one measure at a time. It divides into rectangles |
 
@@ -198,7 +198,7 @@ Each drawing has a different winner.
 - Two spirals: the neighbours, with 99.8%.
 - Stripes: the tree, with 98.4%.
 
-The winner in one place can come last in another: on the two clouds logistic regression stops at 55.4%. It does not depend on the draw: with other points, 30 times for each drawing, the same method always won.
+The winner in one place can come last in another: on the two clouds logistic regression stops at 55.4%. With other points it almost always goes this way. In 300 draws of each drawing another method won only once, on a slanted border.
 
 <Exercise id="bells" kind="goal" demo="quadri" goal="bells">
 In which drawing is the right border a circle? Think of which method can trace it, then choose the drawing where it wins.
@@ -234,7 +234,7 @@ Turn the data until the neighbours overtake the tree.
   <p slot="explain">10° is enough: 88.1 for the tree and 89.2 for the neighbours. At 90° the stripes lie along a measure again, and the tree is back at 98.6.</p>
 </Exercise>
 
-It happens with real data too. In 2022 a study compared trees and neural networks on 45 tables, learning from 10,000 rows at most. The trees, used by the hundreds together, were in the lead. Then some of the tables were turned at random, and the order was reversed. In a table each column usually means something on its own: age, income, square metres. This is what the tree bets on, and this is why it wins.
+It happens with real data too. In 2022 a study compared trees and neural networks on 45 tables. In the main test they learned from 10,000 rows at most. The trees, used by the hundreds together, were in the lead. Then some of the tables were turned at random, and the order was reversed. In a table each column usually means something on its own: age, income, square metres. This is what the tree bets on, and it is one of the reasons why it wins.
 
 ## How to choose, then
 
@@ -245,9 +245,9 @@ There is no winner for all problems. You look for the one for the problem in fro
 3. Try a few methods that bet in different ways, all with the same rounds of cross-validation.
 4. Keep the best one, and measure it once only on the <Concept id="dati-di-test">test set</Concept>.
 
-Does the third step work? On the four drawings above, redone 30 times, validation on the 200 points chose the method that then won on the new points in 119 cases out of 120.
+Does the third step work? On the four drawings above, each redone 300 times with other points, validation on the 200 points chose the method that then won on the new points in 1,168 cases out of 1,200.
 
-The large comparisons help to decide where to start. In 2014 a study tried 179 methods on 121 data sets. The method most often in first place was there in 16 cases, 13%. A <Concept id="foresta-casuale">random forest</Concept> was first in only 12, but on average it reached 94.1% of the best <Concept id="accuratezza">accuracy</Concept>. Two years later came a criticism: part of the test data had also been used to tune the methods, and the advantage of the forests over their closest rivals could have been chance.
+The large comparisons help to decide where to start. In 2014 a study tried 179 methods on 121 data sets. The method most often in first place was there in 16 cases, 13%. A <Concept id="foresta-casuale">random forest</Concept> was first in only 12, but on average it reached 94.1% of the best <Concept id="accuratezza">accuracy</Concept>, more than all the others. Its advantage over the second, however, could have been chance: the study’s own tests already said so. Two years later a criticism added that part of the test data had also been used to tune the methods.
 
 <Exercise id="colleague" kind="choice" options={[
     { id: "wrong", text: "The theorem is wrong: in practice some methods do better", why: "The theorem is proved. In practice some methods do better because one of its conditions is not met: the worlds do not all have the same probability." },
@@ -273,7 +273,8 @@ Let us write the count of the first demo, in TypeScript: 0 means good, 1 toxic. 
 <CodePanel demo="codice" title="The mean" source={model} region="mean" />
 
 - The worlds are numbered from 0 up to, but not including, `2 ** answers.length`, that is 2ᵘ.
-- The number of a world, written in base 2, is the row of its true answers. `rest % 2` is the remainder after dividing by 2, that is the last digit. The line with `rest = …` takes it off, and we move on to the next digit.
+- Base 2 uses only the digits 0 and 1, and each place is worth twice the one to its right: 6 = 4 + 2 + 0 is written 110. The digits of a world’s number are its true answers, read from the right: in world 6 they are 0, 1, 1.
+- `rest % 2` is the remainder after dividing by 2, that is the last digit. The line with `rest = …` takes it off, and we move on to the next digit.
 - `count++` adds 1 when the answer is right.
 
 <Demo id="codice" title="Your answers in all the worlds" manual>
@@ -294,16 +295,6 @@ A questionnaire has 10 yes-or-no questions, so it can be filled in in 2¹⁰ = 1
   <p slot="explain">The ways never seen are 1,024 − 1,000 = 24, and 24/2 = 12. In a world drawn by lot the 1,000 known outcomes do not help, and nor does the power of the method.</p>
 </Exercise>
 
-<Exercise id="house" kind="choice" options={[
-    { id: "raw", text: "From the 5 neighbours, with the columns as they are", why: "The price has numbers thousands of times larger than the floor, and the distance would look almost only at it. A common scale is needed first." },
-    { id: "all", text: "From a hundred different methods, keeping the first in the ranking", why: "With a hundred attempts some do well by luck, and first place misleads. Better a few methods, chosen for their different bets." },
-    { id: "few", text: "From a simple baseline, a logistic regression and a forest of trees, with the same validation", right: true },
-  ]}>
-You have to predict whether a house will sell within a month. You have 3,000 rows with price, square metres, floor, area and year. Where do you start?
-
-  <p slot="explain">Each column makes sense on its own, and the table is small: here trees are a good place to start. The baseline and the logistic regression tell you whether the gain is worth the effort.</p>
-</Exercise>
-
 ## Costs and limits
 
 <Sheet>
@@ -314,7 +305,7 @@ You have to predict whether a house will sell within a month. You have 3,000 row
 | Goal | None: it is a theorem. In practice you choose the method with the fewest errors in validation |
 | Time | Counting the worlds one by one: <Concept id="notazione-o">O(2ᵘ × u)</Concept>. With 3 cases that is 8 × 3 = 24 comparisons, with 20 it is 1,048,576 × 20 = 20,971,520. Choosing between methods: O(methods × parts) trainings. Four methods in 5 parts make 20 |
 | Memory | Our code keeps one number per world, O(2ᵘ). The formula does not need it |
-| Guarantees | The mean is exactly u/2 for every method. And for every method there is a world where it gets all the cases never seen wrong |
+| Guarantees | The mean is exactly u/2 for every method. And for every method that does not draw lots there is a world where it gets all the cases never seen wrong |
 | Hyperparameters | In the theorem, none. In the choice: which methods to try and into how many parts to split the data |
 
 <Fragment slot="for">
@@ -372,7 +363,7 @@ Instead of choosing one method it trains several, and then puts them together.
 
 </Library>
 
-<Library name="TabPFN" url="https://github.com/PriorLabs/TabPFN" kind="today" status="active" version="10.5.0" task="Answering on small tables with a network already trained.">
+<Library name="TabPFN" url="https://github.com/PriorLabs/TabPFN" kind="today" status="active" version="10.5.0" task="Answering on tables with a network already trained.">
 
 Its bet is learned: the network trained on millions of invented tables. The code is free, while the licence of the newest models rules out commercial use.
 
@@ -432,8 +423,6 @@ In <LessonTitle id="imparare-dagli-esempi" /> you saw when you can trust what yo
 
 ### How the method evolves
 
-For years the bet was written by whoever invented the method: a straight line, a distance, some thresholds. Today people also try to learn it. TabPFN trains on millions of invented tables, and from those it works out what to expect from a real one. A 2026 comparison on 142 data sets finds that models of this kind are level or ahead up to 100,000 rows. On larger data, or data divided into groups, trees and other networks stay ahead.
-
-How many different bets are really needed? It is debated. A 2024 study argues that real data, even from distant fields, are much simpler than data drawn by lot. Then a method that prefers simple rules can do well in many fields. The theorem stays true, because it is about the average over all worlds.
+For years the bet was written by whoever invented the method: a straight line, a distance, some thresholds. Today people also try to learn it. TabPFN trains on millions of invented tables, and from those it works out what to expect from a real one. A 2026 comparison on 142 data sets, whose authors include makers of TabPFN, finds that overall models of this kind are level or ahead up to 100,000 rows. Trees and other networks stay ahead on larger data, and when the answers are for groups never seen, such as another hospital or another country.
 
 How many rules a method is able to write can be counted: the lesson <LessonTitle id="dimensione-vc" /> does it. What it costs to try many of them is told in <LessonTitle id="quanto-costa-un-algoritmo" />.

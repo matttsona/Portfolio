@@ -21,6 +21,8 @@ test("the theorem: whatever the answers, half are right on average, and the pile
       for (let k = 0; k <= u; k++) assert.equal(counts.filter((n) => n === k).length, choose(u, k));
     }
   }
+  // (World 6 is 110: read from the right, 0, 1, 1.)
+  assert.equal(rightInEachWorld([0, 1, 1])[6], 3);
   // The same worlds as the demos', in another order.
   assert.deepEqual([...rightInEachWorld(answers)].sort(), WORLDS.map((world) => hits(answers, world)).sort());
 });
@@ -94,24 +96,26 @@ test("in the texts: the penguins", () => {
   assert.equal(Math.floor(2 ** 55 / 56 / 1e12), 643);
   assert.ok(real.near * 55 > 54);
   said(["Lo stesso si vede con 274 pinguini", `imparano da ${known} pinguini e rispondono sugli altri 55. Si ripete 60 volte`, `ne indovina ${inAll(real.near)} su 100`, "almeno 54 capiterebbe circa una volta su 643 mila miliardi", `Basta il ${SHARES[first]}%: ${inAll(scores[first].cut)} contro ${inAll(scores[first].near)}`],
-    ["with 274 real penguins", `learn from ${known} penguins and answer for the other 55. This is repeated 60 times`, `gets ${inAll(real.near)} out of 100`, "at least 54 right would happen about once in 643 thousand billion times", `${SHARES[first]}% is enough: ${inAll(scores[first].cut)} against ${inAll(scores[first].near)}`]);
+    ["with 274 real penguins", `learn from ${known} penguins and answer for the other 55. This is repeated 60 times`, `gets ${inAll(real.near)} out of 100`, "at least 54 right would happen about once in 643 trillion times", `${SHARES[first]}% is enough: ${inAll(scores[first].cut)} against ${inAll(scores[first].near)}`]);
 });
 
-test("in the texts: the four drawings, and thirty draws of each", () => {
+test("in the texts: the four drawings, and three hundred draws of each", () => {
   const scores = SHAPES.map((shape) => contest(shape, SEED)), best = scores.map((set) => winner(set, "fresh")), top = scores.map((set, i) => inAll(set[best[i]].fresh)), low = inAll(scores[1].logistic.fresh);
   assert.deepEqual([best, POINTS, NEW], [["logistic", "bayes", "near", "tree"], 200, 2000]);
   assert.ok(REAL_NAMES.every((name) => scores[1][name].fresh >= scores[1].logistic.fresh));
   said([`la logistica, con il ${top[0]}%`, `il Naive Bayes, con l'${top[1]}%`, `i vicini, con il ${top[2]}%`, `l'albero, con il ${top[3]}%`, `la logistica si ferma al ${low}%`],
     [`logistic regression, with ${top[0]}%`, `Naive Bayes, with ${top[1]}%`, `the neighbours, with ${top[2]}%`, `the tree, with ${top[3]}%`, `logistic regression stops at ${low}%`]);
   let agree = 0;
+  const others: string[] = [];
   SHAPES.forEach((shape, i) => {
-    for (let seed = 1; seed <= 30; seed++) {
-      const set = contest(shape, seed);
-      assert.equal(winner(set, "fresh"), best[i], `${shape} ${seed}`);
-      agree += Number(winner(set, "tried") === best[i]);
+    for (let seed = 1; seed <= 300; seed++) {
+      const set = contest(shape, seed), won = winner(set, "fresh");
+      if (won !== best[i]) others.push(shape);
+      agree += Number(winner(set, "tried") === won);
     }
   });
-  said([`30 volte per disegno, ha vinto sempre lo stesso metodo`, `in ${agree} casi su 120`], [`30 times for each drawing, the same method always won`, `in ${agree} cases out of 120`]);
+  assert.deepEqual(others, ["border"]);
+  said(["In 300 sorteggi per ogni disegno ha vinto un altro metodo una volta sola, su un confine obliquo", `in ${agree} casi su 1200`], ["In 300 draws of each drawing another method won only once, on a slanted border", `in ${agree.toLocaleString("en")} cases out of 1,200`]);
 });
 
 test("in the texts: the stripes turned", () => {
