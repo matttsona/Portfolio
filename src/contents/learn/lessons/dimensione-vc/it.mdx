@@ -123,7 +123,7 @@ Con p + 1 punti invece ci si riesce. Prendi quello con tutte le misure a 0 e, pe
 
 ## Non è il numero dei parametri
 
-La soglia ha un <Concept id="parametro">parametro</Concept> e dimensione 1. La retta ne ha tre e ha dimensione 3. Sembra che la dimensione li conti, ma non è così.
+La soglia ha un <Concept id="parametro">parametro</Concept> e dimensione 1. La retta ne ha tre, due pesi e una costante, e ha dimensione 3. Sembra che la dimensione li conti, ma non è così.
 
 Ecco un modello con un solo numero, k. Dice pieno dove l’onda sin(kπx) sta sopra lo zero. Il seno, che si scrive sin, sale e scende fra 1 e −1. Qui passa per lo zero ogni volta che kx è un numero intero.
 
@@ -157,7 +157,7 @@ Resta solo la risposta voluta per quel punto. Nei libri si usano i punti 0,1, 0,
 
 ## Da infinito a pochi
 
-Fino alla dimensione, che chiamiamo d, le colorazioni raddoppiano a ogni punto: 2, 4, 8. Dopo crescono molto più piano. Lo garantisce un teorema, il lemma di Sauer.
+Fino alla dimensione, che chiamiamo d, le colorazioni raddoppiano a ogni punto: 2, 4, 8. Dopo crescono molto più piano. Lo garantisce un teorema del 1972, il lemma di Sauer.
 
 <Formula
   name="Lemma di Sauer"
@@ -165,7 +165,7 @@ Fino alla dimensione, che chiamiamo d, le colorazioni raddoppiano a ogni punto: 
   legend={[
     { symbol: "m", sign: "m(n)", text: "le colorazioni di n punti, al massimo" },
     { symbol: "d", sign: "d", text: "la dimensione VC" },
-    { symbol: "choose", sign: "C(n, i)", text: "in quanti modi si scelgono i punti fra n" },
+    { symbol: "choose", sign: "C(n, i)", text: "in quanti modi si sceglie un gruppo di i punti fra n" },
   ]}
 >
   <math display="block"><mrow data-symbol="m"><mi>m</mi><mo>(</mo><mi>n</mi><mo>)</mo></mrow><mo>≤</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>0</mn></mrow><mi data-symbol="d">d</mi></munderover><mrow data-symbol="choose"><mi>C</mi><mo>(</mo><mi>n</mi><mo>,</mo><mi>i</mi><mo>)</mo></mrow></math>
@@ -191,7 +191,7 @@ Con dimensione d nessun gruppo di più di d punti è frantumato. I gruppi più p
 
 </Deepen>
 
-Adesso il conto della lezione scorsa si può rifare. La <Concept id="disuguaglianza-di-hoeffding">disuguaglianza di Hoeffding</Concept> dava un prezzo che cresce con il logaritmo delle regole. Al posto del loro numero, che è infinito, si mettono le colorazioni.
+Adesso il conto della lezione scorsa si può rifare. Con la <Concept id="disuguaglianza-di-hoeffding">disuguaglianza di Hoeffding</Concept> la distanza promessa fra errore visto ed errore vero cresceva con il logaritmo del numero di regole. Al posto di quel numero, che ora è infinito, si mettono le colorazioni. La distanza qui la chiamiamo prezzo: è quanto costa la flessibilità.
 
 <Formula
   name="Il prezzo della flessibilità"
@@ -233,15 +233,9 @@ Lascia la dimensione a 3 e porta il prezzo a 10 punti o meno.
   <p slot="explain">Con 50.000 esempi sono 7,7 punti. Il numero esatto per scendere a 10 è 28.341.</p>
 </Exercise>
 
-Con 1000 esempi e dimensione 3 il prezzo è ancora di 45 punti. È una stima molto larga, perché deve valere per qualunque dato e qualunque scelta. In pratica si usa una regola più leggera: almeno 10 esempi per ogni unità di dimensione.
+Con 1000 esempi e dimensione 3 il prezzo è ancora di 45 punti. È una stima molto larga, perché deve valere per qualunque dato e qualunque scelta. In pratica si usa una regola più leggera, quella del corso di Abu-Mostafa al Caltech: almeno 10 esempi per ogni unità di dimensione.
 
 A che cosa serve allora la formula? A dire la direzione. Per avere 10 punti servono 11.544 esempi con dimensione 1, 28.341 con 3, 88.053 con 10. Se invece la dimensione è infinita il prezzo non scende mai sotto 100, con nessun numero di esempi.
-
-<Exercise id="rows" kind="number" answer={200} unit="esempi">
-Una regressione logistica ha 19 colonne. Quanti esempi chiede, almeno, la regola dei 10 per unità di dimensione?
-
-  <p slot="explain">Con 19 colonne la dimensione è 20: un peso per colonna, più la costante. 20 × 10 = 200. È un minimo per partire, non una promessa.</p>
-</Exercise>
 
 ## Il prezzo della flessibilità
 
@@ -263,7 +257,7 @@ Fai imparare il modello da tutti i 333 pinguini. Quanti intervalli danno la somm
   <p slot="explain">16: errore visto 21,3%, prezzo 14,9 punti, in tutto 36,2. È lo stesso numero scelto dalla <Concept id="validazione-incrociata">validazione incrociata</Concept>, qui senza mettere da parte nessuno.</p>
 </Exercise>
 
-Scegliere così si chiama minimizzare il rischio strutturale. La teoria resta prudente. Con 200 pinguini si ferma a 8 intervalli, mentre la validazione ne sceglieva 16. E a 16 promette al massimo 36 errori su 100, quando la validazione incrociata ne misurava 20.
+Scegliere così si chiama minimizzare il rischio strutturale. La teoria resta prudente. Con 200 pinguini si ferma a 8 intervalli, mentre la validazione ne sceglieva 16. E con tutti e 333 promette al massimo 36 errori su 100, quando la validazione incrociata ne misurava 20.
 
 C’è anche un dettaglio da non saltare. La promessa vale per un numero di intervalli deciso prima. Per farla valere per tutti e otto insieme si divide il rischio per 8. Con 333 pinguini e 16 intervalli il prezzo sale di 1 punto, e la scelta resta la stessa.
 
@@ -289,7 +283,15 @@ La retta con la moneta non scende sotto 36 errori: è troppo rigida per ricordar
 
 Guarda però il vicino. La sua dimensione è infinita con il sesso vero e con la moneta, ma una volta impara e l’altra no. La differenza sta nei dati, e la dimensione i dati non li guarda.
 
-Per le reti neurali è lo stesso. La loro dimensione cresce almeno quanto i pesi, e con milioni di pesi il prezzo passa 100. Perché reti così flessibili funzionino bene sui casi nuovi è una domanda ancora aperta.
+Per le reti neurali è lo stesso. La loro dimensione cresce almeno in proporzione ai pesi. Quando i pesi sono molti più degli esempi, il prezzo passa 100. Perché reti così flessibili funzionino bene sui casi nuovi è una domanda ancora aperta.
+
+## Esercizi
+
+<Exercise id="rows" kind="number" answer={200} unit="esempi">
+Una regressione logistica ha 19 colonne. Quanti esempi chiede, almeno, la regola dei 10 per unità di dimensione?
+
+  <p slot="explain">Con 19 colonne la dimensione è 20: un peso per colonna, più la costante. 20 × 10 = 200. È un minimo per partire, non una promessa.</p>
+</Exercise>
 
 <Exercise
   id="params" kind="choice"
@@ -312,7 +314,7 @@ Un modello ha 3 parametri, un altro ne ha 300. Quale ha la dimensione VC più gr
 | --- | --- |
 | Ipotesi | <Concept id="dati-iid">Esempi indipendenti e della stessa fonte</Concept>, con due risposte possibili |
 | Obiettivo | Contare le colorazioni, per limitare la distanza fra l’errore visto e quello vero |
-| Tempo | Provare se n punti sono frantumati: 2ⁿ colorazioni, <Concept id="notazione-o">O(2 alla punti)</Concept> prove. Con 20 punti sono 1.048.576. Trovare la retta con meno errori, provando ogni coppia di punti: O(esempi³). Con i 100 pinguini sono quasi 2 milioni di controlli |
+| Tempo | Provare se n punti sono frantumati: 2ⁿ colorazioni, <Concept id="notazione-o">O(2<sup>punti</sup>)</Concept> prove. Con 20 punti sono 1.048.576. Trovare la retta con meno errori, provando ogni coppia di punti: O(esempi³). Con i 100 pinguini sono quasi 2 milioni di controlli |
 | Memoria | L’elenco delle colorazioni: O(colorazioni × punti). Per la retta, su 100 punti, sono 9902 righe da 100 cifre |
 | Garanzie | Vale per qualunque fonte di dati e per qualunque regola scelta, tranne che con probabilità δ |
 | Iperparametri | Nessuno. Il rischio δ lo decidi tu |

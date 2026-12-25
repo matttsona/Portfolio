@@ -1,35 +1,430 @@
 import model from "./model.ts?raw";
 
-<Term id="capacita">c</Term> <Term id="funzione-di-crescita">f</Term> <Term id="frantumare">fr</Term> <Term id="dimensione-vc">d</Term>
+A threshold can fall on any number: the possible rules are infinite. Yet in <LessonTitle id="imparare-dagli-esempi" /> every extra rule had a price. How can anything be learnt, if the rules to choose from never end?
 
-## Prova
+The answer is that on a few points almost all of those rules say the same thing. Here you learn to count the answers that really differ, and to use that count to see how many examples are needed.
 
-<Demo id="a-mano" title="Una retta fra i punti" manual>
-Trascina.
+## Try it by hand
+
+A model has to say yes or no to every case. Here the cases are points on a sheet and the model is a line. The points on one side become full, that is yes. Those on the other side stay empty, that is no.
+
+Each point can be full or empty. With three points the combinations are 2 × 2 × 2 = 8. Try to get them all.
+
+<Demo id="a-mano" title="A line among the points" manual>
+Drag the line to move it, or its two small squares to turn it. The little pictures are the combinations to find: when you get one, it lights up.
 </Demo>
 
-<CodePanel demo="conta" title="I punti" source={model} region="points" params={[{ name: "points", least: 1, most: 6, min: 1, max: 10, whole: true, label: "I punti", hint: "Da 1 a 6 numeri interi diversi fra 1 e 10." }]} />
+<Exercise id="all" kind="goal" demo="a-mano" goal="all">
+With three points, find all 8 combinations.
 
-<Demo id="conta" title="Contare le colorazioni">
-Conta.
+  <p slot="explain">Two are all full and all empty. The other six part one point from the other two: three points, and two ways round for each.</p>
+</Exercise>
+
+Now choose 4 points. There are 16 combinations, but you get stuck at 14.
+
+<Exercise
+  id="crossed" kind="choice"
+  options={[
+    { id: "corner", text: "Only A full", why: "One line that cuts off the corner at A is enough. The same goes for each of the others." },
+    { id: "side", text: "A and B full, C and D empty", why: "A and B are next to each other: a line through the middle parts them from C and D." },
+    { id: "diagonal", text: "A and C full, B and D empty", right: true },
+  ]}
+>
+Which combination of the four points can you not get?
+
+  <p slot="explain">A and C are on one diagonal, B and D on the other, and the two diagonals cross. If A and C are on one side of the line, so is the whole segment between them, crossing included. The same holds for B and D on the other side. The crossing would have to be on both sides at once.</p>
+</Exercise>
+
+## Infinite rules, few answers
+
+One way of giving full or empty to each of the points is called here a <Term id="colorazione">colouring</Term>. In books you also find it under the name of dichotomy. Two rules that give the same colouring are, on those points, the same rule: they get the same cases right and the same cases wrong.
+
+Take a <Concept id="soglia">threshold</Concept> and five points at 2, 4, 5, 7 and 9. The points after the threshold are full. The threshold can be at 5.1, at 6 or at 6.99: they are different choices, but the colouring is always the same.
+
+<Demo id="conta" title="Counting the colourings">
+The threshold slides from left to right, and below it a row is written for each new colouring. One way: the full points are always after the threshold. Two ways: they can be before it too.
 </Demo>
 
-<Demo id="frantuma" title="Frantumare" manual>
-Scegli.
+One way gives 6 colourings out of 32: one for each gap between two points, plus the two ends. With n points they are n + 1. Two ways give 10, that is 2n.
+
+This is the code of the demo. Change the points, and see that what counts is how many there are, not where they stand.
+
+<CodePanel
+  demo="conta" title="The points" source={model} region="points"
+  params={[{ name: "points", least: 1, most: 6, min: 1, max: 10, whole: true, label: "The points", hint: "points takes from 1 to 6 different whole numbers, between 1 and 10, separated by commas." }]}
+/>
+
+<CodePanel demo="conta" title="The colourings of a threshold" source={model} region="colourings" />
+
+- The outer loop chooses which side the full points are on. The one just inside it moves the threshold by 1 at a time, from 0.5 to 10.5.
+- Each point adds a digit: 1 if it is full, 0 if it is empty. A colouring becomes a word such as `00111`.
+- `found` is the list of the words seen so far. Only new ones are added, and `count` says how many there are.
+
+<Exercise id="interval" kind="number" answer={7} unit="colourings">
+A model says yes when a measure falls inside an interval, for example between 20 and 25 degrees. How many colourings can it give to 3 points along a line?
+
+  <p slot="explain">All 8 but one: full, empty, full. An interval that takes the first and the third is bound to take the one in the middle too.</p>
+</Exercise>
+
+The largest number of colourings that a kind of model can give to n points is its <Term id="funzione-di-crescita">growth function</Term>. It is written m(n). It is “the largest” because it can depend on where the points stand, and the best arrangement is the one that counts.
+
+## Shattering points
+
+Three scattered points, with a line, take all 8 colourings. When a kind of model can give all the 2ⁿ colourings of n points, it is said to <Term id="frantumare">shatter</Term> them.
+
+On points it shatters, a model can always be right. Whatever the answers are, even drawn at random, some rule gets them all right. That is why being right there proves nothing.
+
+The largest number of points that a kind of model can shatter is its <Term id="dimensione-vc">VC dimension</Term>. The two letters are the initials of Vapnik and Chervonenkis, who built this theory. It is a measure of the <Term id="capacita">capacity</Term> of a model, that is, of how flexible it is.
+
+<Demo id="frantuma" title="How many points can it shatter?" manual>
+Choose a kind of model and its points: you can drag them too. The page tries all the colourings and draws the first that cannot be done, if there is one. Tap a little picture to see that colouring. Threshold, two ways and interval look only at the horizontal measure.
 </Demo>
 
-<Demo id="onda" title="Un numero solo" manual>
-Onda.
+<Exercise id="box" kind="goal" demo="frantuma" goal="box">
+The rectangle has straight sides, horizontal and vertical. Find 4 points it can shatter.
+
+  <p slot="explain">A diamond works: the smallest rectangle around any group never touches the others. With 5 points there is no way. Take the highest, the lowest, the leftmost and the rightmost: the rectangle that holds them takes the one left over as well. The dimension is 4.</p>
+</Exercise>
+
+| Kind of model | Colourings of n points, at most | VC dimension |
+| --- | --- | --- |
+| Threshold | n + 1 | 1 |
+| Threshold, two ways | 2n | 2 |
+| Interval | n(n + 1)/2 + 1 | 2 |
+| Line in the plane | n² − n + 2 | 3 |
+| Rectangle | all, up to 4 points | 4 |
+
+<Exercise
+  id="row" kind="choice"
+  options={[
+    { id: "lower", text: "Yes, because it has met three points it cannot shatter", why: "The definition does not ask it to manage every group of three points. One group is enough." },
+    { id: "one", text: "No, it is enough to manage three points placed in another way", right: true },
+    { id: "mine", text: "It depends on where my own data stand", why: "The dimension belongs to the kind of model. It does not change with the data you have collected." },
+  ]}
+>
+With three points in a row the line gives 6 colourings out of 8. So is its dimension less than 3?
+
+  <p slot="explain">To say “at least 3”, one group of three shattered points is enough. To say “less than 4” you have to show that no group of four is ever shattered. They are two different jobs, and the second is usually the harder one.</p>
+</Exercise>
+
+With more than two measures the line becomes a plane, or its equivalent. With p measures the dimension is p + 1. <Concept id="regressione-logistica">Logistic regression</Concept> divides the cases in just this way: with 8 columns it has dimension 9.
+
+<Deepen title="Why four points are too many for a line">
+
+If one of the points is inside the triangle of the other three, or on the segment between two of them, make it full and leave the others empty. The empty side holds the three, so the whole triangle, so that point too. Impossible.
+
+Otherwise the four points are the corners of a quadrilateral, and its diagonals cross. It is the case you tried by hand. Either way at least one colouring is missing.
+
+With p measures the same happens with p + 2 points. Look for p + 2 numbers, not all zero, that add up to 0 and that, used as weights, bring the sum of the points to 0 as well. That is p + 1 equations with p + 2 unknowns, so there is always a solution. Put the points with a positive weight in one group and those with a negative weight in the other: the two groups have the same weighted mean. That mean lies inside the figure of both, and no plane can part them. This is Radon’s theorem.
+
+With p + 1 points it can be done. Take the one with every measure at 0 and, for each measure, the one with 1 there and 0 elsewhere. Give each measure the weight +1 if its point is to be full, −1 if empty. The constant is +1/2 or −1/2, according to the colour of the first point.
+
+</Deepen>
+
+## It is not the number of parameters
+
+The threshold has one <Concept id="parametro">parameter</Concept> and dimension 1. The line has three, two weights and a constant, and dimension 3. The dimension seems to count them, but it does not.
+
+Here is a model with a single number, k. It says full where the wave sin(kπx) is above zero. The sine, written sin, goes up and down between 1 and −1. Here it passes through zero every time kx is a whole number.
+
+<Demo id="onda" title="A single number" manual>
+The four points are at 1/2, 1/4, 1/8 and 1/16. Change k: the crests draw closer, and the points end up above or below zero.
 </Demo>
 
-<Demo id="limite" title="Il prezzo" manual>
-Prezzo.
+With the 16 odd values of k, from 1 to 31, all 16 colourings come out. There is also a rule for finding the right one. Start from 1. Add 2 if the point at 1/2 is to be empty, 4 for the one at 1/4, 8 for 1/8 and 16 for 1/16.
+
+<Exercise id="wave" kind="number" answer={13}>
+Which k makes 1/2 and 1/16 full, and 1/4 and 1/8 empty?
+
+  <p slot="explain">1 + 4 + 8 = 13. To check, look at the whole part of kx: if it is even the wave is above zero, if it is odd it is below. 13/2 = 6.5, even. 13/4 = 3.25 and 13/8 = 1.625, odd. 13/16 = 0.81, even.</p>
+</Exercise>
+
+You can go on with 1/32, 1/64 and so on, for as many points as you like. This model has one parameter and infinite dimension. A number can have as many digits as you need, and each digit remembers an answer.
+
+The opposite holds too. A threshold written as a + b has two parameters, but its dimension is still 1.
+
+<Deepen title="Why the rule for k works">
+
+Look at the point x = 1/2ⁱ. The product kx is a sum, and each empty point puts in a piece.
+
+- The points nearer to zero give 2, 4, 8…: even numbers, which do not change which side the wave is on.
+- The point itself, if it is to be empty, gives 1. The whole part goes from even to odd.
+- The points further away give at most 1/2 + 1/4 + …, and the 1 we started from gives 1/2ⁱ. Together they do not reach 1, so they do not touch the whole part.
+
+All that is left is the answer wanted for that point. Books use the points 0.1, 0.01, 0.001… with a similar rule: the example is due to Levin and Denker. With four points at equal distances, on the other hand, the wave never manages. But one group that works is enough, as it was for the line.
+
+</Deepen>
+
+## From infinite to few
+
+Up to the dimension, which we call d, the colourings double with every point: 2, 4, 8. After that they grow much more slowly. A theorem of 1972 guarantees it, Sauer’s lemma.
+
+<Formula
+  name="Sauer’s lemma"
+  words="The colourings of n points are never more than the groups that can be made with at most d of those points."
+  legend={[
+    { symbol: "m", sign: "m(n)", text: "the colourings of n points, at most" },
+    { symbol: "d", sign: "d", text: "the VC dimension" },
+    { symbol: "choose", sign: "C(n, i)", text: "in how many ways a group of i points is chosen out of n" },
+  ]}
+>
+  <math display="block"><mrow data-symbol="m"><mi>m</mi><mo>(</mo><mi>n</mi><mo>)</mo></mrow><mo>≤</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>0</mn></mrow><mi data-symbol="d">d</mi></munderover><mrow data-symbol="choose"><mi>C</mi><mo>(</mo><mi>n</mi><mo>,</mo><mi>i</mi><mo>)</mo></mrow></math>
+</Formula>
+
+With 100 points and dimension 3 the sum is 1 + 100 + 4950 + 161,700 = 166,751. All the possible colourings would be 2¹⁰⁰, a number with 31 digits.
+
+<Exercise id="sauer" kind="number" answer={22} unit="colourings">
+A model has dimension 2. How many colourings of 6 points can it give, at most? There are 15 ways of choosing 2 points out of 6.
+
+  <p slot="explain">1 + 6 + 15 = 22. The interval really gets there: 6 × 7 / 2 + 1 = 22.</p>
+</Exercise>
+
+<Deepen title="The proof of the lemma">
+
+Take a list of colourings of n points. We say it shatters a group of those points if, looking only at the group, all its colourings are in the list. The empty group is always shattered. We show that a list shatters at least as many groups as it has colourings.
+
+With a single colouring it is true: there is the empty group. If there are more, some point P is full in some of them and empty in others. Split the list in two by the colour of P. The two parts are shorter, and for them we can suppose it proved already. So the groups shattered by the first, added to those shattered by the second, are at least as many as the colourings of the whole list.
+
+None of these groups contains P, which has a single colour in each part. If a group is shattered by one part only, the whole list shatters it too. If it is shattered by both, it has been counted twice. But then the whole list shatters both that group and the same group with P added. They are two groups, and the count comes out right.
+
+With dimension d no group of more than d points is shattered. The groups of that size or smaller are C(n, 0) + C(n, 1) + … + C(n, d). The colourings cannot be more than that.
+
+</Deepen>
+
+Now the sum of the last lesson can be done again. With <Concept id="disuguaglianza-di-hoeffding">Hoeffding’s inequality</Concept> the promised distance between the error seen and the true error grew with the logarithm of the number of rules. In place of that number, which is now infinite, we put the colourings. Here we call the distance a price: it is what flexibility costs.
+
+<Formula
+  name="The price of flexibility"
+  words="With probability at least 1 − δ, the error on new cases exceeds the error on the examples by at most this price, whichever rule you choose."
+  legend={[
+    { symbol: "price", sign: "price", text: "how far apart the two errors can be, from 0 to 1" },
+    { symbol: "n", sign: "n", text: "how many examples" },
+    { symbol: "m", sign: "m(2n)", text: "the colourings of 2n points, at most" },
+    { symbol: "risk", sign: "δ", text: "the risk that the promise fails; delta" },
+  ]}
+>
+  <math display="block"><mtext data-symbol="price">price</mtext><mo>=</mo><msqrt><mfrac><mn>8</mn><mi data-symbol="n">n</mi></mfrac><mi mathvariant="normal">ln</mi><mfrac><mrow><mn>4</mn><mo>⋅</mo><mrow data-symbol="m"><mi>m</mi><mo>(</mo><mn>2</mn><mi>n</mi><mo>)</mo></mrow></mrow><mi data-symbol="risk">δ</mi></mfrac></msqrt></math>
+</Formula>
+
+Why 2n and not n? The true error is about infinitely many cases. The proof replaces it with the error on a second, imaginary group of n examples. The points in play become 2n, and only their colourings count.
+
+<CodePanel
+  demo="limite" title="Your numbers" source={model} region="inputs"
+  params={[
+    { name: "examples", min: 10, max: 1000000, whole: true, label: "How many examples", hint: "examples takes a whole number between 10 and 1000000." },
+    { name: "dimension", min: 1, max: 40, whole: true, label: "The dimension", hint: "dimension takes a whole number between 1 and 40." },
+    { name: "risk", min: 0.001, max: 0.5, label: "The risk", hint: "risk takes a number between 0.001 and 0.5." },
+  ]}
+/>
+
+<CodePanel demo="limite" title="The colourings, at most" source={model} region="most" symbols={{ dimension: "d", ways: "choose", total: "m" }} />
+
+<CodePanel demo="limite" title="The price" source={model} region="price" symbols={{ examples: "n", most: "m", risk: "risk" }} />
+
+The loop gets each C(n, i) from the one before, with a multiplication and a division. `Math.log` is the <Concept id="logaritmo-naturale">natural logarithm</Concept>.
+
+<Demo id="limite" title="How many examples does it take?" manual>
+The curve gives the price, in percentage points, for each number of examples. Where it is missing the price is over 100: an error of 100% is already the worst that can happen.
 </Demo>
 
-<Demo id="prezzo" title="I pinguini" manual>
-Pinguini.
+<Exercise id="ten" kind="goal" demo="limite" goal="ten">
+Leave the dimension at 3 and bring the price down to 10 points or less.
+
+  <p slot="explain">With 50,000 examples it is 7.7 points. The exact number for getting down to 10 is 28,341.</p>
+</Exercise>
+
+With 1000 examples and dimension 3 the price is still 45 points. It is a very loose estimate, because it has to hold for any data and any choice. In practice a lighter rule is used, the one in Abu-Mostafa’s course at Caltech: at least 10 examples for each unit of dimension.
+
+So what is the formula for? For giving the direction. To have 10 points you need 11,544 examples with dimension 1, 28,341 with 3 and 88,053 with 10. If the dimension is infinite, though, the price never comes below 100, with any number of examples.
+
+## The price of flexibility
+
+In <LessonTitle id="valutare-un-modello" /> a model divided the weight of the penguins into m equal intervals. In each interval it answered with the more common sex. How flexible is it?
+
+Put one point in each interval: each takes whatever answer it likes, and the m points are shattered. With one point more, two fall in the same interval and are bound to have the same answer. The dimension is m.
+
+Here the rules are finite in number, 2 × 2 × … × 2, that is 2ᵐ. So the price of the last lesson holds, and it is lower: the square root of (m · ln 2 + ln (2/δ)) / (2n). We add it to the error seen, with δ = 5%.
+
+<Demo id="prezzo" title="Error seen plus price" manual>
+Each column is a number of intervals. The dark part is the error on the penguins seen, the light part is the price. Together they are what can be promised for new penguins.
 </Demo>
 
-<Demo id="caso" title="La moneta" manual>
-Caso.
+More intervals bring the error seen down and the price up. In between there is a lowest point, and it moves. It is at 4 intervals with 25 penguins, at 8 with 100. With more examples you can afford more flexibility.
+
+<Exercise id="lowest" kind="goal" demo="prezzo" goal="lowest">
+Let the model learn from all 333 penguins. How many intervals give the lowest total?
+
+  <p slot="explain">16: error seen 21.3%, price 14.9 points, 36.2 in all. It is the same number that <Concept id="validazione-incrociata">cross-validation</Concept> chose, here without setting anyone aside.</p>
+</Exercise>
+
+Choosing in this way is called structural risk minimisation. The theory stays cautious. With 200 penguins it stops at 8 intervals, while validation chose 16. And with all 333 it promises at most 36 errors out of 100, when cross-validation measured 20.
+
+There is also a detail not to skip. The promise holds for a number of intervals decided beforehand. To make it hold for all eight together, the risk is divided by 8. With 333 penguins and 16 intervals the price goes up by 1 point, and the choice stays the same.
+
+## Where it stops explaining
+
+In 2017 a group of researchers trained a neural network with 1,649,402 parameters on 50,000 images, divided into 10 classes. On the images it had seen it was never wrong. On new ones it was right 85.75% of the time.
+
+Then they drew the labels at random, and did it all again. Even so the network was never wrong: it had learnt them by heart. On new images it was right 9.78% of the time, like a random guess among 10.
+
+You can repeat the experiment on a small scale with two models. The best line has dimension 3. The other is <Concept id="knn">KNN</Concept> with a single neighbour: every example it has seen finds itself, so it shatters any group of different points. Its dimension is infinite.
+
+<Demo id="caso" title="The real sex, or a coin" manual>
+The model learns from 100 penguins and is then tried on the other 233. The labels are the real sex, or else heads or tails, tossed once for each penguin. Try the four combinations.
 </Demo>
+
+<Exercise id="heart" kind="goal" demo="caso" goal="heart">
+Find the two cases in which the model does not make a single error on the penguins seen.
+
+  <p slot="explain">It is the neighbour, with either set of labels. On the new ones, though, it is wrong 18 times out of 100 with the real sex and 53 with the coin. No errors on the data seen, for a model that can learn anything at all, prove nothing.</p>
+</Exercise>
+
+With the coin, the line never gets below 36 errors: it is too rigid to remember a hundred tosses. That is why its 18 errors with the real sex mean something. A rigid model that is seldom wrong has found a regularity.
+
+But look at the neighbour. Its dimension is infinite with the real sex and with the coin, yet one time it learns and the other it does not. The difference is in the data, and the dimension does not look at the data.
+
+It is the same for neural networks. Their dimension grows at least in proportion to the weights. When the weights are many more than the examples, the price goes over 100. Why networks so flexible work well on new cases is still an open question.
+
+## Exercises
+
+<Exercise id="rows" kind="number" answer={200} unit="examples">
+A logistic regression has 19 columns. How many examples does the rule of 10 for each unit of dimension ask for, at least?
+
+  <p slot="explain">With 19 columns the dimension is 20: one weight for each column, plus the constant. 20 × 10 = 200. It is a minimum to start from, not a promise.</p>
+</Exercise>
+
+<Exercise
+  id="params" kind="choice"
+  options={[
+    { id: "more", text: "The one with 300 parameters", why: "It is often so, but not always: the wave has just one and shatters as many points as you like." },
+    { id: "unknown", text: "There is no telling: the colourings have to be counted", right: true },
+    { id: "same", text: "They have the same, if they learn from the same data", why: "The dimension does not depend on the data but on the kind of model. Two different kinds can have different ones." },
+  ]}
+>
+One model has 3 parameters, another has 300. Which has the larger VC dimension?
+
+  <p slot="explain">The number of parameters is a clue, and for lines it coincides. What counts is how many different answers the model can give on the same points.</p>
+</Exercise>
+
+## Costs and limits
+
+<Sheet>
+
+| Item | VC dimension |
+| --- | --- |
+| Assumptions | <Concept id="dati-iid">Independent examples from the same source</Concept>, with two possible answers |
+| Objective | Counting the colourings, to limit the distance between the error seen and the true one |
+| Time | Trying whether n points are shattered: 2ⁿ colourings, <Concept id="notazione-o">O(2<sup>points</sup>)</Concept> trials. With 20 points they are 1,048,576. Finding the line with the fewest errors, by trying every pair of points: O(examples³). With the 100 penguins it is almost 2 million checks |
+| Memory | The list of colourings: O(colourings × points). For the line, on 100 points, it is 9902 rows of 100 digits |
+| Guarantees | It holds for any source of data and any rule chosen, except with probability δ |
+| Hyperparameters | None. The risk δ is for you to decide |
+
+<Fragment slot="for">
+
+- There is no need to know how the data are distributed.
+- It is worked out before collecting them: it says which model a small sample can bear.
+- It compares models of different shapes, such as a line and a rectangle.
+
+</Fragment>
+<Fragment slot="against">
+
+- It is very loose: with dimension 3 and 1000 examples the price is 45 points.
+- For complicated models, such as neural networks, only upper and lower limits are known.
+- It looks only at the kind of model: not at the data, nor at the way it is trained.
+
+</Fragment>
+<Fragment slot="fails">
+
+- A model that shatters everything, such as KNN with one neighbour: the price goes over 100 and says nothing. Measure the error on data set aside.
+- Examples that depend on each other, or new cases from another source: the promise does not hold. Collect data from the right source.
+- A kind of model chosen after looking at the data: the flexibility of all the kinds tried counts. Decide beforehand, or divide the risk.
+
+</Fragment>
+</Sheet>
+
+## In practice
+
+<InPractice checked="2026-12-24">
+
+<Library name="On the Uniform Convergence of Relative Frequencies of Events to Their Probabilities" url="https://doi.org/10.1137/1116025" kind="founding" task="The growth function, and the bound with 2n points. Vapnik and Chervonenkis, 1971.">
+
+The formula for the price in this lesson is their theorem 2, solved for the distance.
+
+</Library>
+
+<Library name="Learnability and the Vapnik-Chervonenkis Dimension" url="https://doi.org/10.1145/76359.76371" kind="founding" task="The link with learning. Blumer, Ehrenfeucht, Haussler and Warmuth, 1989.">
+
+A kind of model can be learnt, whatever the source of the data, only if its VC dimension is finite. It is the <Concept id="apprendimento-pac">PAC learning</Concept> of the last lesson.
+
+</Library>
+
+<Library name="Understanding Deep Learning Requires Rethinking Generalization" url="https://arxiv.org/abs/1611.03530" kind="founding" task="The experiment with random labels. Zhang, Bengio, Hardt, Recht and Vinyals, 2017.">
+
+The figures quoted here are in table 1, with no altered images and no penalty on the weights.
+
+</Library>
+
+<Library name="scikit-learn" url="https://scikit-learn.org/stable/modules/learning_curve.html" kind="today" status="active" version="1.10" task="Measuring what the theory puts a limit on.">
+
+`validation_curve` changes the flexibility, `learning_curve` changes the number of examples. Both draw the error seen beside the validation error.
+
+</Library>
+
+<Library name="NetworKit" url="https://networkit.github.io/dev-docs/python_api/centrality.html" kind="today" status="active" version="11.3" task="Networks of millions of nodes. Here the VC dimension does a real job.">
+
+`ApproxBetweenness` estimates how many shortest paths go through each node by looking at only a sample of them. How large it must be is set by a bound built on the VC dimension, by <a href="https://doi.org/10.1145/2556195.2556224">Riondato and Kornaropoulos (2014)</a>.
+
+</Library>
+
+In Python you can count the colourings of a line, and of its equivalent with more measures. SciPy’s `linprog` looks for the weights that part the full points from the empty ones, and says whether they exist.
+
+```python
+from itertools import product
+import numpy as np
+from scipy.optimize import linprog
+
+def separable(points, colouring):
+    side = np.where(colouring, 1, -1)[:, None]
+    A = -side * np.c_[points, np.ones(len(points))]
+    return linprog(np.zeros(A.shape[1]), A_ub=A, b_ub=-np.ones(len(A)), bounds=(None, None)).success
+
+rng = np.random.default_rng(1)
+for n, measures in [(3, 2), (4, 2), (10, 2), (4, 3), (5, 3)]:
+    points = rng.random((n, measures))
+    done = sum(separable(points, c) for c in product([0, 1], repeat=n))
+    print(f"{n} points, {measures} measures: {done} of {2 ** n}")
+
+# 3 points, 2 measures: 8 of 8
+# 4 points, 2 measures: 14 of 16
+# 10 points, 2 measures: 92 of 1024
+# 4 points, 3 measures: 16 of 16
+# 5 points, 3 measures: 30 of 32
+```
+
+The code does not run on this page. We ran it on 24 December 2026 with SciPy 1.18.1, NumPy 2.5.5 and Python 3.13. With 2 measures 3 points are shattered and 4 are not, with 3 measures 4 are and 5 are not.
+
+<Deepen title="Where n² − n + 2 comes from">
+
+Take n points, never three in a row, and remove one of them, P. Every colouring of the other n − 1 is completed with P full, with P empty, or in both ways.
+
+Both ways work when some line through P gives that colouring to the others: just move it a hair to one side or the other. Turn a line around P through a full circle. It meets each of the other points twice, and each time the colouring changes: they are 2(n − 1) different colourings.
+
+So one point more adds 2(n − 1) colourings. We start from 2 with a single point, and arrive at 2 + 2(1 + 2 + … + (n − 1)) = n² − n + 2. In 1965 Cover did the sum for any number of measures.
+
+</Deepen>
+
+</InPractice>
+
+## Where it comes from, where it leads
+
+In <LessonTitle id="imparare-dagli-esempi" /> the rules were a finite list. Now they can be infinite, as long as the colourings grow slowly. The sum of error seen and price is the same U-shaped curve as in <LessonTitle id="bias-e-varianza" />, looked at from another side: there it was measured on many samples, here it is promised in advance.
+
+| Question | Where it is answered |
+| --- | --- |
+| How many examples are needed, with M rules? | <LessonTitle id="imparare-dagli-esempi" /> |
+| And if the rules are infinite? | Here |
+| Which kind of model is best? | <LessonTitle id="nessun-metodo-vince-sempre" /> |
+
+### How the method evolves
+
+<Concept id="regolarizzazione">Regularisation</Concept> uses the same idea with a knob that turns smoothly: it leaves many parameters, but makes the large ones pay. For neural networks people are looking for measures that take account of the data and of the way of training too, not only of the kind of model.
