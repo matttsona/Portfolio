@@ -28,10 +28,12 @@ Sul fungo con macchie e anello però si contraddicono. Per la prima è velenoso,
 
 <Exercise id="friend" kind="choice" options={[
     { id: "me", text: "Io, se ho ragionato sulle cinque specie note", why: "Le cinque specie note sono uguali in tutti gli otto mondi. Non dicono in quale mondo sei." },
-    { id: "same", text: "Nessuno dei due", why: "Dove tu ne indovini 2, il tuo amico ne indovina 1. Ma i mondi in cui ne indovini 2 sono tanti quanti quelli in cui ne indovini 1. La media è 1,5 per tutti e due.", right: true },
+    { id: "same", text: "Nessuno dei due", right: true },
     { id: "friend", text: "Il mio amico, se le mie risposte sono sbagliate", why: "In un certo mondo è così. Ma per ogni mondo in cui ti supera ce n’è un altro in cui sei tu a superarlo, della stessa misura." },
   ]}>
 Un amico dà sempre la risposta contraria alla tua, su tutte e tre le specie mai viste. Chi dei due ne indovina di più, in media sugli otto mondi?
+
+  <p slot="explain">Dove tu ne indovini 2, il tuo amico ne indovina 1. Ma i mondi in cui ne indovini 2 sono tanti quanti quelli in cui ne indovini 1. La media è 1,5 per tutti e due.</p>
 </Exercise>
 
 ## Quattro metodi, lo stesso totale
@@ -207,9 +209,11 @@ In quale disegno il confine giusto è un cerchio? Pensa a quale metodo sa tracci
 <Exercise id="oven" kind="choice" options={[
     { id: "more", text: "Con abbastanza infornate impara la regola giusta", why: "Con più dati sceglie meglio la soglia, ma resta una soglia sola. La regola giusta ne ha due, e non è fra quelle che sa scrivere." },
     { id: "scale", text: "Funziona, se prima metto la temperatura su una scala comune", why: "Cambiare scala cambia i numeri, non il loro ordine. Un taglio solo resta un taglio solo." },
-    { id: "cut", text: "Non può riuscirci: con un taglio solo divide il caldo dal freddo", why: "Serve un intervallo, e lei ha una soglia sola. Il rimedio è una colonna nuova: la distanza da 215 gradi. Lì una soglia basta, perché il pane è buono quando la distanza è al massimo 15.", right: true },
+    { id: "cut", text: "Non può riuscirci: con un taglio solo divide il caldo dal freddo", right: true },
   ]}>
 In un forno il pane viene bene fra 200 e 230 gradi. Sotto resta crudo, sopra si brucia. Hai 5000 infornate con temperatura ed esito, e provi una regressione logistica sulla temperatura. Che cosa succede?
+
+  <p slot="explain">Serve un intervallo, e una regressione logistica su una misura ha una soglia sola. Il rimedio è una colonna nuova: la distanza da 215 gradi. Lì una soglia basta, perché il pane è buono quando la distanza è al massimo 15.</p>
 </Exercise>
 
 ## Basta girare i dati
@@ -248,9 +252,11 @@ I grandi confronti aiutano a decidere da dove cominciare. Nel 2014 uno studio ha
 <Exercise id="colleague" kind="choice" options={[
     { id: "wrong", text: "Il teorema è sbagliato: in pratica certi metodi vanno meglio", why: "Il teorema è dimostrato. In pratica certi metodi vanno meglio perché una sua condizione non è rispettata: i mondi non hanno tutti la stessa probabilità." },
     { id: "around", text: "La validazione incrociata aggira il teorema", why: "Anche la validazione è un metodo, e nella media su tutti i mondi non aiuta. Aiuta con i clienti perché quelli di domani somigliano a quelli di ieri." },
-    { id: "one", text: "Il teorema fa la media su tutti i mondi, e i nostri clienti vivono in uno solo", why: "In quel mondo i metodi non si equivalgono. Quale scommetta meglio lo dicono quello che sai dei clienti e la validazione.", right: true },
+    { id: "one", text: "Il teorema fa la media su tutti i mondi, e i nostri clienti vivono in uno solo", right: true },
   ]}>
 Un collega dice: «Per il teorema un metodo vale l’altro. Per la tabella dei clienti prendiamo il primo che capita». Che cosa gli rispondi?
+
+  <p slot="explain">Nel mondo dei clienti i metodi non si equivalgono. Quale scommetta meglio lo dicono quello che sai di loro e la validazione.</p>
 </Exercise>
 
 ## Il conto in poche righe
@@ -291,9 +297,11 @@ Un questionario ha 10 domande a cui si risponde sì o no, quindi si può compila
 <Exercise id="house" kind="choice" options={[
     { id: "raw", text: "Dai 5 vicini, con le colonne così come sono", why: "Il prezzo ha numeri migliaia di volte più grandi del piano, e la distanza guarderebbe quasi solo lui. Prima serve una scala comune." },
     { id: "all", text: "Da cento metodi diversi, e tengo il primo in classifica", why: "Con cento tentativi qualcuno va bene per fortuna, e il primo posto inganna. Meglio pochi metodi, scelti per scommesse diverse." },
-    { id: "few", text: "Da un riferimento semplice, una logistica e una foresta di alberi, con la stessa validazione", why: "Ogni colonna ha un senso da sola, e la tabella è piccola: qui gli alberi sono un buon punto di partenza. Il riferimento e la logistica dicono se il guadagno vale la fatica.", right: true },
+    { id: "few", text: "Da un riferimento semplice, una logistica e una foresta di alberi, con la stessa validazione", right: true },
   ]}>
 Devi prevedere se una casa si venderà entro un mese. Hai 3000 righe con prezzo, metri quadri, piano, zona e anno. Da dove cominci?
+
+  <p slot="explain">Ogni colonna ha un senso da sola, e la tabella è piccola: qui gli alberi sono un buon punto di partenza. Il riferimento e la logistica dicono se il guadagno vale la fatica.</p>
 </Exercise>
 
 ## Costi e limiti

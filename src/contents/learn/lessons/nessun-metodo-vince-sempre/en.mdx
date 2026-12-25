@@ -28,10 +28,12 @@ On the mushroom with spots and a ring, however, they contradict each other. For 
 
 <Exercise id="friend" kind="choice" options={[
     { id: "me", text: "I do, if I thought about the five known kinds", why: "The five known kinds are the same in all eight worlds. They do not say which world you are in." },
-    { id: "same", text: "Neither of us", why: "Where you get 2 right, your friend gets 1. But the worlds where you get 2 right are as many as those where you get 1. The mean is 1.5 for both.", right: true },
+    { id: "same", text: "Neither of us", right: true },
     { id: "friend", text: "My friend does, if my answers are wrong", why: "In a given world, yes. But for each world where your friend beats you there is another where you win by the same amount." },
   ]}>
 A friend always gives the opposite answer to yours, on all three kinds never seen. Which of you gets more right, on average over the eight worlds?
+
+  <p slot="explain">Where you get 2 right, your friend gets 1. But the worlds where you get 2 right are as many as those where you get 1. The mean is 1.5 for both.</p>
 </Exercise>
 
 ## Four methods, the same total
@@ -207,9 +209,11 @@ In which drawing is the right border a circle? Think of which method can trace i
 <Exercise id="oven" kind="choice" options={[
     { id: "more", text: "With enough batches it learns the right rule", why: "With more data it chooses the threshold better, but it is still a single threshold. The right rule has two, and is not among those it can write." },
     { id: "scale", text: "It works, if I first put the temperature on a common scale", why: "Changing the scale changes the numbers, not their order. A single cut is still a single cut." },
-    { id: "cut", text: "It cannot succeed: with a single cut it separates hot from cold", why: "An interval is needed, and it has a single threshold. The remedy is a new column: the distance from 215 degrees. There one threshold is enough, because the bread is good when the distance is at most 15.", right: true },
+    { id: "cut", text: "It cannot succeed: with a single cut it separates hot from cold", right: true },
   ]}>
 In an oven the bread comes out well between 200 and 230 degrees. Below that it stays raw, above it burns. You have 5,000 batches with temperature and outcome, and you try a logistic regression on the temperature. What happens?
+
+  <p slot="explain">An interval is needed, and a logistic regression on one measure has a single threshold. The remedy is a new column: the distance from 215 degrees. There one threshold is enough, because the bread is good when the distance is at most 15.</p>
 </Exercise>
 
 ## Turning the data is enough
@@ -248,9 +252,11 @@ The large comparisons help to decide where to start. In 2014 a study tried 179 m
 <Exercise id="colleague" kind="choice" options={[
     { id: "wrong", text: "The theorem is wrong: in practice some methods do better", why: "The theorem is proved. In practice some methods do better because one of its conditions is not met: the worlds do not all have the same probability." },
     { id: "around", text: "Cross-validation gets around the theorem", why: "Validation is a method too, and in the average over all worlds it does not help. It helps with customers because tomorrow’s resemble yesterday’s." },
-    { id: "one", text: "The theorem averages over all worlds, and our customers live in only one", why: "In that world methods are not all equal. Which one bets best is told by what you know about the customers and by validation.", right: true },
+    { id: "one", text: "The theorem averages over all worlds, and our customers live in only one", right: true },
   ]}>
 A colleague says: “By the theorem one method is as good as another. For the customer table let us take the first that comes to hand.” What do you answer?
+
+  <p slot="explain">In the customers’ world methods are not all equal. Which one bets best is told by what you know about them and by validation.</p>
 </Exercise>
 
 ## The count in a few lines
@@ -291,9 +297,11 @@ A questionnaire has 10 yes-or-no questions, so it can be filled in in 2¹⁰ = 1
 <Exercise id="house" kind="choice" options={[
     { id: "raw", text: "From the 5 neighbours, with the columns as they are", why: "The price has numbers thousands of times larger than the floor, and the distance would look almost only at it. A common scale is needed first." },
     { id: "all", text: "From a hundred different methods, keeping the first in the ranking", why: "With a hundred attempts some do well by luck, and first place misleads. Better a few methods, chosen for their different bets." },
-    { id: "few", text: "From a simple baseline, a logistic regression and a forest of trees, with the same validation", why: "Each column makes sense on its own, and the table is small: here trees are a good place to start. The baseline and the logistic regression tell you whether the gain is worth the effort.", right: true },
+    { id: "few", text: "From a simple baseline, a logistic regression and a forest of trees, with the same validation", right: true },
   ]}>
 You have to predict whether a house will sell within a month. You have 3,000 rows with price, square metres, floor, area and year. Where do you start?
+
+  <p slot="explain">Each column makes sense on its own, and the table is small: here trees are a good place to start. The baseline and the logistic regression tell you whether the gain is worth the effort.</p>
 </Exercise>
 
 ## Costs and limits
