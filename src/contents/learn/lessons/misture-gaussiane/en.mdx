@@ -262,7 +262,7 @@ A penguin arrives with a flipper of 150 mm, much shorter than all the others. Wh
 | --- | --- |
 | Assumptions | Each group is a Gaussian, with its own mean, widths and slant. The points are independent |
 | Goal | The highest likelihood: the bells that make it easiest to see exactly those points |
-| Time | In every round each point meets each bell, and to take the slant into account the measures are looked at in pairs: <Concept id="notazione-o">O(points × bells × measures × measures)</Concept>. For the penguins with three bells that is 342 × 3 × 2 × 2 = 4104 steps a round. Twice the points cost twice as much, twice the measures about four times as much. Then you multiply by the rounds and by the starts |
+| Time | In every round each point meets each bell, and to take the slant into account the measures are looked at in pairs: <Concept id="notazione-o">O(points × bells × measures²)</Concept>. For the penguins with three bells that is 342 × 3 × 2 × 2 = 4104 steps a round. Twice the points cost twice as much, twice the measures about four times as much. Then you multiply by the rounds and by the starts |
 | Memory | Three bells take only 17 numbers to describe. While you look for them you also need the share of each point in each bell: 342 × 3 = 1026 numbers |
 | Guarantees | The likelihood never goes down. But nothing guarantees that the top it reaches is the highest |
 | Hyperparameters | The number of bells, how much freedom to give their shapes, the smallest width, how many starts |

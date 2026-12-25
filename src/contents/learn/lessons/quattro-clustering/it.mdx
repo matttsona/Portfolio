@@ -283,7 +283,7 @@ La tabella spiega perché i tempi misurati crescono in modo così diverso. Gli e
 | K-means | A ogni giro si misura la distanza di ogni punto da ogni centro: <Concept id="notazione-o">O(punti × gruppi × misure)</Concept>. I giri sono pochi, quindi il doppio dei punti costa circa il doppio. In memoria, oltre ai dati, i centri e il gruppo di ogni punto |
 | Gerarchico | Guarda tutte le coppie di punti: O(punti × punti). Il doppio dei punti costa quattro volte tanto, e dieci volte più punti cento volte tanto. Anche la memoria cresce così, perché tiene la distanza di ogni coppia |
 | HDBSCAN | La versione che abbiamo cronometrato confronta tutte le coppie: O(punti × punti), come il gerarchico. Però non conserva le distanze: in memoria bastano pochi vicini per ogni punto |
-| Campane | A ogni giro O(punti × campane × misure × misure): con 2 misure il doppio dei conti di k-means, con 100 misure cento volte tanto. In memoria la parte di ogni punto in ogni campana |
+| Campane | A ogni giro O(punti × campane × misure²): con 2 misure il doppio dei conti di k-means, con 100 misure cento volte tanto. In memoria la parte di ogni punto in ogni campana |
 | Il confronto | 7 insiemi per 4 metodi sono 28 divisioni in gruppi. Le prove con meno punti sono altre 3 × 20 × 4 = 240. Il nostro voto corretto guarda ogni coppia, O(punti × punti): per i pinguini 58.311 |
 
 <Fragment slot="for">

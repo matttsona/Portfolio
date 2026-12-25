@@ -262,7 +262,7 @@ Arriva un pinguino con una pinna di 150 mm, molto più corta di tutte le altre. 
 | --- | --- |
 | Ipotesi | Ogni gruppo è una gaussiana, con la sua media, le sue larghezze e la sua inclinazione. I punti sono indipendenti |
 | Obiettivo | La verosimiglianza più alta: le campane con cui è più facile vedere proprio quei punti |
-| Tempo | A ogni giro ogni punto incontra ogni campana, e per tenere conto dell’inclinazione le misure si guardano a coppie: <Concept id="notazione-o">O(punti × campane × misure × misure)</Concept>. Per i pinguini con tre campane sono 342 × 3 × 2 × 2 = 4104 conti a giro. Il doppio dei punti costa il doppio, il doppio delle misure circa quattro volte tanto. Poi si moltiplica per i giri e per le partenze |
+| Tempo | A ogni giro ogni punto incontra ogni campana, e per tenere conto dell’inclinazione le misure si guardano a coppie: <Concept id="notazione-o">O(punti × campane × misure²)</Concept>. Per i pinguini con tre campane sono 342 × 3 × 2 × 2 = 4104 conti a giro. Il doppio dei punti costa il doppio, il doppio delle misure circa quattro volte tanto. Poi si moltiplica per i giri e per le partenze |
 | Memoria | Per descrivere tre campane bastano 17 numeri. Mentre le cerchi serve anche la parte di ogni punto in ogni campana: 342 × 3 = 1026 numeri |
 | Garanzie | La verosimiglianza non scende mai. Che la cima raggiunta sia la più alta, però, non è garantito |
 | Iperparametri | Il numero di campane, quanta libertà dare alle forme, la larghezza minima, quante partenze |
