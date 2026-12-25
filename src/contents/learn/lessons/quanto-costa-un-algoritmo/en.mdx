@@ -44,7 +44,7 @@ The <Concept id="logaritmo">logarithm</Concept> of 100 to base 2 is 6.64, so 6 +
 
 How long does it take? You could use a stopwatch. But the seconds change with the computer, with the language and with whatever else is running. And they hold only for the data you tried.
 
-It is better to count the operations: here an operation is turning a card, elsewhere it is a comparison or a multiplication. The count is the same on every computer, and you can do it for data you do not have yet.
+It is better to count the operations: here an operation is turning a card, elsewhere it is a comparison or a multiplication. The count is the same on every computer, and it also holds for data you do not have yet.
 
 Let us call n the amount of data. The way the count grows, as n grows, is the <Term id="complessita">complexity</Term> of the <Concept id="algoritmo">algorithm</Concept>. There is one for time, which counts the operations, and one for memory, which counts how many numbers have to be kept.
 
@@ -93,7 +93,7 @@ Counted properly, a real program may do for instance 3n² + 20n + 100 operations
 | 100 | 30,000 | 2000 | 100 | 32,100 | 93.5% |
 | 1000 | 3,000,000 | 20,000 | 100 | 3,020,100 | 99.3% |
 
-As n grows, 20n and 100 hardly count any more. They can be thrown away.
+As n grows, 20n and 100 hardly count any more: they are thrown away.
 
 The 3 goes too. It depends on what you call an operation, and a machine three times faster cancels it. The growth is not cancelled by any machine: if n doubles, n² becomes four times as much.
 
@@ -104,7 +104,7 @@ To read it, just ask what happens if the data doubles.
 - O(1): the cost does not change.
 - O(log n): about one step is added.
 - O(n): it doubles.
-- O(n log n): it a little more than doubles.
+- O(n log n): it slightly more than doubles.
 - O(n²): it becomes about four times as much.
 
 In the rest of the course you find words between the brackets. O(rows × columns) means that the cost doubles if the rows double, doubles if the columns double, and becomes four times as much if both do.
@@ -123,7 +123,7 @@ In the rest of the course you find words between the brackets. O(rows × columns
     { symbol: "from", sign: "n₀", text: "from which n on it must hold; you choose this one too" },
   ]}
 >
-  <math display="block"><mrow data-symbol="f"><mi>f</mi><mo>(</mo><mi>n</mi><mo>)</mo></mrow><mo>≤</mo><mi data-symbol="c">c</mi><mo>⋅</mo><mrow data-symbol="g"><mi>g</mi><mo>(</mo><mi>n</mi><mo>)</mo></mrow><mspace width="1em" /><mtext>for every</mtext><mspace width="0.4em" /><mi>n</mi><mo>≥</mo><mrow data-symbol="from"><msub><mi>n</mi><mn>0</mn></msub></mrow></math>
+  <math display="block"><mtable><mtr><mtd style="text-align: left"><mrow data-symbol="f"><mi>f</mi><mo>(</mo><mi>n</mi><mo>)</mo></mrow><mo>≤</mo><mi data-symbol="c">c</mi><mo>⋅</mo><mrow data-symbol="g"><mi>g</mi><mo>(</mo><mi>n</mi><mo>)</mo></mrow></mtd></mtr><mtr><mtd style="text-align: left"><mtext>for every</mtext><mspace width="0.4em" /><mi>n</mi><mo>≥</mo><mrow data-symbol="from"><msub><mi>n</mi><mn>0</mn></msub></mrow></mtd></mtr></mtable></math>
 </Formula>
 
 If you can find one pair of c and n₀ that works, the cost is O of that law. The number c absorbs the fixed numbers, n₀ sets the small cases aside.
@@ -251,7 +251,7 @@ Space can be counted too. A number with decimals usually takes 8 bytes, and a by
     { symbol: "size", sign: "8 or 4", text: "the bytes of a number, depending on the format" },
   ]}
 >
-  <math display="block"><mtext>bytes</mtext><mo>=</mo><mrow data-symbol="rows"><mtext>rows</mtext><mo>⋅</mo><mtext>columns</mtext></mrow><mo>⋅</mo><mrow data-symbol="size"><mtext>bytes per number</mtext></mrow></math>
+  <math display="block"><mtable><mtr><mtd style="text-align: left"><mtext>bytes</mtext><mo>=</mo><mrow data-symbol="rows"><mtext>rows</mtext><mo>⋅</mo><mtext>columns</mtext></mrow></mtd></mtr><mtr><mtd style="text-align: left"><mo form="infix">⋅</mo><mrow data-symbol="size"><mtext>bytes per number</mtext></mrow></mtd></mtr></mtable></math>
 </Formula>
 
 A table of 100,000 rows and 10 columns weighs 100,000 × 10 × 8 = 8,000,000 bytes, 8 MB. One MB is a million bytes, one GB a billion.
@@ -292,7 +292,7 @@ A method of the course has two costs in time. The first is learning, and you pay
 
 | Method | Learning | Answering one case |
 | --- | --- | --- |
-| <LessonTitle id="knn" /> | Nothing: it keeps the cases | O(cases × columns) |
+| <LessonTitle id="knn" /> | Nothing: it keeps the cases | O(cases × columns), if it looks at them all |
 | <LessonTitle id="naive-bayes" /> | O(cases × columns) | O(classes × columns) |
 | <LessonTitle id="regressione-lineare" /> | O(cases × columns²), with more cases than columns | O(columns) |
 | <LessonTitle id="regressione-logistica" /> | O(cases × columns) at every pass | O(columns) |
@@ -316,14 +316,14 @@ The points are the times measured. The dashed line is the time expected by the l
 <Exercise id="all" kind="goal" demo="legge" goal="all">
 Find the law of all four programs.
 
-  <p slot="explain">A grows as n, B as n², C as log₂ n, D as n log₂ n. Between A and D the difference is subtle: with 16 times the data the time should become 16 or 20.8 times as long. That is why it takes many doublings and repeated measurements.</p>
+  <p slot="explain">A grows as n, B as n², C as log₂ n, D as n log₂ n. Between A and D the difference is subtle: with 16 times the data the time should become 16 or 20.8 times as long.</p>
 </Exercise>
 
 <Deepen title="Why program C grows more than expected">
 
-From 1000 to 16,000 items the law log₂ n expects 1.4 times the time, and we measured 1.9. The count of the looks is right. What changes is the cost of a look: a long list does not fit in the small, fast memory next to the processor, and reading from the large one takes longer.
+From 1000 to 16,000 items the law log₂ n expects 1.4 times the time, and we measured 1.9. The looks are as many as expected, but each one costs more: a long list does not fit in the small, fast memory next to the processor, and reading from the large one takes longer.
 
-We ran a control, from 1000 to about a million numbers. The law expects 2 times. If the numbers are read from a list, the time goes from 120 to 1058 ns, 8.8 times. If they are worked out on the spot instead, with nothing to read, it goes from 513 to 1035 ns: 2 times, as expected.
+A control, from 1000 to about a million numbers. The law expects 2 times. If the numbers are read from a list, the time goes from 120 to 1058 ns, 8.8 times. If they are worked out on the spot instead, with nothing to read, it goes from 513 to 1035 ns: 2 times, as expected.
 
 </Deepen>
 
@@ -358,7 +358,7 @@ You have a million numbers in no order and you are looking for one, only once. I
 
 - You do it before writing the program, and it holds on any computer.
 - It says at once which methods will not stand up when the data grows.
-- It works for time and for memory.
+- It works for memory too.
 
 </Fragment>
 <Fragment slot="against">

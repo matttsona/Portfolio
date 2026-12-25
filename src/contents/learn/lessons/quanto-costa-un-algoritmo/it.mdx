@@ -44,7 +44,7 @@ Il <Concept id="logaritmo">logaritmo</Concept> di 100 in base 2 è 6,64, quindi 
 
 Quanto tempo ci mette? Potresti usare un cronometro. Ma i secondi cambiano con il computer, con il linguaggio e con gli altri programmi aperti. E valgono solo per i dati che hai provato.
 
-Conviene contare le operazioni: qui un’operazione è girare una carta, altrove è un confronto o una moltiplicazione. Il conto è lo stesso su tutti i computer, e si può fare anche per dati che non hai ancora.
+Conviene contare le operazioni: qui un’operazione è girare una carta, altrove è un confronto o una moltiplicazione. Il conto è lo stesso su tutti i computer, e vale anche per dati che non hai ancora.
 
 Chiamiamo n la quantità di dati. Il modo in cui il conto cresce, quando cresce n, è la <Term id="complessita">complessità</Term> dell’<Concept id="algoritmo">algoritmo</Concept>. C’è quella in tempo, che conta le operazioni, e quella in memoria, che conta quanti numeri bisogna tenere.
 
@@ -93,13 +93,13 @@ Contando bene, un programma vero può fare per esempio 3n² + 20n + 100 operazio
 | 100 | 30.000 | 2000 | 100 | 32.100 | 93,5% |
 | 1000 | 3.000.000 | 20.000 | 100 | 3.020.100 | 99,3% |
 
-Quando n cresce, 20n e 100 non contano quasi più. Si possono buttare.
+Quando n cresce, 20n e 100 non contano quasi più: si buttano.
 
 Si butta anche il 3. Dipende da che cosa chiami operazione, e una macchina tre volte più veloce lo cancella. La crescita invece non la cancella nessuna macchina: se n raddoppia, n² diventa quattro volte tanto.
 
 Quello che resta si scrive O(n²) e si legge «o grande di n al quadrato». È la <Term id="notazione-o">notazione O</Term>: dice come cresce un costo, al massimo, quando i dati diventano tanti, senza i pezzi piccoli e senza i numeri fissi. Anche la base del logaritmo sparisce, perché cambiarla moltiplica per un numero fisso: log₂ n è sempre 3,32 volte log₁₀ n.
 
-Per leggerla basta chiedersi che cosa succede se i dati raddoppiano.
+Per leggerla, chiediti che cosa succede se i dati raddoppiano.
 
 - O(1): il costo non cambia.
 - O(log n): si aggiunge circa un passo.
@@ -123,7 +123,7 @@ Nel resto del corso fra le parentesi trovi parole. O(righe × colonne) vuol dire
     { symbol: "from", sign: "n₀", text: "da quale n in poi deve valere; anche questo lo scegli tu" },
   ]}
 >
-  <math display="block"><mrow data-symbol="f"><mi>f</mi><mo>(</mo><mi>n</mi><mo>)</mo></mrow><mo>≤</mo><mi data-symbol="c">c</mi><mo>⋅</mo><mrow data-symbol="g"><mi>g</mi><mo>(</mo><mi>n</mi><mo>)</mo></mrow><mspace width="1em" /><mtext>per ogni</mtext><mspace width="0.4em" /><mi>n</mi><mo>≥</mo><mrow data-symbol="from"><msub><mi>n</mi><mn>0</mn></msub></mrow></math>
+  <math display="block"><mtable><mtr><mtd style="text-align: left"><mrow data-symbol="f"><mi>f</mi><mo>(</mo><mi>n</mi><mo>)</mo></mrow><mo>≤</mo><mi data-symbol="c">c</mi><mo>⋅</mo><mrow data-symbol="g"><mi>g</mi><mo>(</mo><mi>n</mi><mo>)</mo></mrow></mtd></mtr><mtr><mtd style="text-align: left"><mtext>per ogni</mtext><mspace width="0.4em" /><mi>n</mi><mo>≥</mo><mrow data-symbol="from"><msub><mi>n</mi><mn>0</mn></msub></mrow></mtd></mtr></mtable></math>
 </Formula>
 
 Se riesci a trovare una coppia c e n₀ che funziona, il costo è O di quella legge. Il numero c assorbe i numeri fissi, n₀ mette da parte i casi piccoli.
@@ -251,7 +251,7 @@ Anche lo spazio si conta. Un numero con la virgola occupa di solito 8 byte, e un
     { symbol: "size", sign: "8 oppure 4", text: "i byte di un numero, secondo il formato" },
   ]}
 >
-  <math display="block"><mtext>byte</mtext><mo>=</mo><mrow data-symbol="rows"><mtext>righe</mtext><mo>⋅</mo><mtext>colonne</mtext></mrow><mo>⋅</mo><mrow data-symbol="size"><mtext>byte per numero</mtext></mrow></math>
+  <math display="block"><mtable><mtr><mtd style="text-align: left"><mtext>byte</mtext><mo>=</mo><mrow data-symbol="rows"><mtext>righe</mtext><mo>⋅</mo><mtext>colonne</mtext></mrow></mtd></mtr><mtr><mtd style="text-align: left"><mo form="infix">⋅</mo><mrow data-symbol="size"><mtext>byte per numero</mtext></mrow></mtd></mtr></mtable></math>
 </Formula>
 
 Una tabella di 100.000 righe e 10 colonne pesa 100.000 × 10 × 8 = 8.000.000 di byte, 8 MB. Un MB è un milione di byte, un GB un miliardo.
@@ -292,7 +292,7 @@ Un metodo del corso ha due costi in tempo. Il primo è imparare, e si paga ogni 
 
 | Metodo | Imparare | Rispondere a un caso |
 | --- | --- | --- |
-| <LessonTitle id="knn" /> | Niente: tiene i casi | O(casi × colonne) |
+| <LessonTitle id="knn" /> | Niente: tiene i casi | O(casi × colonne), se li guarda tutti |
 | <LessonTitle id="naive-bayes" /> | O(casi × colonne) | O(classi × colonne) |
 | <LessonTitle id="regressione-lineare" /> | O(casi × colonne²), con più casi che colonne | O(colonne) |
 | <LessonTitle id="regressione-logistica" /> | O(casi × colonne) a ogni passata | O(colonne) |
@@ -316,14 +316,14 @@ I punti sono i tempi misurati. La linea tratteggiata è il tempo previsto dalla 
 <Exercise id="all" kind="goal" demo="legge" goal="all">
 Trova la legge di tutti e quattro i programmi.
 
-  <p slot="explain">A cresce come n, B come n², C come log₂ n, D come n log₂ n. Fra A e D la differenza è sottile: con dati 16 volte tanti il tempo dovrebbe diventare 16 o 20,8 volte. Per questo servono tanti raddoppi e misure ripetute.</p>
+  <p slot="explain">A cresce come n, B come n², C come log₂ n, D come n log₂ n. Fra A e D la differenza è sottile: con dati 16 volte tanti il tempo dovrebbe diventare 16 o 20,8 volte.</p>
 </Exercise>
 
 <Deepen title="Perché il programma C cresce più del previsto">
 
-Da 1000 a 16.000 dati la legge log₂ n prevede 1,4 volte il tempo, e noi ne abbiamo misurate 1,9. Il conto degli sguardi è giusto. A cambiare è il costo di uno sguardo: un elenco lungo non sta nella memoria piccola e veloce vicina al processore, e leggere da quella grande richiede più tempo.
+Da 1000 a 16.000 dati la legge log₂ n prevede 1,4 volte il tempo, e noi ne abbiamo misurate 1,9. Gli sguardi sono quelli previsti, ma ognuno costa di più: un elenco lungo non sta nella memoria piccola e veloce vicina al processore, e leggere da quella grande richiede più tempo.
 
-Abbiamo fatto una prova di controllo, da 1000 a circa un milione di numeri. La legge prevede 2 volte. Se i numeri si leggono da un elenco, il tempo passa da 120 a 1058 ns, 8,8 volte. Se invece si calcolano al momento, senza niente da leggere, passa da 513 a 1035 ns: 2 volte, come previsto.
+Una prova di controllo, da 1000 a circa un milione di numeri. La legge prevede 2 volte. Se i numeri si leggono da un elenco, il tempo passa da 120 a 1058 ns, 8,8 volte. Se invece si calcolano al momento, senza niente da leggere, passa da 513 a 1035 ns: 2 volte, come previsto.
 
 </Deepen>
 
@@ -358,7 +358,7 @@ Hai un milione di numeri in disordine e ne cerchi uno, una volta sola. Conviene 
 
 - Si fa prima di scrivere il programma, e vale su qualunque computer.
 - Dice subito quali metodi non reggeranno quando i dati cresceranno.
-- Vale per il tempo e per la memoria.
+- Vale anche per la memoria.
 
 </Fragment>
 <Fragment slot="against">
@@ -381,7 +381,7 @@ Hai un milione di numeri in disordine e ne cerchi uno, una volta sola. Conviene 
 
 <InPractice checked="2026-12-24">
 
-<Library name="On the computational complexity of algorithms" url="https://doi.org/10.1090/S0002-9947-1965-0170805-7" kind="founding" task="Mettere i problemi in classi, secondo quanto cresce il tempo per risolverli. Juris Hartmanis e Richard Stearns, 1965.">
+<Library name="On the computational complexity of algorithms" url="https://doi.org/10.1090/S0002-9947-1965-0170805-7" kind="founding" task="Classi di problemi, secondo come cresce il tempo per risolverli. Juris Hartmanis e Richard Stearns, 1965.">
 
 Dimostra perché i numeri fissi si possono buttare: le classi non cambiano con la velocità dei componenti della macchina.
 
