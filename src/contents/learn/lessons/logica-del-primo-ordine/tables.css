@@ -1,0 +1,12 @@
+/* A formula stays on one line: not the longest ones, wider than a phone. */
+html:has([data-demo^="logica-del-primo-ordine/"]) .chapter .body :is(p, li, th, td) code:not(pre *, .demo *, .long *) {
+  white-space: nowrap;
+}
+@media (max-width: 374.98px) {
+  html:has([data-demo^="logica-del-primo-ordine/"]) .chapter .body table:not(.sheet *, .demo *) {
+    font-size: 0.875rem;
+  }
+  html:has([data-demo^="logica-del-primo-ordine/"]) .chapter .body :is(th, td):not(.sheet *, .demo *) {
+    padding: 0.25rem;
+  }
+}

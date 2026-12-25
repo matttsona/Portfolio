@@ -7,10 +7,104 @@ short:
 summary:
   it: "Parlare di «tutti» e di «almeno uno», e far dimostrare un teorema a una macchina con una regola sola."
   en: "Talking about “all” and “at least one”, and having a machine prove a theorem with a single rule."
-status: planned
+status: draft
+version: 1
+minutes: 40
 explains:
   - quantificatore
   - risoluzione
   - indecidibilita
+terms:
+  mondo:
+    name:
+      it: "Mondo"
+      en: "World"
+    definition:
+      it: "Le cose di cui si parla, almeno una, e per ogni predicato quali cose lo rendono vero. I manuali lo chiamano interpretazione."
+      en: "The things being talked about, at least one, and for each predicate the things that make it true. Textbooks call it an interpretation."
+  funzione-di-skolem:
+    name:
+      it: "Funzione di Skolem"
+      en: "Skolem function"
+    definition:
+      it: "Il nome dato a ciò che esiste, quando dipende da altro: f(x) è la cosa promessa a x. Se non dipende da niente è una costante."
+      en: "The name given to what exists, when it depends on something else: f(x) is the thing promised to x. If it depends on nothing it is a constant."
+  clausola-vuota:
+    name:
+      it: "Clausola vuota"
+      en: "Empty clause"
+    definition:
+      it: "La clausola senza letterali: niente può renderla vera. Quando esce, le clausole di partenza si contraddicono."
+      en: "The clause with no literals: nothing can make it true. When it comes out, the clauses we started from contradict one another."
 needs:
   - logica-proposizionale
+sources:
+  - title: "Symbolic Logic, Part I (Carroll, 1897)"
+    url: https://www.gutenberg.org/ebooks/28696
+    kind: book
+    checked: 2026-12-25
+  - title: "The Emergence of First-Order Logic (Stanford Encyclopedia of Philosophy)"
+    url: https://plato.stanford.edu/entries/logic-firstorder-emergence/
+    kind: docs
+    checked: 2026-12-25
+  - title: "Die Vollständigkeit der Axiome des logischen Funktionenkalküls (Gödel, 1930)"
+    url: https://doi.org/10.1007/BF01696781
+    kind: paper
+    checked: 2026-12-25
+  - title: "Kurt Gödel (Stanford Encyclopedia of Philosophy)"
+    url: https://plato.stanford.edu/entries/goedel/
+    kind: docs
+    checked: 2026-12-25
+  - title: "A note on the Entscheidungsproblem (Church, 1936)"
+    url: https://doi.org/10.2307/2269326
+    kind: paper
+    checked: 2026-12-25
+  - title: "On Computable Numbers, with an Application to the Entscheidungsproblem (Turing, 1937)"
+    url: https://doi.org/10.1112/plms/s2-42.1.230
+    kind: paper
+    checked: 2026-12-25
+  - title: "The Church-Turing Thesis (Stanford Encyclopedia of Philosophy)"
+    url: https://plato.stanford.edu/entries/church-turing/
+    kind: docs
+    checked: 2026-12-25
+  - title: "A Machine-Oriented Logic Based on the Resolution Principle (Robinson, 1965)"
+    url: https://doi.org/10.1145/321250.321253
+    kind: paper
+    checked: 2026-12-25
+  - title: "Lectures on Jacques Herbrand as a Logician (Wirth, Siekmann, Benzmüller, Autexier, 2009)"
+    url: https://arxiv.org/abs/0902.4682
+    kind: paper
+    checked: 2026-12-25
+  - title: "Automated Reasoning (Stanford Encyclopedia of Philosophy)"
+    url: https://plato.stanford.edu/entries/reasoning-automated/
+    kind: docs
+    checked: 2026-12-25
+  - title: "Solution of the Robbins Problem (McCune, 1997)"
+    url: https://doi.org/10.1023/A:1005843212881
+    kind: paper
+    checked: 2026-12-25
+  - title: "Robbins Algebras Are Boolean (McCune, 1996)"
+    url: https://www.cs.unm.edu/~mccune/papers/robbins/
+    kind: docs
+    checked: 2026-12-25
+  - title: "The CADE ATP System Competition, CASC-J13 (2026)"
+    url: https://tptp.org/CASC/J13/
+    kind: docs
+    checked: 2026-12-25
+  - title: "Vampire"
+    url: https://vprover.github.io/
+    kind: docs
+    checked: 2026-12-25
+  - title: "z3-solver, Python package index"
+    url: https://pypi.org/project/z3-solver/
+    kind: docs
+    checked: 2026-12-25
+  - title: "Dafny Reference Manual"
+    url: https://dafny.org/latest/DafnyRef/DafnyRef
+    kind: docs
+    checked: 2026-12-25
+  - title: "A User’s Guide to Sledgehammer for Isabelle/HOL"
+    url: https://isabelle.in.tum.de/dist/doc/sledgehammer.pdf
+    kind: docs
+    checked: 2026-12-25
+checked: 2026-12-25
