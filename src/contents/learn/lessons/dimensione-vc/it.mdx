@@ -2,7 +2,7 @@ import model from "./model.ts?raw";
 
 Una soglia può cadere su qualunque numero: le regole possibili sono infinite. In <LessonTitle id="imparare-dagli-esempi" /> però ogni regola in più aveva un prezzo. Come si fa a imparare, se le regole fra cui scegliere non finiscono mai?
 
-La risposta è che su pochi punti quasi tutte quelle regole dicono la stessa cosa. Qui impari a contare le risposte davvero diverse, e a usare quel conto per capire quanti esempi servono.
+La risposta è che, su pochi punti, moltissime di quelle regole danno le stesse risposte. Qui impari a contare le risposte davvero diverse, e a usare quel conto per capire quanti esempi servono.
 
 ## Prova a mano
 
@@ -47,7 +47,7 @@ La soglia scorre da sinistra a destra, e sotto si scrive una riga per ogni color
 
 Con un verso le colorazioni sono 6 su 32: una per ogni spazio fra due punti, più i due estremi. Con n punti sono n + 1. Con due versi sono 10, cioè 2n.
 
-Il codice della demo è questo. Cambia i punti, e guarda che conta quanti sono, non dove stanno.
+Il codice della demo è questo. Cambia i punti: il numero di colorazioni dipende da quanti sono, non da dove stanno.
 
 <CodePanel
   demo="conta" title="I punti" source={model} region="points"
@@ -151,7 +151,7 @@ Guarda il punto x = 1/2ⁱ. Il prodotto kx è una somma, e ogni punto vuoto ci m
 - Il punto stesso, se dev’essere vuoto, dà 1. La parte intera passa da pari a dispari.
 - I punti più lontani danno al massimo 1/2 + 1/4 + …, e l’1 di partenza dà 1/2ⁱ. Insieme non arrivano a 1, quindi non toccano la parte intera.
 
-Resta solo la risposta voluta per quel punto. Nei libri si usano i punti 0,1, 0,01, 0,001… con una regola simile: l’esempio è di Levin e Denker. Con quattro punti a distanze uguali, invece, l’onda non riesce mai. Ma basta un gruppo che funziona, come per la retta.
+Resta solo la risposta voluta per quel punto. Nei libri si usano i punti 0,1, 0,01, 0,001… con una regola simile: l’esempio è di Levin e Denker. Con i punti 1, 2, 3 e 4, invece, nessun k dà pieno, pieno, vuoto, pieno. Non importa: basta un gruppo che funziona, come per la retta.
 
 </Deepen>
 
@@ -328,7 +328,7 @@ Un modello ha 3 parametri, un altro ne ha 300. Quale ha la dimensione VC più gr
 </Fragment>
 <Fragment slot="against">
 
-- È larghissima: con dimensione 3 e 1000 esempi il prezzo è 45 punti.
+- Il prezzo che ne esce è molto alto: 45 punti, con dimensione 3 e 1000 esempi.
 - Per i modelli complicati, come le reti neurali, si conoscono solo limiti dall’alto e dal basso.
 - Guarda solo il tipo di modello: non i dati, e nemmeno il modo di addestrarlo.
 

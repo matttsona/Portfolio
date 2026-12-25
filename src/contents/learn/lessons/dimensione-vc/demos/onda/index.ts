@@ -51,5 +51,4 @@ export default defineDemo({
     const { k, found } = store.get(), said = t("say", { k, colouring: inWords(waveColouring(k), locale, NAMES), found: found.length, all: ALL.length });
     return found.length === ALL.length ? `${said} ${t("all")}` : said;
   },
-  goals: { wave: ({ k }) => waveColouring(k) === "0110" },
 });

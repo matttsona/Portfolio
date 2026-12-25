@@ -2,7 +2,7 @@ import model from "./model.ts?raw";
 
 A threshold can fall on any number: the possible rules are infinite. Yet in <LessonTitle id="imparare-dagli-esempi" /> every extra rule had a price. How can anything be learnt, if the rules to choose from never end?
 
-The answer is that on a few points almost all of those rules say the same thing. Here you learn to count the answers that really differ, and to use that count to see how many examples are needed.
+The answer is that, on a few points, a great many of those rules give the same answers. Here you learn to count the answers that really differ, and to use that count to see how many examples are needed.
 
 ## Try it by hand
 
@@ -47,7 +47,7 @@ The threshold slides from left to right, and below it a row is written for each 
 
 One way gives 6 colourings out of 32: one for each gap between two points, plus the two ends. With n points they are n + 1. Two ways give 10, that is 2n.
 
-This is the code of the demo. Change the points, and see that what counts is how many there are, not where they stand.
+This is the code of the demo. Change the points: the number of colourings depends on how many there are, not on where they stand.
 
 <CodePanel
   demo="conta" title="The points" source={model} region="points"
@@ -151,7 +151,7 @@ Look at the point x = 1/2ⁱ. The product kx is a sum, and each empty point puts
 - The point itself, if it is to be empty, gives 1. The whole part goes from even to odd.
 - The points further away give at most 1/2 + 1/4 + …, and the 1 we started from gives 1/2ⁱ. Together they do not reach 1, so they do not touch the whole part.
 
-All that is left is the answer wanted for that point. Books use the points 0.1, 0.01, 0.001… with a similar rule: the example is due to Levin and Denker. With four points at equal distances, on the other hand, the wave never manages. But one group that works is enough, as it was for the line.
+All that is left is the answer wanted for that point. Books use the points 0.1, 0.01, 0.001… with a similar rule: the example is due to Levin and Denker. With the points 1, 2, 3 and 4, on the other hand, no k gives full, full, empty, full. That does not matter: one group that works is enough, as it was for the line.
 
 </Deepen>
 
@@ -328,7 +328,7 @@ One model has 3 parameters, another has 300. Which has the larger VC dimension?
 </Fragment>
 <Fragment slot="against">
 
-- It is very loose: with dimension 3 and 1000 examples the price is 45 points.
+- The price it gives is very high: 45 points, with dimension 3 and 1000 examples.
 - For complicated models, such as neural networks, only upper and lower limits are known.
 - It looks only at the kind of model: not at the data, nor at the way it is trained.
 
