@@ -105,10 +105,10 @@ test("the demos, and the exercises that ask for them", async ({ page }) => {
   await expect(say(demo)).toContainText("errore visto 0%, errore vero 8,8%");
   await expect(say(demo)).toContainText("La promessa: non più di 6,3. Non è mantenuta.");
   demo = await ready(page, "giorni");
-  await expect(say(demo)).toHaveText("Dal 1 dicembre al 30 dicembre la regola sbaglia 30 giorni su 30: 100%. In tutto l’anno 33%.");
+  await expect(say(demo)).toHaveText("Primo giorno 1° dicembre, ultimo 30 dicembre. Giorni sbagliati: 30 su 30, 100%. In tutto l’anno 33%.");
   await goal("perfect", () => slide(demo.getByRole("slider").first(), 170));
   await demo.locator("label", { hasText: "a sorte" }).click();
-  await expect(say(demo)).toHaveText("In 30 giorni presi a sorte la regola sbaglia 10 volte: 33%. In tutto l’anno 33%.");
+  await expect(say(demo)).toHaveText("Trenta giorni presi a sorte. Giorni sbagliati: 10 su 30, 33%. In tutto l’anno 33%.");
 });
 
 test("what is drawn can be dragged: the edge of the misleading samples, the thirty days", async ({ page, isMobile }) => {
@@ -131,7 +131,7 @@ test("what is drawn can be dragged: the edge of the misleading samples, the thir
   await canvas.scrollIntoViewIfNeeded();
   // The band starts on the first day of the first row: six rows down it is in June.
   await drag(canvas, [45, 10], [45, 100]);
-  await expect(say(demo)).toContainText("Dal 1 giugno");
+  await expect(say(demo)).toContainText("Primo giorno 1° giugno");
 });
 
 test("the other exercises, wrong and right", async ({ page }) => {

@@ -12,6 +12,11 @@ type State = { way: string; first: number; lot: number };
 const LAST = RUNNING.length - WINDOW, LOTS = 1000, ALL = 100 * wrongShare(RUNNING), ALLOWED = 100 * margin(WINDOW, 1, 0.05);
 const daysOf = ({ way, first, lot }: State) => (way === "row" ? inARow(first) : atRandom(lot));
 const dateOf = (day: number) => new Date(Date.parse(FIRST_DAY) + day * 86_400_000);
+/** The date in words: the day first in English too, and the first of the month as Italian writes it. */
+const written = (locale: string, month: "short" | "long") => {
+  const format = new Intl.DateTimeFormat(locale === "it" ? "it" : "en-GB", { day: "numeric", month, timeZone: "UTC" });
+  return (day: number) => format.format(dateOf(day)).replace(/^1 /, locale === "it" ? "1° " : "1 ");
+};
 /** Its place on the calendar: a row for each month, December 2017 at the top. */
 const placeOf = (day: number) => {
   const date = dateOf(day);
@@ -36,15 +41,15 @@ export default defineDemo({
   text: {
     it: {
       way: "30 giorni", row: "di fila", lots: "a sorte", first: "Primo giorno", lot: "Sorteggio", wrong: "la regola sbaglia", right: "indovina", x: "giorni sbagliati su 30, %", y: "gruppi di 30 giorni, %", band: "dove la promessa li aspetta",
-      row30: "Dal {from} al {to} la regola sbaglia {wrong} giorni su 30: {share}%.", lot30: "In 30 giorni presi a sorte la regola sbaglia {wrong} volte: {share}%.", say: "In tutto l’anno {all}%.",
+      row30: "Primo giorno {from}, ultimo {to}. Giorni sbagliati: {wrong} su 30, {share}%.", lot30: "Trenta giorni presi a sorte. Giorni sbagliati: {wrong} su 30, {share}%.", say: "In tutto l’anno {all}%.",
     },
     en: {
       way: "30 days", row: "in a row", lots: "by lot", first: "First day", lot: "Draw", wrong: "the rule is wrong", right: "it is right", x: "days wrong out of 30, %", y: "groups of 30 days, %", band: "where the promise expects them",
-      row30: "From {from} to {to} the rule is wrong on {wrong} days out of 30: {share}%.", lot30: "On 30 days taken by lot the rule is wrong {wrong} times: {share}%.", say: "Over the whole year {all}%.",
+      row30: "First day {from}, last {to}. Days wrong: {wrong} out of 30, {share}%.", lot30: "Thirty days taken by lot. Days wrong: {wrong} out of 30, {share}%.", say: "Over the whole year {all}%.",
     },
   },
   mount(root, context) {
-    const { store, t, locale } = context, month = new Intl.DateTimeFormat(locale, { month: "short", timeZone: "UTC" }), day = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", timeZone: "UTC" });
+    const { store, t, locale } = context, month = new Intl.DateTimeFormat(locale, { month: "short", timeZone: "UTC" }), day = written(locale, "short");
     const calendar = createCanvas(context, {
       x: { min: 0.5, max: 31.5, step: 0 }, y: { min: 0, max: 12, step: 0 }, padding: { top: 2, right: 0, bottom: 2, left: 32 }, height: (width) => 12 * Math.max(10, Math.min(15, (width - 32) / 31)) + 4,
       paint(plot) {
@@ -82,7 +87,7 @@ export default defineDemo({
       },
     });
     const choice = createChoice(context, "way", { label: t("way"), options: [{ value: "row", text: t("row") }, { value: "lot", text: t("lots") }] });
-    const first = createSlider(context, "first", { label: t("first"), min: 0, max: LAST, show: (i) => day.format(dateOf(RUNNING[i])) }), lot = createSlider(context, "lot", { label: t("lot"), min: 1, max: 20 });
+    const first = createSlider(context, "first", { label: t("first"), min: 0, max: LAST, show: (i) => day(RUNNING[i]) }), lot = createSlider(context, "lot", { label: t("lot"), min: 1, max: 20 });
     root.append(choice.element, first.element, lot.element, createKey([{ mark: "disc", text: t("wrong"), strong: true }, { mark: "ring", text: t("right") }]), calendar.canvas, canvas, createKey([{ mark: "shade", text: t("band"), strong: true }]));
     return () => {
       const { way } = store.get();
@@ -94,9 +99,9 @@ export default defineDemo({
     };
   },
   say({ store, t, number, locale }) {
-    const state = store.get(), days = daysOf(state), date = new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", timeZone: "UTC" });
+    const state = store.get(), days = daysOf(state), date = written(locale, "long");
     const values = { wrong: days.filter(isWrong).length, share: number(100 * wrongShare(days), 0) };
-    const said = state.way === "row" ? t("row30", { ...values, from: date.format(dateOf(days[0])), to: date.format(dateOf(days.at(-1)!)) }) : t("lot30", values);
+    const said = state.way === "row" ? t("row30", { ...values, from: date(days[0]), to: date(days.at(-1)!) }) : t("lot30", values);
     return `${said} ${t("say", { all: number(ALL, 0) })}`;
   },
   goals: { perfect: (state) => state.way === "row" && wrongShare(daysOf(state)) === 0 },
