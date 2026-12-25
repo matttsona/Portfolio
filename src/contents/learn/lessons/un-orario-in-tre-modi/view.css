@@ -282,6 +282,9 @@
     overflow: hidden;
     clip-path: inset(50%);
   }
+  .demo[data-demo] .stage[data-demo-stage] .repair-draw {
+    margin-top: 0.25rem;
+  }
   .demo[data-demo] .stage[data-demo-stage] .repair-draw > span {
     flex: none;
   }

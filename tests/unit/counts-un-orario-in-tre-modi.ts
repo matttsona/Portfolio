@@ -1,5 +1,5 @@
 // The counts of the lesson "Un orario in tre modi" that take too long for a unit test. Run it after a change of its model.ts
-// or samples.ts, or of the three engines in the kit: node tests/unit/counts-un-orario-in-tre-modi.ts (about half an hour).
+// or samples.ts, or of the three engines in the kit: node tests/unit/counts-un-orario-in-tre-modi.ts (about twelve minutes).
 // It writes the JSON beside it, and prints how long each way took.
 import { writeFileSync } from "node:fs";
 import { resolve } from "node:path";
