@@ -330,7 +330,7 @@ Un modello prevede il consumo elettrico di domani. Sui dati di tre anni, senza g
 | Ipotesi | Si sa come sono nati i dati: chi li ha raccolti, quando, scegliendo chi |
 | Obiettivo | Un errore misurato che assomigli a quello che si avrà usando il modello |
 | Tempo | Scegliere le colonne in ogni giro: <Concept id="notazione-o">O(giri × righe × colonne)</Concept> per leggerle. Qui 5 × 40 × 2000 = 400.000 numeri, contro 100.000 per la scelta fatta una volta. Poi vanno messe in fila: O(giri × colonne × log colonne), al massimo circa 2000 × 11 = 22.000 confronti a giro, qui ne bastano 19.000 |
-| Memoria | La tabella: O(righe × colonne), cioè 50 × 2000 = 100.000 numeri, 800 kB a 8 byte l’uno. |
+| Memoria | La tabella: O(righe × colonne), cioè 50 × 2000 = 100.000 numeri, 800 kB a 8 byte l’uno |
 | Garanzie | Nessuna sul bias di raccolta. Se le righe di test vengono dalla <Concept id="dati-iid">stessa fonte</Concept> dei casi futuri, e nessuna scelta le ha guardate, l’errore misurato è giusto in media |
 
 <Fragment slot="for">
