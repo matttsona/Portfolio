@@ -312,7 +312,7 @@ One model has 3 parameters, another has 300. Which has the larger VC dimension?
 
 | Item | VC dimension |
 | --- | --- |
-| Assumptions | <Concept id="dati-iid">Independent examples from the same source</Concept>, with two possible answers |
+| Assumptions | Two possible answers, and <Concept id="dati-iid">independent examples from the same source</Concept> |
 | Objective | Counting the colourings, to limit the distance between the error seen and the true one |
 | Time | Trying whether n points are shattered: 2ⁿ colourings, <Concept id="notazione-o">O(2<sup>points</sup>)</Concept> trials. With 20 points they are 1,048,576. Finding the line with the fewest errors, by trying every pair of points: O(examples³). With the 100 penguins it is almost 2 million checks |
 | Memory | The list of colourings: O(colourings × points). For the line, on 100 points, it is 9902 rows of 100 digits |
