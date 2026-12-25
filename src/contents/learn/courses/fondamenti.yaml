@@ -29,8 +29,8 @@ intro:
         it: "«Preciso al 99%». Su quali dati? E quanto farebbe chi risponde sempre allo stesso modo?"
         en: "“99% accurate”. On which data? And how well would someone do by always giving the same answer?"
   path:
-    it: "Sedici lezioni, quattro domande. Tornano in tutti gli altri corsi."
-    en: "Sixteen lessons, four questions. They come back in all the other courses."
+    it: "Diciassette lezioni, quattro domande. Tornano in tutti gli altri corsi."
+    en: "Seventeen lessons, four questions. They come back in all the other courses."
   groups:
     - title: { it: "Che cosa vuol dire imparare?", en: "What does learning mean?" }
       text:

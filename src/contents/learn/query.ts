@@ -8,12 +8,11 @@ import type { LessonId } from "./schema";
 /** Drafts are shown in development and in the test build, never in production. */
 const drafts = import.meta.env.DEV || import.meta.env.MODE === "test";
 
+/** Once: a lesson asks for it at every word it links. (In development too: when a file of the course changes, Astro runs this module again.) */
 let built: Promise<Catalogue> | undefined;
 
 /** Throws a LearnError that lists every mistake in the course. */
 export function getCatalogue(): Promise<Catalogue> {
-  // In development the files change while the server runs.
-  if (import.meta.env.DEV) return read();
   return (built ??= read());
 }
 

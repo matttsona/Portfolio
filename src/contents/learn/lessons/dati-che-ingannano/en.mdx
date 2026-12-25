@@ -330,7 +330,7 @@ A model predicts tomorrow’s electricity consumption. On three years of data, n
 | Assumptions | It is known how the data were born: who collected them, when, choosing whom |
 | Goal | A measured error that resembles the one the model will make in use |
 | Time | Choosing the columns in every round: <Concept id="notazione-o">O(rounds × rows × columns)</Concept> to read them. Here 5 × 40 × 2000 = 400,000 numbers, against 100,000 choosing once. Then they are put in order: O(rounds × columns × log columns), at most about 2000 × 11 = 22,000 comparisons a round; here 19,000 are enough |
-| Memory | The table: O(rows × columns), that is 50 × 2000 = 100,000 numbers, 800 kB at 8 bytes each. |
+| Memory | The table: O(rows × columns), that is 50 × 2000 = 100,000 numbers, 800 kB at 8 bytes each |
 | Guarantees | None on the bias of the collection. If the test rows come from the <Concept id="dati-iid">same source</Concept> as the future cases, and no choice has looked at them, the measured error is right on average |
 
 <Fragment slot="for">
