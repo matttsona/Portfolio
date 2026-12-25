@@ -1,0 +1,7 @@
+name:
+  it: "Conseguenza logica"
+  en: "Logical consequence"
+reminder:
+  it: "Una frase segue da altre se è vera in tutti i casi in cui le altre sono vere."
+  en: "A sentence follows from others if it is true in every case in which the others are true."
+home: logica-proposizionale

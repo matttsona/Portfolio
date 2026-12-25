@@ -1,6 +1,9 @@
 title:
   it: L’albero decisionale
   en: The decision tree
+short:
+  it: Albero decisionale
+  en: Decision tree
 summary:
   it: Tante domande in fila, ognuna con la sua soglia, scelte dai dati.
   en: Many questions in a row, each with its own threshold, chosen by the data.

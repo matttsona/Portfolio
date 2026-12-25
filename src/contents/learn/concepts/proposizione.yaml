@@ -1,0 +1,7 @@
+name:
+  it: "Proposizione"
+  en: "Proposition"
+reminder:
+  it: "Una frase che può essere solo vera o falsa."
+  en: "A sentence that can only be true or false."
+home: logica-proposizionale

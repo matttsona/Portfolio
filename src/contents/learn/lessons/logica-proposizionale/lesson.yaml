@@ -1,0 +1,20 @@
+title:
+  it: "Logica proposizionale e tavole di verità"
+  en: "Propositional logic and truth tables"
+short:
+  it: Logica proposizionale
+  en: Propositional logic
+summary:
+  it: "Dire con precisione «e», «o», «se… allora», e controllare un ragionamento guardando tutti i casi."
+  en: "Saying “and”, “or”, “if… then” precisely, and checking an argument by looking at every case."
+status: planned
+explains:
+  - proposizione
+  - tavola-di-verita
+  - implicazione
+  - conseguenza-logica
+  - soddisfacibilita
+  - clausola
+  - forma-normale-congiuntiva
+needs:
+  - fatti-e-regole

@@ -64,4 +64,11 @@ topics: # the parts of the course in the index: each from its first lesson; with
     from: ricerca
 lessons:
   - fatti-e-regole
+  - logica-proposizionale
+  - logica-del-primo-ordine
+  - sistemi-esperti
   - ricerca
+  - minimax
+  - problemi-con-vincoli
+  - ricerca-locale
+  - un-orario-in-tre-modi

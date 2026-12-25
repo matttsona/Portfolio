@@ -1,6 +1,9 @@
 title:
   it: "Probabilità di cui fidarsi: la calibrazione"
   en: "Probabilities you can trust: calibration"
+short:
+  it: La calibrazione
+  en: Calibration
 summary:
   it: Un modello dice «sicuro al 99%». Come controllare se è vero, e come correggere le sue probabilità senza addestrarlo di nuovo.
   en: A model says “99% sure”. How to check whether that is true, and how to correct its probabilities without training it again.

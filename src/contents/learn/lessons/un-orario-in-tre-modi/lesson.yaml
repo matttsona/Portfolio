@@ -1,0 +1,13 @@
+title:
+  it: "Lo stesso orario in tre modi: Prolog, vincoli, genetico"
+  en: "The same timetable in three ways: Prolog, constraints, genetic"
+short:
+  it: Un orario in tre modi
+  en: One timetable, three ways
+summary:
+  it: "Un orario scolastico risolto con regole, con vincoli e con l’evoluzione: chi trova la soluzione, e a che prezzo."
+  en: "A school timetable solved with rules, with constraints and with evolution: who finds the solution, and at what price."
+status: planned
+needs:
+  - problemi-con-vincoli
+  - ricerca-locale

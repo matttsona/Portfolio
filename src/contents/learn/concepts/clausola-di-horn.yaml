@@ -1,0 +1,7 @@
+name:
+  it: Clausola di Horn
+  en: Horn clause
+reminder:
+  it: "Una regola con quante condizioni vuoi, unite da «e», e al massimo una conclusione."
+  en: "A rule with as many conditions as you like, joined by “and”, and at most one conclusion."
+home: fatti-e-regole

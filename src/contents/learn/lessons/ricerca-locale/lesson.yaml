@@ -1,0 +1,16 @@
+title:
+  it: "Ricerca locale e algoritmi genetici"
+  en: "Local search and genetic algorithms"
+short:
+  it: Ricerca locale
+  en: Local search
+summary:
+  it: "Quando le soluzioni sono troppe per guardarle tutte: partirne da una e migliorarla, o farne evolvere tante."
+  en: "When there are too many solutions to look at them all: starting from one and improving it, or letting many evolve."
+status: planned
+explains:
+  - ricerca-locale
+  - ricottura-simulata
+  - algoritmo-genetico
+needs:
+  - ricerca

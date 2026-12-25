@@ -1,6 +1,9 @@
 title:
   it: "Gruppi fitti: DBSCAN e HDBSCAN"
   en: "Crowded groups: DBSCAN and HDBSCAN"
+short:
+  it: DBSCAN
+  en: DBSCAN
 summary:
   it: Un gruppo è un posto dove i punti sono fitti. Può avere qualsiasi forma, e chi sta per conto suo resta fuori.
   en: A group is a place where the points are crowded. It can have any shape, and whoever stands apart stays out.
