@@ -5,7 +5,7 @@ import {
 import { initializeNavigation } from "./navigation";
 import { endPassage, passageAfterSwap, passageBeforeSwap, startPassage } from "./manifest/passage";
 import { warmHarbour } from "./hub/harbour/warm";
-import { showLessonLeft } from "./learn/course-passage";
+import { showPlace } from "./learn/course-passage";
 import { replaceInPageAnchors } from "./navigation-anchors";
 import { destroyPageFeatures, mountPageFeatures } from "./page-features";
 import { applyLanguage, getLanguage } from "./preferences/language";
@@ -158,7 +158,7 @@ document.addEventListener("astro:after-swap", () => {
   // la rotta /about lo apre. Sincrono con lo swap, prima del primo paint.
   aboutAfterSwap();
   if (traversing) restoreScroll();
-  else showLessonLeft();
+  else showPlace();
   // Bind/update immediately after the swap, without waiting for page scripts to load.
   initialize();
   passageAfterSwap();

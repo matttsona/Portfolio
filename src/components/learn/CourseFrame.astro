@@ -1,14 +1,14 @@
 ---
 // The index and the two pages beside it, the glossary and the formula sheet, open in the same way: the course's name,
 // what it is, and the ways to see it, always in the same place. The rest is the page's own.
-import type { PAGES } from "../../contents/learn/checks";
+import type { COURSE_PAGES } from "../../config/routes";
 import { learn } from "../../i18n/pages/learn";
 import Layout from "../../layouts/Layout.astro";
 import Localized from "../manifest/Localized.astro";
 import CourseViews from "./CourseViews.astro";
 
 interface Props {
-  at: "index" | keyof typeof PAGES;
+  at: "index" | keyof typeof COURSE_PAGES;
   [attribute: `data-${string}`]: string | boolean | undefined;
 }
 const { at, ...attributes } = Astro.props;

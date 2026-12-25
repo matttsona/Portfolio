@@ -10,3 +10,31 @@ export function forgetVisit(): void {
     // Nothing was kept either.
   }
 }
+
+export interface Kept {
+  view: "list" | "map";
+  lesson: string | null;
+  /** Its words are open, and the one being read. */
+  inside: boolean;
+  word: string | null;
+  /** Another page has just asked for this view by name. */
+  asked?: boolean;
+}
+export function readKept(): Kept {
+  try {
+    const { view, lesson, inside, word, asked } = JSON.parse(sessionStorage.getItem(VISIT.map) ?? "{}");
+    return { view: view === "map" ? "map" : "list", lesson: typeof lesson === "string" ? lesson : null, inside: inside === true, word: typeof word === "string" ? word : null, asked: asked === true };
+  } catch {
+    return { view: "list", lesson: null, inside: false, word: null };
+  }
+}
+export function keep(kept: Kept): void {
+  try {
+    sessionStorage.setItem(VISIT.map, JSON.stringify(kept));
+  } catch {
+    // Not remembered: the index opens as a list.
+  }
+}
+
+/** The index opens on this view: its name was pressed on another page (CourseViews.astro). It is the map that is wanted, not a sphere left open on it. */
+export const askForView = (view: Kept["view"]): void => keep({ ...readKept(), view, inside: false, word: null, asked: true });

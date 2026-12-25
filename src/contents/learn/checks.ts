@@ -1,6 +1,7 @@
 // src/contents/learn/checks.ts
 // Reads the raw course files and finds every mistake in them. No Astro runtime: also run by `node --test`.
 import type { z } from "astro/zod";
+import { COURSE, COURSE_PAGES } from "../../config/routes.ts";
 import { LOCALES } from "../manifest.config.ts";
 import {
   conceptSchema,
@@ -29,8 +30,6 @@ export interface CheckedLearn {
 }
 
 export const addressOf = (course: CourseId, lesson: LessonId) => `/learn/ai/${course}/${lesson}`;
-/** The pages that stand beside the courses, and what they are called in an address: /learn/ai/glossario. */
-export const PAGES = { glossary: "glossario", formulas: "formule" } as const;
 const ADDRESS = /^\/learn\/ai\/([^/\s]+)\/([^/\s]+)$/;
 
 /** Follows `replacedBy` to the lesson that took this one's place. Undefined if it leads nowhere or in a circle. */
@@ -99,7 +98,7 @@ export function checkLearn(raw: RawLearn): { learn: CheckedLearn; problems: stri
   // Courses
   const listedIn = new Map<LessonId, CourseId[]>();
   for (const { id: courseId, file } of raw.courses) {
-    if (Object.values<string>(PAGES).includes(courseId)) report(file, "id", `/learn/ai/${courseId} is a page of its own: give the course another id`);
+    if (Object.values<string>(COURSE_PAGES).includes(`${COURSE}/${courseId}`)) report(file, "id", `${COURSE}/${courseId} is a page of its own: give the course another id`);
     const course = courses.get(courseId);
     if (!course) continue;
     for (const id of course.lessons) {
