@@ -1,7 +1,7 @@
 ---
-// The four ways to see the course: as a list and as a map, which are two views of the index (scripts/learn/map/
-// course-map.ts), by its words and by its formulas, which are pages of their own. On all three pages they stand in the
-// same place, in the same order. On the index the first two are buttons; elsewhere, links that open that view
+// The five ways to see the course: as a list, as a path and as a map, which are three views of the index (scripts/learn/
+// map/course-map.ts), by its words and by its formulas, which are pages of their own. On all three pages they stand in the
+// same place, in the same order. On the index the first three are buttons; elsewhere, links that open that view
 // (scripts/learn/visit.ts). Between two of them only what is under them changes (scripts/learn/course-passage.ts).
 import { COURSE, COURSE_PAGES } from "../../config/routes";
 import { learn } from "../../i18n/pages/learn";
@@ -16,7 +16,7 @@ const { at } = Astro.props;
 <nav class="views" aria-labelledby="views-label" data-views>
   <span class="sr-only" id="views-label"><Localized {...learn("view.label")} /></span>
   {
-    (["list", "map"] as const).map((view) =>
+    (["list", "path", "map"] as const).map((view) =>
       at === "index" ? (
         <button type="button" data-view={view} aria-pressed={view === "list" ? "true" : "false"}><Localized {...learn(`view.${view}`)} /></button>
       ) : (
@@ -32,11 +32,11 @@ const { at } = Astro.props;
 </nav>
 
 <style>
-  /* All in a row, or two by two where they would touch. */
+  /* All in a row; or three and two where they would touch. */
   .views {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(max(25%, min(50%, (19rem - 100%) * 999)), 1fr));
-    max-width: 26rem;
+    display: flex;
+    flex-wrap: wrap;
+    max-width: 33rem;
     margin: 0 0 1.5rem;
     padding: 0 1px 1px 0;
   }
@@ -44,6 +44,7 @@ const { at } = Astro.props;
     position: relative;
     z-index: 0;
     display: grid;
+    flex: 1 1 calc(max(20%, min(33.33%, (24rem - 100%) * 999)) - 1px);
     place-items: center;
     box-sizing: border-box;
     min-height: 2.75rem;
@@ -94,9 +95,9 @@ const { at } = Astro.props;
     outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
-  /* The map is drawn by a script. */
+  /* The road and the map are drawn by a script. */
   @media (scripting: none) {
-    .views :is([data-view="map"], [data-opens="map"]) {
+    .views :is([data-view="map"], [data-opens="map"], [data-view="path"], [data-opens="path"]) {
       display: none;
     }
   }

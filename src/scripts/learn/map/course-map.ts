@@ -1,4 +1,5 @@
-// The index's other view: the lessons as a map to move around in (CourseMap.astro has everything a reader can open).
+// The index's views, and one of them: the lessons as a map to move around in (CourseMap.astro has everything a reader
+// can open). The other two are the list and the path (path/course-path.ts).
 // A lesson chosen shows all its links and why they are there; its words open on a sphere (sphere.ts). Which view, which
 // lesson and where on the map are kept for the visit (visit.ts): whoever comes back from a lesson finds the map as it was.
 import { gsap } from "gsap";
@@ -6,6 +7,7 @@ import type { PageFeature } from "../../page-features";
 import { keepScroll } from "../../scroll-memory";
 import { glideTo } from "../../smooth-scroll";
 import { loadProgress, loadSolved, stateOf } from "../progress-store";
+import { createViewSweep } from "../view-sweep";
 import { keep, readKept, type Kept } from "../visit";
 import { around, fit, fitOver, HALF, leanOf, placeNames, reveal, within, zoom, type Size, type View } from "./geometry";
 import { forgetPoint, leaveForPoint } from "./map-return";
@@ -302,7 +304,7 @@ export function mountCourseMap(root: HTMLElement): PageFeature {
     }
   }, { signal });
   root.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape" || shown === "list" || !(event.target as Element).closest("[data-map]")) return;
+    if (event.key !== "Escape" || shown !== "map" || !(event.target as Element).closest("[data-map]")) return;
     if (sphere.shown) closeWords();
     else if (chosen) choose(null);
   }, { signal });
@@ -404,22 +406,24 @@ export function mountCourseMap(root: HTMLElement): PageFeature {
   }, { signal });
 
   // ---- One view or the other ----
+  const views = { list, path: one("[data-path]"), map }, sweep = createViewSweep(root);
   function show(which: Kept["view"], pressed = false): void {
-    const other = which !== shown;
     change.finish();
+    sweep.finish();
+    const before = shown, other = which !== before;
     shown = which;
     for (const button of every("[data-view]")) button.setAttribute("aria-pressed", String(button.dataset.view === which));
     const place = () => {
-      (which === "map" ? map : list).hidden = false;
+      views[which].hidden = false;
       if (which === "map" && !inside) choose(chosen);
       measure();
       remember();
     };
-    if (pressed && other && !calm()) change.start(which, place);
-    else {
+    if (!pressed || !other || calm()) {
       place();
-      (which === "map" ? list : map).hidden = true;
-    }
+      for (const view of Object.values(views)) if (view !== views[which]) view.hidden = true;
+    } else if (which === "path" || before === "path") sweep.start(views[before], views[which], which, place);
+    else change.start(which, place);
     if (pressed && which === "map" && !inside) settle();
   }
 
@@ -430,6 +434,7 @@ export function mountCourseMap(root: HTMLElement): PageFeature {
   void document.fonts?.ready.then(() => !signal.aborted && measure());
 
   if (kept.lesson && nodeOf.has(kept.lesson)) chosen = kept.lesson;
+  if (kept.view === "path") show("path");
   if (kept.view === "map") {
     show("map");
     // Back from where a word is explained: its sphere, with that word in front.
@@ -449,6 +454,7 @@ export function mountCourseMap(root: HTMLElement): PageFeature {
     root,
     destroy() {
       change.finish();
+      sweep.finish();
       sizes.disconnect();
       words.disconnect();
       gsap.killTweensOf(view);

@@ -1,5 +1,5 @@
-// The search and the filters of the index (LessonFilters.astro), for the list and for the map alike: what is left out is
-// hidden from the one and steps back in the other. They stay for the visit, like the view (map/course-map.ts).
+// The search and the filters of the index (LessonFilters.astro), for the list, the path and the map alike: what is left
+// out is hidden from the first and steps back in the others. They stay for the visit, like the view (map/course-map.ts).
 import { COURSE_PAGES } from "../../config/routes";
 import { ANCHORS } from "../../contents/learn/sections";
 import type { PageFeature } from "../page-features";
@@ -39,7 +39,7 @@ export function mountIndexFilters(root: HTMLElement): PageFeature {
   const sections = every("[data-course]"), topics = every("[data-topic]"), progress = loadProgress(), solved = loadSolved();
 
   const rows = every("[data-row]").map((row) => {
-    const id = row.dataset.row!, node = root.querySelector<HTMLElement>(`[data-node="${CSS.escape(id)}"]`), words = every(`[data-words="${CSS.escape(id)}"] [data-word-of]`);
+    const id = row.dataset.row!, node = root.querySelector<HTMLElement>(`[data-node="${CSS.escape(id)}"]`), stop = root.querySelector<HTMLElement>(`[data-spot="${CSS.escape(id)}"]`), words = every(`[data-words="${CSS.escape(id)}"] [data-word-of]`);
     const entry: Entry = {
       course: row.closest<HTMLElement>("[data-course]")!.dataset.course!,
       // (A lesson still to come is, for its reader, one to see.)
@@ -49,7 +49,7 @@ export function mountIndexFilters(root: HTMLElement): PageFeature {
       text: [...row.querySelectorAll("[data-says] [data-locale]"), ...(row.closest("[data-topic]")?.querySelectorAll("[data-part] [data-locale]") ?? [])].map(({ textContent }) => textContent).join(" "),
       words: words.map((word) => [...word.children].map(({ textContent }) => textContent).join(" ")),
     };
-    return { row, node, entry, words, found: row.querySelector<HTMLElement>("[data-found]") };
+    return { row, node, stop, entry, words, found: row.querySelector<HTMLElement>("[data-found]") };
   });
   const lessons = rows.filter(({ node }) => node), blocks = [...sections, ...topics, ...rows.map(({ row }) => row)];
 
@@ -64,10 +64,11 @@ export function mountIndexFilters(root: HTMLElement): PageFeature {
   function apply(): void {
     const { wanted } = bar, idle = isIdle(wanted);
     let left = 0;
-    for (const { row, node, entry, words, found } of rows) {
+    for (const { row, node, stop, entry, words, found } of rows) {
       const by = matches(wanted, entry), out = by === null;
       row.hidden = out;
       node?.toggleAttribute("data-out", out);
+      stop?.toggleAttribute("data-out", out);
       if (node && !out) left++;
       words.forEach((word, i) => word.toggleAttribute("data-named", !!by?.includes(i)));
       if (!found) continue;
