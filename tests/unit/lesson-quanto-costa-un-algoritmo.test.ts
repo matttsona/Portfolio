@@ -123,8 +123,8 @@ test("in the texts: the cards", () => {
   const left = [100];
   while (left.at(-1)! > 1) left.push(Math.floor(left.at(-1)! / 2));
   assert.equal(left.length, looks(100));
-  const log = Math.log2(100).toFixed(2);
-  said([left.join(", "), `in base 2 è ${log}, quindi 6 + 1 = 7`, `un milione di sguardi contro ${looks(1e6)}`], [left.join(", "), `to base 2 is ${log}, so 6 + 1 = 7`, `a million looks against ${looks(1e6)}`]);
+  const log = Math.log2(100).toFixed(2), [sixth, seventh] = [64, 128].map((parts) => (100 / parts).toFixed(2));
+  said([left.join(", "), `in base 2 è ${log} (6 dimezzamenti lo portano a ${sixth}, il settimo a ${seventh}: ne servono 6 e un pezzo), quindi 6 + 1 = 7`, `un milione di sguardi contro ${looks(1e6)}`], [left.join(", "), `to base 2 is ${log} (6 halvings bring it to ${sixth}, the seventh to ${seventh}: it takes 6 and a bit), so 6 + 1 = 7`, `a million looks against ${looks(1e6)}`]);
 });
 
 test("in the texts: how long the laws last", () => {

@@ -288,7 +288,7 @@ In quale di questi casi Naive Bayes sulle parole non può riuscire?
 | --- | --- |
 | Ipotesi | Dentro ogni gruppo le parole sono indipendenti. I messaggi nuovi somigliano a quelli visti |
 | Obiettivo | Le frequenze che rendono più probabili i dati visti, cioè quelle di <Concept id="massima-verosimiglianza">massima verosimiglianza</Concept>, corrette con α. Si trovano contando, senza tentativi |
-| Tempo | Per imparare, una lettura sola: <Concept id="notazione-o">O(messaggi × parole del vocabolario)</Concept>, qui 4070 × 300 = 1.221.000 caselle. Per rispondere, una spinta per ogni parola del vocabolario: 300 somme. Con il doppio dei messaggi imparare costa il doppio, rispondere costa uguale |
+| Tempo | Per imparare, una lettura sola: <Concept id="notazione-o">O(messaggi × parole del vocabolario)</Concept>, qui 4070 × 300 = 1.221.000 caselle. Per rispondere, una spinta per ogni parola del vocabolario: 300 somme; con più gruppi, una somma per gruppo: O(parole × gruppi). Con il doppio dei messaggi imparare costa il doppio, rispondere costa uguale |
 | Memoria | Una frequenza per ogni parola in ogni gruppo: O(parole × gruppi), qui 300 × 2 = 600 numeri. Una volta contati, i messaggi non servono più |
 | Garanzie | Finisce sempre, e gli stessi dati danno sempre lo stesso risultato. Se le parole fossero davvero indipendenti e le frequenze esatte, nessuna regola sulle stesse parole sbaglierebbe meno |
 | <Concept id="iperparametro">Iperparametri</Concept> | α e la grandezza del vocabolario. Si scelgono con la <Concept id="validazione-incrociata">validazione incrociata</Concept>, mai sui dati della prova |

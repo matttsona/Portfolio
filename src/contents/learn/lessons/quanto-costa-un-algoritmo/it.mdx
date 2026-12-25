@@ -33,7 +33,7 @@ Con un milione di carte la differenza diventa enorme: un milione di sguardi cont
   <math display="block"><mrow><mtext>sguardi</mtext><mo>=</mo><mrow data-symbol="floor"><mo>⌊</mo><mrow data-symbol="log"><msub><mi mathvariant="normal">log</mi><mn>2</mn></msub><mi data-symbol="n">n</mi></mrow><mo>⌋</mo></mrow><mo>+</mo><mn>1</mn></mrow></math>
 </Formula>
 
-Il <Concept id="logaritmo">logaritmo</Concept> di 100 in base 2 è 6,64, quindi 6 + 1 = 7. Ecco la ricerca in TypeScript: è lei che conta gli sguardi necessari nella prova qui sopra.
+Il <Concept id="logaritmo">logaritmo</Concept> di 100 in base 2 è 6,64 (6 dimezzamenti lo portano a 1,56, il settimo a 0,78: ne servono 6 e un pezzo), quindi 6 + 1 = 7. Ecco la ricerca in TypeScript: è lei che conta gli sguardi necessari nella prova qui sopra.
 
 <CodePanel demo="carte" title="La ricerca binaria" source={model} region="search" />
 
@@ -64,7 +64,7 @@ I conti crescono in pochi modi, sempre gli stessi. Li chiamiamo leggi.
 | n² | Confrontare ogni riga con tutte |
 | 2ⁿ | Provare tutte le combinazioni di n scelte sì o no |
 
-Per passare dalle operazioni al tempo serve una divisione. Un computer di oggi fa, all’incirca, un miliardo di operazioni semplici al secondo.
+Per passare dalle operazioni al tempo serve una divisione. Un computer di oggi fa, all’incirca, un miliardo di operazioni semplici al secondo. È un ordine di grandezza, per un programma veloce su un solo processore: in Python, scritto riga per riga, sono decine di volte meno. La crescita non cambia.
 
 <Demo id="crescita" title="Quanto dura" manual>
 Ogni riga è una legge. Un terzo della barra arriva a 1 secondo, due terzi a 32 anni: ogni terzo vale un miliardo di volte il precedente. ns, µs e ms sono un miliardesimo, un milionesimo e un millesimo di secondo.
@@ -100,7 +100,7 @@ Si butta anche il 3. Dipende da che cosa chiami operazione, e una macchina tre v
 
 Quello che resta si scrive O(n²) e si legge «o grande di n al quadrato». È la <Term id="notazione-o">notazione O</Term>: dice come cresce un costo, al massimo, quando i dati diventano tanti, senza i pezzi piccoli e senza i numeri fissi. Anche la base del logaritmo sparisce, perché cambiarla moltiplica per un numero fisso: log₂ n è sempre 3,32 volte log₁₀ n.
 
-Per leggerla, chiediti che cosa succede se i dati raddoppiano.
+Per leggerla, chiediti che cosa succede, al massimo, se i dati sono tanti e raddoppiano.
 
 - O(1): il costo non cambia.
 - O(log n): si aggiunge circa un passo.
@@ -130,7 +130,7 @@ Nel resto del corso fra le parentesi trovi parole. O(righe × colonne) vuol dire
 Se riesci a trovare una coppia c e n₀ che funziona, il costo è O di quella legge. Il numero c assorbe i numeri fissi, n₀ mette da parte i casi piccoli.
 
 <Demo id="definizione" title="Il costo e il tetto" manual>
-La linea continua è il costo 3n² + 20n + 100, quella tratteggiata è il tetto, c volte la legge. La zona a puntini, prima di n₀, non conta. Dopo n₀, dove il costo supera il tetto il disegno è scuro.
+La linea continua è il costo 3n² + 20n + 100, quella tratteggiata è il tetto, c volte la legge. La zona a puntini, prima di n₀, non conta. Dopo n₀, dove il costo supera il tetto il disegno è fitto.
 </Demo>
 
 <Exercise id="ceiling" kind="goal" demo="definizione" goal="holds">
@@ -208,7 +208,7 @@ Dal codice si legge il costo. Un ciclo solo su n dati è O(n). Un ciclo dentro l
 <Exercise id="fewer" kind="goal" demo="ordinare" goal="fewer">
 Trova un caso in cui per inserimento servono meno confronti che per fusione.
 
-  <p slot="explain">Se l’elenco è già in ordine, per inserimento bastano 11 confronti, uno per ogni numero dopo il primo. Per fusione ne servono 24. Nel caso migliore un algoritmo O(n²) può costare quanto uno O(n). Python lo sfrutta: `sorted` usa l’inserimento sui pezzi corti e la fusione per unirli.</p>
+  <p slot="explain">Se l’elenco è già in ordine, per inserimento bastano 11 confronti, uno per ogni numero dopo il primo. Per fusione ne servono 24. Nel caso migliore un algoritmo O(n²) può costare quanto uno O(n). Anche Python sfrutta l’ordine che trova: `sorted` cerca i tratti già in ordine, allunga con l’inserimento quelli troppo corti e li unisce per fusione.</p>
 </Exercise>
 
 <Exercise
@@ -261,7 +261,7 @@ Una tabella di 100.000 righe e 10 colonne pesa 100.000 × 10 × 8 = 8.000.000 di
 Ma alcuni metodi tengono la distanza fra ogni punto e tutti gli altri. Le caselle diventano n × n: con 100.000 punti sono 80 GB. Molti portatili ne hanno 16.
 
 <Demo id="memoria" title="La tabella delle distanze" manual>
-Il quadrato a puntini sono le distanze, una riga e una colonna per ogni punto. Quello tratteggiato è quanto sta in 16 GB. «Metà» vuol dire tenere ogni coppia una volta sola.
+Il quadrato a puntini sono le distanze, una riga e una colonna per ogni punto. Quello tratteggiato è quanto sta in 16 GB. «Metà» vuol dire tenere ogni coppia una volta sola: il quadrato diventa un triangolo. Conta l’area, anche se una punta esce dal quadrato.
 </Demo>
 
 <Exercise id="fits" kind="goal" demo="memoria" goal="fits">
@@ -286,7 +286,7 @@ Con 64 bit, trova un’altra somma che non torna.
   <p slot="explain">Fra i decimi ce ne sono altre sette, per esempio 0,1 + 0,7 e 0,2 + 0,4. Non è un guasto: è l’arrotondamento previsto dalla norma IEEE 754, seguita da quasi tutti i computer. Per questo due numeri con la virgola non si confrontano chiedendo se sono uguali, ma se la differenza è piccolissima.</p>
 </Exercise>
 
-Usare 4 byte al posto di 8 dimezza la memoria e perde cifre. Per imparare dai dati di solito 7 cifre bastano, perché le misure ne hanno molte meno.
+Usare 4 byte al posto di 8 dimezza la memoria e perde cifre. Per conservare le misure di solito 7 cifre bastano, perché le misure ne hanno molte meno. Nei calcoli in mezzo serve più attenzione: ogni passo arrotonda, e la differenza fra due numeri grandi quasi uguali perde quasi tutte le cifre buone.
 
 ## Imparare e rispondere sono due conti
 
@@ -301,7 +301,7 @@ Un metodo del corso ha due costi in tempo. Il primo è imparare, e si paga ogni 
 | <LessonTitle id="albero-decisionale" /> | O(colonne × casi × log casi) a ogni livello | O(profondità) |
 | <LessonTitle id="foresta-casuale" /> | Come un albero ma con meno colonne, per ogni albero | O(alberi × profondità) |
 | <LessonTitle id="k-means" /> | O(casi × gruppi × colonne) a ogni passata | O(gruppi × colonne) |
-| <LessonTitle id="clustering-gerarchico" /> | Almeno tutte le coppie: O(casi²) | Non risponde a casi nuovi |
+| <LessonTitle id="clustering-gerarchico" /> | O(casi²) con le librerie, O(casi³) con il codice della lezione | Non risponde a casi nuovi |
 
 Guarda KNN: non impara niente, ma a ogni risposta ripassa tutti i casi. In <LessonTitle id="quattro-classificatori" /> 1017 risposte costano 246 ms a lui e 60 alla foresta. Con dieci volte i casi, KNN ci metterebbe circa dieci volte tanto. Gli alberi avrebbero solo qualche domanda in più.
 
@@ -325,7 +325,7 @@ Trova la legge di tutti e quattro i programmi.
 
 Da 1000 a 16.000 dati la legge log₂ n prevede 1,4 volte il tempo, e noi ne abbiamo misurate 1,9. Gli sguardi sono quelli previsti, ma ognuno costa di più. La causa più probabile è la memoria: un elenco lungo non sta nella memoria piccola e veloce vicina al processore, e leggere da quella grande richiede più tempo.
 
-Una prova di controllo, da 1000 a circa un milione di numeri. La legge prevede 2 volte. Se i numeri si leggono da un elenco, il tempo passa da 120 a 1058 ns, 8,8 volte. Se invece si calcolano al momento, senza niente da leggere, passa da 513 a 1035 ns: 2 volte, come previsto.
+Una prova di controllo, da 1000 a circa un milione di numeri. La legge prevede 2 volte. Se i numeri si leggono da un elenco, il tempo passa da 120 a 1058 ns, 8,8 volte. Se invece si calcolano al momento, senza niente da leggere, passa da 513 a 1035 ns: 2 volte, come previsto. Fra 1000 e 16.000 l’effetto è più piccolo e cambia da una prova all’altra: con un milione di numeri si vede bene.
 
 </Deepen>
 

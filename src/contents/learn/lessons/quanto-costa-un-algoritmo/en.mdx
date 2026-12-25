@@ -17,7 +17,7 @@ Find the number by turning 7 cards at most.
   <p slot="explain">Always turn the one in the middle of the cards that are left. If its number is too high, you can discard it with all those after it; if it is too low, with those before it. The cards left are at most 100, 50, 25, 12, 6, 3, 1: seven cards turned.</p>
 </Exercise>
 
-This way of searching is called <Term id="ricerca-binaria">binary search</Term>: in an ordered list you look in the middle each time, and keep only the right half. With 100 cards, 7 looks are always enough. Someone who turns them one after the other, in the worst case, turns all 100.
+This way of searching is called <Term id="ricerca-binaria">binary search</Term>: in an ordered list you look in the middle each time, and keep only the half where it can be. With 100 cards, 7 looks are always enough. Someone who turns them one after the other, in the worst case, turns all 100.
 
 With a million cards the difference becomes enormous: a million looks against 20. Doubling the cards costs only one more look: the first one brings them back to as many as they were.
 
@@ -33,7 +33,7 @@ With a million cards the difference becomes enormous: a million looks against 20
   <math display="block"><mrow><mtext>looks</mtext><mo>=</mo><mrow data-symbol="floor"><mo>⌊</mo><mrow data-symbol="log"><msub><mi mathvariant="normal">log</mi><mn>2</mn></msub><mi data-symbol="n">n</mi></mrow><mo>⌋</mo></mrow><mo>+</mo><mn>1</mn></mrow></math>
 </Formula>
 
-The <Concept id="logaritmo">logarithm</Concept> of 100 to base 2 is 6.64, so 6 + 1 = 7. Here is the search in TypeScript: this is what counts the looks needed in the demo above.
+The <Concept id="logaritmo">logarithm</Concept> of 100 to base 2 is 6.64 (6 halvings bring it to 1.56, the seventh to 0.78: it takes 6 and a bit), so 6 + 1 = 7. Here is the search in TypeScript: this is what counts the looks needed in the demo above.
 
 <CodePanel demo="carte" title="Binary search" source={model} region="search" />
 
@@ -64,7 +64,7 @@ Counts grow in a few ways, always the same ones. We call them laws.
 | n² | Comparing every row with all of them |
 | 2ⁿ | Trying every combination of n yes-or-no choices |
 
-To go from operations to time you need a division. A computer of today does, roughly, a billion simple operations a second.
+To go from operations to time you need a division. A computer of today does, roughly, a billion simple operations a second. That is an order of magnitude, for a fast program on a single processor: in Python, written line by line, it is tens of times fewer. The growth does not change.
 
 <Demo id="crescita" title="How long it lasts" manual>
 Each row is a law. A third of the bar is 1 second, two thirds are 32 years: every third is worth a billion times the one before. ns, µs and ms are a billionth, a millionth and a thousandth of a second.
@@ -100,7 +100,7 @@ The 3 goes too. It depends on what you call an operation, and a machine three ti
 
 What is left is written O(n²) and read “big O of n squared”. It is <Term id="notazione-o">big O notation</Term>: it says how a cost grows, at most, when there is a lot of data, without the small parts and without the fixed numbers. The base of the logarithm goes as well, because changing it multiplies by a fixed number: log₂ n is always 3.32 times log₁₀ n.
 
-To read it, just ask what happens if the data doubles.
+To read it, ask what happens, at most, if there is a lot of data and it doubles.
 
 - O(1): the cost does not change.
 - O(log n): about one step is added.
@@ -130,7 +130,7 @@ In the rest of the course you find words between the brackets. O(rows × columns
 If you can find one pair of c and n₀ that works, the cost is O of that law. The number c absorbs the fixed numbers, n₀ sets the small cases aside.
 
 <Demo id="definizione" title="The cost and the ceiling" manual>
-The solid line is the cost 3n² + 20n + 100, the dashed one is the ceiling, c times the law. The dotted area, before n₀, does not count. After n₀, where the cost goes over the ceiling the drawing is dark.
+The solid line is the cost 3n² + 20n + 100, the dashed one is the ceiling, c times the law. The dotted area, before n₀, does not count. After n₀, where the cost goes over the ceiling the drawing is densely dotted.
 </Demo>
 
 <Exercise id="ceiling" kind="goal" demo="definizione" goal="holds">
@@ -208,7 +208,7 @@ You can read the cost in the code. A single loop over n items is O(n). A loop in
 <Exercise id="fewer" kind="goal" demo="ordinare" goal="fewer">
 Find a case in which insertion needs fewer comparisons than merging.
 
-  <p slot="explain">If the list is already in order, insertion needs only 11 comparisons, one for each number after the first. Merging needs 24. In the best case an O(n²) algorithm can cost as little as an O(n) one. Python makes use of this: `sorted` uses insertion on the short pieces and merging to join them.</p>
+  <p slot="explain">If the list is already in order, insertion needs only 11 comparisons, one for each number after the first. Merging needs 24. In the best case an O(n²) algorithm can cost as little as an O(n) one. Python too makes use of the order it finds: `sorted` looks for stretches already in order, lengthens the short ones by insertion and joins them by merging.</p>
 </Exercise>
 
 <Exercise
@@ -261,7 +261,7 @@ A table of 100,000 rows and 10 columns weighs 100,000 × 10 × 8 = 8,000,000 byt
 But some methods keep the distance between every point and all the others. The cells become n × n: with 100,000 points that is 80 GB. Many laptops have 16.
 
 <Demo id="memoria" title="The table of distances" manual>
-The dotted square is the distances, a row and a column for every point. The dashed one is what fits in 16 GB. “Half” means keeping each pair only once.
+The dotted square is the distances, a row and a column for every point. The dashed one is what fits in 16 GB. “Half” means keeping each pair only once: the square becomes a triangle. The area is what counts, even if a corner sticks out of the square.
 </Demo>
 
 <Exercise id="fits" kind="goal" demo="memoria" goal="fits">
@@ -286,7 +286,7 @@ With 64 bits, find another sum that does not come out right.
   <p slot="explain">Among the tenths there are seven more, for example 0.1 + 0.7 and 0.2 + 0.4. It is not a fault: it is the rounding laid down by the IEEE 754 standard, which almost all computers follow. That is why two numbers with decimals are not compared by asking whether they are equal, but whether the difference is tiny.</p>
 </Exercise>
 
-Using 4 bytes instead of 8 halves the memory and loses digits. For learning from data 7 digits are usually enough, because measurements have far fewer.
+Using 4 bytes instead of 8 halves the memory and loses digits. For storing measurements 7 digits are usually enough, because measurements have far fewer. The calculations in between need more care: every step rounds, and the difference between two large, almost equal numbers loses almost all its good digits.
 
 ## Learning and answering are two counts
 
@@ -301,7 +301,7 @@ A method of the course has two costs in time. The first is learning, and you pay
 | <LessonTitle id="albero-decisionale" /> | O(columns × cases × log cases) at every level | O(depth) |
 | <LessonTitle id="foresta-casuale" /> | Like a tree but with fewer columns, for every tree | O(trees × depth) |
 | <LessonTitle id="k-means" /> | O(cases × groups × columns) at every pass | O(groups × columns) |
-| <LessonTitle id="clustering-gerarchico" /> | At least all the pairs: O(cases²) | It does not answer new cases |
+| <LessonTitle id="clustering-gerarchico" /> | O(cases²) with the libraries, O(cases³) with the lesson’s code | It does not answer new cases |
 
 Look at KNN: it learns nothing, but at every answer it goes through all the cases again. In <LessonTitle id="quattro-classificatori" /> 1017 answers cost it 246 ms, and the forest 60. With ten times the cases, KNN would take about ten times as long. The trees would only have a few more questions.
 
@@ -325,7 +325,7 @@ Find the law of all four programs.
 
 From 1000 to 16,000 items the law log₂ n expects 1.4 times the time, and we measured 1.9. The looks are as many as expected, but each one costs more. The most likely cause is the memory: a long list does not fit in the small, fast memory next to the processor, and reading from the large one takes longer.
 
-A control, from 1000 to about a million numbers. The law expects 2 times. If the numbers are read from a list, the time goes from 120 to 1058 ns, 8.8 times. If they are worked out on the spot instead, with nothing to read, it goes from 513 to 1035 ns: 2 times, as expected.
+A control, from 1000 to about a million numbers. The law expects 2 times. If the numbers are read from a list, the time goes from 120 to 1058 ns, 8.8 times. If they are worked out on the spot instead, with nothing to read, it goes from 513 to 1035 ns: 2 times, as expected. Between 1000 and 16,000 the effect is smaller and changes from one try to the next: with a million numbers it is plain to see.
 
 </Deepen>
 
