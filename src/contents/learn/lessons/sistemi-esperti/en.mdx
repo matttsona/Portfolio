@@ -29,7 +29,7 @@ An <Concept id="sistema-esperto">expert system</Concept> comes in two parts.
 What you did by hand is <Term id="concatenazione-in-avanti">forward chaining</Term>: you start from the facts, use the rules you can, and begin again with the new facts until no more come out.
 
 <Demo id="avanti" title="One engine, two subjects">
-At each step the engine looks for the rules it can use and takes the first one written. Then change the base: between the bread and the bicycle, only the rules are different.
+At each step the engine looks for the rules it can use and takes the first one written. Then change the base and start again from the beginning: between the bread and the bicycle, only the rules and facts are different.
 </Demo>
 
 The engine takes a few lines, and they are the ones running above.
@@ -52,7 +52,7 @@ Keeping the two parts separate pays off. The authors of MYCIN, a system from the
 >
 In the demo choose the bread and case 2: a cold kitchen and yeast that is out of date. In the end the system says both “start again with new yeast” and “wait somewhere warm”. Where is the problem?
 
-  <p slot="explain">The engine does not know that the two pieces of advice do not go together: to it they are two different words. A person has to write it down, for instance by adding a condition to rule 4: “yeast not out of date”. Remember this case, it will come back.</p>
+  <p slot="explain">The engine does not know that the two pieces of advice do not go together: to it they are two different words. A person has to write it down, for instance by adding a condition to rule 4: “yeast not dead”. Remember this case, it will come back.</p>
 </Exercise>
 
 ## Backwards, one question at a time
@@ -74,7 +74,7 @@ Answer so that the program tells you to get the gears adjusted.
 <Exercise id="silent" kind="goal" demo="indietro" goal="silent">
 Now make it have nothing to tell you.
 
-  <p slot="explain">Four “no” answers are enough. The program does not say “this is not my field”: it has run out of rules. To it, a bicycle whose saddle keeps sinking looks the same as a healthy one.</p>
+  <p slot="explain">Four “no” answers are enough. The program does not say “this is not my field”: it has run out of rules. Reading that silence as “all is well” is the <Concept id="mondo-chiuso">closed world</Concept> assumption: it holds only if the rules cover every possible fault.</p>
 </Exercise>
 
 There are 8 possible questions. We tried all 256 combinations of yes and no: it asks from 2 to 7, and 3.2 on average. That average treats all the combinations as equally common, and in real life they are not.
@@ -94,9 +94,22 @@ There are 8 possible questions. We tried all 256 combinations of yes and no: it 
 
 Our program stops at the first piece of advice that holds. If the tube is punctured and the chain squeals, it asks you nothing about the chain.
 
+<Exercise
+  id="way" kind="choice"
+  options={[
+    { id: "forward", text: "Forwards", right: true },
+    { id: "backward", text: "Backwards", why: "It would have to try all the possible conclusions one by one, every time a reading comes in. And there is nobody to put questions to." },
+    { id: "same", text: "It makes no difference", why: "With the same rules, the same conclusions are true. The work it takes to find them is not the same." },
+  ]}
+>
+A greenhouse has sensors that send temperature and humidity every minute. The rules say when to open the windows, water the plants or raise the alarm. Which end is it better to start from?
+
+  <p slot="explain">The facts come by themselves, and you care about everything that follows from them. Backwards is better when there is one precise question and every fact has a price, because somebody has to be asked.</p>
+</Exercise>
+
 ## How much you believe it
 
-Many of an expert’s rules are not certain. “If the chain squeals, it is probably dry.” In MYCIN every rule had a <Term id="fattore-di-certezza">certainty factor</Term>, a number from −1 to 1 given by the experts: 1 is certainly yes, −1 certainly no, and 0 means that the clue says nothing.
+Many of an expert’s rules are not certain. “If the chain squeals, it is probably dry.” In MYCIN almost every rule had a <Term id="fattore-di-certezza">certainty factor</Term>, a number from −1 to 1, usually given by the experts: 1 is certainly yes, −1 certainly no, and 0 means that the clue says nothing.
 
 What if two rules lead to the same conclusion? The chain squeals: 0.6. You have not oiled it for a year: 0.5. Adding them up would give 1.1, more than certain. So the second clue takes only a share of what is missing from 1: half of 0.4 is 0.2, and that makes 0.8.
 
@@ -131,7 +144,7 @@ With two clues in favour, neither above 0.5, get to a factor of 0.75.
 <Exercise id="three" kind="number" answer={0.875} tolerance={0.0005}>
 A third clue in favour comes along, also worth 0.5. What factor do you go up to from 0.75?
 
-  <p slot="explain">0.75 + 0.5 × 0.25 = 0.875. Each clue halves what is missing. You never reach 1, but with many weak clues you get very close.</p>
+  <p slot="explain">0.75 + 0.5 × 0.25 = 0.875. Each clue worth 0.5 halves what is missing. You never reach 1, but with many weak clues you get very close.</p>
 </Exercise>
 
 <Deepen title="The other cases of the sum">
@@ -159,10 +172,10 @@ The sum works if the clues are separate. Two sites give the forecast, in an inve
 | Two, but the second copies | 160 | 80 | 66.7% |
 
 <Demo id="doppione" title="Two forecasts, or a copy" manual>
-The slider sets on how many days out of 100 the second site copies the first. The dashed line at the top is what the two-clue rule believes, the curve is how often it really rains.
+The slider sets on how many days out of 100 the second site copies the first. The dashed line at the top is what the two-clue rule believes, read as we explain below. The curve is how often it really rains.
 </Demo>
 
-The rule of the factors has no way of noticing: it is given two numbers, not their history. The factor for one site’s clue is 0.875, and two make 0.984. Starting from 200 rainy days out of 1000 that means 94.1%, copy or no copy.
+The rule of the factors has no way of noticing: it is given two numbers, not their history. To get a probability out of them we need a way to read the factors: we use the one David Heckerman proposed in 1986, explained below. One site’s clue is worth 0.875, two make 0.984. Starting from 200 rainy days out of 1000 that means 94.1%, copy or no copy.
 
 It is the same mistake as with “free” and “call” in <LessonTitle id="probabilita-e-bayes" />. The assumption underneath is the same: clues with <Concept id="indipendenza">independence</Concept> inside each group, here the rainy days and the dry ones.
 
@@ -185,7 +198,9 @@ Call λ (read “lambda”) how many times more frequent the clue is when the th
 
 The formula for two clues can be rewritten: `a + b × (1 − a) = 1 − (1 − a) × (1 − b)`. Put the two factors in and you get `1 − 1/(λ₁ × λ₂)`. The two λ are multiplied, which is what <Concept id="teorema-di-bayes">Bayes’ theorem</Concept> does with two clues that are independent inside each group.
 
-It is one of the readings that David Heckerman proposed in 1986. MYCIN’s original definition was another one, and with that the sum does not match. According to Bruce Buchanan and Edward Shortliffe, though, the exact values mattered little. They rounded the factors of the rules to a coarser scale, with only three intervals: the treatment changed in 1 case out of 10, partly because one antibiotic works against several bacteria.
+It is one of the readings Heckerman proposed. In MYCIN’s original definition the factor was the share of the doubt that a clue removes. One site takes rain from 20% to 66.7%: it removes 46.7 points out of 80, or 0.583. With two independent sites the formula gives 0.826, but the doubt really removed is 0.926.
+
+According to MYCIN’s authors, though, the exact values mattered little. Two of the team tried rounding them to a scale with only three intervals: the list of germs changed in 5 cases out of 10, the treatment in 1, partly because one antibiotic works against several bacteria.
 
 </Deepen>
 
@@ -217,6 +232,8 @@ To see why, take an invented shop with its delivery charges. If several rules fi
 Each square is a possible parcel: where it is going, light or heavy, urgent or not, and so on. Go forward one rule at a time: the squares of the parcels whose price changes are filled in.
 </Demo>
 
+With the bread, a new rule could only add conclusions. Here a parcel has one price, and the new rule takes the place of an old one.
+
 Rule 7, “free with a card”, looks harmless. It changes 36 parcels, and it even sends a parcel abroad for free that used to cost €15. To notice, you have to compare it with the six already written. With many rules, the possible comparisons grow much faster than the rules.
 
 <Formula
@@ -243,7 +260,7 @@ How many pairs can you make with 20 rules?
 
 There are 8 times as many rules, and almost 65 times as many pairs. Not all of them need checking: a rule about cables and one about disks may never meet. But to know that, you have to know them both.
 
-Meanwhile the products kept changing, and about half of XCON’s rules changed every year. That is 3,100, more than 12 for each working day if you count 250 of them. In 1987 Elliot Soloway, Judith Bachant and Keith Jensen write that the program performs satisfactorily, but is harder and harder to change. The people who work on it are often unsure what a rule really does, and are afraid to touch it. The remedy they describe is to split the rules into 40 groups, each with its own job.
+Meanwhile the products kept changing, and about half of XCON’s rules changed every year. That is about 3,100, more than 12 for each working day if you count 250 of them. In 1987 Elliot Soloway, Judith Bachant and Keith Jensen write that the program performs satisfactorily, but is harder and harder to change. The people who work on it are often unsure what a rule really does, and are afraid to touch it. The remedy they describe is to rewrite it in a new language which, among other things, splits the rules into 40 groups, each with its own job.
 
 <Exercise
   id="before" kind="choice"
@@ -260,13 +277,13 @@ Before a new rule is put to use, what tells you most about the damage it may do?
 
 ## Just outside the rules
 
-In 1984 John McCarthy described a test. He had told MYCIN that a patient had the cholera bacterium in the intestines. The program answered with two weeks of an antibiotic, and nothing else. That would kill the bacteria, McCarthy remarks, but most likely the patient would be dead long before: something else was more urgent, and a doctor presumably knows it. MYCIN “doesn’t know its own limitations”.
+In 1984 John McCarthy gave an example. Tell MYCIN that a patient has the cholera bacterium in the intestines, and it answers with two weeks of an antibiotic, and nothing else. That would kill the bacteria, he remarks, but most likely the patient would be dead long before: the diarrhoea has to be treated too, and a doctor presumably knows it. MYCIN “doesn’t know its own limitations”.
 
 This is <Term id="fragilita">brittleness</Term>: a system does well in its field and, just outside it, falls silent or says something absurd, in the same tone as ever.
 
 Douglas Lenat tried to write down common sense as well, in a project called Cyc. It began in 1984. By 1995 it held about a million statements written by hand, and a century of one person’s work.
 
-What about a model that learns from examples? Just outside its field it goes wrong too, in another way.
+What about a model that learns from examples? Just outside its field it can go wrong too, in another way.
 
 | Faced with a case never seen | Written rules | Learnt model |
 | --- | --- | --- |
@@ -275,35 +292,7 @@ What about a model that learns from examples? Just outside its field it goes wro
 | Does it say why? | yes, the rules it used | it depends: a <Concept id="albero-decisionale">tree</Concept> does, many others do not |
 | How is it corrected? | with one more rule | with more examples |
 
-So why did they stop? We found more than one reason: bases that got harder and harder to change, absurd answers at the edges, the experts’ time. The market struck a blow as well: Symbolics, which sold expensive computers also used for these programs, was in crisis in 1987, among other things because cheaper machines had become an alternative. How much each of them weighed, our sources do not measure.
-
-## Exercises
-
-<Exercise
-  id="way" kind="choice"
-  options={[
-    { id: "forward", text: "Forwards", right: true },
-    { id: "backward", text: "Backwards", why: "It would have to try all the possible conclusions one by one, every time a reading comes in. And there is nobody to put questions to." },
-    { id: "same", text: "It makes no difference", why: "With the same rules, the same conclusions are true. The work it takes to find them is not the same." },
-  ]}
->
-A greenhouse has sensors that send temperature and humidity every minute. The rules say when to open the windows, water the plants or raise the alarm. Which end is it better to start from?
-
-  <p slot="explain">The facts come by themselves, and you care about everything that follows from them. Backwards is better when there is one precise question and every fact has a price, because somebody has to be asked.</p>
-</Exercise>
-
-<Exercise
-  id="outside" kind="choice"
-  options={[
-    { id: "sure", text: "That the bicycle is fine", why: "The program has no rule that says “it is fine”. It has only run out of the ones it has." },
-    { id: "nothing", text: "That none of its rules fits: you know nothing more about the bicycle", right: true },
-    { id: "rule", text: "That one of the rules is wrong", why: "They may all be right. The missing ones are those about your problem." },
-  ]}
->
-You answer “no” to everything and the bicycle program has nothing to tell you. What do you conclude?
-
-  <p slot="explain">Reading silence as “all is well” is the <Concept id="mondo-chiuso">closed world</Concept> assumption: it holds only if the rules cover every possible fault.</p>
-</Exercise>
+So why did they stop? We found more than one reason: rules that got harder and harder to change, as in XCON; absurd answers at the edges; the effort of getting the rules out of the experts, which MYCIN’s authors call the bottleneck. Then the market deflated: in 1987 Symbolics, which sold expensive computers also used for these programs, was in crisis. An MIT study points to inflated promises, less public money and rivals’ cheaper machines. How much each of them weighed, our sources do not measure.
 
 ## Costs and limits
 
@@ -313,9 +302,9 @@ You answer “no” to everything and the bicycle program has nothing to tell yo
 | --- | --- |
 | Assumptions | What the expert knows can be written as “if, then” rules, and the rules are right. With certainty factors, clues that are separate from each other |
 | Goal | To find the conclusions that follow from the facts. There is no error to make as small as possible: the rules are not learnt |
-| Time | Forwards, with our program, <Concept id="notazione-o">O(rules × conditions × facts)</Concept>: each round goes over all the conditions in the base again, and there is at most one more round than there are rules. For the bread, 4 rounds × 6 rules = 24 checks. Backwards the worst case is exponential in the depth, as in Prolog. The real cost is people: the first rules of R1, fewer than 200, took about four months, plus another four of having them corrected by the experts |
+| Time | Forwards, with our program, <Concept id="notazione-o">O(rules × conditions × facts)</Concept>: each round goes over all the conditions in the base again, and there is at most one more round than there are rules. For the bread, 4 rounds × 6 rules = 24 checks. Backwards the worst case is exponential in the depth, as in Prolog. The real cost is people: the first rules of R1, fewer than 200, took about four months; in another four, with experts pointing out the mistakes, they almost tripled |
 | Memory | O(conditions + facts): the base, and the facts drawn, at most one for each rule |
-| Guarantees | Forwards it always finishes, because every round adds a fact and the possible facts are limited, and it finds everything that follows from the rules. If a rule is wrong, the conclusions that use it may be wrong too |
+| Guarantees | With rules like ours, going forwards always finishes, because every round adds a fact and the possible facts are limited, and it finds everything that follows from the rules. If a rule is wrong, the conclusions that use it may be wrong too |
 | Hyperparameters | None to look for with data. The order of the rules and the factors are chosen by people |
 
 <Fragment slot="for">
@@ -327,8 +316,8 @@ You answer “no” to everything and the bicycle program has nothing to tell yo
 </Fragment>
 <Fragment slot="against">
 
-- The rules are written by people, who have to write them again when the world changes: for XCON, about half every year.
-- Each new rule can change the answers of the old ones: 28 pairs with only 8 rules.
+- The rules are written by people, who write them again when the world changes.
+- A new rule can change the answers of the old ones.
 - What an expert can do but cannot put into words, such as recognising a face, does not go into the rules.
 
 </Fragment>
@@ -336,8 +325,8 @@ You answer “no” to everything and the bicycle program has nothing to tell yo
 
 - A case outside the rules: it falls silent, or gives the answer to a different case. Write a rule for “not my field” and pass the case on to a person.
 - Two rules ready that do not go together: the bread gets two different pieces of advice. Decide which one wins, and try the rules together on cases whose answer is known.
-- Clues that repeat the same thing: the sum takes them for two, and believes 94.1% where 66.7% is true. Put them into one rule, or count the combinations on data.
-- Rules that go in a circle, “if A then B” and “if B then A”: backwards, our program never ends. Mark the conclusions already open, or go forwards.
+- Clues that repeat the same thing: the sum takes them for two, and with the two sites it believes 94.1% where 66.7% is true. Put them into one rule, or count the combinations on data.
+- Rules that go in a circle, “if A then B” and “if B then A”: backwards, our program never gets to an answer. Mark the conclusions already open, or go forwards.
 
 </Fragment>
 </Sheet>
@@ -399,11 +388,11 @@ rules = [
 ]
 engine = clips.Environment()
 for n, (when, then) in enumerate(rules, start=1):
-    conditions = " ".join(f"(so {fact})" for fact in when.split())
-    engine.build(f"(defrule rule-{n} {conditions} => (assert (so {then})))")
+    conditions = " ".join(f"(known {fact})" for fact in when.split())
+    engine.build(f"(defrule rule-{n} {conditions} => (assert (known {then})))")
 
 for fact in ["dough-not-rising", "boiling-water", "sticky-dough"]:
-    engine.assert_string(f"(so {fact})")
+    engine.assert_string(f"(known {fact})")
 print([rule.name for rule in engine.activations()])   # ['rule-6', 'rule-2']
 print(engine.run())                                   # 3
 print([fact[0] for fact in engine.facts()])
@@ -415,7 +404,7 @@ The rules that are ready are the same, 2 and 6, and so are the final facts. The 
 
 Where written rules are used today:
 
-- Tax. In France income tax is worked out with about 90,000 lines of rules, in a language born in 1990. Those who studied them in 2021 write that they are proving harder and harder to maintain.
+- Tax. In France in 2021 income tax was worked out with about 90,000 lines of rules, in a language born in 1990. Those who studied them write that they were proving harder and harder to maintain.
 - Medical guidelines. The World Health Organization turns some of its own into decision tables, ready for programs.
 - Payments. Stripe Radar joins the two roads: learnt models give each payment a level of risk, and the shop can write rules that use it, for instance to block it or have it checked.
 

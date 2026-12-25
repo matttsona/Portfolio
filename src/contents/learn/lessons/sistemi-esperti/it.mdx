@@ -29,7 +29,7 @@ Un <Concept id="sistema-esperto">sistema esperto</Concept> è diviso in due.
 Quello che hai fatto a mano è la <Term id="concatenazione-in-avanti">concatenazione in avanti</Term>: parti dai fatti, usi le regole che puoi, e ricominci con i fatti nuovi finché non ne escono più.
 
 <Demo id="avanti" title="Un motore, due argomenti">
-A ogni passo il motore cerca le regole che può usare e prende la prima scritta. Poi cambia base: dal pane alla bici cambiano solo le regole.
+A ogni passo il motore cerca le regole che può usare e prende la prima scritta. Poi cambia base e riparti dall’inizio: dal pane alla bici cambiano solo regole e fatti.
 </Demo>
 
 Il motore sta in poche righe, e sono quelle che girano qui sopra.
@@ -52,7 +52,7 @@ Dividere le due parti conviene. Gli autori di MYCIN, un sistema degli anni Setta
 >
 Nella demo scegli il pane e il caso 2: cucina fredda e lievito scaduto. Alla fine il sistema dice sia «rifai con lievito nuovo» sia «aspetta al caldo». Dov’è il problema?
 
-  <p slot="explain">Il motore non sa che i due consigli non stanno insieme: per lui sono due parole diverse. Lo deve scrivere una persona, per esempio aggiungendo alla regola 4 una condizione: «lievito non scaduto». Tieni a mente questo caso, più avanti torna.</p>
+  <p slot="explain">Il motore non sa che i due consigli non stanno insieme: per lui sono due parole diverse. Lo deve scrivere una persona, per esempio aggiungendo alla regola 4 una condizione: «lievito non morto». Tieni a mente questo caso, più avanti torna.</p>
 </Exercise>
 
 ## All’indietro, una domanda alla volta
@@ -74,7 +74,7 @@ Rispondi in modo che il programma ti dica di far regolare il cambio.
 <Exercise id="silent" kind="goal" demo="indietro" goal="silent">
 Ora fai in modo che non abbia niente da dirti.
 
-  <p slot="explain">Bastano quattro «no». Il programma non dice «non è il mio campo»: ha finito le regole. Una bici con il sellino che scende, per lui, è uguale a una bici sana.</p>
+  <p slot="explain">Bastano quattro «no». Il programma non dice «non è il mio campo»: ha finito le regole. Leggere quel silenzio come «va tutto bene» è l’ipotesi del <Concept id="mondo-chiuso">mondo chiuso</Concept>: vale solo se le regole coprono tutti i guasti possibili.</p>
 </Exercise>
 
 Le domande possibili sono 8. Abbiamo provato tutte le 256 combinazioni di sì e no: se ne fanno da 2 a 7, in media 3,2. La media tratta le combinazioni come se fossero tutte ugualmente frequenti, e nella realtà non lo sono.
@@ -94,9 +94,22 @@ Le domande possibili sono 8. Abbiamo provato tutte le 256 combinazioni di sì e 
 
 Il nostro programma si ferma al primo consiglio che regge. Se la ruota è bucata e la catena cigola, della catena non ti chiede niente.
 
+<Exercise
+  id="way" kind="choice"
+  options={[
+    { id: "forward", text: "In avanti", right: true },
+    { id: "backward", text: "All’indietro", why: "Dovrebbe provare una per una tutte le conclusioni possibili, a ogni misura che arriva. E non c’è nessuno a cui fare domande." },
+    { id: "same", text: "È uguale", why: "Con le stesse regole le conclusioni vere sono le stesse. Il lavoro per trovarle, no." },
+  ]}
+>
+Una serra ha dei sensori che ogni minuto mandano temperatura e umidità. Le regole dicono quando aprire i vetri, bagnare o dare l’allarme. Da che parte conviene partire?
+
+  <p slot="explain">I fatti arrivano da soli, e interessa tutto quello che ne segue. All’indietro conviene quando c’è una domanda precisa e ogni fatto costa, perché va chiesto a qualcuno.</p>
+</Exercise>
+
 ## Quanto ci credi
 
-Molte regole di un esperto non sono sicure. «Se la catena cigola, probabilmente è asciutta.» In MYCIN ogni regola aveva un <Term id="fattore-di-certezza">fattore di certezza</Term>, un numero da −1 a 1 dato dagli esperti: 1 è certamente sì, −1 certamente no, 0 vuol dire che l’indizio non dice niente.
+Molte regole di un esperto non sono sicure. «Se la catena cigola, probabilmente è asciutta.» In MYCIN quasi ogni regola aveva un <Term id="fattore-di-certezza">fattore di certezza</Term>, un numero da −1 a 1, di solito dato dagli esperti: 1 è certamente sì, −1 certamente no, 0 vuol dire che l’indizio non dice niente.
 
 E se due regole portano alla stessa conclusione? La catena cigola: 0,6. Non la olii da un anno: 0,5. La somma farebbe 1,1, più che certo. Allora il secondo indizio prende solo una parte di quello che manca a 1: la metà di 0,4 è 0,2, e si arriva a 0,8.
 
@@ -131,7 +144,7 @@ Con due indizi a favore, nessuno dei due oltre 0,5, arriva a un fattore di 0,75.
 <Exercise id="three" kind="number" answer={0.875} tolerance={0.0005}>
 Arriva un terzo indizio a favore, anche lui da 0,5. A quale fattore si sale da 0,75?
 
-  <p slot="explain">0,75 + 0,5 × 0,25 = 0,875. Ogni indizio dimezza quello che manca. A 1 non si arriva mai, ma con tanti indizi deboli ci si va molto vicino.</p>
+  <p slot="explain">0,75 + 0,5 × 0,25 = 0,875. Ogni indizio da 0,5 dimezza quello che manca. A 1 non si arriva mai, ma con tanti indizi deboli ci si va molto vicino.</p>
 </Exercise>
 
 <Deepen title="Gli altri casi del conto">
@@ -159,10 +172,10 @@ Il conto funziona se gli indizi sono separati. Due siti danno le previsioni, in 
 | Due, ma il secondo copia | 160 | 80 | 66,7% |
 
 <Demo id="doppione" title="Due previsioni, o una copiata" manual>
-Il cursore dice in quanti giorni su 100 il secondo sito copia il primo. La linea tratteggiata in alto è quello che crede la regola dei due indizi, la curva è quanto spesso piove davvero.
+Il cursore dice in quanti giorni su 100 il secondo sito copia il primo. La linea tratteggiata in alto è quello che crede la regola dei due indizi, letta come spieghiamo sotto. La curva è quanto spesso piove davvero.
 </Demo>
 
-La regola dei fattori non può accorgersene: riceve due numeri, non la loro storia. Per l’indizio di un sito il fattore è 0,875, e due fanno 0,984. Partendo da 200 giorni di pioggia su 1000 vuol dire 94,1%, copia o non copia.
+La regola dei fattori non può accorgersene: riceve due numeri, non la loro storia. Per ricavarne una probabilità serve un modo di leggere i fattori: usiamo quello proposto da David Heckerman nel 1986, spiegato qui sotto. L’indizio di un sito vale 0,875, due fanno 0,984. Partendo da 200 giorni di pioggia su 1000 vuol dire 94,1%, copia o non copia.
 
 È lo stesso errore di «<En>free</En>» e «<En>call</En>» in <LessonTitle id="probabilita-e-bayes" />. Sotto c’è la stessa ipotesi: indizi in <Concept id="indipendenza">indipendenza</Concept> dentro ogni gruppo, qui i giorni di pioggia e quelli asciutti.
 
@@ -185,7 +198,9 @@ Chiama λ (si legge «lambda») quante volte l’indizio è più frequente se la
 
 La formula dei due indizi si può riscrivere: `a + b × (1 − a) = 1 − (1 − a) × (1 − b)`. Mettendo i due fattori viene `1 − 1/(λ₁ × λ₂)`. I due λ si moltiplicano, ed è quello che fa il <Concept id="teorema-di-bayes">teorema di Bayes</Concept> con due indizi indipendenti dentro ogni gruppo.
 
-È una delle letture che David Heckerman propose nel 1986. La definizione originale di MYCIN era un’altra, e con quella il conto non corrisponde. Secondo Bruce Buchanan e Edward Shortliffe, però, i valori esatti contavano poco. Arrotondarono i fattori delle regole a una scala più grossolana, con tre soli intervalli: la terapia cambiò in 1 caso su 10, anche perché uno stesso antibiotico va bene contro più batteri.
+È una delle letture proposte da Heckerman. Nella definizione originale di MYCIN il fattore era la parte di dubbio che l’indizio toglie. Un sito porta la pioggia da 20% a 66,7%: toglie 46,7 punti su 80, cioè 0,583. Con due siti indipendenti la formula dà 0,826, ma il dubbio tolto davvero è 0,926.
+
+Secondo gli autori di MYCIN, però, i valori esatti contavano poco. Due persone del gruppo provarono ad arrotondarli a una scala con tre soli intervalli: l’elenco dei germi cambiò in 5 casi su 10, la terapia in 1, anche perché uno stesso antibiotico va bene contro più batteri.
 
 </Deepen>
 
@@ -217,6 +232,8 @@ Per capirlo prendi un negozio inventato, con le tariffe di spedizione. Se più r
 Ogni quadretto è un pacco possibile: per dove, leggero o pesante, urgente o no, e così via. Vai avanti di una regola alla volta: si riempiono i quadretti dei pacchi che cambiano prezzo.
 </Demo>
 
+Nel pane una regola nuova poteva solo aggiungere conclusioni. Qui un pacco ha un prezzo solo, e la regola nuova prende il posto di una vecchia.
+
 La regola 7, «con la tessera è gratis», sembra innocua. Cambia 36 pacchi, e fa partire gratis anche un pacco per l’estero che prima costava 15 €. Per accorgersene bisogna confrontarla con le sei già scritte. Con tante regole, i confronti possibili crescono molto più in fretta delle regole.
 
 <Formula
@@ -243,7 +260,7 @@ Quante coppie si possono fare con 20 regole?
 
 Le regole sono 8 volte tante, le coppie quasi 65. Non tutte vanno controllate: una regola sui cavi e una sui dischi forse non si incontrano mai. Ma per saperlo bisogna conoscerle tutte e due.
 
-Intanto i prodotti cambiavano, e circa metà delle regole di XCON cambiava ogni anno. Sono 3100, più di 12 per ogni giorno di lavoro, se ne conti 250. Nel 1987 Elliot Soloway, Judith Bachant e Keith Jensen scrivono che il programma funziona in modo soddisfacente, ma è sempre più difficile da modificare. Chi ci lavora spesso non sa bene che cosa faccia una regola, e ha paura di toccarla. Il rimedio che descrivono è dividere le regole in 40 gruppi, ognuno con il suo compito.
+Intanto i prodotti cambiavano, e circa metà delle regole di XCON cambiava ogni anno. Sono circa 3100, più di 12 per ogni giorno di lavoro, se ne conti 250. Nel 1987 Elliot Soloway, Judith Bachant e Keith Jensen scrivono che il programma funziona in modo soddisfacente, ma è sempre più difficile da modificare. Chi ci lavora spesso non sa bene che cosa faccia una regola, e ha paura di toccarla. Il rimedio che descrivono è riscriverlo in un linguaggio nuovo, che fra l’altro divide le regole in 40 gruppi, ognuno con il suo compito.
 
 <Exercise
   id="before" kind="choice"
@@ -260,13 +277,13 @@ Prima di mettere in uso una regola nuova, che cosa ti dice di più sui danni che
 
 ## Appena fuori dalle regole
 
-Nel 1984 John McCarthy raccontò una prova. Aveva detto a MYCIN che un paziente aveva nell’intestino il batterio del colera. Il programma rispose con due settimane di un antibiotico, e nient’altro. Il batterio, osserva McCarthy, morirebbe, ma con ogni probabilità il paziente sarebbe già morto da un pezzo: la cosa più urgente era un’altra, e un medico presumibilmente lo sa. MYCIN «non conosce i propri limiti».
+Nel 1984 John McCarthy fece un esempio. Se si dice a MYCIN che un paziente ha nell’intestino il batterio del colera, il programma risponde con due settimane di un antibiotico, e nient’altro. Il batterio, osserva, morirebbe, ma con ogni probabilità il paziente sarebbe morto molto prima: bisogna curare anche la diarrea, e un medico presumibilmente lo sa. MYCIN «non conosce i propri limiti».
 
 Questa è la <Term id="fragilita">fragilità</Term>: un sistema va bene nel suo campo e, appena fuori, tace o dice una cosa assurda, con lo stesso tono di sempre.
 
 Douglas Lenat provò a scrivere anche il buon senso, con un progetto che si chiama Cyc. Cominciò nel 1984. Nel 1995 contava circa un milione di affermazioni scritte a mano, e un secolo di lavoro di una persona.
 
-E un modello che impara dagli esempi? Appena fuori dal suo campo sbaglia anche lui, in un altro modo.
+E un modello che impara dagli esempi? Appena fuori dal suo campo può sbagliare anche lui, in un altro modo.
 
 | Davanti a un caso mai visto | Regole scritte | Modello imparato |
 | --- | --- | --- |
@@ -275,35 +292,7 @@ E un modello che impara dagli esempi? Appena fuori dal suo campo sbaglia anche l
 | Dice perché? | sì, le regole usate | dipende: un <Concept id="albero-decisionale">albero</Concept> sì, molti altri no |
 | Si corregge | con una regola in più | con altri esempi |
 
-Perché si fermarono, allora? Le ragioni che abbiamo trovato sono più d’una: basi sempre più difficili da cambiare, risposte assurde ai margini, il tempo degli esperti. Si aggiunse un colpo del mercato: Symbolics, che vendeva computer costosi usati anche per questi programmi, nel 1987 era in crisi, fra l’altro perché macchine meno care erano diventate un’alternativa. Quanto abbia pesato ognuna, le nostre fonti non lo misurano.
-
-## Esercizi
-
-<Exercise
-  id="way" kind="choice"
-  options={[
-    { id: "forward", text: "In avanti", right: true },
-    { id: "backward", text: "All’indietro", why: "Dovrebbe provare una per una tutte le conclusioni possibili, a ogni misura che arriva. E non c’è nessuno a cui fare domande." },
-    { id: "same", text: "È uguale", why: "Con le stesse regole le conclusioni vere sono le stesse. Il lavoro per trovarle, no." },
-  ]}
->
-Una serra ha dei sensori che ogni minuto mandano temperatura e umidità. Le regole dicono quando aprire i vetri, bagnare o dare l’allarme. Da che parte conviene partire?
-
-  <p slot="explain">I fatti arrivano da soli, e interessa tutto quello che ne segue. All’indietro conviene quando c’è una domanda precisa e ogni fatto costa, perché va chiesto a qualcuno.</p>
-</Exercise>
-
-<Exercise
-  id="outside" kind="choice"
-  options={[
-    { id: "sure", text: "Che la bici è a posto", why: "Il programma non ha una regola che dica «è a posto». Ha solo finito quelle che ha." },
-    { id: "nothing", text: "Che nessuna delle sue regole vale: della bici non sai niente di più", right: true },
-    { id: "rule", text: "Che una delle regole è sbagliata", why: "Possono essere tutte giuste. Mancano quelle che parlano del tuo problema." },
-  ]}
->
-Rispondi «no» a tutto e il programma della bici non ha niente da dirti. Che cosa ne ricavi?
-
-  <p slot="explain">Leggere il silenzio come un «va tutto bene» è l’ipotesi del <Concept id="mondo-chiuso">mondo chiuso</Concept>: vale solo se le regole coprono tutti i guasti possibili.</p>
-</Exercise>
+Perché si fermarono, allora? Le ragioni che abbiamo trovato sono più d’una: regole sempre più difficili da cambiare, come in XCON; risposte assurde ai margini; la fatica di tirare fuori le regole dagli esperti, che gli autori di MYCIN chiamano la strozzatura. Poi si sgonfiò il mercato: nel 1987 Symbolics, che vendeva computer costosi usati anche per questi programmi, era in crisi. Uno studio del MIT parla di promesse eccessive, di meno fondi pubblici e di macchine meno care dei concorrenti. Quanto abbia pesato ognuna, le nostre fonti non lo misurano.
 
 ## Costi e limiti
 
@@ -313,9 +302,9 @@ Rispondi «no» a tutto e il programma della bici non ha niente da dirti. Che co
 | --- | --- |
 | Ipotesi | Quello che sa l’esperto si può scrivere in regole «se, allora», e le regole sono giuste. Con i fattori di certezza, indizi separati fra loro |
 | Obiettivo | Trovare le conclusioni che seguono dai fatti. Nessun errore da rendere minimo: le regole non si imparano |
-| Tempo | In avanti, con il nostro programma, <Concept id="notazione-o">O(regole × condizioni × fatti)</Concept>: a ogni giro si riguardano tutte le condizioni della base, e i giri sono al massimo uno più delle regole. Per il pane 4 giri × 6 regole = 24 controlli. All’indietro il caso peggiore è esponenziale nella profondità, come in Prolog. Il costo vero sono le persone: per le prime regole di R1, meno di 200, ci vollero circa quattro mesi, più altri quattro a farle correggere dagli esperti |
+| Tempo | In avanti, con il nostro programma, <Concept id="notazione-o">O(regole × condizioni × fatti)</Concept>: a ogni giro si riguardano tutte le condizioni della base, e i giri sono al massimo uno più delle regole. Per il pane 4 giri × 6 regole = 24 controlli. All’indietro il caso peggiore è esponenziale nella profondità, come in Prolog. Il costo vero sono le persone: le prime regole di R1, meno di 200, chiesero circa quattro mesi; in altri quattro, con gli esperti che segnalavano gli errori, diventarono quasi il triplo |
 | Memoria | O(condizioni + fatti): la base, e i fatti ricavati, al massimo uno per regola |
-| Garanzie | In avanti finisce sempre, perché ogni giro aggiunge un fatto e i fatti possibili sono contati, e trova tutto quello che segue dalle regole. Se una regola è sbagliata, possono esserlo anche le conclusioni che la usano |
+| Garanzie | Con regole come le nostre, in avanti finisce sempre, perché ogni giro aggiunge un fatto e i fatti possibili sono contati, e trova tutto quello che segue dalle regole. Se una regola è sbagliata, possono esserlo anche le conclusioni che la usano |
 | Iperparametri | Nessuno da cercare con i dati. L’ordine delle regole e i fattori li scelgono le persone |
 
 <Fragment slot="for">
@@ -327,8 +316,8 @@ Rispondi «no» a tutto e il programma della bici non ha niente da dirti. Che co
 </Fragment>
 <Fragment slot="against">
 
-- Le regole le scrivono le persone, e le devono riscrivere quando il mondo cambia: per XCON circa la metà ogni anno.
-- Ogni regola nuova può cambiare le risposte di quelle vecchie: 28 coppie già con 8 regole.
+- Le regole le scrivono le persone, e le riscrivono quando il mondo cambia.
+- Una regola nuova può cambiare le risposte di quelle vecchie.
 - Quello che un esperto sa fare ma non sa dire, come riconoscere un viso, nelle regole non entra.
 
 </Fragment>
@@ -336,8 +325,8 @@ Rispondi «no» a tutto e il programma della bici non ha niente da dirti. Che co
 
 - Un caso fuori dalle regole: tace, o dà la risposta di un altro caso. Scrivi una regola per «non è il mio campo» e passa il caso a una persona.
 - Due regole pronte che non stanno insieme: il pane riceve due consigli diversi. Decidi quale vince, e prova le regole insieme su casi con la risposta già nota.
-- Indizi che ripetono la stessa cosa: il conto li prende per due, e crede 94,1% dove è vero 66,7%. Mettili in una regola sola, oppure conta le combinazioni sui dati.
-- Regole in cerchio, «se A allora B» e «se B allora A»: all’indietro il nostro programma non finisce più. Segna le conclusioni già aperte, oppure vai in avanti.
+- Indizi che ripetono la stessa cosa: il conto li prende per due, e nell’esempio dei siti crede 94,1% dove è vero 66,7%. Mettili in una regola sola, oppure conta le combinazioni sui dati.
+- Regole in cerchio, «se A allora B» e «se B allora A»: all’indietro il nostro programma non arriva mai a una risposta. Segna le conclusioni già aperte, oppure vai in avanti.
 
 </Fragment>
 </Sheet>
@@ -411,11 +400,11 @@ print([fact[0] for fact in engine.facts()])
 #  'aggiungi-farina', 'lievito-morto', 'rifai-con-lievito-nuovo']
 ```
 
-Le regole pronte sono le stesse, 2 e 6, e i fatti finali anche. Cambia l’ordine: fra due regole pronte CLIPS di solito prende quella diventata pronta per ultima. Il codice non gira in questa pagina. L’abbiamo eseguito il 25 dicembre 2026 con clipspy 1.0.6 e Python 3.13.
+`so` sta per «io so». Le regole pronte sono le stesse, 2 e 6, e i fatti finali anche. Cambia l’ordine: fra due regole pronte CLIPS di solito prende quella diventata pronta per ultima. Il codice non gira in questa pagina. L’abbiamo eseguito il 25 dicembre 2026 con clipspy 1.0.6 e Python 3.13.
 
 Dove si usano oggi le regole scritte:
 
-- Tasse. In Francia l’imposta sul reddito si calcola con circa 90.000 righe di regole, in un linguaggio nato nel 1990. Chi le ha studiate nel 2021 scrive che mantenerle è sempre più difficile.
+- Tasse. In Francia nel 2021 l’imposta sul reddito si calcolava con circa 90.000 righe di regole, in un linguaggio nato nel 1990. Chi le ha studiate scrive che mantenerle era sempre più difficile.
 - Linee guida mediche. L’Organizzazione mondiale della sanità ne traduce alcune in tabelle di decisione, pronte per i programmi.
 - Pagamenti. Stripe Radar unisce le due strade: dei modelli imparati danno a ogni pagamento un livello di rischio, e il negozio può scrivere regole che lo usano, per esempio per bloccarlo o farlo controllare.
 

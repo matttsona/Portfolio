@@ -32,6 +32,13 @@ test("forwards: every rule once at most, the same facts in any order", () => {
   const { known } = forwards(BREAD, BREAD.cases[1]);
   assert.deepEqual(BREAD.cases[1], ["flat-dough", "cold", "expired"]);
   assert.ok(known.includes("restart") && known.includes("wait"));
+  // "Yeast not dead" as one more condition of rule 4, a fact somebody has to say: they no longer meet, whatever killed the yeast.
+  const mended = { ...BREAD, rules: BREAD.rules.map((rule) => (rule.then === "slow" ? { ...rule, when: [...rule.when, "alive"] } : rule)) };
+  for (const killer of ["expired", "boiling"]) {
+    const { known } = forwards(mended, ["flat-dough", "cold", killer]);
+    assert.ok(known.includes("restart") && !known.includes("wait"));
+  }
+  assert.ok(forwards(mended, ["flat-dough", "cold", "alive"]).known.includes("wait"));
 });
 
 test("backwards finds a piece of advice exactly when forwards does, and asks less", () => {
@@ -72,8 +79,11 @@ test("certainty factors: the order of the clues does not count, and with 1 − 1
   close(believed(one, prior), twoSites(100).share);
   for (const [l, m] of [[8, 8], [3, 1.5], [20, 2]]) close(combine(factorOf(l), factorOf(m)), factorOf(l * m));
   // MYCIN's first definition, the share of the doubt that a clue removes: on these same days the sum does not match.
-  const removed = (share: number) => (share - prior) / (1 - prior);
-  assert.ok(Math.abs(combine(removed(twoSites(100).share), removed(twoSites(100).share)) - removed(twoSites(0).share)) > 0.05);
+  const removed = (share: number) => (share - prior) / (1 - prior), alone = removed(twoSites(100).share);
+  const [first, sum, real] = [alone, combine(alone, alone), removed(twoSites(0).share)].map((value) => value.toFixed(3));
+  assert.equal((100 * (twoSites(100).share - prior)).toFixed(1), "46.7");
+  said([`da 20% a 66.7%: toglie 46.7 punti su 80, cioè ${first}. Con due siti indipendenti la formula dà ${sum}, ma il dubbio tolto davvero è ${real}`],
+    [`from 20% to 66.7%: it removes 46.7 points out of 80, or ${first}. With two independent sites the formula gives ${sum}, but the doubt really removed is ${real}`]);
 });
 
 test("the charges: a rule more, and the parcels it changes", () => {
@@ -111,8 +121,8 @@ test("in the texts: the clues", () => {
   const { days, rainy, hit, alarm } = SKY, cells = (copied: number) => { const { rainy, dry, share } = twoSites(copied); return `| ${round(rainy, 0)} | ${round(dry, 0)} | ${round(100 * share)}% |`; };
   const one = factorOf(hit / alarm);
   close(rainy * hit, 160);
-  said([`dove piove ${rainy} giorni su ${days}`, `«pioggia» ${100 * hit} volte su 100`, `per sbaglio ${100 * alarm} volte su 100`, `| Un sito solo ${cells(100)}`, `| Due, ognuno per conto suo ${cells(0)}`, `| Due, ma il secondo copia ${cells(100)}`, `il fattore è ${one}, e due fanno ${round(combine(one, one), 3)}`, `vuol dire ${round(100 * twoSites(0).share)}%`, "crede 94.1% dove è vero 66.7%", "0.75 + 0.5 × 0.25 = 0.875"],
-    [`where it rains on ${rainy} days out of ${days}`, `“rain” ${100 * hit} times out of 100`, `by mistake ${100 * alarm} times out of 100`, `| One site alone ${cells(100)}`, `| Two, each on its own ${cells(0)}`, `| Two, but the second copies ${cells(100)}`, `one site's clue is ${one}, and two make ${round(combine(one, one), 3)}`, `that means ${round(100 * twoSites(0).share)}%`, "believes 94.1% where 66.7% is true", "0.75 + 0.5 × 0.25 = 0.875"]);
+  said([`dove piove ${rainy} giorni su ${days}`, `«pioggia» ${100 * hit} volte su 100`, `per sbaglio ${100 * alarm} volte su 100`, `| Un sito solo ${cells(100)}`, `| Due, ognuno per conto suo ${cells(0)}`, `| Due, ma il secondo copia ${cells(100)}`, `L'indizio di un sito vale ${one}, due fanno ${round(combine(one, one), 3)}`, `vuol dire ${round(100 * twoSites(0).share)}%`, "crede 94.1% dove è vero 66.7%", "0.75 + 0.5 × 0.25 = 0.875"],
+    [`where it rains on ${rainy} days out of ${days}`, `“rain” ${100 * hit} times out of 100`, `by mistake ${100 * alarm} times out of 100`, `| One site alone ${cells(100)}`, `| Two, each on its own ${cells(0)}`, `| Two, but the second copies ${cells(100)}`, `One site's clue is worth ${one}, two make ${round(combine(one, one), 3)}`, `that means ${round(100 * twoSites(0).share)}%`, "believes 94.1% where 66.7% is true", "0.75 + 0.5 × 0.25 = 0.875"]);
 });
 
 test("in the texts: the MYCIN trial", () => {
@@ -129,6 +139,6 @@ test("in the texts: the thousandth rule", () => {
   assert.equal(Math.round(after / before), 8);
   assert.ok(pairs(after) / pairs(before) > 64.5 && pairs(after) / pairs(before) < 65);
   assert.ok(changed / 250 > 12 && changed / 250 < 13);
-  said([`| 1980 | ${before} | ${group(pairs(before))} |`, `| 1987 | ${after} | ${group(pairs(after))} |`, "sono 8 volte tante, le coppie quasi 65", `Sono ${changed}, più di 12 per ogni giorno di lavoro, se ne conti 250`, "Cambia 36 pacchi", `${pairs(8)} coppie già con 8 regole`, "20 × 19 : 2 = 190. Con 10 regole erano 45", `la demo: ${PARCELS.length} pacchi`],
-    [`| 1980 | ${before} | ${group(pairs(before))} |`, `| 1987 | ${group(after)} | ${group(pairs(after))} |`, "8 times as many rules, and almost 65 times as many pairs", `That is ${group(changed)}, more than 12 for each working day if you count 250`, "It changes 36 parcels", `${pairs(8)} pairs with only 8 rules`, "20 × 19 ÷ 2 = 190. With 10 rules there were 45", `the demo does: ${PARCELS.length} parcels`]);
+  said([`| 1980 | ${before} | ${group(pairs(before))} |`, `| 1987 | ${after} | ${group(pairs(after))} |`, "sono 8 volte tante, le coppie quasi 65", `Sono circa ${changed}, più di 12 per ogni giorno di lavoro, se ne conti 250`, "Cambia 36 pacchi", "20 × 19 : 2 = 190. Con 10 regole erano 45", `la demo: ${PARCELS.length} pacchi`],
+    [`| 1980 | ${before} | ${group(pairs(before))} |`, `| 1987 | ${group(after)} | ${group(pairs(after))} |`, "8 times as many rules, and almost 65 times as many pairs", `That is about ${group(changed)}, more than 12 for each working day if you count 250`, "It changes 36 parcels", "20 × 19 ÷ 2 = 190. With 10 rules there were 45", `the demo does: ${PARCELS.length} parcels`]);
 });

@@ -86,6 +86,10 @@ sources:
     url: https://ntrs.nasa.gov/citations/19920007373
     kind: paper
     checked: 2026-12-25
+  - title: "Symbolics to Cut 10%, Take Big Charge (Computer Business Review, 10 January 1988)"
+    url: https://www.techmonitor.ai/technology/symbolics_to_cut_10_take_big_charge/
+    kind: docs
+    checked: 2026-12-25
   - title: "Symbolics, Inc.: A failure of heterogeneous engineering (student case study, MIT 6.933J)"
     url: https://ocw.mit.edu/courses/6-933j-the-structure-of-engineering-revolutions-fall-2001/30eb0d06f5903c7a4256d397a92f6628_Symbolics.pdf
     kind: paper

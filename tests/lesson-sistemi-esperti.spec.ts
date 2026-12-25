@@ -108,7 +108,7 @@ test("the other exercises, wrong and right", async ({ page }) => {
       await check(exercise(page, id), verdict);
     }
   }
-  for (const [id, bad, good] of [["clash", "engine", "rules"], ["copy", "two", "one"], ["before", "read", "old"], ["way", "backward", "forward"], ["outside", "sure", "nothing"]]) {
+  for (const [id, bad, good] of [["clash", "engine", "rules"], ["copy", "two", "one"], ["before", "read", "old"], ["way", "backward", "forward"]]) {
     for (const [option, verdict] of [[bad, "wrong"], [good, "right"]] as const) {
       await exercise(page, id).locator(`label:has(input[value="${option}"])`).click();
       await check(exercise(page, id), verdict);

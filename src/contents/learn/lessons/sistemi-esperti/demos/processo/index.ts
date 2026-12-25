@@ -19,7 +19,7 @@ export default defineDemo({
       start: " Quale riga è il programma? Toccala.", last: " La riga {letter} è {who}.", found: " Trovato dopo {n} tentativi.", once: " Trovato al primo tentativo.",
     },
     en: {
-      measure: "What is counted", liked: "Judges’ yes", cases: "Cases won", missed: "Germs missed", hidden: "who is it?", close: "Hide the names",
+      measure: "What is counted", liked: "Judges’ approvals", cases: "Cases won", missed: "Germs missed", hidden: "who is it?", close: "Hide the names",
       mycin: "MYCIN, the program", "faculty-1": "specialist 1", "faculty-2": "specialist 2", "faculty-3": "specialist 3", "faculty-4": "specialist 4", "faculty-5": "specialist 5",
       fellow: "specialist in training", actual: "the treatment really given", resident: "doctor in training", student: "student",
       likedSay: "“Acceptable” verdicts, out of {all}: eight judges for ten cases.", casesSay: "Cases, out of {all}, in which at least five judges of eight said “acceptable”.", missedSay: "Cases, out of {all}, in which the treatment left out a germ that could be treated: here fewer is better.",
