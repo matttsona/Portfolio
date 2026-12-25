@@ -39,7 +39,7 @@ Un amico dà sempre la risposta contraria alla tua, su tutte e tre le specie mai
 Le tue risposte potevano essere un’intuizione. Un metodo invece segue sempre la stessa ricetta: riceve i casi noti e restituisce una regola per quelli nuovi. Eccone quattro.
 
 - Il più simile: copia la risposta della specie nota che differisce per meno segni. È <Concept id="knn">KNN</Concept> con un vicino solo.
-- Una soglia: conta i segni e cerca il numero che separa meglio buoni e velenosi. Qui trova «velenoso da 2 segni in su».
+- Una <Concept id="soglia">soglia</Concept>: conta i segni e cerca il numero che separa meglio buoni e velenosi. Qui trova «velenoso da 2 segni in su».
 - La più comune: fra le specie note le buone sono 3 su 5, quindi risponde sempre «buono».
 - Al contrario: trova la specie più simile e dà la risposta opposta.
 
@@ -167,7 +167,7 @@ Il più simile parte in testa. Trova la prima posizione della manopola in cui la
 
 ## Ogni metodo scommette
 
-Molte regole spiegano gli stessi dati. Per sceglierne una, un metodo deve dare per vero qualcosa prima ancora di guardarli. Questo qualcosa è il suo <Term id="bias-induttivo">bias induttivo</Term>: una scommessa su come è fatto il mondo.
+Molte regole spiegano gli stessi dati. Per sceglierne una, un metodo deve dare per vero qualcosa prima ancora di guardarli. Questo qualcosa è il suo <Term id="bias-induttivo">bias induttivo</Term>: una scommessa su come è fatto il mondo. Il <Concept id="bias">bias</Concept> della lezione <LessonTitle id="bias-e-varianza" /> è un errore che si misura, questo è una supposizione.
 
 Farne a meno non si può. Tom Mitchell lo mostrò nel 1980 con un conto come il nostro. Su un caso mai visto, metà delle regole che spiegano i dati dice sì e metà dice no. Un programma senza bias sa solo ripetere a memoria i casi visti.
 

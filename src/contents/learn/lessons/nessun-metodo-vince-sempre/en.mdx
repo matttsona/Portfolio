@@ -39,7 +39,7 @@ A friend always gives the opposite answer to yours, on all three kinds never see
 Your answers may have been a hunch. A method always follows the same recipe: it takes the known cases and gives back a rule for the new ones. Here are four.
 
 - Most alike: it copies the answer of the known kind that differs in the fewest signs. It is <Concept id="knn">KNN</Concept> with a single neighbour.
-- A threshold: it counts the signs and looks for the number that best separates good from toxic. Here it finds “toxic from 2 signs up”.
+- A <Concept id="soglia">threshold</Concept>: it counts the signs and looks for the number that best separates good from toxic. Here it finds “toxic from 2 signs up”.
 - Most common: among the known kinds 3 in 5 are good, so it always answers “good”.
 - The opposite: it finds the most similar kind and gives the opposite answer.
 
@@ -167,7 +167,7 @@ Most alike starts in the lead. Find the first position of the knob where the thr
 
 ## Every method makes a bet
 
-Many rules explain the same data. To choose one, a method must take something for granted before it even looks at them. This something is its <Term id="bias-induttivo">inductive bias</Term>: a bet on how the world is made.
+Many rules explain the same data. To choose one, a method must take something for granted before it even looks at them. This something is its <Term id="bias-induttivo">inductive bias</Term>: a bet on how the world is made. The <Concept id="bias">bias</Concept> of the lesson <LessonTitle id="bias-e-varianza" /> is an error that is measured, this one is an assumption.
 
 There is no doing without it. Tom Mitchell showed this in 1980 with a count like ours. On a case never seen, half of the rules that explain the data say yes and half say no. A program without a bias can only repeat from memory the cases it has seen.
 
