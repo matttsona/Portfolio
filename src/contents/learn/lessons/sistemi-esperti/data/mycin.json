@@ -1,0 +1,19 @@
+{
+  "source": "https://people.dbmi.columbia.edu/shortliffe/Buchanan-Shortliffe-1984/Chapter-31.pdf",
+  "licence": "Counts from Table 31-1 of a published study (Yu and others, JAMA 242:1279-1282, 1979), cited; the text belongs to its publishers",
+  "judgements": 80,
+  "cases": 10,
+  "order": ["faculty-4", "resident", "faculty-1", "actual", "mycin", "student", "faculty-3", "fellow", "faculty-5", "faculty-2"],
+  "prescribers": {
+    "mycin": { "liked": 52, "cases": 7, "missed": 0 },
+    "faculty-1": { "liked": 50, "cases": 5, "missed": 1 },
+    "faculty-2": { "liked": 48, "cases": 5, "missed": 1 },
+    "fellow": { "liked": 48, "cases": 5, "missed": 1 },
+    "faculty-3": { "liked": 46, "cases": 4, "missed": 0 },
+    "actual": { "liked": 46, "cases": 7, "missed": 0 },
+    "faculty-4": { "liked": 44, "cases": 5, "missed": 0 },
+    "resident": { "liked": 36, "cases": 3, "missed": 1 },
+    "faculty-5": { "liked": 34, "cases": 3, "missed": 0 },
+    "student": { "liked": 24, "cases": 1, "missed": 3 }
+  }
+}
