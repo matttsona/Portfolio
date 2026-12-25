@@ -1,36 +1,432 @@
 import model from "./model.ts?raw";
+import "./tables.css";
 
-X.
+Fra gli anni Settanta e gli anni Ottanta, per fare un programma intelligente spesso ci si sedeva accanto a un esperto e si scrivevano le sue regole, a centinaia. Almeno uno, messo alla prova, se la cavò come gli specialisti. Perché allora non abbiamo continuato così?
 
-## Prova
+## Prova a mano
 
-<Term id="base-di-conoscenza">x</Term> <Term id="concatenazione-in-avanti">x</Term> <Term id="concatenazione-all-indietro">x</Term> <Term id="fattore-di-certezza">x</Term> <Term id="motore-inferenziale">x</Term> <Term id="fragilita">x</Term>
+Le sei regole qui sotto parlano di un pane che non lievita. Le abbiamo inventate noi, e bastano per l’esempio, non per fare il fornaio. La freccia si legge «allora».
 
-<Demo id="a-mano" title="a-mano" manual>
-X.
+<Demo id="a-mano" title="Il motore sei tu" manual>
+Sul tavolo ci sono tre fatti. Una regola si può usare quando sul tavolo c’è tutto quello che sta prima della freccia: allora aggiungi quello che sta dopo. Vai avanti finché puoi.
 </Demo>
 
-<Demo id="avanti" title="avanti">
-X.
+<Exercise id="over" kind="goal" demo="a-mano" goal="over">
+Usa le regole finché non ce n’è più nessuna da usare.
+
+  <p slot="explain">Sono la 2, la 3 e la 6, e da tre fatti arrivi a sei. La 6 puoi usarla quando vuoi, la 3 solo dopo la 2. L’ordine qui non cambia il risultato, perché una regola aggiunge fatti e non ne toglie.</p>
+</Exercise>
+
+Non ti serviva sapere niente di pane. Hai confrontato parole con parole, e questo lo può fare una macchina.
+
+## Le regole da una parte, il motore dall’altra
+
+Un <Concept id="sistema-esperto">sistema esperto</Concept> è diviso in due.
+
+- La <Term id="base-di-conoscenza">base di conoscenza</Term> contiene le regole e i fatti: è quello che sa l’esperto.
+- Il <Term id="motore-inferenziale">motore inferenziale</Term> applica le regole ai fatti e ne ricava di nuovi. Dell’argomento non sa niente.
+
+Quello che hai fatto a mano è la <Term id="concatenazione-in-avanti">concatenazione in avanti</Term>: parti dai fatti, usi le regole che puoi, e ricominci con i fatti nuovi finché non ne escono più.
+
+<Demo id="avanti" title="Un motore, due argomenti">
+A ogni passo il motore cerca le regole che può usare e prende la prima scritta. Poi cambia base: dal pane alla bici cambiano solo le regole.
 </Demo>
 
-<Demo id="indietro" title="indietro" manual>
-X.
+Il motore sta in poche righe, e sono quelle che girano qui sopra.
+
+<CodePanel demo="avanti" title="In avanti" source={model} region="forward" />
+
+- `known` sono i fatti noti. `ready` sono le regole pronte: `filter` tiene quelle in cui ogni condizione (`every`) è fra i fatti noti (`includes`), e la conclusione non c’è ancora (`!`).
+- `yield` mostra il passo. Se nessuna regola è pronta, `return` ferma tutto.
+- `push` aggiunge ai fatti la conclusione (`then`) della prima regola pronta. In questo linguaggio si conta da zero, quindi `ready[0]` è la prima.
+
+Dividere le due parti conviene. Gli autori di MYCIN, un sistema degli anni Settanta che consigliava antibiotici, tolsero le regole e tennero il motore: lo chiamarono EMYCIN. Con altre regole diventò PUFF, che interpretava esami del respiro.
+
+<Exercise
+  id="clash" kind="choice"
+  options={[
+    { id: "engine", text: "Il motore ha un errore", why: "Ha fatto quello che doveva: ha usato tutte le regole pronte. Le due conclusioni seguono tutte e due dalle regole." },
+    { id: "rules", text: "Nella base manca una regola che dica quale consiglio vale", right: true },
+    { id: "order", text: "Le regole sono scritte nell’ordine sbagliato", why: "Cambiando l’ordine cambia quale consiglio arriva prima. Alla fine ci sono sempre tutti e due." },
+  ]}
+>
+Nella demo scegli il pane e il caso 2: cucina fredda e lievito scaduto. Alla fine il sistema dice sia «rifai con lievito nuovo» sia «aspetta al caldo». Dov’è il problema?
+
+  <p slot="explain">Il motore non sa che i due consigli non stanno insieme: per lui sono due parole diverse. Lo deve scrivere una persona, per esempio aggiungendo alla regola 4 una condizione: «lievito non scaduto». Tieni a mente questo caso, più avanti torna.</p>
+</Exercise>
+
+## All’indietro, una domanda alla volta
+
+In avanti servono tutti i fatti prima di cominciare. Con una persona davanti non va bene: le faresti anche domande inutili. La <Term id="concatenazione-all-indietro">concatenazione all’indietro</Term> parte da una conclusione possibile, cerca le regole che la danno, e chiede solo quello che serve a loro. È la strada di <Concept id="prolog">Prolog</Concept>, ed era quella di MYCIN.
+
+<Demo id="indietro" title="Che cos’ha la bici?" manual>
+Rispondi alle domande del programma. A ogni domanda puoi chiedergli perché te la fa, e alla fine come è arrivato alla risposta. Anche queste regole sono inventate.
 </Demo>
 
-<Demo id="certezza" title="certezza" manual>
-X.
+«Perché me lo chiedi?» mostra le regole ancora aperte. «Come ci sei arrivato?» mostra quelle usate. Il programma non deve inventare una spiegazione: la spiegazione sono i suoi passi.
+
+<Exercise id="gears" kind="goal" demo="indietro" goal="gears">
+Rispondi in modo che il programma ti dica di far regolare il cambio.
+
+  <p slot="explain">Nessuna ruota a terra, pedali a vuoto, succede spesso: tre domande. Da una regola ha ricavato che la catena è caduta, da quella dopo che non basta rimetterla.</p>
+</Exercise>
+
+<Exercise id="silent" kind="goal" demo="indietro" goal="silent">
+Ora fai in modo che non abbia niente da dirti.
+
+  <p slot="explain">Bastano quattro «no». Il programma non dice «non è il mio campo»: ha finito le regole. Una bici con il sellino che scende, per lui, è uguale a una bici sana.</p>
+</Exercise>
+
+Le domande possibili sono 8. Abbiamo provato tutte le 256 combinazioni di sì e no: se ne fanno da 2 a 7, in media 3,2. La media tratta le combinazioni come se fossero tutte ugualmente frequenti, e nella realtà non lo sono.
+
+<CodePanel demo="indietro" title="All’indietro" source={model} region="backward" />
+
+- `useful` sono le regole che danno il fatto cercato, `goal`. Se non ce n’è nessuna (`length === 0`), si chiede alla persona: `ask`.
+- Altrimenti ne basta una (`some`) che abbia tutte le condizioni (`every`) dimostrate.
+- Ogni condizione si dimostra con la stessa funzione, `prove`: è una <Concept id="ricorsione">ricorsione</Concept>. `why` porta con sé le regole aperte, `[...why, rule]`, e serve per rispondere al «perché».
+
+| | In avanti | All’indietro |
+| --- | --- | --- |
+| Parte | dai fatti | da una conclusione |
+| Chiede | tutto subito | solo ciò che serve |
+| Trova | tutto quello che segue | la risposta cercata |
+| Adatta a | dati che arrivano da soli | una persona da interrogare |
+
+Il nostro programma si ferma al primo consiglio che regge. Se la ruota è bucata e la catena cigola, della catena non ti chiede niente.
+
+## Quanto ci credi
+
+Molte regole di un esperto non sono sicure. «Se la catena cigola, probabilmente è asciutta.» In MYCIN ogni regola aveva un <Term id="fattore-di-certezza">fattore di certezza</Term>, un numero da −1 a 1 dato dagli esperti: 1 è certamente sì, −1 certamente no, 0 vuol dire che l’indizio non dice niente.
+
+E se due regole portano alla stessa conclusione? La catena cigola: 0,6. Non la olii da un anno: 0,5. La somma farebbe 1,1, più che certo. Allora il secondo indizio prende solo una parte di quello che manca a 1: la metà di 0,4 è 0,2, e si arriva a 0,8.
+
+<Demo id="certezza" title="Il secondo indizio" manual>
+Muovi i due fattori. La barra in basso è quello che si crede dopo averli sentiti tutti e due. Prova anche con un indizio contrario, sotto lo zero.
 </Demo>
 
-<Demo id="doppione" title="doppione" manual>
-X.
+<Formula
+  name="Due indizi concordi"
+  words="Il fattore dei due indizi insieme è il primo, più il secondo moltiplicato per quello che al primo mancava per arrivare a 1."
+  legend={[
+    { symbol: "CF", sign: "F", text: "il fattore di certezza dei due indizi insieme" },
+    { symbol: "a", sign: "a", text: "il fattore del primo indizio, da 0 a 1" },
+    { symbol: "b", sign: "b", text: "il fattore del secondo, da 0 a 1" },
+    { symbol: "left", sign: "1 − a", text: "quanto manca al primo per essere certo" },
+  ]}
+>
+  <math display="block"><mi data-symbol="CF">F</mi><mo>=</mo><mi data-symbol="a">a</mi><mo>+</mo><mi data-symbol="b">b</mi><mo>×</mo><mrow data-symbol="left"><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>a</mi><mo stretchy="false">)</mo></mrow></math>
+</Formula>
+
+<CodePanel
+  demo="certezza" title="I due indizi" source={model} region="clues"
+  params={[{ name: "a", min: -0.95, max: 0.95, label: "Fattore del primo indizio", hint: "Un numero fra −0,95 e 0,95." }, { name: "b", min: -0.95, max: 0.95, label: "Fattore del secondo indizio", hint: "Un numero fra −0,95 e 0,95." }]}
+/>
+
+<Exercise id="sure" kind="goal" demo="certezza" goal="sure">
+Con due indizi a favore, nessuno dei due oltre 0,5, arriva a un fattore di 0,75.
+
+  <p slot="explain">0,5 + 0,5 × 0,5 = 0,75. È l’unico modo: con un fattore più piccolo si resta sotto.</p>
+</Exercise>
+
+<Exercise id="three" kind="number" answer={0.875} tolerance={0.0005}>
+Arriva un terzo indizio a favore, anche lui da 0,5. A quale fattore si sale da 0,75?
+
+  <p slot="explain">0,75 + 0,5 × 0,25 = 0,875. Ogni indizio dimezza quello che manca. A 1 non si arriva mai, ma con tanti indizi deboli ci si va molto vicino.</p>
+</Exercise>
+
+<Deepen title="Gli altri casi del conto">
+
+Se i due indizi sono contrari tutti e due, si fa lo stesso conto con i segni cambiati: `a + b × (1 + a)`. Con −0,6 e −0,5 viene −0,8.
+
+Se sono in disaccordo, si sommano e si divide per 1 meno il più piccolo dei due, preso senza segno: 0,6 e −0,5 danno 0,1 : 0,5 = 0,2.
+
+<CodePanel demo="certezza" title="Tutti i casi" source={model} region="combine" />
+
+All’inizio MYCIN teneva separati i «pro» e i «contro», e li sottraeva alla fine. Nel libro del 1984 gli autori raccontano perché cambiarono: otto o nine regole a favore portavano a 0,999, e una sola contraria da 0,8 faceva scendere tutto a 0,199. Con la formula nuova si resta a 0,99.
+
+Quando una regola ha più condizioni, vale la più debole: si prende il fattore minimo, e si moltiplica per quello della regola.
+
+</Deepen>
+
+## Due indizi che sono uno solo
+
+Il conto funziona se gli indizi sono separati. Due siti danno le previsioni, in un posto inventato dove piove 200 giorni su 1000. Quando pioverà, un sito dice «pioggia» 80 volte su 100. Quando non pioverà, lo dice per sbaglio 10 volte su 100.
+
+| Dicono «pioggia» | Piove | Non piove | Quota di pioggia |
+| --- | --- | --- | --- |
+| Un sito solo | 160 | 80 | 66,7% |
+| Due, ognuno per conto suo | 128 | 8 | 94,1% |
+| Due, ma il secondo copia | 160 | 80 | 66,7% |
+
+<Demo id="doppione" title="Due previsioni, o una copiata" manual>
+Il cursore dice in quanti giorni su 100 il secondo sito copia il primo. La linea tratteggiata in alto è quello che crede la regola dei due indizi, la curva è quanto spesso piove davvero.
 </Demo>
 
-<Demo id="processo" title="processo" manual>
-X.
+La regola dei fattori non può accorgersene: riceve due numeri, non la loro storia. Per l’indizio di un sito il fattore è 0,875, e due fanno 0,984. Partendo da 200 giorni di pioggia su 1000 vuol dire 94,1%, copia o non copia.
+
+È lo stesso errore di «<En>free</En>» e «<En>call</En>» in <LessonTitle id="probabilita-e-bayes" />. Sotto c’è la stessa ipotesi: indizi in <Concept id="indipendenza">indipendenza</Concept> dentro ogni gruppo, qui i giorni di pioggia e quelli asciutti.
+
+<Exercise
+  id="copy" kind="choice"
+  options={[
+    { id: "two", text: "Due regole, ognuna con il suo fattore", why: "Il secondo cartello non aggiunge niente: chi l’ha scritto ha letto il primo. Il conto lo tratterebbe come una prova nuova." },
+    { id: "one", text: "Una regola sola, con «almeno un cartello» come condizione", right: true },
+    { id: "low", text: "Due regole, abbassando a caso i due fattori", why: "Può venire un numero ragionevole con due cartelli, ma allora è troppo basso quando il cartello è uno." },
+  ]}
+>
+Un negozio appende due cartelli con scritto «chiuso», e il secondo è sempre una copia del primo. Come lo scrivi nella base?
+
+  <p slot="explain">Indizi che vengono dalla stessa fonte si mettono nella stessa regola. Bisogna sapere che uno copia l’altro, e questo nei fattori non c’è scritto.</p>
+</Exercise>
+
+<Deepen title="Quando il fattore è il teorema di Bayes">
+
+Chiama λ (si legge «lambda») quante volte l’indizio è più frequente se la cosa è vera. Per un sito è 80% : 10% = 8. Definisci il fattore così: `1 − 1/λ`. Con 8 viene 0,875.
+
+La formula dei due indizi si può riscrivere: `a + b × (1 − a) = 1 − (1 − a) × (1 − b)`. Mettendo i due fattori viene `1 − 1/(λ₁ × λ₂)`. I due λ si moltiplicano, ed è quello che fa il <Concept id="teorema-di-bayes">teorema di Bayes</Concept> con due indizi indipendenti dentro ogni gruppo.
+
+È una delle letture che David Heckerman propose nel 1986. La definizione originale di MYCIN era un’altra, e con quella il conto non corrisponde. Secondo Bruce Buchanan e Edward Shortliffe, però, i valori esatti contavano poco. Arrotondarono i fattori delle regole a una scala più grossolana, con tre soli intervalli: la terapia cambiò in 1 caso su 10, anche perché uno stesso antibiotico va bene contro più batteri.
+
+</Deepen>
+
+## MYCIN alla prova
+
+Per sapere se MYCIN era bravo, nel 1979 Victor Yu e altri pubblicarono una prova alla cieca. Presero dieci casi di meningite. Su ognuno chiesero una terapia a MYCIN, a cinque specialisti della loro università e ad altri tre, fino a uno studente; aggiunsero la cura data davvero. Otto esperti esterni giudicarono le terapie senza sapere di chi fossero, e senza sapere che c’era un programma.
+
+<Demo id="processo" title="Qual è il programma?" manual>
+Sono i conteggi pubblicati: solo l’ordine delle righe l’abbiamo mescolato noi. Tocca una riga per vedere chi è.
 </Demo>
 
-<Demo id="regole" title="regole">
-X.
+<Exercise id="program" kind="goal" demo="processo" goal="program">
+Trova la riga del programma. Prima di toccare, guarda tutte e tre le misure.
+
+  <p slot="explain">È la riga E: 52 giudizi «accettabile» su 80, il 65%, il numero più alto. I cinque specialisti stanno fra 34 e 50, in media 44,4, il 55,5%.</p>
+</Exercise>
+
+Il migliore degli specialisti è a 50: due giudizi di distanza, su dieci casi in tutto. Si può dire che MYCIN era al livello degli specialisti in quella prova. Che fosse migliore di loro, no.
+
+Eppure in corsia non fu mai provato. Gli autori scrivono che era la loro intenzione dall’inizio, e che nel 1978 la base sulle infezioni fu messa a riposo. Fra le ragioni indicano computer ancora troppo cari, conoscenze e interfaccia con dei difetti, un campo troppo stretto per giustificare la spesa. Avevano pensato che per essere adottato bastasse servire e funzionare bene: «a ripensarci, era ingenuo».
+
+## La millesima regola
+
+Altri sistemi al lavoro ci andarono davvero. R1, poi chiamato XCON, controllava gli ordini dei computer Digital: dato quello che il cliente voleva, decideva quali pezzi mancavano e dove montarli. Cominciò nel gennaio 1980. Quello stesso anno aveva 772 regole, nel 1987 ne aveva 6200. La millesima, quindi, qualcuno la scrisse. Il problema venne dopo.
+
+Per capirlo prendi un negozio inventato, con le tariffe di spedizione. Se più regole valgono per lo stesso pacco, vince l’ultima scritta.
+
+<Demo id="regole" title="Una regola in più">
+Ogni quadretto è un pacco possibile: per dove, leggero o pesante, urgente o no, e così via. Vai avanti di una regola alla volta: si anneriscono i pacchi che cambiano prezzo.
 </Demo>
 
+La regola 7, «con la tessera è gratis», sembra innocua. Cambia 36 pacchi, e fa partire gratis anche un pacco per l’estero che prima costava 15 €. Per accorgersene bisogna confrontarla con le sei già scritte. Con tante regole, i confronti possibili crescono molto più in fretta delle regole.
+
+<Formula
+  name="Coppie di regole"
+  words="Ogni regola fa coppia con tutte le altre; si divide per due perché la coppia 3 e 7 è la stessa di 7 e 3."
+  legend={[
+    { symbol: "c", sign: "c", text: "il numero di coppie diverse" },
+    { symbol: "n", sign: "n", text: "il numero di regole" },
+  ]}
+>
+  <math display="block"><mi data-symbol="c">c</mi><mo>=</mo><mfrac><mrow><mi data-symbol="n">n</mi><mo>×</mo><mo stretchy="false">(</mo><mi data-symbol="n">n</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><mn>2</mn></mfrac></math>
+</Formula>
+
+<Exercise id="pairs" kind="number" answer={190} unit="coppie">
+Quante coppie si possono fare con 20 regole?
+
+  <p slot="explain">20 × 19 : 2 = 190. Con 10 regole erano 45: il doppio delle regole, più di quattro volte le coppie.</p>
+</Exercise>
+
+| XCON | Regole | Coppie possibili |
+| --- | --- | --- |
+| 1980 | 772 | 297.606 |
+| 1987 | 6200 | 19.216.900 |
+
+Le regole sono 8 volte tante, le coppie quasi 65. Non tutte vanno controllate: una regola sui cavi e una sui dischi forse non si incontrano mai. Ma per saperlo bisogna conoscerle tutte e due.
+
+Intanto i prodotti cambiavano, e circa metà delle regole di XCON cambiava ogni anno. Sono 3100, più di 12 per ogni giorno di lavoro, se ne conti 250. Nel 1987 Elliot Soloway, Judith Bachant e Keith Jensen scrivono che il programma funziona in modo soddisfacente, ma è sempre più difficile da modificare. Chi ci lavora spesso non sa bene che cosa faccia una regola, e ha paura di toccarla. Il rimedio che descrivono è dividere le regole in 40 gruppi, ognuno con il suo compito.
+
+<Exercise
+  id="before" kind="choice"
+  options={[
+    { id: "read", text: "Rileggere la regola nuova e controllare che sia giusta", why: "Da sola può essere giusta, come «con la tessera è gratis». Il guaio nasce insieme alle altre." },
+    { id: "more", text: "Aggiungere un’eccezione per ogni caso strano che viene in mente", why: "Ogni eccezione è un’altra regola, e fa coppia con tutte quelle che ci sono già." },
+    { id: "old", text: "Rifare i casi già risolti e guardare quali risposte cambiano", right: true },
+  ]}
+>
+Prima di mettere in uso una regola nuova, che cosa ti dice di più sui danni che può fare?
+
+  <p slot="explain">È quello che fa la demo: 96 pacchi, prima e dopo. Qui si possono provare tutti; in un sistema vero si tiene una raccolta di casi con la risposta approvata. Quello che la raccolta non contiene resta scoperto.</p>
+</Exercise>
+
+## Appena fuori dalle regole
+
+Nel 1984 John McCarthy raccontò una prova. Aveva detto a MYCIN che un paziente aveva nell’intestino il batterio del colera. Il programma rispose con due settimane di un antibiotico, e nient’altro. Il batterio, osserva McCarthy, morirebbe, ma con ogni probabilità il paziente sarebbe già morto da un pezzo: la cosa più urgente era un’altra, e un medico lo sa. MYCIN «non conosce i propri limiti».
+
+Questa è la <Term id="fragilita">fragilità</Term>: un sistema va bene nel suo campo e, appena fuori, tace o dice una cosa assurda, con lo stesso tono di sempre.
+
+Douglas Lenat provò a scrivere anche il buon senso, con un progetto che si chiama Cyc. Cominciò nel 1984. Nel 1995 contava circa un milione di affermazioni scritte a mano, e un secolo di lavoro di una persona.
+
+E un modello che impara dagli esempi? Appena fuori dal suo campo sbaglia anche lui, in un altro modo.
+
+| Davanti a un caso mai visto | Regole scritte | Modello imparato |
+| --- | --- | --- |
+| Risponde? | solo se una regola vale | quasi sempre: <Concept id="knn">KNN</Concept> un vicino lo trova comunque |
+| Avverte? | no, se nessuno l’ha previsto | no, se nessuno l’ha previsto |
+| Dice perché? | sì, le regole usate | dipende: un <Concept id="albero-decisionale">albero</Concept> sì, molti altri no |
+| Si corregge | con una regola in più | con altri esempi |
+
+Perché si fermarono, allora? Le ragioni che abbiamo trovato sono più d’una: basi sempre più difficili da cambiare, risposte assurde ai margini, il tempo degli esperti. Si aggiunse un colpo del mercato: Symbolics, che vendeva computer costosi usati anche per questi programmi, nel 1987 era in crisi, fra l’altro perché macchine meno care erano diventate un’alternativa. Quanto abbia pesato ognuna, le nostre fonti non lo misurano.
+
+## Esercizi
+
+<Exercise
+  id="way" kind="choice"
+  options={[
+    { id: "forward", text: "In avanti", right: true },
+    { id: "backward", text: "All’indietro", why: "Dovrebbe provare una per una tutte le conclusioni possibili, a ogni misura che arriva. E non c’è nessuno a cui fare domande." },
+    { id: "same", text: "È uguale", why: "Con le stesse regole le conclusioni vere sono le stesse. Il lavoro per trovarle, no." },
+  ]}
+>
+Una serra ha dei sensori che ogni minuto mandano temperatura e umidità. Le regole dicono quando aprire i vetri, bagnare o dare l’allarme. Da che parte conviene partire?
+
+  <p slot="explain">I fatti arrivano da soli, e interessa tutto quello che ne segue. All’indietro conviene quando c’è una domanda precisa e ogni fatto costa, perché va chiesto a qualcuno.</p>
+</Exercise>
+
+<Exercise
+  id="outside" kind="choice"
+  options={[
+    { id: "sure", text: "Che la bici è a posto", why: "Il programma non ha una regola che dica «è a posto». Ha solo finito quelle che ha." },
+    { id: "nothing", text: "Che nessuna delle sue regole vale: della bici non sai niente di più", right: true },
+    { id: "rule", text: "Che una delle regole è sbagliata", why: "Possono essere tutte giuste. Mancano quelle che parlano del tuo problema." },
+  ]}
+>
+Rispondi «no» a tutto e il programma della bici non ha niente da dirti. Che cosa ne ricavi?
+
+  <p slot="explain">Leggere il silenzio come un «va tutto bene» è l’ipotesi del <Concept id="mondo-chiuso">mondo chiuso</Concept>: vale solo se le regole coprono tutti i guasti possibili.</p>
+</Exercise>
+
+## Costi e limiti
+
+<Sheet>
+
+| Voce | Sistema esperto |
+| --- | --- |
+| Ipotesi | Quello che sa l’esperto si può scrivere in regole «se, allora», e le regole sono giuste. Con i fattori di certezza, indizi separati fra loro |
+| Obiettivo | Trovare le conclusioni che seguono dai fatti. Nessun errore da rendere minimo: le regole non si imparano |
+| Tempo | In avanti, con il nostro programma, <Concept id="notazione-o">O(regole × condizioni × fatti)</Concept>: a ogni giro si riguardano tutte le condizioni della base, e i giri sono al massimo uno più delle regole. Per il pane 4 giri × 6 regole = 24 controlli. All’indietro il caso peggiore è esponenziale nella profondità, come in Prolog. Il costo vero sono le persone: per le prime regole di R1, meno di 200, ci vollero circa quattro mesi, più altri quattro a farle correggere dagli esperti |
+| Memoria | O(condizioni + fatti): la base, e i fatti ricavati, al massimo uno per regola |
+| Garanzie | In avanti finisce sempre, perché ogni giro aggiunge un fatto, e trova tutto quello che segue dalle regole. Se una regola è sbagliata, lo sono anche le conclusioni che la usano |
+| Iperparametri | Nessuno da cercare con i dati. L’ordine delle regole e i fattori li scelgono le persone |
+
+<Fragment slot="for">
+
+- Di ogni risposta mostra le regole usate: chi non è d’accordo sa quale discutere.
+- Non servono esempi: basta che qualcuno conosca le regole, o che stiano già in una legge o in un contratto.
+- Si corregge un punto alla volta, senza rifare un addestramento.
+
+</Fragment>
+<Fragment slot="against">
+
+- Le regole le scrivono le persone, e le devono riscrivere quando il mondo cambia: per XCON circa la metà ogni anno.
+- Ogni regola nuova può cambiare le risposte di quelle vecchie: 28 coppie già con 8 regole.
+- Quello che un esperto sa fare ma non sa dire, come riconoscere un viso, nelle regole non entra.
+
+</Fragment>
+<Fragment slot="fails">
+
+- Un caso fuori dalle regole: tace, o dà la risposta di un altro caso. Scrivi una regola per «non è il mio campo» e passa il caso a una persona.
+- Due regole pronte che si contraddicono: il pane riceve due consigli opposti. Decidi quale vince, e prova le regole insieme su casi con la risposta già nota.
+- Indizi che ripetono la stessa cosa: il fattore sale lo stesso, da 66,7% a 94,1%. Mettili in una regola sola, oppure conta le combinazioni sui dati.
+- Regole in cerchio, «se A allora B» e «se B allora A»: all’indietro il nostro programma non finisce più. Segna le conclusioni già aperte, oppure vai in avanti.
+
+</Fragment>
+</Sheet>
+
+<Deepen title="Non ricontrollare tutto ogni volta">
+
+Il nostro motore a ogni giro ripete quasi lo stesso lavoro. Con regole come le nostre si può evitare: per ogni regola tieni il conto delle condizioni che mancano, e quando arriva un fatto cala il conto solo dove quel fatto è scritto. Ogni condizione si tocca una volta sola: O(condizioni).
+
+I motori veri hanno regole con variabili, come «se un pacco pesa più di 20 kg». Lì CLIPS, che trovi qui sotto, usa Rete, un metodo di Charles Forgy del 1982: ricordare quali fatti soddisfano ogni condizione, e quali combinazioni stanno insieme, e far passare di lì solo i fatti nuovi. Si paga in memoria, per le combinazioni ricordate.
+
+</Deepen>
+
+## In pratica
+
+<InPractice checked="2026-12-25">
+
+<Library name="DENDRAL" url="https://doi.org/10.1016/0004-3702(93)90068-M" kind="founding" task="Trovare com’è fatta la molecola di un composto sconosciuto. Robert Lindsay, Bruce Buchanan, Edward Feigenbaum e Joshua Lederberg.">
+
+Nel titolo di questo racconto del 1993 gli autori lo chiamano il primo sistema esperto per formare ipotesi scientifiche.
+
+</Library>
+
+<Library name="A Model of Inexact Reasoning in Medicine" url="https://doi.org/10.1016/0025-5564(75)90047-4" kind="founding" task="I fattori di certezza di MYCIN. Edward Shortliffe e Bruce Buchanan, 1975.">
+
+Il libro del 1984 su MYCIN, da cui vengono molti numeri di questa lezione, si legge tutto [in rete](https://people.dbmi.columbia.edu/shortliffe/Buchanan-Shortliffe-1984/Chapter-36.pdf).
+
+</Library>
+
+<Library name="R1" url="https://cdn.aaai.org/AAAI/1980/AAAI80-076.pdf" kind="founding" task="Le regole che configuravano i computer Digital. John McDermott, 1980.">
+
+Va in avanti: nei fatti c’è l’ordine del cliente, e le regole lo completano un pezzo alla volta.
+
+</Library>
+
+<Library name="CLIPS" url="https://www.clipsrules.net/" kind="today" status="active" version="6.4.2" task="Un motore in avanti, libero, nato alla NASA nel 1985.">
+
+Da Python si usa con `clipspy`, qui sotto.
+
+</Library>
+
+<Library name="Apache KIE" url="https://kie.apache.org/" kind="today" status="active" version="10.2.0" task="Regole e tabelle di decisione per le aziende, in Java. Contiene Drools.">
+
+In una tabella di decisione ogni riga è una regola: le condizioni nelle prime colonne, la risposta nell’ultima.
+
+</Library>
+
+Il pane del caso 1, con CLIPS:
+
+```python
+import clips
+
+rules = [
+    ("lievito-scaduto", "lievito-morto"),
+    ("acqua-bollente", "lievito-morto"),
+    ("impasto-fermo lievito-morto", "rifai-con-lievito-nuovo"),
+    ("cucina-fredda", "lievito-lento"),
+    ("impasto-fermo lievito-lento", "aspetta-al-caldo"),
+    ("impasto-colloso", "aggiungi-farina"),
+]
+engine = clips.Environment()
+for n, (when, then) in enumerate(rules, start=1):
+    conditions = " ".join(f"(so {fact})" for fact in when.split())
+    engine.build(f"(defrule regola-{n} {conditions} => (assert (so {then})))")
+
+for fact in ["impasto-fermo", "acqua-bollente", "impasto-colloso"]:
+    engine.assert_string(f"(so {fact})")
+print([rule.name for rule in engine.activations()])   # ['regola-6', 'regola-2']
+print(engine.run())                                   # 3
+print([fact[0] for fact in engine.facts()])
+# ['impasto-fermo', 'acqua-bollente', 'impasto-colloso',
+#  'aggiungi-farina', 'lievito-morto', 'rifai-con-lievito-nuovo']
+```
+
+Le regole pronte sono le stesse, 2 e 6, e i fatti finali anche. Cambia l’ordine: fra due regole pronte CLIPS di solito prende quella diventata pronta per ultima. Il codice non gira in questa pagina. L’abbiamo eseguito il 25 dicembre 2026 con clipspy 1.0.6 e Python 3.13.
+
+Dove si usano oggi le regole scritte:
+
+- Tasse. In Francia l’imposta sul reddito si calcola con circa 90.000 righe di regole, in un linguaggio nato nel 1990. Chi le ha studiate nel 2021 scrive che mantenerle è sempre più difficile.
+- Linee guida mediche. L’Organizzazione mondiale della sanità ne traduce alcune in tabelle di decisione, pronte per i programmi.
+- Pagamenti. Stripe Radar unisce le due strade: dei modelli imparati danno a ogni pagamento un livello di rischio, e il negozio può scrivere regole che lo usano, per esempio per bloccarlo o farlo controllare.
+
+</InPractice>
+
+## Da dove viene, dove porta
+
+In <LessonTitle id="fatti-e-regole" /> hai scritto regole per Prolog. <LessonTitle id="logica-proposizionale" /> e <LessonTitle id="logica-del-primo-ordine" /> dicono quando una conclusione segue davvero. Qui hai visto che cosa succede quando le regole diventano migliaia e il mondo non sta fermo.
+
+Le regole possono anche venire dagli esempi, senza che nessuno le scriva: è l’<Concept id="albero-decisionale">albero decisionale</Concept>.
+
+### Come si evolve il metodo
+
+Finora le possibilità da provare erano poche. In <LessonTitle id="ricerca" /> vedrai che cosa fare quando sono troppe per guardarle tutte.

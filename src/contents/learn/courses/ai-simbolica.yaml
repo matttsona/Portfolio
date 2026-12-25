@@ -42,6 +42,9 @@ intro:
         fatti-e-regole:
           it: "Scrivere quello che sai in Prolog, fare una domanda e seguire il ragionamento della macchina."
           en: "Writing what you know in Prolog, asking a question and following the machine’s reasoning."
+        sistemi-esperti:
+          it: "Un motore e centinaia di regole scritte con gli esperti: come arriva a una risposta, e perché diventa difficile da cambiare."
+          en: "An engine and hundreds of rules written with experts: how it reaches an answer, and why it becomes hard to change."
     - title: { it: "Quale strada porta alla soluzione?", en: "Which way leads to the solution?" }
       text:
         it: "Provarle tutte costa troppo: conta l’ordine in cui si guardano."

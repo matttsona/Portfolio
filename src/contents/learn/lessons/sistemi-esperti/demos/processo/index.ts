@@ -12,14 +12,14 @@ export default defineDemo({
   initial: { measure: "liked", opened: "" },
   text: {
     it: {
-      measure: "Che cosa si conta", liked: "Sì dei giudici", cases: "Casi vinti", missed: "Casi scoperti", hidden: "chi è?", close: "Nascondi i nomi",
+      measure: "Che cosa si conta", liked: "Sì dei giudici", cases: "Casi vinti", missed: "Germi mancati", hidden: "chi è?", close: "Nascondi i nomi",
       mycin: "MYCIN, il programma", "faculty-1": "specialista 1", "faculty-2": "specialista 2", "faculty-3": "specialista 3", "faculty-4": "specialista 4", "faculty-5": "specialista 5",
       fellow: "infettivologo in formazione", actual: "la cura data davvero", resident: "medico in formazione", student: "studente",
       likedSay: "Giudizi «accettabile», su {all}: otto giudici per dieci casi.", casesSay: "Casi, su {all}, in cui almeno cinque giudici su otto hanno detto «accettabile».", missedSay: "Casi, su {all}, in cui la terapia lasciava fuori un germe curabile: qui meno è meglio.",
       start: " Quale riga è il programma? Toccala.", last: " La riga {letter} è {who}.", found: " Trovato dopo {n} tentativi.", once: " Trovato al primo tentativo.",
     },
     en: {
-      measure: "What is counted", liked: "Judges’ yes", cases: "Cases won", missed: "Cases missed", hidden: "who is it?", close: "Hide the names",
+      measure: "What is counted", liked: "Judges’ yes", cases: "Cases won", missed: "Germs missed", hidden: "who is it?", close: "Hide the names",
       mycin: "MYCIN, the program", "faculty-1": "specialist 1", "faculty-2": "specialist 2", "faculty-3": "specialist 3", "faculty-4": "specialist 4", "faculty-5": "specialist 5",
       fellow: "specialist in training", actual: "the treatment really given", resident: "doctor in training", student: "student",
       likedSay: "“Acceptable” verdicts, out of {all}: eight judges for ten cases.", casesSay: "Cases, out of {all}, in which at least five judges of eight said “acceptable”.", missedSay: "Cases, out of {all}, in which the treatment left out a germ that could be treated: here fewer is better.",
@@ -40,10 +40,12 @@ export default defineDemo({
       return { row, name, bar, value };
     });
     table.append(...rows.map(({ row }) => row));
-    root.append(measure.element, table, button(t("close"), () => store.set({ opened: "" }), signal, "plain"));
+    const close = button(t("close"), () => store.set({ opened: "" }), signal, "plain");
+    root.append(measure.element, table, close);
     return () => {
       const { measure: key, opened } = store.get(), now = open(opened), what = key as Measure;
       measure.update();
+      close.style.visibility = now.length ? "" : "hidden";
       rows.forEach(({ row, name, bar, value }, i) => {
         const line = LINES[i], known = now.includes(i);
         name.textContent = t(known ? (line.who as "mycin") : "hidden");

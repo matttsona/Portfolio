@@ -7,7 +7,7 @@ short:
 summary:
   it: "Centinaia di regole scritte con gli esperti sapevano fare diagnosi. Poi mantenerle è diventato più difficile che scriverle."
   en: "Hundreds of rules written with experts could make diagnoses. Then maintaining them became harder than writing them."
-status: draft
+status: published
 version: 1
 minutes: 40
 explains:
@@ -84,6 +84,10 @@ sources:
     checked: 2026-12-25
   - title: "Adding Run History to CLIPS (Tuttle, Eick, 1991)"
     url: https://ntrs.nasa.gov/citations/19920007373
+    kind: paper
+    checked: 2026-12-25
+  - title: "Symbolics, Inc.: A failure of heterogeneous engineering (student case study, MIT 6.933J)"
+    url: https://ocw.mit.edu/courses/6-933j-the-structure-of-engineering-revolutions-fall-2001/30eb0d06f5903c7a4256d397a92f6628_Symbolics.pdf
     kind: paper
     checked: 2026-12-25
   - title: "A Modern Compiler for the French Tax Code (Merigoux, Monat, Protzenko, 2021)"

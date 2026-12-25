@@ -63,6 +63,5 @@ export default defineDemo({
   },
   goals: {
     sure: ({ a, b }) => a > 0 && a <= 0.5 && b > 0 && b <= 0.5 && Math.abs(combine(a, b) - 0.75) < 1e-9,
-    undo: ({ a, b }) => a !== 0 && Math.abs(combine(a, b)) < 1e-9,
   },
 });
