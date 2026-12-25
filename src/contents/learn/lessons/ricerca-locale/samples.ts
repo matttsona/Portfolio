@@ -5,7 +5,7 @@ import provinces from "./data/provinces.json" with { type: "json" };
 import { anneal, bestOf, changeOf, cutCross, descend, draws, evolve, lengthOf, type Move, movesOf, type Problem, type Random, type Rated, shuffled, type Trip, turn, upTo } from "./model.ts";
 
 /** Depths in metres, one place every hundred metres from the shore. */
-export const SEA = [128, 139, 155, 159, 147, 129, 118, 115, 114, 110, 106, 118, 149, 191, 221, 224, 203, 176, 161, 159, 161, 154, 140, 129, 128, 133, 132, 122, 110, 112, 135, 165, 183, 177, 152, 128, 122, 131, 145, 155, 163, 177, 196, 210, 205, 179, 147, 127];
+export const SEA = [128, 139, 155, 159, 147, 129, 118, 115, 114, 110, 106, 118, 149, 191, 221, 224, 203, 176, 161, 159, 162, 154, 140, 129, 128, 133, 132, 122, 110, 112, 135, 165, 183, 177, 152, 128, 122, 131, 145, 155, 163, 177, 196, 210, 205, 179, 147, 127];
 export const DEEPEST = SEA.indexOf(Math.max(...SEA));
 /** Where the boat is put down, one place after the other. */
 export const PLACES = [29, 22, 8, 38, 17, 47, 1, 26, 35, 12];

@@ -10,8 +10,8 @@ const RANGE = { min: 3420, max: 4030 }, WIDE = 5;
 export default defineDemo({
   initial: { n: 1 },
   text: {
-    it: { slider: "Discese fatte", across: "lunghezza a cui si ferma, km", down: "discese", first: "La prima discesa si ferma a {last} km. Il giro più corto è di {best} km.", say: "La discesa numero {n} si ferma a {last} km. Finora la più corta è di {least} km, trovata {hits} su {n}.", once: "1 volta", times: "{k} volte" },
-    en: { slider: "Descents made", across: "length where it stops, km", down: "descents", first: "The first descent stops at {last} km. The shortest trip is {best} km.", say: "Descent number {n} stops at {last} km. The shortest so far is {least} km, found {hits} out of {n}.", once: "once", times: "{k} times" },
+    it: { slider: "Discese fatte", across: "lunghezza a cui si ferma, km", down: "discese", first: "La prima discesa si ferma a {last} km. Il giro più corto è di {best} km.", say: "La discesa numero {n} si ferma a {last} km. Finora la più corta è di {least} km, trovata {hits} su {n}.", once: "1 volta", times: "{k} volte" },
+    en: { slider: "Descents made", across: "length where it stops, km", down: "descents", first: "The first descent stops at {last} km. The shortest trip is {best} km.", say: "Descent number {n} stops at {last} km. The shortest so far is {least} km, found {hits} out of {n}.", once: "once", times: "{k} times" },
   },
   mount(root, context) {
     const { store, t } = context, canvas = element("canvas");
@@ -25,7 +25,7 @@ export default defineDemo({
         for (const [end, k] of piles) plot.region({ x0: end - WIDE, x1: end + WIDE, y0: 0, y1: k }, { level: end === last ? 1 : 0.5 });
         plot.points([{ x: last, y: piles.get(last)! + 3 }], { shape: "triangle", size: 8 });
         const least = Math.min(...ends);
-        plot.text(`${least} km`, { x: least, y: Math.max(piles.get(least)! + 6, 10) }, { align: "left", dy: -4 });
+        plot.text(`${least} km`, { x: least, y: Math.max(piles.get(least)! + 6, 10) }, { align: "left", dy: -4 });
       },
     }, context);
     const slider = createSlider(context, "n", { label: t("slider"), min: 1, max: DESCENTS });

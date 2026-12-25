@@ -119,7 +119,7 @@ The descent stops: none of the 170 moves shortens the trip. What do you know?
 You know the first remedy from <LessonTitle id="k-means" />: start again from another point and keep the best result. Here every start is a trip drawn at random, from a fixed <Concept id="seme">seed</Concept>.
 
 <Demo id="ripartenze" title="Two hundred descents" manual>
-Add one descent at a time. Each column counts how many stopped at that length; the darkest, with the triangle, is where the last one ended.
+Add one descent at a time. Each column counts how many stopped at that length; the boldest, with the triangle, is where the last one ended.
 </Demo>
 
 Of 200 descents, 56 reach the shortest trip. The worst stops at 4000 km. On average each one takes 584 tries.
@@ -212,7 +212,7 @@ Too fast, and the trip freezes where it is. Slower works better, but every time 
 <Exercise id="slow" kind="goal" demo="raffredda" goal="slow">
 Switch to 110 cities, the capitals of regions and provinces. Bring the trip under 6100 km.
 
-  <p slot="explain">With 2000 tries you stay above 15,000 km. It takes 100,000 or more, depending on the draw. Starting less hot helps too, from 100 for instance: at a high temperature you spend tries without building anything.</p>
+  <p slot="explain">With 2000 tries you stay above 13,000 km. With 100,000, 9 draws out of 20 manage it, with 200,000 there are 16. Starting less hot helps too: with 50,000 tries none manages it from 500, 4 do from 100.</p>
 </Exercise>
 
 <Deepen title="A guarantee nobody can use">
@@ -236,7 +236,7 @@ The best one passes as it is, so as not to lose it. The others make way for the 
 Let us see it on a small problem: eight queens on a chessboard, none on the same row, column or diagonal as another. One queen for each column; the digit says the row, counting from the bottom. The cost is the number of pairs that attack each other. There are 8⁸ = 16,777,216 strings, and only 92 have cost zero.
 
 <Demo id="generazione" title="How a generation is born">
-On the left are the eight strings and their costs. In the child, the dark digits come from the second parent and the circled one has mutated. Dashes join the queens that attack each other. After the seventh child, every step is a generation.
+Here are the eight strings and their costs. In the child, the digits on a filled ground come from the second parent and the framed one has mutated. Dashes join the queens that attack each other. After the seventh child, every step is a generation.
 </Demo>
 
 With draw 10, 15 generations are enough. That was lucky: out of 200 draws, 80 had found a solution within 300 generations.
@@ -269,7 +269,7 @@ The next lines know nothing about queens. They are given four functions from out
 With cities, plain crossover breaks. If you join the beginning of one trip and the end of another, a city may come twice and another may be missing. Lawrence Davis described a remedy in 1985: keep the beginning of the first, then add the missing cities in the order the second visits them.
 
 <Demo id="incrocio" title="Two parents, two ways of crossing them" manual>
-The letters are eight cities. Move the cut and compare the two children. The dark boxes come from the second parent, a dashed edge marks the repeated cities.
+The letters are eight cities. Move the cut and compare the two children. The filled boxes come from the second parent, a dashed edge marks the repeated cities.
 </Demo>
 
 <Exercise id="valid" kind="goal" demo="incrocio" goal="valid">

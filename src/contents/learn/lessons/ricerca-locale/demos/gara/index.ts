@@ -9,8 +9,8 @@ import { element, isWide } from "../../view";
 const RACES = { quick: { best: MAPS.few.best, ...file.quick }, calm: { best: MAPS.few.best, ...file.calm }, many: { best: MAPS.many.best, ...file.many } };
 type Name = keyof typeof RACES;
 const ROWS = ["restarts", "annealing", "genetic"] as const;
-/** One bar for every per cent, up to 40. */
-const MOST = 40;
+/** One bar for every per cent, up to 30. */
+const MOST = 30;
 const over = (length: number, best: number) => (100 * (length - best)) / best;
 const middle = (all: readonly number[]) => {
   const sorted = [...all].sort((a, b) => a - b), half = sorted.length / 2;
@@ -21,12 +21,12 @@ export default defineDemo({
   initial: { race: "quick" },
   text: {
     it: {
-      race: "Città e prove", quick: "20 e 2000", calm: "20 e 10.000", many: "110 e 1 milione", quickShort: "20, 2000", calmShort: "20, 10.000", manyShort: "110, un milione", across: "quanto più lungo del giro migliore, %", restarts: "Discese ripetute", annealing: "Ricottura", genetic: "Genetico", middle: "metà sotto {n}%",
-      say: "Quante volte arrivano al giro più corto: discese {restarts}, ricottura {annealing}, genetico {genetic}, su {draws} sorteggi.", none: "In {draws} sorteggi il giro più corto non lo trova nessuno. A metà strada: discese {restarts} km, ricottura {annealing}, genetico {genetic}. Il migliore è {best}.",
+      race: "Città e prove", quick: "20 e 2000", calm: "20 e 10.000", many: "110 e 1 milione", quickShort: "20, 2000", calmShort: "20, 10.000", manyShort: "110, 1 milione", across: "oltre il giro migliore, %", restarts: "Discese ripetute", annealing: "Ricottura", genetic: "Genetico", middle: "metà entro {n}%",
+      say: "Quante volte arrivano al giro più corto: discese {restarts}, ricottura {annealing}, genetico {genetic}, su {draws} sorteggi.", none: "In {draws} sorteggi il giro più corto non lo trova nessuno. Quello di mezzo misura {restarts} km con le discese, {annealing} con la ricottura, {genetic} con il genetico. Il migliore è {best}.",
     },
     en: {
-      race: "Cities and tries", quick: "20 and 2,000", calm: "20 and 10,000", many: "110 and 1 million", quickShort: "20, 2,000", calmShort: "20, 10,000", manyShort: "110, one million", across: "how much longer than the best trip, %", restarts: "Repeated descents", annealing: "Annealing", genetic: "Genetic", middle: "half under {n}%",
-      say: "How often they reach the shortest trip: descents {restarts}, annealing {annealing}, genetic {genetic}, out of {draws} draws.", none: "In {draws} draws none finds the shortest trip. The middle ones: descents {restarts} km, annealing {annealing}, genetic {genetic}. The best is {best}.",
+      race: "Cities and tries", quick: "20 and 2,000", calm: "20 and 10,000", many: "110 and 1 million", quickShort: "20, 2,000", calmShort: "20, 10,000", manyShort: "110, 1 million", across: "over the best trip, %", restarts: "Repeated descents", annealing: "Annealing", genetic: "Genetic", middle: "half within {n}%",
+      say: "How often they reach the shortest trip: descents {restarts}, annealing {annealing}, genetic {genetic}, out of {draws} draws.", none: "In {draws} draws none finds the shortest trip. The middle one is {restarts} km for the descents, {annealing} for annealing, {genetic} for the genetic algorithm. The best is {best}.",
     },
   },
   mount(root, context) {
@@ -58,6 +58,6 @@ export default defineDemo({
   say({ store, t }) {
     const race = RACES[store.get().race as Name], draws = race.restarts.length, hits = ROWS.map((name) => race[name].filter((length) => length === race.best).length);
     if (hits.some(Boolean)) return t("say", { draws, ...Object.fromEntries(ROWS.map((name, i) => [name, hits[i]])) });
-    return t("none", { draws, best: race.best, ...Object.fromEntries(ROWS.map((name) => [name, middle(race[name])])) });
+    return t("none", { draws, best: race.best, ...Object.fromEntries(ROWS.map((name) => [name, Math.round(middle(race[name]))])) });
   },
 });

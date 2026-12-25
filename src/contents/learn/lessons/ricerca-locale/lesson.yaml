@@ -8,6 +8,8 @@ summary:
   it: "Quando le soluzioni sono troppe per guardarle tutte: partirne da una e migliorarla, o farne evolvere tante."
   en: "When there are too many solutions to look at them all: starting from one and improving it, or letting many evolve."
 status: draft
+version: 1
+minutes: 40
 explains:
   - ricerca-locale
   - ricottura-simulata
@@ -65,3 +67,61 @@ terms:
 needs:
   - ricerca
 evolvesFrom: ricerca
+sources:
+  - title: "A Method for Solving Traveling-Salesman Problems (Croes, 1958)"
+    url: https://doi.org/10.1287/opre.6.6.791
+    kind: paper
+    checked: 2026-12-25
+  - title: "Equation of State Calculations by Fast Computing Machines (Metropolis and others, 1953)"
+    url: https://doi.org/10.1063/1.1699114
+    kind: paper
+    checked: 2026-12-25
+  - title: "Optimization by Simulated Annealing (Kirkpatrick, Gelatt, Vecchi, 1983)"
+    url: https://doi.org/10.1126/science.220.4598.671
+    kind: paper
+    checked: 2026-12-25
+  - title: "Thermodynamical approach to the traveling salesman problem (Černý, 1985)"
+    url: https://doi.org/10.1007/BF00940812
+    kind: paper
+    checked: 2026-12-25
+  - title: "Cooling Schedules for Optimal Annealing (Hajek, 1988)"
+    url: https://doi.org/10.1287/moor.13.2.311
+    kind: paper
+    checked: 2026-12-25
+  - title: "A Dynamic Programming Approach to Sequencing Problems (Held, Karp, 1962)"
+    url: https://doi.org/10.1137/0110015
+    kind: paper
+    checked: 2026-12-25
+  - title: "Applying Adaptive Algorithms to Epistatic Domains (Davis, 1985)"
+    url: https://www.ijcai.org/Proceedings/85-1/Papers/029.pdf
+    kind: paper
+    checked: 2026-12-25
+  - title: "Simulation of Genetic Systems by Automatic Digital Computers (Fraser, 1957)"
+    url: https://doi.org/10.1071/BI9570484
+    kind: paper
+    checked: 2026-12-25
+  - title: "Adaptation in Natural and Artificial Systems (Holland, 1975)"
+    url: https://doi.org/10.7551/mitpress/1090.001.0001
+    kind: book
+    checked: 2026-12-25
+  - title: "Automated Antenna Design with Evolutionary Algorithms (Hornby and others, 2006)"
+    url: https://ntrs.nasa.gov/citations/20060024675
+    kind: paper
+    checked: 2026-12-25
+  - title: "Routing options: search strategies (OR-Tools)"
+    url: https://developers.google.com/optimization/routing/routing_options
+    kind: docs
+    checked: 2026-12-25
+  - title: "Permutations (pymoo)"
+    url: https://pymoo.org/customization/permutation.html
+    kind: docs
+    checked: 2026-12-25
+  - title: "GeoNames, cities (CC BY 4.0)"
+    url: https://download.geonames.org/export/dump/
+    kind: dataset
+    checked: 2026-12-25
+  - title: "Natural Earth, coastlines (public domain)"
+    url: https://www.naturalearthdata.com/
+    kind: dataset
+    checked: 2026-12-25
+checked: 2026-12-25

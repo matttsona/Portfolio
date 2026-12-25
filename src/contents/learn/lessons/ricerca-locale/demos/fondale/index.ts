@@ -20,13 +20,13 @@ export default defineDemo({
   text: {
     it: {
       left: "← Vai a sinistra", right: "Vai a destra →", leftShort: "← Sinistra", rightShort: "Destra →", again: "Altro punto", open: "Scopri il fondale", close: "Copri il fondale", across: "metri dalla riva", down: "profondità, m",
-      here: "Qui sotto ci sono {n} m.", sides: "A sinistra {a} m, a destra {b} m.", shore: "Di là c’è la riva: da questa parte ci sono {a} m.", pit: "Dai due lati è meno profondo.", count: "Punti misurati: {k} su {all}.",
-      best: "È il punto più profondo di tutti.", not: "Il più profondo è di {n} m, da un’altra parte.",
+      here: "Qui sotto ci sono {n} m.", sides: "A sinistra {a} m, a destra {b} m.", shore: "Di là c’è la riva: da questa parte ci sono {a} m.", pit: "Dai due lati è meno profondo.", count: "Punti misurati: {k} su {all}.",
+      best: "È il punto più profondo di tutti.", not: "Il più profondo è di {n} m, da un’altra parte.",
     },
     en: {
       left: "← Go left", right: "Go right →", leftShort: "← Left", rightShort: "Right →", again: "Another place", open: "Uncover the sea floor", close: "Cover the sea floor", across: "metres from the shore", down: "depth, m",
-      here: "Down here it is {n} m.", sides: "To the left {a} m, to the right {b} m.", shore: "Beyond is the shore: on this side it is {a} m.", pit: "On both sides it is shallower.", count: "Places measured: {k} out of {all}.",
-      best: "It is the deepest place of all.", not: "The deepest is {n} m, somewhere else.",
+      here: "Down here it is {n} m.", sides: "To the left {a} m, to the right {b} m.", shore: "Beyond is the shore: on this side it is {a} m.", pit: "On both sides it is shallower.", count: "Places measured: {k} out of {all}.",
+      best: "It is the deepest place of all.", not: "The deepest is {n} m, somewhere else.",
     },
   },
   mount(root, context) {
@@ -57,7 +57,8 @@ export default defineDemo({
         plot.line([{ x: at * 100, y: 0 }, floor[at]]);
         plot.points([floor[at]], { size: 11 });
         plot.points([{ x: at * 100, y: 5 }], { size: 12, shape: "square" });
-        plot.text(String(SEA[at]), floor[at], { dy: 22 });
+        // (Under the deepest of the three marks: near the others it would cover them.)
+        plot.text(String(SEA[at]), { x: at * 100, y: -Math.max(...around(at).map((x) => SEA[x])) }, { dy: 20 });
       },
     }, context);
     root.append(canvas, row("local-row", left, right, again, open));

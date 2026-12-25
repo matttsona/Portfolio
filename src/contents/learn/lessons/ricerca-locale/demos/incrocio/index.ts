@@ -13,7 +13,7 @@ export default defineDemo({
   initial: { cut: 3 },
   text: {
     it: { a: "Primo genitore", b: "Secondo", plain: "Incrocio semplice", order: "Con l’ordine", cut: "Taglio dopo", twice: "Incrocio semplice: {twice} compare due volte, {missing} manca. Non è un giro.", many: "Incrocio semplice: {twice} compaiono due volte, {missing} mancano. Non è un giro.", fine: "Con questo taglio l’incrocio semplice dà un giro valido: le prime {n} città sono le stesse nei due genitori.", rest: "Con l’ordine: {head} dal primo, poi {tail} come vengono nel secondo.", and: "e" },
-    en: { a: "First parent", b: "Second", plain: "Plain crossing", order: "Keeping order", cut: "Cut after", twice: "Plain crossing: {twice} appears twice, {missing} is missing. It is not a trip.", many: "Plain crossing: {twice} appear twice, {missing} are missing. It is not a trip.", fine: "With this cut the plain crossing gives a valid trip: the first {n} cities are the same in the two parents.", rest: "Keeping order: {head} from the first, then {tail} as they come in the second.", and: "and" },
+    en: { a: "First parent", b: "Second", plain: "Plain crossover", order: "Keeping order", cut: "Cut after", twice: "Plain crossover: {twice} appears twice, {missing} is missing. It is not a trip.", many: "Plain crossover: {twice} appear twice, {missing} are missing. It is not a trip.", fine: "With this cut plain crossover gives a valid trip: the first {n} cities are the same in the two parents.", rest: "Keeping order: {head} from the first, then {tail} as they come in the second.", and: "and" },
   },
   mount(root, context) {
     const { store, t } = context, lines = (["a", "b", "plain", "order"] as const).map((name) => createLine(t(name)));

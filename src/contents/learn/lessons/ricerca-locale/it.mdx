@@ -119,7 +119,7 @@ La discesa si ferma: nessuna delle 170 mosse accorcia il giro. Che cosa sai?
 Il primo rimedio lo conosci da <LessonTitle id="k-means" />: si riparte da un altro punto e si tiene il risultato migliore. Qui ogni partenza è un giro tirato a sorte, da un <Concept id="seme">seme</Concept> fisso.
 
 <Demo id="ripartenze" title="Duecento discese" manual>
-Aggiungi una discesa alla volta. Ogni colonna conta quante si sono fermate a quella lunghezza; la più scura, con il triangolo, è dove è finita l’ultima.
+Aggiungi una discesa alla volta. Ogni colonna conta quante si sono fermate a quella lunghezza; la più marcata, con il triangolo, è dove è finita l’ultima.
 </Demo>
 
 Arrivano al giro più corto 56 discese su 200. La peggiore si ferma a 4000 km. In media ne servono 584 prove a testa.
@@ -212,7 +212,7 @@ Troppo in fretta, e il giro si congela dov’è. Più piano va meglio, ma ogni v
 <Exercise id="slow" kind="goal" demo="raffredda" goal="slow">
 Passa a 110 città, i capoluoghi di regione e di provincia. Fai scendere il giro sotto 6100 km.
 
-  <p slot="explain">Con 2000 prove si resta sopra i 15.000 km. Ne servono 100.000 o più, secondo il sorteggio. Aiuta anche partire meno caldi, per esempio da 100: a temperatura alta si spendono prove senza costruire niente.</p>
+  <p slot="explain">Con 2000 prove si resta sopra i 13.000 km. Con 100.000 ci riescono 9 sorteggi su 20, con 200.000 sono 16. Aiuta anche partire meno caldi: con 50.000 prove, da 500 non ci riesce nessuno, da 100 ci riescono in 4.</p>
 </Exercise>
 
 <Deepen title="Una garanzia che non si può usare">
@@ -236,7 +236,7 @@ La migliore passa così com’è, per non perderla. Le altre lasciano il posto a
 Vediamolo su un problema piccolo: otto regine su una scacchiera, nessuna sulla riga, sulla colonna o sulla diagonale di un’altra. Una regina per colonna; la cifra dice la riga, contando dal basso. Il costo è il numero di coppie che si attaccano. Le stringhe sono 8⁸ = 16.777.216, e solo 92 hanno costo zero.
 
 <Demo id="generazione" title="Come nasce una generazione">
-A sinistra le otto stringhe e i loro costi. Nel figlio le cifre scure vengono dal secondo genitore, quella cerchiata è mutata. Il tratteggio unisce le regine che si attaccano. Dopo il settimo figlio, ogni passo è una generazione.
+Ecco le otto stringhe e i loro costi. Nel figlio le cifre su fondo pieno vengono dal secondo genitore, quella incorniciata è mutata. Il tratteggio unisce le regine che si attaccano. Dopo il settimo figlio, ogni passo è una generazione.
 </Demo>
 
 Con il sorteggio 10 bastano 15 generazioni. È andata bene: su 200 sorteggi, entro 300 generazioni solo 80 hanno trovato una soluzione.
@@ -269,7 +269,7 @@ Le prossime righe non sanno niente di regine. Ricevono da fuori quattro funzioni
 Con le città l’incrocio semplice si rompe. Se unisci l’inizio di un giro e la fine di un altro, una città può comparire due volte e un’altra mancare. Un rimedio lo descrisse Lawrence Davis nel 1985: tieni l’inizio del primo, poi aggiungi le città che mancano nell’ordine in cui le visita il secondo.
 
 <Demo id="incrocio" title="Due genitori, due modi di incrociarli" manual>
-Le lettere sono otto città. Sposta il taglio e confronta i due figli. Le caselle scure vengono dal secondo genitore, il bordo tratteggiato segna le città ripetute.
+Le lettere sono otto città. Sposta il taglio e confronta i due figli. Le caselle piene vengono dal secondo genitore, il bordo tratteggiato segna le città ripetute.
 </Demo>
 
 <Exercise id="valid" kind="goal" demo="incrocio" goal="valid">
