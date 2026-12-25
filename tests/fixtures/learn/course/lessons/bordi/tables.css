@@ -1,0 +1,4 @@
+/* A lesson's own style: it goes to its page, and not to the formula sheet. */
+.lesson-own-table {
+  color: inherit;
+}

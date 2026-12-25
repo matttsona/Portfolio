@@ -17,7 +17,7 @@ import type { TransitionBeforePreparationEvent, TransitionBeforeSwapEvent } from
 import { isHomePath } from "../../config/routes";
 import { openHouse } from "../hub/harbour/opening";
 import { readyHarbour } from "../hub/harbour/warm";
-import { markLessonLeft, toCourse } from "../learn/course-passage";
+import { markPlace, toCourse } from "../learn/course-passage";
 import { MOTION_OK } from "./motion";
 import { toText } from "./passage-letters";
 import { underPaper } from "./passage-paper";
@@ -65,7 +65,7 @@ export function passageBeforeSwap(event: TransitionBeforeSwapEvent): void {
   // Nor does the town compose itself on the way from the home to the home (About's own route closing).
   if (document.querySelector("[data-harbour]")) event.newDocument.querySelector("[data-harbour]")?.setAttribute("data-arrival", "here");
   if (document.querySelector("[data-reading]")) event.newDocument.querySelector("[data-story-symbol]")?.setAttribute("data-arrival", "back");
-  markLessonLeft(event.newDocument);
+  markPlace(event);
   guarded(() => runningPassage()?.beforeSwap(event));
 }
 

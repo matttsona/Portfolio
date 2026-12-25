@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { test } from "node:test";
 import { best, logLikelihood, logOf, tosses } from "../../src/contents/learn/lessons/massima-verosimiglianza/model.ts";
+import { FARES } from "../../src/contents/learn/lessons/distribuzioni/samples.ts";
 import { against, bellAt, COUNTS, fit, FLIPPERS, longProduct, plausible, withExtra, zeros } from "../../src/contents/learn/lessons/massima-verosimiglianza/samples.ts";
 
 const close = (value: number, wanted: number, within: number, what = "") => assert.ok(Math.abs(value - wanted) <= within, `${what} ${value} is not ${wanted} ± ${within}`);
@@ -76,6 +77,40 @@ test("in the texts: the ten tosses", () => {
   assert.ok(at(0.5) < at(0.7) / 2);
   said([`fa ${at(0.5).toFixed(5)}, circa 10 volte`, `escono ${(10000 * at(0.7)).toFixed(1)} volte su 10 000`, `verosimiglianza di 70% è ${at(0.7).toFixed(4)}`, `ln 0.7 = ${Math.log(0.7).toFixed(3)}`, `ln 0.3 = ${Math.log(0.3).toFixed(3)}`, `= ${sum(0.7)}`, `= ${sum(0.5)}`, `di 0.5 è ${Math.log(0.5).toFixed(3)}`],
     [`makes ${at(0.5).toFixed(5)}, about 10 times`, `come out ${(10000 * at(0.7)).toFixed(1)} times in 10,000`, `likelihood of 70% is ${at(0.7).toFixed(4)}`, `ln 0.7 = ${Math.log(0.7).toFixed(3)}`, `ln 0.3 = ${Math.log(0.3).toFixed(3)}`, `= ${sum(0.7)}`, `= ${sum(0.5)}`, `of 0.5 is ${Math.log(0.5).toFixed(3)}`]);
+});
+
+test("the texts: costs and limits", () => {
+  // The logarithms the lesson's code takes, against one for each toss and position.
+  const real = Math.log;
+  let taken = 0;
+  Math.log = (x) => (taken++, real(x));
+  try {
+    best(tosses);
+  } finally {
+    Math.log = real;
+  }
+  const positions = 99, percent = (share: number) => (100 * share).toFixed(0), range = (all: number) => plausible(all).map(percent);
+  assert.ok(Math.abs(positions ** 3 / 1e6 - 1) < 0.03);
+
+  // The most plausible bell is the mean and the deviation: with one flipper written wrong, and for prices.
+  const bell = (values: readonly number[]) => {
+    const center = values.reduce((sum, x) => sum + x, 0) / values.length;
+    return { center, spread: Math.sqrt(values.reduce((sum, x) => sum + (x - center) ** 2, 0) / values.length) };
+  };
+  const wrong = [...FLIPPERS];
+  wrong[wrong.indexOf(190)] = 1900;
+  const [before, after, prices] = [FLIPPERS, wrong, FARES].map(bell);
+  let under = 0;
+  for (let x = -600; x < 0; x += 0.01) under += 0.01 * bellAt(x + 0.005, prices.center, prices.spread);
+  assert.ok(FARES.every((fare) => fare >= 0));
+
+  const [ten, copied, most] = [10, 40, 640].map(range);
+  said(
+    [`Con ${tosses.length} lanci e ${positions} posizioni sono ${tosses.length * positions} logaritmi. Il codice della lezione ne fa ${taken}`, `da ${ten[0]}% a ${ten[1]}%, con 640 solo quelle da ${most[0]}% a ${most[1]}%`, `${logLikelihood(tosses, 0.7).toFixed(2)} serve soltanto`, `99 × 99 = ${positions ** 2}`,
+      `da ${before.center.toFixed(0)} a ${after.center.toFixed(0)}, e la larghezza da ${before.spread.toFixed(1)} a ${after.spread.toFixed(0)}`, `sotto zero il ${percent(under)}% dei biglietti`, `da ${ten.join("–")}% a ${copied.join("–")}%`],
+    [`With ${tosses.length} tosses and ${positions} positions that is ${tosses.length * positions} logarithms. The code of the lesson takes ${taken}`, `from ${ten[0]}% to ${ten[1]}% are plausible, with 640 only those from ${most[0]}% to ${most[1]}%`, `${logLikelihood(tosses, 0.7).toFixed(2)} is only useful`, `99 × 99 = ${positions ** 2}`,
+      `from ${before.center.toFixed(0)} to ${after.center.toFixed(0)}, and the width from ${before.spread.toFixed(1)} to ${after.spread.toFixed(0)}`, `puts ${percent(under)}% of the tickets below zero`, `from ${ten.join("–")}% to ${copied.join("–")}%`],
+  );
 });
 
 test("in the texts: the ranges, the bell, the imaginary tosses", () => {

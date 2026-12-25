@@ -23,6 +23,7 @@ Trova un punto in cui 1 vicino e 5 vicini danno risposte diverse.
 Sul disegno la distanza è la lunghezza del filo. Per calcolarla bastano le due differenze. Dal pinguino nuovo (200; 45) all’Adelia (203; 41) ci sono 3 mm di pinna e 4 mm di becco. Le differenze si elevano al quadrato e si sommano: 3 × 3 + 4 × 4 = 25. La distanza è la radice quadrata, 5 mm. È il teorema di Pitagora.
 
 <Formula
+  name="Distanza euclidea al quadrato"
   words="Il quadrato della distanza è la differenza in pinna al quadrato, più la differenza in becco al quadrato."
   legend={[
     { symbol: "d", sign: "d", text: "la distanza fra i due pinguini" },
@@ -145,6 +146,7 @@ Il guaio della prima distanza è che un messaggio cortissimo è vicino a tutti. 
 La seconda distanza guarda la quota: delle parole che compaiono in almeno uno dei due, quante non sono in comune? Va da 0, stesse parole, a 1, nessuna in comune. È la <Term id="distanza-di-jaccard">distanza di Jaccard</Term>.
 
 <Formula
+  name="Distanza di Jaccard"
   words="La distanza è 1 meno le parole in comune, diviso le parole che stanno in almeno uno dei due messaggi."
   legend={[
     { symbol: "d", sign: "d", text: "la distanza fra i messaggi A e B, da 0 a 1" },
@@ -306,7 +308,7 @@ L’idea di guardare i casi più vicini, scritta per la scuola di medicina aeron
 
 <Library name="Cover e Hart, Nearest Neighbor Pattern Classification" url="https://doi.org/10.1109/TIT.1967.1053964" kind="founding" task="Quanto può sbagliare un solo vicino. 1967.">
 
-Dimostra la garanzia della scheda: con infiniti casi, al massimo il doppio dell’errore minimo.
+Dimostra la garanzia della tabella qui sopra: con infiniti casi, al massimo il doppio dell’errore minimo.
 
 </Library>
 

@@ -60,6 +60,7 @@ Hai già visto queste operazioni. In <Concept id="k-means">k-means</Concept> il 
 Torniamo ai film. Il punteggio è un conto solo: ogni tuo gusto per il numero del film nello stesso posto, e poi la somma. Con i gusti (3; 1) e «Fuga» (3; 3): 3 × 3 + 1 × 3 = 12. Si chiama <Term id="prodotto-scalare">prodotto scalare</Term>, perché parte da due vettori e consegna un numero solo, che in matematica si dice anche scalare.
 
 <Formula
+  name="Prodotto scalare"
   words="Il punteggio è il primo gusto per il primo numero del film, più il secondo gusto per il secondo numero."
   legend={[
     { symbol: "score", sign: "p", text: "il punteggio: il prodotto scalare dei due vettori" },
@@ -150,6 +151,7 @@ Spostati finché tutte e tre le distanze dicono Ada.
 </Exercise>
 
 <Formula
+  name="Somiglianza del coseno"
   words="Il coseno è il prodotto scalare diviso le due lunghezze."
   legend={[
     { symbol: "cos", sign: "cos", text: "il coseno: da −1, direzioni opposte, a 1, stessa direzione" },
@@ -268,6 +270,43 @@ Fra i tuoi gusti e quelli di Dario il coseno è −1. L’opinione di Dario serv
 
   <p slot="explain">Le vostre frecce sono opposte: a ogni film Dario dà un punteggio con il segno contrario al tuo. Basta girarlo.</p>
 </Exercise>
+
+## Costi e limiti
+
+<Sheet>
+
+| Voce | Moltiplica e somma |
+| --- | --- |
+| Ipotesi | Le colonne sono le stesse per tutti e nello stesso ordine, e ognuna conta in proporzione: il doppio di azione vale il doppio |
+| Obiettivo | Un numero solo che dice quanto due liste vanno d’accordo, o quanto sono lontane |
+| Tempo | Un prodotto scalare fa una moltiplicazione per colonna. Una matrice per un vettore ne fa <Concept id="notazione-o">O(righe × colonne)</Concept>: 4 × 3 = 12 nella tabella dei film, 1000 × 50 = 50000 per un catalogo vero. Con i gusti di 200 persone insieme si moltiplica ancora per 200, e sono 10 milioni |
+| Memoria | Tutte le caselle: O(righe × colonne). Un numero occupa di solito 8 byte, l’unità con cui si misura la memoria: il catalogo da 50000 occupa 400 kB, cioè 400000 byte. Il doppio dei film, il doppio dello spazio |
+| Garanzie | Se tutti i gusti raddoppiano, raddoppiano anche i punteggi, e l’ordine resta quello. Il coseno sta sempre fra −1 e 1 |
+| Iperparametri | Quale distanza usare: euclidea, di Manhattan o del coseno. I dati non lo dicono |
+
+<Fragment slot="for">
+
+- Una sola operazione, moltiplica e somma, basta per punteggi, lunghezze, angoli e distanze.
+- Nessuna riga aspetta le altre: una scheda grafica ne calcola moltissime nello stesso momento.
+- I conti con 300 colonne sono gli stessi che hai fatto con due, anche se il disegno non c’è più.
+
+</Fragment>
+<Fragment slot="against">
+
+- Riduce tutto a un numero, e il perché si perde: con i gusti (3; 1; 1) «Vulcano» e «Fuga» sono pari a 11, per ragioni molto diverse.
+- Somma e basta: non sa dire «mi piace l’azione, ma solo se c’è anche la commedia». Per quello serve una colonna in più, preparata prima.
+- Si fida delle colonne che riceve: se nessuna parla di ciò che conta per te, esce comunque un punteggio, e sembra buono come gli altri.
+
+</Fragment>
+<Fragment slot="fails">
+
+- Colonne misurate in modi diversi, come l’affitto in euro e il numero di stanze: decide quella con i numeri più grandi. Prima si portano su una <Concept id="scala-comune">scala comune</Concept>.
+- Una lista di soli zeri, come i gusti di chi è appena arrivato: non ha una direzione, e il coseno diventa 0 diviso 0. Quel caso va trattato a parte, per esempio consigliando i film più visti.
+- Un film con numeri molto grandi: la sua freccia è lunga, e con il prodotto scalare vince quasi sempre, anche se altri vanno di più nella tua direzione. Se conta solo la direzione si usa il coseno.
+- Tantissime colonne, quasi tutte inutili: le distanze si somigliano tutte, e «il più vicino» vuol dire poco. È la <Concept id="maledizione-della-dimensionalita">maledizione della dimensionalità</Concept>: si tengono solo le colonne che servono.
+
+</Fragment>
+</Sheet>
 
 ## In pratica
 

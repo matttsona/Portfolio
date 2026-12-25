@@ -63,6 +63,7 @@ Find two methods where one does better than the other in all twenty draws.
 To read a pair you need two numbers: the mean difference, and how much the difference changes from one draw to the next. The second is its <Concept id="deviazione-standard">standard deviation</Concept>.
 
 <Formula
+  name="Mean and variation of the differences"
   words="The mean is the sum of the differences divided by how many they are. The variation is the root of the mean of the squared deviations, dividing by one less."
   legend={[
     { symbol: "d", sign: "d", text: "the difference in one draw: errors of the second method minus errors of the first" },
@@ -263,16 +264,43 @@ You compared two methods on 20 draws. Mean difference 1.2, variation 3. What do 
   <p slot="explain">“We do not know” and “they are equal” are different sentences. The first says what you measured, the second promises more.</p>
 </Exercise>
 
-## The comparison at a glance
+## Costs and limits
 
-| Item | In this lesson |
+The table says what each method costs, and explains the times measured earlier. The lists are about the comparison instead: what it tells you, what it does not, and when it misleads.
+
+<Sheet>
+
+| Method | Time and memory |
 | --- | --- |
-| What changes | Only the method |
-| What stays the same | Messages, words, split, way of choosing the hyperparameters |
-| How many trials | 20 draws, each with 1017 messages aside |
-| Result | Naive Bayes, logistic regression and the forest cannot be told apart. KNN makes more errors |
-| What can turn it around | The price of the errors, other words or other data |
-| Limit | The twenty draws pick from the same 5087 messages: they are not twenty independent trials |
+| Naive Bayes | To learn, a single reading: <Concept id="notazione-o">O(messages × words)</Concept>, here 4070 × 300 = 1,221,000 cells. To answer, O(words). In memory, two numbers for each word |
+| Logistic | To learn, one reading at each step: O(steps × messages × words). To answer, O(words). In memory, one number for each word |
+| KNN | To learn, nothing. For each answer it reads the whole archive again: O(messages × words). With twice the messages, each answer costs twice as much. In memory, all the messages |
+| Forest | To learn, at each level O(trees × words per node × messages × log messages). To answer, one question per level in each tree. In memory, all the nodes of all the trees |
+| The comparison | 20 draws for 4 methods make 80 trainings. On top of that, at each draw, comes the cross-validation that chooses the hyperparameters. All there is to keep is 80 counts of errors |
+
+<Fragment slot="for">
+
+- It takes the luck of the draw out of the way. The errors of Naive Bayes vary by 4.91, its difference from logistic regression only by 2.54.
+- It can also say “I do not know”. Naive Bayes, logistic regression and the forest cannot be told apart here, while KNN stays behind Naive Bayes 20 times out of 20.
+- It shows qualities that the number of errors hides: the time, how honest the probabilities are, the price of each error. When the errors are even, those are what you choose by.
+
+</Fragment>
+<Fragment slot="against">
+
+- It holds for these data. On the tumours of the Python example, below, logistic regression comes first and Naive Bayes last.
+- The twenty draws pick from the same 5087 messages, so they are alike. The true uncertainty is larger than it looks.
+- It says which method errs less, not why. To find that out, the wrong messages have to be read one by one.
+
+</Fragment>
+<Fragment slot="fails">
+
+- A single trial: the first draw goes to the forest, which in 14 of the other draws is not first. Make more of them, and look at the difference.
+- Stopping when the result pleases: after five draws Naive Bayes really seemed better, after twenty no longer. Decide beforehand how many trials to make.
+- Choosing the settings by looking at the messages kept aside: the luckiest version wins, and that is a <Concept id="fuga-di-dati">data leak</Concept>. Choose them earlier, with validation.
+- Errors that do not all cost the same: with a price of 50 KNN, last by number of errors, comes first. Decide the price first, then compare.
+
+</Fragment>
+</Sheet>
 
 ## In practice
 
@@ -346,7 +374,7 @@ Divide the mean difference by this uncertainty. Below 2, more or less, it may be
 
 In 1996 David Wolpert proved something that sounds absurd. If you take the mean over all imaginable problems, including those where the labels are set at random, every method errs as much as any other. It is known as “no free lunch”.
 
-Real problems, though, are not all the imaginable ones. They have a structure, and a method does well when its assumptions resemble that structure. That is why the assumptions are at the top of each method’s technical sheet, and why the comparison has to be made again on your own data.
+Real problems, though, are not all the imaginable ones. They have a structure, and a method does well when its assumptions resemble that structure. That is why the assumptions are the first row of the “Costs and limits” of each method, and why the comparison has to be made again on your own data.
 
 </Deepen>
 

@@ -118,6 +118,8 @@ test("both languages at 320 px: every demo opens, nothing cut, axe passes", asyn
       return [...main.querySelectorAll<HTMLElement>("*")].filter((el) => el.getClientRects().length && !el.closest("pre, table, [popover], .back-to-top") && el.getBoundingClientRect().right > edge + 1).map((el) => el.outerHTML.slice(0, 80));
     });
     expect(wide).toEqual([]);
+    // From the top: where the last demo stopped, the edge of the view can cut its buttons, and axe finds them too small.
+    await page.locator("[data-page-scroller]").evaluate((main) => main.scrollTo(0, 0));
     const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa", "best-practice"]).analyze();
     expect(violations.map(({ id, nodes }) => ({ id, targets: nodes.map((node) => node.target) }))).toEqual([]);
   }

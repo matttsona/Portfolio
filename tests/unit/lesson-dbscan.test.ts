@@ -90,3 +90,13 @@ test("the earthquakes", () => {
   const need = reach(FEW, 4);
   FEW.forEach((_, i) => assert.ok(nearOf(FEW, need[i])[i].length >= 4 && nearOf(FEW, need[i] - 1e-9)[i].length < 4));
 });
+
+test("the texts: costs and limits", () => {
+  const n = QUAKES.length, company = (radius: number) => nearOf(QUAKES, radius).reduce((sum, near) => sum + near.length, 0) / n, first = (radius: number) => portraits(groupsOf(QUAKES, radius, 12).groups)[0].size;
+  const near = company(15).toFixed(1), far = company(40).toFixed(0), lone = alone(groupsOf(QUAKES, 15, 12).groups);
+  said(
+    [`A 15 km ogni terremoto ne ha in media ${near}, lui compreso; a 40 km ne ha ${far}`, `${lone} terremoti su ${n}`, `un gruppo di ${first(15)} scosse, a 40 km una catena di ${first(40)}`],
+    [`At 15 km each earthquake has ${near} on average, itself included; at 40 km it has ${far}`, `${lone} earthquakes out of ${n}`, `a group of ${first(15)} shocks, at 40 km a chain of ${first(40)}`],
+  );
+  assert.ok(textOf("it").includes(`${n} × ${n} = ${(n * n).toLocaleString("de")}`) && textOf("en").includes(`${n} × ${n} = ${(n * n).toLocaleString("en")}`));
+});

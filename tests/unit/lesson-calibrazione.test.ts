@@ -110,6 +110,39 @@ test("in the texts: the groups, the two numbers, the final test", () => {
   said([`${raw.brier} per il filtro, ${curve.brier} con Platt, ${climbed.brier} con i gradini`, `da ${high} a ${low}`], [`${raw.brier} for the filter, ${curve.brier} with Platt, ${climbed.brier} with the steps`, `from ${high} to ${low}`]);
 });
 
+test("the texts: costs and limits", () => {
+  // Each round of Platt's search goes once through the rows (its loss is added up another way).
+  let rounds = 0;
+  const watched = new Proxy(correct, { get: (rows, key) => (key === Symbol.iterator && rounds++, Reflect.get(rows, key)) });
+  assert.deepEqual(platt(watched), fitted);
+  const n = correct.length, comparisons = 1000 * Math.round((n * Math.log2(n)) / 1000);
+  // (In the order of the draw: the rows kept in the file are almost in order already.)
+  let compared = 0;
+  deal(1).correct.sort((p, q) => (compared++, p.total - q.total));
+  close(compared, comparisons, 0.2 * comparisons);
+  assert.ok((2 * Math.log2(2 * n)) / Math.log2(n) < 2.2);
+  // Totals that one threshold separates: the steeper the curve, the lower the loss, without end.
+  const apart = [-2, -1, 1, 2].map((total) => ({ total, y: total > 0 ? 1 : 0 })), losses = [1, 2, 5, 10, 20].map((a) => logLoss(apart, { a, b: 0 }));
+  assert.ok(losses.every((loss, i) => !i || loss < losses[i - 1]));
+
+  // The first step: no spam in it, but some among the messages of the final test.
+  const [first, second] = steps, under = judged.filter(({ total }) => total < second.from);
+  assert.equal(first.share, 0);
+  // Fewer messages to correct with, over the twenty draws.
+  const draws = Array.from({ length: 20 }, (_, i) => deal(i + 1));
+  const mean = (score: (draw: (typeof draws)[number]) => number) => (draws.reduce((sum, draw) => sum + score(draw), 0) / draws.length).toFixed(4);
+  const bent = (rows: Row[]): ((total: number) => number) => (({ a, b }) => (total: number) => probability(total, a, b))(platt(rows));
+  const few = mean((draw) => brier(draw.judged, bent(draw.correct.slice(0, 100)))), all = mean((draw) => brier(draw.judged, bent(draw.correct)));
+  const raw = mean((draw) => brier(draw.judged, VERSIONS.raw)), fewSteps = mean((draw) => brier(draw.judged, climb(stairs(draw.correct.slice(0, 100)))));
+  // Where spam is 2%, the corrected probabilities promise more of it than there is.
+  const spamHere = correct.filter(({ y }) => y).length / n, given = (y: number) => judged.filter((row) => row.y === y).reduce((sum, { total }, _, { length }) => sum + VERSIONS.platt(total) / length, 0);
+  assert.ok(0.02 * given(1) + 0.98 * given(0) > 1.25 * 0.02);
+  said(
+    [`Qui bastano ${rounds} giri su ${n} totali`, `qui circa ${comparisons} confronti`, `al massimo ${n - 1} unioni`, `qui sono ${steps.length}, quindi ${2 * steps.length} numeri`, `${first.count} messaggi su ${n} finiscono nel primo`, `ci cadono ${under.length} messaggi, e ${under.filter(({ y }) => y).length} sono spam`, `da ${raw} a ${few} con Platt e a ${fewSteps} con i gradini`, `con ${n} Platt arriva a ${all}`, `con l'${one(100 * spamHere)}% di spam`],
+    [`Here ${rounds} rounds over ${n} totals`, `here about ${comparisons} comparisons`, `at most ${n - 1} merges`, `here there are ${steps.length}, so ${2 * steps.length} numbers`, `${first.count} messages out of ${n} end up in the first one`, `${under.length} messages fall on it, and ${under.filter(({ y }) => y).length} are spam`, `from ${raw} to ${few} with Platt and to ${fewSteps} with the steps`, `with ${n} Platt gets to ${all}`, `with ${one(100 * spamHere)}% spam`],
+  );
+});
+
 test("in the texts: the costs over twenty draws, and the draw where the filter does better", () => {
   const prices = [1, 5, 10, 20, 50], sums = prices.map(() => [0, 0]);
   for (let seed = 1; seed <= 20; seed++) {

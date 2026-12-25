@@ -65,6 +65,18 @@ test("the numbers of the collection in both texts", () => {
   assert.deepEqual(WORDS.filter((word) => Math.abs(countsOf(word).share - SPAM / ALL) < 0.03), ["you"]);
 });
 
+test("the texts: costs and limits", () => {
+  // A table with a cell for each combination of words present and absent, counted by writing them all.
+  const combinations = (words: number): boolean[][] => (words ? combinations(words - 1).flatMap((row) => [[...row, true], [...row, false]]) : [[]]);
+  const words = WORDS.length, cells = (words: number) => 2 ** words;
+  assert.equal(combinations(words).length, cells(words));
+  const [chained, counted, here, mine] = [after(after(SPAM / ALL), call), together.spam / (together.spam + together.good), after(SPAM / ALL), after(0.02)].map((share) => point(share));
+  said(
+    [`qui ${ALL}. Poi ogni risposta`, `con ${words} parole, ${2 * words}`, `con ${words} ha ${cells(words)} caselle per gruppo, con 20 ne ha ${cells(20)}`, `è spam il ${comma(here)}% dei messaggi, ma solo il ${comma(point(free.ifSpam))}% dello spam`, `dice ${comma(chained)}% dove i messaggi veri dicono ${comma(counted)}%`, `con il ${comma(point(SPAM / ALL))}% della raccolta «free» dà il ${comma(here)}%, con il tuo 2% dà il ${comma(mine)}%`],
+    [`here ${ALL}. After that, each answer`, `with ${words} words, ${2 * words}`, `with ${words} it has ${cells(words)} cells per group, with 20 it has ${cells(20)}`, `${here}% of the messages are spam, but only ${point(free.ifSpam)}% of the spam`, `says ${chained}% where the real messages say ${counted}%`, `with the ${point(SPAM / ALL)}% of the collection “free” gives ${here}%, with your 2% it gives ${mine}%`],
+  );
+});
+
 test("the thousand messages, the code's numbers and the exercises", () => {
   const { withSpam, withGood, after: p } = [...thousand(0.02, free.ifSpam, free.ifGood)].at(-1)!;
   assert.deepEqual([withSpam.toFixed(2), withGood.toFixed(2), (withSpam + withGood).toFixed(2), point(p, 0)], ["4.66", "11.98", "16.64", "28"]);

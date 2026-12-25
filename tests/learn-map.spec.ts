@@ -174,7 +174,7 @@ test("the map is dragged, brought closer and seen whole again; a drag chooses no
   await open(page);
   const stage = (await page.locator("[data-stage]").boundingBox())!, before = await placeOf(page, "naive-bayes"), far = await placeOf(page, "dbscan");
   await page.locator('[data-by="1.35"]').click();
-  await expect.poll(async () => (await placeOf(page, "dbscan")).x - (await placeOf(page, "naive-bayes")).x).toBeGreaterThan((far.x - before.x) * 1.3);
+  await expect.poll(async () => Math.abs((await placeOf(page, "dbscan")).x - (await placeOf(page, "naive-bayes")).x)).toBeGreaterThan(Math.abs(far.x - before.x) * 1.3);
   const from = await placeOf(page, "naive-bayes");
   await page.mouse.move(stage.x + from.x, stage.y + from.y);
   await page.mouse.down();
@@ -415,7 +415,7 @@ test("without scripts the index is the list alone", async ({ browser, baseURL })
   const context = await browser.newContext({ javaScriptEnabled: false, baseURL }), page = await context.newPage();
   await page.goto(INDEX);
   await expect(page.locator("li.lesson").first()).toBeVisible();
-  for (const hidden of ["[data-views]", "[data-filters]", "[data-map]"]) await expect(page.locator(hidden)).toBeHidden();
+  for (const hidden of ['[data-view="map"]', "[data-filters]", "[data-map]"]) await expect(page.locator(hidden)).toBeHidden();
   await context.close();
 });
 
@@ -441,7 +441,7 @@ for (const theme of ["dark", "light"]) for (const english of [false, true]) test
       const scroller = document.querySelector("[data-page-scroller]")!;
       return scroller.scrollWidth - scroller.clientWidth;
     }), what).toBeLessThanOrEqual(0);
-    const { violations } = await new AxeBuilder({ page }).include(".overview").analyze();
+    const { violations } = await new AxeBuilder({ page }).include(".course-page").analyze();
     expect(violations.map(({ id, nodes }) => [id, nodes.slice(0, 3).map(({ target, failureSummary }) => `${target} ${failureSummary}`)]), what).toEqual([]);
   };
   await check("map");

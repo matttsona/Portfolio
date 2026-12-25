@@ -28,6 +28,7 @@ Several bells added together, each with its own weight, are a <Term id="mistura-
 ## The formula
 
 <Formula
+  name="Height of the Gaussian"
   words="The height of the bell at x is e raised to minus half the square of the distance from the mean, measured in widths. All of it divided by the width and by the root of two pi."
   legend={[
     { symbol: "h", sign: "h", text: "how high the bell is at the measure x" },
@@ -147,6 +148,7 @@ Back to the 342 penguins, with flipper and bill on the <Concept id="scala-comune
 But one more bell brings six more numbers to choose: two for the top, two for the widths, one for the slant, one for the weight. The <Term id="bic">BIC</Term>, from 1978, charges for them.
 
 <Formula
+  name="Bayesian information criterion (BIC)"
   words="The BIC is how many numbers are chosen, times the logarithm of how many points there are, minus twice the sum of the logarithms of the heights."
   legend={[
     { symbol: "p", sign: "p", text: "how many numbers are chosen. With three bells 17: three times 6, minus 1 because the weights together make 1" },
@@ -252,16 +254,42 @@ A penguin arrives with a flipper of 150 mm, much shorter than all the others. Wh
   <p slot="explain">The percentages say which bell it resembles most, not whether it resembles any. To notice that it is strange you look at the total height of the curve: there it is almost zero.</p>
 </Exercise>
 
-## Technical sheet
+## Costs and limits
 
-| Item | Gaussian mixtures |
+<Sheet>
+
+| Entry | Gaussian mixtures |
 | --- | --- |
 | Assumptions | Each group is a Gaussian, with its own mean, widths and slant. The points are independent |
-| Objective | Make the likelihood as large as possible |
-| Cost | At each round points × bells × the square of the number of measures, times the rounds and the starts |
-| Guarantees | The likelihood never goes down. But it can stop on a low top: several starts are needed |
-| Hyperparameters | The number of bells, how much freedom to give their shapes, the smallest width |
-| When it fails | Groups that are not bells, many measures and few points, bells that close on a single point, unlucky starts |
+| Goal | The highest likelihood: the bells that make it easiest to see exactly those points |
+| Time | In every round each point meets each bell, and to take the slant into account the measures are looked at in pairs: <Concept id="notazione-o">O(points × bells × measures²)</Concept>. For the penguins with three bells that is 342 × 3 × 2 × 2 = 4104 steps a round. Twice the points cost twice as much, twice the measures about four times as much. Then you multiply by the rounds and by the starts |
+| Memory | Three bells take only 17 numbers to describe. While you look for them you also need the share of each point in each bell: 342 × 3 = 1026 numbers |
+| Guarantees | The likelihood never goes down. But nothing guarantees that the top it reaches is the highest |
+| Hyperparameters | The number of bells, how much freedom to give their shapes, the smallest width, how many starts |
+
+<Fragment slot="for">
+
+- A mixture says how sure it is about each point. With the penguins it was less than 90% sure about 39, and 10 of its 17 mistakes were among them: you know which ones to look at by hand.
+- Groups can have different widths, and can be stretched or slanted too. On the strips it puts 160 points out of 160 in the right place, where k-means stopped at 87.
+- There is a way to work out how many bells to use, the BIC. With the penguins it chose three, as many as the species, without seeing them.
+
+</Fragment>
+<Fragment slot="against">
+
+- It is slower than k-means. On the penguins, even starting from the groups k-means has already found, it needs another 17 rounds. And each round takes 4104 steps, where k-means took 2052.
+- A group that is not shaped like a bell gets covered with several bells. So the number of bells does not tell you how many groups exist.
+- The percentages always add up to 100%. A point very far from every bell can come out as almost 100% sure. To notice that it is strange, you also have to look at how high the curve is there.
+
+</Fragment>
+<Fragment slot="fails">
+
+- Rings or curved groups: it draws ovals all the same, and on the ring it gets 81 right out of 160, like guessing. Use <Concept id="dbscan">DBSCAN</Concept>, which follows the crowded points.
+- Many measures and few points: with ten measures each bell has 65 numbers to choose, and a few points are not enough to choose them well. Use simpler bells, round or not slanted.
+- A bell that closes on a single point: the narrower it gets, the higher the likelihood climbs, but it has discovered nothing. Set a smallest width, and check how many points each bell has.
+- An unlucky start: on the strips, starting from the groups of k-means, EM stops at a mean likelihood of −3.70 instead of −3.10. Start several times, in different ways, and keep the highest likelihood.
+
+</Fragment>
+</Sheet>
 
 ## In practice
 

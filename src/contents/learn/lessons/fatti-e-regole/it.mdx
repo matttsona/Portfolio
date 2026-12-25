@@ -348,6 +348,7 @@ Scegli tre posti per X, Y e Z, e guarda che cosa dicono le due condizioni. Poi t
 </Demo>
 
 <Formula
+  name="Regola con due condizioni"
   words="Per ogni X, Y e Z: se X sfocia in Y e Y sfocia in Z, allora l’acqua di X arriva a Z."
   legend={[
     { symbol: "forall", sign: "∀", text: "«per ogni». Prolog non lo scrive: lo sottintende per tutte le variabili della riga" },
@@ -487,6 +488,44 @@ Per quale lavoro scriveresti le regole a mano?
 </Exercise>
 
 L’ultima riga della tabella è un modello di <Concept id="apprendimento">apprendimento</Concept>: il numero l’hanno scelto i dati. Il passo che unisce i due mondi è un <Concept id="albero-decisionale">albero decisionale</Concept>: un insieme di regole «se… allora…» che nessuno ha scritto, perché sono imparate dagli esempi. Si leggono come quelle di oggi, ma se i dati cambiano si ricalcolano.
+
+## Costi e limiti
+
+<Sheet>
+
+| Voce | Fatti e regole in Prolog |
+| --- | --- |
+| Ipotesi | Quello che sai si può dire con fatti certi e regole «se… allora…». Per leggere `false` come un «no», i fatti devono essere scritti tutti |
+| Obiettivo | Dimostrare la domanda, e trovare i valori che la rendono vera |
+| Tempo | Ogni obiettivo si confronta con le righe del programma: per `arriva(X, adriatico)`, con la regola dei due passi, 8 obiettivi × 7 righe = 56 confronti. Nel caso peggiore è <Concept id="notazione-o">O(strade)</Concept>, e le strade si moltiplicano: se l’acqua si dividesse in due rami che poi si riuniscono, per 20 volte, sarebbero 1048576 |
+| Memoria | La strada che sta seguendo e i bivi lasciati aperti, non tutto l’albero: O(passi della strada). Se la strada non finisce, cresce fino a riempire la memoria |
+| Garanzie | Senza `\+`, ogni risposta segue dai fatti e dalle regole: se quelli sono giusti, è giusta. Che la ricerca finisca non è garantito, nemmeno quando una risposta esiste |
+| Iperparametri | Nessuno. L’ordine delle righe e degli obiettivi, però, decide quale risposta arriva prima, e se la ricerca finisce |
+
+<Fragment slot="for">
+
+- Non servono esempi: le due righe di `arriva` valgono per un fiume lungo quanto vuoi, e un fiume nuovo è una riga in più.
+- Ogni risposta ha la sua spiegazione: la strada nell’albero dice quali righe sono state usate, e in che ordine.
+- Le stesse righe rispondono a domande diverse: se il Brembo arriva all’Adriatico, chi ci arriva, dove arriva il Brembo. Cambia solo il posto della variabile.
+
+</Fragment>
+<Fragment slot="against">
+
+- Tutto quello che sa lo scrive una persona. Con i pinguini le righe passano da 2 a 7, e gli errori su quelli nuovi scendono solo da 5 a 4.
+- Conosce solo «si dimostra» e «non si dimostra»: non sa dire «probabilmente», e non sa dire «non lo so».
+- Non si accorge delle contraddizioni: se due righe dicono che lo stesso pinguino è un papua e un Adelia, dimostra tutte e due le cose.
+- Rifà lo stesso lavoro: con la regola ricorsiva, per sapere chi arriva all’Adriatico dimostra quattro volte che ci arriva il Po.
+
+</Fragment>
+<Fragment slot="fails">
+
+- Una regola ricorsiva che comincia da sé stessa: per dimostrare `arriva` le serve un altro `arriva`, e non finisce più. Prima si mette `sfocia`, che fa un passo a valle, e poi `arriva`.
+- Fatti che formano un cerchio, come due strade che riportano al punto di partenza: gira per sempre, anche con la regola nell’ordine giusto. In cima si scrive `:- table arriva/2.` oppure si segnano i posti già visti, come nella lezione <LessonTitle id="ricerca" />.
+- Un fatto che manca: l’Oglio «non sfocia» nel Po, e lo struzzo vola. `false` si legge come un «no» solo dove l’elenco è completo; altrove vuol dire «non risulta».
+- Casi che si assomigliano ma hanno risposte diverse, come i pinguini con la pinna di 208 mm: un’eccezione in più porta gli errori da 1 a 6. Se gli esempi ci sono, le regole si fanno imparare a un <Concept id="albero-decisionale">albero decisionale</Concept>.
+
+</Fragment>
+</Sheet>
 
 ## In pratica
 

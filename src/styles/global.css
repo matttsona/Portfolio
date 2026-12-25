@@ -297,6 +297,10 @@ html:has(.about-panel:not([aria-hidden="true"])) .scroll-rail {
     bottom: 0;
     width: 44px;
   }
+  /* With something searched, not over the button that clears the search, at the edge of the text. */
+  html:has([data-clear]:not([hidden])) .scroll-rail__thumb::before {
+    width: 16px;
+  }
 }
 
 @media (hover: hover) {
@@ -434,8 +438,8 @@ html:has(.about-panel:not([aria-hidden="true"])) .scroll-rail {
     --read-room: 0px;
   }
 
-  main[data-page-scroller]:has([data-reading], [data-learn]),
-  html:has([data-reading], [data-learn]) .scroll-rail {
+  main[data-page-scroller]:has([data-reading], [data-learn], [data-lookup]),
+  html:has([data-reading], [data-learn], [data-lookup]) .scroll-rail {
     bottom: var(--read-dock);
   }
 
@@ -443,7 +447,7 @@ html:has(.about-panel:not([aria-hidden="true"])) .scroll-rail {
     bottom: calc((var(--read-dock) - 44px) / 2);
   }
 
-  :is([data-reading], [data-learn])::after {
+  :is([data-reading], [data-learn], [data-lookup])::after {
     content: "";
     position: fixed;
     right: 0;
