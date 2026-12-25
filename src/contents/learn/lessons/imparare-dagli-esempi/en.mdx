@@ -4,7 +4,7 @@ A rule has got 18 of your 20 cases right. The cases you will use it on number in
 
 ## A jar you cannot open
 
-Picture a jar with one ball for every case in the world: every message that will ever arrive, every penguin that anyone will ever measure. The ball is full if the rule gets that case wrong, hollow if it gets it right.
+Picture a jar with one ball for every case in the world: every message that will arrive, every penguin that will be measured. The ball is full if the rule gets that case wrong, hollow if it gets it right.
 
 The share of full balls in the whole jar is the rule’s <Term id="errore-vero">true error</Term>. You cannot count it, because the jar is too big. But you can take out a handful with your eyes closed, that is, a <Term id="campione">sample</Term>. The share of full balls in the handful is the <Term id="errore-visto">error seen</Term>.
 
@@ -154,7 +154,7 @@ For now `rules` stays at 1. We will change it shortly.
 Change the numbers in the box above. At the top are the examples, full where the rule is wrong. Below, the dot is the error seen and the band shows where the true one can be.
 </Demo>
 
-With 2 wrong out of 20 the error seen is 10% and the margin is 30.4 points. The true error can be anywhere between 0% and 40.4%. That is the answer to our first question: 18 out of 20 is enough to rule out a rule that guesses at random, and little else. With 100 wrong out of 1000 the error seen is the same, but the band goes from 5.7% to 14.3%.
+With 2 wrong out of 20 the error seen is 10% and the margin is 30.4 points. The true error can be anywhere between 0% and 40.4%. So 18 out of 20 is enough to rule out a rule that guesses at random, and little else. With 100 wrong out of 1000 the error seen is the same, but the band goes from 5.7% to 14.3%.
 
 <Exercise
   id="meaning" kind="choice"
@@ -195,7 +195,7 @@ The best one guessed 10 tosses out of 10. How many will they guess, on average, 
 
 We need a promise that holds for all the rules together. Then it also holds for the one you keep, whichever it is.
 
-Suppose each rule is misled by at most 1% of the samples. How many samples mislead at least one out of 20? At most 20 × 1% = 20%. If one sample misleads several rules there are fewer; there can never be more. This is <Term id="disuguaglianza-di-boole">Boole’s inequality</Term>, also called the union bound. Here is how it is used: multiply the promise by the number of rules, M.
+Suppose each rule is misled by at most 1% of the samples. How many samples mislead at least one out of 20? At most 20 × 1% = 20%. If one sample misleads several rules there are fewer; there can never be more, even if the rules are alike. This is <Term id="disuguaglianza-di-boole">Boole’s inequality</Term>, also called the union bound. Here is how it is used: multiply the promise by the number of rules, M.
 
 <Formula
   name="Hoeffding for M rules"
@@ -215,17 +215,11 @@ In the examples you need, M ends up inside the logarithm: ln(2M/δ) / (2ε²). T
 Move the rules from 1 to a million. The solid line is the promise for all the rules, the dashed one for a single rule. The dot marks how many examples it takes to get down to the risk you accept.
 </Demo>
 
-With a distance of 5 points and a risk of 5%, one rule needs 738 examples, 1000 rules need 2120, a million need 3501. There are a million times as many rules, and not even five times as many examples. Every time you multiply the rules by ten you pay about 460 examples, always the same.
+With a distance of 5 points and a risk of 5%, one rule needs 738 examples, 1000 rules need 2120, a million need 3501. Every time you multiply the rules by ten you pay about 460 examples, always the same.
 
 Now go back to the calculator and put 1000 in `rules`. The margin goes from 30.4 to 51.5 points, and the true error can be as high as 61.5%: worse than guessing. The same 18 out of 20, chosen from a thousand, says almost nothing.
 
 This is why <Concept id="dati-di-test">test data</Concept> are set aside. When you open them the rule has already been chosen, so M goes back to 1. With 1000 test cases the margin is 4.3 points, whatever you did before.
-
-<Exercise id="fifty" kind="number" answer={5} unit="%">
-You have 50 rules. Each is misled by at most 0.1% of the samples. What share of the samples misleads at least one of them, at most?
-
-  <p slot="explain">50 × 0.1% = 5%. It holds even if the rules are alike or depend on one another: to add up, you need to know nothing about them.</p>
-</Exercise>
 
 <Exercise id="budget" kind="goal" demo="prezzo" goal="most">
 You have 3000 examples, want a distance of 5 points and accept a risk of 5%. Find the largest number of rules you can choose from.
@@ -249,7 +243,7 @@ There are 2 + 3 + 2 = 7 crosses. The columns with at least one cross are 5: numb
 
 ## Put to the test on the penguins
 
-Take the thresholds from the lesson <LessonTitle id="che-cos-e-un-modello" />: from a certain flipper length up you answer gentoo, below it you answer Adelie. There are 64 thresholds in the race, one per millimetre, from 170 to 233 mm. The penguins measured are 274. For once, let us pretend they are all the penguins there are: that way the true error can be counted, and you can see whether the promise holds. Each sample is drawn from them at random, and the same penguin can come out more than once.
+Take the thresholds from <LessonTitle id="che-cos-e-un-modello" />: from a certain flipper length up you answer gentoo, below it you answer Adelie. There are 64 thresholds in the race, one per millimetre, from 170 to 233 mm. The penguins measured are 274. For once, let us pretend they are all the penguins there are: that way the true error can be counted, and you can see whether the promise holds. Each sample is drawn from them at random, and the same penguin can come out more than once.
 
 <Demo id="pinguini" title="The threshold chosen, and what it promises" manual>
 The dotted area is the band where the promise expects the dashed line, for all 64 thresholds together. The hollow circle is the threshold chosen, with its error seen; the full dot is its true error. Add penguins, then change the draw.
@@ -314,7 +308,7 @@ One after the other: A is wrong at most 2ε more often than B. If you want to ge
 
 The formula counts the rules. If they are infinite, the count stops. There were 64 thresholds because we placed one per millimetre, but a threshold can be any number.
 
-With large models the sum can be done, and it says nothing. A neural network is a model with a huge number of values to choose, its weights. With a million weights of 32 bits there are 2<sup>32,000,000</sup> possible networks, and the natural logarithm of that number is about 22 million. For a distance of 5 points you would need 4.4 billion examples. With a million examples the margin is 333 points, and an error cannot be above 100.
+With large models the sum can be done, and it says nothing. A neural network has a huge number of values to choose, its weights. With a million weights of 32 bits there are 2<sup>32,000,000</sup> possible networks, and the natural logarithm of that number is about 22 million. For a distance of 5 points you would need 4.4 billion examples. With a million examples the margin is 333 points, and an error cannot be above 100.
 
 And yet networks like these work on new data too. An experiment from 2017 shows how hard that is to explain: networks of the same kind also learn, without effort, labels handed out at random, where there is nothing to learn ([Zhang and others](https://arxiv.org/abs/1611.03530)). Why they do well with real data is a question people are still working on.
 
@@ -406,7 +400,7 @@ The jar and the thousand coins of this lesson come from its second lecture.
 
 <Library name="SciPy" url="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.binomtest.html" kind="today" status="active" version="1.18" task="The exact band for a single rule.">
 
-`binomtest(18, 20).proportion_ci()` uses the binomial distribution instead of Hoeffding, and gives a tighter band. In statsmodels the same thing is called `proportion_confint`, with more methods to choose from.
+`binomtest(18, 20).proportion_ci()` uses the binomial distribution instead of Hoeffding, and gives a tighter band.
 
 </Library>
 
@@ -439,8 +433,8 @@ The code does not run on this page. We ran it on 24 December 2026 with SciPy 1.1
 
 ### Where it is really used
 
-- In 2019 four researchers collected from scratch a new test set for ImageNet, the collection of photos on which models have been compared for years. With 10,000 new images chance moves the result by a point or a little more; the models lost 11 to 14 points. The order of the models stayed almost the same, so the fault was not in having chosen them too many times on the same test. According to the authors the new photos were slightly harder: another source ([Recht and others](https://arxiv.org/abs/1902.10811)).
-- Hoeffding trees learn from data that arrive without end. Before settling on a question they wait until they have enough examples for the choice not to be down to chance, and the inequality says how many that takes ([Domingos and Hulten, 2000](https://doi.org/10.1145/347090.347107)). Today they can be found in River, under the name `HoeffdingTreeClassifier`.
+- In 2019 four researchers rebuilt from scratch the test set of ImageNet, the collection of photos on which models have been compared for years. With 10,000 new photos chance moves the result by a point or a little more; the models lost 11 to 14. Their order stayed almost the same, so choosing them many times on the same test is not to blame. For the authors the new photos were slightly harder, that is, from another source ([Recht and others](https://arxiv.org/abs/1902.10811)).
+- Hoeffding trees learn from data that arrive without end. Before choosing a question they wait for enough examples, and the inequality says how many that takes ([Domingos and Hulten, 2000](https://doi.org/10.1145/347090.347107)). Today they can be found in River, under the name `HoeffdingTreeClassifier`.
 
 </InPractice>
 

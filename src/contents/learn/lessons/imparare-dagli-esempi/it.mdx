@@ -195,7 +195,7 @@ Il migliore ha indovinato 10 lanci su 10. Quanti ne indovinerà, in media, nei p
 
 Serve una promessa che valga per tutte le regole insieme. Così vale anche per quella che terrai, qualunque sia.
 
-Supponi che ogni regola sia ingannata al massimo dall’1% dei campioni. Quanti campioni ne ingannano almeno una, fra 20? Al massimo 20 × 1% = 20%. Se uno stesso campione inganna più regole sono di meno, di più non possono essere. È la <Term id="disuguaglianza-di-boole">disuguaglianza di Boole</Term>, in inglese «<En>union bound</En>». Si applica così: si moltiplica la promessa per il numero di regole, M.
+Supponi che ogni regola sia ingannata al massimo dall’1% dei campioni. Quanti campioni ne ingannano almeno una, fra 20? Al massimo 20 × 1% = 20%. Se uno stesso campione inganna più regole sono di meno; di più non possono essere, anche se le regole si somigliano. È la <Term id="disuguaglianza-di-boole">disuguaglianza di Boole</Term>, in inglese «<En>union bound</En>». Si applica così: si moltiplica la promessa per il numero di regole, M.
 
 <Formula
   name="Hoeffding per M regole"
@@ -215,17 +215,11 @@ Negli esempi che servono, M finisce dentro il logaritmo: ln(2M/δ) / (2ε²). Pr
 Sposta le regole da 1 a un milione. La linea piena è la promessa per tutte le regole, la tratteggiata per una sola. Il punto segna quanti esempi servono per scendere al rischio che accetti.
 </Demo>
 
-Con 5 punti di distanza e un rischio del 5%, per una regola servono 738 esempi, per 1000 ne servono 2120, per un milione 3501. Le regole sono diventate un milione di volte tante, gli esempi nemmeno cinque. Ogni volta che moltiplichi le regole per dieci paghi circa 460 esempi, sempre gli stessi.
+Con 5 punti di distanza e un rischio del 5%, per una regola servono 738 esempi, per 1000 ne servono 2120, per un milione 3501. Ogni volta che moltiplichi le regole per dieci paghi circa 460 esempi, sempre gli stessi.
 
 Ora torna alla calcolatrice e metti 1000 in `rules`. Il margine passa da 30,4 a 51,5 punti, e l’errore vero può arrivare a 61,5%: peggio che tirare a caso. Gli stessi 18 su 20, scelti fra mille, non dicono quasi niente.
 
 Per questo si tengono da parte i <Concept id="dati-di-test">dati di test</Concept>. Quando li apri la regola è già scelta, quindi M torna a 1. Con 1000 casi di test il margine è di 4,3 punti, qualunque cosa tu abbia fatto prima.
-
-<Exercise id="fifty" kind="number" answer={5} unit="%">
-Hai 50 regole. Ognuna è ingannata al massimo dallo 0,1% dei campioni. Quale quota dei campioni ne inganna almeno una, al massimo?
-
-  <p slot="explain">50 × 0,1% = 5%. Vale anche se le regole si somigliano o dipendono l’una dall’altra: per sommare non serve sapere niente di loro.</p>
-</Exercise>
 
 <Exercise id="budget" kind="goal" demo="prezzo" goal="most">
 Hai 3000 esempi, vuoi 5 punti di distanza e accetti un rischio del 5%. Trova il numero più grande di regole fra cui puoi scegliere.
@@ -406,7 +400,7 @@ Il barattolo e le mille monete di questa lezione vengono dalla sua seconda lezio
 
 <Library name="SciPy" url="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.binomtest.html" kind="today" status="active" version="1.18" task="La fascia esatta per una regola sola.">
 
-`binomtest(18, 20).proportion_ci()` usa la distribuzione binomiale al posto di Hoeffding, e dà una fascia più stretta. In statsmodels la stessa cosa si chiama `proportion_confint`, con più metodi fra cui scegliere.
+`binomtest(18, 20).proportion_ci()` usa la distribuzione binomiale al posto di Hoeffding, e dà una fascia più stretta.
 
 </Library>
 
@@ -439,8 +433,8 @@ Il codice non gira in questa pagina. L’abbiamo eseguito il 24 dicembre 2026 co
 
 ### Dove si usa davvero
 
-- Nel 2019 quattro ricercatori hanno raccolto da capo un insieme di test per ImageNet, la raccolta di foto su cui si confrontano i modelli da anni. Con 10.000 immagini nuove il caso sposta il risultato di un punto o poco più; i modelli hanno perso dagli 11 ai 14 punti. L’ordine fra i modelli è rimasto quasi lo stesso, quindi la colpa non era di averli scelti troppe volte sullo stesso test. Secondo gli autori le foto nuove erano un po’ più difficili: un’altra fonte ([Recht e altri](https://arxiv.org/abs/1902.10811)).
-- Gli alberi di Hoeffding imparano da dati che arrivano senza fine. Prima di fissare una domanda aspettano di avere abbastanza esempi perché la scelta non sia dovuta al caso, e quanti ne servono lo dice la disuguaglianza ([Domingos e Hulten, 2000](https://doi.org/10.1145/347090.347107)). Oggi si trovano in River, con il nome `HoeffdingTreeClassifier`.
+- Nel 2019 quattro ricercatori hanno rifatto da capo il test di ImageNet, la raccolta di foto su cui si confrontano i modelli da anni. Con 10.000 foto nuove il caso sposta il risultato di un punto o poco più; i modelli ne hanno persi da 11 a 14. L’ordine fra loro è rimasto quasi lo stesso, quindi la colpa non è di averli scelti tante volte sullo stesso test. Per gli autori le foto nuove erano un po’ più difficili, cioè di un’altra fonte ([Recht e altri](https://arxiv.org/abs/1902.10811)).
+- Gli alberi di Hoeffding imparano da dati che arrivano senza fine. Prima di scegliere una domanda aspettano di avere abbastanza esempi, e quanti ne servono lo dice la disuguaglianza ([Domingos e Hulten, 2000](https://doi.org/10.1145/347090.347107)). Oggi si trovano in River, con il nome `HoeffdingTreeClassifier`.
 
 </InPractice>
 
