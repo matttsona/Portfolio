@@ -7,7 +7,7 @@ import { test } from "node:test";
 import school from "../../src/contents/learn/lessons/problemi-con-vincoli/data/orario.json" with { type: "json" };
 import { type Domains, type Problem, remove, run, search, sudoku } from "../../src/contents/learn/lessons/problemi-con-vincoli/model.ts";
 import { attemptsOf, clashing, clues, colouring, EASY, fitting, HARD, isUnique, ITALY, randomMaps, removalsOf, SMALL, STRATEGIES } from "../../src/contents/learn/lessons/problemi-con-vincoli/samples.ts";
-import { clash, daySets, gapsIn, insist, patience, type Request, timetable, weekOf } from "../../src/contents/learn/lessons/problemi-con-vincoli/timetable.ts";
+import { clash, daySets, gapsIn, insist, patience, type Request, timetable, weekOf } from "../../src/scripts/learn/kit/constraints/timetable.ts";
 // The counts that take too long for a test, made by the script beside them (counts-problemi-con-vincoli.ts).
 import counts from "./counts-problemi-con-vincoli.json" with { type: "json" };
 

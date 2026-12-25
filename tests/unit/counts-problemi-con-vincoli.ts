@@ -1,11 +1,11 @@
-// The counts of the lesson "Problemi con vincoli" that take too long for a unit test. Run it after a change of model.ts,
-// samples.ts or timetable.ts: node tests/unit/counts-problemi-con-vincoli.ts (about a minute). It writes the JSON beside it.
+// The counts of the lesson "Problemi con vincoli" that take too long for a unit test. Run it after a change of samples.ts
+// or of the solver and the timetable in the kit: node tests/unit/counts-problemi-con-vincoli.ts (about a minute). It writes the JSON beside it.
 import { writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import school from "../../src/contents/learn/lessons/problemi-con-vincoli/data/orario.json" with { type: "json" };
 import { run } from "../../src/contents/learn/lessons/problemi-con-vincoli/model.ts";
 import { randomMaps, STRATEGIES } from "../../src/contents/learn/lessons/problemi-con-vincoli/samples.ts";
-import { insist, timetable } from "../../src/contents/learn/lessons/problemi-con-vincoli/timetable.ts";
+import { insist, timetable } from "../../src/scripts/learn/kit/constraints/timetable.ts";
 
 /** Teacher and day of each request, as the demo writes them: "10" is maths on Monday. */
 const all = Array.from({ length: 25 }, (_, i) => `${Math.floor(i / 5)}${i % 5}`);

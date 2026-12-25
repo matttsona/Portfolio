@@ -1,3 +1,4 @@
+import genetic from "@/scripts/learn/kit/genetic.ts?raw";
 import model from "./model.ts?raw";
 
 Devi passare per venti città, una volta ciascuna, e tornare a casa. In che ordine, per fare meno strada? Gli ordini possibili sono più di 60 milioni di miliardi. Non si possono guardare tutti, e stavolta nessuna mappa dice da che parte andare. Si può trovare lo stesso un buon giro?
@@ -258,9 +259,9 @@ I genitori sono 24748552 e 15736815. Si taglia dopo la terza cifra e non c’è 
 
 Le prossime righe non sanno niente di regine. Ricevono da fuori quattro funzioni: creare, valutare, incrociare, mutare. Cambiando quelle, lo stesso codice lavora su un altro problema.
 
-<CodePanel demo="generazione" title="Chi fa da genitore" source={model} region="select" />
+<CodePanel demo="generazione" title="Chi fa da genitore" source={genetic} region="select" />
 
-<CodePanel demo="generazione" title="L’algoritmo genetico" source={model} region="evolve" />
+<CodePanel demo="generazione" title="L’algoritmo genetico" source={genetic} region="evolve" />
 
 - `rate` mette insieme una stringa, `genes`, e il suo costo.
 - `next` è la generazione nuova: comincia con la migliore e si riempie di figli finché sono `size`.

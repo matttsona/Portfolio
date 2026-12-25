@@ -1,3 +1,4 @@
+import genetic from "@/scripts/learn/kit/genetic.ts?raw";
 import model from "./model.ts?raw";
 
 You have to pass through twenty cities, once each, and go back home. In what order, to travel the least? There are more than 60 million billion possible orders. You cannot look at them all, and this time no map says which way to go. Can a good trip be found all the same?
@@ -258,9 +259,9 @@ The parents are 24748552 and 15736815. The cut comes after the third digit and t
 
 The next lines know nothing about queens. They are given four functions from outside: create, cost, cross, mutate. Change those, and the same code works on another problem.
 
-<CodePanel demo="generazione" title="Who becomes a parent" source={model} region="select" />
+<CodePanel demo="generazione" title="Who becomes a parent" source={genetic} region="select" />
 
-<CodePanel demo="generazione" title="The genetic algorithm" source={model} region="evolve" />
+<CodePanel demo="generazione" title="The genetic algorithm" source={genetic} region="evolve" />
 
 - `rate` puts together a string, `genes`, and its cost.
 - `next` is the new generation: it begins with the best one and fills up with children until there are `size`.

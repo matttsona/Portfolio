@@ -1,7 +1,7 @@
-// The school timetable as boxes, values and rules on pairs, for the solver of model.ts. Two kinds of boxes: every hour of
+// The school timetable as boxes, values and rules on pairs, for the solver beside this file. Two kinds of boxes: every hour of
 // every class, whose value is a subject; and every subject of every class, whose value is the set of days it is taught on.
 // Pure (tests/unit/lesson-problemi-con-vincoli.test.ts).
-import { type Problem, run } from "./model.ts";
+import { type Problem, search, type Step } from "./solver.ts";
 
 export interface School {
   classes: number;
@@ -87,16 +87,32 @@ export function patience(start: number): number {
   const block = 2 ** Math.floor(Math.log2(start + 1));
   return block === start + 1 ? block / 2 : patience(start + 1 - block);
 }
-/** After `first` attempts without an answer it starts again with the values in another order; `patience` says for how long. */
-export function insist(problem: Problem, first = 100, most = 10_000, seed = 1): Answer {
+/**
+ * The attempts one at a time. After `first` of them without an answer it starts again with the values in another order;
+ * `patience` says for how long. It ends with a solution, or when every road is closed: then there is none.
+ */
+export function* insisting(problem: Problem, first = 100, seed = 1): Generator<Step> {
   const next = random(seed);
-  let attempts = 0, domains = problem.domains;
+  let domains = problem.domains;
   for (let start = 1; ; start++) {
-    const { solution, attempts: spent, over } = run({ ...problem, domains }, undefined, Math.min(first * patience(start), most - attempts));
-    attempts += spent;
-    if (over || attempts >= most) return { solution, attempts, over };
+    let left = first * patience(start);
+    for (const step of search({ ...problem, domains })) {
+      yield step;
+      if (step.solved) return;
+      if (--left === 0) break;
+    }
+    if (left) return;
     domains = problem.domains.map((values) => shuffled(values, next));
   }
+}
+/** The same up to the answer, or for `most` attempts. */
+export function insist(problem: Problem, first?: number, most = 10_000, seed?: number): Answer {
+  let attempts = 0;
+  for (const { left, solved } of insisting(problem, first, seed)) {
+    if (solved) return { solution: left!.map(([value]) => value), attempts, over: true };
+    if (++attempts >= most) return { solution: null, attempts, over: false };
+  }
+  return { solution: null, attempts, over: true };
 }
 /**
  * Requests that cannot go together, none of them to spare: each is taken away in turn, and stays out if the others still
