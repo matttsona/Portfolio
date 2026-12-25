@@ -230,6 +230,7 @@ Choose a round, a penguin and the knob, and read the numbers the symbols take. T
 The first is the error of a round.
 
 <Formula
+  name="Error rate"
   words="The error of round j is the number of penguins it gets wrong, divided by how many were judged."
   legend={[
     { symbol: "e", sign: "eⱼ", text: "read “e sub j”: the error of round j, a share between 0 and 1" },
@@ -246,6 +247,7 @@ The first is the error of a round.
 The second is the mean of the rounds.
 
 <Formula
+  name="Cross-validation estimate"
   words="The estimate for knob m is the sum of the errors of the k rounds, divided by k."
   legend={[
     { symbol: "cv", sign: "CV(m)", text: "the cross-validation estimate with m intervals. The letters come from “cross-validation”" },
@@ -262,6 +264,7 @@ With `m` = 16, written out in full: (0.185 + 0.189 + 0.170 + 0.245 + 0.226) / 5 
 The third is the choice of the knob, and it looks like the one for the threshold.
 
 <Formula
+  name="Choice of the hyperparameter"
   words="Of the positions tried, the chosen one has the lowest estimate."
   legend={[
     { symbol: "best", sign: "m*", text: "read “m star”: the chosen position. Here it is 16" },
@@ -436,6 +439,43 @@ Each penguin was weighed twice, on two days close together. The weighings are sh
 
   <p slot="explain">Many penguins end up in both groups, one weighing on each side. The model recognises them instead of understanding. Split the penguins, not the weighings: all the measurements of a penguin go to the same side.</p>
 </Exercise>
+
+## Costs and limits
+
+<Sheet>
+
+| Entry | Cross-validation |
+| --- | --- |
+| Assumptions | New cases will come from the same source as the ones collected, and none influences another: they are <Concept id="dati-iid">independent and identically distributed data</Concept> |
+| Goal | An estimate of the error on data never seen, for every position of the knob |
+| Time | The model learns from scratch in every round, for every position: <Concept id="notazione-o">O(rounds × positions)</Concept> trainings. Here 5 × 8 = 40, plus the final one on all 266 penguins. With one penguin per round there would be 266 × 8 = 2128 |
+| Memory | One model at a time: as soon as it has been judged, only its error is kept. That is 40 numbers, on top of the 266 penguins: O(cases) |
+| Guarantees | Every case judges once, and never a model that has seen it. The estimate is usually a little harsh, because each round learns from four fifths of the data |
+| Hyperparameters | How many rounds, usually 5 or 10, and the seed of the draw, which has to be stated |
+
+<Fragment slot="for">
+
+- It wastes no data: every penguin teaches in four rounds and judges in one. With few cases, that matters a lot.
+- It depends little on the draw: over ten seeds the estimate goes from 20.3% to 22.5%, that of a single split from 13.6% to 28.8%.
+- It looks at the answers only, not at how the model is made: the same rounds can compare methods that have nothing in common.
+
+</Fragment>
+<Fragment slot="against">
+
+- It learns many times over: if one training takes an hour, 40 take nearly two days.
+- It does not hand you a model: those of the rounds are thrown away, and the final one is learned again from all the data.
+- The winning position promises a little too much, because it was chosen for its low error. To say how often it will be wrong you still need a separate test.
+
+</Fragment>
+<Fragment slot="fails">
+
+- The same subject in two groups, like the penguins weighed twice: the model recognises it, and the error comes out too low. Split the subjects, not the measurements (scikit-learn has `GroupKFold`).
+- Data with an order in time, like daily sales: shuffle them, and the model learns from the future to guess the past. The judges must always come after the teachers (`TimeSeriesSplit`).
+- A rare label: if 5 people in 1000 are ill, a draw into five groups leaves at least one group with nobody ill 96 times out of 100, and in that group there is nothing to recognise. Give every group its share of the rare cases (`StratifiedKFold`).
+- The new cases come from somewhere else, such as another island or another season: the rounds do not notice, because all the groups are alike. You need data collected where the model will work.
+
+</Fragment>
+</Sheet>
 
 ## In practice
 

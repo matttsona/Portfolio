@@ -88,6 +88,7 @@ The first two are left. It holds for any model that answers with a number, if th
 One piece is missing. Usually we do not see the truth: we see a new measure, which has its own error. Even a perfect model, one that always answered 20 degrees, would be some way from that measure. This part is called <Term id="rumore">noise</Term>: it is the chance that is in the data, and no model can take it away. Our instrument has a standard deviation of 2 degrees, so the noise is 2 × 2 = 4.
 
 <Formula
+  name="Error split into bias, variance and noise"
   words="The expected error on a new measure is the bias squared, plus the variance, plus the noise."
   legend={[
     { symbol: "error", sign: "E", text: "the expected error: the mean of the squared distances between the answers and the new measures" },
@@ -257,6 +258,43 @@ With 48 intervals the training error is 0, and yet the noise is 4. What does tha
 
   <p slot="explain">An error much lower than the noise is a sign: the model has copied the chance that was in those measures. Tomorrow the chance will be different.</p>
 </Exercise>
+
+## Costs and limits
+
+<Sheet>
+
+| Entry | The error in three pieces |
+| --- | --- |
+| Assumptions | The error is measured with the square, and the chance in a new measure has no ties with the chance in the measures the model learned from |
+| Goal | To see which piece weighs most, and so which remedy to choose |
+| Time | The model learns from scratch for every day, at every position of the knob: <Concept id="notazione-o">O(days × positions)</Concept> trainings. Here they are 20 × 9 = 180 |
+| Memory | Two numbers per question are enough, the mean and the variance, updated with each day: O(questions). With one question every half hour that is 48 × 2 = 96. Keeping all the answers would take 48 × 20 = 960 |
+| Guarantees | The three pieces add up exactly, for any model that answers with a number. On average no model gets below the noise |
+| Hyperparameters | How many days to use. With 20, the variance you find is usually above or below the true one by about a third |
+
+<Fragment slot="for">
+
+- It says which remedy to try and which not: when bias dominates, collecting more data is wasted effort.
+- It says how much is left to gain: with 12 intervals the error is 5.38 and the noise 4, so 1.38 at most.
+- It explains why something that looks wasteful pays off, such as training many models and taking the mean: the variance falls and the bias stays as it was.
+
+</Fragment>
+<Fragment slot="against">
+
+- It is about the method, not about the model in your hands: the one born from your day may be much better than average, or much worse.
+- The mean over the whole day hides the worst hours: with 6 intervals the bias squared is 1.56 on average, but 7.05 at a quarter past eight.
+- The three pieces are in degrees squared, which say little at a glance. To get back to degrees you need the square root: 5.38 becomes 2.3.
+
+</Fragment>
+<Fragment slot="fails">
+
+- Real data, collected once: the truth cannot be seen, and the pieces cannot be told apart. What is left are the clues, the training error and the validation error side by side.
+- The noise is not known: two errors that are high and close look like bias, but perhaps the data have no more to say. Try a much richer model: if that does no better either, it is probably noise.
+- The answer is a yes or a no: the pieces no longer add up this way, and where the model is usually wrong a little variance can even help. There, look at the <Concept id="matrice-di-confusione">confusion matrix</Concept>.
+- Huge models: you expect the error only to rise after the bottom of the U, and yet it can come down again. Do not settle it on paper: measure it, with the validation set.
+
+</Fragment>
+</Sheet>
 
 ## In practice
 

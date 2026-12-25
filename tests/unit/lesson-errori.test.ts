@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { test } from "node:test";
-import { accuracy, among, area, cellOf, chosen, f1, f1Of, outcomes, precision, recall, roc, sort, total, x, y } from "../../src/contents/learn/lessons/tipi-di-errore/model.ts";
+import { accuracy, among, area, cellOf, chosen, f1, f1Of, HIGHEST, LOWEST, outcomes, precision, recall, roc, sort, total, x, y } from "../../src/contents/learn/lessons/tipi-di-errore/model.ts";
 import { aside, learning, type People } from "../../src/contents/learn/lessons/tipi-di-errore/people.ts";
 
 const folder = resolve(import.meta.dirname, "../../src/contents/learn/lessons/tipi-di-errore");
@@ -122,6 +122,20 @@ test("the texts: when ill people are rare", () => {
   assert.equal(Math.round((1000 * 47) / 8200), 6);
   said([`105 trovati e 69 falsi allarmi. Con 10 malati su 1000 i trovati sono 8 e i falsi allarmi 78: la precisione scende al ${comma(precision(few))}%`],
     [`105 found and 69 false alarms. With 10 ill people in 1000 the found are 8 and the false alarms 78: precision falls to ${point(precision(few))}%`]);
+});
+
+test("the texts: costs and limits", () => {
+  const n = aside.x.length, tries = HIGHEST - LOWEST + 1, all = tries * n, thousands = (locale: string) => all.toLocaleString(locale);
+  const [low, high, learned] = [38, 100, 53].map((t) => at(aside, t)), patients = learned.tp + learned.fn;
+  assert.deepEqual([low.fp + low.fn, high.fp + high.fn], [27, 27]);
+  const missed = aside.x.filter((v, i) => aside.y[i] && v < 53).sort((a, b) => a - b), [far, close] = [missed[0], missed.at(-1)!];
+  const [plain, heavy] = [1, 10].map((cost) => chosen(learning.x, learning.y, cost, 1).t);
+  const rare = [patients * (1000 / n), 10].map((ill) => precision(among(ill, low)));
+  assert.ok(Number.isNaN(precision({ tp: 0, fp: 0, fn: patients, tn: n - patients })));
+  said(
+    [`qui ${n} confronti. Per provare le ${tries} soglie da ${LOWEST} a ${HIGHEST} si riconta ogni volta: O(soglie × casi), ${tries} × ${n} = ${thousands("it")}`, `i pazienti sfuggiti sono ${low.fn} in un caso e ${high.fn} nell'altro`, `«ne trova ${learned.tp} su ${patients}»`, `un paziente a ${String(close).replace(".", ",")} e uno a ${String(far).replace(".", ",")} sono sfuggiti`, `la soglia scende da ${plain} a ${heavy}`, `qui dal ${Math.round(100 * rare[0])}% al ${comma(rare[1])}%`, `con ${patients} pazienti, uno in più o in meno sposta il richiamo di ${comma(1 / patients)} punti`],
+    [`here ${n} comparisons. Trying the ${tries} thresholds from ${LOWEST} to ${HIGHEST} means counting again each time: O(thresholds × cases), ${tries} × ${n} = ${thousands("en")}`, `it misses ${low.fn} patients in one case and ${high.fn} in the other`, `“it finds ${learned.tp} out of ${patients}”`, `a patient at ${close} and one at ${far} are missed`, `the threshold drops from ${plain} to ${heavy}`, `here from ${Math.round(100 * rare[0])}% to ${point(rare[1])}%`, `with ${patients} patients, one more or one fewer moves recall by ${point(1 / patients)} points`],
+  );
 });
 
 test("the Python example holds the same twelve people", () => {

@@ -140,6 +140,7 @@ Choose a penguin and a threshold, and read the numbers the symbols take. Then ta
 The first formula is the model.
 
 <Formula
+  name="Threshold rule"
   words="The prediction for penguin i is 1 if its flipper is at least t long; otherwise it is 0."
   legend={[
     { symbol: "yhat", sign: "ŷᵢ", text: "read “y hat i”: the prediction for penguin i. The hat tells it apart from the true label, which is y" },
@@ -153,6 +154,7 @@ The first formula is the model.
 The second is the error count.
 
 <Formula
+  name="Error count"
   words="The error of threshold t is the number of penguins whose prediction and label differ."
   legend={[
     { symbol: "E", sign: "E(t)", text: "read “E of t”: the error, which depends on the threshold t" },
@@ -171,6 +173,7 @@ With `t` = 200 on the twelve penguins, the sum written out is 0 + 0 + 0 + 0 + 
 The third is learning.
 
 <Formula
+  name="Learned threshold"
   words="Of the thresholds tried, the learned one has the smallest error."
   legend={[
     { symbol: "best", sign: "t*", text: "read “t star”: the learned threshold" },
@@ -323,6 +326,42 @@ Two models learned from the same 179 penguins. The first makes 0 errors on those
 
   <p slot="explain">Next year’s penguins will be new to both. The best estimate comes from the data held back: 3 errors against 9.</p>
 </Exercise>
+
+## Costs and limits
+
+<Sheet>
+
+| Entry | A threshold |
+| --- | --- |
+| Assumptions | One measurement is enough: from a certain value up nearly all are Gentoos, below it nearly all are Adélies |
+| Goal | The fewest errors on the training data |
+| Time | To learn, every threshold looks at every penguin: this is written <Concept id="notazione-o">O(thresholds × data)</Concept>, and here it makes 46 × 179 = 8234 comparisons. Once the penguins are sorted, going through them once is enough. To answer, one comparison |
+| Memory | Learning needs all the data: O(data). That is 179 lengths and 179 labels, 358 numbers. Once it has learned it keeps only one: the threshold |
+| Guarantees | On the training data, no other threshold that splits the penguins into two groups makes fewer errors. On new penguins it can make more |
+
+<Fragment slot="for">
+
+- It is a sentence anyone can read and argue with: “206 mm or more is a Gentoo”.
+- A ruler and one comparison are all it takes to use it.
+- The unit does not matter: with the lengths in centimetres the threshold would be 20.6, and the answers the same.
+
+</Fragment>
+<Fragment slot="against">
+
+- It looks at one measurement only: weight and bill are left out, even when they would help.
+- It does not say how sure it is: at 206 and at 230 mm it answers “Gentoo” in just the same way.
+- The few penguins near the border decide it: keep another year aside, and the threshold becomes 206.5 or 202.5 mm.
+
+</Fragment>
+<Fragment slot="fails">
+
+- The two groups overlap: with an Adélie and a Gentoo of 208 mm, any threshold gets one of them wrong. It takes another measurement, and a model that uses both, such as a <Concept id="albero-decisionale">decision tree</Concept>.
+- One group is in the middle and the other on both sides: somebody who is ill may have a temperature that is too high or too low. One threshold finds one side only; it takes two, that is, two questions.
+- One group is much rarer than the other, and they overlap: the threshold with the fewest errors gives nearly everyone the common answer, and the rare ones are no longer recognised. Count the errors of each group separately, as you do with <Concept id="classi-sbilanciate">imbalanced classes</Concept>.
+- A case of a kind never seen arrives, such as a penguin of a third species: the rule still answers, Gentoo or Adélie. Keep checking its answers on new cases, and when needed learn from scratch.
+
+</Fragment>
+</Sheet>
 
 ## In practice
 
