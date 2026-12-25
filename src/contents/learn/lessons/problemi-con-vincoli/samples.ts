@@ -4,8 +4,11 @@ import italy from "./data/italia.json" with { type: "json" };
 import { type Domains, type How, type Problem, remove, run, search, sudoku } from "./model.ts";
 
 const boxesOf = (digits: string): number[] => Array.from(digits, Number);
-/** Ours, made for this lesson; each has one solution. */
-export const SMALL = boxesOf("0000021004030000");
+/** Ours, made for this lesson; each has one solution. The small one is written as the text shows it. */
+// #region clues
+export const clues = [0, 0, 0, 0, 0, 2, 1, 0, 0, 4, 0, 3, 0, 0, 0, 0];
+// #endregion
+export const SMALL = clues;
 export const EASY = boxesOf("100007084009250106000004200000085000480000091000340000006500000305061800290800005");
 export const HARD = boxesOf("000250000009000408020009000164000205000600030000000000900030840053010000006020007");
 

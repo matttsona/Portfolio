@@ -59,9 +59,12 @@ intro:
         minimax:
           it: "Quando a ogni mossa risponde un avversario: scegliere la migliore, e saltare i calcoli che non possono cambiarla."
           en: "When an opponent answers every move: choosing the best one, and skipping the calculations that cannot change it."
+        problemi-con-vincoli:
+          it: "Tante scelte legate fra loro, come in un sudoku o in un orario: togliere i valori impossibili prima di provare."
+          en: "Many choices tied to one another, as in a sudoku or a timetable: removing the impossible values before trying."
   later:
-    it: "Arriveranno anche i problemi con tanti vincoli, come il sudoku."
-    en: "Problems with many constraints, such as sudoku, are on their way too."
+    it: "Arriverà anche la ricerca locale, che parte da una soluzione qualunque e la migliora. Poi un solo orario di scuola, risolto in tre modi."
+    en: "Local search is on its way too: it starts from any solution and improves it. Then a single school timetable, solved in three ways."
   start:
     it: "Dalla prima lezione. Se non l’hai già fatto, leggi prima «Che cos’è un modello», nei Fondamenti: serve per vedere la differenza fra imparare una regola e riceverla."
     en: "From the first lesson. If you have not done so yet, read “What a model is” in the Foundations first: it helps to see the difference between learning a rule and being given one."

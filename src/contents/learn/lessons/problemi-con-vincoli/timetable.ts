@@ -97,9 +97,9 @@ export function insist(problem: Problem, first = 100, most = 30_000, seed = 1): 
  * Requests that cannot go together, none of them to spare: each is taken away in turn, and stays out if the others still
  * leave no timetable. Null if there is a timetable, or if the solver gave up.
  */
-export function clash(school: School, requests: readonly Request[]): Request[] | null {
+export function clash(school: School, requests: readonly Request[], most?: number): Request[] | null {
   const isImpossible = (some: readonly Request[]) => {
-    const { solution, over } = insist(timetable(school, some));
+    const { solution, over } = insist(timetable(school, some), undefined, most);
     return over && !solution;
   };
   if (!isImpossible(requests)) return null;

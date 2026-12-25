@@ -1,0 +1,460 @@
+import model from "./model.ts?raw";
+import samples from "./samples.ts?raw";
+
+A hard sudoku can have 57 empty boxes. The ways to fill them with the numbers from 1 to 9 are 9 multiplied by itself 57 times: more than the atoms the Earth is made of. A person manages it with a pencil, a computer in a few thousandths of a second. What do they skip?
+
+## Try it by hand
+
+A small sudoku, four by four. In every row, in every column and in each of the four squares, the numbers from 1 to 4 appear once each. The numbers already written are called clues.
+
+<Demo id="a-mano" title="Which numbers can it take?" manual>
+Tap a box: only the numbers not already in its row, its column or its square stay active. The page counts how many times you go back, that is, erase.
+</Demo>
+
+<Exercise id="solve" kind="goal" demo="a-mano" goal="solved">
+Fill all the boxes.
+
+  <p slot="explain">The first row is 4, 1, 3, 2. It can be done without ever erasing: each time, choose a box with only one number left. In row 2, column 4, for example, only the 4 can go.</p>
+</Exercise>
+
+<Exercise id="domain" kind="number" answer={2}>
+Start again. How many numbers can the box in row 1, column 2 take at the start?
+
+  <p slot="explain">Two: 1 and 3. The 2 and the 4 are already in its column.</p>
+</Exercise>
+
+You have already used the idea of this lesson: you did not try numbers at random, you first looked at which ones were still possible.
+
+## Boxes, values, rules
+
+Three things are enough to describe a sudoku:
+
+- the boxes to fill;
+- for each box, the values it can still take. This is its <Term id="dominio">domain</Term>. At the start, for an empty box, it is 1, 2, 3, 4; for a clue it is that one number;
+- the rules that say which values can go together. Each of them is called a <Term id="vincolo">constraint</Term>. Here there is one: two neighbouring boxes, meaning in the same row, column or square, hold different numbers.
+
+Finding a value for every box, so that all the constraints are respected together, is a <Term id="problema-con-vincoli">constraint satisfaction problem</Term>. The shape is the same for problems that look nothing alike. Take a map of Italy: you want to colour the regions so that two that touch have different colours. The boxes are the regions, the values are the colours, and there is a constraint for every border.
+
+<Demo id="italia" title="Twenty regions, four patterns" manual>
+Instead of colours we use four black and white patterns. Choose one and tap a region; tapping it again empties it. A thick outline marks the regions in conflict. “You do it” leaves the work to the machine.
+</Demo>
+
+<Exercise id="four" kind="goal" demo="italia" goal="four">
+Colour all the regions yourself, with no conflicts.
+
+  <p slot="explain">Sicily and Sardinia border nobody and take any pattern. It pays to start from the centre, where the regions touch each other most, and leave the edges for last.</p>
+</Exercise>
+
+Now choose 3 patterns and press “You do it”.
+
+<Exercise
+  id="three" kind="choice"
+  options={[
+    { id: "knot", text: "There are four regions that all touch one another", right: true },
+    { id: "many", text: "There are regions with more than three neighbours", why: "That is not enough. If the neighbours form an even ring, two patterns can alternate around it and the third goes in the middle." },
+    { id: "luck", text: "The machine did not find a way, but there might be one", why: "When the machine has closed every road, none is left. It is a proof, not a surrender." },
+  ]}
+>
+Why are three patterns not enough?
+
+  <p slot="explain">Tuscany, Umbria, Marche and Lazio all touch, two by two: they need four patterns just for themselves. It is the only such group in Italy.</p>
+</Exercise>
+
+For maps drawn on a sheet of paper, with every country in one piece, four colours are always enough. Kenneth Appel and Wolfgang Haken proved it in 1976, having a computer check a long list of cases. The borders on our map come from ISTAT, the Italian statistics office, as of 1 January 2026, under the CC BY 4.0 licence, simplified by us.
+
+In TypeScript a constraint satisfaction problem is just that: three things.
+
+<CodePanel demo="italia" title="A problem with constraints" source={model} region="problem" />
+
+- The boxes are numbered from 0. `domains` holds a list of values for each box.
+- `near` says, for each box, which others are tied to it by a constraint.
+- `agree` answers yes or no: if `box` is `value` and `other` is `its`, is the constraint respected? For the sudoku and for the map it is a single line: `value !== its`, meaning “different”.
+
+How many ways are there to fill everything, right and wrong?
+
+<Formula
+  name="Possible fillings"
+  words="The number of fillings is the number of values multiplied by itself as many times as there are boxes."
+  legend={[
+    { symbol: "ways", sign: "N", text: "how many fillings there are, counting the wrong ones too" },
+    { symbol: "values", sign: "d", text: "how many values each box can take" },
+    { symbol: "boxes", sign: "n", text: "how many boxes there are to fill" },
+  ]}
+>
+  <math display="block"><mi data-symbol="ways">N</mi><mo>=</mo><msup><mi data-symbol="values">d</mi><mi data-symbol="boxes">n</mi></msup></math>
+</Formula>
+
+For Italy with four patterns d = 4 and n = 20: about 1,100 billion. For the sudoku with 57 empty boxes, 9⁵⁷ is about 2.5 × 10⁵⁴, a number of 55 digits. The atoms of the Earth are about 1.3 × 10⁵⁰, almost twenty thousand times fewer.
+
+<Exercise id="count" kind="number" answer={81}>
+Four boxes, three values each. How many fillings are there?
+
+  <p slot="explain">3 × 3 × 3 × 3 = 81. Not 4 × 3 = 12: every choice for the first box goes with every choice for the second, and so on.</p>
+</Exercise>
+
+## Trying and going back
+
+The first improvement is to check at once. You fill one box at a time, and in each you write only a number that the rules allow at that moment. If the next box has none, the road is a dead end: you go back to the last box where there was another choice. This is <Concept id="backtracking">backtracking</Concept>, the same as in Prolog. We call each number written an attempt.
+
+<Demo id="indietro" title="In order, from the first box">
+The boxes are filled from left to right, from top to bottom. In the tree each line is a road: it starts where it leaves the one before, and the ✗ marks its dead end.
+</Demo>
+
+It takes 29 attempts for 12 boxes: far fewer than the 4¹² = 16,777,216 possible fillings. But look at where they are spent. The first box should hold 4. The machine tries 1 first and then 3, and on those two wrong roads, with their branches, it wastes 16 attempts. The mistake is in the first box, and it always notices at the same one: row 2, column 4, five boxes further on.
+
+The tree of attempts is a <Concept id="albero-di-ricerca">search tree</Concept>. At the end of each of those roads there was a warning that could have been read earlier.
+
+## Removing before trying
+
+Here is the warning. When a box has a single value, its neighbours can no longer have it: it is removed from their domains. If that leaves a neighbour with a single value, it too removes it from its own neighbours. This goes on as long as something changes. It is called <Term id="propagazione-dei-vincoli">constraint propagation</Term>.
+
+<Demo id="togli" title="One box removes, the others get shorter">
+The small numbers are the values each box can still take. Those in grey have just been removed by the highlighted box. Then try a wrong number in the first box: 1 or 3.
+</Demo>
+
+From the clues alone we start with 52 values and end with 16, one for each box. The sudoku is solved without trying anything. With a 1 or a 3 in the first box, after looking at seven boxes there is one left with no values. Before, it took eight attempts to rule out each of the two.
+
+<Formula
+  name="Values that remain"
+  words="In the domain of box i we keep the values for which, in the domain of its neighbour j, there is at least one value that agrees."
+  legend={[
+    { symbol: "domain", sign: "Dᵢ, Dⱼ", text: "the domains of two boxes tied by a constraint, i and j" },
+    { symbol: "value", sign: "x, y", text: "a value of Dᵢ and a value of Dⱼ" },
+    { symbol: "in", sign: "∈", text: "read “belongs to”: x is one of the values of Dᵢ" },
+    { symbol: "some", sign: "∃", text: "read “there exists”: there is at least one" },
+    { symbol: "rule", sign: "R(x, y)", text: "the constraint is respected with x in the first box and y in the second" },
+  ]}
+>
+  <math display="block" style="font-size: min(1em, 4.4vw)"><msub data-symbol="domain"><mi>D</mi><mi>i</mi></msub><mo>←</mo><mo stretchy="false">{"{"}</mo><mi data-symbol="value">x</mi><mo data-symbol="in">∈</mo><msub data-symbol="domain"><mi>D</mi><mi>i</mi></msub><mo>:</mo><mo data-symbol="some">∃</mo><mi data-symbol="value">y</mi><mo data-symbol="in">∈</mo><msub data-symbol="domain"><mi>D</mi><mi>j</mi></msub><mo>,</mo><mrow data-symbol="rule"><mi>R</mi><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false">)</mo></mrow><mo stretchy="false">{"}"}</mo></math>
+</Formula>
+
+The arrow ← means “becomes”, the braces “the set of”, the colon “such that”. If R is “different”, a value goes only when the neighbour has nothing but that value. With other rules it goes sooner: if the first box must be smaller than the second, and both run from 1 to 3, the first loses the 3 at once.
+
+<Exercise id="chain" kind="number" answer={6}>
+Three boxes A, B and C, with values from 1 to 3. The rules: A smaller than B, B smaller than C. How many values are removed in all?
+
+  <p slot="explain">Six. A loses the 3, C loses the 1, B loses both. B is now 2: so A also loses the 2, and so does C. That leaves 1, 2, 3, one for each box.</p>
+</Exercise>
+
+Here are the clues of the small sudoku, box by box, with 0 for the empty ones, and the function that removes.
+
+<CodePanel
+  demo="togli" title="The clues" source={samples} region="clues"
+  params={[{ name: "clues", least: 16, most: 16, min: 0, max: 4, whole: true, label: "The sixteen boxes", hint: "It takes sixteen numbers from 0 to 4. The first stays 0, and no number is repeated in a row, column or square." }]}
+/>
+
+<CodePanel demo="togli" title="Removing the impossible values" source={model} region="remove" symbols={{ kept: "domain", value: "value", its: "value", some: "some", agree: "rule" }} />
+
+- `list` is the list of the boxes that have changed, whose neighbours must be checked again. `shift` takes the first.
+- `filter` keeps the values that pass the test, `some` is true if at least one exists: they are the formula, word for word.
+- If a neighbour’s domain changes, it joins the list too, with `push`. When the list is empty there is nothing more to remove.
+- `return null` means: a box has been left with no values, dead end.
+- With `chain` false only the direct neighbours are looked at, as in the previous demo. `see` tells the picture what is going on.
+
+It is a version of the algorithm that Alan Mackworth called AC-3 in 1977. The idea is older: in 1972 David Waltz used it to make sense of drawings of solids made only of lines, and in 1974 Ugo Montanari wrote its theory.
+
+Take a clue off the list, writing 0 in place of the 3. The propagation stops earlier, with several values in some boxes. From there you have to try.
+
+<Exercise
+  id="stuck" kind="choice"
+  options={[
+    { id: "yes", text: "Yes, at least one: every box has something left", why: "Every pair of boxes can be made to agree, but not necessarily all of them together." },
+    { id: "unknown", text: "We do not know yet: we have to try", right: true },
+    { id: "many", text: "Yes, more than one: otherwise a single value would be left", why: "Propagation does not find everything that can be deduced. Even with only one solution, several values may remain." },
+  ]}
+>
+The propagation is over, and every box still has at least two values. Is there a solution?
+
+  <p slot="explain">Think of three regions that all touch, with two colours. Each has two, and every pair can agree. But for three together two colours are not enough.</p>
+</Exercise>
+
+<Deepen title="Why removing loses no solution, and what it costs">
+
+A value x is removed from box i only if no value left in j agrees with it. In a solution j has a value, and that one agrees. So, as long as no value of a solution has left the domains, x cannot be the first to leave. At the start they are all there: there they stay. For the same reason the order does not matter: what remains at the end is always the same, unless a box is left empty.
+
+The cost. Let c be the number of pairs of boxes tied by a constraint. A box goes back on the list only if it has lost a value: after the start, at most d times. Each time its neighbours are checked again, comparing at most d × d pairs of values. Each constraint joins two boxes, so in all we reach 2 × c × (d + 1) × d² comparisons: it grows like c × d³. The count is by Mackworth and Eugene Freuder, 1985.
+
+</Deepen>
+
+<Deepen title="What pairs cannot see">
+
+In a row two boxes both have only 1 and 2. Anyone who plays sudoku knows: 1 and 2 are taken, and the other boxes of the row lose them. Our function does not, because it looks at two boxes at a time, and “different” removes something only when one of them is down to a single value.
+
+The remedy is one constraint for the whole row: “all different”. In 1994 Jean-Charles Régin found an efficient way to remove all the values that this rule makes impossible. Today’s solvers have constraints of this kind ready to use.
+
+</Deepen>
+
+## Which box first
+
+When the propagation stops, you try a value and propagate again. But in which box? All of them have to be filled, so the order is free. A good rule: the one with the fewest values left.
+
+<Exercise
+  id="first" kind="choice"
+  options={[
+    { id: "five", text: "The one with 5 values: one of them is more likely to be right", why: "If the road you are on is wrong, you will have to close five branches to find out." },
+    { id: "two", text: "The one with 2 values", right: true },
+    { id: "same", text: "It is all the same: all three must be filled", why: "They must all be filled, but the number of roads to try depends on the order." },
+  ]}
+>
+Three boxes are left, with 5, 2 and 3 values. Which do you start from?
+
+  <p slot="explain">With two values, a guess is right one time in two, and if the road is wrong you find out in two tries. A box with a single value would be even better: there is nothing to choose.</p>
+</Exercise>
+
+It is a <Concept id="euristica">heuristic</Concept>: it usually helps, not always. Solomon Golomb and Leonard Baumert proposed it in 1965. Robert Haralick and Gordon Elliott, in 1980, explained it like this: to succeed, try first where you are most likely to fail.
+
+The whole solver fits in a few lines.
+
+<CodePanel demo="nove" title="The solver" source={model} region="solve" />
+
+- `openBoxes` gives the boxes still without a value. If there are none, the problem is solved.
+- `fewest` chooses the box: the one with the fewest values, or the first in order.
+- `for` tries its values, one at a time. `remove` takes away the rest. If it gives `null` we move on to the next value, otherwise `solve` calls itself on the boxes left: it is a <Concept id="ricorsione">recursion</Concept>.
+- `yield` hands over one attempt at a time, so that the page can count and draw them.
+
+Now a real sudoku. You can type your own, from a newspaper. “Chain” turns on the full propagation; with “No” values are removed only from the neighbours of the box just filled. “Fewest first” makes it start from the box that has fewest values; with “No” it goes in order.
+
+<Demo id="nove" title="Nine by nine, in four ways" manual>
+The numbers in bold are the clues, the machine finds the others. Try the four ways: the table keeps count. Beyond a million attempts it stops.
+</Demo>
+
+<Exercise id="fast" kind="goal" demo="nove" goal="fast">
+Solve the hard one in fewer than 200 attempts.
+
+  <p slot="explain">It takes both ideas: 131 attempts. In order and without the chain they are 276,363. The chain alone makes 512, “fewest first” alone 595.</p>
+</Exercise>
+
+The same four ways on all the problems of the lesson. Zero attempts means that propagation was enough.
+
+| Way | Easy sudoku | Hard sudoku | Italy, 3 patterns | School timetable |
+| --- | --- | --- | --- | --- |
+| In order | 794 | 276,363 | 333 | over 2,000,000 |
+| Chain | 0 | 512 | 21 | 51,786 |
+| Fewest first | 51 | 595 | 105 | 290 |
+| Both | 0 | 131 | 21 | 96 |
+
+We will see the timetable shortly. In order, we stopped it after two million attempts, without an answer.
+
+We made the two sudokus ourselves: 30 clues the easy one, 24 the hard one, a single solution each. The number of clues does not tell the whole story about difficulty. But it does tell one thing: with fewer than 17 the solution is never unique. Gary McGuire, Bastian Tugemann and Gilles Civario showed it with about seven million hours of computing, in a work published in 2014.
+
+## When it is hard
+
+The size of the problem is not all that counts. We invented some maps at random, with 100 countries and three colours: 200 maps for each line of the table, from draws that can be repeated. Only the average number of borders per country changes. For each map we counted the attempts, with both rules. The <Concept id="mediana">median</Concept> is the value in the middle.
+
+| Borders per country | Can be coloured | Attempts, median |
+| --- | --- | --- |
+| 2 | 200 out of 200 | 91 |
+| 4.4 | 109 out of 200 | 849 |
+| 6 | 0 out of 200 | 141 |
+| 8 | 0 out of 200 | 33 |
+
+With few constraints almost every road gets there. With many, every road closes at once. The hard part is in between, where the answer is yes about one time in two. It is the same shape we saw in <LessonTitle id="logica-proposizionale" />, where the boxes had only two values, true and false. There the problem was called <Concept id="soddisfacibilita">satisfiability</Concept>.
+
+## A school timetable
+
+An invented school: three classes, five subjects with one teacher each, five days of three hours. Each class has four hours of Italian, four of maths, three of English, two of science and two of technology. The rules:
+
+- a teacher cannot be in two classes in the same hour;
+- science and technology are taught in the laboratory, and there is only one;
+- in a class, a subject never comes twice on the same day;
+- whoever has asked for a day at home does not teach on that day.
+
+There are two kinds of boxes. There is one for each hour of each class, 45, and its value is a subject. And there is one for each subject of each class, 15, and its value is a group of days: for English, three days chosen out of five. A constraint ties them: English can be in an hour on Tuesday only if Tuesday is among its days. The solver is the same as for the sudoku.
+
+<Demo id="orario" title="Who stays at home, and when" manual>
+At the top, tap a day to leave a teacher at home. Below, the timetable is made again from scratch. If it is not possible, the requests that cannot go together are highlighted. A gap hour is one in which a teacher waits between two lessons.
+</Demo>
+
+<Exercise id="clash" kind="goal" demo="orario" goal="clash">
+Find just two requests, from two different teachers, that make the timetable impossible.
+
+  <p slot="explain">For example Italian and maths, both at home on Monday. That leaves English, science and technology, but the last two use the same laboratory: in each hour at most two classes can work, and there are three. It holds for every pair among Italian, maths and English, on every day.</p>
+</Exercise>
+
+A single request can always be granted: we tried all 25. Of the 300 pairs, 35 are impossible. With many requests the machine may reach the limit of 10,000 attempts and stop. Then it says “I do not know”, which is different from “impossible”.
+
+So far every rule was an obligation. A school also has wishes: few gap hours, maths in the first hour. An obligation not respected makes the timetable wrong; a wish not respected makes it worse. Our solver stops at the first timetable that respects the obligations, and the one with no requests has 2 gap hours. To get the best one you have to give timetables a score, and keep searching. We will do it in “In practice”.
+
+<Exercise
+  id="wish" kind="choice"
+  options={[
+    { id: "room", text: "The laboratory can hold one class at a time", why: "It is a fact: with two classes in the same hour the timetable cannot be used. It is an obligation." },
+    { id: "late", text: "The English teacher would rather not start in the first hour", right: true },
+    { id: "two", text: "Nobody teaches two classes at once", why: "If it happens, one class is left without a teacher. It is an obligation." },
+  ]}
+>
+Which of these is a wish, and not an obligation?
+
+  <p slot="explain">A wish may cost something when it is not respected, but the timetable works. Writing it as an obligation is a common mistake: it does not take much for no timetable to be possible any more.</p>
+</Exercise>
+
+<Deepen title="Starting again, and finding who clashes">
+
+An unlucky choice at the start can cost thousands of attempts. So the demo has little patience: after 100 attempts without an answer it starts again, trying the values in another order, drawn in a way that can be repeated. Then it waits 200, then 400, and so on. Carla Gomes, Bart Selman and Henry Kautz showed in 1998 that starting again can do away with the longest searches.
+
+To find the requests that clash, one is taken away and the problem is solved again. If it is still impossible, that request had nothing to do with it and stays out. Otherwise it is put back. The same is done for all of them. Those that remain are enough to make the timetable impossible. There may be other clashes: you see one at a time.
+
+</Deepen>
+
+## Exercises
+
+<Exercise
+  id="pieces" kind="choice"
+  options={[
+    { id: "exams", text: "The exams", right: true },
+    { id: "rooms", text: "The rooms", why: "The rooms are the values: each exam must be given one." },
+    { id: "pairs", text: "The pairs of exams at the same time", why: "Those are the constraints: two such exams must have different rooms." },
+  ]}
+>
+Each exam must be given a room, and two exams at the same time cannot have the same one. Which are the boxes?
+
+  <p slot="explain">The boxes are the things to be decided. It is the same picture as the map of Italy: exams instead of regions, rooms instead of colours, “same time” instead of “they touch”.</p>
+</Exercise>
+
+<Exercise
+  id="empty" kind="choice"
+  options={[
+    { id: "last", text: "The last value tried is no good, given the choices made before", right: true },
+    { id: "none", text: "The problem has no solutions", why: "You can say so only if it happens before any attempt, or when every road is closed." },
+    { id: "firstbox", text: "The first choice was wrong", why: "It may be, but so may any of the others. For now you go back to the last one." },
+  ]}
+>
+After some attempts, the propagation leaves a box with no values. What do you know for certain?
+
+  <p slot="explain">With the choices made so far, all together, no solution can be reached. You take away the last one and try the next value; if there are none left, you go back further still.</p>
+</Exercise>
+
+## Costs and limits
+
+<Sheet>
+
+| Item | Propagation and attempts |
+| --- | --- |
+| Assumptions | A finite number of boxes, a finite number of values, rules that are certain. Here every rule ties two boxes |
+| Objective | A value for each box that respects all the rules, or the proof that there is none |
+| Time | In the worst case <Concept id="notazione-o">O</Concept>(dⁿ) roads: with 57 empty boxes, 9⁵⁷. One full propagation costs O(c × d³). In a sudoku each box has 20 neighbours: c = 81 × 20 / 2 = 810 and d³ = 729, that is 590,490, up to a fixed factor |
+| Memory | The domains, for each attempt still open: O(n × d × n). In the hard sudoku they are at most 57 × 81 × 9 = 41,553 numbers |
+| Guarantees | If it gets to the end, the answer is certain, both the yes and the no. If it is stopped before, it says nothing |
+| Hyperparameters | Which box first, the order of the values, how much to propagate, when to start again. They change the time, not whether a solution exists |
+
+<Fragment slot="for">
+
+- It needs no examples: the rules are enough, written one by one.
+- The same solver works for different problems: here sudoku, map and timetable.
+- It can also say no, and can point to the requests that clash.
+
+</Fragment>
+<Fragment slot="against">
+
+- The way the problem is described matters a great deal. The first timetable we wrote, without the groups of days, got stuck.
+- The time is not known in advance and depends a lot on the way: on the same timetable, from 96 attempts to more than two million.
+- By itself it finds a solution, not the best one.
+
+</Fragment>
+<Fragment slot="fails">
+
+- Incomplete rules: the machine respects the ones written, and the timetable is useless because of the one forgotten. Have the first results checked by those who will use it, and add what is missing.
+- Too many obligations: no solution, and no timetable to show. Turn into wishes those that can be discussed.
+- A large problem with a middling number of constraints: the attempts never end. Use constraints that look at many boxes at once, start again several times, or settle for a good solution.
+- Uncertain data: a teacher falls ill and the perfect timetable no longer holds. Leave some slack, and plan to redo it changing as little as possible.
+
+</Fragment>
+</Sheet>
+
+## In practice
+
+<InPractice checked="2026-12-25">
+
+<Library name="Networks of constraints" url="https://doi.org/10.1016/0020-0255(74)90008-5" kind="founding" task="The theory of problems with constraints between pairs of boxes. Ugo Montanari, 1974.">
+
+It describes the constraints as a network, and applies them to picture processing.
+
+</Library>
+
+<Library name="Consistency in Networks of Relations" url="https://doi.org/10.1016/0004-3702(77)90007-8" kind="founding" task="The algorithms that remove impossible values, AC-3 among them. Alan Mackworth, 1977.">
+
+It acknowledges its debt to Montanari and Waltz, and shows why going back alone keeps repeating the same mistakes.
+
+</Library>
+
+<Library name="Increasing Tree Search Efficiency for Constraint Satisfaction Problems" url="https://doi.org/10.1016/0004-3702(80)90051-X" kind="founding" task="How much it pays to look ahead, and which box to start from. Robert Haralick and Gordon Elliott, 1980.">
+
+It compares several ways of propagating by counting the tests, as we did.
+
+</Library>
+
+<Library name="OR-Tools" url="https://developers.google.com/optimization/cp/cp_solver" kind="today" status="active" version="9.15" task="Google’s CP-SAT solver, free and open. Constraints on whole numbers, with an objective to improve.">
+
+It joins constraint propagation to a solver for satisfiability, which learns a new rule from every dead end.
+
+</Library>
+
+<Library name="MiniZinc" url="https://www.minizinc.org/" kind="today" status="active" version="2.11.1" task="A language to describe the problem, without saying how to solve it.">
+
+The same description can be given to different solvers. It comes from Monash University, in Australia.
+
+</Library>
+
+Here is our school in Python, with CP-SAT. For each class, hour and subject there is a box worth 0 or 1: 1 means “it is there”. `minimize` asks for the timetable with the fewest gap hours.
+
+```python
+from ortools.sat.python import cp_model
+
+HOURS = {"italian": 4, "maths": 4, "science": 2, "technology": 2, "english": 3}
+CLASSES, SLOTS = range(3), range(15)          # slot = day * 3 + hour
+
+def school(requests):
+    m = cp_model.CpModel()
+    x = {(c, t, s): m.new_bool_var(f"{c} {t} {s}") for c in CLASSES for t in SLOTS for s in HOURS}
+    for c in CLASSES:
+        for t in SLOTS:
+            m.add_exactly_one(x[c, t, s] for s in HOURS)
+        for s, n in HOURS.items():
+            m.add(sum(x[c, t, s] for t in SLOTS) == n)
+            for d in range(0, 15, 3):
+                m.add_at_most_one(x[c, t, s] for t in range(d, d + 3))
+    for t in SLOTS:
+        for s in HOURS:
+            m.add_at_most_one(x[c, t, s] for c in CLASSES)
+        m.add_at_most_one(x[c, t, s] for c in CLASSES for s in ("science", "technology"))
+    for s, day in requests:
+        for c in CLASSES:
+            for t in range(day * 3, day * 3 + 3):
+                m.add(x[c, t, s] == 0)
+    gaps = []                                 # first and third hour, not the second
+    for s in HOURS:
+        for d in range(0, 15, 3):
+            busy = [sum(x[c, d + h, s] for c in CLASSES) for h in range(3)]
+            gaps.append(m.new_bool_var(f"gap {s} {d}"))
+            m.add(busy[0] - busy[1] + busy[2] <= 1 + gaps[-1])
+    m.minimize(sum(gaps))
+    return m
+
+solver = cp_model.CpSolver()
+for requests in ([], [("italian", 0)], [("italian", 0), ("maths", 0)]):
+    status = solver.solve(school(requests))
+    print(len(requests), solver.status_name(status), solver.objective_value if status == cp_model.OPTIMAL else "")
+# 0 OPTIMAL 0.0
+# 1 OPTIMAL 0.0
+# 2 INFEASIBLE
+```
+
+The code does not run on this page. We ran it on 25 December 2026 with OR-Tools 9.15 and Python 3.13. `OPTIMAL` means that no better timetable exists: here, one with no gap hours. `INFEASIBLE`, that no timetable is possible. Our solver gives the same yes and no answers, but does not look for the best one.
+
+In real life timetables are much larger. In the Nineties the Dutch research centre CWI built, with the railways, [a program for train timetables](https://ercim.eu/publication/Ercim_News/enw20/railroad.html), with thousands of constraints. When a timetable does not exist, it returns the constraints that clash, so that the planners can choose which to loosen. For universities there is a competition: the 2019 one, [ITC 2019](https://doi.org/10.1007/s10951-023-00801-w), had 30 problems drawn from real universities.
+
+</InPractice>
+
+## Where it comes from, where it leads
+
+In <LessonTitle id="ricerca" /> the road was what counted: the result was the sequence of steps. Here only the arrival counts, a full grid, and the order you fill it in is free. It is this freedom that lets you start from the tightest box. In <LessonTitle id="fatti-e-regole" /> going back was how Prolog worked; here, before trying, you remove.
+
+| Question | A road on a map | A problem with constraints |
+| --- | --- | --- |
+| What you look for | a sequence of steps | a value for each box |
+| The order of the choices | is part of the answer | is free |
+| What saves work | an estimate of how much is left | removing the impossible values |
+
+### How the method evolves
+
+The method builds the solution one piece at a time, and never accepts a broken rule. When the boxes are thousands you can do the opposite: fill everything at once, even badly, and improve it with small changes. You lose the proof that there is no solution, but you always have a whole answer in hand, if with some flaws. It is the idea of <LessonTitle id="ricerca-locale" />. Then our school comes back in <LessonTitle id="un-orario-in-tre-modi" />.
