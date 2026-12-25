@@ -64,23 +64,20 @@ test("from one way to the other the page changes under them, and they stay where
   await page.locator("[data-page-scroller]").evaluate((el) => (el.scrollTop = 60));
   await page.waitForTimeout(250);
   const place = await topOf(ways(page));
-  // (The place of the ways in every frame, from the press to the end of the passage; and where the paper begins.)
+  // (Their place in every frame, from the press to the end of the passage.)
   await page.evaluate(() => {
-    const seen = (window as { seen?: { ways: number[]; paper: number[] } }).seen = { ways: [], paper: [] };
-    const look = () => {
-      seen.ways.push(document.querySelector("[data-views]")!.getBoundingClientRect().top);
-      const cells = document.querySelector(".passage .paper-cover__cells")?.querySelector("path, rect, use");
-      if (cells) seen.paper.push(cells.getBoundingClientRect().top);
+    const tops: number[] = [], look = () => {
+      tops.push(document.querySelector("[data-views]")!.getBoundingClientRect().top);
       requestAnimationFrame(look);
     };
+    (window as { tops?: number[] }).tops = tops;
     look();
   });
   await way(page, "Glossario").click();
   await expect(page).toHaveURL(new RegExp(`${GLOSSARY}$`));
   await settled(page);
   await expect(ways(page).locator("[aria-current]")).toHaveText(/Glossario/);
-  const seen = await page.evaluate(() => (window as unknown as { seen: { ways: number[] } }).seen);
-  for (const top of seen.ways) expect(Math.abs(top - place)).toBeLessThan(1.5);
+  for (const top of await page.evaluate(() => (window as { tops?: number[] }).tops!)) expect(Math.abs(top - place)).toBeLessThan(1.5);
   expect(await scrollTop(page)).toBe(60);
   await way(page, "Formule").click();
   await expect(page).toHaveURL(new RegExp(`${FORMULAS}$`));
