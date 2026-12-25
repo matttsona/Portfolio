@@ -1,6 +1,9 @@
 title:
   it: "I vicini più vicini: KNN"
   en: "The nearest neighbours: KNN"
+short:
+  it: KNN
+  en: KNN
 summary:
   it: Rispondere come i casi più simili già visti. Senza imparare nulla prima, purché si sappia dire che cosa vuol dire «simile».
   en: Answering as the most similar cases already seen do. With nothing to learn first, as long as you can say what “similar” means.

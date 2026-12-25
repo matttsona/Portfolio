@@ -1,0 +1,7 @@
+name:
+  it: "Funzione di valutazione"
+  en: "Evaluation function"
+reminder:
+  it: "Un voto dato a una posizione senza giocarla fino in fondo: una stima di chi sta meglio."
+  en: "A mark given to a position without playing it to the end: an estimate of who is better off."
+home: minimax

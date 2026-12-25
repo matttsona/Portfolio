@@ -1,0 +1,7 @@
+name:
+  it: "Forma normale congiuntiva"
+  en: "Conjunctive normal form"
+reminder:
+  it: "Una formula scritta come tante clausole unite da «e». Ogni formula si può riscrivere così."
+  en: "A formula written as many clauses joined by “and”. Every formula can be rewritten like this."
+home: logica-proposizionale

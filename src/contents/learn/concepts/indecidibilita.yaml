@@ -1,0 +1,7 @@
+name:
+  it: "Indecidibilità"
+  en: "Undecidability"
+reminder:
+  it: "Quando nessun programma può rispondere sì o no in tutti i casi e in un tempo finito."
+  en: "When no program can answer yes or no in every case and in a finite time."
+home: logica-del-primo-ordine

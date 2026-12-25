@@ -1,0 +1,7 @@
+name:
+  it: "Codifica one-hot"
+  en: "One-hot encoding"
+reminder:
+  it: "Trasformare una categoria in tante colonne sì o no, una per ogni valore: così non si inventa un ordine che non c’è."
+  en: "Turning a category into many yes-or-no columns, one for each value: that way no order is invented where there is none."
+home: preparare-i-dati
