@@ -25,6 +25,7 @@ Find two cuts with more than 50% of the pairs in agreement, but an adjusted scor
 The remedy is to ask how many pairs would be together by chance, and take them away. It is the <Term id="indice-di-rand-corretto">adjusted Rand index</Term>, from 1985. It is 1 when the groups are the same, about 0 when they agree like two divisions made at random, and it can go a little below zero. From here on we call it the adjusted score.
 
 <Formula
+  name="Adjusted Rand index"
   words="The adjusted score is the pairs together in both minus those expected by chance, divided by the largest possible number minus those expected by chance."
   legend={[
     { symbol: "v", sign: "v", text: "the adjusted score" },
@@ -268,19 +269,46 @@ Someone tries 50 radii of DBSCAN on the penguins, keeps the one with the highest
 >
 The groups make no sense with any of the four methods. What do you check first?
 
-  <p slot="explain">All four start from distances. If a column in grams covers a column in metres, all four see only the grams. In the lesson on k-means, moving to the common scale took us from 287 to 327 penguins.</p>
+  <p slot="explain">K-means, hierarchical and HDBSCAN measure distances: if a column in grams covers a column in metres, they see only the grams. In the lesson on k-means, moving to the common scale took us from 287 to 327 penguins. The bells are fooled less, because each one measures with its own widths. But they usually start from the groups of k-means.</p>
 </Exercise>
 
-## Comparison sheet
+## Costs and limits
 
-| Item | In this lesson |
+The table explains why the times we measured grow in such different ways. The lists are about the comparison: what it shows, what it cannot say, and when it leads you astray.
+
+<Sheet>
+
+| Method | Time and memory |
 | --- | --- |
-| What changes | Only the method |
-| What stays the same | The points, the scale, the score, the number of groups for those that ask |
-| How many trials | Six drawn sets and a real one; 20 repetitions with 80% of the points on three of them |
-| Result | Nobody wins everywhere. On the penguins k-means, hierarchical and the bells are level |
-| What could overturn it | Other shapes, another scale, other hyperparameters |
-| Limit | The shapes were chosen to show the differences: they do not say how often they occur |
+| K-means | In every round each point is measured against each centre: <Concept id="notazione-o">O(points × groups × measures)</Concept>. The rounds are few, so twice the points cost about twice as much. In memory, besides the data, the centres and the group of each point |
+| Hierarchical | It looks at every pair of points: O(points × points). Twice the points cost four times as much, and ten times the points a hundred times as much. Memory grows the same way, because it keeps the distance of every pair |
+| HDBSCAN | The version we timed compares every pair: O(points × points), like the hierarchical method. But it does not keep the distances: in memory the closest neighbours of each point are enough |
+| Bells | In every round O(points × bells × measures × measures): with 2 measures twice the work of k-means, with 100 measures a hundred times as much. In memory the share of each point in each bell |
+| The comparison | 7 sets for 4 methods make 28 divisions into groups. The runs with fewer points are another 3 × 20 × 4 = 240. Our adjusted score looks at every pair, O(points × points): 58,311 for the penguins |
+
+<Fragment slot="for">
+
+- On the points we drew ourselves the right answer is known. That brings out errors that would stay hidden on real data, such as k-means cutting the strips in half.
+- The adjusted score looks at who is with whom, not at the names. So you can compare divisions with different numbers of groups, and guessing scores about 0.
+- Doing it all again with fewer points shows what the score does not say. On the penguins k-means and the hierarchical method both get 0.89, but when each is compared with itself the first never drops below 0.97, and the second goes down to 0.73.
+
+</Fragment>
+<Fragment slot="against">
+
+- We chose the shapes ourselves, to show the differences. The table does not say how often they turn up in real data, and with other shapes another method would win.
+- The adjusted score needs the true groups. On your own data you usually do not have them: what is left is the silhouette, which has its favourites, and what you know about the data.
+- The score counts the points left alone as one more group, and so it punishes caution. On the penguins HDBSCAN gets 0.62. On just the 264 it did put in a group it would get 0.93, the same as k-means on those.
+
+</Fragment>
+<Fragment slot="fails">
+
+- There are no groups: the methods draw some all the same. Look at how far they agree with each other: on “Nothing” no two methods get past 0.36, while on the penguins k-means, hierarchical and bells are above 0.9.
+- Two methods are wrong together: on the ring hierarchical and bells agree at 0.89, and against the true groups neither does better than chance. Agreement is a clue, not proof: look at the drawing too, or at a measure you kept aside.
+- The judge has the same idea of a group as one of the competitors: on the strips the silhouette gives 0.52 to k-means and 0.25 to the truth. Check with something from outside, such as a map or somebody who knows the data.
+- One method is tuned by looking at the true groups and the others are not: whoever had more attempts wins. Fix the settings beforehand, like HDBSCAN’s 10 points, the same for every set.
+
+</Fragment>
+</Sheet>
 
 ## In practice
 
