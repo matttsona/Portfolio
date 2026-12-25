@@ -1,10 +1,15 @@
 title:
   it: "Preparare i dati: scale, categorie, valori mancanti"
   en: "Preparing data: scales, categories, missing values"
+short:
+  it: Preparare i dati
+  en: Preparing data
 summary:
   it: "Una tabella vera ha buchi, parole e misure su scale diverse. Come metterla in ordine senza inventare niente."
   en: "A real table has gaps, words and measures on different scales. How to put it in order without making anything up."
-status: planned
+status: draft
+version: 1
+minutes: 40
 explains:
   - valore-mancante
   - imputazione
@@ -13,3 +18,9 @@ explains:
 needs:
   - valutare-un-modello
   - distribuzioni
+sources:
+  - title: "titanic3, Vanderbilt Biostatistics Datasets (Thomas Cason, Frank E. Harrell Jr.)"
+    url: https://hbiostat.org/data/
+    kind: dataset
+    checked: 2026-12-25
+checked: 2026-12-25
