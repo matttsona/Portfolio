@@ -138,11 +138,9 @@ test("the texts: all the columns, and the settings chosen", () => {
   assert.deepEqual([grid[2].depth, grid[2].share, point(grid[2].best)], [5, 0.1, point(grid[1].best)]);
   assert.deepEqual([found.tree.chosen, found.forest.chosen, found.boosting.chosen], [{ depth: 6 }, { tried: 2 }, { depth: 4, share: 0.1, trees: 94 }]);
   const stump = Math.min(...grid.filter(({ depth }) => depth === 1).map(({ best }) => best));
-  const { row } = last(boost(parts.training, 94, 0.1, 4)), questions = (tree: model.Tree): number => (tree.k === undefined ? 0 : 1 + questions(tree.no!) + questions(tree.yes!));
-  const asked = row.reduce((sum, tree) => sum + questions(tree), 0);
   said(
-    [`arriva a ${comma(grid[0].best)} con 94 alberi`, `due coppie a ${comma(grid[1].best)}: 3 domande con quota 0,05 e 5 domande con quota 0,1`, `si fermano a ${comma(stump)}`, `94 alberi e ${asked} domande`],
-    [`gets to ${point(grid[0].best)} with 94 trees`, `two pairs at ${point(grid[1].best)}: 3 questions with a share of 0.05, and 5 questions with a share of 0.1`, `stop at ${point(stump)}`, `94 trees and ${asked} questions`],
+    [`arriva a ${comma(grid[0].best)} con 94 alberi`, `due coppie a ${comma(grid[1].best)}: 3 domande con quota 0,05 e 5 domande con quota 0,1`, `si fermano a ${comma(stump)}`],
+    [`gets to ${point(grid[0].best)} with 94 trees`, `two pairs at ${point(grid[1].best)}: 3 questions with a share of 0.05, and 5 questions with a share of 0.1`, `stop at ${point(stump)}`],
   );
 });
 
@@ -159,6 +157,18 @@ test("the texts: the final test, the hundred divisions, and the days in order of
   said(
     [...rows({ "Sempre la media": 0, Retta: 2, Albero: 3, Foresta: 4, Boosting: 5 }, comma), `foresta ${wins} volte su 100`, `| Retta | ${comma(late[2])} |`, `| Foresta | ${comma(late[4])} |`, `| Boosting | ${comma(late[5])} |`, `| Albero | ${comma(late[3])} |`, `in media ${comma(short)} mila bici meno del vero`, `sale da ${comma(late[2])} a ${comma(worse)}`],
     [...rows({ "Always the mean": 0, Line: 2, Tree: 3, Forest: 4, Boosting: 5 }, point), `forest ${wins} times out of 100`, `| Line | ${point(late[2])} |`, `| Forest | ${point(late[4])} |`, `| Boosting | ${point(late[5])} |`, `| Tree | ${point(late[3])} |`, `on average ${point(short)} thousand bikes fewer than the truth`, `goes up from ${point(late[2])} to ${point(worse)}`],
+  );
+});
+
+test("the texts: costs and limits", () => {
+  const { trees, depth, share } = found.boosting.chosen, days = parts.training.length, columns = all[0].x.length;
+  const questions = (tree: model.Tree): number => (tree.k === undefined ? 0 : 1 + questions(tree.no!) + questions(tree.yes!)), count = (row: model.Tree[]) => row.reduce((sum, tree) => sum + questions(tree), 0);
+  const { row } = last(boost(parts.training, trees, share, depth)), forest = forestOf(parts.training, 100, found.forest.chosen.tried);
+  const thousands = (n: number, sign: string) => String(n).replace(/\B(?=(\d{3})+$)/g, sign), looked = trees * depth * columns * days, product = `${trees} × ${depth} × ${columns} × ${days}`;
+  const wins = draws.filter((draw) => draw[5][0] < draw[4][0]).length, pairs = DEPTHS.length * SHARES.length;
+  said(
+    [`Qui ${trees} alberi di ${depth} livelli, su ${columns} colonne e ${days} giorni, guardano al massimo ${product} = ${thousands(looked, ".")} valori`, `bastano ${trees} × ${depth} = ${trees * depth} domande`, `qui ${count(row)} domande`, `${days} × ${columns} = ${days * columns} valori`, `(${trees} alberi, con una pazienza di ${PATIENCE})`, `batte la foresta ${wins} volte su 100`, `La foresta del confronto ne ha ${thousands(count(forest), ".")}`, `abbiamo provato ${pairs} coppie`],
+    [`Here ${trees} trees of ${depth} levels, on ${columns} columns and ${days} days, look at no more than ${product} = ${thousands(looked, ",")} values`, `at most ${trees} × ${depth} = ${trees * depth} questions`, `here ${count(row)} questions`, `${days} × ${columns} = ${days * columns} values`, `(${trees} trees, with a patience of ${PATIENCE})`, `beats the forest ${wins} times out of 100`, `The forest it was compared with has ${thousands(count(forest), ",")}`, `we tried ${pairs} pairs`],
   );
 });
 

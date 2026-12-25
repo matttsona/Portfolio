@@ -7,9 +7,54 @@ short:
 summary:
   it: "Su tutti i mondi possibili ogni metodo sbaglia quanto gli altri. Un metodo funziona quando ciò che dà per vero somiglia al problema."
   en: "Across all possible worlds every method is wrong as often as the others. A method works when what it takes for granted resembles the problem."
-status: planned
+status: published
+version: 1
+minutes: 40
 explains:
   - no-free-lunch
   - bias-induttivo
 needs:
   - imparare-dagli-esempi
+  - quattro-classificatori
+sources:
+  - title: "The Need for Biases in Learning Generalizations (Mitchell, 1980)"
+    url: https://www.cs.cmu.edu/~tom/pubs/NeedForBias_1980.pdf
+    kind: paper
+    checked: 2026-12-24
+  - title: "The Lack of A Priori Distinctions Between Learning Algorithms (Wolpert, 1996)"
+    url: https://doi.org/10.1162/neco.1996.8.7.1341
+    kind: paper
+    checked: 2026-12-24
+  - title: "No Free Lunch Theorems for Optimization (Wolpert, Macready, 1997)"
+    url: https://doi.org/10.1109/4235.585893
+    kind: paper
+    checked: 2026-12-24
+  - title: "What is important about the No Free Lunch theorems? (Wolpert, 2020)"
+    url: https://arxiv.org/abs/2007.10928
+    kind: paper
+    checked: 2026-12-24
+  - title: "Do we Need Hundreds of Classifiers to Solve Real World Classification Problems? (Fernández-Delgado et al., 2014)"
+    url: https://jmlr.org/papers/v15/delgado14a.html
+    kind: paper
+    checked: 2026-12-24
+  - title: "Are Random Forests Truly the Best Classifiers? (Wainberg et al., 2016)"
+    url: https://jmlr.org/papers/v17/15-374.html
+    kind: paper
+    checked: 2026-12-24
+  - title: "Why do tree-based models still outperform deep learning on typical tabular data? (Grinsztajn et al., 2022)"
+    url: https://papers.nips.cc/paper_files/paper/2022/hash/0378c7692da36807bdec87ab043cdadc-Abstract-Datasets_and_Benchmarks.html
+    kind: paper
+    checked: 2026-12-24
+  - title: "Accurate predictions on small data with a tabular foundation model (Hollmann et al., 2025)"
+    url: https://doi.org/10.1038/s41586-024-08328-6
+    kind: paper
+    checked: 2026-12-24
+  - title: "Beyond IID: How General Are Tabular Foundation Models, Really? (Purucker et al., 2026)"
+    url: https://arxiv.org/abs/2606.30410
+    kind: paper
+    checked: 2026-12-24
+  - title: "palmerpenguins: Palmer Archipelago (Antarctica) penguin data"
+    url: https://github.com/allisonhorst/palmerpenguins
+    kind: dataset
+    checked: 2026-12-24
+checked: 2026-12-24

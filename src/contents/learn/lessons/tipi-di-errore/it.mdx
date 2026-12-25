@@ -135,6 +135,7 @@ Scegli una misura. Le caselle scure stanno sopra la linea della frazione; sotto 
 </Demo>
 
 <Formula
+  name="Accuratezza"
   words="L’accuratezza è il numero di risposte giuste diviso per il numero di tutte le risposte."
   legend={[
     { symbol: "tp", sign: "VP", text: "veri positivi: i pazienti trovati. Qui 23" },
@@ -142,31 +143,33 @@ Scegli una misura. Le caselle scure stanno sopra la linea della frazione; sotto 
     { symbol: "all", sign: "N", text: "tutte le risposte: VP + VN + FP + FN. Qui 23 + 262 + 4 + 15 = 304" },
   ]}
 >
-  <math display="block"><mtext>accuratezza</mtext><mo>=</mo><mfrac><mrow><mi data-symbol="tp">VP</mi><mo>+</mo><mi data-symbol="tn">VN</mi></mrow><mi data-symbol="all">N</mi></mfrac></math>
+  <math display="block"><mrow><mtext>accuratezza</mtext><mo>=</mo><mfrac><mrow><mi data-symbol="tp">VP</mi><mo>+</mo><mi data-symbol="tn">VN</mi></mrow><mi data-symbol="all">N</mi></mfrac></mrow></math>
 </Formula>
 
 Con la soglia a 53: (23 + 262) / 304 = 285 / 304, il 93,8%.
 
 <Formula
+  name="Precisione"
   words="La precisione è il numero di pazienti trovati diviso per tutte le volte che il modello ha detto positivo."
   legend={[
     { symbol: "tp", sign: "VP", text: "i trovati" },
     { symbol: "fp", sign: "FP", text: "i falsi allarmi. Insieme ai trovati sono tutti i «positivo» del modello" },
   ]}
 >
-  <math display="block"><mtext>precisione</mtext><mo>=</mo><mfrac><mi data-symbol="tp">VP</mi><mrow><mi data-symbol="tp">VP</mi><mo>+</mo><mi data-symbol="fp">FP</mi></mrow></mfrac></math>
+  <math display="block"><mrow><mtext>precisione</mtext><mo>=</mo><mfrac><mi data-symbol="tp">VP</mi><mrow><mi data-symbol="tp">VP</mi><mo>+</mo><mi data-symbol="fp">FP</mi></mrow></mfrac></mrow></math>
 </Formula>
 
 Con la soglia a 53: 23 / (23 + 4) = 23 / 27, l’85,2%.
 
 <Formula
+  name="Richiamo"
   words="Il richiamo è il numero di pazienti trovati diviso per tutti i pazienti che ci sono."
   legend={[
     { symbol: "tp", sign: "VP", text: "i trovati" },
     { symbol: "fn", sign: "FN", text: "gli sfuggiti. Insieme ai trovati sono tutti i pazienti" },
   ]}
 >
-  <math display="block"><mtext>richiamo</mtext><mo>=</mo><mfrac><mi data-symbol="tp">VP</mi><mrow><mi data-symbol="tp">VP</mi><mo>+</mo><mi data-symbol="fn">FN</mi></mrow></mfrac></math>
+  <math display="block"><mrow><mtext>richiamo</mtext><mo>=</mo><mfrac><mi data-symbol="tp">VP</mi><mrow><mi data-symbol="tp">VP</mi><mo>+</mo><mi data-symbol="fn">FN</mi></mrow></mfrac></mrow></math>
 </Formula>
 
 Con la soglia a 53: 23 / (23 + 15) = 23 / 38, il 60,5%.
@@ -245,6 +248,7 @@ L’AUC giudica la misura, non una soglia: non dice quale scegliere. Inoltre non
 Per scegliere una soglia bisogna dire quanto pesa ogni errore. Il <Term id="costo-errore">costo di un errore</Term> è un numero che dai tu: per esempio, uno sfuggito pesa quanto 10 falsi allarmi. Non deve essere per forza denaro. I dati non lo dicono: lo decide chi conosce le conseguenze, e nel caso di un esame medico non è certo chi scrive il codice da solo.
 
 <Formula
+  name="Costo degli errori"
   words="Il costo totale di una soglia è il numero di sfuggiti per il costo di uno sfuggito, più il numero di falsi allarmi per il costo di un falso allarme."
   legend={[
     { symbol: "C", sign: "C", text: "il costo totale di quella soglia" },
@@ -298,6 +302,7 @@ A volte i costi non si conoscono e i modelli da confrontare sono tanti: fa comod
 Il <Term id="punteggio-f1">punteggio F1</Term> è una media più severa, detta media armonica: se uno dei due valori è basso, resta basso anche lei.
 
 <Formula
+  name="Punteggio F1"
   words="F1 è due volte il prodotto di precisione e richiamo, diviso per la loro somma."
   legend={[
     { symbol: "F1", sign: "F₁", text: "si legge «effe uno». Va da 0 a 1, cioè dallo 0% al 100%" },
@@ -429,6 +434,43 @@ Ti propongono un modello che trova le truffe fra i pagamenti con carta. «Accura
 
   <p slot="explain">Con una truffa ogni 100 pagamenti, chi risponde sempre no ha già il 99%. Chiedi la matrice di confusione, oppure precisione e richiamo sulle truffe, misurati su dati che il modello non ha visto.</p>
 </Exercise>
+
+## Costi e limiti
+
+<Sheet>
+
+| Voce | Quattro caselle e misure |
+| --- | --- |
+| Ipotesi | Di ogni caso si conosce l’etichetta vera, e il modello risponde solo sì o no |
+| Obiettivo | Dire quali errori fa un modello, non solo quanti |
+| Tempo | Per riempire le caselle si guarda ogni caso una volta: <Concept id="notazione-o">O(casi)</Concept>, qui 304 confronti. Per provare le 101 soglie da 20 a 120 si riconta ogni volta: O(soglie × casi), 101 × 304 = 30.704. Per la curva ROC si fa di meglio: i casi si mettono in ordine una volta sola, e ogni soglia ne sposta pochi |
+| Memoria | Quattro numeri, con 304 casi come con un milione: si possono guardare uno alla volta. Solo la curva ROC li vuole tutti insieme, O(casi). Con più etichette le caselle sono O(etichette²): con dieci etichette, 100 |
+| Garanzie | Su questi casi i conti sono esatti. Se la soglia sale il richiamo non sale mai; la precisione può salire o scendere |
+| Iperparametri | Quanto pesa uno sfuggito e quanto un falso allarme: lo decide una persona, e la soglia viene da lì |
+
+<Fragment slot="for">
+
+- Dice chi paga gli errori: a 38 e a 100 la soglia ne fa sempre 27, ma i pazienti sfuggiti sono 6 in un caso e 26 nell’altro.
+- Si spiega a chiunque: per capire «ne trova 23 su 38» non serve sapere com’è fatto il modello.
+- Con i costi, la scelta della soglia diventa un conto che si può rifare e discutere.
+
+</Fragment>
+<Fragment slot="against">
+
+- Nessuna misura basta da sola: rispondere sempre sì dà un richiamo del 100%, rispondere sempre no un’accuratezza dell’87,5%. Ne vanno lette almeno due.
+- Non dice di quanto ha sbagliato: con la soglia a 53, un paziente a 48,4 e uno a 16,7 sono sfuggiti allo stesso modo.
+- I costi non stanno nei dati, e la risposta dipende da loro: se uno sfuggito pesa 10 invece di 1, la soglia scende da 53 a 31.
+
+</Fragment>
+<Fragment slot="fails">
+
+- I malati sono più rari che nei dati raccolti: il modello trova la stessa quota di malati, ma la precisione scende, qui dal 60% al 9,3%. Prima di usarlo si rifà il conto con la quota vera, come insegna il <Concept id="teorema-di-bayes">teorema di Bayes</Concept>.
+- I casi da trovare sono pochi: con 38 pazienti, uno in più o in meno sposta il richiamo di 2,6 punti, e la differenza fra due modelli può essere tutta lì. Si dice sempre su quanti casi è contata una quota.
+- Il modello non dice mai sì: la precisione è 0 diviso 0, un numero che non esiste. scikit-learn scrive 0 e avvisa. Si guarda il richiamo, che è zero davvero.
+- L’etichetta è sbagliata: un malato che nessuno ha ancora scoperto, se il modello lo segnala, finisce fra i falsi allarmi. Prima di credere al conto si ricontrollano proprio quelli, uno per uno.
+
+</Fragment>
+</Sheet>
 
 ## In pratica
 

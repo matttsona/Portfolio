@@ -198,6 +198,18 @@ test("the texts: another year aside, and the tie", () => {
   );
 });
 
+test("the texts: costs and limits", () => {
+  const seen = allBut(ASIDE), best = learned(seen.x, seen.y), n = seen.x.length, tries = midpoints(seen.x).length;
+  const others = (["2007", "2008"] as const).map((year) => learned(allBut(year).x, allBut(year).y).t);
+  const inCm = learned(seen.x.map((length) => length / 10), seen.y);
+  assert.equal(inCm.errors, best.errors);
+  for (const t of [208, 209]) assert.equal(countErrors([208, 208], [0, 1], t), 1);
+  said(
+    [`${tries} × ${n} = ${tries * n} confronti`, `${n} lunghezze e ${n} etichette, ${2 * n} numeri`, `«da ${best.t} mm in su è un papua»`, `in centimetri la soglia sarebbe ${comma(inCm.t)}`, `la soglia diventa ${others.map((t) => comma(t)).join(" o ")} mm`],
+    [`${tries} × ${n} = ${tries * n} comparisons`, `${n} lengths and ${n} labels, ${2 * n} numbers`, `“${best.t} mm or more is a Gentoo”`, `in centimetres the threshold would be ${point(inCm.t)}`, `the threshold becomes ${others.map((t) => point(t)).join(" or ")} mm`],
+  );
+});
+
 test("the exercises' answers", () => {
   assert.equal(countErrors([191, 206, 203, 214], [0, 0, 1, 1], 204.5), 2);
   const four: [number[], number[]] = [[188, 196, 204, 215], [0, 0, 1, 1]];

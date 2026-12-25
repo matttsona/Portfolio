@@ -83,4 +83,8 @@ sources:
     url: https://scikit-learn.org/stable/modules/classification_threshold.html
     kind: docs
     checked: 2026-12-23
+  - title: "precision_score, scikit-learn 1.10.0 documentation"
+    url: https://scikit-learn.org/stable/modules/generated/sklearn.metrics.precision_score.html
+    kind: docs
+    checked: 2026-12-24
 checked: 2026-12-23

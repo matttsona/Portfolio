@@ -232,6 +232,7 @@ Il cerchio pieno è la retta di adesso, il quadrato vuoto quella del passo dopo.
 La regola è la stessa per tutti e due i parametri.
 
 <Formula
+  name="Passo della discesa del gradiente"
   words="Il nuovo valore di a è quello vecchio, meno il tasso per la pendenza dell’errore nella direzione di a. Per b si fa lo stesso, con la sua pendenza."
   legend={[
     { symbol: "next", sign: "aₜ₊₁", text: "il valore di a dopo il passo" },
@@ -246,6 +247,7 @@ La regola è la stessa per tutti e due i parametri.
 Le due pendenze sono i conti che hai già visto.
 
 <Formula
+  name="Derivata dell’errore rispetto alla pendenza"
   words="La pendenza dell’errore nella direzione di a è meno due volte la somma, su tutti i giorni, del residuo per la temperatura."
   legend={[
     { symbol: "da", sign: "∂S/∂a", text: "la pendenza dell’errore quando si muove a" },
@@ -258,6 +260,7 @@ Le due pendenze sono i conti che hai già visto.
 </Formula>
 
 <Formula
+  name="Derivata dell’errore rispetto all’intercetta"
   words="La pendenza dell’errore nella direzione di b è meno due volte la somma dei residui."
   legend={[
     { symbol: "db", sign: "∂S/∂b", text: "la pendenza dell’errore quando si muove b" },
@@ -474,6 +477,43 @@ Quale riga è sbagliata?
 
   <p slot="explain">Ci vuole il meno: `b = b - rate * slope`. Con il più si va dove l’errore sale. È una risalita, e abbassare il tasso la rende solo più lenta.</p>
 </Exercise>
+
+## Costi e limiti
+
+<Sheet>
+
+| Voce | Discesa del gradiente |
+| --- | --- |
+| Ipotesi | L’errore ha una pendenza in ogni punto, e la si sa calcolare |
+| Obiettivo | L’errore che scegli tu, più basso possibile: qui la somma dei quadrati |
+| Tempo | Ogni passo legge tutte le righe, colonna per colonna: <Concept id="notazione-o">O(righe × colonne)</Concept>. Poi conta quanti passi servono. Sui sei giorni, per scendere sotto 33,3: 6 × 6 = 36 giorni letti con la scala comune, 1017 × 6 = 6102 in gradi |
+| Memoria | Per ogni parametro il suo valore e la sua pendenza: O(parametri), 4 numeri per la retta. I dati si possono leggere un mucchietto alla volta |
+| Garanzie | Con una retta, i quadrati e un tasso abbastanza piccolo si avvicina al fondo quanto vuoi, da qualunque partenza. Con altri modelli l’errore scende, ma il fondo che trova può non essere il più basso |
+| Iperparametri | Il tasso, la partenza, quando fermarsi, quanti esempi in un mucchietto |
+
+<Fragment slot="for">
+
+- La regola è la stessa per una retta e per una rete neurale: cambia solo il conto delle pendenze.
+- Con tante colonne può costare molto meno della formula: un passo cresce come le colonne, i minimi quadrati come il loro quadrato.
+- Si può fermare in qualunque momento, e riprendere da lì quando arrivano dati nuovi.
+
+</Fragment>
+<Fragment slot="against">
+
+- Il tasso si trova provando, e la finestra buona può essere stretta: in gradi andava da 0,00055 a 0,00085.
+- Di solito si avvicina al fondo senza toccarlo. Sei tu a dire quando basta.
+- I passi vanno fatti in fila, perché ognuno parte da dove è arrivato il precedente. Con dieci computer si divide il lavoro di un passo, non i passi.
+
+</Fragment>
+<Fragment slot="fails">
+
+- Tasso troppo grande: ogni passo scavalca il fondo e l’errore cresce. Si abbassa il tasso.
+- Misure su scale diverse: la valle diventa stretta, e un tasso solo non va bene per tutti i parametri. Prima di partire si mettono sulla stessa scala.
+- Più fondi, o un altopiano: ci si ferma nel primo posto quasi piatto, e niente dice se altrove c’è di meglio. Si riparte da punti diversi e si tiene il risultato migliore.
+- Un errore che cambia a scatti, come il numero di risposte sbagliate: fra uno scatto e l’altro la pendenza è zero, e la discesa non si muove. Si fa scendere un errore liscio, come l’<Concept id="entropia-incrociata">entropia incrociata</Concept>, e le risposte sbagliate si contano solo per giudicare.
+
+</Fragment>
+</Sheet>
 
 ## In pratica
 

@@ -127,3 +127,14 @@ test("the eight messages: when they come apart the weights never stop", () => {
   const apart = y.map((value, i) => (i === 5 ? 1 : value)), at = (steps: number) => last(learn(x, apart, 0.4, steps)).w;
   assert.ok(at(2000) > 1.5 * at(200) && at(6000) > at(2000) + 0.3);
 });
+
+test("the texts: costs and limits", () => {
+  const cells = wordsLearnt.length * WORDS.length, product = `${wordsLearnt.length} × ${WORDS.length}`;
+  const { brakes, aside: { words, wordsAndDigits } } = json("data/freno.json"), weak = brakes.find(({ alpha }: { alpha: number }) => alpha === 0.001);
+  const [errors, fewer] = [words, wordsAndDigits].map(({ FP, FN }) => FP + FN), promised = Math.round(words.expected), judged = weak.folds.reduce((sum: number, value: number) => sum + value, 0);
+  said(
+    [`400 passi ne leggono ${Math.floor((400 * cells) / 1e6)} milioni`, `qui ${WORDS.length + 1} numeri`, `prometteva ${promised} errori, e ne ha fatti ${errors}`, `scesi da ${errors} a ${fewer}`, `Con α = 0.001 sbagliava ${weak.learnt} messaggi già visti, e ${judged} in validazione`],
+    [`400 steps read ${Math.floor((400 * cells) / 1e6)} million of them`, `here ${WORDS.length + 1} numbers`, `promised ${promised} errors, and made ${errors}`, `went down from ${errors} to ${fewer}`, `With α = 0.001 it got ${weak.learnt} of the messages already seen wrong, and ${judged} in validation`],
+  );
+  assert.ok(textOf("it").includes(`${product} = ${cells.toLocaleString("de")} caselle`) && textOf("en").includes(`${product} = ${cells.toLocaleString("en")} cells`));
+});

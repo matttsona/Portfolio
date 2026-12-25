@@ -98,3 +98,13 @@ test("the guarantee of a single neighbour", () => {
   assert.equal((0.9 * 0.1 + 0.1 * 0.9).toFixed(2), "0.18");
   said(["= 0.18"], ["= 0.18"]);
 });
+
+test("the texts: costs and limits", () => {
+  // The whole archive: a bit for each yes or no, or eight bytes for each number.
+  const cells = KEPT.length * WORDS.length, bits = Math.round(cells / 8 / 1e3), numbers = (cells * 8) / 1e6, product = `${KEPT.length} × ${WORDS.length}`;
+  said(
+    [`Per un messaggio sono ${KEPT.length} distanze`, `caselle: ${bits} kB se ognuna è un sì o un no in un bit, ${numbers.toFixed(1)} MB se è un numero da 8 byte`],
+    [`For one message that is ${KEPT.length} distances`, `cells: ${bits} kB if each is a yes or a no in one bit, ${numbers.toFixed(1)} MB if it is an 8-byte number`],
+  );
+  assert.ok(textOf("it").includes(`${product} = ${cells.toLocaleString("de")} caselle`) && textOf("en").includes(`${product} = ${cells.toLocaleString("en")} cells`));
+});

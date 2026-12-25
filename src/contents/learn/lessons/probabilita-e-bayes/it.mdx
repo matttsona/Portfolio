@@ -125,6 +125,7 @@ I passi che hai fatto hanno un nome: <Term id="teorema-di-bayes">teorema di Baye
 - La <Term id="a-posteriori">probabilità a posteriori</Term> è quella che hai dopo l’indizio: 0,28. In inglese «<En>posterior</En>».
 
 <Formula
+  name="Teorema di Bayes"
   words="La probabilità che sia spam, sapendo che c’è la parola, è la quota di spam per la frequenza della parola fra gli spam, divisa per la probabilità di trovare la parola in un messaggio qualsiasi."
   legend={[
     { symbol: "after", sign: "P(S|w)", text: "a posteriori: la probabilità che sia spam, S, sapendo che contiene la parola, w" },
@@ -139,6 +140,7 @@ I passi che hai fatto hanno un nome: <Term id="teorema-di-bayes">teorema di Baye
 La parte sotto la linea si calcola come nella demo, sommando i due gruppi. Chiamiamo B i messaggi buoni.
 
 <Formula
+  name="Probabilità di trovare un indizio"
   words="La probabilità di trovare la parola è la quota di spam per la frequenza della parola fra gli spam, più la quota di buoni per la frequenza della parola fra i buoni."
   legend={[
     { symbol: "all", sign: "P(w)", text: "quanto spesso la parola compare in tutto" },
@@ -272,6 +274,43 @@ Un filtro trova «<En>win</En>» e «<En>winner</En>», due parole che stanno qu
 
   <p slot="explain">È il caso di «<En>free</En>» e «<En>call</En>»: lo stesso indizio contato due volte. Il filtro si sente più sicuro di quanto dovrebbe.</p>
 </Exercise>
+
+## Costi e limiti
+
+<Sheet>
+
+| Voce | Teorema di Bayes |
+| --- | --- |
+| Ipotesi | Le frequenze contate nella raccolta valgono anche per i messaggi che arrivano a te. Con più indizi, che siano indipendenti dentro ogni gruppo |
+| Obiettivo | Passare dalla domanda che si può contare, P(parola \| spam), a quella che serve, P(spam \| parola) |
+| Tempo | Per contare una parola si leggono i messaggi una volta: <Concept id="notazione-o">O(messaggi)</Concept>, qui 5574. Poi ogni risposta costa due moltiplicazioni e una divisione |
+| Memoria | Due numeri per parola: con 6 parole, 12. Contare tutte le combinazioni di parole presenti e assenti chiede invece una tabella che raddoppia a ogni parola: con 6 ha 64 caselle per gruppo, con 20 ne ha 1048576 |
+| Garanzie | È dimostrato: con numeri giusti la risposta è esatta. E l’ordine in cui arrivano gli indizi non conta |
+| Iperparametri | Nessuno. La quota di partenza, se non si può contare, la decidi tu |
+
+<Fragment slot="for">
+
+- Tiene separato ciò che cambia da un posto all’altro: se da te lo spam è il 2%, correggi un numero solo e le frequenze delle parole restano quelle.
+- Aggiunge un indizio alla volta: la risposta di prima è il punto di partenza di quella dopo, e non si rilegge niente.
+- Dà una probabilità, non un sì o un no: con il 28% puoi decidere tu se aprire il messaggio.
+
+</Fragment>
+<Fragment slot="against">
+
+- Vuole messaggi già etichettati da tutte e due le parti: contare quante volte una parola sta nello spam non basta, se non sai quante volte sta nei buoni.
+- Non sa da quanti casi vengono le sue frequenze: 3 su 10 e 300 su 1000 per lui sono lo stesso numero, anche se il primo può essere un caso.
+- Il risultato si legge facilmente al contrario: con «<En>free</En>» è spam il 74,7% dei messaggi, ma solo il 23,3% dello spam contiene «<En>free</En>».
+
+</Fragment>
+<Fragment slot="fails">
+
+- Indizi che stanno spesso insieme, come «<En>free</En>» e «<En>call</En>»: il conto li prende per due prove separate, e dice 96,6% dove i messaggi veri dicono 83,3%. Se ne tiene uno solo, oppure si corregge la percentuale alla fine, come nella lezione <LessonTitle id="calibrazione" />.
+- Una frequenza di zero, come «<En>prize</En>» fra i buoni: «mai visto» diventa «impossibile», e nessun altro indizio può più far cambiare idea. Il rimedio è il <Concept id="lisciamento">lisciamento</Concept>.
+- La quota di partenza viene da un altro posto: con il 13,4% della raccolta «<En>free</En>» dà il 74,7%, con il tuo 2% dà il 28%. Si usa la quota del posto in cui si deve rispondere.
+- Le persone cambiano: chi manda spam impara a non scrivere più «<En>free</En>», e la frequenza contata l’anno scorso non vale più. Si riconta su messaggi recenti.
+
+</Fragment>
+</Sheet>
 
 ## In pratica
 

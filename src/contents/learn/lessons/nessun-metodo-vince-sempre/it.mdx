@@ -1,0 +1,428 @@
+import model from "./model.ts?raw";
+
+Per far imparare una macchina esistono centinaia di metodi. Perché non usare sempre il migliore? Perché, se del problema non sai niente, un metodo migliore non esiste: è un teorema. Qui lo dimostri con otto funghi. Poi vedi che cosa rende un metodo adatto a un problema e un altro no.
+
+## Otto funghi, cinque già noti
+
+I funghi di questa pagina sono inventati. Di ognuno si guardano tre segni: le macchie sul cappello, l’anello sul gambo e la punta del cappello. Ogni segno c’è o non c’è, quindi le specie sono 2 × 2 × 2 = 8. (I funghi veri si fanno controllare da un esperto: tre segni non bastano.)
+
+Cinque specie sono già note.
+
+- Chi ha un segno solo è buono: sono tre specie.
+- Chi ha due segni, la punta e le macchie oppure la punta e l’anello, è velenoso: sono due.
+
+Restano tre specie mai viste: quella senza segni, quella con macchie e anello, quella con tutti e tre i segni. Come saranno davvero? Ognuna può essere buona o velenosa, quindi le possibilità sono di nuovo 2 × 2 × 2 = 8. Chiamiamo mondo ognuna di queste otto possibilità.
+
+<Demo id="a-mano" title="Tre risposte, otto mondi">
+Decidi se le tre specie mai viste sono buone o velenose, poi vai avanti un passo alla volta. Ogni cartellino è un mondo e ha un quadratino per specie: pieno se è velenosa, sottolineato se l’hai indovinata.
+</Demo>
+
+Cambia le risposte e riprova. Le pile sono sempre alte 1, 3, 3 e 1, e la media è sempre 1,5 su 3.
+
+Eppure i cinque funghi noti sembrano dire qualcosa. Queste due regole, per esempio, li spiegano senza un errore:
+
+- è velenoso chi ha almeno due segni;
+- è velenoso chi ha la punta insieme a un altro segno.
+
+Sul fungo con macchie e anello però si contraddicono. Per la prima è velenoso, per la seconda è buono. I dati non possono dire chi ha ragione, perché vanno d’accordo con tutte e due.
+
+<Exercise id="friend" kind="choice" options={[
+    { id: "me", text: "Io, se ho ragionato sulle cinque specie note", why: "Le cinque specie note sono uguali in tutti gli otto mondi. Non dicono in quale mondo sei." },
+    { id: "same", text: "Nessuno dei due", right: true },
+    { id: "friend", text: "Il mio amico, se le mie risposte sono sbagliate", why: "In un certo mondo è così. Ma per ogni mondo in cui ti supera ce n’è un altro in cui sei tu a superarlo, della stessa misura." },
+  ]}>
+Un amico dà sempre la risposta contraria alla tua, su tutte e tre le specie mai viste. Chi dei due ne indovina di più, in media sugli otto mondi?
+
+  <p slot="explain">Dove tu ne indovini 2, il tuo amico ne indovina 1. Ma i mondi in cui ne indovini 2 sono tanti quanti quelli in cui ne indovini 1. La media è 1,5 per tutti e due.</p>
+</Exercise>
+
+## Quattro metodi, lo stesso totale
+
+Le tue risposte potevano essere un’intuizione. Un metodo invece segue sempre la stessa ricetta: riceve i casi noti e restituisce una regola per quelli nuovi. Eccone quattro.
+
+- Il più simile: copia la risposta della specie nota che differisce per meno segni. È <Concept id="knn">KNN</Concept> con un vicino solo.
+- Una <Concept id="soglia">soglia</Concept>: conta i segni e cerca il numero che separa meglio buoni e velenosi. Qui trova «velenoso da 2 segni in su».
+- La più comune: fra le specie note le buone sono 3 su 5, quindi risponde sempre «buono».
+- Al contrario: trova la specie più simile e dà la risposta opposta.
+
+L’ultimo è assurdo apposta: sbaglierebbe tutte le specie già note.
+
+<Demo id="metodi" title="Quattro metodi, otto mondi">
+Accanto a ogni nome ci sono le sue tre risposte. Metodi e mondi hanno le specie nello stesso ordine: 0, 2 e 3 segni. A ogni passo arriva un mondo, e un disco pieno è una specie indovinata. Vengono prima i mondi in cui i funghi simili hanno più spesso la stessa risposta.
+</Demo>
+
+Dopo quattro mondi il più simile ha 9 risposte giuste, il suo contrario 3. Alla fine sono tutti a 12 su 24. Quello che un metodo guadagna nei primi mondi lo perde negli altri.
+
+## Il teorema: in media nessuno vince
+
+Il conto torna con qualsiasi metodo e con qualsiasi numero di casi. È il <Term id="no-free-lunch">teorema no free lunch</Term>. Il nome viene da un detto americano, «nessun pranzo è gratis»: ciò che sembra regalato si paga da un’altra parte.
+
+<Formula
+  name="Teorema no free lunch"
+  words="Somma le risposte giuste di un metodo in tutti i mondi, poi dividi per il numero dei mondi. Viene sempre la metà dei casi mai visti."
+  legend={[
+    { symbol: "worlds", sign: "2ᵘ", text: "quanti sono i mondi: due possibilità per ogni caso mai visto" },
+    { symbol: "g", sign: "g", text: "le risposte giuste del metodo in un mondo; la m dice quale" },
+    { symbol: "u", sign: "u", text: "quanti sono i casi mai visti" },
+  ]}
+>
+  <math display="block"><mfrac><mn>1</mn><mrow data-symbol="worlds"><msup><mn>2</mn><mi>u</mi></msup></mrow></mfrac><munder><mo>∑</mo><mi>m</mi></munder><mrow data-symbol="g"><msub><mi>g</mi><mi>m</mi></msub></mrow><mo>=</mo><mfrac><mi data-symbol="u">u</mi><mn>2</mn></mfrac></math>
+</Formula>
+
+Con i funghi u vale 3: i mondi sono 2³ = 8, le risposte giuste in tutto 12, e 12/8 = 1,5 = 3/2. A destra dell’uguale il metodo non compare. Conta solo quanti sono i casi mai visti.
+
+Il teorema vale a tre condizioni.
+
+- Si contano solo i casi mai visti. Su quelli già visti basta la memoria.
+- Tutti i mondi che vanno d’accordo con i dati hanno la stessa <Concept id="probabilita">probabilità</Concept>.
+- Ogni errore pesa uguale.
+
+<Exercise id="weights" kind="number" answer={1.5}>
+Cambia la terza condizione. Mangiare un fungo velenoso costa 10, buttarne uno buono costa 1. Un metodo prudente risponde «velenoso» a tutte e tre le specie mai viste. Quanto paga in media, sugli otto mondi?
+
+  <p slot="explain">Ogni specie è buona in metà dei mondi, e in quelli la butti: 3 × 1/2 × 1 = 1,5. Chi risponde sempre «buono» paga 3 × 1/2 × 10 = 15. Se gli errori non pesano uguale, un metodo può essere migliore anche nella media su tutti i mondi.</p>
+</Exercise>
+
+<Deepen title="La dimostrazione">
+
+Prendi un solo caso mai visto. Un metodo guarda soltanto i casi noti, che sono uguali in tutti i mondi. Quindi su quel caso dà sempre la stessa risposta, in qualunque mondo si trovi.
+
+Ora metti i mondi in coppie: ognuno con quello identico in tutto, tranne che su quel caso. In uno dei due la risposta vera è «buono», nell’altro è «velenoso». Il metodo ne indovina esattamente uno. Su quel caso, quindi, è giusto in metà dei mondi: 2ᵘ/2.
+
+Lo stesso ragionamento vale per ognuno degli u casi. In tutto le risposte giuste sono u × 2ᵘ/2. Dividi per i 2ᵘ mondi e resta u/2.
+
+Si può dire di più. In quanti mondi un metodo ne indovina esattamente k? In tanti quanti sono i modi di scegliere quali k casi sono giusti, perché a ogni scelta corrisponde un mondo solo. Nemmeno qui il metodo compare: le pile sono 1, 3, 3 e 1 per tutti.
+
+Se le risposte possibili sono K invece di due, ogni caso è giusto in un mondo su K, e la media è u/K. Se un metodo tira a sorte, per ogni sorteggio le sue risposte sono fissate e il conto è lo stesso. Allora è lo stesso anche in media sui sorteggi.
+
+</Deepen>
+
+<Deepen title="Anche scegliere il metodo è un metodo">
+
+Si può provare ad aggirare il teorema: metto alla prova tanti metodi con la <Concept id="validazione-incrociata">validazione incrociata</Concept> e tengo quello che va meglio. Ma anche questa è una ricetta che riceve i casi noti e restituisce una regola. È un metodo, e il teorema vale anche per lui.
+
+David Wolpert, che ha dimostrato il teorema nel 1996, arriva a un esempio estremo. Nella media su tutti i mondi, scegliere il metodo che nella validazione va meglio vale quanto scegliere quello che va peggio.
+
+Con i dati veri la validazione di solito funziona, perché i casi messi da parte somigliano a quelli che arriveranno.
+
+</Deepen>
+
+<Deepen title="E la garanzia dell’esame?">
+
+La lezione <LessonTitle id="imparare-dagli-esempi" /> dà una garanzia che vale in qualunque mondo, con la <Concept id="disuguaglianza-di-hoeffding">disuguaglianza di Hoeffding</Concept>. Se la regola è già scelta, e i casi dell’esame sono abbastanza e sorteggiati come quelli che arriveranno, quasi sempre l’errore misurato lì è vicino a quello vero.
+
+I due risultati vanno d’accordo. La garanzia dice che i due errori sono vicini, non che sono piccoli. In un mondo tirato a sorte l’esame direbbe, giustamente, che il metodo indovina circa metà dei casi mai visti.
+
+</Deepen>
+
+## Il nostro mondo non è tirato a sorte
+
+Se tutti i mondi hanno la stessa probabilità, sapere tutto di sette specie non dice niente dell’ottava. Nel mondo in cui viviamo cose simili di solito si comportano in modo simile.
+
+Mettiamolo in numeri. Fra le otto specie ci sono 12 coppie che differiscono per un segno solo. In ogni mondo contiamo le coppie d’accordo, cioè con la stessa risposta su tutte e due le specie. La manopola dice quanto vale ognuna: con × 2, ogni coppia d’accordo in più rende un mondo due volte più probabile.
+
+<Demo id="pesi" title="Mondi più probabili di altri" manual>
+In alto, la probabilità di ogni mondo. In basso, quante delle tre specie indovina in media ogni metodo. La riga tratteggiata è a 1,5.
+</Demo>
+
+Con × 2 il più simile sale a 2,34 su 3 e il suo contrario scende a 0,66. I metodi sono gli stessi di prima: è cambiata la probabilità dei mondi.
+
+<Exercise id="reverse" kind="goal" demo="pesi" goal="reverse">
+Trova una posizione della manopola in cui conviene rispondere al contrario del più simile.
+
+  <p slot="explain">Già con × 1/2 una coppia d’accordo rende un mondo meno probabile, e il contrario indovina 2,60 su 3. Casi così esistono: in una scacchiera ogni casella ha il colore opposto a quello delle caselle con cui confina.</p>
+</Exercise>
+
+Ecco il conto che fa la demo.
+
+<Formula
+  name="Risposte giuste in media"
+  words="Per ogni mondo moltiplica la sua probabilità per le risposte giuste che il metodo dà lì, poi somma tutti i mondi."
+  legend={[
+    { symbol: "mean", sign: "ḡ", text: "le risposte giuste del metodo, in media" },
+    { symbol: "P", sign: "P", text: "la probabilità di un mondo; la m dice quale" },
+    { symbol: "g", sign: "g", text: "le risposte giuste del metodo in quel mondo" },
+  ]}
+>
+  <math display="block"><mover data-symbol="mean"><mi>g</mi><mo>¯</mo></mover><mo>=</mo><munder><mo>∑</mo><mi>m</mi></munder><mrow data-symbol="P"><msub><mi>P</mi><mi>m</mi></msub></mrow><mo>⋅</mo><mrow data-symbol="g"><msub><mi>g</mi><mi>m</mi></msub></mrow></math>
+</Formula>
+
+Se le P sono tutte uguali a 1/2ᵘ si torna al teorema. Altrimenti la media è alta quando g è grande proprio nei mondi con P grande. Un metodo è adatto a un problema se va bene nei mondi che quel problema rende probabili.
+
+Lo stesso si vede con 274 pinguini veri di due specie, Adelia e Gentoo, misurati nella pinna e nel becco. La soglia ora taglia una sola delle due misure, quella che separa meglio. I quattro metodi imparano da 219 pinguini e rispondono sugli altri 55. Si ripete 60 volte, con divisioni tirate a sorte da un <Concept id="seme">seme</Concept> fisso.
+
+Poi entra una moneta: per una parte dei pinguini, noti e nuovi, la specie la decide lei.
+
+<Demo id="pinguini" title="Pinguini veri e una moneta" manual>
+Un disegno mostra i pinguini con la specie che hanno in quel mondo: il puntinato è dove la soglia risponde Gentoo. L’altro dice quanti pinguini nuovi indovina ogni metodo, su 100. Sposta la manopola verso la moneta.
+</Demo>
+
+Con le specie vere il più simile ne indovina 99,6 su 100. Quando decide tutto la moneta i metodi stanno tutti intorno a 50, e nessuno può fare di meglio: le misure non dicono più niente della specie.
+
+Il 99,6 non è fortuna. Se le specie dei 55 pinguini nuovi le decidesse la moneta, indovinarne almeno 54 capiterebbe circa una volta su 643 mila miliardi. Nel mondo vero le misure e la specie sono legate, e questo legame è ciò che si può imparare.
+
+<Exercise id="lose" kind="goal" demo="pinguini" goal="lose">
+Il più simile parte in testa. Trova la prima posizione della manopola in cui la soglia lo supera.
+
+  <p slot="explain">Basta il 5%: 96,5 contro 95,2. Il più simile copia la risposta di un pinguino solo, e se la moneta le ha dato la specie sbagliata copia l’errore. La soglia si regola su tutti i 219 insieme, e pochi errori la spostano poco.</p>
+</Exercise>
+
+## Ogni metodo scommette
+
+Molte regole spiegano gli stessi dati. Per sceglierne una, un metodo deve dare per vero qualcosa prima ancora di guardarli. Questo qualcosa è il suo <Term id="bias-induttivo">bias induttivo</Term>: una scommessa su come è fatto il mondo. Il <Concept id="bias">bias</Concept> della lezione <LessonTitle id="bias-e-varianza" /> è un errore che si misura, questo è una supposizione.
+
+Farne a meno non si può. Tom Mitchell lo mostrò nel 1980 con un conto come il nostro. Prendi tutte le regole possibili che spiegano i dati: su un caso mai visto, metà dice sì e metà dice no. Un programma senza bias sa solo ripetere a memoria i casi visti.
+
+La scommessa sta in due posti.
+
+- Nelle regole che il metodo sa scrivere. Una <Concept id="regressione-logistica">regressione logistica</Concept> su due misure divide il piano con una retta. Due spirali non può separarle, nemmeno con un milione di esempi.
+- In quale regola preferisce, fra quelle che sa scrivere. Un <Concept id="albero-decisionale">albero decisionale</Concept> può isolare ogni punto, ma comincia dalle domande che separano di più.
+
+| Metodo | Su che cosa scommette |
+| --- | --- |
+| Regressione logistica | Basta una somma pesata delle misure. Divide il piano con una retta |
+| <Concept id="naive-bayes">Naive Bayes</Concept>, nella versione con le campane | In ogni classe ogni misura segue una campana, e le misure non dipendono l’una dall’altra. Divide con una curva morbida, per esempio un ovale |
+| KNN, i 5 vicini | Chi sta vicino ha la stessa risposta. Divide con un bordo che segue i punti |
+| Albero decisionale | Contano poche soglie, una misura alla volta. Divide in rettangoli |
+
+Mettiamoli alla prova su quattro disegni diversi. In ognuno imparano dagli stessi 200 punti, inventati e tirati a sorte con un seme fisso.
+
+<Demo id="quadri" title="Quattro metodi, quattro disegni" manual>
+Ogni riquadro è un metodo. I dischi e i quadrati sono le due classi, il puntinato è dove il metodo risponde «disco». La percentuale è su 2000 punti nuovi dello stesso disegno.
+</Demo>
+
+In ogni disegno vince un metodo diverso.
+
+- Confine obliquo: la logistica, con il 99,3%.
+- Due nuvole: il Naive Bayes, con l’85,1%.
+- Due spirali: i vicini, con il 99,8%.
+- Strisce: l’albero, con il 98,4%.
+
+Chi vince da una parte può finire ultimo da un’altra: sulle due nuvole la logistica si ferma al 55,4%. Con altri punti va quasi sempre così. In 300 sorteggi per ogni disegno ha vinto un altro metodo una volta sola, su un confine obliquo.
+
+<Exercise id="bells" kind="goal" demo="quadri" goal="bells">
+In quale disegno il confine giusto è un cerchio? Pensa a quale metodo sa tracciarlo, poi scegli il disegno in cui vince.
+
+  <p slot="explain">Le due nuvole hanno lo stesso centro, una stretta e una larga, e sono tirate a sorte da campane: la scommessa del Naive Bayes. Nemmeno lui arriva al 100%, perché al centro le due nuvole si mescolano.</p>
+</Exercise>
+
+<Exercise id="oven" kind="choice" options={[
+    { id: "more", text: "Con abbastanza infornate impara la regola giusta", why: "Con più dati sceglie meglio la soglia, ma resta una soglia sola. La regola giusta ne ha due, e non è fra quelle che sa scrivere." },
+    { id: "scale", text: "Funziona, se prima metto la temperatura su una scala comune", why: "Cambiare scala cambia i numeri, non il loro ordine. Un taglio solo resta un taglio solo." },
+    { id: "cut", text: "Non può riuscirci: con un taglio solo divide il caldo dal freddo", right: true },
+  ]}>
+In un forno il pane viene bene fra 200 e 230 gradi. Sotto resta crudo, sopra si brucia. Hai 5000 infornate con temperatura ed esito, e provi una regressione logistica sulla temperatura. Che cosa succede?
+
+  <p slot="explain">Serve un intervallo, e una regressione logistica su una misura ha una soglia sola. Il rimedio è una colonna nuova: la distanza da 215 gradi. Lì una soglia basta, perché il pane è buono quando la distanza è al massimo 15.</p>
+</Exercise>
+
+## Basta girare i dati
+
+Una scommessa può essere nascosta. L’albero fa domande su una misura alla volta, quindi dà per vero che siano quelle giuste così come sono scritte nella tabella.
+
+Prendi delle strisce e girale. Le distanze fra i punti restano uguali, cambia solo la direzione delle strisce rispetto alle due misure.
+
+<Demo id="gira" title="Le stesse strisce, girate" manual>
+Gira i dati con la manopola. I due riquadri mostrano come rispondono l’albero e i 5 vicini, il grafico quanti punti nuovi indovinano a ogni angolo.
+</Demo>
+
+A 0° l’albero ne indovina 98,6 su 100: a ogni bordo di una striscia basta una domanda. A 45° scende a 79,3, perché deve imitare un bordo obliquo con tanti gradini. I vicini guardano solo le distanze, e restano a 89,2 a ogni angolo.
+
+<Exercise id="overtake" kind="goal" demo="gira" goal="overtake">
+Gira i dati finché i vicini superano l’albero.
+
+  <p slot="explain">Bastano 10°: 88,1 per l’albero e 89,2 per i vicini. A 90° le strisce sono di nuovo lungo una misura, e l’albero torna a 98,6.</p>
+</Exercise>
+
+Succede anche con dati veri. Nel 2022 uno studio ha confrontato alberi e reti neurali su 45 tabelle. Nella prova principale imparavano da 10.000 righe al massimo. Gli alberi, usati a centinaia insieme, erano in testa. Poi una parte delle tabelle è stata girata a caso, e l’ordine si è rovesciato. In una tabella di solito ogni colonna vuol dire qualcosa da sola: l’età, il reddito, i metri quadri. Su questo l’albero scommette, ed è uno dei motivi per cui vince.
+
+## Come si sceglie, allora
+
+Un vincitore per tutti i problemi non c’è. Si cerca quello per il problema che hai davanti.
+
+1. Scrivi che cosa sai. Ogni colonna ha un senso da sola? Casi simili hanno risposte simili?
+2. Comincia da un <Concept id="modello-di-riferimento">modello di riferimento</Concept> semplice. Se rispondere sempre la più comune arriva al 95%, un 96% vale poco.
+3. Prova pochi metodi che scommettono in modo diverso, tutti con gli stessi giri di validazione incrociata.
+4. Tieni il migliore, e misuralo una volta sola sui <Concept id="dati-di-test">dati di test</Concept>.
+
+Il terzo passo funziona? Nei quattro disegni di prima, rifatti 300 volte ciascuno con altri punti, la validazione sui 200 punti ha scelto il metodo che poi vinceva sui punti nuovi in 1168 casi su 1200.
+
+I grandi confronti aiutano a decidere da dove cominciare. Nel 2014 uno studio ha provato 179 metodi su 121 insiemi di dati. Il metodo più spesso primo lo era in 16 casi, il 13%. Una <Concept id="foresta-casuale">foresta casuale</Concept> era prima solo in 12, ma in media arrivava al 94,1% dell’<Concept id="accuratezza">accuratezza</Concept> migliore, più di tutti gli altri. Il vantaggio sul secondo, però, poteva essere un caso: lo dicevano già i test dello studio. Due anni dopo una critica ha aggiunto che una parte dei dati di test era servita anche a regolare i metodi.
+
+<Exercise id="colleague" kind="choice" options={[
+    { id: "wrong", text: "Il teorema è sbagliato: in pratica certi metodi vanno meglio", why: "Il teorema è dimostrato. In pratica certi metodi vanno meglio perché una sua condizione non è rispettata: i mondi non hanno tutti la stessa probabilità." },
+    { id: "around", text: "La validazione incrociata aggira il teorema", why: "Anche la validazione è un metodo, e nella media su tutti i mondi non aiuta. Aiuta con i clienti perché quelli di domani somigliano a quelli di ieri." },
+    { id: "one", text: "Il teorema fa la media su tutti i mondi, e i nostri clienti vivono in uno solo", right: true },
+  ]}>
+Un collega dice: «Per il teorema un metodo vale l’altro. Per la tabella dei clienti prendiamo il primo che capita». Che cosa gli rispondi?
+
+  <p slot="explain">Nel mondo dei clienti i metodi non si equivalgono. Quale scommetta meglio lo dicono quello che sai di loro e la validazione.</p>
+</Exercise>
+
+## Il conto in poche righe
+
+Scriviamo il conto della prima demo, in TypeScript: 0 vuol dire buono, 1 velenoso. Questo elenco sono le tue risposte.
+
+<CodePanel
+  demo="codice" title="Le risposte" source={model} region="values"
+  params={[{ name: "answers", least: 1, most: 10, min: 0, max: 1, whole: true, label: "Le risposte", hint: "In answers servono da 1 a 10 risposte, ognuna 0 oppure 1, separate da virgole." }]}
+/>
+
+<CodePanel demo="codice" title="Quante giuste in ogni mondo" source={model} region="worlds" symbols={{ count: "g" }} />
+
+<CodePanel demo="codice" title="La media" source={model} region="mean" />
+
+- I mondi sono numerati da 0 a `2 ** answers.length` escluso, cioè 2ᵘ.
+- In base 2 si usano solo le cifre 0 e 1, e ogni posto vale il doppio di quello alla sua destra: 6 = 4 + 2 + 0 si scrive 110. Le cifre del numero di un mondo sono le sue risposte vere, lette da destra: nel mondo 6 sono 0, 1, 1.
+- `rest % 2` è il resto della divisione per 2, cioè l’ultima cifra. La riga con `rest = …` la toglie, e si passa alla cifra dopo.
+- `count++` aggiunge 1 quando la risposta è giusta.
+
+<Demo id="codice" title="Le tue risposte in tutti i mondi" manual>
+Cambia le risposte nel riquadro qui sopra. Ogni colonna dice in quanti mondi ne indovini 0, 1, 2 e così via. La riga tratteggiata è la media.
+</Demo>
+
+<Exercise id="four" kind="goal" demo="codice" goal="four">
+Porta la media a 4.
+
+  <p slot="explain">Servono 8 risposte, e vanno bene tutte: 8/2 = 4. Conta quante sono, non quali.</p>
+</Exercise>
+
+## Esercizi
+
+<Exercise id="questions" kind="number" answer={12}>
+Un questionario ha 10 domande a cui si risponde sì o no, quindi si può compilare in 2¹⁰ = 1024 modi. Di 1000 modi sai già se chi risponde così compra o non compra. Se tutti i mondi sono ugualmente probabili, quanti dei modi mancanti indovina in media il metodo più potente che esista?
+
+  <p slot="explain">I modi mai visti sono 1024 − 1000 = 24, e 24/2 = 12. In un mondo tirato a sorte i 1000 esiti noti non aiutano, e nemmeno la potenza del metodo.</p>
+</Exercise>
+
+## Costi e limiti
+
+<Sheet>
+
+| Voce | No free lunch |
+| --- | --- |
+| Ipotesi | Si contano solo i casi mai visti, tutti i mondi sono ugualmente probabili, ogni errore pesa uguale |
+| Obiettivo | Nessuno: è un teorema. Nella pratica si sceglie il metodo con meno errori nella validazione |
+| Tempo | Contare i mondi uno per uno: <Concept id="notazione-o">O(2ᵘ × u)</Concept>. Con 3 casi sono 8 × 3 = 24 confronti, con 20 sono 1.048.576 × 20 = 20.971.520. Scegliere fra metodi: O(metodi × parti) addestramenti. Quattro metodi in 5 parti sono 20 |
+| Memoria | Il nostro codice tiene un numero per mondo, O(2ᵘ). La formula non ne ha bisogno |
+| Garanzie | La media è esattamente u/2 per ogni metodo. E per ogni metodo che non tira a sorte c’è un mondo in cui sbaglia tutti i casi mai visti |
+| Iperparametri | Nel teorema nessuno. Nella scelta: quali metodi provare e in quante parti dividere i dati |
+
+<Fragment slot="for">
+
+- Vale per ogni metodo, anche per quelli che nessuno ha ancora inventato.
+- Cambia la domanda: da «qual è il metodo migliore?» a «che cosa so di questo problema?».
+
+</Fragment>
+<Fragment slot="against">
+
+- Parla di una media su tutti i mondi, e i problemi veri non sono presi a caso fra tutti.
+- Da solo non dice quale metodo usare, né quanto è difficile il tuo problema.
+
+</Fragment>
+<Fragment slot="fails">
+
+- È usato per dire che un metodo vale l’altro: si prende il primo, e si perdono risposte giuste. Si confrontano pochi metodi con la stessa validazione.
+- Tanti metodi e pochi dati: il primo posto può essere fortuna. Se ne provano pochi, e si tiene da parte un test.
+- I casi di domani vengono da un mondo cambiato: la validazione sceglie bene per ieri. La prova si fa sul periodo più recente, e ogni tanto si ripete.
+
+</Fragment>
+</Sheet>
+
+## In pratica
+
+<InPractice checked="2026-12-25">
+
+<Library name="Mitchell, The Need for Biases in Learning Generalizations" url="https://www.cs.cmu.edu/~tom/pubs/NeedForBias_1980.pdf" kind="founding" task="Perché chi impara deve dare per vero qualcosa. Rapporto della Rutgers University, 1980.">
+
+Chiama bias tutto ciò che fa scegliere una regola al posto di un’altra, a parte l’accordo con i casi visti.
+
+</Library>
+
+<Library name="Wolpert, The Lack of A Priori Distinctions Between Learning Algorithms" url="https://doi.org/10.1162/neco.1996.8.7.1341" kind="founding" task="Il teorema per chi impara da esempi. 1996.">
+
+Per due metodi qualsiasi, i mondi in cui il primo batte il secondo sui casi mai visti sono tanti quanti quelli in cui succede il contrario.
+
+</Library>
+
+<Library name="Wolpert e Macready, No Free Lunch Theorems for Optimization" url="https://doi.org/10.1109/4235.585893" kind="founding" task="Lo stesso risultato per chi cerca il punto migliore, per esempio il più basso. 1997.">
+
+Nella media su tutti i problemi possibili, nessun modo di cercare è migliore di un altro.
+
+</Library>
+
+<Library name="scikit-learn" url="https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.cross_val_score.html" kind="today" status="active" version="1.10.0" task="Mettere a confronto più metodi, in Python.">
+
+`cross_val_score` fa la validazione incrociata di un modello qualsiasi con una riga.
+
+</Library>
+
+<Library name="AutoGluon" url="https://auto.gluon.ai/stable/index.html" kind="today" status="active" version="1.6.4" task="Provare molti metodi da solo.">
+
+Invece di scegliere un metodo ne addestra parecchi, e poi li mette insieme.
+
+</Library>
+
+<Library name="TabPFN" url="https://github.com/PriorLabs/TabPFN" kind="today" status="active" version="10.5.0" task="Rispondere su tabelle con una rete già addestrata.">
+
+La sua scommessa è imparata: la rete si è allenata su milioni di tabelle inventate. Il codice è libero, mentre la licenza dei modelli più recenti esclude l’uso commerciale.
+
+</Library>
+
+Quattro metodi su tre insiemi di dati veri: cifre scritte a mano, tumori al seno e vini.
+
+```python
+from sklearn.datasets import load_breast_cancer, load_digits, load_wine
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import StratifiedKFold, cross_val_score
+from sklearn.naive_bayes import GaussianNB
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+models = {
+    "logistic": make_pipeline(StandardScaler(), LogisticRegression()),
+    "neighbours": KNeighborsClassifier(),
+    "forest": RandomForestClassifier(random_state=0),
+    "bayes": GaussianNB(),
+}
+folds = StratifiedKFold(n_splits=5, shuffle=True, random_state=0)
+for load in (load_digits, load_breast_cancer, load_wine):
+    X, y = load(return_X_y=True)
+    print(load.__name__, *X.shape)
+    for name, model in models.items():
+        print(f"  {name:10} {cross_val_score(model, X, y, cv=folds).mean():.3f}")
+
+# load_digits 1797 64
+#   logistic   0.969
+#   neighbours 0.986
+#   forest     0.973
+#   bayes      0.851
+# load_breast_cancer 569 30
+#   logistic   0.979
+#   neighbours 0.932
+#   forest     0.965
+#   bayes      0.939
+# load_wine 178 13
+#   logistic   0.983
+#   neighbours 0.663
+#   forest     0.972
+#   bayes      0.972
+```
+
+Il codice non gira in questa pagina. L’abbiamo eseguito il 25 dicembre 2026 con scikit-learn 1.10.0 e Python 3.13.
+
+I vicini sono primi sulle cifre e ultimi sugli altri due. Sui vini una colonna, la prolina, va da 278 a 1680, e tutte le altre stanno sotto 163. La distanza guarda quasi solo quella. Con una <Concept id="scala-comune">scala comune</Concept> i vicini passano da 0,663 a 0,961: una distanza diversa è una scommessa diversa.
+
+</InPractice>
+
+## Da dove viene, dove porta
+
+In <LessonTitle id="imparare-dagli-esempi" /> hai visto quando ci si può fidare di ciò che si è misurato. Qui hai visto che cosa serve perché quella misura sia buona: un metodo che scommetta bene sul problema. Quattro scommesse alla prova sugli stessi messaggi sono in <LessonTitle id="quattro-classificatori" />.
+
+### Come si evolve il metodo
+
+Per anni la scommessa l’ha scritta chi inventava il metodo: una retta, una distanza, delle soglie. Oggi si prova anche a impararla. TabPFN si allena su milioni di tabelle inventate, e da quelle ricava che cosa aspettarsi da una tabella vera. Un confronto del 2026 su 142 insiemi di dati, che ha fra gli autori anche chi produce TabPFN, trova che nel complesso i modelli di questo tipo sono alla pari o davanti fino a 100.000 righe. Gli alberi e altre reti restano avanti sui dati più grandi, e quando si risponde su gruppi mai visti, come un altro ospedale o un altro paese.
+
+Quante regole sa scrivere un metodo si può contare: lo fa la lezione <LessonTitle id="dimensione-vc" />. Quanto costa provarne tanti lo dice <LessonTitle id="quanto-costa-un-algoritmo" />.

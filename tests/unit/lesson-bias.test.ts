@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { test } from "node:test";
-import { bestNotch, COUNT, HOURS, KNOB, measure, NOISE, REPEATS, TRUTH, truthAt, twenty, withRepeats } from "../../src/contents/learn/lessons/bias-e-varianza/days.ts";
+import { bestNotch, COUNT, DAYS, HOURS, KNOB, measure, NOISE, REPEATS, TRUTH, truthAt, twenty, withRepeats } from "../../src/contents/learn/lessons/bias-e-varianza/days.ts";
 import { answers, learn, mean, pieces, split, truth } from "../../src/contents/learn/lessons/bias-e-varianza/model.ts";
 
 const close = (value: number, wanted: number, within: number, what = "") => assert.ok(Math.abs(value - wanted) <= within, `${what} ${value} is not ${wanted} ± ${within}`);
@@ -77,6 +77,19 @@ test("in the texts: the pieces as the knob turns, and with more measures", () =>
   assert.deepEqual(REPEATS.map((each) => [COUNT * each, bestNotch(each)]), [[48, 12], [96, 12], [240, 24], [480, 24]]);
   const { bias2, variance, error } = withRepeats(24, 5);
   said([`da 2 a ${Number(variance.toFixed(2))}, e il bias al quadrato è solo ${two(bias2)}. L'errore è ${two(error)}`], [`from 2 to ${Number(variance.toFixed(2))}, and the bias squared is only ${two(bias2)}. The error is ${two(error)}`]);
+});
+
+test("in the texts: costs and limits", () => {
+  const { error, noise } = at(12), six = learn(TRUTH, 6), off = TRUTH.map((t, i) => (six[Math.floor(i / 8)] - t) ** 2), worst = Math.max(...off);
+  assert.equal(HOURS[off.indexOf(worst)], 8.25);
+  // The variance of twenty answers, over 400 groups of twenty days: how far it usually is from the true one.
+  const found = Array.from({ length: 400 }, (_, g) => split(Array.from({ length: DAYS }, (_, i) => learn(measure(g * DAYS + i + 1), 12)[7]), 20).variance);
+  close(Math.sqrt(split(found, mean(found)).variance) / at(12).variance, 1 / 3, 0.04);
+  const [days, notches, questions] = [DAYS, KNOB.length, COUNT];
+  said(
+    [`${days} × ${notches} = ${days * notches}`, `sono ${questions} × 2 = ${2 * questions}. A tenere tutte le risposte sarebbero ${questions} × ${days} = ${questions * days}`, `l'errore è ${two(error)} e il rumore ${noise}, quindi al massimo ${two(error - noise)}`, `con 6 intervalli il bias al quadrato è ${two(at(6).bias2)} in media, ma ${two(worst)} alle 8 e un quarto`, `${two(error)} diventa ${Math.sqrt(error).toFixed(1)}`],
+    [`${days} × ${notches} = ${days * notches}`, `that is ${questions} × 2 = ${2 * questions}. Keeping all the answers would take ${questions} × ${days} = ${questions * days}`, `the error is ${two(error)} and the noise ${noise}, so ${two(error - noise)} at most`, `with 6 intervals the bias squared is ${two(at(6).bias2)} on average, but ${two(worst)} at a quarter past eight`, `${two(error)} becomes ${Math.sqrt(error).toFixed(1)}`],
+  );
 });
 
 test("the code's own example: mean 18, truth 20", () => {

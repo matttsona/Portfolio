@@ -72,6 +72,7 @@ La distanza fra due punti la conosci: è la <Concept id="distanza-euclidea">dist
 - Ward: si uniscono i due gruppi che fanno crescere meno il totale di k-means, cioè la somma dei quadrati dai centri.
 
 <Formula
+  name="Legame medio fra due gruppi"
   words="La distanza fra i gruppi A e B è la somma delle distanze di tutte le coppie, divisa per il numero di coppie."
   legend={[
     { symbol: "D", sign: "D", text: "la distanza fra i due gruppi, con il legame «media»" },
@@ -260,16 +261,42 @@ Quando conviene il clustering gerarchico?
   <p slot="explain">Pochi casi, distanze qualsiasi, e un albero che è già una risposta: si vede chi è parente di chi, a ogni livello.</p>
 </Exercise>
 
-## Scheda tecnica
+## Costi e limiti
+
+<Sheet>
 
 | Voce | Clustering gerarchico |
 | --- | --- |
 | Ipotesi | La distanza scelta misura la somiglianza che conta. Ogni legame aggiunge la sua: Ward vuole gruppi compatti, «più vicini» vuole gruppi senza ponti |
-| Obiettivo | A ogni passo, unire la coppia di gruppi più vicina. Nessun totale viene reso minimo alla fine |
-| Costo | Memoria per tutte le coppie, n × (n − 1) / 2. Se i punti raddoppiano, il tempo diventa almeno quattro volte tanto |
-| Garanzie | Si ferma sempre, dopo n − 1 unioni, e senza sorteggi. La divisione può non essere la migliore |
+| Obiettivo | A ogni passo, unire i due gruppi più vicini. Nessun totale viene reso minimo alla fine |
+| Tempo | Le librerie, con qualche scorciatoia, lavorano quanto sono le coppie di punti: <Concept id="notazione-o">O(punti × punti)</Concept>, cioè quattro volte tanto se i punti raddoppiano. Il codice di questa lezione ricontrolla tutte le coppie di gruppi a ogni unione, ed è O(punti × punti × punti): otto volte tanto. Per 342 pinguini farebbe 6.666.891 confronti |
+| Memoria | Con SciPy, le distanze fra tutte le coppie: O(punti × punti). Per i pinguini sono 58.311 numeri da 8 byte, circa 466 kB. Con il legame «più vicini» se ne può fare a meno, e basta O(punti) oltre ai dati: scikit-learn fa così |
+| Garanzie | Si ferma sempre, e le unioni sono una meno dei punti. Non ci sono sorteggi. Che la divisione sia la migliore non è garantito |
 | Iperparametri | La distanza, il legame, l’altezza del taglio |
-| Quando fallisce | Molti punti; ponti fra i gruppi con «più vicini»; tante distanze uguali, che lasciano decidere all’ordine delle righe |
+
+<Fragment slot="for">
+
+- Il numero di gruppi si sceglie dopo. Un albero solo contiene già la divisione in due gruppi, in tre, in quattro e così via.
+- Fa vedere i gruppi dentro i gruppi: prima le lingue romanze e quelle slave, poi le indoeuropee che le contengono.
+- Gli basta sapere quanto sono lontane due cose. Funziona anche con parole, di cui nessuno saprebbe fare la media.
+
+</Fragment>
+<Fragment slot="against">
+
+- Un’unione fatta non si disfa più. Uno sbaglio in basso resta fino in cima.
+- Per un caso nuovo non c’è una regola pronta: bisogna rifare l’albero.
+- Il legame cambia i gruppi, e i dati non dicono quale scegliere. Con tre gruppi Ward metteva 328 pinguini su 342 con la loro specie, «più vicini» ne lasciava 340 tutti insieme.
+
+</Fragment>
+<Fragment slot="fails">
+
+- Molti punti: 100.000 chiedono 40 gigabyte solo per le distanze, se si tengono tutte. Si raggruppa prima con <Concept id="k-means">k-means</Concept>, in qualche centinaio di gruppi piccoli, e si fa l’albero dei loro centri.
+- Un ponte di pochi punti, con il legame «più vicini»: due gruppi diventano uno. Si passa a Ward o a «media».
+- Strisce e anelli, con gli altri tre legami: li spezzano. Si prova «più vicini», oppure <Concept id="dbscan">DBSCAN</Concept>, che non attraversa i ponti sottili.
+- Tante distanze uguali: a decidere è l’ordine delle righe. Si mescolano le righe, si ripete, e ci si fida solo dei gruppi che restano.
+
+</Fragment>
+</Sheet>
 
 ## In pratica
 

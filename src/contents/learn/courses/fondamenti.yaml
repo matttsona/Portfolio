@@ -29,8 +29,8 @@ intro:
         it: "«Preciso al 99%». Su quali dati? E quanto farebbe chi risponde sempre allo stesso modo?"
         en: "“99% accurate”. On which data? And how well would someone do by always giving the same answer?"
   path:
-    it: "Undici lezioni, quattro domande. Tornano in tutti gli altri corsi."
-    en: "Eleven lessons, four questions. They come back in all the other courses."
+    it: "Quattordici lezioni, quattro domande. Tornano in tutti gli altri corsi."
+    en: "Fourteen lessons, four questions. They come back in all the other courses."
   groups:
     - title: { it: "Che cosa vuol dire imparare?", en: "What does learning mean?" }
       text:
@@ -54,6 +54,15 @@ intro:
         bias-e-varianza:
           it: "Sbagliare sempre dalla stessa parte, o ogni volta in modo diverso: due errori, due rimedi."
           en: "Always being wrong on the same side, or in a different way each time: two errors, two remedies."
+        imparare-dagli-esempi:
+          it: "Perché pochi esempi dicono qualcosa dei casi mai visti, quanti ne servono, e che cosa costa scegliere fra tante regole."
+          en: "Why a few examples say something about cases never seen, how many it takes, and what it costs to choose among many rules."
+        dimensione-vc:
+          it: "Le rette possibili sono infinite, ma su pochi punti danno poche risposte diverse. Contarle dice quanti esempi servono."
+          en: "There are infinitely many possible lines, but on a few points they give few different answers. Counting them says how many examples are needed."
+        nessun-metodo-vince-sempre:
+          it: "Perché non esiste un metodo migliore di tutti gli altri, e come si cerca quello adatto al tuo problema."
+          en: "Why there is no method better than all the others, and how to look for the one that suits your problem."
         dati-che-ingannano:
           it: "Il risultato è ottimo, e i dati mentivano. Le domande che lo scoprono prima degli altri."
           en: "The result is excellent, and the data were lying. The questions that uncover it before others do."
@@ -71,6 +80,9 @@ intro:
         distribuzioni:
           it: "Riassumere mille numeri con due, e accorgersi quando il riassunto inganna."
           en: "Summing up a thousand numbers with two, and noticing when the summary misleads."
+        quanto-costa-un-algoritmo:
+          it: "Contare le operazioni e i byte, per sapere prima di cominciare se un metodo finirà."
+          en: "Counting operations and bytes, to know before starting whether a method will finish."
     - title: { it: "Come si ragiona quando non si è sicuri?", en: "How do you reason when you are not sure?" }
       text:
         it: "Quasi nessuna risposta è certa. Si può dire quanto è probabile."

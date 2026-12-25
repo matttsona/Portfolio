@@ -348,6 +348,7 @@ Choose three places for X, Y and Z, and see what the two conditions say. Then to
 </Demo>
 
 <Formula
+  name="Rule with two conditions"
   words="For every X, Y and Z: if X flows into Y and Y flows into Z, then the water of X reaches Z."
   legend={[
     { symbol: "forall", sign: "∀", text: "“for every”. Prolog does not write it: it is understood for all the variables of the line" },
@@ -487,6 +488,44 @@ For which job would you write the rules by hand?
 </Exercise>
 
 The last row of the table comes from <Concept id="apprendimento">learning</Concept>: the data chose the number. The step that joins the two worlds is a <Concept id="albero-decisionale">decision tree</Concept>: a set of “if… then…” rules that nobody wrote, because they are learned from examples. You read them like today’s, but if the data change they are worked out again.
+
+## Costs and limits
+
+<Sheet>
+
+| Entry | Facts and rules in Prolog |
+| --- | --- |
+| Assumptions | What you know can be said with certain facts and “if… then…” rules. To read `false` as a “no”, all the facts have to be written down |
+| Goal | To prove the question, and to find the values that make it true |
+| Time | Each goal is compared with the lines of the program: for `reaches(X, adriatic)`, with the rule of two steps, 8 goals × 7 lines = 56 comparisons. In the worst case it is <Concept id="notazione-o">O(roads)</Concept>, and the roads multiply: if the water split into two branches that then join again, 20 times over, there would be 1048576 |
+| Memory | The road it is following and the forks left open, not the whole tree: O(steps of the road). If the road never ends, it grows until the memory is full |
+| Guarantees | Without `\+`, every answer follows from the facts and the rules: if those are right, so is the answer. That the search will end is not guaranteed, not even when there is an answer |
+| Hyperparameters | None. But the order of the lines and of the goals decides which answer comes first, and whether the search ends |
+
+<Fragment slot="for">
+
+- It needs no examples: the two lines of `reaches` hold for a river as long as you like, and a new river is one more line.
+- Every answer comes with its explanation: the road in the tree says which lines were used, and in what order.
+- The same lines answer different questions: whether the Brembo reaches the Adriatic, who reaches it, what the Brembo reaches. Only the place of the variable changes.
+
+</Fragment>
+<Fragment slot="against">
+
+- Everything it knows is written by a person. With the penguins the lines go from 2 to 7, and the errors on the new ones only fall from 5 to 4.
+- It knows only “can be proved” and “cannot be proved”: it cannot say “probably”, and it cannot say “I do not know”.
+- It does not notice contradictions: if two lines say that the same penguin is a Gentoo and an Adélie, it proves both.
+- It does the same work again: with the recursive rule, to find out who reaches the Adriatic it proves four times that the Po does.
+
+</Fragment>
+<Fragment slot="fails">
+
+- A recursive rule that starts with itself: to prove `reaches` it needs another `reaches`, and it never ends. Put `flows` first, which takes one step downstream, and `reaches` after it.
+- Facts that form a circle, like two streets that take you back to where you started: it goes round for ever, even with the rule in the right order. Write `:- table reaches/2.` at the top, or mark the places already seen, as in the lesson <LessonTitle id="ricerca" />.
+- A missing fact: the Oglio “does not flow” into the Po, and the ostrich flies. Read `false` as a “no” only where the list is complete; elsewhere it means “not on record”.
+- Cases that look alike but have different answers, like the penguins with a 208 mm flipper: one more exception takes the errors from 1 to 6. If there are examples, let a <Concept id="albero-decisionale">decision tree</Concept> learn the rules.
+
+</Fragment>
+</Sheet>
 
 ## In practice
 

@@ -1,0 +1,26 @@
+---
+// /learn/ai/formule: every formula of the lessons, by course and lesson. None is written here: the lessons' own texts are
+// rendered with FormulaMark in the place of <Formula>, and FormulaList takes the formulas out of what comes (contents/
+// learn/formulas.ts). Of the texts themselves, of their demos and of their styles nothing reaches the page.
+import { textMark } from "../../contents/learn/formulas";
+import { getBareTexts, getCatalogue } from "../../contents/learn/query";
+import FormulaList from "./FormulaList.astro";
+import FormulaMark from "./FormulaMark.astro";
+import OnlyInside from "./OnlyInside.astro";
+
+const { courses } = await getCatalogue();
+const lessons = courses.flatMap((course) => course.lessons).filter(({ url }) => url);
+const texts = await Promise.all(lessons.map(async ({ id }) => ({ id, ...(await getBareTexts(id)) })));
+const standIns = (names: string[]) => Object.fromEntries(names.map((name) => [name, name === "Formula" ? FormulaMark : OnlyInside]));
+---
+
+<FormulaList>
+  {
+    texts.map(({ id, it, en, uses }) => (
+      <Fragment set:html={textMark(id, "it")} />
+      <it.Content components={standIns(uses)} />
+      <Fragment set:html={textMark(id, "en")} />
+      <en.Content components={standIns(uses)} />
+    ))
+  }
+</FormulaList>

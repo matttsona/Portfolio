@@ -1,0 +1,301 @@
+---
+// The course as a path, the third view of the index: one course after the other, one lesson after the other, in the
+// order of the list and along one road. The map says what ties the lessons; this says where to go next. Every stop is a
+// link to its lesson. The road is laid by scripts/learn/path/course-path.ts, which also knows how far the reader is.
+import type { Course } from "../../contents/learn/catalogue";
+import type { LearnGraph } from "../../contents/learn/graph";
+import { learn, named } from "../../i18n/pages/learn";
+import { BAYER4 } from "../../scripts/manifest/symbol/render";
+import Localized from "../manifest/Localized.astro";
+import CourseMark from "./CourseMark.astro";
+
+interface Props {
+  courses: readonly Course[];
+  graph: LearnGraph;
+}
+const { courses, graph } = Astro.props;
+const markOf = new Map(graph.courses.map((course) => [course.id, course]));
+const STATES = ["todo", "started", "seen", "completed"] as const;
+/** px: a cell of the dither; the road is four of them wide, and ahead of the reader shows this many in sixteen. */
+const CELL = 3, SHOWN = 4;
+const cells = BAYER4.flatMap((row, y) => row.flatMap((threshold, x) => (threshold < SHOWN ? [`M${x * CELL} ${y * CELL}h${CELL}v${CELL}h-${CELL}z`] : []))).join("");
+---
+
+<section class="path" aria-labelledby="path-title" data-path hidden>
+  <h2 id="path-title" class="sr-only"><Localized {...learn("path.title")} /></h2>
+  <Localized as="p" class="how" {...learn("path.how")} />
+  <div class="road" data-road>
+    <svg class="lines" aria-hidden="true">
+      <defs><pattern id="road-ahead" width={CELL * 4} height={CELL * 4} patternUnits="userSpaceOnUse"><path class="cells" d={cells} /></pattern></defs>
+      <g data-road-lines></g>
+    </svg>
+    {courses.map((course) => {
+      const { ink, shape } = markOf.get(course.id)!, begins = new Map(course.topics.filter(({ lessons }) => lessons.length).map(({ title, lessons }) => [lessons[0].id, title]));
+      return (
+        <section class="leg" data-leg={course.id} aria-labelledby={`path-${course.id}`}>
+          <div class="gate">
+            <div class="mark" data-spot={course.intro?.id ?? course.id} data-gate data-version={course.intro ? 1 : undefined} data-ink={ink} data-state="todo"><CourseMark ink={ink} shape={shape} /></div>
+            <div class="about">
+              <h3 id={`path-${course.id}`}><Localized {...named(course.title)} /></h3>
+              <p><Localized {...learn("path.seen")} /> <span class="count" data-walked-of></span></p>
+              {course.intro && <p><a href={course.intro.url}><Localized {...named(course.intro.title)} /></a></p>}
+            </div>
+          </div>
+          <ol>
+            {course.lessons.map((lesson) => {
+              const Stop = lesson.url ? "a" : "div", topic = begins.get(lesson.id);
+              return (
+                <li>
+                  {topic && <span class="topic"><Localized {...named(topic)} /></span>}
+                  <Stop class="stop" href={lesson.url ?? undefined} data-goes-to={lesson.url ? lesson.id : undefined} data-spot={lesson.id} data-version={lesson.url ? lesson.version : undefined} data-ink={ink} data-planned={!lesson.url || undefined} data-state="todo">
+                    <CourseMark ink={ink} shape={shape} />
+                    <span class="name"><span class="n">{lesson.number}. </span><span data-lesson-title={lesson.url ? lesson.id : undefined}><Localized {...named(lesson.title)} /></span></span>
+                    <span class="facts">
+                      {lesson.url ? <>{lesson.minutes} <Localized {...learn("minutes")} /><span class="sr-only">, {STATES.map((state) => <span data-word={state} hidden={state !== "todo"}><Localized {...learn(state)} /></span>)}</span></> : <Localized {...learn("planned")} />}
+                    </span>
+                  </Stop>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+      );
+    })}
+    <span class="flag" data-flag hidden><span data-flag-of="start"><Localized {...learn("path.start")} /></span><span data-flag-of="on"><Localized {...learn("path.on")} /></span></span>
+  </div>
+</section>
+
+<style>
+  .path {
+    container-type: inline-size;
+  }
+  .path[hidden],
+  .path [hidden] {
+    display: none;
+  }
+  .path :global(.how) {
+    max-width: 60ch;
+    margin: 0 0 1.5rem;
+    text-wrap: pretty;
+  }
+  .road {
+    position: relative;
+    max-width: 90rem;
+    --columns: 2;
+  }
+  .lines {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .lines :global(path) {
+    fill: none;
+    stroke-width: 12;
+  }
+  .lines :global(.ahead) {
+    stroke: url(#road-ahead);
+    shape-rendering: crispEdges;
+  }
+  .lines .cells {
+    fill: var(--rail-tick);
+    stroke: none;
+  }
+
+  .leg {
+    padding: 3rem 0 2rem;
+  }
+  .leg:first-of-type {
+    padding-top: 0.5rem;
+  }
+  .gate,
+  ol {
+    display: grid;
+    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  }
+  .gate {
+    align-items: start;
+  }
+  .mark {
+    display: grid;
+    justify-items: center;
+  }
+  .mark :global(.course-mark) {
+    width: 3.5rem;
+    height: 3.5rem;
+  }
+  .about {
+    grid-column: 2 / -1;
+    min-height: 3.5rem;
+  }
+  h3 {
+    margin: 0 0 0.25rem;
+    font-size: clamp(1.375rem, 1.1rem + 1.2vw, 2rem);
+    font-weight: 400;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+  .about p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+  .about a {
+    color: var(--foreground);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+  }
+  .count {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* As one walks: a row to the right, the next one to the left. (Below: which columns, for so many of them.) */
+  ol {
+    grid-auto-flow: dense;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    position: relative;
+    display: grid;
+    align-content: start;
+    justify-items: center;
+    padding-top: 3.25rem;
+  }
+  .topic {
+    position: absolute;
+    bottom: calc(100% - 2.75rem);
+    left: 50%;
+    width: calc(100% - 2.75rem);
+    color: var(--muted);
+    font-size: 0.8125rem;
+    line-height: 1.2;
+    text-align: center;
+    text-wrap: balance;
+    transform: translateX(-50%);
+  }
+  /* (Beside the road that comes down from the gate.) */
+  li:first-child .topic {
+    left: calc(50% + 1rem);
+    width: max-content;
+    max-width: calc(100% + 1rem);
+    text-align: left;
+    transform: none;
+  }
+  .stop {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 0.5rem 0;
+    width: calc(100% - 3rem);
+    max-width: 14rem;
+    color: inherit;
+    text-align: center;
+    text-decoration: none;
+  }
+  .name {
+    max-width: 100%;
+    font-size: 0.9375rem;
+    line-height: 1.3;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+  .n,
+  .facts {
+    color: var(--muted);
+  }
+  .facts {
+    margin-top: -0.25rem;
+    font-size: 0.8125rem;
+  }
+  .stop[data-planned] .name {
+    color: var(--muted);
+  }
+  .stop[data-planned] :global(.edge) {
+    stroke-dasharray: 3 3;
+  }
+  a.stop:hover [data-lesson-title] {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+  }
+  a.stop:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+  }
+  /* The one to go to. */
+  .stop[aria-current] [data-lesson-title] {
+    font-weight: 700;
+  }
+  .flag {
+    padding: 0.125rem 0.5rem;
+    background: var(--foreground);
+    color: var(--background);
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+  /* Left out by the search or by the filters (index-filters.ts). */
+  .stop[data-out] {
+    opacity: 0.3;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .stop :global(.course-mark) {
+      transition: transform 200ms var(--ease-out);
+    }
+    .stop {
+      transition: opacity 240ms var(--ease-out);
+    }
+  }
+  a.stop:hover :global(.course-mark) {
+    transform: scale(1.2);
+  }
+
+  @container (width < 30rem) {
+    li { padding-top: 4rem; }
+    .topic { bottom: calc(100% - 3.5rem); }
+    .name {
+      font-size: 0.875rem;
+      hyphens: auto;
+      hyphenate-limit-chars: 13 5 5;
+    }
+    li:nth-child(4n + 3) { grid-column: 2; }
+    li:nth-child(4n + 4) { grid-column: 1; }
+  }
+  @container (30rem <= width < 46rem) {
+    .road { --columns: 3; }
+    li:nth-child(6n + 4) { grid-column: 3; }
+    li:nth-child(6n + 5) { grid-column: 2; }
+    li:nth-child(6n + 6) { grid-column: 1; }
+  }
+  @container (46rem <= width < 62rem) {
+    .road { --columns: 4; }
+    li:nth-child(8n + 5) { grid-column: 4; }
+    li:nth-child(8n + 6) { grid-column: 3; }
+    li:nth-child(8n + 7) { grid-column: 2; }
+    li:nth-child(8n + 8) { grid-column: 1; }
+  }
+  @container (62rem <= width < 78rem) {
+    .road { --columns: 5; }
+    li:nth-child(10n + 6) { grid-column: 5; }
+    li:nth-child(10n + 7) { grid-column: 4; }
+    li:nth-child(10n + 8) { grid-column: 3; }
+    li:nth-child(10n + 9) { grid-column: 2; }
+    li:nth-child(10n + 10) { grid-column: 1; }
+  }
+  @container (width >= 78rem) {
+    .road { --columns: 6; }
+    li:nth-child(12n + 7) { grid-column: 6; }
+    li:nth-child(12n + 8) { grid-column: 5; }
+    li:nth-child(12n + 9) { grid-column: 4; }
+    li:nth-child(12n + 10) { grid-column: 3; }
+    li:nth-child(12n + 11) { grid-column: 2; }
+    li:nth-child(12n + 12) { grid-column: 1; }
+  }
+</style>
