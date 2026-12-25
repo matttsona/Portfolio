@@ -11,6 +11,7 @@ import { mountLookup } from "./learn/lookup";
 import { mountCourseMap } from "./learn/map/course-map";
 import { mountMapReturn } from "./learn/map/map-return";
 import { mountProgress } from "./learn/progress";
+import { mountReport } from "./learn/report";
 import { mountTables } from "./learn/tables";
 import { forgetVisit } from "./learn/visit";
 import { mountBackToTop } from "./manifest/back-to-top";
@@ -50,6 +51,7 @@ const FEATURES: ReadonlyArray<readonly [selector: string, mount: MountFeature]> 
   ["[data-learn]", mountConceptCards],
   ["[data-learn]", mountTables],
   ["[data-ask]", mountAskAi],
+  ["[data-report]", mountReport],
   ["[data-progress]", mountProgress],
   ["[data-map-return]", mountMapReturn],
   ["[data-course-map]", mountCourseMap],
