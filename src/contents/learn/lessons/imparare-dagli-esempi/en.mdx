@@ -62,9 +62,9 @@ The “really” bar is the exact count. It needs the true error, the very numbe
   <math display="block"><mi data-symbol="chance">P</mi><mo stretchy="false">(</mo><mo stretchy="false">|</mo><mrow data-symbol="seen"><mover><mi>p</mi><mo>^</mo></mover></mrow><mo>−</mo><mi data-symbol="true">p</mi><mo stretchy="false">|</mo><mo>&gt;</mo><mi data-symbol="gap">ε</mi><mo stretchy="false">)</mo><mo>≤</mo><mn>2</mn><mo>⋅</mo><msup><mi data-symbol="e">e</mi><mrow><mo>−</mo><mn>2</mn><mi data-symbol="n">n</mi><mrow data-symbol="gap"><msup><mi>ε</mi><mn>2</mn></msup></mrow></mrow></msup></math>
 </Formula>
 
-The two vertical bars take the distance without its sign: too many errors or too few, it is all the same.
+The two vertical bars take the distance without its sign: too many errors or too few count the same.
 
-Let us work it out with 100 examples and 10 points. n ⋅ ε² = 100 × 0.1² = 1. That leaves 2 × e⁻² = 2 × 0.135 = 0.27. At most 27% of the samples mislead. If the true error is 50%, really 3.5% of them do, almost eight times fewer. The formula is loose because it has to be good for any true error.
+Take 100 examples and 10 points. n ⋅ ε² = 100 × 0.1² = 1. That leaves 2 × e⁻² = 2 × 0.135 = 0.27. At most 27% of the samples mislead. If the true error is 50%, only 3.5% really do, almost eight times fewer. The formula is loose because it has to be good for any true error.
 
 But the examples are in the exponent. With 200 the promise drops to 3.7%, with 400 to 0.07%.
 
@@ -132,7 +132,7 @@ A distance of 20 points is enough for you, with a risk of 5%. How many examples 
   <p slot="explain">2 × 0.2² = 0.08, and 3.689 / 0.08 = 46.1. Examples come whole, so 47. It is about a quarter of 185, because the distance is twice as large.</p>
 </Exercise>
 
-Often you already have the examples, and want to know how far away the true error can be. The same formula, solved for ε, gives the margin: the square root of ln(2/δ) divided by 2n. Here is the code, with the 20 cases we started from.
+Often you already have the examples, and wonder how far away the true error can be. The same formula, solved for ε, gives the margin: the square root of ln(2/δ) divided by 2n. Here is the code, with the 20 cases we started from.
 
 <CodePanel
   demo="codice" title="Your sample" source={model} region="values"
@@ -171,7 +171,7 @@ With 2 wrong out of 20 the error seen is 10% and the margin is 30.4 points. The 
 
 ## The best of a thousand
 
-So far there was one rule, decided before looking at the examples. Learning is different: you try many rules and keep the one with the fewest mistakes. Let us see what happens with a crowd that knows nothing.
+So far there was one rule, decided before looking at the examples. Learning is different: you try many rules and keep the one with the fewest mistakes. Here is a crowd that knows nothing.
 
 <Demo id="folla" title="Who can guess the coin?">
 Each dot is a person who has written down ten guesses at random. At each toss, those with the most right stand out. At the last step the best one tries 100 new tosses.
@@ -179,9 +179,9 @@ Each dot is a person who has written down ten guesses at random. At each toss, t
 
 In crowd number 3, one person in a thousand guesses all ten tosses. They seem to know something. Then, out of 100 new tosses, they guess 47.
 
-The sum is short. For one person alone, guessing them all has probability 1/1024, that is, 1/2 multiplied by itself ten times. That nobody out of a thousand manages it has probability (1023/1024)¹⁰⁰⁰ = 38%. So in 62% of crowds somebody does.
+The sum is short. One person guesses them all with probability 1/1024, that is, 1/2 multiplied by itself ten times. Nobody out of a thousand does with probability (1023/1024)¹⁰⁰⁰ = 38%. So in 62% of crowds somebody does.
 
-Now read the scene again: each person is a rule, each toss an example. The rule chosen has zero errors on ten examples, and its true error is 50%. Hoeffding was not wrong: he speaks of a rule fixed beforehand. If you choose after looking, you go and pick the very rule that the sample flatters most.
+Now read the scene again: each person is a rule, each toss an example. The rule chosen has zero errors on ten examples, and its true error is 50%. Hoeffding’s inequality is not wrong: it is about a rule fixed beforehand. If you choose after looking, you pick the very rule the sample flatters most.
 
 The difference between the true error and the one seen on the examples you chose with is called the <Term id="divario-di-generalizzazione">generalisation gap</Term>. Here it is 50 points.
 
@@ -193,9 +193,9 @@ The best one guessed 10 tosses out of 10. How many will they guess, on average, 
 
 ## The price of choosing
 
-We need a promise that holds for all the rules together. Then it also holds for the one you keep, whichever it is.
+We need a promise that holds for all the rules together. Then it also holds for the one you keep.
 
-Suppose each rule is misled by at most 1% of the samples. How many samples mislead at least one out of 20? At most 20 × 1% = 20%. If one sample misleads several rules there are fewer; there can never be more, even if the rules are alike. This is <Term id="disuguaglianza-di-boole">Boole’s inequality</Term>, also called the union bound. Here is how it is used: multiply the promise by the number of rules, M.
+Suppose each rule is misled by at most 1% of the samples. How many samples mislead at least one out of 20? At most 20 × 1% = 20%. If one sample misleads several rules there are fewer, never more, even if the rules are alike. This is <Term id="disuguaglianza-di-boole">Boole’s inequality</Term>, also called the union bound. To use it, multiply the promise by the number of rules, M.
 
 <Formula
   name="Hoeffding for M rules"
@@ -206,13 +206,13 @@ Suppose each rule is misled by at most 1% of the samples. How many samples misle
     { symbol: "gap", sign: "ε", text: "the distance allowed" },
   ]}
 >
-  <math display="block"><mi>P</mi><mo stretchy="false">(</mo><mtext>at least one misled</mtext><mo stretchy="false">)</mo><mo>≤</mo><mn>2</mn><mo>⋅</mo><mi data-symbol="rules">M</mi><mo>⋅</mo><msup><mi>e</mi><mrow><mo>−</mo><mn>2</mn><mi data-symbol="n">n</mi><mrow data-symbol="gap"><msup><mi>ε</mi><mn>2</mn></msup></mrow></mrow></msup></math>
+  <math display="block"><mi>P</mi><mo stretchy="false">(</mo><mtext>at least one</mtext><mo stretchy="false">)</mo><mo>≤</mo><mn>2</mn><mo>⋅</mo><mi data-symbol="rules">M</mi><mo>⋅</mo><msup><mi>e</mi><mrow><mo>−</mo><mn>2</mn><mi data-symbol="n">n</mi><mrow data-symbol="gap"><msup><mi>ε</mi><mn>2</mn></msup></mrow></mrow></msup></math>
 </Formula>
 
-In the examples you need, M ends up inside the logarithm: ln(2M/δ) / (2ε²). Try making it grow.
+In the examples you need, M ends up inside the logarithm: ln(2M/δ) / (2ε²). Make it grow.
 
 <Demo id="prezzo" title="What choosing costs" manual>
-Move the rules from 1 to a million. The solid line is the promise for all the rules, the dashed one for a single rule. The dot marks how many examples it takes to get down to the risk you accept.
+Move the rules from 1 to a million. The solid line is the promise for all of them, the dashed one for a single rule. The dot marks the examples needed to reach the risk you accept.
 </Demo>
 
 With a distance of 5 points and a risk of 5%, one rule needs 738 examples, 1000 rules need 2120, a million need 3501. Every time you multiply the rules by ten you pay about 460 examples, always the same.
@@ -229,7 +229,7 @@ You have 3000 examples, want a distance of 5 points and accept a risk of 5%. Fin
 
 <Deepen title="Why adding up is enough">
 
-Here are ten possible samples, all equally likely, and three rules. The numbers are made up. A cross says that the sample misleads the rule.
+Here are ten equally likely samples and three rules, with made-up numbers. A cross says that the sample misleads the rule.
 
 | Sample | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -237,13 +237,13 @@ Here are ten possible samples, all equally likely, and three rules. The numbers 
 | Rule B |  | × | × | × |  |  |  |  |  |  |
 | Rule C |  |  |  | × |  |  |  |  | × |  |
 
-There are 2 + 3 + 2 = 7 crosses. The columns with at least one cross are 5: numbers 1, 2, 3, 4 and 9. Every marked column holds at least one cross, so there cannot be more marked columns than crosses. Divide by the ten samples: the probability that at least one rule is misled is no larger than the sum of the probabilities. If the samples are not equally likely you add up their weights, and the reasoning does not change.
+There are 2 + 3 + 2 = 7 crosses. The columns with at least one cross are 5: numbers 1, 2, 3, 4 and 9. Every marked column holds at least one cross, so there cannot be more marked columns than crosses. Divide by the ten samples: the probability that at least one rule is misled is no larger than the sum of the probabilities. If the samples are not equally likely, add up their weights: the reasoning does not change.
 
 </Deepen>
 
 ## Put to the test on the penguins
 
-Take the thresholds from <LessonTitle id="che-cos-e-un-modello" />: from a certain flipper length up you answer gentoo, below it you answer Adelie. There are 64 thresholds in the race, one per millimetre, from 170 to 233 mm. The penguins measured are 274. For once, let us pretend they are all the penguins there are: that way the true error can be counted, and you can see whether the promise holds. Each sample is drawn from them at random, and the same penguin can come out more than once.
+Take the thresholds from <LessonTitle id="che-cos-e-un-modello" />: from a certain flipper length up you answer gentoo, below it you answer Adelie. There are 64 thresholds in the race, one per millimetre, from 170 to 233 mm. The penguins measured are 274. For once, let us pretend they are all the penguins there are: then the true error can be counted, and the promise checked. Each sample is drawn from them at random, and the same penguin can come out twice.
 
 <Demo id="pinguini" title="The threshold chosen, and what it promises" manual>
 The hollow circle is the threshold chosen, with its error seen; the full dot is its true error. Add penguins, then change the draw.
@@ -257,7 +257,7 @@ We repeated the draw 1000 times for each sample size. With a risk of 5% the prom
 | 100 | 19.8 | up to 13.0 | 0.9 | 1 |
 | 1000 | 6.3 | up to 3.9 | 0.1 | 1 |
 
-The gap closes, and the promise holds. It is also loose: the distance it states is about one and a half times the real one, so it asks for more than twice the examples needed. There are two reasons. Hoeffding prepares for the worst case, a true error of 50%, and here many are smaller. And the sum counts the same samples several times: the thresholds 205 and 206 mm give different answers for one penguin only, so almost the same draws mislead them both.
+The gap closes, and the promise holds. It is also loose: its distance is about one and a half times the real one, so it asks for more than twice the examples needed. There are two reasons. Hoeffding prepares for the worst case, a true error of 50%, and here many are smaller. And the sum counts the same samples several times: the thresholds 205 and 206 mm disagree on one penguin only, so almost the same draws mislead both.
 
 <Exercise id="fooled" kind="goal" demo="pinguini" goal="fooled">
 Find a draw, from all three islands, in which the threshold chosen has zero errors seen but a true error above 10%.
@@ -267,7 +267,7 @@ Find a draw, from all three islands, in which the threshold chosen has zero erro
 
 ## A promise with two conditions
 
-Put the pieces together. With probability at least 1 − δ, the rule chosen is close to the best possible one, to within a distance you decide. If for any distance and any risk there is a number of examples that is enough, the same for every source of data, we speak of <Term id="apprendimento-pac">PAC learning</Term>, short for “probably approximately correct”. The idea is Leslie Valiant’s, from 1984. With a finite number of rules there are always enough examples: you have just worked out how many.
+Put the pieces together. With probability at least 1 − δ, the rule chosen is close to the best possible one, to within a distance you decide. If for any distance and any risk some number of examples is enough, the same for every source of data, we speak of <Term id="apprendimento-pac">PAC learning</Term>, short for “probably approximately correct”. The idea is Leslie Valiant’s, from 1984. With a finite number of rules there are always enough examples: you have just worked out how many.
 
 But the promise has two conditions.
 
@@ -284,12 +284,12 @@ To break the first, days in a row are enough. From December 2017 to November 201
 Each mark is a day. Drag the band across the calendar, or use the slider. At the bottom you see where all the groups of 30 days fall. Then choose “by lot”.
 </Demo>
 
-With 30 examples and a risk of 5% the margin is 24.8 points. Out of 1000 groups of days taken by lot, none falls outside it. Out of the 323 groups of days in a row 215 do, two in three. The formula is right, the examples are not: in winter one day with few rentals announces another. Thirty days of January are like a single example, seen thirty times.
+With 30 examples and a risk of 5% the margin is 24.8 points. Out of 1000 groups of days taken by lot, none falls outside it. Out of the 323 groups of days in a row 215 do, two in three. The formula is right, the examples are not: in winter one day with few rentals announces another. Thirty days of January are like one example seen thirty times.
 
 <Exercise id="perfect" kind="goal" demo="giorni" goal="perfect">
 Find 30 days in a row on which the rule is never wrong.
 
-  <p slot="explain">From 22 May to 20 June, for example. Anyone who had tried it only on those days would call it perfect. From December to February, instead, it is always wrong.</p>
+  <p slot="explain">From 22 May to 20 June, for example. Anyone who tried it only then would call it perfect. From December to February it is always wrong.</p>
 </Exercise>
 
 <Deepen title="Why the rule chosen is almost the best">
@@ -300,17 +300,17 @@ Suppose the sample misleads no rule: for all of them, the error seen and the tru
 - A’s error seen is no higher than B’s, because A won.
 - B’s error seen is at most its true error plus ε.
 
-One after the other: A is wrong at most 2ε more often than B. If you want to get within 5 points of the best, you have to ask for ε = 2.5 points.
+One after the other: A is wrong at most 2ε more often than B. To get within 5 points of the best, ask for ε = 2.5 points.
 
 </Deepen>
 
 ## What stays out
 
-The formula counts the rules. If they are infinite, the count stops. There were 64 thresholds because we placed one per millimetre, but a threshold can be any number.
+The formula counts the rules. If they are infinite, the count stops. We had 64 thresholds, one per millimetre, but a threshold can be any number.
 
 With large models the sum can be done, and it says nothing. A neural network has a huge number of values to choose, its weights. With a million weights of 32 bits there are 2<sup>32,000,000</sup> possible networks, and the natural logarithm of that number is about 22 million. For a distance of 5 points you would need 4.4 billion examples. With a million examples the margin is 333 points, and an error cannot be above 100.
 
-And yet networks like these work on new data too. An experiment from 2017 shows how hard that is to explain: networks of the same kind also learn, without effort, labels handed out at random, where there is nothing to learn ([Zhang and others](https://arxiv.org/abs/1611.03530)). Why they do well with real data is a question people are still working on.
+And yet networks like these work on new data too. An experiment from 2017 shows how hard that is to explain: networks of the same kind easily learn labels handed out at random, where there is nothing to learn ([Zhang and others](https://arxiv.org/abs/1611.03530)). Why they do well with real data is a question people are still working on.
 
 ## Exercises
 
@@ -388,7 +388,7 @@ The paper is more general than this lesson: it holds for any quantity that stays
 
 <Library name="A Theory of the Learnable" url="https://doi.org/10.1145/1968.1972" kind="founding" task="What it means to learn from examples, in a way that can be proved. Leslie Valiant, 1984.">
 
-Valiant also asks for the calculation to finish in a reasonable time. To explain the idea he uses an urn full of marbles.
+Valiant also asks for the calculation to finish in a reasonable time. To explain the idea the paper uses an urn full of marbles.
 
 </Library>
 
@@ -429,7 +429,7 @@ print(best, interval(best, 20, 0.05))         # 17 62.1% 96.8%
 print(best, interval(best, 20, 0.05 / 1000))  # 17 38.4% 99.7%
 ```
 
-The code does not run on this page. We ran it on 24 December 2026 with SciPy 1.18.1, NumPy 2.5.5 and Python 3.13. The percentages are of right answers. The best of the thousand has 17 out of 20, and its band goes from 62.1% to 96.8%: 50%, which is the truth, is left out. Dividing the risk by 1000, that is, making the choice pay its price, the band goes down to 38.4% and the truth is back inside.
+The code does not run on this page. We ran it on 24 December 2026 with SciPy 1.18.1, NumPy 2.5.5 and Python 3.13. The percentages are of right answers. The best of the thousand has 17 out of 20, and its band goes from 62.1% to 96.8%: the truth, 50%, is left out. With the risk divided by 1000, the price of the choice, the band goes down to 38.4% and the truth is back inside.
 
 ### Where it is really used
 
@@ -440,8 +440,8 @@ The code does not run on this page. We ran it on 24 December 2026 with SciPy 1.1
 
 ## Where it comes from, where it leads
 
-In <LessonTitle id="valutare-un-modello" /> you learnt to set some data aside. Now you know how much what they say is worth, and why they must stay closed until the end. In <LessonTitle id="distribuzioni" /> you saw the means of large samples tighten around the true mean: the error seen is just such a mean, of zeros and ones.
+In <LessonTitle id="valutare-un-modello" /> you learnt to set some data aside. Now you know what they are worth, and why they must stay closed until the end. In <LessonTitle id="distribuzioni" /> you saw the means of large samples tighten around the true mean: the error seen is just such a mean, of zeros and ones.
 
 Two questions are left. With M rules the price is ln M; but a threshold can be any number, and then M is infinite. In <LessonTitle id="dimensione-vc" /> we count not the rules, but the different ways in which they can answer on your examples, and the count is finite again.
 
-The other: the promise says that the error seen is close to the true one, not that it is small. Which kind of rules makes it small depends on the problem, and that is the subject of <LessonTitle id="nessun-metodo-vince-sempre" />.
+The other: the promise says the error seen is close to the true one, not that it is small. Which kind of rules makes it small depends on the problem, and that is the subject of <LessonTitle id="nessun-metodo-vince-sempre" />.

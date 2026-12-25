@@ -154,7 +154,7 @@ Per ora `rules` resta a 1. Lo cambiamo fra poco.
 Cambia i numeri nel riquadro qui sopra. In alto ci sono gli esempi, pieni quelli sbagliati. Sotto, il punto è l’errore visto e la fascia dice dove può stare quello vero.
 </Demo>
 
-Con 2 sbagliati su 20 l’errore visto è 10% e il margine è 30,4 punti. L’errore vero può stare ovunque fra 0% e 40,4%. Ecco la risposta alla domanda iniziale: 18 su 20 bastano per escludere una regola che tira a caso, e a poco altro. Con 100 sbagliati su 1000 l’errore visto è lo stesso, ma la fascia va da 5,7% a 14,3%.
+Con 2 sbagliati su 20 l’errore visto è 10% e il margine è 30,4 punti. L’errore vero può stare ovunque fra 0% e 40,4%. Ecco la risposta alla domanda iniziale: 18 su 20 bastano per escludere una regola che tira a caso, e per poco altro. Con 100 sbagliati su 1000 l’errore visto è lo stesso, ma la fascia va da 5,7% a 14,3%.
 
 <Exercise
   id="meaning" kind="choice"
@@ -206,7 +206,7 @@ Supponi che ogni regola sia ingannata al massimo dall’1% dei campioni. Quanti 
     { symbol: "gap", sign: "ε", text: "la distanza tollerata" },
   ]}
 >
-  <math display="block"><mi>P</mi><mo stretchy="false">(</mo><mtext>almeno una ingannata</mtext><mo stretchy="false">)</mo><mo>≤</mo><mn>2</mn><mo>⋅</mo><mi data-symbol="rules">M</mi><mo>⋅</mo><msup><mi>e</mi><mrow><mo>−</mo><mn>2</mn><mi data-symbol="n">n</mi><mrow data-symbol="gap"><msup><mi>ε</mi><mn>2</mn></msup></mrow></mrow></msup></math>
+  <math display="block"><mi>P</mi><mo stretchy="false">(</mo><mtext>almeno una</mtext><mo stretchy="false">)</mo><mo>≤</mo><mn>2</mn><mo>⋅</mo><mi data-symbol="rules">M</mi><mo>⋅</mo><msup><mi>e</mi><mrow><mo>−</mo><mn>2</mn><mi data-symbol="n">n</mi><mrow data-symbol="gap"><msup><mi>ε</mi><mn>2</mn></msup></mrow></mrow></msup></math>
 </Formula>
 
 Negli esempi che servono, M finisce dentro il logaritmo: ln(2M/δ) / (2ε²). Prova a farlo crescere.
