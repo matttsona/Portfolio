@@ -57,8 +57,8 @@ test("turning a stretch: the change is the whole difference, for all 170 moves",
   for (const [i, j] of moves) assert.equal(changeOf(ALPHABET, i, j, KM), lengthOf(turn(ALPHABET, i, j), KM) - start);
   const good = moves.filter(([i, j]) => start + changeOf(ALPHABET, i, j, KM) < 8000).map(([i, j]) => [NAMES.it[i], NAMES.it[j], start + changeOf(ALPHABET, i, j, KM)]);
   assert.deepEqual(good, [["Bari", "Milano", 7741], ["Bologna", "Catanzaro", 7995]]);
-  said(["Misura 8955 km", "due su 170: girare da Bari a Milano, che porta il giro a 7741 km, e da Bologna a Catanzaro, 7995 km", "170 con 20 città, 5885 con 110"],
-    ["The trip measures 8955 km", "Two moves out of 170 manage it: turning round from Bari to Milan, which brings the trip to 7741 km, and from Bologna to Catanzaro, 7995 km", "170 with 20 cities, 5885 with 110"]);
+  said(["Misura 8955 km", "due su 170: girare da Bari a Milano, che porta il giro a 7741 km, e da Bologna a Catanzaro, 7995 km", "170 con 20 città, 5885 con 110", `${it(KM.length ** 2)} con 20 città, ${it(MAPS.many.km.length ** 2)} con 110`, "l'elenco delle mosse: 170, o 5885"],
+    ["The trip measures 8955 km", "Two moves out of 170 manage it: turning round from Bari to Milan, which brings the trip to 7741 km, and from Bologna to Catanzaro, 7995 km", "170 with 20 cities, 5885 with 110", `${en(KM.length ** 2)} with 20 cities, ${en(MAPS.many.km.length ** 2)} with 110`, "the list of moves: 170, or 5885"]);
 });
 
 test("the descent from the alphabetical trip, by the machine's button and by the lesson's code", () => {
@@ -85,6 +85,9 @@ test("accepting, and cooling", () => {
   assert.deepEqual([yes(-1, 1), yes(0, 1)], [1, 1]);
   const near = seeds(100).map((k) => k * 5).filter((T) => Math.abs(Math.exp(-100 / T) - 0.5) <= 0.02);
   assert.deepEqual(near, [140, 145, 150]);
+  const often = [50, 100, 500].map((T) => Math.round(100 * Math.exp(-100 / T)));
+  assert.deepEqual(often, [14, 37, 82]);
+  said([`A T = 50 si accetta ${often[0]} volte su 100, a T = 100 ${often[1]} volte, a T = 500 ${often[2]} volte`], [`At T = 50 it is accepted ${often[0]} times out of 100, at T = 100 ${often[1]} times, at T = 500 ${often[2]} times`]);
   const steps = [...anneal(ALPHABET, KM, draws(1), 500, 5, 2000)];
   assert.equal(Math.round(steps[1000].temperature * 1e6) / 1e6, 50);
   for (const { trip, length } of [steps[10], steps[1999]]) assert.equal(length, lengthOf(trip, KM));
@@ -159,8 +162,8 @@ test("the race: the kept results are the code's, and the text's", () => {
   assert.deepEqual([methods.map((method) => race.many[method].length), spread], [[30, 30, 30], [[5921, 6084], [5848, 5923], [5921, 6610]]]);
   const [down, cooled, bred] = methods.map((method) => middle(race.many[method]));
   assert.ok(cooled < down && down < bred);
-  said(["122 volte su 200, la ricottura 96, il genetico 1. Con 10.000 prove sono 200, 166 e 74", "in 30 sorteggi la ricottura finisce sempre fra 5848 e 5923 km, le discese fra 5921 e 6084. Il genetico va da 5921 a 6610"],
-    ["122 times out of 200, annealing 96, the genetic algorithm 1. With 10,000 tries it is 200, 166 and 74", "in 30 draws annealing always ends between 5848 and 5923 km, the descents between 5921 and 6084. The genetic algorithm goes from 5921 to 6610"]);
+  said(["122 volte su 200, la ricottura 96, il genetico 1. Con 10.000 prove sono 200, 166 e 74", "In 30 sorteggi da un milione di prove il giro più corto, 5841 km, non lo trova nessuno. La ricottura finisce fra 5848 e 5923 km, le discese fra 5921 e 6084. Il genetico va da 5921 a 6610"],
+    ["122 times out of 200, annealing 96, the genetic algorithm 1. With 10,000 tries it is 200, 166 and 74", "In 30 draws of a million tries nobody finds the shortest trip, 5841 km. Annealing ends between 5848 and 5923 km, the descents between 5921 and 6084. The genetic algorithm goes from 5921 to 6610"]);
 });
 
 test("both texts have the same exercises, demos and sections", () => {

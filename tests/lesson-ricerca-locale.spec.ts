@@ -103,7 +103,7 @@ test("two hundred descents, a temperature, a cut and the race", async ({ page })
   await expect(say(demo)).toContainText("Finora la più corta è di 3444 km, trovata 56 volte su 200.");
   demo = await ready(page, "accettare");
   const hot = demo.getByRole("slider").nth(1);
-  await expect(say(demo)).toHaveText("Δ/T = 100/50 = 2, e la probabilità è 13,5%. Su questi 100 sorteggi il giro più lungo è accettato 13 volte.");
+  await expect(say(demo)).toHaveText("Δ/T = 100/50 = 2, e la probabilità è 13,5%. Su questi 100 sorteggi il peggioramento è accettato 13 volte.");
   await goal(page, "half", () => slide(hot, 145));
   demo = await ready(page, "incrocio");
   await goal(page, "valid", () => slide(demo.getByRole("slider"), 5));

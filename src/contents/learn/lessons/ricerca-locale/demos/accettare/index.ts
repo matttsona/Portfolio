@@ -16,8 +16,8 @@ function accepted(change: number, temperature: number): boolean[] {
 export default defineDemo({
   initial: { change: 100, temperature: 50 },
   text: {
-    it: { change: "Peggioramento Δ", temperature: "Temperatura T", across: "peggioramento Δ, km", down: "accettati su 100", grid: "Cento sorteggi: pieno se il peggioramento è accettato", say: "Δ/T = {change}/{temperature} {=ratio}, e la probabilità è {percent}. Su questi 100 sorteggi il giro più lungo è accettato {k}." , once: "1 volta", times: "{k} volte" },
-    en: { change: "Worsening Δ", temperature: "Temperature T", across: "worsening Δ, km", down: "accepted out of 100", grid: "A hundred draws: full if the worsening is accepted", say: "Δ/T = {change}/{temperature} {=ratio}, and the probability is {percent}. In these 100 draws the longer trip is accepted {k}.", once: "once", times: "{k} times" },
+    it: { change: "Peggioramento Δ", temperature: "Temperatura T", across: "peggioramento Δ, km", down: "accettati su 100", grid: "Cento sorteggi: pieno se il peggioramento è accettato", say: "Δ/T = {change}/{temperature} {=ratio}, e la probabilità è {percent}. Su questi 100 sorteggi il peggioramento è accettato {k}." , once: "1 volta", times: "{k} volte" },
+    en: { change: "Worsening Δ", temperature: "Temperature T", across: "worsening Δ, km", down: "accepted out of 100", grid: "A hundred draws: full if the worsening is accepted", say: "Δ/T = {change}/{temperature} {=ratio}, and the probability is {percent}. In these 100 draws the worsening is accepted {k}.", once: "once", times: "{k} times" },
   },
   mount(root, context) {
     const { store, t } = context, canvas = element("canvas"), grid = element("div", "local-draws"), cells = Array.from({ length: DRAWS }, () => element("i"));

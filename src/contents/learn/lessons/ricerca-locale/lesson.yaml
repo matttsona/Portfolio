@@ -100,9 +100,21 @@ sources:
     url: https://doi.org/10.1071/BI9570484
     kind: paper
     checked: 2026-12-25
-  - title: "Adaptation in Natural and Artificial Systems (Holland, 1975)"
+  - title: "Adaptation in Natural and Artificial Systems (Holland, 1975; the link opens the 1992 MIT Press edition)"
     url: https://doi.org/10.7551/mitpress/1090.001.0001
     kind: book
+    checked: 2026-12-25
+  - title: "A Powerful Genetic Algorithm Using Edge Assembly Crossover for the Traveling Salesman Problem (Nagata, Kobayashi, 2013)"
+    url: https://doi.org/10.1287/ijoc.1120.0506
+    kind: paper
+    checked: 2026-12-25
+  - title: "Finding Tours in the TSP (Applegate, Bixby, Chvátal, Cook): Flood and Croes"
+    url: https://www.math.uwaterloo.ca/tsp/methods/papers/lk_report.pdf
+    kind: paper
+    checked: 2026-12-25
+  - title: "Guided local search (Wikipedia): which roads it charges for"
+    url: https://en.wikipedia.org/wiki/Guided_local_search
+    kind: docs
     checked: 2026-12-25
   - title: "Automated Antenna Design with Evolutionary Algorithms (Hornby and others, 2006)"
     url: https://ntrs.nasa.gov/citations/20060024675

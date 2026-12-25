@@ -58,7 +58,7 @@ Le caselle sono 2¹⁹ × 19 = 9.961.472: si calcolano in pochi secondi. Ma ogni
 
 ## Girare un pezzo
 
-Serve una mossa: un cambiamento piccolo che lasci ogni città al suo unico passaggio. Eccone una. Prendi un pezzo del giro e percorrilo al contrario. Il pezzo comincia in b e finisce in c; prima c’è a, dopo c’è d. Dentro il pezzo le lunghezze non cambiano. Cambiano solo i due tratti alle estremità. Per questo si chiama <Term id="due-opt">2-opt</Term>.
+Serve una mossa: un cambiamento piccolo che lasci ogni città al suo unico passaggio. Eccone una. Prendi un pezzo del giro e percorrilo al contrario. Il pezzo comincia in b e finisce in c; prima c’è a, dopo c’è d. Dentro il pezzo le lunghezze non cambiano. Cambiano solo i due tratti alle estremità. Per questo si chiama <Term id="due-opt">2-opt</Term>: «opt» sta per «ottimo», perché alla fine nessuno scambio di due tratti accorcia il giro.
 
 <Formula
   name="Cambio di lunghezza di un giro"
@@ -138,6 +138,8 @@ Ripartire è facile, e spesso basta. Ma butta via tutto ogni volta, anche i pezz
 
 Il secondo rimedio: per uscire da una fossa bisogna risalire un po’. Allora a volte si accetta anche una mossa che allunga il giro. Non sempre, e non tutte allo stesso modo. Decide un numero, la <Term id="temperatura">temperatura</Term> T.
 
+Prendi un peggioramento di 100 km. A T = 50 si accetta 14 volte su 100, a T = 100 37 volte, a T = 500 82 volte.
+
 <Formula
   name="Probabilità di accettare un peggioramento"
   words="Dividi il peggioramento per la temperatura. Poi eleva e a quel numero, con il meno davanti."
@@ -167,10 +169,10 @@ Trova una temperatura a cui un peggioramento di 100 km è accettato circa una vo
 
 ## Raffreddare piano
 
-Si parte caldi e si raffredda poco alla volta. All’inizio la ricerca gira dappertutto, alla fine accetta solo le mosse che accorciano. È la <Term id="ricottura-simulata">ricottura simulata</Term>. Il nome viene dai metalli: scaldati e poi raffreddati lentamente, i loro atomi si sistemano in ordine.
+Si parte caldi e si raffredda poco alla volta. All’inizio la ricerca gira dappertutto, alla fine accetta quasi soltanto le mosse che accorciano. È la <Term id="ricottura-simulata">ricottura simulata</Term>. Il nome viene dai metalli: scaldati e poi raffreddati lentamente, i loro atomi si sistemano in ordine.
 
 <Formula
-  name="Raffreddamento a passi uguali"
+  name="Raffreddamento a rapporto costante"
   words="La temperatura parte da quella iniziale e finisce a quella finale. A ogni prova si moltiplica per lo stesso numero, poco più piccolo di 1."
   legend={[
     { symbol: "T", sign: "T con k", text: "la temperatura dopo k prove" },
@@ -217,7 +219,7 @@ Passa a 110 città, i capoluoghi di regione e di provincia. Fai scendere il giro
 
 <Deepen title="Una garanzia che non si può usare">
 
-Bruce Hajek dimostrò nel 1988 quando la ricottura arriva di sicuro al meglio. La temperatura deve scendere lentissima, per esempio come c/ln(k + 1), dove k conta le prove. E c deve essere almeno la profondità della fossa sbagliata più profonda: quanto bisogna risalire, al minimo, per uscirne verso qualcosa di meglio. Allora, continuando senza fine, la probabilità di trovarsi in un giro minimo tende a 1.
+Bruce Hajek dimostrò nel 1988 quando la ricottura, continuando senza fine, tende al meglio. La temperatura deve scendere lentissima, per esempio come c/ln(k + 1), dove k conta le prove. E c deve essere almeno la profondità della fossa sbagliata più profonda: quanto bisogna risalire, al minimo, per uscirne verso qualcosa di meglio. Allora la probabilità di trovarsi in un giro minimo tende a 1.
 
 Facciamo il conto. Supponi che quella fossa sia profonda 200 km. Per scendere a temperatura 5 serve ln(k + 1) = 200/5 = 40, cioè k = e⁴⁰, circa 235 milioni di miliardi di prove. I giri possibili sono 61 milioni di miliardi: si fa prima a guardarli tutti. In pratica si raffredda molto più in fretta, e la garanzia si perde.
 
@@ -227,7 +229,7 @@ Facciamo il conto. Supponi che quella fossa sia profonda 200 km. Per scendere a 
 
 Finora c’era una soluzione sola. Un <Term id="algoritmo-genetico">algoritmo genetico</Term> ne tiene molte, la <Term id="popolazione">popolazione</Term>, e prende in prestito le parole dall’evoluzione. Ogni soluzione è una stringa, cioè una fila di numeri, e ha un costo: più è basso, meglio è. Per passare da una generazione all’altra:
 
-1. <Term id="selezione">Selezione</Term>: si estraggono due stringhe a sorte, e quella che costa meno fa da genitore. Lo stesso per il secondo genitore.
+1. <Term id="selezione">Selezione</Term>: si estraggono due stringhe a sorte, e quella che costa meno fa da genitore. Lo stesso per il secondo genitore: può uscire anche la stessa stringa.
 2. <Term id="incrocio">Incrocio</Term>: il figlio prende l’inizio dal primo genitore e la fine dal secondo.
 3. <Term id="mutazione">Mutazione</Term>: a volte un pezzetto del figlio cambia a caso.
 
@@ -266,7 +268,7 @@ Le prossime righe non sanno niente di regine. Ricevono da fuori quattro funzioni
 
 ## Incrociare due giri
 
-Con le città l’incrocio semplice si rompe. Se unisci l’inizio di un giro e la fine di un altro, una città può comparire due volte e un’altra mancare. Un rimedio lo descrisse Lawrence Davis nel 1985: tieni l’inizio del primo, poi aggiungi le città che mancano nell’ordine in cui le visita il secondo.
+Con le città l’incrocio semplice si rompe. Se unisci l’inizio di un giro e la fine di un altro, una città può comparire due volte e un’altra mancare. Un rimedio lo descrisse Lawrence Davis nel 1985, per l’ordine in cui mettere dei rettangoli in una scatola. Vale anche per i giri: tieni l’inizio del primo, poi aggiungi le città che mancano nell’ordine in cui le visita il secondo.
 
 <Demo id="incrocio" title="Due genitori, due modi di incrociarli" manual>
 Le lettere sono otto città. Sposta il taglio e confronta i due figli. Le caselle piene vengono dal secondo genitore, il bordo tratteggiato segna le città ripetute.
@@ -287,14 +289,16 @@ Trova il taglio con cui anche l’incrocio semplice dà un giro valido.
 Tre metodi, lo stesso numero di prove. Le regolazioni le abbiamo scelte prima, su altri sorteggi: la ricottura va da 100 a 5, la popolazione è di 20 giri, e il 30% dei figli ha un pezzo girato.
 
 <Demo id="gara" title="Chi trova il giro più corto" manual>
-Ogni riga è un metodo, ogni colonna dice quanti sorteggi sono finiti a quella distanza dal giro più corto. Più a sinistra è meglio. Cambia città e prove.
+Ogni riga è un metodo, ogni colonna dice quanti sorteggi sono finiti a quella distanza dal giro più corto. Più a sinistra è meglio: la prima colonna raccoglie tutti quelli entro l’1%. Cambia città e prove.
 </Demo>
 
 Con 20 città vince il metodo più semplice. In 2000 prove le discese ripetute trovano il giro più corto 122 volte su 200, la ricottura 96, il genetico 1. Con 10.000 prove sono 200, 166 e 74.
 
-Con 110 città i primi due si scambiano di posto. In un milione di prove il giro più corto, 5841 km, non lo trova nessuno. Ma in 30 sorteggi la ricottura finisce sempre fra 5848 e 5923 km, le discese fra 5921 e 6084. Il genetico va da 5921 a 6610.
+Con 110 città i primi due si scambiano di posto. In 30 sorteggi da un milione di prove il giro più corto, 5841 km, non lo trova nessuno. La ricottura finisce fra 5848 e 5923 km, le discese fra 5921 e 6084. Il genetico va da 5921 a 6610.
 
-Il genetico arriva ultimo tre volte su tre. E ogni sua prova costa di più: somma tutti i tratti del figlio, mentre gli altri due ne guardano quattro. È il risultato di un problema solo, con un solo tipo di incrocio, e non vale per tutti gli altri: <LessonTitle id="nessun-metodo-vince-sempre" />. Un algoritmo genetico serve di più quando non esiste una mossa che si valuta in fretta, e ogni soluzione va provata per intero. Nel 2006 la NASA mandò in orbita [un’antenna](https://ntrs.nasa.gov/citations/20060024675) trovata da un algoritmo evolutivo, un parente di questo, che faceva evolvere forme di filo piegato.
+Il genetico arriva ultimo tre volte su tre, con queste regolazioni e questo incrocio. E il conto delle prove lo favorisce: una sua prova somma tutti i tratti del figlio, le altre ne guardano quattro.
+
+Non vuol dire che incrociare non serva. Nel 2013 [Yuichi Nagata e Shigenobu Kobayashi](https://doi.org/10.1287/ijoc.1120.0506) hanno unito un incrocio fatto apposta per i giri e una ricerca locale: su giri fino a 200.000 città il loro algoritmo genetico ha superato i migliori metodi approssimati di allora. E su altri problemi la classifica può cambiare: <LessonTitle id="nessun-metodo-vince-sempre" />. Nel 2006 la NASA mandò in orbita [un’antenna](https://ntrs.nasa.gov/citations/20060024675) trovata da un algoritmo evolutivo, un parente di questo, che faceva evolvere forme di filo piegato.
 
 ## Esercizi
 
@@ -332,8 +336,8 @@ Un algoritmo genetico cerca un orario scolastico senza sovrapposizioni. Dopo un�
 | --- | --- |
 | Ipotesi | Ogni soluzione ha un costo, e soluzioni simili hanno costi simili. Se no, guardare lì vicino non aiuta |
 | Obiettivo | Il costo più basso che si riesce a trovare nel tempo dato |
-| Tempo | Lo decidi tu: è il numero di prove. Una prova costa quattro distanze nella discesa e nella ricottura, n nel genetico, dove n sono le città. Per sapere che una discesa è ferma le prove sono n × (n − 3)/2, cioè <Concept id="notazione-o">O</Concept>(n²): 170 con 20 città, 5885 con 110 |
-| Memoria | Un giro solo, O(n): 20 numeri. Il genetico ne tiene tanti quanti sono nella popolazione: 20 × 20 = 400 numeri |
+| Tempo | Lo decidi tu: è il numero di prove. Una prova costa quattro distanze nella discesa e nella ricottura, n nel genetico, dove n sono le città. Fare la mossa, quando è accettata, costa n: il giro viene copiato. L’incrocio scritto qui costa n². Per sapere che una discesa è ferma le prove sono n × (n − 3)/2, cioè <Concept id="notazione-o">O</Concept>(n²): 170 con 20 città, 5885 con 110 |
+| Memoria | Per tutti la tabella delle distanze, n × n numeri: 400 con 20 città, 12.100 con 110. In più un giro solo, O(n), cioè 20 numeri. Il genetico ne tiene tanti quanti sono nella popolazione: 20 × 20 = 400 numeri. Il nostro codice conserva anche l’elenco delle mosse: 170, o 5885 |
 | Garanzie | La discesa si ferma in un minimo locale, e non sa se è il migliore. Ricottura e genetico, in un tempo dato, non garantiscono nemmeno quello |
 | Iperparametri | Le mosse. Per la ricottura le due temperature e il numero di prove. Per il genetico la popolazione, l’incrocio, la mutazione e quando fermarsi |
 
@@ -341,7 +345,7 @@ Un algoritmo genetico cerca un orario scolastico senza sovrapposizioni. Dopo un�
 
 - Basta saper calcolare un costo e fare un cambiamento piccolo. Il problema può essere quasi qualsiasi.
 - Una soluzione c’è sempre: puoi fermarti quando vuoi e tenere la migliore trovata fin lì.
-- Occupano poca memoria: la discesa e la ricottura tengono un giro solo, non una tabella di milioni di caselle.
+- Occupano poca memoria: la discesa e la ricottura tengono un giro solo, oltre alle distanze, non una tabella di milioni di caselle.
 
 </Fragment>
 <Fragment slot="against">
@@ -367,7 +371,7 @@ Un algoritmo genetico cerca un orario scolastico senza sovrapposizioni. Dopo un�
 
 <Library name="A Method for Solving Traveling-Salesman Problems" url="https://doi.org/10.1287/opre.6.6.791" kind="founding" task="Migliorare un giro capovolgendone un pezzo. G. A. Croes, 1958.">
 
-Le mosse che accorciano si fanno finché ce ne sono. Poi l’articolo cerca un modo di arrivare al giro migliore di tutti.
+Le mosse che accorciano si fanno finché ce ne sono. Poi l’articolo cerca un modo di arrivare al giro migliore di tutti. Partiva dai giri di Merrill Flood, che nel 1956 correggeva già [una coppia di tratti alla volta](https://www.math.uwaterloo.ca/tsp/methods/papers/lk_report.pdf).
 
 </Library>
 
@@ -379,13 +383,13 @@ La usa per disporre i circuiti di un computer e per il commesso viaggiatore, fin
 
 <Library name="Adaptation in Natural and Artificial Systems" url="https://doi.org/10.7551/mitpress/1090.001.0001" kind="founding" task="Il libro da cui nasce il campo degli algoritmi genetici. John Holland, 1975.">
 
-L’evoluzione al computer era già stata simulata, per esempio da Alex Fraser nel 1957, per studiare la genetica. Holland la propone come un modo generale di adattarsi a un problema.
+L’evoluzione al computer era già stata simulata, per esempio da Alex Fraser nel 1957, per studiare la genetica. Holland ne fa un modello matematico dell’adattamento, da usare anche in economia, nella teoria dei giochi e nell’intelligenza artificiale.
 
 </Library>
 
 <Library name="OR-Tools" url="https://developers.google.com/optimization/routing" kind="today" status="active" version="9.15" task="Giri di consegna, orari e altri problemi di scelta. Libera, di Google.">
 
-Per i giri usa la ricerca locale, con molte mosse diverse. [La guida](https://developers.google.com/optimization/routing/routing_options) consiglia in genere la ricerca guidata: quando si ferma, fa pagare di più i tratti che continuano a tornare, e riparte da lì.
+Per i giri usa la ricerca locale, con molte mosse diverse. [La guida](https://developers.google.com/optimization/routing/routing_options) consiglia in genere la ricerca guidata: quando si ferma, fa pagare di più alcuni tratti di quel giro, a cominciare dai più lunghi, e continua da lì.
 
 </Library>
 
@@ -431,7 +435,7 @@ while not trip.IsEnd(i):
 print(" ".join(order))
 ```
 
-Il codice non gira in questa pagina. L’abbiamo eseguito il 25 dicembre 2026 con OR-Tools 9.15 e Python 3.13. La discesa si ferma a 3535 km, la ricottura a 3520 e la ricerca guidata trova il giro da 3444. Su un altro computer i primi due numeri possono cambiare, perché il limite è in secondi.
+Il codice non gira in questa pagina. L’abbiamo eseguito il 25 dicembre 2026 con OR-Tools 9.15 e Python 3.13. La discesa si ferma da sola a 3535 km, dopo pochi millesimi di secondo. La ricottura arriva a 3520 e la ricerca guidata trova il giro da 3444. Abbiamo provato anche con otto secondi: i numeri sono gli stessi. Con un’altra versione della libreria possono cambiare.
 
 </InPractice>
 

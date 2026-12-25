@@ -58,7 +58,7 @@ The boxes are 2¹⁹ × 19 = 9,961,472: a few seconds’ work. But every extra c
 
 ## Turning a stretch round
 
-We need a move: a small change that still visits every city once. Here is one. Take a stretch of the trip and travel it backwards. The stretch begins at b and ends at c; before it comes a, after it comes d. Inside the stretch the lengths do not change. Only the two roads at its ends do. That is why it is called <Term id="due-opt">2-opt</Term>.
+We need a move: a small change that still visits every city once. Here is one. Take a stretch of the trip and travel it backwards. The stretch begins at b and ends at c; before it comes a, after it comes d. Inside the stretch the lengths do not change. Only the two roads at its ends do. That is why it is called <Term id="due-opt">2-opt</Term>: “opt” is for “optimal”, because in the end no exchange of two roads makes the trip shorter.
 
 <Formula
   name="Change in the length of a trip"
@@ -138,6 +138,8 @@ Starting again is easy, and often enough. But every time it throws everything aw
 
 The second remedy: to get out of a pit you have to climb a little. So now and then a move that lengthens the trip is accepted too. Not always, and not all of them alike. A number decides, the <Term id="temperatura">temperature</Term> T.
 
+Take a worsening of 100 km. At T = 50 it is accepted 14 times out of 100, at T = 100 37 times, at T = 500 82 times.
+
 <Formula
   name="Probability of accepting a worse solution"
   words="Divide the worsening by the temperature. Then raise e to that number, with a minus in front."
@@ -167,10 +169,10 @@ Find a temperature at which a worsening of 100 km is accepted about one time in 
 
 ## Cooling slowly
 
-You start hot and cool a little at a time. At first the search wanders everywhere, at the end it accepts only the moves that shorten the trip. This is <Term id="ricottura-simulata">simulated annealing</Term>. The name comes from metals: when they are heated and then cooled slowly, their atoms settle in order.
+You start hot and cool a little at a time. At first the search wanders everywhere, at the end it accepts almost only the moves that shorten the trip. This is <Term id="ricottura-simulata">simulated annealing</Term>. The name comes from metals: when they are heated and then cooled slowly, their atoms settle in order.
 
 <Formula
-  name="Cooling by equal steps"
+  name="Cooling by a constant factor"
   words="The temperature starts at the initial one and ends at the final one. At every try it is multiplied by the same number, a little smaller than 1."
   legend={[
     { symbol: "T", sign: "T sub k", text: "the temperature after k tries" },
@@ -217,7 +219,7 @@ Switch to 110 cities, the capitals of regions and provinces. Bring the trip unde
 
 <Deepen title="A guarantee nobody can use">
 
-In 1988 Bruce Hajek proved when annealing is sure to get to the best. The temperature has to go down extremely slowly, for example as c/ln(k + 1), where k counts the tries. And c must be at least the depth of the deepest wrong pit: how far you have to climb, at the least, to get out of it towards something better. Then, going on without end, the probability of being on a shortest trip tends to 1.
+In 1988 Bruce Hajek proved when annealing, going on without end, tends to the best. The temperature has to go down extremely slowly, for example as c/ln(k + 1), where k counts the tries. And c must be at least the depth of the deepest wrong pit: how far you have to climb, at the least, to get out of it towards something better. Then the probability of being on a shortest trip tends to 1.
 
 Let us do the sum. Suppose that pit is 200 km deep. To get down to temperature 5 you need ln(k + 1) = 200/5 = 40, that is k = e⁴⁰, about 235 million billion tries. There are 61 million billion possible trips: looking at them all is quicker. In practice one cools much faster, and the guarantee is lost.
 
@@ -227,7 +229,7 @@ Let us do the sum. Suppose that pit is 200 km deep. To get down to temperature 5
 
 So far there was a single solution. A <Term id="algoritmo-genetico">genetic algorithm</Term> keeps many, the <Term id="popolazione">population</Term>, and borrows its words from evolution. Every solution is a string, that is, a row of numbers, and has a cost: the lower, the better. To go from one generation to the next:
 
-1. <Term id="selezione">Selection</Term>: two strings are drawn at random, and the one that costs less becomes a parent. The same for the second parent.
+1. <Term id="selezione">Selection</Term>: two strings are drawn at random, and the one that costs less becomes a parent. The same for the second parent: the same string may come out again.
 2. <Term id="incrocio">Crossover</Term>: the child takes its beginning from the first parent and its end from the second.
 3. <Term id="mutazione">Mutation</Term>: sometimes a small piece of the child changes at random.
 
@@ -266,7 +268,7 @@ The next lines know nothing about queens. They are given four functions from out
 
 ## Crossing two trips
 
-With cities, plain crossover breaks. If you join the beginning of one trip and the end of another, a city may come twice and another may be missing. Lawrence Davis described a remedy in 1985: keep the beginning of the first, then add the missing cities in the order the second visits them.
+With cities, plain crossover breaks. If you join the beginning of one trip and the end of another, a city may come twice and another may be missing. Lawrence Davis described a remedy in 1985, for the order in which to pack rectangles into a box. It works for trips too: keep the beginning of the first, then add the missing cities in the order the second visits them.
 
 <Demo id="incrocio" title="Two parents, two ways of crossing them" manual>
 The letters are eight cities. Move the cut and compare the two children. The filled boxes come from the second parent, a dashed edge marks the repeated cities.
@@ -287,14 +289,16 @@ Find the cut where plain crossover gives a valid trip too.
 Three methods, the same number of tries. We chose the settings beforehand, on other draws: annealing goes from 100 to 5, the population is 20 trips, and 30% of the children have a stretch turned round.
 
 <Demo id="gara" title="Who finds the shortest trip" manual>
-Each row is a method, each column says how many draws ended at that distance from the shortest trip. Further left is better. Change cities and tries.
+Each row is a method, each column says how many draws ended at that distance from the shortest trip. Further left is better: the first column holds all those within 1%. Change cities and tries.
 </Demo>
 
 With 20 cities the simplest method wins. In 2000 tries repeated descents find the shortest trip 122 times out of 200, annealing 96, the genetic algorithm 1. With 10,000 tries it is 200, 166 and 74.
 
-With 110 cities the first two change places. In a million tries nobody finds the shortest trip, 5841 km. But in 30 draws annealing always ends between 5848 and 5923 km, the descents between 5921 and 6084. The genetic algorithm goes from 5921 to 6610.
+With 110 cities the first two change places. In 30 draws of a million tries nobody finds the shortest trip, 5841 km. Annealing ends between 5848 and 5923 km, the descents between 5921 and 6084. The genetic algorithm goes from 5921 to 6610.
 
-The genetic algorithm comes last three times out of three. And each of its tries costs more: it adds up all the roads of the child, while the other two look at four. This is the result of one problem, with one kind of crossover, and it does not hold for all the others: <LessonTitle id="nessun-metodo-vince-sempre" />. A genetic algorithm is more useful when there is no move that can be judged quickly, and every solution has to be tested whole. In 2006 NASA put into orbit [an antenna](https://ntrs.nasa.gov/citations/20060024675) found by an evolutionary algorithm, a relative of this one, which evolved shapes of bent wire.
+The genetic algorithm comes last three times out of three, with these settings and this crossover. And counting tries favours it: one of its tries adds up all the roads of the child, the others look at four.
+
+It does not mean that crossing is useless. In 2013 [Yuichi Nagata and Shigenobu Kobayashi](https://doi.org/10.1287/ijoc.1120.0506) joined a crossover made for trips and a local search: on trips of up to 200,000 cities their genetic algorithm beat the best approximate methods of the time. And on other problems the order may change: <LessonTitle id="nessun-metodo-vince-sempre" />. In 2006 NASA put into orbit [an antenna](https://ntrs.nasa.gov/citations/20060024675) found by an evolutionary algorithm, a relative of this one, which evolved shapes of bent wire.
 
 ## Exercises
 
@@ -332,8 +336,8 @@ A genetic algorithm looks for a school timetable without clashes. After an hour 
 | --- | --- |
 | Assumptions | Every solution has a cost, and similar solutions have similar costs. Otherwise looking nearby does not help |
 | Goal | The lowest cost that can be found in the time given |
-| Time | You decide it: it is the number of tries. A try costs four distances in the descent and in annealing, n in the genetic algorithm, where n is the number of cities. To know that a descent has stopped takes n × (n − 3)/2 tries, that is <Concept id="notazione-o">O</Concept>(n²): 170 with 20 cities, 5885 with 110 |
-| Memory | A single trip, O(n): 20 numbers. The genetic algorithm keeps as many as there are in the population: 20 × 20 = 400 numbers |
+| Time | You decide it: it is the number of tries. A try costs four distances in the descent and in annealing, n in the genetic algorithm, where n is the number of cities. Making the move, when accepted, costs n: the trip is copied. The crossover as written here costs n². To know that a descent has stopped takes n × (n − 3)/2 tries, that is <Concept id="notazione-o">O</Concept>(n²): 170 with 20 cities, 5885 with 110 |
+| Memory | For all of them the table of distances, n × n numbers: 400 with 20 cities, 12,100 with 110. On top of that a single trip, O(n), that is 20 numbers. The genetic algorithm keeps as many as there are in the population: 20 × 20 = 400 numbers. Our code also keeps the list of moves: 170, or 5885 |
 | Guarantees | The descent stops in a local minimum, and does not know whether it is the best. Annealing and the genetic algorithm, in a given time, do not guarantee even that |
 | Hyperparameters | The moves. For annealing the two temperatures and the number of tries. For the genetic algorithm the population, the crossover, the mutation and when to stop |
 
@@ -341,7 +345,7 @@ A genetic algorithm looks for a school timetable without clashes. After an hour 
 
 - It is enough to be able to work out a cost and make a small change. The problem can be almost anything.
 - There is always a solution: you can stop when you like and keep the best found so far.
-- They take little memory: the descent and annealing keep a single trip, not a table of millions of boxes.
+- They take little memory: the descent and annealing keep a single trip, besides the distances, not a table of millions of boxes.
 
 </Fragment>
 <Fragment slot="against">
@@ -367,7 +371,7 @@ A genetic algorithm looks for a school timetable without clashes. After an hour 
 
 <Library name="A Method for Solving Traveling-Salesman Problems" url="https://doi.org/10.1287/opre.6.6.791" kind="founding" task="Improving a trip by turning a stretch round. G. A. Croes, 1958.">
 
-The moves that shorten the trip are made as long as there are any. Then the paper looks for a way to get to the best trip of all.
+The moves that shorten the trip are made as long as there are any. Then the paper looks for a way to get to the best trip of all. It started from the trips of Merrill Flood, who in 1956 was already correcting [one pair of roads at a time](https://www.math.uwaterloo.ca/tsp/methods/papers/lk_report.pdf).
 
 </Library>
 
@@ -379,13 +383,13 @@ It uses it to lay out the circuits of a computer and for the travelling salesman
 
 <Library name="Adaptation in Natural and Artificial Systems" url="https://doi.org/10.7551/mitpress/1090.001.0001" kind="founding" task="The book the field of genetic algorithms grew from. John Holland, 1975.">
 
-Evolution had already been simulated on a computer, for instance by Alex Fraser in 1957, to study genetics. Holland puts it forward as a general way of adapting to a problem.
+Evolution had already been simulated on a computer, for instance by Alex Fraser in 1957, to study genetics. Holland turns it into a mathematical model of adaptation, to be used in economics, game theory and artificial intelligence too.
 
 </Library>
 
 <Library name="OR-Tools" url="https://developers.google.com/optimization/routing" kind="today" status="active" version="9.15" task="Delivery rounds, timetables and other problems of choice. Free, by Google.">
 
-For rounds it uses local search, with many different moves. [The guide](https://developers.google.com/optimization/routing/routing_options) generally recommends guided search: when it gets stuck, it charges more for the roads that keep coming back, and goes on from there.
+For rounds it uses local search, with many different moves. [The guide](https://developers.google.com/optimization/routing/routing_options) generally recommends guided search: when it gets stuck, it charges more for some roads of that trip, starting with the longest, and goes on from there.
 
 </Library>
 
@@ -431,7 +435,7 @@ while not trip.IsEnd(i):
 print(" ".join(order))
 ```
 
-The code does not run here. We ran it on 25 December 2026 with OR-Tools 9.15 and Python 3.13. The descent stops at 3535 km, annealing at 3520, and guided search finds the trip of 3444. On another computer the first two numbers may change, because the limit is in seconds.
+The code does not run here. We ran it on 25 December 2026 with OR-Tools 9.15 and Python 3.13. The descent stops by itself at 3535 km, after a few thousandths of a second. Annealing gets to 3520, and guided search finds the trip of 3444. We also tried eight seconds: the numbers are the same. With another version of the library they may change.
 
 </InPractice>
 

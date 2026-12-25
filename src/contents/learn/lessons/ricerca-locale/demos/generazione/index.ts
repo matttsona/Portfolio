@@ -11,13 +11,13 @@ export default defineDemo({
     it: {
       board: "La scacchiera di {genes}", seed: "Sorteggio", child: "Figlio", hits: "attacchi", hitsOne: "attacco",
       start: "Otto stringhe a sorte. La migliore, {genes}, ha {cost}: è sulla scacchiera, e passa così com’è alla generazione dopo.",
-      made: "Figlio {number}: {cut} da {a}, le altre da {b}.", cutOne: "la prima cifra", cut: "le prime {n} cifre", same: "Nessuna mutazione.", mutated: "Mutazione: la cifra {spot} diventa {digit}.", again: "Mutazione a vuoto: alla cifra {spot} esce di nuovo {digit}.", cost: "Ha {cost}.",
+      made: "Figlio {number}: {cut} dalla stringa {a}, le altre dalla stringa {b}.", cutOne: "la prima cifra", cut: "le prime {n} cifre", same: "Nessuna mutazione.", mutated: "Mutazione: la cifra {spot} diventa {digit}.", again: "Mutazione a vuoto: alla cifra {spot} esce di nuovo {digit}.", cost: "Ha {cost}.",
       generation: "Generazione {n}. La migliore è {genes}, con {cost}. Stringhe diverse: {kinds} su {all}.", solved: "Nessuna regina ne attacca un’altra: problema risolto.", tired: "Ci fermiamo qui, senza soluzione.",
     },
     en: {
       board: "The board of {genes}", seed: "Draw", child: "Child", hits: "attacks", hitsOne: "attack",
       start: "Eight strings at random. The best, {genes}, has {cost}: it is on the board, and passes as it is to the next generation.",
-      made: "Child {number}: {cut} from {a}, the others from {b}.", cutOne: "the first digit", cut: "the first {n} digits", same: "No mutation.", mutated: "Mutation: digit {spot} becomes {digit}.", again: "An idle mutation: digit {spot} comes out as {digit} again.", cost: "It has {cost}.",
+      made: "Child {number}: {cut} from string {a}, the others from string {b}.", cutOne: "the first digit", cut: "the first {n} digits", same: "No mutation.", mutated: "Mutation: digit {spot} becomes {digit}.", again: "An idle mutation: digit {spot} comes out as {digit} again.", cost: "It has {cost}.",
       generation: "Generation {n}. The best is {genes}, with {cost}. Different strings: {kinds} out of {all}.", solved: "No queen attacks another: problem solved.", tired: "We stop here, without a solution.",
     },
   },
