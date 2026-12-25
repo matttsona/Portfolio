@@ -1,0 +1,15 @@
+{
+  "source": "https://matttsona.vercel.app/learn/ai/ai-simbolica/problemi-con-vincoli",
+  "note": "Inventata per questa lezione: tre classi, cinque materie con un insegnante ciascuna, cinque giorni di tre ore. Scienze e tecnologia si fanno nello stesso laboratorio.",
+  "licence": "CC0",
+  "classes": 3,
+  "days": 5,
+  "hours": 3,
+  "subjects": [
+    { "id": "italian", "hours": 4 },
+    { "id": "maths", "hours": 4 },
+    { "id": "science", "hours": 2, "room": "laboratory" },
+    { "id": "technology", "hours": 2, "room": "laboratory" },
+    { "id": "english", "hours": 3 }
+  ]
+}

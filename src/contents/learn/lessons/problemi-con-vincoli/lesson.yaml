@@ -4,7 +4,9 @@ title:
 summary:
   it: "Riempire tutte le caselle rispettando tutte le regole, senza provare ogni combinazione."
   en: "Filling all the boxes while respecting all the rules, without trying every combination."
-status: planned
+status: published
+version: 1
+minutes: 40
 explains:
   - problema-con-vincoli
   - vincolo
@@ -12,3 +14,91 @@ explains:
   - propagazione-dei-vincoli
 needs:
   - ricerca
+evolvesFrom: ricerca
+sources:
+  - title: "Networks of constraints: Fundamental properties and applications to picture processing (Montanari, 1974)"
+    url: https://doi.org/10.1016/0020-0255(74)90008-5
+    kind: paper
+    checked: 2026-12-25
+  - title: "Consistency in Networks of Relations (Mackworth, 1977)"
+    url: https://www.cs.ubc.ca/~mack/Publications/AI77.pdf
+    kind: paper
+    checked: 2026-12-25
+  - title: "The complexity of some polynomial network consistency algorithms (Mackworth, Freuder, 1985)"
+    url: https://doi.org/10.1016/0004-3702(85)90041-4
+    kind: paper
+    checked: 2026-12-25
+  - title: "The complexity of some polynomial network consistency algorithms: the report of 1982, open to all"
+    url: https://www.cs.ubc.ca/sites/default/files/tr/1982/TR-82-06.pdf
+    kind: paper
+    checked: 2026-12-25
+  - title: "Generating Semantic Descriptions From Drawings of Scenes With Shadows (Waltz, 1972)"
+    url: https://dspace.mit.edu/handle/1721.1/6911
+    kind: paper
+    checked: 2026-12-25
+  - title: "Increasing Tree Search Efficiency for Constraint Satisfaction Problems (Haralick, Elliott, 1980)"
+    url: https://haralick.org/journals/haralick_elliot.pdf
+    kind: paper
+    checked: 2026-12-25
+  - title: "Backtrack Programming (Golomb, Baumert, 1965)"
+    url: https://doi.org/10.1145/321296.321300
+    kind: paper
+    checked: 2026-12-25
+  - title: "Backtracking Search Algorithms (van Beek, 2006): who proposed what"
+    url: https://cs.uwaterloo.ca/~vanbeek/Publications/survey06.pdf
+    kind: paper
+    checked: 2026-12-25
+  - title: "A filtering algorithm for constraints of difference in CSPs (Régin, 1994)"
+    url: https://cdn.aaai.org/AAAI/1994/AAAI94-055.pdf
+    kind: paper
+    checked: 2026-12-25
+  - title: "Boosting Combinatorial Search Through Randomization (Gomes, Selman, Kautz, 1998)"
+    url: https://cdn.aaai.org/AAAI/1998/AAAI98-061.pdf
+    kind: paper
+    checked: 2026-12-25
+  - title: "Optimal Speedup of Las Vegas Algorithms (Luby, Sinclair, Zuckerman, 1993)"
+    url: https://doi.org/10.1016/0020-0190(93)90029-9
+    kind: paper
+    checked: 2026-12-25
+  - title: "Where the Really Hard Problems Are (Cheeseman, Kanefsky, Taylor, 1991)"
+    url: https://www.ijcai.org/Proceedings/91-1/Papers/052.pdf
+    kind: paper
+    checked: 2026-12-25
+  - title: "There Is No 16-Clue Sudoku (McGuire, Tugemann, Civario)"
+    url: https://arxiv.org/abs/1201.0749
+    kind: paper
+    checked: 2026-12-25
+  - title: "Every planar map is four colorable (Appel, Haken, 1976)"
+    url: https://doi.org/10.1090/S0002-9904-1976-14122-5
+    kind: paper
+    checked: 2026-12-25
+  - title: "Confini delle regioni al 1º gennaio 2026 (ISTAT), via openpolis/geojson-italy, CC BY 4.0"
+    url: https://github.com/openpolis/geojson-italy
+    kind: dataset
+    lang: it
+    checked: 2026-12-25
+  - title: "How many atoms are there in the world? (Jefferson Lab)"
+    url: https://web.archive.org/web/20250102230616/https://education.jlab.org/qa/mathatom_05.html
+    kind: docs
+    checked: 2026-12-25
+  - title: "CP-SAT Solver, OR-Tools documentation"
+    url: https://developers.google.com/optimization/cp/cp_solver
+    kind: docs
+    checked: 2026-12-25
+  - title: "The CP-SAT-LP Solver (Perron, Didier, Gay, 2023)"
+    url: https://doi.org/10.4230/LIPIcs.CP.2023.3
+    kind: paper
+    checked: 2026-12-25
+  - title: "MiniZinc"
+    url: https://www.minizinc.org/
+    kind: docs
+    checked: 2026-12-25
+  - title: "Railway timetables with constraints (ERCIM News 20, 1995)"
+    url: https://ercim.eu/publication/Ercim_News/enw20/railroad.html
+    kind: docs
+    checked: 2026-12-25
+  - title: "Real-world university course timetabling at the International Timetabling Competition 2019 (Müller, Rudová, Müllerová)"
+    url: https://doi.org/10.1007/s10951-023-00801-w
+    kind: paper
+    checked: 2026-12-25
+checked: 2026-12-25
