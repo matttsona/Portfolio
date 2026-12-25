@@ -82,12 +82,17 @@ export interface Answer {
   /** False: it gave up, so "no solution" is not proved. */
   over: boolean;
 }
-/** After `first` attempts without an answer it starts again with the values in another order, and twice the patience. */
-export function insist(problem: Problem, first = 100, most = 30_000, seed = 1): Answer {
+/** How patient to be at each start: 1, 1, 2, 1, 1, 2, 4… Many short ones, a long one now and then (Luby, Sinclair and Zuckerman, 1993). */
+export function patience(start: number): number {
+  const block = 2 ** Math.floor(Math.log2(start + 1));
+  return block === start + 1 ? block / 2 : patience(start + 1 - block);
+}
+/** After `first` attempts without an answer it starts again with the values in another order; `patience` says for how long. */
+export function insist(problem: Problem, first = 100, most = 10_000, seed = 1): Answer {
   const next = random(seed);
   let attempts = 0, domains = problem.domains;
-  for (let patience = first; ; patience *= 2) {
-    const { solution, attempts: spent, over } = run({ ...problem, domains }, undefined, patience);
+  for (let start = 1; ; start++) {
+    const { solution, attempts: spent, over } = run({ ...problem, domains }, undefined, Math.min(first * patience(start), most - attempts));
     attempts += spent;
     if (over || attempts >= most) return { solution, attempts, over };
     domains = problem.domains.map((values) => shuffled(values, next));

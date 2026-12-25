@@ -17,11 +17,13 @@ interface State {
   at: number;
   /** The attempts of the machine, if it is the one that has coloured; 0 is "by hand". */
   attempts: number;
+  /** The machine has coloured something since the last "Clear": the exercise is not the reader's own work. */
+  helped: boolean;
 }
 const clashes = (fills: readonly number[]) => ITALY.borders.filter(([a, b]) => fills[a] > 0 && fills[a] === fills[b]);
 
 export default defineDemo({
-  initial: { colours: "4", paint: "1", fills: NOTHING, at: 0, attempts: 0 } as State,
+  initial: { colours: "4", paint: "1", fills: NOTHING, at: 0, attempts: 0, helped: false } as State,
   text: {
     it: {
       map: "Le venti regioni d’Italia", many: "Quanti retini", paint: "Retino", pattern: "Retino {n}", region: "Regione", fill: "Colora", clear: "Cancella", machine: "Fai tu",
@@ -70,9 +72,9 @@ export default defineDemo({
     acts.append(
       createButton(context, t("machine"), () => {
         const { solution, attempts } = run(colouring(+store.get().colours));
-        store.set({ fills: solution ?? NOTHING, attempts });
+        store.set({ fills: solution ?? NOTHING, attempts, helped: solution !== null });
       }),
-      createButton(context, t("clear"), () => store.set({ fills: NOTHING, attempts: 0 })),
+      createButton(context, t("clear"), () => store.set({ fills: NOTHING, attempts: 0, helped: false })),
     );
     side.append(many.element, paint.element, acts);
     desk.append(picture, side);
@@ -106,7 +108,7 @@ export default defineDemo({
     if (!fills[at]) return t("erased", here);
     return bad.length ? t("bad", { ...here, a: names[bad[0][0]], b: names[bad[0][1]] }) : t("fine", here);
   },
-  goals: { four: ({ fills, attempts }) => !attempts && !fills.includes(0) && !clashes(fills).length },
+  goals: { four: ({ fills, helped }) => !helped && !fills.includes(0) && !clashes(fills).length },
 });
 
 function namesIn(locale: string): string[] {

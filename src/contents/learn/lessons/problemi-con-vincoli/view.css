@@ -428,8 +428,20 @@
   }
   .demo .map-picture {
     flex: none;
-    width: 100%;
-    max-width: 13rem;
+    align-self: center;
+    width: 9.5rem;
+  }
+  .demo .map-side {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.5rem 0.75rem;
+  }
+  .demo[data-demo] .stage[data-demo-stage] .map-side .demo-choice {
+    margin: 0;
+  }
+  .demo .stage .map-side .box-row {
+    grid-column: 1 / -1;
+    margin-top: 0;
   }
   .demo[data-demo] .stage[data-demo-stage] .nine-side legend {
     min-width: 5.5rem;

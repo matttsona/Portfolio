@@ -17,21 +17,13 @@ Riempi tutte le caselle.
   <p slot="explain">La prima riga è 4, 1, 3, 2. Si può fare senza cancellare mai: basta scegliere ogni volta una casella a cui resta un numero solo. In riga 2, colonna 4, per esempio, può andare solo il 4.</p>
 </Exercise>
 
-<Exercise id="domain" kind="number" answer={2}>
-Ricomincia. Quanti numeri può prendere, all’inizio, la casella in riga 1, colonna 2?
-
-  <p slot="explain">Due: 1 e 3. Il 2 e il 4 sono già nella sua colonna.</p>
-</Exercise>
-
-Hai già usato l’idea della lezione: non hai provato i numeri a caso, hai guardato prima quali erano ancora possibili.
-
 ## Caselle, valori, regole
 
 Per descrivere il sudoku bastano tre cose:
 
 - le caselle da riempire;
 - per ogni casella, i valori che può ancora prendere. È il suo <Term id="dominio">dominio</Term>. All’inizio, per una casella vuota, è 1, 2, 3, 4; per un indizio è quel numero solo;
-- le regole che dicono quali valori possono stare insieme. Ognuna si chiama <Term id="vincolo">vincolo</Term>. Qui ce n’è una: due caselle vicine, cioè nella stessa riga, colonna o quadrato, hanno numeri diversi.
+- le regole che dicono quali valori possono stare insieme. Una regola fra certe caselle si chiama <Term id="vincolo">vincolo</Term>. Qui la regola è una sola, e dà un vincolo per ogni coppia di caselle vicine, cioè nella stessa riga, colonna o quadrato: hanno numeri diversi.
 
 Trovare un valore per ogni casella, in modo che tutti i vincoli siano rispettati insieme, è un <Term id="problema-con-vincoli">problema con vincoli</Term>. La forma è la stessa per problemi che non si somigliano. Prendi una carta dell’Italia: vuoi colorare le regioni in modo che due che si toccano abbiano colori diversi. Le caselle sono le regioni, i valori sono i colori, e c’è un vincolo per ogni confine.
 
@@ -40,7 +32,7 @@ Al posto dei colori usiamo quattro retini, cioè motivi in bianco e nero. Scegli
 </Demo>
 
 <Exercise id="four" kind="goal" demo="italia" goal="four">
-Colora tu tutte le regioni, senza conflitti.
+Colora tu tutte le regioni, senza conflitti. Se hai usato «Fai tu», prima cancella.
 
   <p slot="explain">Sicilia e Sardegna non confinano con nessuno e prendono qualunque retino. Conviene cominciare dal centro, dove le regioni si toccano di più, e lasciare i bordi per ultimi.</p>
 </Exercise>
@@ -60,7 +52,7 @@ Perché tre retini non bastano?
   <p slot="explain">Toscana, Umbria, Marche e Lazio si toccano tutte, a due a due: servono quattro retini solo per loro. In Italia è l’unico gruppo così.</p>
 </Exercise>
 
-Per le mappe disegnate su un foglio, con ogni paese tutto d’un pezzo, quattro colori bastano sempre. Lo dimostrarono Kenneth Appel e Wolfgang Haken nel 1976, facendo controllare una lunga lista di casi a un computer. I confini della nostra carta sono dell’ISTAT, al 1º gennaio 2026, con licenza CC BY 4.0, semplificati da noi.
+Per le mappe disegnate su un foglio, con ogni paese tutto d’un pezzo, quattro colori bastano sempre, se «toccarsi» vuol dire avere un tratto di confine, non un punto solo. Lo dimostrarono Kenneth Appel e Wolfgang Haken nel 1976, facendo controllare una lunga lista di casi a un computer. I confini della nostra carta sono dell’ISTAT, al 1º gennaio 2026, con licenza CC BY 4.0, semplificati da noi.
 
 In TypeScript un problema con vincoli è proprio questo: tre cose.
 
@@ -84,7 +76,7 @@ Quanti sono i modi di riempire tutto, giusti e sbagliati?
   <math display="block"><mi data-symbol="ways">N</mi><mo>=</mo><msup><mi data-symbol="values">d</mi><mi data-symbol="boxes">n</mi></msup></math>
 </Formula>
 
-Per l’Italia con quattro retini d = 4 e n = 20: circa 1.100 miliardi. Per il sudoku con 57 caselle vuote, 9⁵⁷ è circa 2,5 × 10⁵⁴, un numero di 55 cifre. Gli atomi della Terra sono circa 1,3 × 10⁵⁰, quasi ventimila volte meno.
+Per l’Italia con quattro retini d = 4 e n = 20: circa 1.100 miliardi. Per il sudoku con 57 caselle vuote, 9⁵⁷ è circa 2,5 × 10⁵⁴. Gli atomi della Terra sono circa 1,3 × 10⁵⁰, quasi ventimila volte meno.
 
 <Exercise id="count" kind="number" answer={81}>
 Quattro caselle, tre valori ciascuna. Quanti riempimenti ci sono?
@@ -100,19 +92,19 @@ Il primo miglioramento è controllare subito. Si riempie una casella alla volta,
 Le caselle si riempiono da sinistra a destra, dall’alto in basso. Nell’albero ogni riga è una strada: comincia dove si stacca dalla precedente, e la ✗ segna dove si chiude.
 </Demo>
 
-Bastano 29 tentativi per 12 caselle: molto meno dei 4¹² = 16.777.216 riempimenti possibili. Ma guarda dove si spendono. Nella prima casella va il 4. La macchina prova prima 1 e poi 3, e in quelle due strade sbagliate, con le loro diramazioni, spreca 16 tentativi. L’errore è nella prima casella, e lei se ne accorge sempre alla stessa: riga 2, colonna 4, cinque caselle più avanti.
+Bastano 29 tentativi per 12 caselle: molto meno dei 4¹² = 16.777.216 riempimenti possibili. Ma nella prima casella va il 4. La macchina prova prima 1 e poi 3, e in quelle due strade sbagliate, con le loro diramazioni, spreca 16 tentativi. L’errore è nella prima casella, e la macchina se ne accorge sempre alla stessa: riga 2, colonna 4, cinque caselle più avanti.
 
-L’albero dei tentativi è un <Concept id="albero-di-ricerca">albero di ricerca</Concept>. In fondo a ogni strada chiusa c’era un avviso che si poteva leggere prima.
+L’albero dei tentativi è un <Concept id="albero-di-ricerca">albero di ricerca</Concept>. Molte di quelle strade si potevano chiudere prima.
 
 ## Togliere prima di provare
 
-Ecco l’avviso. Quando una casella ha un valore solo, le sue vicine non possono più averlo: lo si toglie dai loro domini. Se così a una vicina resta un valore solo, anche lei lo toglie alle sue. Si va avanti finché qualcosa cambia. Si chiama <Term id="propagazione-dei-vincoli">propagazione dei vincoli</Term>.
+Quando una casella ha un valore solo, le sue vicine non possono più averlo: lo si toglie dai loro domini. Se così a una vicina resta un valore solo, anche lei lo toglie alle sue. Si va avanti finché qualcosa cambia. Si chiama <Term id="propagazione-dei-vincoli">propagazione dei vincoli</Term>.
 
 <Demo id="togli" title="Una casella toglie, le altre si accorciano">
-I numeri piccoli sono i valori che ogni casella può ancora prendere. Quelli in grigio sono appena stati tolti dalla casella evidenziata. Poi prova un numero sbagliato nella prima casella: 1 oppure 3.
+I numeri piccoli sono i valori che ogni casella può ancora prendere. Quelli in grigio sono appena stati tolti dalla casella evidenziata. Le caselle che non tolgono niente non si vedono. Poi prova un numero sbagliato nella prima casella: 1 oppure 3.
 </Demo>
 
-Dagli indizi soli si parte con 52 valori e si arriva a 16, uno per casella. Il sudoku è risolto senza provare niente. Con un 1 o un 3 nella prima casella, dopo sette caselle guardate ne resta una senza valori. Prima servivano otto tentativi per scartare ognuno dei due.
+Dagli indizi soli si parte con 52 valori e si arriva a 16, uno per casella. Il sudoku è risolto senza provare niente. Con un 1 o un 3 nella prima casella, quando sette caselle hanno tolto qualcosa alle vicine, ne resta una senza valori. Prima servivano otto tentativi per scartare ognuno dei due.
 
 <Formula
   name="Valori che restano"
@@ -133,7 +125,7 @@ La freccia ← vuol dire «diventa», le graffe «l’insieme dei», i due punti
 <Exercise id="chain" kind="number" answer={6}>
 Tre caselle A, B e C, con valori da 1 a 3. Le regole: A minore di B, B minore di C. Quanti valori si tolgono in tutto?
 
-  <p slot="explain">Sei. A perde il 3, C perde l’1, B perde tutti e due. B ora è 2: allora A perde anche il 2, e pure C. Restano 1, 2, 3, uno per casella.</p>
+  <p slot="explain">Sei. A perde il 3, C perde l’1, B perde tutti e due. B ora è 2: allora A perde anche il 2, e pure C.</p>
 </Exercise>
 
 Ecco gli indizi del sudoku piccolo, casella per casella, con 0 per le vuote, e la funzione che toglie.
@@ -146,12 +138,12 @@ Ecco gli indizi del sudoku piccolo, casella per casella, con 0 per le vuote, e l
 <CodePanel demo="togli" title="Togliere i valori impossibili" source={model} region="remove" symbols={{ kept: "domain", value: "value", its: "value", some: "some", agree: "rule" }} />
 
 - `list` è la lista delle caselle cambiate, le cui vicine sono da ricontrollare. `shift` prende la prima.
-- `filter` tiene i valori che passano la prova, `some` è vero se ne esiste almeno uno: sono la formula, parola per parola.
+- `filter` tiene i valori che passano la prova, `some` è vero se ne esiste almeno uno: sono la formula, parola per parola. `other` è la casella i, `box` la vicina j.
 - Se a una vicina cambia il dominio, anche lei va in lista, con `push`. Quando la lista è vuota non c’è altro da togliere.
 - `return null` vuol dire: una casella è rimasta senza valori, strada chiusa.
 - Con `chain` falso si guardano solo le vicine dirette, come nella demo di prima. `see` racconta alla figura che cosa succede.
 
-È una versione dell’algoritmo che Alan Mackworth chiamò AC-3 nel 1977. L’idea è più vecchia: nel 1972 David Waltz la usò per capire disegni di solidi fatti a linee, con le ombre, e nel 1974 Ugo Montanari ne scrisse la teoria.
+È una versione dell’algoritmo che Alan Mackworth chiamò AC-3 nel 1977. L’idea è più vecchia: nel 1972 David Waltz la usò per capire disegni di solidi fatti a linee, e nel 1974 Ugo Montanari diede una forma matematica alle reti di vincoli.
 
 Togli un indizio dalla lista, scrivendo 0 al posto del 3. La propagazione si ferma prima, con più valori in alcune caselle. Da lì bisogna provare.
 
@@ -172,7 +164,7 @@ La propagazione è finita, e ogni casella ha ancora almeno due valori. C’è un
 
 Un valore x si toglie dalla casella i solo se nessun valore rimasto nella j va d’accordo con lui. In una soluzione la j ha un valore, e quello va d’accordo. Quindi, finché dai domini non è uscito nessun valore di una soluzione, x non può essere il primo a uscirne. All’inizio ci sono tutti: ci restano. Per lo stesso motivo l’ordine non conta: quello che rimane alla fine è sempre uguale, a meno che una casella si svuoti.
 
-Il costo. Sia c il numero delle coppie di caselle legate da un vincolo. Una casella torna nella lista solo se ha perso un valore: dopo l’inizio, al massimo d volte. Ogni volta si ricontrollano le sue vicine, confrontando al massimo d × d coppie di valori. Ogni vincolo unisce due caselle, quindi in tutto si arriva a 2 × c × (d + 1) × d² confronti: cresce come c × d³. Il conto è di Mackworth e di Eugene Freuder, 1985.
+Il costo. Sia c il numero delle coppie di caselle legate da un vincolo. Una casella torna nella lista solo se ha perso un valore: dopo l’inizio, al massimo d volte. Ogni volta si ricontrollano le sue vicine, confrontando al massimo d × d coppie di valori. Ogni vincolo unisce due caselle, quindi in tutto si arriva a 2 × c × (d + 1) × d² confronti: cresce come c × d³. Il risultato, c × d³, è di Mackworth e di Eugene Freuder, 1985; il conto qui è per il nostro codice.
 
 </Deepen>
 
@@ -180,13 +172,13 @@ Il costo. Sia c il numero delle coppie di caselle legate da un vincolo. Una case
 
 In una riga due caselle hanno tutte e due solo 1 e 2. Chi gioca a sudoku lo sa: 1 e 2 sono presi, e le altre caselle della riga li perdono. La nostra funzione no, perché guarda due caselle alla volta, e «diversi» toglie qualcosa solo quando in una resta un valore.
 
-Il rimedio è un vincolo solo per tutta la riga: «tutti diversi». Nel 1994 Jean-Charles Régin trovò un modo efficiente di togliere tutti i valori che quella regola rende impossibili. I risolutori di oggi hanno vincoli di questo tipo già pronti.
+Il rimedio è un vincolo solo per tutta la riga: «tutti diversi». Nel 1994 Jean-Charles Régin trovò un modo efficiente di togliere tutti i valori che quella regola rende impossibili.
 
 </Deepen>
 
 ## Quale casella per prima
 
-Quando la propagazione si ferma si prova un valore, e si propaga di nuovo. Ma in quale casella? Vanno riempite tutte, quindi l’ordine è libero. Una regola buona: quella con meno valori rimasti.
+Quando la propagazione si ferma si prova un valore, e si propaga di nuovo. Ma in quale casella? Vanno riempite tutte, quindi l’ordine è libero.
 
 <Exercise
   id="first" kind="choice"
@@ -198,10 +190,10 @@ Quando la propagazione si ferma si prova un valore, e si propaga di nuovo. Ma in
 >
 Restano tre caselle, con 5, 2 e 3 valori. Da quale cominci?
 
-  <p slot="explain">Con due valori, a caso indovini una volta su due, e se la strada è sbagliata lo scopri con due prove. Una casella con un valore solo sarebbe ancora meglio: non c’è da scegliere.</p>
+  <p slot="explain">Con due valori, a caso indovini una volta su due, e se la strada è sbagliata lo scopri chiudendo due rami.</p>
 </Exercise>
 
-È un’<Concept id="euristica">euristica</Concept>: di solito aiuta, non sempre. La proposero Solomon Golomb e Leonard Baumert nel 1965. Robert Haralick e Gordon Elliott, nel 1980, la spiegarono così: per riuscire, prova prima dove è più probabile fallire.
+La regola è: prima la casella con meno valori. Se la strada è sbagliata, bisogna chiudere un ramo per ogni valore di quella casella: due rami si chiudono prima di cinque. È un’<Concept id="euristica">euristica</Concept>: di solito aiuta, non sempre. La proposero Solomon Golomb e Leonard Baumert nel 1965. Robert Haralick e Gordon Elliott, nel 1980, la spiegarono così: per riuscire, prova prima dove è più probabile fallire.
 
 Il risolutore intero sta in poche righe.
 
@@ -221,10 +213,10 @@ I numeri in neretto sono gli indizi, gli altri li trova la macchina. Prova i qua
 <Exercise id="fast" kind="goal" demo="nove" goal="fast">
 Risolvi quello difficile con meno di 200 tentativi.
 
-  <p slot="explain">Servono tutte e due le idee: 131 tentativi. In ordine e senza catena sono 276.363. La sola catena ne fa 512, il solo «meno valori» 595.</p>
+  <p slot="explain">Servono tutte e due le idee: 131 tentativi. In ordine e senza catena sono 276.363.</p>
 </Exercise>
 
-Sul sudoku facile, a catena, i tentativi sono zero: basta la propagazione. Ecco gli altri problemi della lezione, contati negli stessi quattro modi: il sudoku difficile, l’Italia con 3 retini, un orario di scuola.
+Sul sudoku facile, a catena, i tentativi sono zero: basta la propagazione. Ecco altri tre problemi, contati negli stessi quattro modi: il sudoku difficile, l’Italia con 3 retini, un orario di scuola.
 
 | Modo | Sudoku | Italia | Orario |
 | --- | --- | --- | --- |
@@ -235,11 +227,13 @@ Sul sudoku facile, a catena, i tentativi sono zero: basta la propagazione. Ecco 
 
 L’orario lo vedrai fra poco. In ordine lo abbiamo fermato dopo due milioni di tentativi, senza risposta.
 
-I due sudoku li abbiamo fatti noi: 30 indizi il facile, 24 il difficile, una soluzione sola ciascuno. Il numero di indizi non dice tutto sulla difficoltà. Dice però una cosa: con meno di 17 la soluzione non è mai una sola. Lo provarono Gary McGuire, Bastian Tugemann e Gilles Civario con circa sette milioni di ore di calcolo, in un lavoro pubblicato nel 2014.
+Un tentativo è un numero scritto per prova: quelli trovati dalla catena non si contano, ma costano tempo. Sul sudoku difficile la sola catena fa meno tentativi del solo «meno valori», 512 contro 595. Però chiama `agree` 258.816 volte contro 23.903, e sul nostro computer ci mette circa il doppio. Propagare fino in fondo non conviene sempre.
+
+I due sudoku li abbiamo fatti noi: 30 indizi il facile, 24 il difficile, una soluzione sola ciascuno. Con meno di 17 indizi la soluzione non è mai una sola. Lo provarono Gary McGuire, Bastian Tugemann e Gilles Civario con circa sette milioni di ore di calcolo, in un lavoro pubblicato nel 2014.
 
 ## Quando è difficile
 
-Non conta solo quanto è grande il problema. Abbiamo inventato problemi come quello della carta, con 100 paesi e tre colori: 200 per riga della tabella. Quali coppie confinano è sorteggiato, in modo ripetibile: non sono mappe che si possono disegnare su un foglio, ma il risolutore non se ne accorge. Cambia solo quanti confini ha in media un paese. Per ognuno abbiamo contato i tentativi, a catena e con meno valori prima. La <Concept id="mediana">mediana</Concept> è il valore che sta a metà.
+Non conta solo quanto è grande il problema. Abbiamo inventato problemi come quello della carta, con 100 paesi e tre colori: 200 per riga della tabella. I confini sono sorteggiati, in modo ripetibile: non sono mappe che si possono disegnare su un foglio. Cambia solo quanti confini ha in media un paese. Per ognuno abbiamo contato i tentativi, a catena e con meno valori prima. La <Concept id="mediana">mediana</Concept> è il valore che sta a metà.
 
 | Confini per paese | Si possono colorare | Tentativi, mediana |
 | --- | --- | --- |
@@ -248,7 +242,7 @@ Non conta solo quanto è grande il problema. Abbiamo inventato problemi come que
 | 6 | 0 su 200 | 141 |
 | 8 | 0 su 200 | 33 |
 
-Con pochi vincoli quasi ogni strada arriva. Con tanti, ogni strada si chiude subito. Il difficile è in mezzo, dove la risposta è sì circa una volta su due. È la stessa forma vista in <LessonTitle id="logica-proposizionale" />, dove le caselle avevano solo due valori, vero e falso. Lì il problema si chiamava <Concept id="soddisfacibilita">soddisfacibilità</Concept>.
+Con pochi vincoli quasi ogni strada arriva. Con tanti, ogni strada si chiude subito. Il difficile è in mezzo, vicino al punto in cui la risposta è sì una volta su due. È la stessa forma vista in <LessonTitle id="logica-proposizionale" /> per la <Concept id="soddisfacibilita">soddisfacibilità</Concept>, dove le caselle avevano solo due valori, vero e falso.
 
 ## Un orario di scuola
 
@@ -271,28 +265,15 @@ Trova due sole richieste, di due insegnanti diversi, che rendono l’orario impo
   <p slot="explain">Per esempio italiano e matematica, tutti e due a casa lunedì. Restano inglese, scienze e tecnologia, ma le ultime due usano lo stesso laboratorio: in ogni ora lavorano al massimo due classi, e le classi sono tre. Vale per ogni coppia fra italiano, matematica e inglese, in ogni giorno.</p>
 </Exercise>
 
-Una richiesta sola si può sempre accontentare: le abbiamo provate tutte e 25. Delle 300 coppie, 35 sono impossibili. Con tante richieste la macchina può arrivare al limite di 10.000 tentativi e fermarsi. Allora dice «non so», che è diverso da «impossibile».
+Una richiesta sola si può sempre accontentare: le abbiamo provate tutte e 25. Delle 300 coppie, 35 sono impossibili. Fino a tre richieste la macchina dà sempre una risposta. Con quattro può fermarsi prima, al limite di 10.000 tentativi: succede con 16 gruppi su 12.650. Allora dice «non so», che è diverso da «impossibile»: per 6 di quei 16 un orario c’è.
 
-Finora ogni regola era un obbligo. Una scuola ha anche desideri: poche ore buche, matematica alla prima ora. Un obbligo non rispettato rende l’orario sbagliato; un desiderio non rispettato lo rende peggiore. Il nostro risolutore si ferma al primo orario che rispetta gli obblighi, e quello senza richieste ha 2 ore buche. Per avere il migliore bisogna dare un punteggio agli orari, e continuare a cercare. Lo faremo in «In pratica».
-
-<Exercise
-  id="wish" kind="choice"
-  options={[
-    { id: "room", text: "Il laboratorio può ospitare una classe alla volta", why: "È un fatto: con due classi nella stessa ora l’orario non si può usare. È un obbligo." },
-    { id: "late", text: "L’insegnante di inglese preferirebbe non cominciare alla prima ora", right: true },
-    { id: "two", text: "Nessuno insegna in due classi insieme", why: "Se succede, una classe resta senza insegnante. È un obbligo." },
-  ]}
->
-Quale di queste è un desiderio, e non un obbligo?
-
-  <p slot="explain">Un desiderio può costare qualcosa quando non è rispettato, ma l’orario funziona. Scriverlo come obbligo è un errore comune: basta poco e non resta nessun orario possibile.</p>
-</Exercise>
+Finora ogni regola era un obbligo. Una scuola ha anche desideri: poche ore buche, matematica alla prima ora. Un obbligo non rispettato rende l’orario sbagliato; un desiderio non rispettato lo rende peggiore. Il nostro risolutore si ferma al primo orario che rispetta gli obblighi, e quello senza richieste ha 2 ore buche. Per avere il migliore bisogna dare un punteggio agli orari, e continuare a cercare, come faremo in «In pratica».
 
 <Deepen title="Ricominciare, e trovare chi si scontra">
 
-Una scelta sfortunata all’inizio può costare migliaia di tentativi. Per questo la demo ha poca pazienza: dopo 100 tentativi senza risposta ricomincia, provando i valori in un altro ordine, sorteggiato in modo ripetibile. Poi aspetta 200, poi 400, e così via. Carla Gomes, Bart Selman e Henry Kautz mostrarono nel 1998 che ricominciare può togliere di mezzo le ricerche più lunghe.
+Una scelta sfortunata all’inizio può costare migliaia di tentativi. Per questo la demo ha poca pazienza: dopo 100 tentativi senza risposta ricomincia, provando i valori in un altro ordine, sorteggiato in modo ripetibile. Le attese seguenti sono 100, 200, 100, 100, 200, 400: molte corte, ogni tanto una lunga. È l’ordine proposto da Michael Luby, Alistair Sinclair e David Zuckerman nel 1993, quando non si sa quanto aspettare. Carla Gomes, Bart Selman e Henry Kautz mostrarono nel 1998 che ricominciare può togliere di mezzo le ricerche più lunghe.
 
-Per trovare le richieste che si scontrano, se ne toglie una e si risolve di nuovo. Se resta impossibile, quella richiesta non c’entrava e sta fuori. Altrimenti si rimette. Si fa così per tutte. Quelle che restano bastano a rendere l’orario impossibile. Possono esserci altri scontri: se ne vede uno alla volta.
+Per trovare le richieste che si scontrano, se ne toglie una e si risolve di nuovo. Se resta impossibile, quella richiesta non serve a questo scontro, e sta fuori. Altrimenti si rimette. Si fa così per tutte. Quelle che restano bastano a rendere l’orario impossibile. Possono esserci altri scontri: se ne vede uno alla volta.
 
 </Deepen>
 
@@ -308,7 +289,7 @@ Per trovare le richieste che si scontrano, se ne toglie una e si risolve di nuov
 >
 A ogni esame va data un’aula, e due esami alla stessa ora non possono avere la stessa. Quali sono le caselle?
 
-  <p slot="explain">Le caselle sono le cose per cui bisogna decidere. È lo stesso disegno della carta d’Italia: esami al posto delle regioni, aule al posto dei colori, «stessa ora» al posto di «si toccano».</p>
+  <p slot="explain">Le caselle sono le cose per cui bisogna decidere. Come sulla carta d’Italia: esami al posto delle regioni, aule al posto dei colori.</p>
 </Exercise>
 
 <Exercise
@@ -333,7 +314,7 @@ Dopo alcuni tentativi, la propagazione lascia una casella senza valori. Che cosa
 | Ipotesi | Un numero finito di caselle, un numero finito di valori, regole certe. Qui ogni regola lega due caselle |
 | Obiettivo | Un valore per ogni casella che rispetti tutte le regole, oppure la prova che non esiste |
 | Tempo | Nel caso peggiore <Concept id="notazione-o">O</Concept>(dⁿ) strade: con 57 caselle vuote, 9⁵⁷. Una propagazione completa costa O(c × d³). In un sudoku ogni casella ha 20 vicine: c = 81 × 20 / 2 = 810 e d³ = 729, cioè 590.490, a meno di un fattore fisso |
-| Memoria | I domini, per ogni tentativo ancora aperto: O(n × d × n). Nel sudoku difficile sono al massimo 57 × 81 × 9 = 41.553 numeri |
+| Memoria | I domini, per ogni tentativo ancora aperto: O(tentativi aperti × caselle × valori). Nel sudoku difficile sono al massimo 57 × 81 × 9 = 41.553 numeri |
 | Garanzie | Se arriva in fondo, la risposta è certa, sia il sì sia il no. Se lo si ferma prima, non dice niente. |
 | Iperparametri | Quale casella prima, in che ordine i valori, quanto propagare, quando ricominciare. Cambiano il tempo, non se una soluzione c’è |
 
@@ -346,8 +327,8 @@ Dopo alcuni tentativi, la propagazione lascia una casella senza valori. Che cosa
 </Fragment>
 <Fragment slot="against">
 
-- Il modo di descrivere il problema pesa molto. Il primo orario che abbiamo scritto, senza i gruppi di giorni, restava bloccato.
-- Il tempo non si sa in anticipo e dipende molto dal modo: sullo stesso orario, da 96 tentativi a più di due milioni.
+- Il modo di descrivere il problema pesa molto. La stessa scuola, con una casella per ogni lezione e un’ora come valore, chiede 21.455 tentativi invece di 96.
+- Il tempo non si sa in anticipo: sullo stesso orario, secondo il modo, da 96 tentativi a più di due milioni.
 - Da solo trova una soluzione, non la migliore.
 
 </Fragment>
@@ -367,25 +348,25 @@ Dopo alcuni tentativi, la propagazione lascia una casella senza valori. Che cosa
 
 <Library name="Networks of constraints" url="https://doi.org/10.1016/0020-0255(74)90008-5" kind="founding" task="La teoria dei problemi con vincoli fra coppie di caselle. Ugo Montanari, 1974.">
 
-Descrive i vincoli come una rete, e li applica all’elaborazione di immagini.
+Descrive i vincoli come una rete, per elaborare immagini.
 
 </Library>
 
 <Library name="Consistency in Networks of Relations" url="https://doi.org/10.1016/0004-3702(77)90007-8" kind="founding" task="Gli algoritmi per togliere i valori impossibili, fra cui AC-3. Alan Mackworth, 1977.">
 
-Riconosce il debito verso Montanari e Waltz, e mostra perché il solo tornare indietro ripete sempre gli stessi errori.
+Mostra perché il solo tornare indietro ripete spesso gli stessi errori.
 
 </Library>
 
 <Library name="Increasing Tree Search Efficiency for Constraint Satisfaction Problems" url="https://doi.org/10.1016/0004-3702(80)90051-X" kind="founding" task="Quanto conviene guardare avanti, e da quale casella cominciare. Robert Haralick e Gordon Elliott, 1980.">
 
-Confronta diversi modi di propagare contando le prove, come abbiamo fatto noi.
+Confronta diversi modi di propagare contando i confronti fra valori. Nelle loro prove più grandi il migliore toglie solo dalle vicine dirette, e comincia dalla casella con meno valori.
 
 </Library>
 
 <Library name="OR-Tools" url="https://developers.google.com/optimization/cp/cp_solver" kind="today" status="active" version="9.15" task="Il risolutore CP-SAT di Google, libero e aperto. Vincoli su numeri interi, con un obiettivo da rendere migliore.">
 
-Unisce la propagazione dei vincoli a un risolutore per la soddisfacibilità, che impara una regola nuova da ogni strada chiusa.
+Unisce la propagazione dei vincoli a un risolutore per la soddisfacibilità, che dalle strade chiuse impara regole nuove.
 
 </Library>
 
@@ -421,7 +402,7 @@ def school(requests):
         for c in CLASSES:
             for t in range(day * 3, day * 3 + 3):
                 m.add(x[c, t, s] == 0)
-    gaps = []                                 # first and third hour, not the second
+    gaps = []
     for s in HOURS:
         for d in range(0, 15, 3):
             busy = [sum(x[c, d + h, s] for c in CLASSES) for h in range(3)]
@@ -439,21 +420,15 @@ for requests in ([], [("italian", 0)], [("italian", 0), ("maths", 0)]):
 # 2 INFEASIBLE
 ```
 
-Il codice non gira in questa pagina. L’abbiamo eseguito il 25 dicembre 2026 con OR-Tools 9.15 e Python 3.13. `OPTIMAL` vuol dire che un orario migliore non esiste: qui senza ore buche. `INFEASIBLE`, che nessun orario è possibile. Il nostro risolutore dà le stesse risposte sul sì e sul no, ma non cerca il migliore.
+Il codice non gira in questa pagina. L’abbiamo eseguito il 25 dicembre 2026 con OR-Tools 9.15 e Python 3.13. `OPTIMAL` vuol dire che un orario migliore non esiste: qui senza ore buche. `INFEASIBLE`, che nessun orario è possibile. In questi tre casi il nostro risolutore dà le stesse risposte sul sì e sul no.
 
-Nella vita vera gli orari sono molto più grandi. Negli anni Novanta il centro di ricerca olandese CWI costruì con le ferrovie [un programma per gli orari dei treni](https://ercim.eu/publication/Ercim_News/enw20/railroad.html), con migliaia di vincoli. Quando un orario non esiste, restituisce i vincoli che si scontrano, perché chi pianifica possa scegliere quale allentare. Per le università c’è una gara: quella del 2019, [ITC 2019](https://doi.org/10.1007/s10951-023-00801-w), aveva 30 problemi ricavati da università vere.
+Nella vita vera gli orari sono molto più grandi. Negli anni Novanta il centro di ricerca olandese CWI costruì per le ferrovie [un programma per gli orari dei treni](https://ercim.eu/publication/Ercim_News/enw20/railroad.html), con migliaia di vincoli. Quando un orario non esiste, restituisce i vincoli che si scontrano, perché chi pianifica possa scegliere quale allentare. Per le università c’è una gara: quella del 2019, [ITC 2019](https://doi.org/10.1007/s10951-023-00801-w), aveva 30 problemi ricavati da università vere.
 
 </InPractice>
 
 ## Da dove viene, dove porta
 
 In <LessonTitle id="ricerca" /> contava la strada: il risultato era la sequenza dei passi. Qui conta solo l’arrivo, una griglia piena, e l’ordine in cui la riempi è libero. È questa libertà che permette di cominciare dalla casella più stretta. In <LessonTitle id="fatti-e-regole" /> tornare indietro era il modo di lavorare di Prolog; qui prima di provare si toglie.
-
-| Domanda | Strada su una mappa | Problema con vincoli |
-| --- | --- | --- |
-| Che cosa si cerca | una sequenza di passi | un valore per ogni casella |
-| L’ordine delle scelte | fa parte della risposta | è libero |
-| Che cosa fa risparmiare | una stima di quanto manca | togliere i valori impossibili |
 
 ### Come si evolve il metodo
 

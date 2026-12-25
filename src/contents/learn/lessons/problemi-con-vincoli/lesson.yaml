@@ -28,6 +28,10 @@ sources:
     url: https://doi.org/10.1016/0004-3702(85)90041-4
     kind: paper
     checked: 2026-12-25
+  - title: "The complexity of some polynomial network consistency algorithms: the report of 1982, open to all"
+    url: https://www.cs.ubc.ca/sites/default/files/tr/1982/TR-82-06.pdf
+    kind: paper
+    checked: 2026-12-25
   - title: "Generating Semantic Descriptions From Drawings of Scenes With Shadows (Waltz, 1972)"
     url: https://dspace.mit.edu/handle/1721.1/6911
     kind: paper
@@ -52,6 +56,10 @@ sources:
     url: https://cdn.aaai.org/AAAI/1998/AAAI98-061.pdf
     kind: paper
     checked: 2026-12-25
+  - title: "Optimal Speedup of Las Vegas Algorithms (Luby, Sinclair, Zuckerman, 1993)"
+    url: https://doi.org/10.1016/0020-0190(93)90029-9
+    kind: paper
+    checked: 2026-12-25
   - title: "Where the Really Hard Problems Are (Cheeseman, Kanefsky, Taylor, 1991)"
     url: https://www.ijcai.org/Proceedings/91-1/Papers/052.pdf
     kind: paper
@@ -70,16 +78,16 @@ sources:
     lang: it
     checked: 2026-12-25
   - title: "How many atoms are there in the world? (Jefferson Lab)"
-    url: https://education.jlab.org/qa/mathatom_05.html
+    url: https://web.archive.org/web/20250102230616/https://education.jlab.org/qa/mathatom_05.html
     kind: docs
     checked: 2026-12-25
   - title: "CP-SAT Solver, OR-Tools documentation"
     url: https://developers.google.com/optimization/cp/cp_solver
     kind: docs
     checked: 2026-12-25
-  - title: "CP-SAT, repository: what it is built on"
-    url: https://github.com/google/or-tools/tree/stable/ortools/sat
-    kind: docs
+  - title: "The CP-SAT-LP Solver (Perron, Didier, Gay, 2023)"
+    url: https://doi.org/10.4230/LIPIcs.CP.2023.3
+    kind: paper
     checked: 2026-12-25
   - title: "MiniZinc"
     url: https://www.minizinc.org/

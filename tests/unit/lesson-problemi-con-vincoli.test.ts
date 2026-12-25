@@ -7,7 +7,9 @@ import { test } from "node:test";
 import school from "../../src/contents/learn/lessons/problemi-con-vincoli/data/orario.json" with { type: "json" };
 import { type Domains, type Problem, remove, run, search, sudoku } from "../../src/contents/learn/lessons/problemi-con-vincoli/model.ts";
 import { attemptsOf, clashing, clues, colouring, EASY, fitting, HARD, isUnique, ITALY, randomMaps, removalsOf, SMALL, STRATEGIES } from "../../src/contents/learn/lessons/problemi-con-vincoli/samples.ts";
-import { clash, daySets, gapsIn, insist, type Request, timetable, weekOf } from "../../src/contents/learn/lessons/problemi-con-vincoli/timetable.ts";
+import { clash, daySets, gapsIn, insist, patience, type Request, timetable, weekOf } from "../../src/contents/learn/lessons/problemi-con-vincoli/timetable.ts";
+// The counts that take too long for a test, made by the script beside them (counts-problemi-con-vincoli.ts).
+import counts from "./counts-problemi-con-vincoli.json" with { type: "json" };
 
 /** A lesson's text as the reader finds it: the marks out, the signs plain. */
 const textOf = (locale: string) => readFileSync(resolve(import.meta.dirname, `../../src/contents/learn/lessons/problemi-con-vincoli/${locale}.mdx`), "utf-8")
@@ -47,15 +49,20 @@ test("the small sudoku: 29 attempts in order, 16 of them on two wrong roads, non
     ["The first row is 4, 1, 3, 2", "It takes 29 attempts for 12 boxes", `4¹² = ${en(4 ** 12)}`, "wastes 16 attempts", "row 2, column 4, five boxes further on"]);
 });
 
-test("the removals: 52 values become 16, and a wrong number is found out after seven boxes", () => {
+test("the removals: 52 values become 16, and a wrong number is found out once seven boxes have removed something", () => {
   const steps = removalsOf(SMALL);
   assert.deepEqual([total(steps[0].left), total(steps.at(-1)!.left)], [52, 16]);
   assert.ok(isSolved(steps.at(-1)!.left.map(([value]) => value), SMALL));
   for (const value of [1, 3]) {
     const tried = removalsOf(SMALL, { box: 0, value });
     assert.deepEqual([tried.length - 1, tried.at(-1)!.empty], [7, 7]);
+    // Nine are looked at: two find nothing to remove, and the demo does not show them.
+    const problem = sudoku(SMALL), domains = problem.domains.with(0, [value]);
+    let looked = 0;
+    remove(problem, domains, domains.flatMap((values, box) => (values.length === 1 ? [box] : [])), true, () => looked++);
+    assert.equal(looked, 9);
   }
-  said(["con 52 valori e si arriva a 16", "dopo sette caselle guardate", "Prima servivano otto tentativi"], ["with 52 values and end with 16", "after looking at seven boxes", "Before, it took eight attempts"]);
+  said(["con 52 valori e si arriva a 16", "quando sette caselle hanno tolto qualcosa alle vicine", "Prima servivano otto tentativi"], ["with 52 values and end with 16", "once seven boxes have taken something from their neighbours", "Before, it took eight attempts"]);
   // Without the 3 the removals stop with something still to choose.
   const fewer = removalsOf(SMALL.with(SMALL.indexOf(3), 0)).at(-1)!;
   assert.ok(total(fewer.left) > 16 && fewer.empty === -1);
@@ -84,8 +91,16 @@ test("the two large sudokus: one solution each, and the attempts of the four way
   const easy = attemptsIn(sudoku(EASY)), hard = attemptsIn(sudoku(HARD)), given = (boxes: number[]) => boxes.filter(Boolean).length;
   assert.deepEqual([easy, hard], [[794, 0, 51, 0], [276_363, 512, 595, 131]]);
   assert.deepEqual([given(EASY), given(HARD), 81 - given(HARD)], [30, 24, 57]);
-  said([`${hard[3]} tentativi. In ordine e senza catena sono ${it(hard[0])}. La sola catena ne fa ${hard[1]}, il solo «meno valori» ${hard[2]}.`, "a catena, i tentativi sono zero", "30 indizi il facile, 24 il difficile", "può avere 57 caselle vuote"],
-    [`${hard[3]} attempts. In order and without the chain they are ${en(hard[0])}. The chain alone makes ${hard[1]}, “fewest first” alone ${hard[2]}.`, "with the chain, the attempts are zero", "30 clues the easy one, 24 the hard one", "can have 57 empty boxes"]);
+  said([`${hard[3]} tentativi. In ordine e senza catena sono ${it(hard[0])}.`, "a catena, i tentativi sono zero", "30 indizi il facile, 24 il difficile", "può avere 57 caselle vuote"],
+    [`${hard[3]} attempts. In order and without the chain they are ${en(hard[0])}.`, "with the chain, the attempts are zero", "30 clues the easy one, 24 the hard one", "can have 57 empty boxes"]);
+  // Fewer attempts are not less work: how many times two values are compared.
+  const [, chain, fewest] = STRATEGIES.map((how, i) => {
+    const problem = sudoku(HARD);
+    let compared = 0;
+    if (i) run({ ...problem, agree: (...pair) => (compared++, problem.agree(...pair)) }, how);
+    return compared;
+  });
+  said([`${hard[1]} contro ${hard[2]}. Però chiama \`agree\` ${it(chain)} volte contro ${it(fewest)}`], [`${hard[1]} against ${hard[2]}. But it calls \`agree\` ${en(chain)} times against ${en(fewest)}`]);
 });
 
 test("Italy: four patterns are enough, three are not, because of four regions", () => {
@@ -104,7 +119,7 @@ test("how many fillings", () => {
   assert.deepEqual([(4 ** 20 / 1e9).toFixed(0), String(9n ** 57n).length, (9 ** 57 / 1e54).toFixed(2)], ["1100", 55, "2.47"]);
   const times = 9 ** 57 / 1.33e50;
   assert.ok(times > 18_000 && times < 20_000);
-  said(["circa 1.100 miliardi", "circa 2,5 × 10⁵⁴, un numero di 55 cifre", "quasi ventimila volte meno", "3 × 3 × 3 × 3 = 81"], ["about 1,100 billion", "about 2.5 × 10⁵⁴, a number of 55 digits", "almost twenty thousand times fewer", "3 × 3 × 3 × 3 = 81"]);
+  said(["circa 1.100 miliardi", "circa 2,5 × 10⁵⁴", "quasi ventimila volte meno", "3 × 3 × 3 × 3 = 81"], ["about 1,100 billion", "about 2.5 × 10⁵⁴", "almost twenty thousand times fewer", "3 × 3 × 3 × 3 = 81"]);
   const pairs = sudoku(HARD).near.reduce((sum, near) => sum + near.length, 0) / 2;
   assert.deepEqual([pairs, pairs * 9 ** 3, 57 * 81 * 9], [810, 590_490, 41_553]);
   said(["81 × 20 / 2 = 810", it(pairs * 729), `57 × 81 × 9 = ${it(41_553)}`], ["81 × 20 / 2 = 810", en(pairs * 729), `57 × 81 × 9 = ${en(41_553)}`]);
@@ -127,7 +142,9 @@ function isGood(week: number[][][], requests: readonly Request[]): boolean {
 test("the timetable: the attempts, all the requests alone and in pairs", () => {
   const problem = timetable(school);
   assert.deepEqual([problem.domains.length, daySets(5, 3).length], [60, 10]);
-  const [, chain, fewest, both] = STRATEGIES.map((how, i) => run(problem, how, i ? Infinity : 200_000));
+  const [order, chain, fewest, both] = STRATEGIES.map((how, i) => run(problem, how, i ? Infinity : 100_000));
+  // In order: no answer here, nor at the 2,000,000 the text tells (that long only in the script).
+  assert.deepEqual([order.solution, order.over, counts.inOrder], [null, false, { attempts: 2_000_000, over: false }]);
   assert.deepEqual([chain.attempts, fewest.attempts, both.attempts], [51_786, 290, 96]);
   const found = insist(problem), week = weekOf(school, found.solution!);
   assert.deepEqual([found.attempts, gapsIn(school, week)], [96, 2]);
@@ -139,7 +156,7 @@ test("the timetable: the attempts, all the requests alone and in pairs", () => {
   const all: Request[] = school.subjects.flatMap((_, subject) => [0, 1, 2, 3, 4].map((day) => ({ subject, day })));
   for (const request of all) assert.ok(isGood(weekOf(school, insist(timetable(school, [request])).solution!), [request]));
   const pairs = all.flatMap((a, i) => all.slice(i + 1).map((b) => [a, b])), never = pairs.filter((pair) => {
-    const { solution, over } = insist(timetable(school, pair), undefined, 10_000);
+    const { solution, over } = insist(timetable(school, pair));
     assert.ok(over);
     if (solution) assert.ok(isGood(weekOf(school, solution), pair));
     return !solution;
@@ -156,8 +173,37 @@ test("the timetable: the attempts, all the requests alone and in pairs", () => {
   assert.equal(clash(school, [monday[0]]), null);
 });
 
+test("starting again: many short searches, a long one now and then, and a limit that is said", () => {
+  assert.deepEqual(Array.from({ length: 15 }, (_, i) => patience(i + 1)), [1, 1, 2, 1, 1, 2, 4, 1, 1, 2, 1, 1, 2, 4, 8]);
+  said(["dopo 100 tentativi senza risposta ricomincia", "Le attese seguenti sono 100, 200, 100, 100, 200, 400"], ["after 100 attempts without an answer it starts again", "The next waits are 100, 200, 100, 100, 200, 400"]);
+  // The groups of requests that once needed luck; every set of three and of four is in the script.
+  const [, , , three, four] = counts.requests, setOf = (names: string[]) => names.map((name): Request => ({ subject: +name[0], day: +name[1] }));
+  for (const names of [["01", "30", "32"], ["01", "32", "33"], ["03", "31", "34"], ["04", "32", "33"]]) assert.ok(isGood(weekOf(school, insist(timetable(school, setOf(names))).solution!), setOf(names)));
+  assert.deepEqual([three.sets, three.impossible, three.unknown.length], [2300, 700, 0]);
+  assert.deepEqual([four.sets, four.impossible, four.unknown.length], [12_650, 6500, 16]);
+  // (Which of these 16 have a timetable was asked of OR-Tools: 6, and it finds 6510 of the 12,650 impossible.)
+  for (const names of four.unknown) assert.deepEqual(insist(timetable(school, setOf(names.split(" ")))), { solution: null, attempts: 10_000, over: false });
+  said(["Fino a tre richieste la macchina dà sempre una risposta", `succede con ${four.unknown.length} gruppi su ${it(four.sets)}`, "per 6 di quei 16 un orario c'è"], ["Up to three requests the machine always has an answer", `it happens with ${four.unknown.length} groups out of ${en(four.sets)}`, "for 6 of those 16 there is a timetable"]);
+});
+
+test("the same school described in another way: a box for each lesson, with its hour", () => {
+  const { classes, days, hours, subjects } = school;
+  const lessons = Array.from({ length: classes }, (_, group) => subjects.flatMap(({ hours: n, room }, subject) => Array.from({ length: n }, () => ({ group, subject, room })))).flat();
+  const slots = Array.from({ length: days * hours }, (_, slot) => slot), dayOf = (slot: number) => Math.floor(slot / hours);
+  const problem: Problem = {
+    domains: lessons.map(() => slots),
+    near: lessons.map((a, i) => lessons.flatMap((b, j) => (i !== j && (a.group === b.group || a.subject === b.subject || (a.room !== undefined && a.room === b.room)) ? [j] : []))),
+    agree: (a, slot, b, its) => (lessons[a].group === lessons[b].group && lessons[a].subject === lessons[b].subject ? dayOf(slot) !== dayOf(its) : slot !== its),
+  };
+  const { attempts, solution } = run(problem);
+  assert.ok(solution);
+  said([`chiede ${it(attempts)} tentativi invece di 96`], [`takes ${en(attempts)} attempts instead of 96`]);
+});
+
 test("maps at random: easy, hard, easy", () => {
-  const found = [2, 4.4, 6, 8].map((borders) => randomMaps(100, borders));
+  // (The row of 4.4 takes ten seconds: here its first twenty draws, in the script all of them.)
+  assert.deepEqual(randomMaps(100, 4.4, 20), counts.random.first20);
+  const found = [2, 4.4, 6, 8].map((borders) => (borders === 4.4 ? counts.random.all : randomMaps(100, borders)));
   assert.deepEqual(found.map(({ yes, median }) => [yes, median]), [[200, 91], [109, 849], [0, 141], [0, 33]]);
   found.forEach(({ yes, median }, i) => said([`| ${["2", "4,4", "6", "8"][i]} | ${yes} su 200 | ${median} |`], [`| ${["2", "4.4", "6", "8"][i]} | ${yes} out of 200 | ${median} |`]));
 });

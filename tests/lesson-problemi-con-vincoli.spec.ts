@@ -101,6 +101,11 @@ test("Italy: by hand with the list, by touch, and the machine with three and fou
   await demo.getByRole("button", { name: "Fai tu" }).click();
   await expect(say(demo)).toHaveText("La macchina ha finito con 4 retini, in 19 tentativi.");
   const found = await regions.evaluateAll((all) => all.map((el) => Number(el.getAttribute("fill")!.match(/(\d)\)$/)![1])));
+  // Not even after a touch: Sicily borders nobody, and takes another pattern without a conflict.
+  await pattern(found[18] % 4 + 1).click();
+  await regions.nth(18).click();
+  await expect(say(demo)).toHaveText("Tutte e 20 le regioni, 4 retini, nessun confine in conflitto.");
+  await check(exercise(page, "four"), "wrong");
   await demo.getByRole("button", { name: "Cancella" }).click();
   await goal(page, "four", async () => { for (const [at, n] of found.entries()) await fill(at, n); });
   await expect(say(demo)).toHaveText("Tutte e 20 le regioni, 4 retini, nessun confine in conflitto.");
@@ -180,13 +185,13 @@ test("the timetable: requests granted, and two that clash", async ({ page }) => 
 });
 
 test("the other exercises, wrong and right", async ({ page }) => {
-  for (const [id, bad, good] of [["domain", "4", "2"], ["count", "12", "81"], ["chain", "4", "6"]]) {
+  for (const [id, bad, good] of [["count", "12", "81"], ["chain", "4", "6"]]) {
     for (const [answer, verdict] of [[bad, "wrong"], [good, "right"]] as const) {
       await exercise(page, id).locator("input[data-answer]").fill(answer);
       await check(exercise(page, id), verdict);
     }
   }
-  for (const [id, bad, good] of [["three", "many", "knot"], ["stuck", "yes", "unknown"], ["first", "five", "two"], ["wish", "room", "late"], ["pieces", "rooms", "exams"], ["empty", "none", "last"]]) {
+  for (const [id, bad, good] of [["three", "many", "knot"], ["stuck", "yes", "unknown"], ["first", "five", "two"], ["pieces", "rooms", "exams"], ["empty", "none", "last"]]) {
     for (const [option, verdict] of [[bad, "wrong"], [good, "right"]] as const) {
       await exercise(page, id).locator(`label:has(input[value="${option}"])`).click();
       await check(exercise(page, id), verdict);
