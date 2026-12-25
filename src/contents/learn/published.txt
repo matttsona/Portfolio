@@ -38,3 +38,4 @@
 /learn/ai/ai-simbolica/logica-proposizionale
 /learn/ai/ai-simbolica/logica-del-primo-ordine
 /learn/ai/ai-simbolica/sistemi-esperti
+/learn/ai/ai-simbolica/minimax

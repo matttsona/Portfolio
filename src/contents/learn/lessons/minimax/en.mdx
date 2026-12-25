@@ -1,0 +1,444 @@
+import model from "./model.ts?raw";
+import four from "./four.ts?raw";
+
+On the map, the road stood still. In a game every move of yours is answered by somebody who wants you to lose. How do you choose a move, when you alone do not decide what comes next?
+
+## Try it by hand
+
+You know noughts and crosses: one symbol each, and whoever gets three in a row wins. Yours are the ✕s, the machine’s are the ○s. Play a few games, then show what each square is worth.
+
+<Demo id="tris" title="The machine that never loses" manual>
+Touch a square to play. The numbers say how it ends if neither of you makes a mistake from there on: 1 you win, 0 it is a draw, −1 the machine wins.
+</Demo>
+
+<Exercise id="hold" kind="goal" demo="tris" goal="hold">
+Get to the end of a game without losing.
+
+  <p slot="explain">You cannot get more than a draw: the machine makes no mistakes. At the start all squares are worth 0. If the machine goes first, in the centre, the sides are worth −1 and the corners 0: one careless move is enough to lose.</p>
+</Exercise>
+
+Nobody wrote those numbers down. The machine works them out, with a two-line rule.
+
+## Going up from the bottom
+
+A smaller, invented game. You choose left or right, then the other player chooses, then you again, and the game is over. At the bottom are the points you get. You want many, the other player wants you to have few. The drawing is a <Concept id="albero-di-ricerca">search tree</Concept>: each row is one move further on.
+
+The 9 at the bottom is tempting. But the other has to want it too. It pays to reason backwards, from the bottom up: there the numbers are already known.
+
+<Demo id="albero" title="Which number goes up?" manual>
+Every position takes the number of one of its two branches. In the squares you choose, and you take the higher. In the circles the other chooses, and takes the lower. Touch the branch that sends its number up.
+</Demo>
+
+<Exercise id="top" kind="goal" demo="albero" goal="top">
+Settle every position, all the way to the top.
+
+  <p slot="explain">A 5 reaches the top. On the left the other chooses between 5 and 8 and leaves you 5; on the right between 4 and 9 and leaves you 4. You go left. Whoever is tempted by the 9 ends up with 4.</p>
+</Exercise>
+
+<Exercise id="reply" kind="number" answer={2}>
+After one of your moves the other has three replies, which take you to 2, to 9 and to 7 points. How much is that move worth?
+
+  <p slot="explain">It is worth 2: the other chooses. The mean, 6, does not count: the reply is not random.</p>
+</Exercise>
+
+## The rule, and its code
+
+The rule is called <Term id="minimax">minimax</Term>: the maximum when it is your turn, the minimum when it is the other’s. A position is what is on the table, plus whose turn it is.
+
+<Formula
+  name="Minimax value"
+  words="The value of a position is the result, if the game is over. If it is your turn, it is the highest of the values of the positions that come next; if it is the other’s turn, the lowest."
+  legend={[
+    { symbol: "value", sign: "V(s)", text: "read “V of s”: how much position s is worth to you" },
+    { symbol: "after", sign: "s′", text: "read “s prime”: one of the positions that a single move leads to from s" },
+    { symbol: "result", sign: "r(s)", text: "the result of a finished game. In noughts and crosses: 1, 0 or −1" },
+  ]}
+>
+  <math display="block" style="font-size: min(1em, 4.6vw)"><mrow data-symbol="value"><mi>V</mi><mo>(</mo><mi>s</mi><mo>)</mo></mrow><mo>=</mo><mrow><mo stretchy="true">{"{"}</mo><mtable columnalign="left left"><mtr><mtd><mrow data-symbol="result"><mi>r</mi><mo>(</mo><mi>s</mi><mo>)</mo></mrow></mtd><mtd><mtext>game over</mtext></mtd></mtr><mtr><mtd><munder><mi>max</mi><mrow data-symbol="after"><mi>s′</mi></mrow></munder><mspace width="0.2em" /><mi>V</mi><mo stretchy="false">(</mo><mi>s′</mi><mo stretchy="false">)</mo></mtd><mtd><mtext>your turn</mtext></mtd></mtr><mtr><mtd><munder><mi>min</mi><mrow data-symbol="after"><mi>s′</mi></mrow></munder><mspace width="0.2em" /><mi>V</mi><mo stretchy="false">(</mo><mi>s′</mi><mo stretchy="false">)</mo></mtd><mtd><mtext>the other’s</mtext></mtd></mtr></mtable></mrow></math>
+</Formula>
+
+The definition calls on itself: what `s` is worth depends on what comes after. It is a <Concept id="ricorsione">recursion</Concept>, and it ends because every move fills a square.
+
+In TypeScript the board is a list of nine numbers, starting from the top left square: 1 is a ✕ of yours, −1 a ○, 0 a free square. This is the end of a game we shall look at.
+
+<CodePanel
+  demo="finale" title="The end of a game, with three free squares" source={model} region="position"
+  params={[{ name: "board", least: 9, most: 9, min: -1, max: 1, whole: true, label: "The board", hint: "It takes nine numbers: three 1s, three −1s and three 0s, and nobody may already have three in a row." }]}
+/>
+
+<CodePanel demo="finale" title="Minimax" source={model} region="minimax" symbols={{ best: "value" }} />
+
+- `see` tells the figure what is happening: the position first, then its value. It does not change the result.
+- `winner` says who has three in a row: 1, −1, or 0 for nobody. In a finished game that is the value.
+- `isOver` is true if the game is over; the `!` in front means “not”.
+- `for` tries the free squares, one at a time. `play` gives the board after the move, and `minimax` calls itself, handing the turn to the other: `-turn`.
+- The last choice: if `turn` is 1 the maximum, otherwise the minimum.
+
+<Demo id="finale" title="Your turn, three squares to go">
+Go forward one step at a time. The function is looking at the board with the thick frame, the heavier symbol is the last move. Each board’s value appears under it, as soon as it is known.
+</Demo>
+
+Only one of the three moves wins, the one at the bottom left: it stops the other and opens two rows at once, which cannot both be closed. The other two are worth −1: some games after them are won, but the other does not choose those.
+
+<Exercise
+  id="error" kind="choice"
+  options={[
+    { id: "least", text: "You end up with at least a draw, if you go on playing well", right: true },
+    { id: "lost", text: "The calculation no longer holds, and you might lose", why: "The calculation has already considered every reply, the wrong ones included." },
+    { id: "win", text: "You are sure to win", why: "It depends on the mistake. Not every bad move loses the game." },
+  ]}
+>
+Minimax says that your move is worth 0, a draw. Then the other does not reply in the best way. What can happen?
+
+  <p slot="explain">The value is a guarantee: the least you get against anybody, if you always play the move it points to. Against mistakes you may get more.</p>
+</Exercise>
+
+## How many games there are
+
+Minimax goes to the very end of every possible game. In noughts and crosses we counted 255,168, and to go through them all the function is called 549,946 times. The different positions are far fewer, 5,478, because one can be reached in several ways.
+
+With b moves to choose from each time, there are b positions after one move, b × b after two; after m you multiply b by itself m times, written bᵐ. Here “a move” is made by one player only.
+
+<Exercise id="grow" kind="number" answer={343}>
+In connect four there are 7 columns to choose from. How many sequences of 3 moves are there at the start?
+
+  <p slot="explain">7 × 7 × 7 = 343. With 5 moves it is 16,807: every extra move multiplies the work by 7.</p>
+</Exercise>
+
+| Game | How big it is |
+| --- | --- |
+| Noughts and crosses | 5,478 positions |
+| Connect four | about 4.5 × 10¹² positions, 4,500 billion |
+| Draughts | about 5 × 10²⁰ positions |
+| Chess | about 10¹²⁰ games, by Shannon’s estimate |
+| Go | about 250 moves to choose from, for about 150 turns |
+
+Games and positions are not the same: there are far more games, as in noughts and crosses.
+
+10¹²⁰ is a 1 followed by 120 zeros. Claude Shannon worked it out in 1950, with 30 possible moves a turn and games of 40 moves each. Looking at a million of them a second would take more than 10¹⁰⁰ years. Two remedies are left: skipping what is useless, and stopping before the end.
+
+## Two numbers for skipping
+
+Go back to the tree of points. On the left you have made sure of a 5. On the right the other’s first reply leaves you 4. Do you need to look at the second? No. If it is higher, the other will not choose it; if lower, so much the worse. On the right you get at most 4, and you already have 5.
+
+To do this every time, just carry two numbers on the way down:
+
+- <span data-symbol="alpha">α</span>, read “alpha”: the score you have already made sure of, here or higher up on the way.
+- <span data-symbol="beta">β</span>, “beta”: the score the other can already hold you to, here or higher up.
+
+At the start nobody has anything in hand: α is −∞, lower than any number, and β is ∞, higher than any number. When α reaches or passes β, one of the two already has something at least as good elsewhere, and will not let the game get here: the rest of the position is skipped. This is <Term id="potatura-alfa-beta">alpha-beta pruning</Term>.
+
+<Demo id="tagli" title="With α and β in hand">
+The same eight endings. Follow the two numbers at the top: each position has its own, received from the one above. Within a position α can only rise, β only fall. The dashed branches are skipped.
+</Demo>
+
+Five endings out of eight, and the same 5 at the top. The two cuts are of different kinds. The ending worth 2 is skipped in a position of yours: there you already have 8, and the other, with a 5 higher up, will not let you get there. The branch with 9 and 6 is skipped in a position of the other’s: there you can be left with 4, and you already have 5.
+
+<CodePanel demo="tagli" title="Alpha-beta" source={model} region="alphabeta" symbols={{ alpha: "alpha", beta: "beta" }} />
+
+- `node` is a position: a number if it is an ending, otherwise the list of its branches.
+- `yours` is true when you choose; `!yours` hands over the turn.
+- `break` leaves the loop: the branches that remain are not looked at.
+- `watch`, like `see`, only talks to the figure.
+
+<Exercise
+  id="skip" kind="choice"
+  options={[
+    { id: "hope", text: "I look at them: one might leave me 9", why: "Even so, you are not the one choosing. The other already has the 4." },
+    { id: "skip", text: "I skip all ten", right: true },
+    { id: "worse", text: "I look at them: one might leave me less than 4", why: "Possible, but it changes nothing: this move is already worse than the other." },
+  ]}
+>
+You have found a move worth 6. You try another, and the other player’s first reply leaves you 4. Ten replies are still unseen. What do you do?
+
+  <p slot="explain">The new move is worth 4 at most, and you have one worth 6. Its exact value does not matter.</p>
+</Exercise>
+
+<Deepen title="Why the result is the same">
+
+Take a position of the other’s where a cut is made: the best so far is 4, and higher up you already have 5, so α = 5. The true value of this position is 4 or less, say 2. We send up 4. Can anything change at the top?
+
+Between here and the position where you have the 5 there are only choices of the higher and of the lower. At each one the number going up stays, or another branch replaces it. If in the end the same number has replaced both the 2 and the 4, nothing has changed. Otherwise what arrives is between 2 and 4 in both cases. But there you take the higher, and already have 5: you discard both.
+
+The cut in your own positions mirrors this, with β. With α = β the cut is made too: a branch that can at most draw level cannot improve the choice. So the value at the top is always exact; those of the positions cut may be only a limit.
+
+</Deepen>
+
+## The order matters
+
+It went well before: where a cut was possible, the good branch came first. Here is the same tree, with every pair of branches swapped.
+
+<Demo id="ordine" title="Put the branches in order" manual>
+Touch a position to swap its two branches, with everything under them. Here the values are already written in, to help you. The dashed endings are skipped.
+</Demo>
+
+<Exercise id="five" kind="goal" demo="ordine" goal="five">
+Find an order in which five endings are enough.
+
+  <p slot="explain">A sure way: in every position the best move for whoever chooses goes first, the highest for you, the lowest for the other. It fixes α or β, and the rest can be cut.</p>
+</Exercise>
+
+The most that can be saved was found by Michael Levin in 1961; Donald Knuth and Ronald Moore, in 1975, made its conditions precise. It holds for a regular tree: b moves at every turn, m moves in all, and the best one always first.
+
+<Formula
+  name="Endings looked at in the best order"
+  words="Multiply b by itself as many times as there are turns of whoever moves first, then as many times as there are turns of the other. Add the two numbers and take away 1."
+  legend={[
+    { symbol: "leaves", sign: "N", text: "how many endings are looked at, at the least" },
+    { symbol: "moves", sign: "b", text: "the possible moves at each turn" },
+    { symbol: "deep", sign: "m", text: "how many moves ahead are looked at" },
+    { symbol: "half", sign: "⌈m/2⌉, ⌊m/2⌋", text: "half of m, rounded up and rounded down. With m = 3 they are 2 and 1" },
+  ]}
+>
+  <math display="block" style="font-size: min(1em, 5.8vw)"><mi data-symbol="leaves">N</mi><mo>=</mo><msup><mi data-symbol="moves">b</mi><mrow data-symbol="half"><mo>⌈</mo><mi>m</mi><mo>/</mo><mn>2</mn><mo>⌉</mo></mrow></msup><mo>+</mo><msup><mi data-symbol="moves">b</mi><mrow data-symbol="half"><mo>⌊</mo><mi>m</mi><mo>/</mo><mn>2</mn><mo>⌋</mo></mrow></msup><mo>−</mo><mn>1</mn></math>
+</Formula>
+
+For our tree b = 2 and m = 3: 2 × 2 + 2 − 1 = 5. With 35 moves a turn, as in chess, looking 4 moves ahead without cuts costs 1,500,625 endings. With cuts and the best order, 3,001,249 are enough to look 8 ahead. Twice the depth for twice the work.
+
+<Exercise id="half" kind="number" answer={17}>
+3 moves a turn, 4 moves ahead. Without cuts there are 81 endings. How many are looked at in the best order?
+
+  <p slot="explain">Half of 4 is 2, rounded up or down: 3 × 3 + 3 × 3 − 1 = 17.</p>
+</Exercise>
+
+The best order, though, is not known: whoever knew it would have solved the game. So you first try the moves that are usually good. Here is noughts and crosses, from the empty board to the end of every game:
+
+| What is looked at | Calls of the function |
+| --- | --- |
+| Everything, without cuts | 549,946 |
+| Cuts, trying the sides first | 42,094 |
+| Cuts, squares in reading order | 18,297 |
+| Cuts, the centre first, then the corners | 7,275 |
+
+<Deepen title="Where that formula comes from">
+
+To be certain that the value at the top is 5, two things must be proved. First, that you can get at least 5: one move is enough at each of your turns, but against every reply. You multiply only at the other’s turns. Second, that you cannot get more: one reply of the other’s is enough, but against every move of yours. You multiply only at your own turns.
+
+The two groups of endings share one, where both play well: hence the − 1. If the value at the top is already the highest possible, such as a certain win, the second proof is not needed, and even less can be looked at: but the search has to be told, by starting with β equal to that highest value.
+
+</Deepen>
+
+## When the bottom is too far away
+
+In connect four the board has seven columns of six cells. A disc falls into the lowest free one, and whoever lines up four across, up or diagonally wins. Even with cuts we cannot get to the bottom. So we stop after a few moves and give the position a mark, without playing it out. What gives the mark is called an <Term id="funzione-di-valutazione">evaluation function</Term>. How many moves are looked at before stopping is the <Term id="profondita">depth</Term>.
+
+We made up our own mark. Any group of four cells in line we call a four: the board has 69. Only those that somebody can still complete count.
+
+<CodePanel
+  demo="forza4" title="The mark of a position" source={four} region="mark"
+  params={[
+    { name: "two", min: 0, max: 20, whole: true, label: "Four with 2 discs", hint: "A whole number between 0 and 20." },
+    { name: "three", min: 0, max: 20, whole: true, label: "Four with 3 discs", hint: "A whole number between 0 and 20." },
+    { name: "centre", min: 0, max: 20, whole: true, label: "Disc in the middle", hint: "A whole number between 0 and 20." },
+  ]}
+/>
+
+- `FOURS` are the 69 fours, `CENTRE` the six cells of the middle column.
+- `yours` and `others` count the discs in a four. If the other has none, it is worth points to you; if you have none, to the other.
+- `worth[yours]` takes from the list the number in place `yours`, counting from 0: with 2 discs it takes `two`.
+
+A high mark is good for you. So the machine looks for the lowest. A win is worth more than any mark, and more still if it comes sooner.
+
+<Demo id="forza4" title="Connect four against the machine" manual>
+Touch a column to drop your disc. The marks the machine gave its own moves stay under the columns. The table works out the present mark.
+</Demo>
+
+<Exercise id="win" kind="goal" demo="forza4" goal="win">
+Lower the depth to 1 and beat the machine.
+
+  <p slot="explain">At depth 1 it tries its own moves, but not your replies. Put three discs side by side at the bottom, with a free cell at each end: 4, 3 and 5, say. It can close only one. At depth 2 it considers your reply too, and stops this same idea in time.</p>
+</Exercise>
+
+Change the mark’s three numbers and the machine plays differently. With all at zero it sees no difference until a win is in sight. The mark is a <Concept id="euristica">heuristic</Concept>: a sensible idea of who is better off, not a proof.
+
+<Deepen title="The search that stops">
+
+It is alpha-beta with two more ways out: the full board, worth 0, and the depth used up, which gives the mark. `ORDER` puts the middle columns first, because more fours pass through them. `valueOf` drops the disc, checks whether it has won, otherwise calls `search` again with one move fewer, and then takes it away.
+
+<CodePanel demo="forza4" title="Alpha-beta with a depth" source={four} region="search" />
+
+</Deepen>
+
+## Beyond the horizon
+
+What happens one move after the depth does not exist for the machine. Here is a half-played game where this deceives it. It is your turn, and the machine advises you: for you the best mark is the highest.
+
+<Demo id="orizzonte" title="A defeat pushed further on" manual>
+Change the depth. Under each column is the mark, or how it ends, if that can be seen. The column picked out is the one advised.
+</Demo>
+
+<Exercise id="sees" kind="goal" demo="orizzonte" goal="sees">
+Find the first depth at which the machine sees that column 4 loses.
+
+  <p slot="explain">It is 6. At 4 it sees five columns as lost, but not the 4. By playing 4 you threaten to win in 5, and the other must close it at once. That is two more moves: the defeat goes from the fourth to the sixth, out of sight at depths 4 and 5. Then it comes all the same.</p>
+</Exercise>
+
+This is the <Term id="effetto-orizzonte">horizon effect</Term>, which Hans Berliner named in 1973: a move that puts the damage off looks like one that avoids it. At depths 2 and 3 the machine was already advising column 3, the only one that does not lose: looked at to the very end of the game, it wins. But only the mark was deciding, no defeat was in sight yet.
+
+In chess looking further ahead helps: the program Belle, at depths from 3 to 9, played clearly better for every extra move. But not at every step, as here, nor in every game: Dana Nau described some where going deeper, short of the end, worsens the choice.
+
+## What came after
+
+Strong programs add other ideas to the same skeleton.
+
+- A table of the positions already seen. Noting down the values, each is worked out once: in noughts and crosses 5,478 instead of 549,946.
+- One move further at a time: depth 1, then 2, then 3, while time lasts. Each round says which moves to try first in the next, and an answer is always ready.
+- Stopping only at quiet positions. If a threat is open, you go on a little before giving the mark: a remedy for the horizon, not a complete one.
+
+With these, and with purpose-built chips, in 1997 Deep Blue beat the world chess champion Garry Kasparov by 3.5 to 2.5.
+
+Some games are solved: we know how they end, from the starting position, if nobody makes a mistake. Connect four was solved in 1988, by James Allen and, two weeks later, by Victor Allis: whoever goes first wins. Draughts was solved in 2007, by Jonathan Schaeffer’s group: it is a draw. Working from the end backwards they solved every position with at most ten pieces, 3.9 × 10¹³; the forward search looked at very roughly 10¹⁴. Together, less than one in a million of the 5 × 10²⁰ possible: the others were not needed to prove the draw.
+
+In Go there are too many moves, and a position is hard to mark. Another way has worked there. Monte Carlo tree search tries many continuations and keeps the average of how they go, returning more often to the promising ones. In 2016 AlphaGo joined it to neural networks, models that learn from examples: they give the mark and suggest the moves. AlphaZero, in 2017, uses just one, trained by playing against itself. A future lesson will talk about it.
+
+## Exercises
+
+<Exercise
+  id="same" kind="choice"
+  options={[
+    { id: "work", text: "The work, not the value", right: true },
+    { id: "value", text: "The value, not the work", why: "The value at the top is minimax’s, in any order. When you swapped the branches it stayed at 5." },
+    { id: "both", text: "Both", why: "The work, yes. The value, no: only what cannot change it is cut." },
+  ]}
+>
+A program uses alpha-beta at depth 6. You change the order in which it tries the moves, and nothing else. Of the work and the value at the top, which can change?
+
+  <p slot="explain">The order changes the cuts, not the result. If two moves have the same value, though, which one is found first, and so played, may change.</p>
+</Exercise>
+
+<Exercise
+  id="dice" kind="choice"
+  options={[
+    { id: "worst", text: "Yes, assuming that the worst number for you always comes up", why: "The die is not an opponent: it does not want you to lose. You would be afraid for nothing." },
+    { id: "mean", text: "No: at the points where the die is rolled an average is needed", right: true },
+    { id: "same", text: "Yes, the die changes nothing", why: "It changes the possible moves. Before the roll nobody knows, or chooses, the branch." },
+  ]}
+>
+In a game a die is rolled before every move. Does minimax work as it is?
+
+  <p slot="explain">Between your choices and the other’s there is a third kind of position, where chance chooses. Its value is the average of the branches, each weighted by its <Concept id="probabilita">probability</Concept>.</p>
+</Exercise>
+
+## Costs and limits
+
+<Sheet>
+
+| Entry | Minimax with alpha-beta |
+| --- | --- |
+| Assumptions | Two players, taking turns. What one gains the other loses. Both see everything, and chance plays no part |
+| Goal | The move that guarantees the most against the strongest possible opponent |
+| Time | <Concept id="notazione-o">O</Concept>(moves a turn, multiplied by themselves as many times as the depth) at worst. In connect four, 5 moves ahead: 7 × 7 × 7 × 7 × 7 = 16,807 endings. In the best order 7 × 7 × 7 + 7 × 7 − 1 = 391 |
+| Memory | Only the way now open: O(moves a turn × depth). In connect four at depth 5 that is at most 7 × 5 = 35 moves pending, and a single board is enough: the disc is dropped, then taken away |
+| Guarantees | If it always reaches the end of the game, the value is exact, and you get it against anybody. If it stops earlier, it is only as good as the marks, which may be wrong |
+| Hyperparameters | The depth, the numbers of the mark, the order of the moves. The last changes only the time and the choice between equal moves |
+
+<Fragment slot="for">
+
+- No examples are needed: the rules of the game are enough, plus a mark to stop earlier.
+- Alpha-beta gives the same value as minimax: a saving that costs nothing in quality.
+- Every choice can be checked: you can see the reply foreseen to every move of the other player.
+
+</Fragment>
+<Fragment slot="against">
+
+- Somebody who knows the game has to write the mark. Our three numbers are an idea, not a measurement.
+- It assumes a perfect opponent: between two moves worth a draw it cannot pick the one where the other is more likely to go wrong.
+
+</Fragment>
+<Fragment slot="fails">
+
+- The damage comes soon after the last move looked at: at depth 4 it advises column 4, which loses. Look further ahead in the positions with an open threat.
+- Too many moves a turn: in Go, with 250, four moves ahead are almost 4 billion endings. Look at only some branches, as Monte Carlo search does.
+- Hidden cards: you do not know which position you are in, and minimax needs to. It takes methods that reason about all the possible hands.
+- Three players: the others do not necessarily play against you, and “the lowest for you” is no longer their choice. It takes a score for each.
+
+</Fragment>
+</Sheet>
+
+## In practice
+
+<InPractice checked="2026-12-25">
+
+<Library name="Programming a Computer for Playing Chess" url="https://doi.org/10.1080/14786445008521796" kind="founding" task="How to make a computer play chess. Claude Shannon, 1950.">
+
+It already has the search that stops at a depth, the mark, and the warning not to give it in the middle of an exchange of pieces.
+
+</Library>
+
+<Library name="An Analysis of Alpha-Beta Pruning" url="https://doi.org/10.1016/0004-3702(75)90019-3" kind="founding" task="Pruning proved and measured. Donald Knuth and Ronald Moore, 1975.">
+
+It also tells the story of the idea: John McCarthy put it forward in 1956, and the first full published account was A. L. Brudno’s, in 1963.
+
+</Library>
+
+<Library name="python-chess" url="https://python-chess.readthedocs.io/" kind="today" status="active" version="2.0" task="The rules of chess in Python: legal moves, checkmate, games.">
+
+It lists the moves and carries them out, but does not choose: you write the search, or ask an outside engine. It is installed under the name `chess`.
+
+</Library>
+
+<Library name="Stockfish" url="https://stockfishchess.org/" kind="today" status="active" version="19" task="One of the strongest chess engines, free and open.">
+
+The skeleton is still alpha-beta. The mark is given by a neural network, [introduced in 2020](https://stockfishchess.org/blog/2020/introducing-nnue-evaluation/). The one in version 19 is trained on hundreds of billions of positions, marked by another network, Leela.
+
+</Library>
+
+Here is our search on a small chess problem: White to move and mate in two. `board.legal_moves` are the legal moves, `push` plays one, `pop` takes it back. With no mate in sight the mark is 0.
+
+```python
+import chess
+
+looked = 0
+
+def search(board, depth, alpha=-9999, beta=9999, cuts=True):
+    global looked
+    looked += 1
+    if board.is_checkmate():
+        return -1000 - depth if board.turn == chess.WHITE else 1000 + depth
+    if depth == 0 or board.is_game_over():
+        return 0
+    white = board.turn == chess.WHITE
+    best = -9999 if white else 9999
+    for move in list(board.legal_moves):
+        board.push(move)
+        value = search(board, depth - 1, alpha, beta, cuts)
+        board.pop()
+        if white:
+            best = max(best, value)
+            alpha = max(alpha, best)
+        else:
+            best = min(best, value)
+            beta = min(beta, best)
+        if cuts and alpha >= beta:
+            break
+    return best
+
+board = chess.Board("kbK5/pp6/1P6/8/8/8/8/R7 w - - 0 1")
+print(search(board, 3, cuts=False), looked)  # 1000 2096
+looked = 0
+print(search(board, 3), looked)              # 1000 316
+
+for move in list(board.legal_moves):
+    board.push(move)
+    if search(board, 2) >= 1000:
+        print(move)                          # a1a6
+    board.pop()
+```
+
+The code does not run here. We ran it on 25 December 2026 with python-chess 2.0.0 and Python 3.13. The value is the same, 1000, mate; the positions looked at go from 2096 to 316. The only right move is the rook from a1 to a6.
+
+</InPractice>
+
+## Where it comes from, where it leads
+
+In <LessonTitle id="ricerca" /> an estimate said which road to look at first. Here it comes back twice: to order the moves, and to mark the position where the search stops. The difference is that every other turn somebody else chooses. The rule of the maximum and the minimum is older than computers: in 1928 John von Neumann proved its theorem, for games where one wins what the other loses.
+
+| Question | A way on a map | A game against somebody |
+| --- | --- | --- |
+| Who chooses | only you | you and the other, in turn |
+| What is found | a sequence of steps | the next move, and then the sum is done again |
+| What the estimate says | how much is left | who is better off |
+
+### How the method evolves
+
+The mark is the weakest part: a person writes it. Today’s programs learn it from billions of positions, or millions of games: it is the road from written rules to machine learning. Symbolic AI has another case of too many possibilities, with no opponent: many choices tied together by constraints, as in sudoku. That is the lesson <LessonTitle id="problemi-con-vincoli" />.
