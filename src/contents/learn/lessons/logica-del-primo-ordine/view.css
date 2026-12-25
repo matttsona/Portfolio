@@ -456,6 +456,10 @@
   .demo[data-demo] .stage[data-demo-stage] .truth :is(th, td) {
     padding-inline: 0.125rem;
   }
+  .demo[data-demo] .stage[data-demo-stage] .truth :is(th, td):last-child {
+    min-width: 2.75rem;
+    border-left-width: 0.25rem;
+  }
   .demo[data-demo] .stage[data-demo-stage] .demo-choice label {
     padding-inline: 0.5rem;
   }

@@ -1,7 +1,7 @@
 import model from "./model.ts?raw";
 import "./tables.css";
 
-«Tutti gli uomini sono mortali. Socrate è un uomo. Quindi Socrate è mortale.» Il ragionamento regge, ma con le lettere della lezione scorsa non si vede: sono tre frasi diverse, `P`, `Q` e `R`, e da P e Q non segue R. Bisogna guardare dentro le frasi. In questa lezione impari a scrivere «tutti» e «qualcuno», e a farci ragionare una macchina anche quando nessuno sa quante sono le cose di cui si parla.
+«Tutti gli uomini sono mortali. Socrate è un uomo. Quindi Socrate è mortale.» Il ragionamento regge, ma con le lettere della lezione scorsa non si vede: sono tre frasi diverse, `P`, `Q` e `R`, e da P e Q non segue R. Bisogna guardare dentro le frasi. Qui impari a scrivere «tutti» e «qualcuno», e a farci ragionare una macchina anche quando nessuno sa di quante cose si parla.
 
 ## Prova a mano
 
@@ -21,7 +21,7 @@ Le frasi non cadono allo stesso modo. Per rendere falsa «ogni quadrato…» bas
 
 ## Dentro la proposizione
 
-Un <Concept id="predicato">predicato</Concept> dice una proprietà di una cosa, o una relazione fra più cose. `Cerchio(a)` si legge «a è un cerchio», `ADestra(a, b)` si legge «a è a destra di b». Qui i predicati hanno la maiuscola. Le lettere `a`, `b`, `c` sono costanti, cioè nomi di cose precise. Le lettere `x`, `y`, `z` sono variabili, posti da riempire. (In Prolog è il contrario: maiuscole le variabili.)
+Un <Concept id="predicato">predicato</Concept> dice una proprietà di una cosa, o una relazione fra più cose. `Cerchio(a)` si legge «a è un cerchio», `ADestra(a, b)` si legge «a è a destra di b». Qui i predicati hanno la maiuscola. Le lettere `a`, `b`, `c` sono costanti, cioè nomi di cose precise. Le lettere `x`, `y`, `z` sono variabili, posti da riempire. (In <Concept id="prolog">Prolog</Concept> è il contrario: maiuscole le variabili.)
 
 `Cerchio(a)` è una <Concept id="proposizione">proposizione</Concept>, vera o falsa. `Cerchio(x)` da sola no: di quale x si parla? Lo dicono due segni, i <Term id="quantificatore">quantificatori</Term>.
 
@@ -42,19 +42,6 @@ Scegli un quantificatore e un segno, e tocca le figure per riempirle o svuotarle
 Scegli `∃` e `→`, e fai in modo che la formula sia vera anche se nessun cerchio è pieno.
 
   <p slot="explain">Svuota i due cerchi. Il quadrato c dà già V: non è un cerchio, quindi «se è un cerchio, è pieno» per lui è vera. Alla formula basta questo, e di cerchi pieni non dice niente.</p>
-</Exercise>
-
-<Exercise
-  id="none" kind="choice"
-  options={[
-    { id: "and", text: "`∀x (Triangolo(x) ∧ ¬Pieno(x))`", why: "Dice che ogni figura è un triangolo, e che è vuota." },
-    { id: "outside", text: "`¬∀x (Triangolo(x) → Pieno(x))`", why: "Dice solo che non tutti i triangoli sono pieni: qualcuno potrebbe esserlo." },
-    { id: "arrow", text: "`∀x (Triangolo(x) → ¬Pieno(x))`", right: true },
-  ]}
->
-Come si scrive «nessun triangolo è pieno»?
-
-  <p slot="explain">«Qualunque cosa sia x, se è un triangolo non è pieno.» Vale lo stesso `¬∃x (Triangolo(x) ∧ Pieno(x))`: non esiste un triangolo pieno.</p>
 </Exercise>
 
 ## L’ordine dei segni
@@ -104,7 +91,7 @@ Allo stesso modo `¬∃x P(x)` vale quanto `∀x ¬P(x)`. Passando attraverso un
 
 ## Quando la tavola non basta
 
-Se le figure sono tre, `∀x Pieno(x)` è una `∧` di tre proposizioni: `Pieno(a) ∧ Pieno(b) ∧ Pieno(c)`. E `∃x` è una `∨`. Allora basta la tavola della lezione scorsa? I casi crescono in fretta. Con 4 persone, `Vede` ha una proposizione per ogni casella, 4 × 4 = 16.
+Se le figure sono tre, `∀x Pieno(x)` è una `∧` di tre proposizioni: `Pieno(a) ∧ Pieno(b) ∧ Pieno(c)`. E `∃x` è una `∨`. Allora basta la <Concept id="tavola-di-verita">tavola di verità</Concept> della lezione scorsa? I casi crescono in fretta. Con 4 persone, `Vede` ha una proposizione per ogni casella, 4 × 4 = 16.
 
 | Persone | Proposizioni | Casi |
 | --- | --- | --- |
@@ -118,7 +105,7 @@ Quanti sono i casi per `Vede` con 3 persone?
   <p slot="explain">Le proposizioni sono 3 × 3 = 9, e i casi 2⁹ = 512.</p>
 </Exercise>
 
-C’è un guaio più serio: nessuno ci dice quante sono le cose. Chiamiamo <Term id="mondo">mondo</Term> un insieme di cose, almeno una, con scritto quali rendono vero ogni predicato. Una conclusione è <Concept id="conseguenza-logica">conseguenza logica</Concept> delle premesse, `⊨`, se è vera in tutti i mondi in cui lo sono le premesse: con tre cose, con un milione, con infinite.
+C’è un guaio più serio: nessuno ci dice quante sono le cose. Chiamiamo <Term id="mondo">mondo</Term> un insieme di cose, almeno una, con scritto quale cosa indica ogni nome e quali cose rendono vero ogni predicato. Una conclusione è <Concept id="conseguenza-logica">conseguenza logica</Concept> delle premesse, `⊨`, se è vera in tutti i mondi in cui lo sono le premesse: con tre cose, con un milione, con infinite.
 
 <Exercise
   id="row" kind="choice"
@@ -128,7 +115,7 @@ C’è un guaio più serio: nessuno ci dice quante sono le cose. Chiamiamo <Term
     { id: "endless", text: "Solo su una griglia che a destra non finisce", right: true },
   ]}
 >
-Dove può essere vera la frase «ogni figura ne ha una alla sua destra»?
+C’è almeno una figura. Dove può essere vera la frase «ogni figura ne ha una alla sua destra»?
 
   <p slot="explain">Servono infinite figure, per esempio una in ogni colonna. Nessuna tavola di verità contiene un mondo così.</p>
 </Exercise>
@@ -152,7 +139,7 @@ Al passo 4, se ciò che esiste sta dentro un «per ogni x», può cambiare con x
 Scegli una frase e vai avanti. I passi che non cambiano niente sono saltati. Nella terza frase guarda che cosa succede al ∀.
 </Demo>
 
-Il passo 4 cambia la formula: `Pieno(k)` dice anche come si chiama la cosa piena. Però le due formule sono vere in qualche mondo tutte e due, o nessuna delle due. Per una dimostrazione per assurdo basta questo.
+Il passo 4 cambia la formula: `Pieno(k)` dice anche come si chiama la cosa piena. Però se c’è un mondo in cui è vera la prima, ce n’è uno in cui è vera la seconda, e viceversa. Fra poco dimostreremo per assurdo, cioè cercando premesse che nessun mondo rende vere insieme: per questo basta.
 
 <Exercise
   id="skolem" kind="choice"
@@ -225,7 +212,7 @@ Con questa aggiunta, se le clausole si contraddicono la clausola vuota si può s
 
 La macchina tiene le clausole in due gruppi: quelle in attesa e quelle già usate. A ogni giro ne prende una in attesa e la prova con tutte le usate, e con sé stessa. Le clausole nuove vanno in attesa. Si ferma quando esce la clausola vuota, o quando in attesa non c’è più niente.
 
-Il secondo ragionamento della figura è di Lewis Carroll, l’autore di «Alice»: dieci premesse su gatti, topi e canguri, dal suo libro di logica. La conclusione è «evito sempre i canguri».
+Oltre alla figura piena le diamo un problema di Lewis Carroll, l’autore di «Alice»: dieci premesse su gatti, topi e canguri, dal suo libro di logica. La conclusione è «evito sempre i canguri».
 
 <Demo id="macchina" title="Quante clausole servono, quante no">
 Ogni quadratino è una clausola. Vai fino in fondo, poi cambia quale clausola prendere prima, e confronta quante ne ha fatte. Sotto i comandi, alla fine, c’è la dimostrazione.
@@ -253,7 +240,7 @@ La conclusione negata è «c’è un canguro che non evito»: il canguro riceve 
 | la più corta | 18 fatte, 6 servono | 22 fatte, 11 servono |
 | la più vecchia | 38 fatte, 6 servono | 66 fatte, 11 servono |
 
-La dimostrazione usa lo stesso numero di clausole nuove. Cambia quante se ne fanno per trovarla: scegliere bene la prossima conta più di tutto il resto.
+La dimostrazione usa lo stesso numero di clausole nuove. Cambia quante se ne fanno per trovarla: qui, prendendo prima la più vecchia, più del doppio e il triplo.
 
 <CodePanel demo="macchina" title="Una coppia di clausole" source={model} region="resolve" />
 
@@ -264,20 +251,20 @@ La dimostrazione usa lo stesso numero di clausole nuove. Cambia quante se ne fan
 
 - In `resolve`, i due `for` provano ogni letterale della prima clausola con ognuno della seconda. Se sono tutti e due negati, o nessuno dei due (`one.not === other.not`), passa oltre. `apart` cambia nome alle variabili della seconda clausola.
 - `unify` dice quali valori fanno combaciare i due predicati, o `null` se non ce ne sono. `without` toglie il letterale, `tidy` mette i valori al loro posto.
-- In `prove`, `choose` decide quale clausola in attesa prendere, `splice` la toglie dall’attesa, `add` ne aggiunge una se non c’è già.
+- In `prove`, `choose` decide quale clausola in attesa prendere, `splice` la toglie da quelle in attesa, `add` ne aggiunge una se non c’è già.
 - `length === 0` riconosce la clausola vuota: zero letterali.
 
 <Exercise id="limit" kind="goal" demo="macchina" goal="limit">
 Nel riquadro della ricerca abbassa `most`, il numero massimo di giri, finché la macchina si ferma senza risposta.
 
-  <p slot="explain">Con «La figura piena» e la più corta prima bastano 10 giri al massimo: la clausola vuota esce all’undicesimo. La conclusione segue lo stesso: la macchina ha solo smesso di cercare.</p>
+  <p slot="explain">Con «La figura piena» e la più corta prima metti 10, o meno: la clausola vuota esce all’undicesimo giro. La conclusione segue lo stesso: la macchina ha solo smesso di cercare.</p>
 </Exercise>
 
 ## Che cosa ne fa Prolog
 
 Prolog usa questa stessa regola, ma solo con le <Concept id="clausola-di-horn">clausole di Horn</Concept>: al massimo un letterale senza `¬`. «Ogni cerchio è pieno» in Prolog è `pieno(X) :- cerchio(X)`, e come clausola è `¬Cerchio(x) ∨ Pieno(x)`. La domanda fa la parte della conclusione negata.
 
-Così ci guadagna: parte dalla domanda, segue una strada alla volta e non accumula clausole. Ma ci perde. Non può dire «A o B» senza sapere quale. E il suo «no» vuol dire «non l’ho dimostrato», non «è falso».
+Così ci guadagna: parte dalla domanda, segue una strada alla volta e non accumula clausole. Ma ci perde. Non può dire «A o B» senza sapere quale. Può infilarsi in una strada che non finisce, anche se la risposta sta in un’altra. E il suo «no» vuol dire «non l’ho dimostrato», non «è falso».
 
 <Exercise
   id="horn" kind="choice"
@@ -319,7 +306,7 @@ La macchina gira da un’ora su un problema nuovo. Che cosa sai?
 
 Non è colpa del nostro programma. Due teoremi dicono che cosa si può avere.
 
-- Se la conclusione segue, una dimostrazione esiste: Kurt Gödel, 1930. È il teorema di completezza. E la risoluzione prima o poi la trova, se ha tempo e memoria, e se nessuna clausola resta in attesa per sempre.
+- Se la conclusione segue, una dimostrazione di lunghezza finita esiste: Kurt Gödel, 1930. È il teorema di completezza. E la risoluzione prima o poi la trova, se ha tempo e memoria, e se nessuna clausola resta in attesa per sempre.
 - Se non segue, nessun programma può accorgersene sempre. Alonzo Church e Alan Turing lo dimostrarono nel 1936, ognuno per conto suo: non esiste un metodo che, per qualunque formula, dica in un tempo finito se segue o no.
 
 È l’<Term id="indecidibilita">indecidibilità</Term> della logica del primo ordine. «Primo ordine» vuol dire che `∀` e `∃` parlano di cose, non di predicati. (Il teorema di incompletezza di Gödel, del 1931, è un altro: parla delle teorie sui numeri.)
@@ -328,11 +315,22 @@ Non è colpa del nostro programma. Due teoremi dicono che cosa si può avere.
 
 La lunghezza è il numero di nomi e di variabili nella clausola. I nomi a disposizione sono pochi, quindi le clausole diverse di una certa lunghezza sono in numero finito. Una clausola in attesa può essere superata solo da quelle non più lunghe di lei: prima o poi tocca a lei.
 
-Contare solo i letterali sarebbe un errore. Con la fila si possono fare infinite clausole da un letterale, `ADestra(f(f(x)), x)`, `ADestra(f(f(f(x))), x)` e così via. Una clausola da due potrebbe aspettare per sempre.
-
 </Deepen>
 
 ## Esercizi
+
+<Exercise
+  id="none" kind="choice"
+  options={[
+    { id: "and", text: "`∀x (Triangolo(x) ∧ ¬Pieno(x))`", why: "Dice che ogni figura è un triangolo, e che è vuota." },
+    { id: "outside", text: "`¬∀x (Triangolo(x) → Pieno(x))`", why: "Dice solo che non tutti i triangoli sono pieni: qualcuno potrebbe esserlo." },
+    { id: "arrow", text: "`∀x (Triangolo(x) → ¬Pieno(x))`", right: true },
+  ]}
+>
+Come si scrive «nessun triangolo è pieno»?
+
+  <p slot="explain">«Qualunque cosa sia x, se è un triangolo non è pieno.» Vale lo stesso `¬∃x (Triangolo(x) ∧ Pieno(x))`: non esiste un triangolo pieno.</p>
+</Exercise>
 
 <Exercise
   id="big" kind="choice"
@@ -345,19 +343,6 @@ Contare solo i letterali sarebbe un errore. Con la fila si possono fare infinite
 «Ogni cerchio è pieno. Qualche figura piena è grande. Quindi qualche cerchio è grande.» Segue?
 
   <p slot="explain">Prendi un quadrato pieno e grande, e un cerchio pieno e piccolo. Le premesse sono vere e la conclusione è falsa.</p>
-</Exercise>
-
-<Exercise
-  id="premises" kind="choice"
-  options={[
-    { id: "true", text: "Che la conclusione è vera", why: "Seguirebbe anche la conclusione opposta: non è una buona notizia." },
-    { id: "clash", text: "Che le premesse si contraddicono", right: true },
-    { id: "bug", text: "Che il programma ha sbagliato", why: "Ha fatto il suo lavoro: ha trovato una contraddizione." },
-  ]}
->
-Esce la clausola vuota, e nella dimostrazione la conclusione negata non compare. Che cosa hai scoperto?
-
-  <p slot="explain">L’assurdo viene dalle sole premesse. Non possono essere vere insieme, e da loro segue qualunque cosa.</p>
 </Exercise>
 
 ## Costi e limiti
@@ -402,7 +387,7 @@ Esce la clausola vuota, e nella dimostrazione la conclusione negata non compare.
 
 <Library name="Begriffsschrift" url="https://archive.org/details/rcin.org.pl.WA35_20448_6464_Begriffsschrift_50430" kind="founding" task="Una scrittura per il ragionamento, con i quantificatori uno dentro l’altro. Gottlob Frege, 1879.">
 
-Charles Peirce e i suoi allievi ci arrivarono per un’altra strada, pochi anni dopo. I segni di oggi vennero in seguito.
+Charles Peirce ci arrivò per un’altra strada, con lavori del 1883 e del 1885. Scriveva Π e Σ, non ∀ e ∃.
 
 </Library>
 
@@ -414,13 +399,13 @@ Turing arrivò allo stesso risultato pochi mesi dopo, con la macchina immaginari
 
 <Library name="A Machine-Oriented Logic Based on the Resolution Principle" url="https://doi.org/10.1145/321250.321253" kind="founding" task="La risoluzione, e la prova che basta. John Alan Robinson, 1965.">
 
-I programmi precedenti mettevano al posto delle variabili un valore dopo l’altro, seguendo un teorema di Jacques Herbrand. Robinson fa trovare all’unificazione i valori che servono.
+Altri programmi, prima, mettevano al posto delle variabili un valore dopo l’altro, seguendo un teorema di Jacques Herbrand. Qui i valori che servono li trova l’unificazione.
 
 </Library>
 
 <Library name="Vampire" url="https://vprover.github.io/" kind="today" status="active" version="5.1.2" task="Dimostrare formule del primo ordine, e cercare mondi finiti che le smentiscono.">
 
-Lavora su clausole, come qui, con regole più ricche e molti modi di scartare quelle inutili. Alla gara mondiale del 2026 ha risolto 381 problemi su 400 nella categoria di questa logica.
+Lavora su clausole, come qui, con regole più ricche e molti modi di scartare quelle inutili. Alla gara CASC del 2026 ha risolto 381 problemi su 400 nella categoria di questa logica, più di ogni altro.
 
 </Library>
 
@@ -475,7 +460,7 @@ Sono le tre risposte di questa lezione. `unsat`: premesse e conclusione negata n
 Dove si usa davvero:
 
 - Un problema aperto. Nel 1996 il programma EQP di William McCune dimostrò che le algebre di Robbins sono algebre di Boole, una domanda degli anni Trenta. Ci mise circa 8 giorni. Lavorava solo con uguaglianze, con una regola parente della risoluzione.
-- Programmi senza errori. Dafny è un linguaggio in cui si scrive anche che cosa il programma deve fare. Lo traduce in formule, e di solito le fa controllare a Z3.
+- Programmi controllati. Dafny è un linguaggio in cui si scrive anche che cosa il programma deve fare. Lo traduce in formule, e di solito le fa controllare a Z3.
 - Aiuto ai matematici. Dentro Isabelle, un altro programma per scrivere dimostrazioni, il comando Sledgehammer passa il problema a Vampire, Z3 e altri. Se uno riesce, di solito la dimostrazione viene rifatta e controllata dentro Isabelle.
 
 </InPractice>

@@ -1,5 +1,5 @@
-/* A formula stays on one line: not the longest ones, wider than a phone. */
-html:has([data-demo^="logica-del-primo-ordine/"]) .chapter .body :is(p, li, th, td) code:not(pre *, .demo *, .long *) {
+/* A formula stays on one line. */
+html:has([data-demo^="logica-del-primo-ordine/"]) .chapter .body :is(p, li, th, td) code:not(pre *, .demo *) {
   white-space: nowrap;
 }
 @media (max-width: 374.98px) {

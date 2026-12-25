@@ -7,7 +7,7 @@ short:
 summary:
   it: "Parlare di «tutti» e di «almeno uno», e far dimostrare un teorema a una macchina con una regola sola."
   en: "Talking about “all” and “at least one”, and having a machine prove a theorem with a single rule."
-status: draft
+status: published
 version: 1
 minutes: 40
 explains:
@@ -39,6 +39,10 @@ terms:
 needs:
   - logica-proposizionale
 sources:
+  - title: "Begriffsschrift (Frege, 1879)"
+    url: https://archive.org/details/rcin.org.pl.WA35_20448_6464_Begriffsschrift_50430
+    kind: book
+    checked: 2026-12-25
   - title: "Symbolic Logic, Part I (Carroll, 1897)"
     url: https://www.gutenberg.org/ebooks/28696
     kind: book
