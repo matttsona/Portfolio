@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { test } from "node:test";
-import { CENTRE, columnValues, FOURS, type Grid, gridOf, landing, mark, ORDER, pick, ROWS, search, valuesOf, WIN } from "../../src/contents/learn/lessons/minimax/four.ts";
+import { CENTRE, columnValues, fourOf, FOURS, type Grid, gridOf, landing, mark, ORDER, pick, ROWS, search, valuesOf, WIN } from "../../src/contents/learn/lessons/minimax/four.ts";
 import { alphabeta, board, type Board, free, isOver, minimax, play, type Tree, winner } from "../../src/contents/learn/lessons/minimax/model.ts";
 import { BADLY, boardOf, endsSeen, follow, look, POINTS, reply, swap, TRAP, valuesIn, worth } from "../../src/contents/learn/lessons/minimax/samples.ts";
 
@@ -51,9 +51,9 @@ test("noughts and crosses: how many games, positions and calls, and what is save
   }
   const reading = cuts([0, 1, 2, 3, 4, 5, 6, 7, 8]), centre = cuts([4, 0, 2, 6, 8, 1, 3, 5, 7]), sides = cuts([1, 3, 5, 7, 0, 2, 6, 8, 4]);
   assert.deepEqual([reading, centre, sides], [18_297, 7275, 42_094]);
-  said([`sono ${it(games)}, e per percorrerle tutte la funzione viene chiamata ${it(calls)} volte`, `molte meno, ${it(positions.size)}`, `| Tris | ${it(positions.size)} posizioni`, `chiamate sono ${it(calls)} ma le posizioni ${it(positions.size)}`,
+  said([`sono ${it(games)}, e per percorrerle tutte la funzione viene chiamata ${it(calls)} volte`, `molte meno, ${it(positions.size)}`, `| Tris | ${it(positions.size)} posizioni`, `nel tris sono ${it(positions.size)} invece di ${it(calls)}`,
     `senza tagli | ${it(calls)}`, `prima i lati | ${it(sides)}`, `ordine di lettura | ${it(reading)}`, `poi gli angoli | ${it(centre)}`],
-  [`we counted ${en(games)}, and to go through them all the function is called ${en(calls)} times`, `far fewer, ${en(positions.size)}`, `| Noughts and crosses | ${en(positions.size)} positions`, `are ${en(calls)} calls but ${en(positions.size)} positions`,
+  [`we counted ${en(games)}, and to go through them all the function is called ${en(calls)} times`, `far fewer, ${en(positions.size)}`, `| Noughts and crosses | ${en(positions.size)} positions`, `noughts and crosses ${en(positions.size)} instead of ${en(calls)}`,
     `without cuts | ${en(calls)}`, `sides first | ${en(sides)}`, `reading order | ${en(reading)}`, `then the corners | ${en(centre)}`]);
 });
 
@@ -122,9 +122,16 @@ test("Knuth and Moore's count, on trees with the best branch first", () => {
     alphabeta(grow(b, m, true, 0), true, undefined, undefined, (_, _a, _b, _c, branch) => typeof branch === "number" && looked++);
     assert.equal(looked, best(b, m), `${b} ${m}`);
   }
-  assert.deepEqual([best(2, 3), best(3, 4), 3 ** 4, 7 ** 3, best(7, 5), 7 ** 5, 7 ** 6, 7 * 5], [5, 17, 81, 343, 391, 16_807, 117_649, 35]);
-  said([`costa ${it(35 ** 4)} finali`, `${it(best(35, 8))} bastano per guardarne 8`, `= ${it(7 ** 5)} finali`, `- 1 = ${best(7, 5)}`, "7 × 5 = 35 mosse", `da ${it(7 ** 5)} a ${it(7 ** 6)} finali`, "Con 5 mosse sono 16.807", "3 × 3 + 3 × 3 - 1 = 17", "sono quasi 4 miliardi"],
-    [`costs ${en(35 ** 4)} endings`, `${en(best(35, 8))} are enough to look 8 ahead`, `= ${en(7 ** 5)} endings`, `- 1 = ${best(7, 5)}`, "7 × 5 = 35 moves", `are ${en(7 ** 5)} endings, 6 are ${en(7 ** 6)}`, "With 5 moves it is 16,807", "3 × 3 + 3 × 3 - 1 = 17", "almost 4 billion"]);
+  // The value at the top is already the highest there is: told to the search as β, the second proof is not made.
+  const told = (beta: number) => {
+    let looked = 0;
+    assert.equal(alphabeta(grow(3, 4, true, 0), true, -Infinity, beta, (_, _a, _b, _c, branch) => typeof branch === "number" && looked++), 0);
+    return looked;
+  };
+  assert.deepEqual([told(Infinity), told(0)], [17, 9]);
+  assert.deepEqual([best(2, 3), best(3, 4), 3 ** 4, 7 ** 3, best(7, 5), 7 ** 5, 7 * 5], [5, 17, 81, 343, 391, 16_807, 35]);
+  said([`costa ${it(35 ** 4)} finali`, `${it(best(35, 8))} bastano per guardarne 8`, `= ${it(7 ** 5)} finali`, `- 1 = ${best(7, 5)}`, "7 × 5 = 35 mosse", "Con 5 mosse sono 16.807", "3 × 3 + 3 × 3 - 1 = 17", "sono quasi 4 miliardi"],
+    [`costs ${en(35 ** 4)} endings`, `${en(best(35, 8))} are enough to look 8 ahead`, `= ${en(7 ** 5)} endings`, `- 1 = ${best(7, 5)}`, "7 × 5 = 35 moves", "With 5 moves it is 16,807", "3 × 3 + 3 × 3 - 1 = 17", "almost 4 billion"]);
   assert.equal(((250 ** 4) / 1e9).toFixed(1), "3.9");
   // Shannon: 30 × 30 for a move each, 40 times; at a million a second, more than 10¹⁰⁰ years.
   assert.ok(Math.abs(Math.log10((30 * 30) ** 40) - 120) < 2 && Math.log10(1e120 / 1e6 / 3.2e7) > 100);
@@ -176,8 +183,20 @@ test("the horizon: column 4 is advised at 4 and 5, and lost at 6", () => {
   const after = gridOf(`${TRAP}4`);
   assert.equal(after.length, 7 * ROWS);
   assert.ok(FOURS.some((four) => four.every((cell) => after.with(landing(after, 4), 1)[cell] === 1)));
-  assert.deepEqual(at(12).flatMap((value, column) => (value! > -WIN ? [column + 1] : [])), [3]);
-  said(["È 6. A 4 vede perse cinque colonne", "profondità 2 e 3 la macchina consigliava già la colonna 3", "anche guardando 12 mosse"], ["It is 6. At 4 it sees five columns", "depths 2 and 3 the machine was already advising column 3", "looking 12 moves ahead"]);
+  // To the very end of the game: 3 wins, the others lose.
+  const known = new Map<string, number>();
+  const ends = (now: Grid, turn: number): number => {
+    if (!now.includes(0)) return 0;
+    const key = now.join(), cells = ORDER.map((column) => landing(now, column)).filter((cell) => cell >= 0);
+    if (known.has(key)) return known.get(key)!;
+    let value = -1;
+    if (cells.some((cell) => fourOf(now.with(cell, turn), cell))) value = 1;
+    else for (const cell of cells) if ((value = Math.max(value, -ends(now.with(cell, turn), -turn))) === 1) break;
+    known.set(key, value);
+    return value;
+  };
+  assert.deepEqual([0, 1, 2, 3, 4, 5, 6].map((column) => -ends(grid.with(landing(grid, column), 1), -1)), [-1, -1, 1, -1, -1, -1, -1]);
+  said(["È 6. A 4 vede perse cinque colonne", "profondità 2 e 3 la macchina consigliava già la colonna 3", "guardando fino alla fine della partita, vince"], ["It is 6. At 4 it sees five columns", "depths 2 and 3 the machine was already advising column 3", "looked at to the very end of the game, it wins"]);
 });
 
 test("both texts have the same exercises, demos and sections", () => {

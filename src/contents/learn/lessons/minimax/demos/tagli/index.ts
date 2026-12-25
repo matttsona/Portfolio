@@ -23,7 +23,7 @@ export default defineDemo({
       end: "Ending: {what}", knot: "Position where {who}: {what}", you: "you choose", its: "the other chooses", skipped: "skipped", unseen: "not looked at yet", asked: "still open", worth: "{n} so far", points: "{n} points",
       start: "It starts at the top. Neither side has made sure of anything yet: α is −∞ and β is ∞.", reach: "Down into a position where {who}. It inherits the two numbers from the one above: α = {a}, β = {b}.",
       most: "One branch is worth {v}. You choose and keep the highest: {best}.", least: "One branch is worth {v}. The other chooses and keeps the lowest: {best}.", alpha: "α becomes {a}.", beta: "β becomes {b}.",
-      cutYours: "Here you would have at least {best}, but higher up the other already has a {b} and will not let you in. The rest is skipped.", cutOther: "Here you would have at most {best}, but higher up you already have a {a}. The rest is skipped.",
+      cutYours: "At least {best} here, but higher up the other already has {b} and will not let you in. The rest is skipped.", cutOther: "At most {best} here, but higher up you already have {a}. The rest is skipped.",
       done: "The end: {n} endings looked at out of 8, and at the top there is {best}, as by hand.",
     },
   },

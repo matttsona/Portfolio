@@ -81,4 +81,24 @@ sources:
     url: https://stockfishchess.org/blog/2020/introducing-nnue-evaluation/
     kind: docs
     checked: 2026-12-25
+  - title: "The α-β Heuristic (Edwards, Hart, 1963): Levin's count"
+    url: https://www.bitsavers.org/pdf/mit/ai/aim/AIM-030.pdf
+    kind: paper
+    checked: 2026-12-25
+  - title: "Search depth and playing strength: Thompson's experiments with Belle (Heinz)"
+    url: https://people.csail.mit.edu/heinz/dt/node48.html
+    kind: docs
+    checked: 2026-12-25
+  - title: "An Investigation of the Causes of Pathology in Games (Nau, 1982)"
+    url: https://www.cs.umd.edu/~nau/papers/nau1982investigation.pdf
+    kind: paper
+    checked: 2026-12-25
+  - title: "Stockfish 19 (2026)"
+    url: https://stockfishchess.org/blog/2026/stockfish-19/
+    kind: docs
+    checked: 2026-12-25
+  - title: "Minimax theorem (Wikipedia): von Neumann, 1928"
+    url: https://en.wikipedia.org/wiki/Minimax_theorem
+    kind: docs
+    checked: 2026-12-25
 checked: 2026-12-25
