@@ -48,7 +48,7 @@ La build statica genera redirect HTML con meta refresh. In produzione configurar
 | --- | --- |
 | `src/pages/` | Rotte: home, about, 404, `manifest/[id]/` (storia, `read`, rimandi `read-[n]`), `learn/` (corso) |
 | `src/layouts/Layout.astro` | Documento, metadati, ClientRouter, script, navbar, pannello ABOUT e main |
-| `src/config/` | URL condivisi, profili social, contatti |
+| `src/config/` | URL condivisi, profili social, contatti, indirizzo pubblico del codice. Se cambia il dominio va aggiornato anche `site` in `astro.config.mjs` |
 | `src/data/projects.ts` | Che cosa la home collega, e dove sta nella scena |
 | `src/data/about.ts` | Struttura delle righe di ABOUT |
 | `src/contents/manifest/` | Manifesti: registro, capitoli MDX in IT/EN, riferimenti |
