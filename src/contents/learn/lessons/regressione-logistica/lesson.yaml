@@ -1,6 +1,9 @@
 title:
   it: La regressione logistica
   en: Logistic regression
+short:
+  it: Regressione logistica
+  en: Logistic regression
 summary:
   it: Dare una probabilità a un sì o un no, con pesi trovati tutti insieme. E un freno, perché non imparino a memoria.
   en: Giving a probability to a yes or no, with weights found all together. And a brake, so that they do not learn by heart.

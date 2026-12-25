@@ -1,6 +1,9 @@
 title:
   it: Entropia e informazione
   en: Entropy and information
+short:
+  it: Entropia
+  en: Entropy
 summary:
   it: Misurare in bit quanto non sai, quanto sorprende un fatto e quanto ti dice un indizio. Con le stesse idee si comprime un testo e si addestra un modello.
   en: Measuring in bits how much you do not know, how surprising a fact is and how much a clue tells you. The same ideas compress a text and train a model.

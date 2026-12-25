@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { buildCatalogue } from "../../src/contents/learn/catalogue.ts";
 import { buildGraph, INKS, markOf, SHAPES, type LearnGraph } from "../../src/contents/learn/graph.ts";
-import { placeNodes, ROOM, TALL, WIDE } from "../../src/contents/learn/graph-layout.ts";
+import { placeNodes, PROPORTIONS, ROOM } from "../../src/contents/learn/graph-layout.ts";
 import { missingLinks, toGraphify } from "../../src/contents/learn/graph-report.ts";
 import { readCourse } from "../../scripts/learn-files.mjs";
 import { concept, edit, lesson, list, sample, setText, texts } from "./learn-helpers.ts";
@@ -60,7 +60,7 @@ test("no two courses have the same mark, and one more does not repaint the other
 
 for (const count of [1, 2, 20, 90]) test(`${count} lessons: names never one on the other, always the same map`, () => {
   const groups = Array.from({ length: count }, (_, i) => Math.floor(i / 9)), ties = groups.slice(1).map((_, i) => ({ from: Math.floor(i / 2), to: i + 1, weight: 3, main: true }));
-  for (const wide of [WIDE, TALL]) {
+  for (const wide of PROPORTIONS) {
     const { places, width, height } = placeNodes(groups, ties, wide);
     assert.deepEqual(placeNodes(groups, ties, wide).places, places);
     for (const [i, a] of places.entries()) {

@@ -1,6 +1,9 @@
 title:
   it: "Distribuzioni, media e varianza"
   en: "Distributions, mean and variance"
+short:
+  it: Distribuzioni
+  en: Distributions
 summary:
   it: Riassumere tanti numeri con due, senza farsi ingannare. Media e mediana, quanto i valori sono sparsi, la campana, e quanto fidarsi di una media.
   en: Summing up many numbers with two, without being misled. Mean and median, how scattered the values are, the bell curve, and how far to trust a mean.

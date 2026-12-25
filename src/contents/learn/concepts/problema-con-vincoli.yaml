@@ -1,0 +1,7 @@
+name:
+  it: "Problema con vincoli"
+  en: "Constraint satisfaction problem"
+reminder:
+  it: "Dare un valore a ogni casella, fra quelli permessi, in modo che tutte le regole siano rispettate insieme."
+  en: "Giving each box a value, among those allowed, so that all the rules are respected together."
+home: problemi-con-vincoli

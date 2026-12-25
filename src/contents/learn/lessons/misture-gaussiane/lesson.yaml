@@ -1,6 +1,9 @@
 title:
   it: "Gruppi sfumati: misture di gaussiane ed EM"
   en: "Blurred groups: Gaussian mixtures and EM"
+short:
+  it: Misture di gaussiane
+  en: Gaussian mixtures
 summary:
   it: Ogni gruppo è una campana, larga o stretta, dritta o inclinata. E un punto a metà strada può stare un po’ di qua e un po’ di là.
   en: Each group is a bell, wide or narrow, straight or slanted. And a point halfway can be partly on this side and partly on that.

@@ -1,6 +1,9 @@
 title:
   it: La massima verosimiglianza
   en: Maximum likelihood
+short:
+  it: Verosimiglianza
+  en: Likelihood
 summary:
   it: Scegliere i numeri di un modello in modo che i dati visti siano i meno sorprendenti possibile. Da qui vengono quasi tutti i costi che si usano per addestrare.
   en: Choosing a model’s numbers so that the data seen are as unsurprising as possible. Almost all the costs used in training come from here.

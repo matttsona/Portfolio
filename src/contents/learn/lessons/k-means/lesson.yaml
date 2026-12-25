@@ -1,6 +1,9 @@
 title:
   it: Trovare i gruppi
   en: Finding groups
+short:
+  it: K-means
+  en: K-means
 summary:
   it: Dati senza etichette, e un metodo che li divide in gruppi intorno a dei centri. Che cosa trova, e quando inganna.
   en: Data without labels, and a method that divides them into groups around centres. What it finds, and when it misleads.
