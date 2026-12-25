@@ -268,7 +268,7 @@ In which situation is KNN a good choice?
 | --- | --- |
 | Assumptions | Near cases have the same answer, and the distance chosen measures the likeness that matters |
 | Goal | None: there is no cost to make small |
-| Time | Beforehand, none. At each answer every case is compared, column by column: <Concept id="notazione-o">O(cases × columns)</Concept>. For one message that is 4070 distances |
+| Time | Beforehand, none. At each answer every case is compared, column by column: <Concept id="notazione-o">O(cases × columns)</Concept>. For one message that is 4070 distances. With few columns an index can be prepared beforehand: it costs something at the start, and then each answer looks at far fewer cases |
 | Memory | All the cases: O(cases × columns). The messages are 4070 × 300 = 1,221,000 cells: 153 kB if each is a yes or a no in one bit, 9.8 MB if it is an 8-byte number |
 | Guarantees | With a huge number of cases, a single neighbour is wrong at most twice as often as the least possible |
 | Hyperparameters | k and the distance, chosen with validation |

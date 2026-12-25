@@ -1,0 +1,432 @@
+import model from "./model.ts?raw";
+
+Una soglia può cadere su qualunque numero: le regole possibili sono infinite. In <LessonTitle id="imparare-dagli-esempi" /> però ogni regola in più aveva un prezzo. Come si fa a imparare, se le regole fra cui scegliere non finiscono mai?
+
+La risposta è che, su pochi punti, moltissime di quelle regole danno le stesse risposte. Qui impari a contare le risposte davvero diverse, e a usare quel conto per capire quanti esempi servono.
+
+## Prova a mano
+
+Un modello deve dire sì o no a ogni caso. Qui i casi sono punti su un foglio e il modello è una retta. I punti da un lato diventano pieni, cioè sì. Quelli dall’altro restano vuoti, cioè no.
+
+Ogni punto può essere pieno o vuoto. Con tre punti le combinazioni sono 2 × 2 × 2 = 8. Prova a ottenerle tutte.
+
+<Demo id="a-mano" title="Una retta fra i punti" manual>
+Trascina la retta per spostarla, o i due quadratini per girarla. I disegni piccoli sono le combinazioni da trovare: quando ne ottieni una, si accende.
+</Demo>
+
+<Exercise id="all" kind="goal" demo="a-mano" goal="all">
+Con tre punti, trova tutte le 8 combinazioni.
+
+  <p slot="explain">Due sono tutti pieni e tutti vuoti. Le altre sei separano un punto dagli altri due: tre punti, e per ognuno due versi.</p>
+</Exercise>
+
+Adesso scegli 4 punti. Le combinazioni diventano 16, ma ti fermi a 14.
+
+<Exercise
+  id="crossed" kind="choice"
+  options={[
+    { id: "corner", text: "Pieno solo A", why: "Basta una retta che taglia via l’angolo di A. Lo stesso vale per ognuno degli altri." },
+    { id: "side", text: "Pieni A e B, vuoti C e D", why: "A e B sono vicini di lato: una retta che passa in mezzo li divide da C e D." },
+    { id: "diagonal", text: "Pieni A e C, vuoti B e D", right: true },
+  ]}
+>
+Quale combinazione dei quattro punti non riesci a ottenere?
+
+  <p slot="explain">A e C stanno su una diagonale, B e D sull’altra, e le due diagonali si incrociano. Se A e C stanno da un lato della retta, ci sta anche tutto il segmento fra loro, incrocio compreso. Per B e D vale lo stesso dall’altro lato. L’incrocio dovrebbe stare da tutte e due le parti.</p>
+</Exercise>
+
+## Infinite regole, poche risposte
+
+Un modo di dare pieno o vuoto a ognuno dei punti qui si chiama <Term id="colorazione">colorazione</Term>. Nei libri la trovi anche con il nome di dicotomia. Due regole che danno la stessa colorazione, su quei punti, sono la stessa regola: indovinano e sbagliano gli stessi casi.
+
+Prendi una <Concept id="soglia">soglia</Concept> e cinque punti a 2, 4, 5, 7 e 9. Sono pieni i punti dopo la soglia. La soglia può stare a 5,1, a 6 o a 6,99: sono scelte diverse, ma la colorazione è sempre quella.
+
+<Demo id="conta" title="Contare le colorazioni">
+La soglia scorre da sinistra a destra, e sotto si scrive una riga per ogni colorazione nuova. Con un verso i pieni stanno sempre dopo la soglia. Con due versi possono stare anche prima.
+</Demo>
+
+Con un verso le colorazioni sono 6 su 32: una per ogni spazio fra due punti, più i due estremi. Con n punti sono n + 1. Con due versi sono 10, cioè 2n.
+
+Il codice della demo è questo. Cambia i punti: il numero di colorazioni dipende da quanti sono, non da dove stanno.
+
+<CodePanel
+  demo="conta" title="I punti" source={model} region="points"
+  params={[{ name: "points", least: 1, most: 6, min: 1, max: 10, whole: true, label: "I punti", hint: "In points servono da 1 a 6 numeri interi diversi, fra 1 e 10, separati da virgole." }]}
+/>
+
+<CodePanel demo="conta" title="Le colorazioni di una soglia" source={model} region="colourings" />
+
+- Il ciclo più esterno sceglie da che parte stanno i pieni. Quello subito dentro sposta la soglia di 1 alla volta, da 0,5 a 10,5.
+- Ogni punto aggiunge una cifra: 1 se è pieno, 0 se è vuoto. Una colorazione diventa una parola come `00111`.
+- `found` è l’elenco delle parole già viste. Solo quelle nuove si aggiungono, e `count` dice quante sono.
+
+<Exercise id="interval" kind="number" answer={7} unit="colorazioni">
+Un modello dice sì quando una misura cade dentro un intervallo, per esempio fra 20 e 25 gradi. Quante colorazioni sa dare su 3 punti, messi su una linea?
+
+  <p slot="explain">Tutte le 8 tranne una: pieno, vuoto, pieno. Un intervallo che prende il primo e il terzo prende per forza anche quello in mezzo.</p>
+</Exercise>
+
+Il massimo numero di colorazioni che un tipo di modello sa dare su n punti è la sua <Term id="funzione-di-crescita">funzione di crescita</Term>. Si scrive m(n). Si dice «il massimo» perché può dipendere da come sono messi i punti, e si conta la disposizione migliore.
+
+## Frantumare dei punti
+
+Tre punti sparsi, con una retta, prendono tutte le 8 colorazioni. Quando un tipo di modello sa dare tutte le 2ⁿ colorazioni di n punti, si dice che li <Term id="frantumare">frantuma</Term>.
+
+Su punti frantumati un modello può sempre avere ragione. Qualunque siano le risposte, anche tirate a sorte, c’è una regola che le dà tutte giuste. Per questo avere ragione lì non dimostra niente.
+
+Il numero più grande di punti che un tipo di modello riesce a frantumare è la sua <Term id="dimensione-vc">dimensione VC</Term>. Le due lettere sono le iniziali di Vapnik e Chervonenkis, che hanno costruito questa teoria. È una misura della <Term id="capacita">capacità</Term> di un modello, cioè di quanto è flessibile.
+
+<Demo id="frantuma" title="Quanti punti riesce a frantumare?" manual>
+Scegli un tipo di modello e i punti, che puoi anche trascinare. La pagina prova tutte le colorazioni e disegna la prima che non riesce. Tocca un disegno piccolo per vederne un’altra. Soglia, due versi e intervallo guardano solo la misura orizzontale.
+</Demo>
+
+<Exercise id="box" kind="goal" demo="frantuma" goal="box">
+Il rettangolo ha i lati dritti, orizzontali e verticali. Trova 4 punti che riesce a frantumare.
+
+  <p slot="explain">A rombo funziona: il rettangolo più piccolo attorno a un gruppo qualsiasi non tocca mai gli altri. Con 5 punti non c’è modo. Prendi il più alto, il più basso, il più a sinistra e il più a destra: il rettangolo che li contiene prende anche quello che resta. La dimensione è 4.</p>
+</Exercise>
+
+| Tipo di modello | Colorazioni di n punti, al massimo | Dim. VC |
+| --- | --- | --- |
+| Soglia | n + 1 | 1 |
+| Soglia con due versi | 2n | 2 |
+| Intervallo | n(n + 1)/2 + 1 | 2 |
+| Retta nel piano | n² − n + 2 | 3 |
+| Rettangolo | tutte, fino a 4 punti | 4 |
+
+<Exercise
+  id="row" kind="choice"
+  options={[
+    { id: "lower", text: "Sì, perché ha incontrato tre punti che non sa frantumare", why: "La definizione non chiede di riuscirci con ogni gruppo di tre punti. Ne basta uno." },
+    { id: "one", text: "No, basta che riesca con tre punti messi in un altro modo", right: true },
+    { id: "mine", text: "Dipende da come sono messi i miei dati", why: "La dimensione è del tipo di modello. Non cambia con i dati che hai raccolto." },
+  ]}
+>
+Con tre punti in fila la retta dà 6 colorazioni su 8. Allora la sua dimensione è minore di 3?
+
+  <p slot="explain">Per dire «almeno 3» basta un gruppo di tre punti frantumato. Per dire «meno di 4» bisogna invece mostrare che nessun gruppo di quattro lo è. Sono due lavori diversi, e il secondo di solito è più difficile.</p>
+</Exercise>
+
+Con più di due misure al posto della retta c’è un piano, o il suo equivalente. Con p misure la dimensione è p + 1. La <Concept id="regressione-logistica">regressione logistica</Concept> divide i casi proprio così: con 8 colonne ha dimensione 9.
+
+<Deepen title="Perché quattro punti sono troppi per una retta">
+
+Se uno dei punti sta dentro il triangolo degli altri tre, o sul segmento fra due di loro, coloralo pieno e lascia vuoti gli altri. Il lato vuoto contiene i tre, quindi tutto il triangolo, quindi anche lui. Impossibile.
+
+Altrimenti i quattro punti sono i vertici di un quadrilatero, e le sue diagonali si incrociano. È il caso che hai provato a mano. In tutti e due i casi manca almeno una colorazione.
+
+Con p misure lo stesso succede con p + 2 punti. Cerca p + 2 numeri, non tutti zero, che sommati facciano 0, e che usati come pesi portino a 0 anche la somma dei punti. Sono p + 1 equazioni con p + 2 incognite, quindi una soluzione c’è sempre. Metti in un gruppo i punti con peso positivo e nell’altro quelli con peso negativo. Quelli con peso 0 vanno dove vuoi. I due gruppi hanno la stessa media pesata. Quella media sta dentro la figura di entrambi, e nessun piano può dividerli. È il teorema di Radon.
+
+Con p + 1 punti invece ci si riesce. Prendi quello con tutte le misure a 0 e, per ogni misura, quello che ha 1 lì e 0 altrove. Dai a ogni misura peso +1 se il suo punto dev’essere pieno, −1 se vuoto. La costante vale +1/2 o −1/2, secondo il colore del primo.
+
+</Deepen>
+
+## Non è il numero dei parametri
+
+La soglia ha un <Concept id="parametro">parametro</Concept> e dimensione 1. La retta ne ha tre, due pesi e una costante, e ha dimensione 3. Sembra che la dimensione li conti, ma non è così.
+
+Ecco un modello con un solo numero, k. Un punto a distanza x dallo zero è pieno se lì l’onda sin(kπx) sta sopra lo zero. Il seno, che si scrive sin, sale e scende fra 1 e −1. Grazie a π, che vale circa 3,14, passa per lo zero ogni volta che kx è un numero intero.
+
+<Demo id="onda" title="Un numero solo" manual>
+I quattro punti stanno a 1/2, 1/4, 1/8 e 1/16. Cambia k: le creste si avvicinano, e i punti finiscono sopra o sotto lo zero.
+</Demo>
+
+Con i 16 valori dispari di k, da 1 a 31, escono tutte le 16 colorazioni. C’è anche una regola per trovare quello giusto. Parti da 1. Aggiungi 2 se il punto a 1/2 dev’essere vuoto, 4 per quello a 1/4, 8 per 1/8 e 16 per 1/16.
+
+<Exercise id="wave" kind="number" answer={13}>
+Quale k rende pieni 1/2 e 1/16, e vuoti 1/4 e 1/8?
+
+  <p slot="explain">1 + 4 + 8 = 13. Per controllare, guarda la parte intera di kx: se è pari l’onda è sopra lo zero, se è dispari è sotto. 13/2 = 6,5, pari. 13/4 = 3,25 e 13/8 = 1,625, dispari. 13/16 = 0,81, pari.</p>
+</Exercise>
+
+Si può continuare con 1/32, 1/64 e così via, per quanti punti vuoi. Questo modello ha un parametro e dimensione infinita. Un numero può avere quante cifre servono, e ogni cifra ricorda una risposta.
+
+Vale anche il contrario. Una soglia scritta come a + b ha due parametri, ma la dimensione resta 1.
+
+<Deepen title="Perché la regola per k funziona">
+
+Guarda il punto x = 1/2ⁱ. Il prodotto kx è una somma, e ogni punto vuoto ci mette un pezzo.
+
+- I punti più vicini allo zero danno 2, 4, 8…: numeri pari, che non cambiano da che parte sta l’onda.
+- Il punto stesso, se dev’essere vuoto, dà 1. La parte intera passa da pari a dispari.
+- I punti più lontani danno al massimo 1/2 + 1/4 + …, e l’1 di partenza dà 1/2ⁱ. Insieme non arrivano a 1, quindi non toccano la parte intera.
+
+Resta solo la risposta voluta per quel punto. Nei libri si usano i punti 0,1, 0,01, 0,001… con una regola simile: l’esempio è di Levin e Denker. Con i punti 1, 2, 3 e 4, invece, nessun k dà pieno, pieno, vuoto, pieno. Non importa: basta un gruppo che funziona, come per la retta.
+
+</Deepen>
+
+## Da infinito a pochi
+
+Fino alla dimensione, che chiamiamo d, le colorazioni raddoppiano a ogni punto: 2, 4, 8. Dopo crescono molto più piano. Lo garantisce un teorema del 1972, il lemma di Sauer.
+
+<Formula
+  name="Lemma di Sauer"
+  words="Le colorazioni di n punti non sono mai più dei gruppi che si possono fare con al massimo d di quei punti."
+  legend={[
+    { symbol: "m", sign: "m(n)", text: "le colorazioni di n punti, al massimo" },
+    { symbol: "d", sign: "d", text: "la dimensione VC" },
+    { symbol: "choose", sign: "C(n, i)", text: "in quanti modi si sceglie un gruppo di i punti fra n" },
+  ]}
+>
+  <math display="block"><mrow data-symbol="m"><mi>m</mi><mo>(</mo><mi>n</mi><mo>)</mo></mrow><mo>≤</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>0</mn></mrow><mi data-symbol="d">d</mi></munderover><mrow data-symbol="choose"><mi>C</mi><mo>(</mo><mi>n</mi><mo>,</mo><mi>i</mi><mo>)</mo></mrow></math>
+</Formula>
+
+Con 100 punti e dimensione 3 il conto è 1 + 100 + 4950 + 161.700 = 166.751. Tutte le colorazioni possibili sarebbero 2¹⁰⁰, un numero di 31 cifre.
+
+<Exercise id="sauer" kind="number" answer={22} unit="colorazioni">
+Un modello ha dimensione 2. Quante colorazioni di 6 punti può dare, al massimo? I modi di scegliere 2 punti fra 6 sono 15.
+
+  <p slot="explain">1 + 6 + 15 = 22. L’intervallo ci arriva davvero: 6 × 7 / 2 + 1 = 22.</p>
+</Exercise>
+
+<Deepen title="La dimostrazione del lemma">
+
+Prendi un elenco di colorazioni di n punti. Diciamo che frantuma un gruppo di quei punti se, guardando solo il gruppo, nell’elenco ci sono tutte le sue colorazioni. Il gruppo vuoto è sempre frantumato. Mostriamo che un elenco frantuma almeno tanti gruppi quante sono le sue colorazioni.
+
+Con una colorazione sola è vero: c’è il gruppo vuoto. Se ne ha di più, c’è un punto P che in alcune è pieno e in altre è vuoto. Dividi l’elenco in due secondo il colore di P. Le due parti sono più corte, e per loro si può supporre di averlo già dimostrato. I gruppi frantumati dalla prima, sommati a quelli frantumati dalla seconda, sono allora almeno quante le colorazioni di tutto l’elenco.
+
+Nessuno di questi gruppi contiene P, che in ogni parte ha un colore solo. Se un gruppo è frantumato da una parte sola, lo frantuma anche l’elenco intero. Se è frantumato da entrambe è stato contato due volte. Ma allora l’elenco intero frantuma sia quel gruppo sia lo stesso gruppo con P in più. Sono due gruppi, e il conto torna.
+
+Con dimensione d nessun gruppo di più di d punti è frantumato. I gruppi più piccoli o uguali sono C(n, 0) + C(n, 1) + … + C(n, d). Le colorazioni non possono essere di più.
+
+</Deepen>
+
+Adesso il conto della lezione scorsa si può rifare. Con la <Concept id="disuguaglianza-di-hoeffding">disuguaglianza di Hoeffding</Concept> la distanza promessa fra errore visto ed errore vero cresceva con la radice quadrata del logaritmo del numero di regole. Al posto di quel numero, che ora è infinito, si mettono le colorazioni. La distanza qui la chiamiamo prezzo: è quanto costa la flessibilità.
+
+<Formula
+  name="Il prezzo della flessibilità"
+  words="Con probabilità almeno 1 − δ, l’errore sui casi nuovi supera quello sugli esempi al massimo di questo prezzo, qualunque regola tu scelga."
+  legend={[
+    { symbol: "price", sign: "prezzo", text: "di quanto i due errori possono essere lontani: 0,45 vuol dire 45 punti percentuali, sopra 1 non promette niente" },
+    { symbol: "n", sign: "n", text: "quanti esempi" },
+    { symbol: "m", sign: "m(2n)", text: "le colorazioni di 2n punti, al massimo" },
+    { symbol: "risk", sign: "δ", text: "il rischio che la promessa non valga; delta" },
+  ]}
+>
+  <math display="block"><mrow data-symbol="price"><mtext mathsize="80%">prezzo</mtext></mrow><mo>=</mo><msqrt><mfrac><mn>8</mn><mi data-symbol="n">n</mi></mfrac><mspace width="0.12em" /><mi mathvariant="normal">ln</mi><mspace width="0.12em" /><mfrac><mrow><mn>4</mn><mrow data-symbol="m"><mi>m</mi><mo>(</mo><mn>2</mn><mi>n</mi><mo>)</mo></mrow></mrow><mi data-symbol="risk">δ</mi></mfrac></msqrt></math>
+</Formula>
+
+Perché 2n e non n? L’errore vero riguarda infiniti casi. La dimostrazione lo sostituisce con l’errore su un secondo gruppo di n esempi, immaginario. I punti in gioco diventano 2n, e contano solo le loro colorazioni.
+
+Di solito m(2n) non si conosce. Al suo posto si mette la somma del lemma di Sauer, che non è mai più piccola: è quello che fa il codice.
+
+<CodePanel
+  demo="limite" title="I tuoi numeri" source={model} region="inputs"
+  params={[
+    { name: "examples", min: 10, max: 1000000, whole: true, label: "Quanti esempi", hint: "In examples serve un numero intero fra 10 e 1000000." },
+    { name: "dimension", min: 1, max: 40, whole: true, label: "La dimensione", hint: "In dimension serve un numero intero fra 1 e 40." },
+    { name: "risk", min: 0.001, max: 0.5, label: "Il rischio", hint: "In risk serve un numero fra 0.001 e 0.5." },
+  ]}
+/>
+
+<CodePanel demo="limite" title="Le colorazioni, al massimo" source={model} region="most" symbols={{ dimension: "d", ways: "choose", total: "m" }} />
+
+<CodePanel demo="limite" title="Il prezzo" source={model} region="price" symbols={{ examples: "n", most: "m", risk: "risk" }} />
+
+Il ciclo ricava ogni C(n, i) da quello di prima, con una moltiplicazione e una divisione. `Math.log` è il <Concept id="logaritmo-naturale">logaritmo naturale</Concept>.
+
+<Demo id="limite" title="Quanti esempi servono?" manual>
+La curva dice il prezzo, in punti percentuali, per ogni numero di esempi. Dove manca, il prezzo supera 100: un errore del 100% è già il peggio che può capitare.
+</Demo>
+
+<Exercise id="ten" kind="goal" demo="limite" goal="ten">
+Lascia la dimensione a 3 e porta il prezzo a 10 punti percentuali o meno.
+
+  <p slot="explain">Con 50.000 esempi il prezzo è 7,7. Il numero esatto per scendere a 10 è 28.341.</p>
+</Exercise>
+
+Con 1000 esempi e dimensione 3 il prezzo è ancora di 45 punti percentuali. È una stima molto larga, perché deve valere per qualunque dato e qualunque scelta. In pratica si usa una regola più leggera, quella del corso di Abu-Mostafa al Caltech: almeno 10 esempi per ogni unità di dimensione.
+
+A che cosa serve allora la formula? A dire la direzione. Per scendere a 10 servono 11.544 esempi con dimensione 1, 28.341 con 3, 88.053 con 10. Se invece la dimensione è infinita il prezzo non scende mai sotto 100, con nessun numero di esempi.
+
+## Il prezzo della flessibilità
+
+In <LessonTitle id="valutare-un-modello" /> un modello divideva il peso dei pinguini in intervalli uguali. Lì il loro numero si chiamava m. Qui lo chiamiamo b, perché m(n) sono già le colorazioni. In ogni intervallo rispondeva con il sesso più comune. Quanto è flessibile?
+
+Metti un punto in ogni intervallo: ognuno prende la risposta che vuole, e i b punti sono frantumati. Con un punto in più, due cadono nello stesso intervallo e hanno per forza la stessa risposta. La dimensione è b.
+
+Qui le regole sono in numero finito, 2 × 2 × … × 2, cioè 2ᵇ. Vale quindi il margine della lezione scorsa, che qui fa da prezzo ed è più basso: la radice quadrata di (b · ln 2 + ln (2/δ)) / (2n). Lo sommiamo all’errore visto, con δ = 5%.
+
+<Demo id="prezzo" title="Errore visto più prezzo" manual>
+Ogni colonna è un numero di intervalli. La parte fitta è l’errore sui pinguini visti, quella rada è il prezzo. La loro somma è quanto si può promettere sui pinguini nuovi.
+</Demo>
+
+Più intervalli abbassano l’errore visto e alzano il prezzo. In mezzo c’è un punto più basso, e si sposta. È a 4 intervalli con 25 pinguini, a 8 con 100. Con più esempi ci si può permettere più flessibilità.
+
+<Exercise id="lowest" kind="goal" demo="prezzo" goal="lowest">
+Fai imparare il modello da tutti i 333 pinguini. Quanti intervalli danno la somma più bassa?
+
+  <p slot="explain">16: errore visto 21,3%, prezzo 14,9 punti, in tutto 36,2. Anche la <Concept id="validazione-incrociata">validazione incrociata</Concept> aveva scelto 16, ma su 266 pinguini: gli altri 67 erano da parte per la prova finale. Su quei 266 anche questa somma sceglie 16, con 37,0 contro i 38,0 di 8 intervalli.</p>
+</Exercise>
+
+Scegliere così si chiama minimizzare il rischio strutturale. La teoria resta prudente. Con 200 pinguini si ferma a 8 intervalli, mentre la validazione ne sceglieva 16. E con tutti e 333 promette al massimo 36 errori su 100, 37 con la correzione qui sotto. La validazione incrociata ne misurava 20, su 266 pinguini.
+
+C’è anche un dettaglio da non saltare. La promessa vale per un numero di intervalli deciso prima. Per farla valere per tutti e otto insieme si divide il rischio per 8. Con 333 pinguini e 16 intervalli il prezzo sale di 1 punto, e la scelta resta la stessa.
+
+## Dove smette di spiegare
+
+Nel 2017 un gruppo di ricercatori ha addestrato una rete neurale con 1.649.402 parametri su 50.000 immagini, divise in 10 classi. Sulle immagini viste non sbagliava mai. Su quelle nuove indovinava l’85,75% delle volte.
+
+Poi hanno tirato a sorte le etichette, e hanno rifatto tutto uguale. La rete non sbagliava mai nemmeno così: le aveva imparate a memoria. Sulle immagini nuove indovinava il 9,78%, come tirando a caso fra 10.
+
+Puoi rifare l’esperimento in piccolo con due modelli. La retta migliore ha dimensione 3. L’altro è il <Concept id="knn">KNN</Concept> con un vicino solo: ogni esempio visto ritrova sé stesso, quindi frantuma qualunque gruppo di punti diversi. La sua dimensione è infinita.
+
+<Demo id="caso" title="Il sesso vero, o una moneta" manual>
+Il modello impara da 100 pinguini e poi si prova sugli altri 233. Le etichette sono il sesso vero, oppure testa o croce, tirate una volta per ogni pinguino. Prova le quattro combinazioni.
+</Demo>
+
+<Exercise id="heart" kind="goal" demo="caso" goal="heart">
+Trova i due casi in cui il modello non fa nemmeno un errore sui pinguini visti.
+
+  <p slot="explain">È il vicino, con tutte e due le etichette. Sui nuovi però sbaglia 18 volte su 100 con il sesso vero e 53 con la moneta. Zero errori sui dati visti, per un modello che può imparare qualunque cosa, non sono una prova.</p>
+</Exercise>
+
+Sui 100 pinguini visti, la retta con la moneta non scende sotto 36 errori: è troppo rigida per ricordare cento lanci. Per questo i suoi 18 errori con il sesso vero, sempre su quei 100, vogliono dire qualcosa. Sui nuovi infatti sbaglia 23 volte su 100, contro le 47 con la moneta. Un modello rigido che sbaglia poco ha trovato una regolarità.
+
+Guarda però il vicino. La sua dimensione è infinita con il sesso vero e con la moneta, ma una volta impara e l’altra no. La differenza sta nei dati, e la dimensione i dati non li guarda.
+
+Per le reti neurali è lo stesso. Con i pesi la dimensione può crescere molto: ci sono reti in cui cresce più che in proporzione ([Bartlett e altri, 2019](https://jmlr.org/papers/v20/17-612.html)). Quando è molto più grande del numero degli esempi, il prezzo passa 100. Perché reti così flessibili funzionino bene sui casi nuovi è una domanda ancora aperta.
+
+## Esercizi
+
+<Exercise id="rows" kind="number" answer={200} unit="esempi">
+Una regressione logistica ha 19 colonne. Quanti esempi chiede, almeno, la regola dei 10 per unità di dimensione?
+
+  <p slot="explain">Con 19 colonne la dimensione è 20: un peso per colonna, più la costante. 20 × 10 = 200. È un minimo per partire, non una promessa.</p>
+</Exercise>
+
+<Exercise
+  id="params" kind="choice"
+  options={[
+    { id: "more", text: "Quello con 300 parametri", why: "Spesso è così, ma non sempre: l’onda ne ha uno solo e frantuma quanti punti vuoi." },
+    { id: "unknown", text: "Non si può dire: bisogna contare le colorazioni", right: true },
+    { id: "same", text: "Hanno la stessa, se imparano dagli stessi dati", why: "La dimensione non dipende dai dati, ma dal tipo di modello. Due tipi diversi possono averla diversa." },
+  ]}
+>
+Un modello ha 3 parametri, un altro ne ha 300. Quale ha la dimensione VC più grande?
+
+  <p slot="explain">Il numero dei parametri è un indizio, e per le rette coincide. Quello che conta è quante risposte diverse il modello sa dare sugli stessi punti.</p>
+</Exercise>
+
+## Costi e limiti
+
+<Sheet>
+
+| Voce | Dimensione VC |
+| --- | --- |
+| Ipotesi | Due risposte possibili, ed <Concept id="dati-iid">esempi indipendenti e della stessa fonte</Concept> |
+| Obiettivo | Contare le colorazioni, per limitare la distanza fra l’errore visto e quello vero |
+| Tempo | Provare se n punti sono frantumati: 2ⁿ colorazioni, <Concept id="notazione-o">O(2<sup>punti</sup>)</Concept> prove. Con 20 punti sono 1.048.576. Trovare la retta con meno errori, provando ogni coppia di punti: O(esempi³). Con i 100 pinguini sono quasi 2 milioni di controlli |
+| Memoria | L’elenco delle colorazioni: O(colorazioni × punti). Per la retta, su 100 punti, sono 9902 righe da 100 cifre |
+| Garanzie | Vale per qualunque fonte di dati e per qualunque regola scelta, tranne che con probabilità δ |
+| Iperparametri | Nessuno. Il rischio δ lo decidi tu |
+
+<Fragment slot="for">
+
+- Non serve sapere come sono distribuiti i dati.
+- Si calcola prima di raccoglierli: dice quale modello può reggere un campione piccolo.
+- Mette a confronto modelli di forma diversa, come una retta e un rettangolo.
+
+</Fragment>
+<Fragment slot="against">
+
+- Il prezzo che ne esce è molto alto: 45 punti percentuali, con dimensione 3 e 1000 esempi.
+- Per i modelli complicati, come le reti neurali, si conoscono solo limiti dall’alto e dal basso.
+- Guarda solo il tipo di modello: non i dati, e nemmeno il modo di addestrarlo.
+
+</Fragment>
+<Fragment slot="fails">
+
+- Un modello che frantuma tutto, come il KNN con un vicino: il prezzo supera 100 e non dice niente. Si misura l’errore su dati messi da parte.
+- Esempi che dipendono l’uno dall’altro, o casi nuovi di un’altra fonte: la promessa non vale. Si raccolgono dati della fonte giusta.
+- Tipo di modello scelto dopo aver guardato i dati: conta la flessibilità di tutti i tipi provati. Si decide prima, o si divide il rischio.
+
+</Fragment>
+</Sheet>
+
+## In pratica
+
+<InPractice checked="2026-12-24">
+
+<Library name="On the Uniform Convergence of Relative Frequencies of Events to Their Probabilities" url="https://doi.org/10.1137/1116025" kind="founding" task="La funzione di crescita, e il limite con 2n punti. Vapnik e Chervonenkis, 1971.">
+
+La formula del prezzo in questa lezione è il suo teorema 2, risolto rispetto alla distanza.
+
+</Library>
+
+<Library name="Learnability and the Vapnik-Chervonenkis Dimension" url="https://doi.org/10.1145/76359.76371" kind="founding" task="Il legame con l’apprendimento. Blumer, Ehrenfeucht, Haussler e Warmuth, 1989.">
+
+Un tipo di modello si può imparare, qualunque sia la fonte dei dati, solo se la sua dimensione VC è finita. È l’<Concept id="apprendimento-pac">apprendimento PAC</Concept> della lezione scorsa.
+
+</Library>
+
+<Library name="Understanding Deep Learning Requires Rethinking Generalization" url="https://arxiv.org/abs/1611.03530" kind="founding" task="L’esperimento con le etichette a caso. Zhang, Bengio, Hardt, Recht e Vinyals, 2017.">
+
+I numeri citati qui sono nella tabella 1, senza immagini ritoccate e senza penalità sui pesi.
+
+</Library>
+
+<Library name="scikit-learn" url="https://scikit-learn.org/stable/modules/learning_curve.html" kind="today" status="active" version="1.10" task="Misurare quello che la teoria limita.">
+
+`validation_curve` cambia la flessibilità, `learning_curve` cambia il numero di esempi. Tutte e due restituiscono i punteggi sui dati visti e su quelli di validazione. Per disegnarli ci sono `ValidationCurveDisplay` e `LearningCurveDisplay`.
+
+</Library>
+
+<Library name="NetworKit" url="https://networkit.github.io/dev-docs/python_api/centrality.html" kind="today" status="active" version="11.3" task="Reti di milioni di nodi. Qui la dimensione VC lavora davvero.">
+
+`ApproxBetweenness` stima quale quota dei percorsi più brevi passa da ogni nodo, guardandone solo un campione. Quanto grande dev’essere il campione lo decide un limite costruito sulla dimensione VC, di <a href="https://doi.org/10.1145/2556195.2556224">Riondato e Kornaropoulos (2014)</a>.
+
+</Library>
+
+In Python si possono contare le colorazioni di una retta, e del suo equivalente con più misure. `linprog` di SciPy cerca i pesi che dividono i pieni dai vuoti, e dice se esistono.
+
+```python
+from itertools import product
+import numpy as np
+from scipy.optimize import linprog
+
+def separable(points, colouring):
+    side = np.where(colouring, 1, -1)[:, None]
+    A = -side * np.c_[points, np.ones(len(points))]
+    return linprog(np.zeros(A.shape[1]), A_ub=A, b_ub=-np.ones(len(A)), bounds=(None, None)).success
+
+rng = np.random.default_rng(1)
+for n, measures in [(3, 2), (4, 2), (10, 2), (4, 3), (5, 3)]:
+    points = rng.random((n, measures))
+    done = sum(separable(points, c) for c in product([0, 1], repeat=n))
+    print(f"{n} points, {measures} measures: {done} of {2 ** n}")
+
+# 3 points, 2 measures: 8 of 8
+# 4 points, 2 measures: 14 of 16
+# 10 points, 2 measures: 92 of 1024
+# 4 points, 3 measures: 16 of 16
+# 5 points, 3 measures: 30 of 32
+```
+
+Il codice non gira in questa pagina. L’abbiamo eseguito il 24 dicembre 2026 con SciPy 1.18.1, NumPy 2.5.5 e Python 3.13. Con 2 misure si frantumano 3 punti e non 4, con 3 misure 4 e non 5.
+
+<Deepen title="Da dove viene n² − n + 2">
+
+Prendi n punti, mai tre in fila, e togline uno, P. Ogni colorazione degli altri n − 1 si completa con P pieno, con P vuoto, o in tutti e due i modi.
+
+Tutti e due i modi vanno bene quando una retta che passa per P dà quella colorazione agli altri: basta spostarla di un soffio da una parte o dall’altra. Fai girare una retta attorno a P di un giro completo. Incontra ognuno degli altri punti due volte, e ogni volta la colorazione cambia: sono 2(n − 1) colorazioni diverse.
+
+Quindi un punto in più aggiunge 2(n − 1) colorazioni. Si parte da 2 con un punto solo, e si arriva a 2 + 2(1 + 2 + … + (n − 1)) = n² − n + 2. Cover ha fatto il conto nel 1965 per qualunque numero di misure.
+
+</Deepen>
+
+</InPractice>
+
+## Da dove viene, dove porta
+
+In <LessonTitle id="imparare-dagli-esempi" /> le regole erano un elenco finito. Adesso possono essere infinite, purché le colorazioni crescano piano. La somma di errore visto e prezzo ha la stessa forma a conca della curva di <LessonTitle id="bias-e-varianza" />, guardata da un’altra parte: lì si misurava su tanti campioni, qui si promette in anticipo.
+
+| Domanda | Dove si risponde |
+| --- | --- |
+| Quanti esempi servono, con M regole? | <LessonTitle id="imparare-dagli-esempi" /> |
+| E se le regole sono infinite? | Qui |
+| Quale tipo di modello conviene? | <LessonTitle id="nessun-metodo-vince-sempre" /> |
+
+### Come si evolve il metodo
+
+La <Concept id="regolarizzazione">regolarizzazione</Concept> usa la stessa idea con una manopola continua: lascia molti parametri, ma fa pagare quelli grandi. Per le reti neurali si cercano misure che guardino anche i dati e il modo di addestrare, non solo il tipo di modello.

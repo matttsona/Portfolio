@@ -270,7 +270,7 @@ When is hierarchical clustering a good choice?
 | Assumptions | The chosen distance measures the similarity that matters. Each linkage adds its own: Ward wants compact groups, “nearest” wants groups without bridges |
 | Goal | At each step, join the two nearest groups. No total is made smallest at the end |
 | Time | Libraries, with a few shortcuts, work as much as there are pairs of points: <Concept id="notazione-o">O(points × points)</Concept>, that is four times as much if the points double. The code of this lesson goes over all the pairs of groups again at each join, and is O(points × points × points): eight times as much. For 342 penguins it would make 6,666,891 comparisons |
-| Memory | The distances between all the pairs: O(points × points). For the penguins that is 58,311 numbers of 8 bytes, about 466 kB |
+| Memory | With SciPy, the distances between all the pairs: O(points × points). For the penguins that is 58,311 numbers of 8 bytes, about 466 kB. With the “nearest” linkage they can be done without, and O(points) on top of the data is enough: scikit-learn does so |
 | Guarantees | It always stops, and the joins are one fewer than the points. There are no draws. That the division is the best is not guaranteed |
 | Hyperparameters | The distance, the linkage, the height of the cut |
 
@@ -290,7 +290,7 @@ When is hierarchical clustering a good choice?
 </Fragment>
 <Fragment slot="fails">
 
-- Many points: 100,000 need 40 gigabytes for the distances alone. Group them first with <Concept id="k-means">k-means</Concept>, into a few hundred small groups, and build the tree of their centres.
+- Many points: 100,000 need 40 gigabytes for the distances alone, if they are all kept. Group them first with <Concept id="k-means">k-means</Concept>, into a few hundred small groups, and build the tree of their centres.
 - A bridge of a few points, with the “nearest” linkage: two groups become one. Switch to Ward or to “average”.
 - Strips and rings, with the other three linkages: they are broken up. Try “nearest”, or <Concept id="dbscan">DBSCAN</Concept>, which does not cross thin bridges.
 - Many equal distances: the order of the rows decides. Shuffle the rows, repeat, and trust only the groups that remain.

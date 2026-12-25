@@ -1,6 +1,7 @@
 // src/contents/learn/checks.ts
 // Reads the raw course files and finds every mistake in them. No Astro runtime: also run by `node --test`.
 import type { z } from "astro/zod";
+import { COURSE, COURSE_PAGES } from "../../config/routes.ts";
 import { LOCALES } from "../manifest.config.ts";
 import {
   conceptSchema,
@@ -97,6 +98,7 @@ export function checkLearn(raw: RawLearn): { learn: CheckedLearn; problems: stri
   // Courses
   const listedIn = new Map<LessonId, CourseId[]>();
   for (const { id: courseId, file } of raw.courses) {
+    if (Object.values<string>(COURSE_PAGES).includes(`${COURSE}/${courseId}`)) report(file, "id", `${COURSE}/${courseId} is a page of its own: give the course another id`);
     const course = courses.get(courseId);
     if (!course) continue;
     for (const id of course.lessons) {
@@ -410,6 +412,10 @@ export function checkLearn(raw: RawLearn): { learn: CheckedLearn; problems: stri
       if (exercises(section) !== exercises(it[i])) {
         report(file, field, `exercises here: ${exercises(section)}, in it.mdx "${it[i].title}": ${exercises(it[i])}: make them match`);
       }
+      // The formula sheet shows the same formula in both languages.
+      const [here, there] = [section.formulas, it[i].formulas];
+      if (here.length !== there.length) report(file, field, `${here.length} formulas here, ${there.length} in it.mdx "${it[i].title}": make them match`);
+      else if (here.some((name, n) => !name !== !there[n])) report(file, field, "a formula has a name in one language and not in the other: give it one in both");
     });
   }
 

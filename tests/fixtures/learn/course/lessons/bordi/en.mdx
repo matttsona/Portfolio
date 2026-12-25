@@ -1,6 +1,32 @@
+import "./tables.css";
+
 ## The weights
 
 Sobel's <Concept id="kernel">kernel</Concept> looks at differences.
 
+<Formula
+  words="Each point is multiplied by its weight, and all are added."
+  legend={[
+    { symbol: "s", sign: "s", text: "the value that is left" },
+    { symbol: "w", sign: "wᵢ", text: "a weight of the kernel" },
+    { symbol: "x", sign: "xᵢ", text: "a point of the image" },
+  ]}
+>
+  <math display="block"><mi data-symbol="s">s</mi><mo>=</mo><msub data-symbol="w"><mi>w</mi><mn>1</mn></msub><mo>⋅</mo><msub data-symbol="x"><mi>x</mi><mn>1</mn></msub><mo>+</mo><msub data-symbol="w"><mi>w</mi><mn>2</mn></msub><mo>⋅</mo><msub data-symbol="x"><mi>x</mi><mn>2</mn></msub> <mo>+</mo><msub data-symbol="w"><mi>w</mi><mn>3</mn></msub><mo>⋅</mo><msub data-symbol="x"><mi>x</mi><mn>3</mn></msub> <mo>+</mo><msub data-symbol="w"><mi>w</mi><mn>4</mn></msub><mo>⋅</mo><msub data-symbol="x"><mi>x</mi><mn>4</mn></msub> <mo>+</mo><msub data-symbol="w"><mi>w</mi><mn>5</mn></msub><mo>⋅</mo><msub data-symbol="x"><mi>x</mi><mn>5</mn></msub> <mo>+</mo><msub data-symbol="w"><mi>w</mi><mn>6</mn></msub><mo>⋅</mo><msub data-symbol="x"><mi>x</mi><mn>6</mn></msub> <mo>+</mo><msub data-symbol="w"><mi>w</mi><mn>7</mn></msub><mo>⋅</mo><msub data-symbol="x"><mi>x</mi><mn>7</mn></msub> <mo>+</mo><msub data-symbol="w"><mi>w</mi><mn>8</mn></msub><mo>⋅</mo><msub data-symbol="x"><mi>x</mi><mn>8</mn></msub> <mo>+</mo><msub data-symbol="w"><mi>w</mi><mn>9</mn></msub><mo>⋅</mo><msub data-symbol="x"><mi>x</mi><mn>9</mn></msub></math>
+</Formula>
+
+<Deepen title="How strong an edge is">
+<Formula
+  name="Edge strength"
+  words="The strength is the root of the two squared differences."
+  legend={[
+    { symbol: "G", sign: "G", text: "how strong the edge is" },
+    { symbol: "h", sign: "h", text: "the difference across" },
+    { symbol: "v", sign: "v", text: "the difference down" },
+  ]}
+>
+  <math display="block"><mi data-symbol="G">G</mi><mo>=</mo><msqrt><msup data-symbol="h"><mi>h</mi><mn>2</mn></msup><mo>+</mo><msup data-symbol="v"><mi>v</mi><mn>2</mn></msup></msqrt></math>
+</Formula>
+</Deepen>
 
 A <Term id="parola">parola</Term>.

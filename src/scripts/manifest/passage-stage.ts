@@ -94,8 +94,9 @@ export interface Stage {
 /**
  * The layer, the clock, and everything that ends a passage. `tick` gets the seconds since the last frame;
  * `covered`: the new page is there, and at this height (px of the viewport) nothing of it to be seen.
+ * `from`: what is over this height is the same on both pages: it stays in sight, and answers.
  */
-export function stage(event: TransitionBeforePreparationEvent, tick: (seconds: number) => void, covered: (y: number) => boolean, ended: () => void): Stage {
+export function stage(event: TransitionBeforePreparationEvent, tick: (seconds: number) => void, covered: (y: number) => boolean, ended: () => void, from = 0): Stage {
   const lifecycle = new AbortController(), { signal } = lifecycle, options = { signal, capture: true, passive: true } as const;
   const layer = document.createElement("div");
   layer.className = "passage";
@@ -125,7 +126,8 @@ export function stage(event: TransitionBeforePreparationEvent, tick: (seconds: n
   // (Where main is as tall as the screen, as on the home, it begins under the navbar all the same. Whole px: the cells
   // of the paper and those of the letters on it fall together.)
   const under = document.querySelector(".navbar")?.getBoundingClientRect().bottom ?? 0;
-  const view = { left: Math.floor(left), right: Math.ceil(right), top: Math.round(Math.max(top, under)), bottom: innerHeight };
+  const view = { left: Math.floor(left), right: Math.ceil(right), top: Math.round(Math.max(top, under, from)), bottom: innerHeight };
+  const stays = (y: number) => from > 0 && y < view.top, hidden = (y: number) => !stays(y) && covered(y);
   const paper = { ...view, left: 0, right: innerWidth };
   const cover = new PaperCover("passage__paper");
 
@@ -141,7 +143,7 @@ export function stage(event: TransitionBeforePreparationEvent, tick: (seconds: n
     // The page being left answers no more: its link has been pressed, and on the way back the address is
     // already the other page's. Nor does the new one while it is covered, except to the keyboard. From then on,
     // and in the navbar always, a click does what it always does.
-    const idle = !!main && (main === old ? plain : tapped && covered(y));
+    const idle = !!main && (main === old ? plain && (again || !stays(y)) : tapped && hidden(y));
     if (idle) {
       click.preventDefault();
       click.stopPropagation();
@@ -150,7 +152,7 @@ export function stage(event: TransitionBeforePreparationEvent, tick: (seconds: n
     if (!again || (main && !idle)) end();
   }, { signal, capture: true });
   window.addEventListener("keydown", (key) => !key.repeat && !["Shift", "Control", "Alt", "Meta"].includes(key.key) && end(), options);
-  window.addEventListener("touchstart", (touch) => covered(touch.touches?.[0]?.clientY ?? 0) && blindTap(), options);
+  window.addEventListener("touchstart", (touch) => hidden(touch.touches?.[0]?.clientY ?? 0) && blindTap(), options);
   for (const type of ["wheel", "touchmove", "pagehide"] as const) window.addEventListener(type, end, options);
   // (Phones send one with nothing changed.)
   const size = () => `${innerWidth} ${innerHeight}`, laid = size();

@@ -1,0 +1,12 @@
+---
+// /learn/ai/formule, beside the courses. Like the index (../[area].astro), only while there is a lesson to read.
+import FormulaSheet from "../../../components/learn/FormulaSheet.astro";
+import { isOpen } from "../../../contents/learn/catalogue";
+import { getCatalogue } from "../../../contents/learn/query";
+
+export async function getStaticPaths() {
+  return isOpen(await getCatalogue()) ? [{ params: { area: "ai" } }] : [];
+}
+---
+
+<FormulaSheet />

@@ -270,7 +270,7 @@ Quando conviene il clustering gerarchico?
 | Ipotesi | La distanza scelta misura la somiglianza che conta. Ogni legame aggiunge la sua: Ward vuole gruppi compatti, «più vicini» vuole gruppi senza ponti |
 | Obiettivo | A ogni passo, unire i due gruppi più vicini. Nessun totale viene reso minimo alla fine |
 | Tempo | Le librerie, con qualche scorciatoia, lavorano quanto sono le coppie di punti: <Concept id="notazione-o">O(punti × punti)</Concept>, cioè quattro volte tanto se i punti raddoppiano. Il codice di questa lezione ricontrolla tutte le coppie di gruppi a ogni unione, ed è O(punti × punti × punti): otto volte tanto. Per 342 pinguini farebbe 6.666.891 confronti |
-| Memoria | Le distanze fra tutte le coppie: O(punti × punti). Per i pinguini sono 58.311 numeri da 8 byte, circa 466 kB |
+| Memoria | Con SciPy, le distanze fra tutte le coppie: O(punti × punti). Per i pinguini sono 58.311 numeri da 8 byte, circa 466 kB. Con il legame «più vicini» se ne può fare a meno, e basta O(punti) oltre ai dati: scikit-learn fa così |
 | Garanzie | Si ferma sempre, e le unioni sono una meno dei punti. Non ci sono sorteggi. Che la divisione sia la migliore non è garantito |
 | Iperparametri | La distanza, il legame, l’altezza del taglio |
 
@@ -290,7 +290,7 @@ Quando conviene il clustering gerarchico?
 </Fragment>
 <Fragment slot="fails">
 
-- Molti punti: 100.000 chiedono 40 gigabyte solo per le distanze. Si raggruppa prima con <Concept id="k-means">k-means</Concept>, in qualche centinaio di gruppi piccoli, e si fa l’albero dei loro centri.
+- Molti punti: 100.000 chiedono 40 gigabyte solo per le distanze, se si tengono tutte. Si raggruppa prima con <Concept id="k-means">k-means</Concept>, in qualche centinaio di gruppi piccoli, e si fa l’albero dei loro centri.
 - Un ponte di pochi punti, con il legame «più vicini»: due gruppi diventano uno. Si passa a Ward o a «media».
 - Strisce e anelli, con gli altri tre legami: li spezzano. Si prova «più vicini», oppure <Concept id="dbscan">DBSCAN</Concept>, che non attraversa i ponti sottili.
 - Tante distanze uguali: a decidere è l’ordine delle righe. Si mescolano le righe, si ripete, e ci si fida solo dei gruppi che restano.
