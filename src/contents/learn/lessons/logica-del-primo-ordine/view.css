@@ -352,6 +352,9 @@
   background: var(--foreground);
   color: var(--background);
 }
+.demo .legend i[data-state="wasted"] {
+  border-color: var(--line);
+}
 .demo[data-demo] .stage[data-demo-stage] .births li[data-state="wasted"] {
   border-color: var(--line);
   color: var(--muted);

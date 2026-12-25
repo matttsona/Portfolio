@@ -8,6 +8,10 @@ html:has([data-demo^="logica-del-primo-ordine/"]) .chapter .body :is(p, li, th, 
   }
 }
 @media (max-width: 374.98px) {
+  /* The whole formula in sight, with the wider letters of Safari too. */
+  html:has([data-demo^="logica-del-primo-ordine/"]) .chapter .body .formula .signs math {
+    font-size: 0.8em;
+  }
   html:has([data-demo^="logica-del-primo-ordine/"]) .chapter .body :is(p, li, th, td) code:not(pre *, .demo *) {
     white-space: normal;
   }

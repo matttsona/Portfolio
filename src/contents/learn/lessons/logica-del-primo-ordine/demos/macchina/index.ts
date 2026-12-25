@@ -15,7 +15,7 @@ export default defineDemo({
   text: {
     it: {
       problem: "Il ragionamento", filled: "La figura piena", kangaroo: "Il canguro", order: "Prende prima", short: "la più corta", old: "la più vecchia", squares: "Le clausole, in ordine di nascita",
-      taken: "Presa", made: "Nuove", none: "nessuna", rest: "e altre {n}", waiting: "in attesa", used: "usata", useful: "nella dimostrazione", from: "da {a} e {b}", alone: "da {a}", empty: "clausola vuota",
+      taken: "Presa", made: "Nuove", none: "nessuna", rest: "e altre {n}", waiting: "in attesa", used: "usata", useful: "nella dimostrazione", wasted: "sprecata", from: "da {a} e {b}", alone: "da {a}", empty: "clausola vuota",
       start: "Clausole date: {n}. Tutte in attesa: la macchina ne prende una alla volta.",
       step: "Giro {n}: prende la {taken} e la prova con quelle già usate. Clausole fatte finora: {made}. In attesa: {waiting}.",
       over: "Clausola vuota al giro {n}: la conclusione segue. Clausole fatte: {made}. Alla dimostrazione ne servono {useful}, sprecate {wasted}.",
@@ -23,7 +23,7 @@ export default defineDemo({
     },
     en: {
       problem: "The argument", filled: "The filled figure", kangaroo: "The kangaroo", order: "Takes first", short: "the shortest", old: "the oldest", squares: "The clauses, in order of birth",
-      taken: "Taken", made: "New", none: "none", rest: "and {n} more", waiting: "waiting", used: "used", useful: "in the proof", from: "from {a} and {b}", alone: "from {a}", empty: "empty clause",
+      taken: "Taken", made: "New", none: "none", rest: "and {n} more", waiting: "waiting", used: "used", useful: "in the proof", wasted: "wasted", from: "from {a} and {b}", alone: "from {a}", empty: "empty clause",
       start: "Clauses given: {n}. All waiting: the machine takes one at a time.",
       step: "Round {n}: it takes {taken} and tries it with those already used. Clauses made so far: {made}. Waiting: {waiting}.",
       over: "Empty clause at round {n}: the conclusion follows. Clauses made: {made}. The proof needs {useful} of them, {wasted} are wasted.",
@@ -42,12 +42,13 @@ export default defineDemo({
     const knobs = element("div", "knobs"), now = element("dl", "now"), squares = element("ol", "births"), legend = element("p", "legend");
     knobs.append(problem.element, order.element);
     squares.setAttribute("aria-label", t("squares"));
-    legend.append(...(["waiting", "used", "useful"] as const).map((state) => {
+    const states = (["waiting", "used", "useful", "wasted"] as const).map((state) => {
       const item = element("span", "", t(state)), sample = element("i");
       sample.dataset.state = state;
       item.prepend(sample);
-      return item;
-    }));
+      return { item, end: state === "useful" || state === "wasted" };
+    });
+    legend.append(...states.map(({ item }) => item));
     root.append(knobs, now, squares, legend);
     const list = element("ol", "clauses proof");
     more.append(list);
@@ -79,6 +80,7 @@ export default defineDemo({
         el.toggleAttribute("data-now", !proof && (i === taken || (taken >= 0 && i >= lines.length - made.length)));
         return el;
       }));
+      for (const { item, end } of states) item.hidden = end !== !!proof;
       const shown = proof ? [...proof].sort((a, b) => a - b) : Array.from({ length: given }, (_, i) => i);
       list.replaceChildren(...shown.map((i) => {
         const item = element("li");
