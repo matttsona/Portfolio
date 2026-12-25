@@ -1,0 +1,441 @@
+import model from "./model.ts?raw";
+import four from "./four.ts?raw";
+
+Sulla mappa la strada stava ferma ad aspettarti. In un gioco no: a ogni tua mossa risponde qualcuno che vuole farti perdere. Come si sceglie una mossa, se quello che succede dopo non lo decidi solo tu?
+
+## Prova a mano
+
+Conosci il tris: un segno a testa, vince chi ne mette tre in fila. I tuoi sono le ✕, quelli della macchina i ○. Gioca qualche partita, poi metti in vista quanto vale ogni casella.
+
+<Demo id="tris" title="La macchina che non perde mai" manual>
+Tocca una casella per giocare. I numeri dicono come finisce se da lì in poi nessuno dei due sbaglia: 1 vinci tu, 0 è pari, −1 vince la macchina.
+</Demo>
+
+<Exercise id="hold" kind="goal" demo="tris" goal="hold">
+Arriva alla fine di una partita senza perdere.
+
+  <p slot="explain">Più del pari non puoi ottenere: la macchina non sbaglia. All’inizio tutte e nove le caselle valgono 0. Se invece comincia lei, al centro, i lati valgono −1 e gli angoli 0: basta una mossa distratta per perdere.</p>
+</Exercise>
+
+Quei numeri non li ha scritti nessuno. La macchina li calcola, con una regola di due righe. Vediamo quale.
+
+## Salire dal fondo
+
+Un gioco inventato, più piccolo. Scegli tu fra sinistra e destra, poi sceglie l’altro, poi di nuovo tu, e la partita è finita. In fondo c’è scritto quanti punti prendi. Tu ne vuoi tanti, l’altro vuole che tu ne prenda pochi. Il disegno è un <Concept id="albero-di-ricerca">albero di ricerca</Concept>: ogni riga è una mossa più avanti.
+
+Il 9 in basso fa gola. Ma per arrivarci deve volerlo anche l’altro. Conviene ragionare al contrario, dal fondo verso l’alto: lì i numeri si sanno già.
+
+<Demo id="albero" title="Quale numero sale?" manual>
+Ogni posizione prende il numero di uno dei suoi due rami. Nei quadrati scegli tu, e prendi il più alto. Nei cerchi sceglie l’altro, e prende il più basso. Tocca il ramo che manda su il suo numero.
+</Demo>
+
+<Exercise id="top" kind="goal" demo="albero" goal="top">
+Decidi tutte le posizioni, fino alla cima.
+
+  <p slot="explain">In cima arriva 5. A sinistra l’altro sceglie fra 5 e 8 e ti lascia 5; a destra fra 4 e 9 e ti lascia 4. Vai a sinistra. Chi si lascia tentare dal 9 finisce con 4.</p>
+</Exercise>
+
+<Exercise id="reply" kind="number" answer={2}>
+Dopo una tua mossa l’altro ha tre risposte, che ti portano a 2, a 9 e a 7 punti. Quanto vale quella mossa?
+
+  <p slot="explain">Vale 2: è l’altro a scegliere. La media, 6, non c’entra, perché non risponde a caso.</p>
+</Exercise>
+
+## La regola, e il suo codice
+
+La regola si chiama <Term id="minimax">minimax</Term>: il massimo quando tocca a te, il minimo quando tocca all’altro. Una posizione è quello che c’è sul tavolo, più chi deve muovere.
+
+<Formula
+  name="Valore minimax"
+  words="Il valore di una posizione è il risultato, se la partita è finita. Se tocca a te è il più alto fra i valori delle posizioni che vengono dopo, se tocca all’altro il più basso."
+  legend={[
+    { symbol: "value", sign: "V(s)", text: "si legge «V di s»: quanto vale per te la posizione s" },
+    { symbol: "after", sign: "s′", text: "si legge «s primo»: una delle posizioni a cui si arriva da s con una mossa" },
+    { symbol: "result", sign: "r(s)", text: "il risultato di una partita finita. Nel tris: 1, 0 o −1" },
+  ]}
+>
+  <math display="block"><mrow data-symbol="value"><mi>V</mi><mo>(</mo><mi>s</mi><mo>)</mo></mrow><mo>=</mo><mrow><mo stretchy="true">{"{"}</mo><mtable columnalign="left left"><mtr><mtd><mrow data-symbol="result"><mi>r</mi><mo>(</mo><mi>s</mi><mo>)</mo></mrow></mtd><mtd><mtext>a partita finita</mtext></mtd></mtr><mtr><mtd><munder><mi>max</mi><mrow data-symbol="after"><mi>s′</mi></mrow></munder><mi>V</mi><mo>(</mo><mi>s′</mi><mo>)</mo></mtd><mtd><mtext>se tocca a te</mtext></mtd></mtr><mtr><mtd><munder><mi>min</mi><mrow data-symbol="after"><mi>s′</mi></mrow></munder><mi>V</mi><mo>(</mo><mi>s′</mi><mo>)</mo></mtd><mtd><mtext>se tocca all’altro</mtext></mtd></mtr></mtable></mrow></math>
+</Formula>
+
+La definizione richiama sé stessa: per sapere quanto vale `s` servono i valori di ciò che viene dopo. È una <Concept id="ricorsione">ricorsione</Concept>, e finisce perché ogni mossa riempie una casella.
+
+In TypeScript il campo è una lista di nove numeri, dalla casella in alto a sinistra: 1 è una tua ✕, −1 un ○, 0 una casella libera. Questo è il finale che guarderemo.
+
+<CodePanel
+  demo="finale" title="Un finale con tre caselle libere" source={model} region="position"
+  params={[{ name: "board", least: 9, most: 9, min: -1, max: 1, whole: true, label: "Il campo", hint: "Servono nove numeri: tre 1, tre −1 e tre 0, e nessuno deve avere già tre segni in fila." }]}
+/>
+
+<CodePanel demo="finale" title="Minimax" source={model} region="minimax" symbols={{ best: "value" }} />
+
+- `see` racconta alla figura che cosa succede: prima la posizione, poi la posizione con il suo valore. Non cambia il risultato.
+- `winner` dice chi ha tre segni in fila: 1, −1, oppure 0 se nessuno. A partita finita è già il valore.
+- `isOver` è vero se la partita è finita; il `!` davanti vuol dire «non».
+- `for` prova le caselle libere, una alla volta. `play` dà il campo dopo la mossa, e `minimax` richiama sé stessa passando il turno all’altro: `-turn`.
+- L’ultima scelta si legge: se `turn` è 1 prendi il massimo, altrimenti il minimo.
+
+<Demo id="finale" title="Tocca a te, mancano tre caselle">
+Vai avanti un passo alla volta. Il campo con il bordo spesso è quello che la funzione sta guardando, il segno più grosso è l’ultima mossa. Sotto ogni campo compare il suo valore, appena si sa.
+</Demo>
+
+Una sola delle tre mosse vince, quella in basso a sinistra: ferma l’altro e apre due file insieme, che non si possono chiudere tutte e due. Le altre due valgono −1, anche se dopo di loro qualche partita la vinci: solo che l’altro non la sceglie.
+
+<Exercise
+  id="error" kind="choice"
+  options={[
+    { id: "least", text: "Finisci almeno pari, se continui a giocare bene", right: true },
+    { id: "lost", text: "Il calcolo non vale più, e potresti perdere", why: "Il calcolo ha già considerato tutte le risposte, anche quella sbagliata: per l’altro non era migliore delle altre." },
+    { id: "win", text: "Vinci di sicuro", why: "Dipende dall’errore. Non tutte le mosse peggiori regalano la partita." },
+  ]}
+>
+Minimax dice che la tua mossa vale 0, cioè pari. Poi l’altro non risponde nel modo migliore. Che cosa può succedere?
+
+  <p slot="explain">Il valore è una garanzia: è il minimo che ottieni contro chiunque, se giochi sempre la mossa indicata. Contro chi sbaglia puoi avere di più, mai di meno.</p>
+</Exercise>
+
+## Quante partite ci sono
+
+Minimax arriva fino in fondo a tutte le partite possibili. Nel tris le abbiamo contate: sono 255.168, e per percorrerle tutte la funzione viene chiamata 549.946 volte. Le posizioni diverse sono molte meno, 5478, perché alla stessa si arriva per strade diverse.
+
+Se ogni volta si può scegliere fra b mosse, dopo una mossa ci sono b posizioni, dopo due b × b, dopo m si moltiplica b per sé stesso m volte: si scrive bᵐ. Qui «una mossa» è di un giocatore solo.
+
+<Exercise id="grow" kind="number" answer={343}>
+A forza 4 si può scegliere fra 7 colonne. Quante sequenze di 3 mosse ci sono all’inizio?
+
+  <p slot="explain">7 × 7 × 7 = 343. Con 5 mosse sono 16.807: ogni mossa in più moltiplica il lavoro per 7.</p>
+</Exercise>
+
+| Gioco | Quanto è grande |
+| --- | --- |
+| Tris | 5478 posizioni |
+| Forza 4 | circa 4,5 × 10¹² posizioni, 4500 miliardi |
+| Dama inglese | circa 5 × 10²⁰ posizioni |
+| Scacchi | circa 10¹²⁰ partite, secondo la stima di Shannon |
+| Go | circa 250 mosse fra cui scegliere, per circa 150 turni |
+
+10¹²⁰ è un 1 seguito da 120 zeri. Claude Shannon fece il conto nel 1950, con 30 mosse possibili per turno e partite di 40 mosse a testa. A guardarne un milione al secondo servirebbero più di 10¹⁰⁰ anni. Restano due rimedi: saltare ciò che non serve, e fermarsi prima della fine.
+
+## Due numeri per saltare
+
+Torna all’albero dei punti. A sinistra ti sei assicurato un 5. A destra guardi la prima risposta dell’altro, e scopri che ti lascia 4. Devi guardare anche la seconda? No. Se è più alta, l’altro non la sceglie; se è più bassa, tanto peggio. A destra avrai al massimo 4, e tu hai già un 5.
+
+Per farlo sempre basta portarsi dietro due numeri mentre si scende:
+
+- <span data-symbol="alpha">α</span>, si legge «alfa»: il punteggio che tu ti sei già assicurato, qui o più in alto lungo la strada.
+- <span data-symbol="beta">β</span>, «beta»: il punteggio a cui l’altro può già fermarti, qui o più in alto.
+
+All’inizio nessuno ha niente in mano: α è −∞, più basso di ogni numero, e β è ∞, più alto di ogni numero. Quando α raggiunge o supera β, il resto della posizione si salta. È la <Term id="potatura-alfa-beta">potatura alfa-beta</Term>.
+
+<Demo id="tagli" title="Con α e β in mano">
+Sono gli otto finali di prima. Segui i due numeri in alto: scendono con la ricerca, e cambiano quando si torna su. I rami tratteggiati sono quelli saltati.
+</Demo>
+
+Cinque finali su otto, e in cima lo stesso 5. I due tagli sono di tipo diverso. Il finale da 2 si salta in una posizione tua: lì hai già un 8, e l’altro, che più in alto ha un 5, non ti ci farà arrivare. Il ramo con 9 e 6 si salta in una posizione dell’altro: lì ti può lasciare 4, e tu hai già 5.
+
+<CodePanel demo="tagli" title="Alfa-beta" source={model} region="alphabeta" symbols={{ alpha: "alpha", beta: "beta" }} />
+
+- `node` è una posizione: un numero se è un finale, altrimenti la lista dei suoi rami.
+- `yours` è vero quando scegli tu; `!yours` passa il turno.
+- `break` esce dal ciclo: i rami rimasti non si guardano.
+- `watch` racconta alla figura il passo appena fatto.
+
+<Exercise
+  id="skip" kind="choice"
+  options={[
+    { id: "hope", text: "Le guardo: una potrebbe lasciarmi 9", why: "Anche se c’è, non la scegli tu. L’altro ha già in mano il 4." },
+    { id: "skip", text: "Le salto tutte e dieci", right: true },
+    { id: "worse", text: "Le guardo: una potrebbe lasciarmi meno di 4", why: "È possibile, ma non cambia niente: questa mossa è già peggiore dell’altra." },
+  ]}
+>
+Hai trovato una mossa che vale 6. Ne provi un’altra, e la prima risposta dell’altro ti lascia 4. Le risposte ancora da guardare sono dieci. Che cosa fai?
+
+  <p slot="explain">La nuova mossa vale al massimo 4, e ne hai già una da 6. Quanto valga di preciso non lo saprai, e non ti serve.</p>
+</Exercise>
+
+<Deepen title="Perché il risultato è lo stesso">
+
+Prendi una posizione dell’altro dove si taglia: il migliore finora è 4, e più in alto tu hai già un 5, cioè α = 5. Il valore vero di questa posizione è 4 o meno, diciamo 2. Noi mandiamo su 4. Può cambiare qualcosa in cima?
+
+Fra qui e la posizione dove hai il 5 ci sono solo scelte del più alto e del più basso. A ognuna il numero che sale resta com’è, oppure viene sostituito da un altro ramo. Se alla fine il 2 e il 4 sono stati sostituiti dallo stesso numero, non è cambiato niente. Altrimenti quello che arriva è compreso fra 2 e 4, in tutti e due i casi. Ma lì tu prendi il più alto, e hai già 5: li scarti entrambi.
+
+Il taglio nelle tue posizioni è lo stesso ragionamento allo specchio, con β. Con α = β si taglia lo stesso: un ramo che al massimo pareggia non può migliorare la scelta. Una conseguenza: il valore in cima è sempre esatto, quelli delle posizioni tagliate possono essere solo un limite.
+
+</Deepen>
+
+## L’ordine conta
+
+Prima è andata bene: i rami buoni erano davanti. Ecco lo stesso albero, con ogni coppia di rami scambiata.
+
+<Demo id="ordine" title="Metti i rami in ordine" manual>
+Tocca una posizione per scambiare i suoi due rami, con tutto quello che c’è sotto. Qui i valori sono già scritti, per aiutarti. I finali tratteggiati sono quelli saltati.
+</Demo>
+
+<Exercise id="five" kind="goal" demo="ordine" goal="five">
+Trova un ordine in cui bastano cinque finali.
+
+  <p slot="explain">In ogni posizione che si guarda va per prima la mossa migliore per chi sceglie: la più alta per te, la più bassa per l’altro. Il primo valore buono fissa α o β, e il resto si può tagliare.</p>
+</Exercise>
+
+Quanto si può risparmiare al massimo lo calcolarono Donald Knuth e Ronald Moore nel 1975, per un albero regolare: b mosse a ogni turno, m mosse in tutto, e la migliore sempre davanti.
+
+<Formula
+  name="Finali guardati nell’ordine migliore"
+  words="Si moltiplica b per sé stesso tante volte quanti sono i turni di chi muove per primo, poi tante volte quanti sono i turni dell’altro. Si sommano i due numeri e si toglie 1."
+  legend={[
+    { symbol: "leaves", sign: "N", text: "quanti finali si guardano, come minimo" },
+    { symbol: "moves", sign: "b", text: "le mosse possibili a ogni turno" },
+    { symbol: "deep", sign: "m", text: "quante mosse si guardano in avanti" },
+    { symbol: "half", sign: "⌈m/2⌉, ⌊m/2⌋", text: "la metà di m, arrotondata in su e in giù. Con m = 3 sono 2 e 1" },
+  ]}
+>
+  <math display="block"><mi data-symbol="leaves">N</mi><mo>=</mo><msup><mi data-symbol="moves">b</mi><mrow data-symbol="half"><mo>⌈</mo><mi>m</mi><mo>/</mo><mn>2</mn><mo>⌉</mo></mrow></msup><mo>+</mo><msup><mi data-symbol="moves">b</mi><mrow data-symbol="half"><mo>⌊</mo><mi>m</mi><mo>/</mo><mn>2</mn><mo>⌋</mo></mrow></msup><mo>−</mo><mn>1</mn></math>
+</Formula>
+
+Per il nostro albero b = 2 e m = 3: 2 × 2 + 2 − 1 = 5. Con 35 mosse per turno, come negli scacchi, guardare 4 mosse avanti senza tagli costa 1.500.625 finali. Con i tagli e l’ordine migliore, 3.001.249 bastano per guardarne 8. Il doppio della profondità con il doppio del lavoro.
+
+<Exercise id="half" kind="number" answer={17}>
+3 mosse per turno, 4 mosse in avanti. Senza tagli i finali sono 81. Quanti se ne guardano nell’ordine migliore?
+
+  <p slot="explain">La metà di 4 è 2, in su e in giù: 3 × 3 + 3 × 3 − 1 = 17.</p>
+</Exercise>
+
+L’ordine migliore però non si conosce: chi lo sapesse avrebbe già risolto il gioco. Si va a naso, provando prima le mosse che di solito sono buone. Ecco il tris, dal campo vuoto alla fine di ogni partita:
+
+| Che cosa si guarda | Posizioni |
+| --- | --- |
+| Tutto, senza tagli | 549.946 |
+| Tagli, provando prima i lati | 42.094 |
+| Tagli, caselle in ordine di lettura | 18.297 |
+| Tagli, prima il centro, poi gli angoli | 7275 |
+
+<Deepen title="Da dove viene quella formula">
+
+Per essere certi che il valore in cima sia 5 bisogna dimostrare due cose. La prima è che puoi avere almeno 5: basta una tua mossa per ogni tuo turno, ma contro tutte le risposte. Si moltiplica solo nei turni dell’altro. La seconda è che non puoi avere più di 5: basta una risposta dell’altro, ma contro tutte le tue mosse. Si moltiplica solo nei tuoi turni.
+
+I due gruppi di finali ne hanno uno in comune, quello in cui giocano bene tutti e due. Per questo si toglie 1. Se il valore in cima è già il massimo possibile, come una vittoria sicura, la seconda dimostrazione non serve, e si può guardare ancora meno.
+
+</Deepen>
+
+## Quando il fondo è troppo lontano
+
+A forza 4 il campo ha sette colonne di sei caselle. Un gettone cade nella più bassa ancora libera, e vince chi ne allinea quattro in riga, in colonna o in diagonale. Fino in fondo non ci arriviamo, neanche con i tagli. Allora ci si ferma dopo qualche mossa e si dà un voto alla posizione, senza giocarla. Il calcolo che dà il voto si chiama <Term id="funzione-di-valutazione">funzione di valutazione</Term>. Quante mosse si guardano prima di fermarsi è la <Term id="profondita">profondità</Term>.
+
+Il nostro voto l’abbiamo inventato noi. Chiamiamo quaterna ogni gruppo di quattro caselle allineate: nel campo ce ne sono 69. Contano solo quelle che uno dei due può ancora completare.
+
+<CodePanel
+  demo="forza4" title="Il voto di una posizione" source={four} region="mark"
+  params={[
+    { name: "two", min: 0, max: 20, whole: true, label: "Quaterna con 2 gettoni", hint: "Un numero intero fra 0 e 20." },
+    { name: "three", min: 0, max: 20, whole: true, label: "Quaterna con 3 gettoni", hint: "Un numero intero fra 0 e 20." },
+    { name: "centre", min: 0, max: 20, whole: true, label: "Gettone al centro", hint: "Un numero intero fra 0 e 20." },
+  ]}
+/>
+
+- `FOURS` sono le 69 quaterne, `CENTRE` le sei caselle della colonna in mezzo.
+- `yours` e `others` contano i gettoni di una quaterna. Se l’altro non ne ha, vale punti per te; se non ne hai tu, vale per lui.
+- `worth[yours]` prende dalla lista il numero al posto `yours`, contando da 0: con 2 gettoni prende `two`.
+
+Un voto alto è buono per te. La macchina quindi cerca il più basso. Una vittoria vale più di qualunque voto, e vale di più se arriva prima.
+
+<Demo id="forza4" title="Forza 4 contro la macchina" manual>
+Tocca una colonna per far cadere il tuo gettone. Sotto le colonne restano i voti che la macchina ha dato alle sue mosse. La tabella rifà il conto del voto di adesso.
+</Demo>
+
+<Exercise id="win" kind="goal" demo="forza4" goal="win">
+Abbassa la profondità a 1 e batti la macchina.
+
+  <p slot="explain">A profondità 1 prova le sue mosse, ma non le tue risposte. Metti tre gettoni vicini in basso, con una casella libera da ogni lato: per esempio 4, 3 e 5. Può chiuderne una sola. Con profondità 2 vede la tua risposta, e ti ferma prima.</p>
+</Exercise>
+
+Cambia i tre numeri del voto e la macchina gioca in un altro modo. Con tutti a zero non vede differenze finché non c’è una vittoria in vista. Il voto è un’<Concept id="euristica">euristica</Concept>: un’idea ragionevole di chi sta meglio, non una dimostrazione.
+
+<Deepen title="La ricerca che si ferma">
+
+È alfa-beta, con due uscite in più: il campo pieno, che vale 0, e la profondità finita, che dà il voto. `ORDER` mette prima le colonne centrali, da cui passano più quaterne. `valueOf` posa il gettone, controlla se ha vinto, altrimenti richiama `search` con una mossa in meno, e poi lo toglie.
+
+<CodePanel demo="forza4" title="Alfa-beta con una profondità" source={four} region="search" />
+
+</Deepen>
+
+## Oltre l’orizzonte
+
+Quello che succede una mossa dopo la profondità, per la macchina non esiste. Ecco una partita a metà in cui questo la inganna. Tocca a te, e stavolta la macchina ti consiglia: per te il voto migliore è il più alto.
+
+<Demo id="orizzonte" title="Una sconfitta spostata più in là" manual>
+Cambia la profondità. Sotto ogni colonna c’è il voto, oppure come finisce, se si vede. La colonna evidenziata è quella consigliata.
+</Demo>
+
+<Exercise id="sees" kind="goal" demo="orizzonte" goal="sees">
+Trova la prima profondità a cui la macchina vede che la colonna 4 perde.
+
+  <p slot="explain">È 6. A 4 vede perse cinque colonne, ma non la 4. Il motivo: giocando la 4 minacci di vincere nella 5, e l’altro deve chiuderla subito. Sono due mosse in più: la sconfitta passa dalla quarta mossa alla sesta, dove a profondità 4 e 5 non si vede. Poi arriva lo stesso.</p>
+</Exercise>
+
+È l’<Term id="effetto-orizzonte">effetto orizzonte</Term>, a cui Hans Berliner diede il nome nel 1973: una mossa che rimanda il danno sembra una mossa che lo evita. Con le profondità 2 e 3 la macchina consigliava già la colonna 3, l’unica che regge anche guardando 12 mosse avanti. Ma era un caso: non aveva visto niente. Guardare più avanti di solito aiuta, però non a ogni singolo passo.
+
+## Che cosa è venuto dopo
+
+I programmi forti aggiungono altre idee allo stesso scheletro.
+
+- Una tabella delle posizioni già viste. Nel tris le chiamate sono 549.946 ma le posizioni 5478: se ti segni i valori, ognuna si calcola una volta sola.
+- Un passo in più alla volta. Si cerca a profondità 1, poi 2, poi 3, finché c’è tempo. Ogni giro dice quali mosse provare per prime nel successivo, e una risposta è sempre pronta.
+- Fermarsi solo a posizioni calme. Se c’è una minaccia aperta si va avanti ancora un po’ prima di dare il voto: è un rimedio, non completo, all’orizzonte.
+
+Con questi ingredienti, e con chip costruiti apposta, nel 1997 Deep Blue batté il campione del mondo di scacchi Garry Kasparov per 3,5 a 2,5. Nelle ricerche più lunghe di un minuto guardava in media 126 milioni di posizioni al secondo.
+
+Alcuni giochi sono stati risolti: si sa come finiscono se nessuno sbaglia. Forza 4 lo fu nel 1988, da James Allen e, due settimane dopo, da Victor Allis: vince chi comincia. La dama inglese nel 2007, dal gruppo di Jonathan Schaeffer: finisce pari. La ricerca in avanti guardò circa 10¹⁴ posizioni, su 5 × 10²⁰ possibili: tutte le altre furono saltate o risolte partendo dal fondo.
+
+Nel Go le mosse sono troppe, e dare un voto a una posizione è difficile. Lì ha funzionato un’altra strada. La ricerca ad albero Monte Carlo prova molte continuazioni e tiene la media di come vanno, tornando più spesso su quelle promettenti. AlphaZero, nel 2017, la unì a una rete neurale, un modello che impara dagli esempi: dà il voto e suggerisce le mosse, ed è allenata giocando contro sé stessa. Ne parleremo in una lezione futura.
+
+## Esercizi
+
+<Exercise
+  id="same" kind="choice"
+  options={[
+    { id: "work", text: "Solo quante posizioni si guardano", right: true },
+    { id: "value", text: "Solo il valore in cima", why: "Il valore in cima è quello di minimax, in qualunque ordine. L’hai visto scambiando i rami: restava 5." },
+    { id: "both", text: "Il lavoro e anche il valore in cima", why: "Il lavoro sì. Il valore no: si taglia solo ciò che non può cambiarlo." },
+  ]}
+>
+Un programma usa alfa-beta a profondità 6. Cambi l’ordine in cui prova le mosse, e nient’altro. Che cosa può cambiare?
+
+  <p slot="explain">L’ordine cambia i tagli, non il risultato. Se però due mosse hanno lo stesso valore, può cambiare quale delle due viene trovata per prima, e quindi giocata.</p>
+</Exercise>
+
+<Exercise
+  id="dice" kind="choice"
+  options={[
+    { id: "worst", text: "Sì, supponendo che esca sempre il numero peggiore per te", why: "Il dado non è un avversario: non vuole farti perdere. Giocheresti con una paura che non serve." },
+    { id: "mean", text: "No: nei punti in cui si tira il dado serve una media", right: true },
+    { id: "same", text: "Sì, il dado non cambia niente", why: "Cambia le mosse possibili. Prima del tiro non sai quale ramo prenderai, e non lo sceglie nessuno." },
+  ]}
+>
+In un gioco si tira un dado prima di ogni mossa. Minimax va bene così com’è?
+
+  <p slot="explain">Fra le tue scelte e quelle dell’altro si aggiunge un terzo tipo di posizione, dove sceglie il caso. Il suo valore è la media dei rami, ognuno pesato con la sua <Concept id="probabilita">probabilità</Concept>.</p>
+</Exercise>
+
+## Costi e limiti
+
+<Sheet>
+
+| Voce | Minimax con alfa-beta |
+| --- | --- |
+| Ipotesi | Due giocatori, un turno a testa. Quello che uno guadagna l’altro lo perde. Tutti e due vedono tutto, e il caso non c’entra |
+| Obiettivo | La mossa che garantisce di più contro l’avversario più forte possibile |
+| Tempo | <Concept id="notazione-o">O</Concept>(mosse per turno, moltiplicate per sé stesse tante volte quanta è la profondità). A forza 4, 5 mosse avanti: 7 × 7 × 7 × 7 × 7 = 16.807 finali. Nell’ordine migliore 7 × 7 × 7 + 7 × 7 − 1 = 391. Una mossa in più, senza tagli, costa 7 volte tanto |
+| Memoria | Solo la strada aperta: O(mosse per turno × profondità). A forza 4 con profondità 5 sono al massimo 7 × 5 = 35 mosse in sospeso, e basta un campo solo, su cui si posa e si toglie il gettone |
+| Garanzie | Arrivando sempre a fine partita, il valore è esatto, e lo ottieni contro chiunque. Fermandosi prima, è esatto solo rispetto ai voti, che possono sbagliare |
+| Iperparametri | La profondità, i numeri del voto, l’ordine delle mosse. Quest’ultimo cambia solo il tempo e la scelta fra mosse pari |
+
+<Fragment slot="for">
+
+- Non servono esempi da cui imparare: bastano le regole del gioco, e per fermarsi prima un voto.
+- Alfa-beta dà lo stesso valore di minimax: è un risparmio che non costa niente in qualità.
+- Ogni scelta si può controllare: c’è una sequenza di mosse e risposte che la spiega.
+
+</Fragment>
+<Fragment slot="against">
+
+- Il lavoro si moltiplica a ogni mossa. A forza 4, da 5 a 6 mosse avanti senza tagli si passa da 16.807 a 117.649 finali.
+- Il voto lo deve scrivere qualcuno che conosce il gioco. I nostri tre numeri sono un’idea, non una misura.
+- Suppone un avversario perfetto: fra due mosse che valgono pari non sa scegliere quella in cui è più facile che l’altro sbagli.
+
+</Fragment>
+<Fragment slot="fails">
+
+- Il danno arriva subito dopo l’ultima mossa guardata: a profondità 4 consiglia la colonna 4, che perde. Si guarda più avanti nelle posizioni con una minaccia aperta.
+- Troppe mosse per turno: nel Go, con 250, quattro mosse avanti sono quasi 4 miliardi di finali. Si guarda solo una parte dei rami, come fa la ricerca Monte Carlo.
+- Carte coperte: non sai in quale posizione sei, e il massimo e il minimo si calcolano su una posizione precisa. Servono metodi che ragionano su tutte le mani possibili.
+- Tre giocatori: chi non sei tu non gioca per forza contro di te, e «il più basso per te» non è più la sua scelta. Serve un punteggio per ciascuno.
+
+</Fragment>
+</Sheet>
+
+## In pratica
+
+<InPractice checked="2026-12-25">
+
+<Library name="Programming a Computer for Playing Chess" url="https://doi.org/10.1080/14786445008521796" kind="founding" task="Come far giocare a scacchi un computer. Claude Shannon, 1950.">
+
+Contiene già la ricerca che si ferma a una profondità, il voto alla posizione e l’avvertenza di non darlo nel mezzo di uno scambio di pezzi.
+
+</Library>
+
+<Library name="An Analysis of Alpha-Beta Pruning" url="https://doi.org/10.1016/0004-3702(75)90019-3" kind="founding" task="La potatura dimostrata e misurata. Donald Knuth e Ronald Moore, 1975.">
+
+Racconta anche la storia dell’idea: John McCarthy la propose nel 1956, e il primo resoconto completo pubblicato fu quello di A. L. Brudno, nel 1963.
+
+</Library>
+
+<Library name="python-chess" url="https://python-chess.readthedocs.io/" kind="today" status="active" version="2.0" task="Le regole degli scacchi in Python: mosse permesse, scacco matto, partite.">
+
+Non sceglie le mosse: le elenca e le esegue. La ricerca la scrivi tu, oppure la chiedi a un motore esterno. Si installa con il nome `chess`.
+
+</Library>
+
+<Library name="Stockfish" url="https://stockfishchess.org/" kind="today" status="active" version="19" task="Uno dei motori di scacchi più forti, libero e aperto.">
+
+Lo scheletro è ancora alfa-beta. Il voto lo dà una rete neurale, [introdotta nel 2020](https://stockfishchess.org/blog/2020/introducing-nnue-evaluation/) e allenata su milioni di posizioni già valutate.
+
+</Library>
+
+Ecco la nostra ricerca su un piccolo problema di scacchi: il bianco muove e dà matto in due. `board.legal_moves` sono le mosse permesse, `push` ne gioca una, `pop` la toglie. Senza un matto in vista il voto è 0.
+
+```python
+import chess
+
+looked = 0
+
+def search(board, depth, alpha=-9999, beta=9999, cuts=True):
+    global looked
+    looked += 1
+    if board.is_checkmate():
+        return -1000 - depth if board.turn == chess.WHITE else 1000 + depth
+    if depth == 0 or board.is_game_over():
+        return 0
+    white = board.turn == chess.WHITE
+    best = -9999 if white else 9999
+    for move in list(board.legal_moves):
+        board.push(move)
+        value = search(board, depth - 1, alpha, beta, cuts)
+        board.pop()
+        if white:
+            best = max(best, value)
+            alpha = max(alpha, best)
+        else:
+            best = min(best, value)
+            beta = min(beta, best)
+        if cuts and alpha >= beta:
+            break
+    return best
+
+board = chess.Board("kbK5/pp6/1P6/8/8/8/8/R7 w - - 0 1")
+print(search(board, 3, cuts=False), looked)  # 1000 2096
+looked = 0
+print(search(board, 3), looked)              # 1000 316
+
+for move in list(board.legal_moves):
+    board.push(move)
+    if search(board, 2) >= 1000:
+        print(move)                          # a1a6
+    board.pop()
+```
+
+Il codice non gira in questa pagina. L’abbiamo eseguito il 25 dicembre 2026 con python-chess 2.0.0 e Python 3.13. Il valore è lo stesso, 1000, cioè matto; le posizioni guardate scendono da 2096 a 316. La mossa giusta è una sola: la torre da a1 ad a6.
+
+</InPractice>
+
+## Da dove viene, dove porta
+
+In <LessonTitle id="ricerca" /> una stima diceva quale strada guardare prima. Qui torna due volte: per ordinare le mosse, e per dare il voto dove ci si ferma. La differenza è che a turni alterni sceglie qualcun altro.
+
+| Domanda | Strada su una mappa | Partita contro qualcuno |
+| --- | --- | --- |
+| Chi sceglie | solo tu | tu e l’altro, a turno |
+| Che cosa si trova | una sequenza di passi | la prossima mossa, e poi si rifà il conto |
+| La stima dice | quanto manca | chi sta meglio |
+
+### Come si evolve il metodo
+
+Il voto è la parte più debole, perché lo scrive una persona. I programmi di oggi lo imparano da milioni di posizioni o di partite: è la strada che porta dalle regole scritte al machine learning. Resta nell’AI simbolica un altro modo di avere troppe possibilità, senza nessun avversario: tante scelte legate fra loro da vincoli, come nel sudoku. È la lezione <LessonTitle id="problemi-con-vincoli" />.

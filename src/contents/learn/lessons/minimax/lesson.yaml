@@ -7,10 +7,78 @@ short:
 summary:
   it: "Scegliere una mossa pensando alla risposta dell’altro, e saltare i calcoli che non possono cambiare niente."
   en: "Choosing a move by thinking of the other’s reply, and skipping the calculations that cannot change anything."
-status: planned
+status: draft
+version: 1
+minutes: 40
 explains:
   - minimax
   - potatura-alfa-beta
   - funzione-di-valutazione
+terms:
+  profondita:
+    name:
+      it: Profondità di ricerca
+      en: Search depth
+    definition:
+      it: "Quante mosse in avanti si guardano prima di fermarsi, contando quelle di tutti e due."
+      en: "How many moves ahead are looked at before stopping, counting those of both players."
+  effetto-orizzonte:
+    name:
+      it: Effetto orizzonte
+      en: Horizon effect
+    definition:
+      it: "L’errore di chi si ferma a una profondità: una mossa che rimanda il danno oltre l’ultima mossa guardata sembra una mossa che lo evita."
+      en: "The mistake of stopping at a depth: a move that puts the damage off beyond the last move looked at seems a move that avoids it."
 needs:
   - ricerca
+evolvesFrom: ricerca
+sources:
+  - title: "Programming a Computer for Playing Chess (Shannon, 1950)"
+    url: https://doi.org/10.1080/14786445008521796
+    kind: paper
+    checked: 2026-12-25
+  - title: "An Analysis of Alpha-Beta Pruning (Knuth, Moore, 1975)"
+    url: https://doi.org/10.1016/0004-3702(75)90019-3
+    kind: paper
+    checked: 2026-12-25
+  - title: "Some Necessary Conditions for a Master Chess Program (Berliner, 1973)"
+    url: https://www.ijcai.org/Proceedings/73/Papers/010.pdf
+    kind: paper
+    checked: 2026-12-25
+  - title: "Deep Blue (Campbell, Hoane, Hsu, 2002)"
+    url: https://doi.org/10.1016/S0004-3702(01)00129-1
+    kind: paper
+    checked: 2026-12-25
+  - title: "Checkers Is Solved (Schaeffer and others, 2007)"
+    url: https://doi.org/10.1126/science.1144079
+    kind: paper
+    checked: 2026-12-25
+  - title: "A Knowledge-based Approach of Connect-Four (Allis, 1988)"
+    url: https://oeis.org/A090224/a090224.pdf
+    kind: paper
+    checked: 2026-12-25
+  - title: "John's Connect Four Playground (Tromp): who solved it, and when"
+    url: https://tromp.github.io/c4/c4.html
+    kind: docs
+    checked: 2026-12-25
+  - title: "A212693: legal Connect Four positions after each number of moves (OEIS)"
+    url: https://oeis.org/A212693
+    kind: dataset
+    checked: 2026-12-25
+  - title: "Mastering the game of Go with deep neural networks and tree search (Silver and others, 2016)"
+    url: https://doi.org/10.1038/nature16961
+    kind: paper
+    checked: 2026-12-25
+  - title: "Mastering Chess and Shogi by Self-Play with a General Reinforcement Learning Algorithm (Silver and others, 2017)"
+    url: https://arxiv.org/abs/1712.01815
+    kind: paper
+    checked: 2026-12-25
+  - title: "Terminology, Stockfish documentation"
+    url: https://official-stockfish.github.io/docs/stockfish-wiki/Terminology.html
+    kind: docs
+    checked: 2026-12-25
+  - title: "Introducing NNUE Evaluation (Stockfish, 2020)"
+    url: https://stockfishchess.org/blog/2020/introducing-nnue-evaluation/
+    kind: docs
+    checked: 2026-12-25
+checked: 2026-12-25
