@@ -1,7 +1,7 @@
 # PROJECT_CONTEXT
 
 ## Orientamento
-- Sito personale di Matteo Sonaglioni: una home disegnata (un paese di mare di notte), due manifesti, un corso ("Capire l'AI", 38 lezioni scritte, 25 online), un pannello ABOUT, un'intro alla prima visita e una pagina 404.
+- Sito personale di Matteo Sonaglioni: una home disegnata (un paese di mare di notte), due manifesti, un corso ("Capire l'AI", 39 lezioni scritte, 25 online), un pannello ABOUT, un'intro alla prima visita e una pagina 404.
 - Root app: `portfolio/`, dentro Portfolio2/. Astro 7 con output statico, TS strict, Tailwind 4 via Vite, contenuti MDX; nessun CMS/backend, nessun React, nessuna hydration.
 - Disegni a 1 bit su canvas 2D, tutti generati dal codice. GSAP per timeline e clock, Lenis per la rotella; nessun ScrollTrigger.
 - ClientRouter di Astro per la navigazione tra pagine.
