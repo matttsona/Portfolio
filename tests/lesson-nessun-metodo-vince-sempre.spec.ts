@@ -88,7 +88,7 @@ test("the demos, and the exercises that ask for them", async ({ page }) => {
   await expect(say(demo)).toContainText("vince il Naive Bayes, con 85,1 giusti");
   demo = await ready(page, "gira");
   await goal("overtake", () => slide(demo.getByRole("slider"), 10));
-  await expect(say(demo)).toHaveText("Dati girati di 10°. Su 100 punti nuovi l’albero ne indovina 88, i vicini 89,2.");
+  await expect(say(demo)).toHaveText("Dati girati di 10°. Su 100 punti nuovi l’albero ne indovina 88,1, i vicini 89,2.");
   demo = await ready(page, "codice");
   await expect(say(demo)).toHaveText("3 casi mai visti, 8 mondi possibili. In media ne indovini 1,5.");
   await goal("four", () => page.locator('.body[data-locale="it"] input[data-param="answers"]').fill("1, 0, 0, 1, 1, 0, 1, 0"));
