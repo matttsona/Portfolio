@@ -13,11 +13,11 @@ export default defineDemo({
   text: {
     it: {
       moment: "Quando rispondi", m0: "Partenza", m1: "Naufragio", m2: "Giorni dopo", x: "risposte giuste, %", port: "porto", class: "classe", sex: "sesso", boat: "scialuppa", body: "corpo", all: "insieme", always: "sempre «morto»",
-      say: "Le colonne già scritte sono {columns}. Insieme danno {right} risposte giuste su {all}, il {share}%.",
+      say: "Le colonne già scritte sono {columns}. Insieme danno {right} risposte giuste su {all}: {share}%.",
     },
     en: {
       moment: "When you answer", m0: "Departure", m1: "Sinking", m2: "Days later", x: "right answers, %", port: "port", class: "class", sex: "sex", boat: "lifeboat", body: "body", all: "together", always: "always “died”",
-      say: "The columns already written are {columns}. Together they give {right} right answers out of {all}, {share}%.",
+      say: "The columns already written are {columns}. Together they give {right} right answers out of {all}: {share}%.",
     },
   },
   mount(root, context) {
