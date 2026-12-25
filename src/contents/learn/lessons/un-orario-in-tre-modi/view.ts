@@ -167,3 +167,23 @@ export function inSlices(search: Generator<Progress>, { most = Infinity, forMs =
   timer = window.setTimeout(work);
   return () => clearTimeout(timer);
 }
+
+/**
+ * For the demos that search again at every change: keeps one search going, the one for the state of now. `key`: what is
+ * asked; `known`: what the result on the page answers. Returns what to call at every update.
+ */
+export function follow({ signal }: { signal: AbortSignal }, { key, known, begin }: { key(): string; known(): string | undefined; begin(): () => void }): () => void {
+  let asked: string | undefined, stop = () => {};
+  signal.addEventListener("abort", () => stop(), { once: true });
+  return () => {
+    const now = key();
+    if (now === known()) {
+      stop();
+      asked = undefined;
+    } else if (asked !== now) {
+      stop();
+      asked = now;
+      stop = begin();
+    }
+  };
+}

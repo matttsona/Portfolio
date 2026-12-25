@@ -1,0 +1,278 @@
+/* The lesson's own marks, inside the stage of its demos (view.ts). */
+.demo .stage .week-button {
+  min-height: 44px;
+  margin: 0;
+  padding: 0 1rem;
+  border: 1px solid var(--muted);
+  border-radius: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font: inherit;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.demo .stage .week-button small {
+  margin-left: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+.demo .stage .week-button[aria-disabled="true"] {
+  border-color: var(--line);
+  color: var(--muted);
+  font-weight: 400;
+  cursor: default;
+}
+.demo .stage .week-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+.demo .stage :is(button, input):focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 2px;
+  z-index: 2;
+}
+/* The timetable. */
+.demo .stage .week {
+  display: table;
+  width: 100%;
+  max-width: 38rem;
+  margin: 0;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 0.9375rem;
+}
+.demo .week :is(th, td) {
+  height: 27px;
+  padding: 0;
+  border: 1px solid var(--line);
+  white-space: nowrap;
+  text-align: center;
+  font-weight: 400;
+}
+.demo .week :is(th, td):first-child {
+  width: 24%;
+  padding-right: 0.375rem;
+  border-left: 0;
+  text-align: left;
+}
+.demo .week thead :is(th, td) {
+  border-top: 0;
+  color: var(--muted);
+}
+.demo .week tbody + tbody tr:first-child :is(th, td) {
+  border-top: 2px solid var(--foreground);
+}
+.demo .stage .week td[data-fresh] {
+  background: color-mix(in srgb, var(--foreground) 18%, var(--background));
+  font-weight: 700;
+}
+.demo .stage .week td[data-bad] {
+  box-shadow: inset 0 0 0 3px var(--foreground);
+  font-weight: 700;
+}
+.demo .stage .week td[data-now],
+.demo .stage .week td[data-now] button {
+  background: var(--foreground);
+  color: var(--background);
+}
+.demo .stage .week td[data-now][data-bad] {
+  box-shadow: inset 0 0 0 2px var(--foreground), inset 0 0 0 4px var(--background);
+}
+.demo .stage .week button {
+  display: block;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+}
+.demo .stage .week .asked button {
+  height: 32px;
+  font-weight: 700;
+}
+.demo .stage .week .asked button[aria-pressed="true"] {
+  background: var(--foreground);
+  color: var(--background);
+}
+/* The timetable and what goes beside it. */
+.demo .week-desk {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.75rem 2rem;
+}
+.demo .stage .week-desk > .week {
+  flex: 1 1 18rem;
+  max-width: 26rem;
+}
+.demo .week-desk > :is(.week-side, .week-keys) {
+  flex: 1 1 15rem;
+  min-width: 0;
+}
+.demo[data-demo] .stage[data-demo-stage] .week-side > :first-child {
+  margin-top: 0;
+}
+.demo .stage .week-keys {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  max-width: 26rem;
+}
+.demo .stage .week-keys .week-button {
+  padding: 0 0.25rem;
+}
+.demo[data-demo] .stage[data-demo-stage] .demo-slider[data-off] {
+  visibility: hidden;
+}
+/* One rule, three writings. */
+.demo[data-demo] .stage[data-demo-stage] .rule-choice div {
+  flex-wrap: wrap;
+}
+.demo .way-block {
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+}
+.demo .stage .way-block h4 {
+  margin: 0 0 0.25rem;
+  font: inherit;
+  font-weight: 700;
+}
+.demo .stage .way-block p {
+  margin: 0.25rem 0 0;
+}
+.demo .way-block small {
+  color: var(--muted);
+}
+.demo .way-block code {
+  font-size: 1rem;
+}
+.demo .stage .gene-line {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  max-width: 34rem;
+  border: 1px solid var(--line);
+  text-align: center;
+}
+.demo .gene-line i {
+  padding: 0.25rem 0;
+  font-style: normal;
+  font-size: 0.875rem;
+}
+.demo .gene-line i:nth-child(7) {
+  border-left: 2px solid var(--foreground);
+}
+.demo .gene-line i[data-bad] {
+  background: var(--foreground);
+  color: var(--background);
+  font-weight: 700;
+}
+/* The questions, and what each way answers. */
+.demo .stage .answers {
+  display: table;
+  width: 100%;
+  max-width: 42rem;
+  margin: 0;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.demo .answers :is(th, td) {
+  padding: 0;
+  border: 1px solid var(--line);
+  text-align: center;
+  font-weight: 400;
+}
+.demo .answers :is(th, td):first-child {
+  width: 34%;
+  padding: 0.375rem 0.5rem 0.375rem 0;
+  border-left: 0;
+  text-align: left;
+  line-height: 1.3;
+}
+.demo .answers thead :is(th, td) {
+  border-top: 0;
+  color: var(--muted);
+}
+.demo .stage .answers button {
+  display: block;
+  width: 100%;
+  min-height: 72px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--foreground);
+  font: inherit;
+  cursor: pointer;
+}
+.demo .stage .answers button[data-end] {
+  font-weight: 700;
+}
+.demo .stage .answers button[data-end="tired"] {
+  background: color-mix(in srgb, var(--foreground) 12%, var(--background));
+}
+.demo .stage .answers button:is([data-end="found"], [data-end="none"]) {
+  background: var(--foreground);
+  color: var(--background);
+}
+@media (hover: hover) {
+  .demo .stage .week-button:not([aria-disabled="true"]):hover {
+    background: var(--foreground);
+    color: var(--background);
+  }
+  .demo .stage :is(.week, .answers) button:hover {
+    box-shadow: inset 0 0 0 2px var(--foreground);
+  }
+}
+@media (max-width: 767.98px) {
+  .demo .stage .week {
+    font-size: 0.875rem;
+  }
+  .demo .week :is(th, td):first-child {
+    width: 29%;
+  }
+  .demo .stage .week-desk > .week,
+  .demo .week-desk > :is(.week-side, .week-keys) {
+    flex-basis: 100%;
+  }
+  .demo .way-block {
+    margin-top: 0.75rem;
+    padding-top: 0.5rem;
+  }
+  .demo[data-demo] .stage[data-demo-stage] .demo-choice label {
+    min-width: 3rem;
+    padding-inline: 0.75rem;
+  }
+  .demo .gene-line i,
+  .demo .answers {
+    font-size: 0.8125rem;
+  }
+}
+@media (max-width: 374.98px) {
+  .demo .stage .week {
+    font-size: 0.8125rem;
+  }
+  .demo .week :is(th, td):first-child {
+    width: 33%;
+  }
+  .demo[data-demo] .stage[data-demo-stage] .demo-choice label {
+    min-width: 0;
+    padding-inline: 0.5rem;
+  }
+  .demo .gene-line i {
+    font-size: 0.6875rem;
+  }
+  .demo .stage .week-keys .week-button small {
+    margin-left: 0.25rem;
+  }
+}

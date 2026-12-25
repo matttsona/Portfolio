@@ -7,7 +7,10 @@ short:
 summary:
   it: "Un orario scolastico risolto con regole, con vincoli e con l’evoluzione: chi trova la soluzione, e a che prezzo."
   en: "A school timetable solved with rules, with constraints and with evolution: who finds the solution, and at what price."
-status: planned
+status: draft
+version: 1
+minutes: 40
 needs:
   - problemi-con-vincoli
   - ricerca-locale
+checked: 2026-12-25

@@ -75,8 +75,10 @@ export function* byProlog(school: School, requests: readonly Request[], random?:
 /** The values of every box in an order drawn at random. */
 export const mixed = (problem: Problem, random: Random): Problem => ({ ...problem, domains: problem.domains.map((values) => shuffled(values.length, random).map((i) => values[i])) });
 /** The solver of "Problemi con vincoli". With a seed, the values are in another order. */
-export function* byConstraints(school: School, requests: readonly Request[], seed?: number): Generator<Progress> {
-  const problem = timetable(school, requests), hours = school.classes * school.days * school.hours;
+export const byConstraints = (school: School, requests: readonly Request[], seed?: number) => solving(school, timetable(school, requests), seed);
+/** (The first boxes of the problem are the hours of the school.) */
+function* solving(school: School, problem: Problem, seed?: number): Generator<Progress> {
+  const hours = school.classes * school.days * school.hours;
   let work = 0, genes = Array<number>(hours).fill(-1);
   for (const { path, left, solved } of insisting(seed === undefined ? problem : mixed(problem, draws(seed)), undefined, seed)) {
     if (!solved) work++;
@@ -200,6 +202,13 @@ export function gapless(school: School): Problem {
   };
 }
 
+export type Wish = "none" | "rule" | "score";
+/** The medium school with fewer gap hours: not asked for, as a rule, or in the mark. */
+export function wishing(how: Wish, weight: number, seed: number): Generator<Progress> {
+  const { medium } = SCHOOLS, random = draws(seed);
+  return how === "score" ? living(wishful(medium, weight, random), random) : solving(medium, how === "rule" ? gapless(medium) : timetable(medium), seed);
+}
+
 /** The timetable everybody has already: the first one the solver finds for the medium school, with no requests. */
 export const FIRST = insist(timetable(SCHOOLS.medium)).solution!;
 export const HOURS = 45;
@@ -220,6 +229,13 @@ export function mended(request: Request) {
   });
   const kept = run({ ...problem, domains: keep(problem.domains, old) }, undefined, 1000);
   return kept.over ? kept : again(request);
+}
+export type Repair = "again" | "mended" | "evolved";
+/** The three repairs as searches, like the others. */
+export function* repairing(how: Repair, request: Request, seed: number): Generator<Progress> {
+  if (how === "evolved") return yield* evolved(request, seed);
+  const { solution, attempts } = (how === "again" ? again : mended)(request);
+  yield { work: attempts, genes: solution!.slice(0, HOURS), end: "found" };
 }
 /** What a clash costs, in hours changed, when the old timetable evolves. */
 export const WEIGHT = 8;

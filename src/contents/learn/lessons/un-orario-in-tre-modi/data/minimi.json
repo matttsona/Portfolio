@@ -1,0 +1,11 @@
+{
+  "about": "The fewest hours that change in the first timetable of the medium school, for each teacher (italian, maths, science, technology, english) and day at home (Monday to Friday).",
+  "source": "Worked out with OR-Tools 9.15 (CP-SAT), each one proved to be the least (OPTIMAL), on 25 December 2026",
+  "least": [
+    [9, 8, 8, 5, 7],
+    [8, 8, 7, 2, 9],
+    [6, 0, 3, 0, 4],
+    [0, 0, 4, 6, 2],
+    [0, 6, 7, 7, 5]
+  ]
+}
