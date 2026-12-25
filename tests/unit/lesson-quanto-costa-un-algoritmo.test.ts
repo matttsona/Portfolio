@@ -136,7 +136,7 @@ test("in the texts: how long the laws last", () => {
 });
 
 test("in the texts: the cost and its ceiling", () => {
-  for (const n of [10, 100, 1000]) said([`| ${n} | ${[3 * n * n, 20 * n, 100, cost(n)].map(big).join(" | ")} | ${Number(((300 * n * n) / cost(n)).toFixed(1))}% |`]);
+  for (const n of [10, 100, 1000]) said([`| ${n} | ${[3 * n * n, 20 * n + 100].map(big).join(" | ")} | ${Number(((300 * n * n) / cost(n)).toFixed(1))}% |`]);
   said([`da n = ${holdsFrom("n2", 4)} in poi, con c = 5 da n = ${holdsFrom("n2", 5)}`, `solo fino a n = ${holdsUntil("n", 1000)}`, `con c = 1, da n = ${holdsFrom("n3", 1)}`],
     [`from n = ${holdsFrom("n2", 4)} on, with c = 5 from n = ${holdsFrom("n2", 5)}`, `only up to n = ${holdsUntil("n", 1000)}`, `with c = 1, from n = ${holdsFrom("n3", 1)}`]);
   assert.deepEqual([25 ** 2 - 20 * 25 - 100, 4 * 25 ** 2 - cost(25)], [25, 25]);

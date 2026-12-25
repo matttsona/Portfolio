@@ -88,11 +88,11 @@ A program grows as n², and with 1000 rows it takes 10 seconds. How many does it
 
 Counted properly, a real program may do for instance 3n² + 20n + 100 operations: 100 to get ready, 20 for each row, and 3 every time it compares two rows, n² times. The count is invented, but its shape is typical. Which part weighs the most?
 
-| n | 3n² | 20n | 100 | Total | Share of 3n² |
-| --- | --- | --- | --- | --- | --- |
-| 10 | 300 | 200 | 100 | 600 | 50% |
-| 100 | 30,000 | 2000 | 100 | 32,100 | 93.5% |
-| 1000 | 3,000,000 | 20,000 | 100 | 3,020,100 | 99.3% |
+| n | 3n² | 20n + 100 | Share of 3n² |
+| --- | --- | --- | --- |
+| 10 | 300 | 300 | 50% |
+| 100 | 30,000 | 2100 | 93.5% |
+| 1000 | 3,000,000 | 20,100 | 99.3% |
 
 As n grows, 20n and 100 hardly count any more: they are thrown away.
 

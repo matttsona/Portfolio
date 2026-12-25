@@ -88,11 +88,11 @@ Un programma cresce come n² e con 1000 righe impiega 10 secondi. Quanti ne impi
 
 Contando bene, un programma vero può fare per esempio 3n² + 20n + 100 operazioni: 100 per prepararsi, 20 per ogni riga, e 3 ogni volta che mette a confronto due righe, n² volte. Il conto è inventato, ma la forma è tipica. Quale pezzo pesa di più?
 
-| n | 3n² | 20n | 100 | Totale | Quota di 3n² |
-| --- | --- | --- | --- | --- | --- |
-| 10 | 300 | 200 | 100 | 600 | 50% |
-| 100 | 30.000 | 2000 | 100 | 32.100 | 93,5% |
-| 1000 | 3.000.000 | 20.000 | 100 | 3.020.100 | 99,3% |
+| n | 3n² | 20n + 100 | Quota di 3n² |
+| --- | --- | --- | --- |
+| 10 | 300 | 300 | 50% |
+| 100 | 30.000 | 2100 | 93,5% |
+| 1000 | 3.000.000 | 20.100 | 99,3% |
 
 Quando n cresce, 20n e 100 non contano quasi più: si buttano.
 

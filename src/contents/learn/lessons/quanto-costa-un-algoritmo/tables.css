@@ -5,6 +5,6 @@
     font-size: 0.875rem;
   }
   html:has([data-demo^="quanto-costa-un-algoritmo/"]) .chapter .body :is(th, td):not(.sheet *) {
-    padding: 0.375rem;
+    padding: 0.25rem;
   }
 }
