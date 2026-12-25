@@ -45,7 +45,7 @@ Tieni premuti tutti e due gli interruttori, e trova il collegamento in cui la la
   <p slot="explain">È «uno solo», il collegamento delle scale: ogni interruttore, da solo, cambia lo stato della lampada. Si può scrivere anche con i segni di prima: `(P ∨ Q) ∧ ¬(P ∧ Q)`, almeno uno ma non tutti e due.</p>
 </Exercise>
 
-L’idea che un circuito sia una formula è di Claude Shannon, in un articolo del 1938. È lo stesso della lezione <LessonTitle id="entropia-e-informazione" />.
+Claude Shannon trattò i circuiti come formule in un articolo del 1938. È lo stesso della lezione <LessonTitle id="entropia-e-informazione" />.
 
 <Exercise
   id="negation" kind="choice"
@@ -157,7 +157,7 @@ Quante sono le righe? Ogni lettera in più le raddoppia, perché ogni caso di pr
 | --- | --- | --- |
 | 20 | 1.048.576 | 1 secondo |
 | 40 | circa 1100 miliardi | quasi 13 giorni |
-| 60 | circa 1 miliardo di miliardi | più di 36.000 anni |
+| 60 | oltre 1 miliardo di miliardi | più di 36.000 anni |
 
 <Exercise id="rows" kind="number" answer={64} unit="righe">
 Una formula ha 6 lettere diverse, e una di loro compare tre volte. Quante righe ha la sua tavola?
@@ -193,7 +193,7 @@ I due ragionamenti che reggono hanno un nome latino: quello qui sopra è il <Ter
 <Exercise id="friend" kind="goal" demo="ragionamento" goal="friend">
 Scegli un ragionamento che non regge, e segui i passi fino alla riga che lo smentisce.
 
-  <p slot="explain">Sono «Q quindi P» e «¬P quindi ¬Q». La strada può essere bagnata perché qualcuno l’ha lavata: le premesse sono vere, e non piove. Chi ci casca legge «se» come «se e solo se».</p>
+  <p slot="explain">Sono «Q quindi P» e «¬P quindi ¬Q». La strada può essere bagnata perché qualcuno l’ha lavata: le premesse sono vere, e non piove. Reggerebbero se «se» volesse dire «se e solo se».</p>
 </Exercise>
 
 Torniamo all’isola. Chiama `A` la proposizione «A dice il vero», e così `B` e `C`. La frase di A è `¬B ∧ ¬C`, e torna quando ha lo stesso valore di `A`: è `A ↔ (¬B ∧ ¬C)`. Le altre sono `B ↔ ¬A` e `C ↔ (¬A ∨ ¬B)`.
@@ -217,11 +217,11 @@ Con 60 lettere la tavola non si può scrivere. Conviene cambiare domanda: esiste
 
 Chi sa rispondere a questa sa rispondere anche a quella di prima. Aggiungi alle premesse la conclusione negata. Se non esiste nessun caso in cui sono tutte vere, non c’è riga che smentisca il ragionamento, e la conclusione segue. È la dimostrazione per assurdo.
 
-I programmi che risolvono SAT vogliono la formula scritta in un modo solo. Una <Term id="clausola">clausola</Term> è una fila di lettere, negate o no, unite da `∨`: basta che una sia vera. Una formula fatta di clausole unite da `∧` è in <Term id="forma-normale-congiuntiva">forma normale congiuntiva</Term>: devono essere vere tutte. Ogni lettera, con il suo `¬` se c’è, si chiama <Term id="letterale">letterale</Term>.
+I programmi che risolvono SAT di solito vogliono la formula scritta in un modo solo. Una <Term id="clausola">clausola</Term> è una fila di lettere, negate o no, unite da `∨`: basta che una sia vera. Una formula fatta di clausole unite da `∧` è in <Term id="forma-normale-congiuntiva">forma normale congiuntiva</Term>: devono essere vere tutte. Ogni lettera, con il suo `¬` se c’è, si chiama <Term id="letterale">letterale</Term>.
 
 Ogni formula si può riscrivere così, partendo dalle righe false della sua tavola. Ogni riga falsa dà una clausola che vieta quel caso. `B ↔ ¬A` è falsa quando A e B sono tutte e due vere, e quando sono tutte e due false. Le due clausole sono allora `¬A ∨ ¬B` e `A ∨ B`.
 
-Per le tre frasi dell’isola, tolte le ripetizioni e scritte nel modo più corto, bastano 7 clausole. Nel programma A, B e C sono 1, 2 e 3, il meno vuol dire «non» e lo zero chiude una clausola.
+Per le tre frasi dell’isola, tolte le ripetizioni, bastano 7 clausole. Nel programma A, B e C sono 1, 2 e 3, il meno vuol dire «non» e lo zero chiude una clausola.
 
 <CodePanel
   demo="risolutore" title="Le clausole dell’isola" source={model} region="clauses"
@@ -294,9 +294,9 @@ Con 40 lettere, porta il cursore dove servono più strade.
   <p slot="explain">A 4,6 o a 4,8 clausole per lettera: metà delle formule chiede almeno 59 strade. La mediana con 2 è 1, con 8 è 18. Il massimo è vicino al punto in cui ha una soluzione una formula su due, qui 4,4.</p>
 </Exercise>
 
-Lo descrissero nel 1992 David Mitchell, Bart Selman e Hector Levesque, dopo un lavoro di Peter Cheeseman e altri del 1991 su problemi simili. La loro spiegazione è questa. Con poche clausole le soluzioni sono tante, e se ne trova presto una. Con molte ci si contraddice subito, e le strade si chiudono presto. In mezzo le soluzioni sono poche, se ci sono, e di avere sbagliato strada ci si accorge tardi.
+Lo descrissero nel 1992 David Mitchell, Bart Selman e Hector Levesque, dopo un lavoro di Peter Cheeseman e altri del 1991 su problemi simili. La loro spiegazione è questa. Con poche clausole le soluzioni sono tante, e se ne trova presto una. Con molte le strade si chiudono presto. In mezzo le soluzioni sono poche, se ci sono, e di avere sbagliato strada ci si accorge tardi.
 
-Nel loro studio, con 50 lettere, metà delle formule ha soluzione a circa 4,3 clausole per lettera. Con poche lettere il passaggio è meno netto: confronta 10 e 40. Con 10, poi, la mediana sale a 5 strade e non ridiscende.
+Nel loro studio, con 50 lettere, metà delle formule ha soluzione a circa 4,3 clausole per lettera. Con poche lettere il passaggio è meno netto: confronta 10 e 40. Con 10, poi, la <Concept id="mediana">mediana</Concept> sale a 5 strade e non ridiscende.
 
 Vale per formule tirate a sorte in questo modo. Una che viene da un circuito o da un orario ha una struttura, e può essere facile o difficile per altre ragioni.
 
@@ -336,7 +336,7 @@ Dai a un risolutore le premesse e la conclusione negata. Risponde che non c’è
 | --- | --- |
 | Ipotesi | Ogni proposizione è vera o falsa, senza vie di mezzo. Il valore della frase intera dipende solo da quello delle sue parti |
 | Tempo | La tavola calcola tutte le righe, <Concept id="notazione-o">O(2ⁿ × lunghezza della formula)</Concept>, dove n sono le lettere: con 20 lettere sono 1.048.576 righe, e ogni lettera in più raddoppia. Il risolutore prova al massimo 2ⁿ strade, e spesso molte meno: per l’isola 2 invece di 8 |
-| Memoria | La tavola si può calcolare una riga alla volta, senza tenerla: O(lettere). Il risolutore tiene solo la strada aperta. Il nostro copia le clausole rimaste a ogni valore dato, quindi O(lettere × clausole): per l’isola al massimo 4 copie, la prima di 7 clausole |
+| Memoria | La tavola si può calcolare una riga alla volta, senza tenerla: O(n + lunghezza della formula). Il risolutore tiene solo la strada aperta. Il nostro copia le clausole rimaste a ogni valore dato, quindi O(n × lunghezza delle clausole): per l’isola al massimo 4 copie, la prima di 7 clausole |
 | Garanzie | Finiscono sempre, e la risposta è sicura: se c’è una soluzione la trovano, se non c’è lo dimostrano |
 
 <Fragment slot="for">
@@ -430,7 +430,7 @@ Dove si usa davvero:
 
 ## Da dove viene, dove porta
 
-In <LessonTitle id="fatti-e-regole" /> le regole avevano una forma sola: delle condizioni e una conclusione. Prolog le usava senza chiedersi quali altri casi esistano. Qui la forma è libera e si guardano tutti i casi, al prezzo che hai visto.
+In <LessonTitle id="fatti-e-regole" /> le regole avevano una forma sola: delle condizioni e una conclusione. Qui la forma è libera e si guardano tutti i casi, al prezzo che hai visto.
 
 | Domanda | Prolog | Risolutore SAT |
 | --- | --- | --- |

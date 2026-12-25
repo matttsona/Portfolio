@@ -286,6 +286,8 @@
 }
 .demo .stage .work li {
   margin: 0;
+  padding-left: 1.25em;
+  text-indent: -1.25em;
   overflow-wrap: anywhere;
 }
 .demo .stage .work li + li::before {
@@ -336,6 +338,23 @@
   .demo .desk {
     gap: 0.75rem;
     margin-top: 0.75rem;
+  }
+}
+
+/* The narrowest phones: a word on one line, the working under its table. */
+@media (max-width: 374.98px) {
+  .demo .switch > span:nth-child(2) {
+    grid-area: 2 / 1 / auto / 3;
+  }
+  .demo .switch .cell {
+    grid-area: 1 / 2;
+  }
+  .demo .card .face {
+    font-size: 1.0625rem;
+  }
+  .demo[data-demo="logica-proposizionale/tavola"] .stage[data-demo-stage] .desk {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 22rem;
   }
 }
 
