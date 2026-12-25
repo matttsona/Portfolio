@@ -34,8 +34,8 @@ export default defineDemo({
       lines[3].update(cells(ordered, "child"), "✓");
     };
   },
-  say({ store, t }) {
-    const { cut } = store.get(), { twice, missing } = plain(cut), list = (all: string[]) => (all.length < 2 ? all.join("") : `${all.slice(0, -1).join(", ")} ${t("and")} ${all.at(-1)}`);
+  say({ store, t, locale }) {
+    const { cut } = store.get(), { twice, missing } = plain(cut), list = (all: string[]) => (all.length < 2 ? all.join("") : `${all.slice(0, -1).join(", ")} ${locale === "it" && all.at(-1) === "E" ? "ed" : t("and")} ${all.at(-1)}`);
     const head = FIRST.slice(0, cut), tail = SECOND.filter((city) => !head.includes(city));
     const said = twice.length ? t(twice.length === 1 ? "twice" : "many", { twice: list(twice), missing: list(missing) }) : t("fine", { n: cut });
     return `${said} ${t("rest", { head: list(head), tail: list(tail) })}`;

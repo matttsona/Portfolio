@@ -292,9 +292,9 @@ Ogni riga è un metodo, ogni colonna dice quanti sorteggi sono finiti a quella d
 
 Con 20 città vince il metodo più semplice. In 2000 prove le discese ripetute trovano il giro più corto 122 volte su 200, la ricottura 96, il genetico 1. Con 10.000 prove sono 200, 166 e 74.
 
-Con 110 città cambia tutto. In un milione di prove il giro più corto, 5841 km, non lo trova nessuno. Ma in 30 sorteggi la ricottura finisce sempre fra 5848 e 5923 km, le discese fra 5921 e 6084. Il genetico va da 5921 a 6610.
+Con 110 città i primi due si scambiano di posto. In un milione di prove il giro più corto, 5841 km, non lo trova nessuno. Ma in 30 sorteggi la ricottura finisce sempre fra 5848 e 5923 km, le discese fra 5921 e 6084. Il genetico va da 5921 a 6610.
 
-Il genetico arriva ultimo tre volte su tre. E ogni sua prova costa di più: somma tutti i tratti del figlio, mentre gli altri due ne guardano quattro. È il risultato di un problema solo, con un solo tipo di incrocio, e non vale per tutti gli altri: <LessonTitle id="nessun-metodo-vince-sempre" />. Un algoritmo genetico serve di più quando non esiste una mossa che si valuta in fretta, e ogni soluzione va provata per intero. Nel 2006 la NASA mandò in orbita [un’antenna](https://ntrs.nasa.gov/citations/20060024675) trovata così, da un programma che faceva evolvere forme di filo piegato.
+Il genetico arriva ultimo tre volte su tre. E ogni sua prova costa di più: somma tutti i tratti del figlio, mentre gli altri due ne guardano quattro. È il risultato di un problema solo, con un solo tipo di incrocio, e non vale per tutti gli altri: <LessonTitle id="nessun-metodo-vince-sempre" />. Un algoritmo genetico serve di più quando non esiste una mossa che si valuta in fretta, e ogni soluzione va provata per intero. Nel 2006 la NASA mandò in orbita [un’antenna](https://ntrs.nasa.gov/citations/20060024675) trovata da un algoritmo evolutivo, un parente di questo, che faceva evolvere forme di filo piegato.
 
 ## Esercizi
 
@@ -447,6 +447,6 @@ In <LessonTitle id="ricerca" /> si costruiva una strada un passo alla volta, ten
 
 ### Come si evolve il metodo
 
-La regola che accetta i peggioramenti è del 1953: Nicholas Metropolis e quattro colleghi la scrissero per simulare molecole. Trent’anni dopo è diventata la ricottura. L’idea di cambiare poco e misurare torna ogni volta che la pendenza non si può calcolare. Quando si può, vince la discesa del gradiente, che addestra le reti neurali.
+La regola che accetta i peggioramenti è del 1953: Nicholas Metropolis e quattro colleghi la scrissero per simulare molecole. Trent’anni dopo è diventata la ricottura. L’idea di cambiare poco e misurare torna ogni volta che la pendenza non si può calcolare. Quando si può, di solito conviene la discesa del gradiente: è lei che addestra le reti neurali.
 
 La prossima lezione, <LessonTitle id="un-orario-in-tre-modi" />, mette alla prova sullo stesso problema le regole, i vincoli e un algoritmo genetico.

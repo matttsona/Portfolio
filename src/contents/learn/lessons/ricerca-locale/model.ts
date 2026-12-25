@@ -135,7 +135,8 @@ export function select(people: Rated[], random: Random) {
 // #endregion
 
 // #region evolve
-export function* evolve({ create, cost, cross, mutate }: Problem, size: number, random: Random) {
+export function* evolve({ create, cost, cross, mutate }: Problem,
+  size: number, random: Random) {
   const rate = (genes: number[]): Rated => ({ genes, cost: cost(genes) });
   let people = Array.from({ length: size }, () => rate(create()));
   while (true) {

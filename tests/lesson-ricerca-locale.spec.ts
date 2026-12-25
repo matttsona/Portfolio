@@ -107,7 +107,7 @@ test("two hundred descents, a temperature, a cut and the race", async ({ page })
   await goal(page, "half", () => slide(hot, 145));
   demo = await ready(page, "incrocio");
   await goal(page, "valid", () => slide(demo.getByRole("slider"), 5));
-  await expect(say(demo)).toContainText("Con questo taglio l’incrocio semplice dà un giro valido");
+  await expect(say(demo)).toContainText("Con questo taglio l’incrocio semplice dà un giro valido: le prime 5 città sono le stesse nei due genitori. Con l’ordine: A, B, C, D ed E dal primo, poi H, F e G");
   demo = await ready(page, "gara");
   await expect(say(demo)).toHaveText("Quante volte arrivano al giro più corto: discese 122, ricottura 96, genetico 1, su 200 sorteggi.");
   await demo.locator('label:has(input[value="many"])').click();
