@@ -68,6 +68,9 @@ intro:
         distribuzioni:
           it: "Riassumere mille numeri con due, e accorgersi quando il riassunto inganna."
           en: "Summing up a thousand numbers with two, and noticing when the summary misleads."
+        quanto-costa-un-algoritmo:
+          it: "Contare le operazioni e i byte, per sapere prima di cominciare se un metodo finirà."
+          en: "Counting operations and bytes, to know before starting whether a method will finish."
     - title: { it: "Come si ragiona quando non si è sicuri?", en: "How do you reason when you are not sure?" }
       text:
         it: "Quasi nessuna risposta è certa. Si può dire quanto è probabile."

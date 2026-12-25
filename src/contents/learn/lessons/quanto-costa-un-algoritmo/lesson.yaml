@@ -4,7 +4,7 @@ title:
 summary:
   it: "Contare le operazioni e i byte, per sapere prima di cominciare se un metodo finirà fra un secondo o fra un anno."
   en: "Counting operations and bytes, to know before starting whether a method will finish in a second or in a year."
-status: draft
+status: published
 version: 1
 minutes: 40
 explains:
