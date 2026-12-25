@@ -13,7 +13,7 @@ export default defineDemo({
   initial: { size: SIZES.indexOf(1000), speed: "now" },
   text: {
     it: { size: "Dati (n)", speed: "Computer", now: "Di oggi", fast: "1000 volte più veloce", second: "1 s", life: "32 anni", say: "Con n = {n}: n log₂ n dura {nlog}, n² dura {n2}, 2ⁿ dura {exp}." },
-    en: { size: "Data (n)", speed: "Computer", now: "Today’s", fast: "1000 times faster", second: "1 s", life: "32 years", say: "With n = {n}: n log₂ n lasts {nlog}, n² lasts {n2}, 2ⁿ lasts {exp}." },
+    en: { size: "Items (n)", speed: "Computer", now: "Today’s", fast: "1000 times faster", second: "1 s", life: "32 years", say: "With n = {n}: n log₂ n lasts {nlog}, n² lasts {n2}, 2ⁿ lasts {exp}." },
   },
   mount(root, context) {
     const { store, t, locale } = context;

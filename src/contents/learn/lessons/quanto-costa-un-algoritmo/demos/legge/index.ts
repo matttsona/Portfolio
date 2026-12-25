@@ -25,8 +25,8 @@ export default defineDemo({
       A: "Il programma A cerca il numero più alto di un elenco.", B: "Il programma B calcola tutte le distanze fra n punti.", C: "Il programma C cerca un numero in un elenco ordinato, a metà ogni volta.", D: "Il programma D mette in ordine un elenco.",
     },
     en: {
-      program: "Program", law: "Law", x: "data, in thousands", y: "time, {unit}",
-      none: "Program {program}. Every time the data double, the time is multiplied by: {each}.",
+      program: "Program", law: "Law", x: "items, in thousands", y: "time, {unit}",
+      none: "Program {program}. Every time the data doubles, the time is multiplied by: {each}.",
       wrong: "With {law} the time of the last point would be {expected} times that of the first. Instead it is {measured} times.",
       right: "Yes, {law}: from the first point to the last, {expected} times expected and {measured} measured. {what}",
       A: "Program A looks for the highest number in a list.", B: "Program B works out all the distances between n points.", C: "Program C looks for a number in an ordered list, halving each time.", D: "Program D puts a list in order.",

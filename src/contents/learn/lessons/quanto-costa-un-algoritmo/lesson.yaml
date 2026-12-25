@@ -27,6 +27,10 @@ sources:
     url: https://doi.org/10.1145/103162.103163
     kind: paper
     checked: 2026-12-24
+  - title: "IEEE Standard for Floating-Point Arithmetic (IEEE 754-2019)"
+    url: https://doi.org/10.1109/IEEESTD.2019.8766229
+    kind: docs
+    checked: 2026-12-24
   - title: "scikit-learn User Guide, Decision Trees: Complexity"
     url: https://scikit-learn.org/stable/modules/tree.html#complexity
     kind: docs

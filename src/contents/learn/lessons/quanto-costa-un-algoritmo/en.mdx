@@ -69,12 +69,12 @@ To go from operations to time you need a division. A computer of today does, rou
 Each row is a law. A third of the bar is 1 second, two thirds are 32 years: every third is worth a billion times the one before. ns, µs and ms are a billionth, a millionth and a thousandth of a second.
 </Demo>
 
-With a million data n log₂ n lasts 19.9 ms, n² lasts 16.7 minutes. For 2ⁿ, 60 data are enough to last 36.5 years.
+With a million items n log₂ n lasts 19.9 ms, n² lasts 16.7 minutes. For 2ⁿ, 60 items are enough to last 36.5 years.
 
 <Exercise id="wall" kind="goal" demo="crescita" goal="wall">
 Switch to the computer that is 1000 times faster. Find the first n of the slider for which 2ⁿ lasts more than a year.
 
-  <p slot="explain">It is 70, with 37.4 years. With today’s computer it was 60. A machine a thousand times faster moves the limit by only 10 data, because 2¹⁰ = 1024: every extra item doubles the work.</p>
+  <p slot="explain">It is 70, with 37.4 years. With today’s computer it was 60. A machine a thousand times faster moves the limit by only 10 items, because 2¹⁰ = 1024: every extra item doubles the work.</p>
 </Exercise>
 
 <Exercise id="triple" kind="number" answer={90} unit="seconds">
@@ -97,9 +97,9 @@ As n grows, 20n and 100 hardly count any more. They can be thrown away.
 
 The 3 goes too. It depends on what you call an operation, and a machine three times faster cancels it. The growth is not cancelled by any machine: if n doubles, n² becomes four times as much.
 
-What is left is written O(n²) and read “big O of n squared”. It is <Term id="notazione-o">big O notation</Term>: it says how a cost grows, at most, when the data become many, without the small parts and without the fixed numbers. The base of the logarithm goes as well, because changing it multiplies by a fixed number: log₂ n is always 3.32 times log₁₀ n.
+What is left is written O(n²) and read “big O of n squared”. It is <Term id="notazione-o">big O notation</Term>: it says how a cost grows, at most, when there is a lot of data, without the small parts and without the fixed numbers. The base of the logarithm goes as well, because changing it multiplies by a fixed number: log₂ n is always 3.32 times log₁₀ n.
 
-To read it, just ask what happens if the data double.
+To read it, just ask what happens if the data doubles.
 
 - O(1): the cost does not change.
 - O(log n): about one step is added.
@@ -181,7 +181,7 @@ The sign O appears in a book by Paul Bachmann of 1894, and another mathematician
 
 Binary search wants a list in order. How much does it cost to put it in order? Let us take real data: the weight in grams of 12 penguins, the first ones weighed in the Palmer Penguins collection.
 
-- By insertion: take the numbers one at a time and move each to the left, until it meets one that is not higher.
+- By insertion: take the numbers one at a time and move each to the left, until it meets one that is not higher than it.
 - By merging: join two groups that are already in order. You compare only the first two left, and the lower one goes ahead. You start from groups of one number, then of 2, of 4, of 8.
 
 <Demo id="ordinare" title="Twelve penguins in a row">
@@ -321,7 +321,7 @@ Find the law of all four programs.
 
 <Deepen title="Why program C grows more than expected">
 
-From 1000 to 16,000 data the law log₂ n expects 1.4 times the time, and we measured 1.9. The count of the looks is right. What changes is the cost of a look: a long list does not fit in the small, fast memory next to the processor, and reading from the large one takes longer.
+From 1000 to 16,000 items the law log₂ n expects 1.4 times the time, and we measured 1.9. The count of the looks is right. What changes is the cost of a look: a long list does not fit in the small, fast memory next to the processor, and reading from the large one takes longer.
 
 We ran a control, from 1000 to about a million numbers. The law expects 2 times. If the numbers are read from a list, the time goes from 120 to 1058 ns, 8.8 times. If they are worked out on the spot instead, with nothing to read, it goes from 513 to 1035 ns: 2 times, as expected.
 
@@ -334,7 +334,7 @@ We ran a control, from 1000 to about a million numbers. The law expects 2 times.
   options={[
     { id: "yes", text: "Yes, because binary search is O(log n)", why: "But first you have to put them in order, and that costs O(n log n): more than looking at everything once." },
     { id: "no", text: "No, it is better to look at them all", right: true },
-    { id: "cannot", text: "No, because binary search only works with few data", why: "It is the other way round: the more data there are, the more it saves. It only needs a list in order." },
+    { id: "cannot", text: "No, because binary search only works with little data", why: "It is the other way round: the more data there is, the more it saves. It only needs a list in order." },
   ]}
 >
 You have a million numbers in no order and you are looking for one, only once. Is it worth putting them in order to use binary search?
@@ -346,31 +346,31 @@ You have a million numbers in no order and you are looking for one, only once. I
 
 <Sheet>
 
-| Item | Counting with big O notation |
+| Entry | Counting with big O notation |
 | --- | --- |
-| Assumptions | Every operation costs more or less the same, wherever the data are |
-| Objective | To know how the cost grows, not how many seconds it lasts |
-| Time | Reading the code needs no computer. If you time an O(n²) program with 1000, 2000, 4000, 8000 and 16,000 data, the five tries together cost 341 times the first |
+| Assumptions | Every operation costs more or less the same, wherever the data is |
+| Goal | To know how the cost grows, not how many seconds it lasts |
+| Time | Reading the code needs no computer. If you time an O(n²) program with 1000, 2000, 4000, 8000 and 16,000 items, the five tries together cost 341 times the first |
 | Memory | It is counted in the same way. Binary search keeps only three numbers besides the cards: O(1). The distances between 100,000 points are O(points²): 80 GB |
 | Guarantees | It holds for every n from n₀ on, even in the worst case |
 
 <Fragment slot="for">
 
 - You do it before writing the program, and it holds on any computer.
-- It says at once which methods will not stand up when the data grow.
+- It says at once which methods will not stand up when the data grows.
 - It works for time and for memory.
 
 </Fragment>
 <Fragment slot="against">
 
-- It throws away the fixed numbers, and with few data they decide.
+- It throws away the fixed numbers, and with little data they decide.
 - The worst case can be rare: by insertion, a list already in order costs O(n).
 - It counts the operations, not how far away the number to read is.
 
 </Fragment>
 <Fragment slot="fails">
 
-- Few data: the method with the better O can be the slower one. Time both on the real data.
+- Little data: the method with the better O can be the slower one. Time both on the real data.
 - Several quantities that grow: O(n) hides the columns. Write them all: O(rows × columns).
 - Data too big for the memory: the computer falls back on the disk, or the program stops. Count the bytes first, then work in pieces.
 
