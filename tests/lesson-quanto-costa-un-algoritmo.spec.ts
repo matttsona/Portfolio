@@ -159,6 +159,13 @@ test("both languages, nothing cut at 320 px, and no accessibility faults", async
       expect(out, `${lang} ${name}`).toEqual([]);
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    // A sign too long for its column would lie over the words beside it.
+    const over = await page.locator(`.body[data-locale="${lang}"] .formula .sign`).evaluateAll((signs) => signs.filter((sign) => {
+      const range = document.createRange();
+      range.selectNodeContents(sign);
+      return range.getBoundingClientRect().right > sign.nextElementSibling!.getBoundingClientRect().left;
+    }).map((sign) => sign.textContent));
+    expect(over, lang).toEqual([]);
     const { violations } = await new AxeBuilder({ page }).include(`.body[data-locale="${lang}"]`).analyze();
     expect(violations.map(({ id, nodes }) => `${id}: ${nodes[0].html}`), lang).toEqual([]);
   }

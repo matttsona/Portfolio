@@ -247,11 +247,12 @@ Anche lo spazio si conta. Un numero con la virgola occupa di solito 8 byte, e un
   name="Memoria di una tabella"
   words="I byte di una tabella sono le righe, per le colonne, per i byte di ogni numero."
   legend={[
-    { symbol: "rows", sign: "righe × colonne", text: "quante caselle ci sono" },
-    { symbol: "size", sign: "8 oppure 4", text: "i byte di un numero, secondo il formato" },
+    { symbol: "rows", sign: "n", text: "quante righe ci sono" },
+    { symbol: "columns", sign: "d", text: "quante colonne ci sono" },
+    { symbol: "size", sign: "b", text: "i byte di un numero: 8 oppure 4, secondo il formato" },
   ]}
 >
-  <math display="block"><mtable><mtr><mtd style="text-align: left"><mtext>byte</mtext><mo>=</mo><mrow data-symbol="rows"><mtext>righe</mtext><mo>⋅</mo><mtext>colonne</mtext></mrow></mtd></mtr><mtr><mtd style="text-align: left"><mo form="infix">⋅</mo><mrow data-symbol="size"><mtext>byte per numero</mtext></mrow></mtd></mtr></mtable></math>
+  <math display="block"><mrow><mtext>byte</mtext><mo>=</mo><mi data-symbol="rows">n</mi><mo>⋅</mo><mi data-symbol="columns">d</mi><mo>⋅</mo><mi data-symbol="size">b</mi></mrow></math>
 </Formula>
 
 Una tabella di 100.000 righe e 10 colonne pesa 100.000 × 10 × 8 = 8.000.000 di byte, 8 MB. Un MB è un milione di byte, un GB un miliardo.

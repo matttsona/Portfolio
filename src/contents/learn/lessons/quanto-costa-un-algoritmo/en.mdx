@@ -247,11 +247,12 @@ Space can be counted too. A number with decimals usually takes 8 bytes, and a by
   name="Memory of a table"
   words="The bytes of a table are the rows, times the columns, times the bytes of each number."
   legend={[
-    { symbol: "rows", sign: "rows × columns", text: "how many cells there are" },
-    { symbol: "size", sign: "8 or 4", text: "the bytes of a number, depending on the format" },
+    { symbol: "rows", sign: "n", text: "how many rows there are" },
+    { symbol: "columns", sign: "d", text: "how many columns there are" },
+    { symbol: "size", sign: "b", text: "the bytes of a number: 8 or 4, depending on the format" },
   ]}
 >
-  <math display="block"><mtable><mtr><mtd style="text-align: left"><mtext>bytes</mtext><mo>=</mo><mrow data-symbol="rows"><mtext>rows</mtext><mo>⋅</mo><mtext>columns</mtext></mrow></mtd></mtr><mtr><mtd style="text-align: left"><mo form="infix">⋅</mo><mrow data-symbol="size"><mtext>bytes per number</mtext></mrow></mtd></mtr></mtable></math>
+  <math display="block"><mrow><mtext>bytes</mtext><mo>=</mo><mi data-symbol="rows">n</mi><mo>⋅</mo><mi data-symbol="columns">d</mi><mo>⋅</mo><mi data-symbol="size">b</mi></mrow></math>
 </Formula>
 
 A table of 100,000 rows and 10 columns weighs 100,000 × 10 × 8 = 8,000,000 bytes, 8 MB. One MB is a million bytes, one GB a billion.
