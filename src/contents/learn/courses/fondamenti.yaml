@@ -60,6 +60,9 @@ intro:
         dimensione-vc:
           it: "Le rette possibili sono infinite, ma su pochi punti danno poche risposte diverse. Contarle dice quanti esempi servono."
           en: "There are infinitely many possible lines, but on a few points they give few different answers. Counting them says how many examples are needed."
+        nessun-metodo-vince-sempre:
+          it: "Perché non esiste un metodo migliore di tutti gli altri, e come si cerca quello adatto al tuo problema."
+          en: "Why there is no method better than all the others, and how to look for the one that suits your problem."
     - title: { it: "Che matematica c’è sotto?", en: "What maths is underneath?" }
       text:
         it: "Poche idee, sempre le stesse, che tornano in ogni metodo. Si imparano meglio guardandole muovere."
