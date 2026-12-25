@@ -41,6 +41,9 @@ async function check(form: Locator, verdict: "right" | "wrong") {
   await expect(form.locator(`[data-verdict="${verdict}"]`)).toBeVisible();
   await expect(form.locator("[data-explain]")).toBeVisible();
 }
+async function toEnd(demo: Locator) {
+  while (await step(demo, "next").getAttribute("aria-disabled") !== "true") await step(demo, "next").click();
+}
 /** An exercise that asks for a demo: wrong before, right after. */
 async function goal(page: Page, id: string, act: () => Promise<unknown>) {
   await check(exercise(page, id), "wrong");
@@ -57,14 +60,14 @@ test("counting goes forward and back, one way and two ways", async ({ page }) =>
   await expect(say(demo)).not.toHaveText(first);
   await step(demo, "back").click();
   await expect(say(demo)).toHaveText(first);
-  for (let i = 0; i < 10; i++) await step(demo, "next").click();
+  await toEnd(demo);
   await expect(say(demo)).toContainText("In tutto 6 colorazioni, sulle 32 possibili.");
   await pick(demo, "two");
-  for (let i = 0; i < 21; i++) await step(demo, "next").click();
+  await toEnd(demo);
   await expect(say(demo)).toContainText("In tutto 10 colorazioni, sulle 32 possibili.");
   // (Its points can be changed in the code beside it.)
   await page.locator('.body[data-locale="it"] input[data-param="points"]').fill("1, 6");
-  for (let i = 0; i < 21; i++) await step(demo, "next").click();
+  await toEnd(demo);
   await expect(say(demo)).toContainText("In tutto 4 colorazioni, sulle 4 possibili.");
 });
 
@@ -127,7 +130,7 @@ test("the wave, the price, the penguins and the coin", async ({ page }) => {
   test.slow();
   let demo = await ready(page, "onda");
   for (let k = 1; k < 32; k += 2) await slide(demo, 0, k);
-  await expect(say(demo)).toHaveText("k = 31: vuoti 1/2, 1/4, 1/8 e 1/16. Colorazioni trovate: 16 su 16. Ci sono tutte: un numero solo ha frantumato quattro punti.");
+  await expect(say(demo)).toHaveText("k = 31: tutti vuoti. Colorazioni trovate: 16 su 16. Ci sono tutte: un numero solo ha frantumato quattro punti.");
   await slide(demo, 0, 13);
   await expect(say(demo)).toContainText("k = 13: pieni 1/2 e 1/16, vuoti 1/4 e 1/8.");
   demo = await ready(page, "limite");
@@ -180,6 +183,8 @@ test("both languages, nothing cut at 320 px, and no accessibility faults", async
       expect(out, `${lang} ${name}`).toEqual([]);
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    const formulas = await page.locator(`.body[data-locale="${lang}"] .formula .signs`).evaluateAll((all) => all.map((el) => el.scrollWidth - el.clientWidth));
+    expect(formulas, `${lang} formulas`).toEqual([0, 0]);
     const { violations } = await new AxeBuilder({ page }).include(`.body[data-locale="${lang}"]`).analyze();
     expect(violations.map(({ id, nodes }) => `${id}: ${nodes[0].html}`), lang).toEqual([]);
   }
