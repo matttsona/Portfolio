@@ -37,6 +37,7 @@ La curva a S invece non esce mai. Si chiama <Term id="sigmoide">sigmoide</Term>,
 L’idea la conosci già. In Naive Bayes sommavi le spinte e tornavi alla probabilità passando dal rapporto fra spam e buoni. Qui è lo stesso, con due differenze. Primo, il totale si calcola con una retta: un peso per il numero di cifre, più un punto di partenza. Secondo, invece dei raddoppi si contano le moltiplicazioni per e, un numero fisso che vale circa 2,718. Con e i conti della discesa vengono più semplici.
 
 <Formula
+  name="Probabilità della regressione logistica"
   words="Il totale è il peso per la misura, più il punto di partenza. La probabilità è 1 diviso 1 più e elevato a meno il totale."
   legend={[
     { symbol: "z", sign: "z", text: "il totale: sopra 0 è più probabile spam, sotto 0 buono" },
@@ -77,6 +78,7 @@ Il messaggio è buono. Trova una risposta che costa almeno 3.
 La media di questi costi su tutti i messaggi si chiama <Term id="entropia-incrociata">entropia incrociata</Term>, in inglese «<En>cross-entropy</En>» o «<En>log loss</En>».
 
 <Formula
+  name="Entropia incrociata media"
   words="Il costo medio è la media, su tutti i messaggi, di meno il logaritmo della probabilità data alla risposta vera."
   legend={[
     { symbol: "C", sign: "C", text: "il costo medio, da rendere più piccolo possibile" },
@@ -118,6 +120,7 @@ Nessuna formula dà subito w e b. Ma sai già come fare: la <Concept id="discesa
 La pendenza è sorprendentemente semplice. Per ogni messaggio prendi la differenza fra la risposta e la verità, p − y, dove y è 1 per spam e 0 per buono. Per w la moltiplichi per la misura, per b la lasci com’è. Poi fai la media. È la stessa regola della retta, tranne un 2 che si perde nel tasso: cambia solo il modo in cui si calcola la risposta.
 
 <Formula
+  name="Passo di discesa della regressione logistica"
   words="La pendenza rispetto al peso è la media, su tutti i messaggi, della risposta meno la verità, per la misura. A ogni passo il peso si sposta dalla parte opposta."
   legend={[
     { symbol: "slope", sign: "s", text: "la pendenza del costo rispetto al peso" },
@@ -190,6 +193,7 @@ La risposta è: anche molto lontano. Se una parola compare solo negli spam, il c
 Il rimedio è far pagare anche i pesi: al costo si aggiunge la somma dei loro quadrati, moltiplicata per un numero che scegli tu. Un peso cresce solo se fa risparmiare più di quanto costa. Si chiama <Term id="regolarizzazione">regolarizzazione</Term>.
 
 <Formula
+  name="Costo con la regolarizzazione"
   words="Il costo da rendere piccolo è la somma dei costi dei messaggi, più metà del freno per la somma dei quadrati dei pesi."
   legend={[
     { symbol: "sum", sign: "∑", text: "la prima è una somma sui messaggi i, la seconda sui pesi j" },
@@ -326,16 +330,42 @@ Bloccare un messaggio buono è molto peggio che lasciar passare uno spam. Le pro
   <p slot="explain">Il modello dà una probabilità, la <Concept id="soglia">soglia</Concept> la scegli tu. Il 50% va bene solo se i due errori pesano uguale: lo hai visto nella lezione <LessonTitle id="tipi-di-errore" />.</p>
 </Exercise>
 
-## Scheda tecnica
+## Costi e limiti
+
+<Sheet>
 
 | Voce | Regressione logistica |
 | --- | --- |
 | Ipotesi | Il logaritmo del rapporto fra le classi è una somma: ogni misura spinge sempre dalla stessa parte |
 | Obiettivo | L’entropia incrociata più bassa, più il freno sui pesi |
-| Costo | Ogni passo legge tutti i dati una volta: messaggi per misure. Per rispondere, una somma |
-| Garanzie | Il costo ha un fondo solo. Con il freno la soluzione è una e i pesi non crescono all’infinito |
+| Tempo | Ogni passo della discesa legge tutti i dati: <Concept id="notazione-o">O(messaggi × misure)</Concept>. Con le 300 parole sono 4070 × 300 = 1.221.000 caselle, e 400 passi ne leggono 488 milioni. Per rispondere basta una somma: O(misure) |
+| Memoria | Un peso per ogni misura, più il punto di partenza: qui 301 numeri. I messaggi servono solo finché si impara |
+| Garanzie | Il costo ha un fondo solo, e la discesa ci arriva se i passi non sono troppo lunghi. Con il freno la soluzione è una, e i pesi non crescono all’infinito |
 | Iperparametri | Il freno α, scelto con la validazione. Tasso e numero di passi, se la discesa la scrivi tu |
-| Quando fallisce | Se una misura aiuta solo in un intervallo, o se due misure contano solo insieme. Vuole una <Concept id="scala-comune">scala comune</Concept> |
+
+<Fragment slot="for">
+
+- Le misure che dicono la stessa cosa si dividono il peso. Così le probabilità sono più oneste di quelle di Naive Bayes: con le 300 parole prometteva 23 errori, e ne ha fatti 22.
+- Accetta misure di ogni tipo, una accanto all’altra. Aggiungendo il numero di cifre alle parole, gli errori sono scesi da 22 a 9.
+- Un peso si racconta a parole: qui ogni cifra in più quasi raddoppia il rapporto fra spam e buoni.
+
+</Fragment>
+<Fragment slot="against">
+
+- Vuole le misure su una <Concept id="scala-comune">scala comune</Concept>. Altrimenti la discesa è lenta, e il freno colpisce di più le misure fatte di numeri piccoli, che hanno bisogno di pesi grandi.
+- In Naive Bayes un messaggio nuovo si aggiunge ai conteggi. Qui no: per tenerne conto bisogna riprendere la discesa.
+- Un peso va letto insieme agli altri. Se togli una misura, quelli rimasti cambiano: da solo non dice quanto una misura è importante.
+
+</Fragment>
+<Fragment slot="fails">
+
+- Una misura che aiuta solo in un intervallo, come la lunghezza: gli spam stanno in mezzo, e la curva sa solo salire o scendere. Si aggiunge una colonna «fra 140 e 159 caratteri», oppure si usa un <Concept id="albero-decisionale">albero</Concept>.
+- Due misure che contano solo insieme: una somma non sa dire «questa vale se c’è anche l’altra». Si aggiunge una colonna che le unisce.
+- Freno assente o troppo debole: i pesi crescono e il modello impara a memoria. Con α = 0,001 sbagliava 4 messaggi già visti, e 167 in validazione. Si prova qualche valore di α con la <Concept id="validazione-incrociata">validazione incrociata</Concept>.
+- Un valore molto più grande di quelli visti: il totale cresce, e la risposta è quasi 100% anche se niente di simile è mai passato. È <Concept id="estrapolazione">estrapolazione</Concept>: prima si controlla che i dati nuovi stiano fra quelli noti.
+
+</Fragment>
+</Sheet>
 
 ## In pratica
 

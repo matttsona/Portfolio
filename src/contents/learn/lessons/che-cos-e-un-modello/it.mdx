@@ -140,6 +140,7 @@ Scegli un pinguino e una soglia, e leggi i numeri che prendono i simboli. Poi to
 La prima formula è il modello.
 
 <Formula
+  name="Regola con una soglia"
   words="La previsione per il pinguino i è 1 se la sua pinna è lunga almeno t; altrimenti è 0."
   legend={[
     { symbol: "yhat", sign: "ŷᵢ", text: "si legge «y cappello con i»: la previsione per il pinguino i. Il cappello la distingue dall’etichetta vera, che è y" },
@@ -153,6 +154,7 @@ La prima formula è il modello.
 La seconda è il conto degli errori.
 
 <Formula
+  name="Conto degli errori"
   words="L’errore della soglia t è il numero di pinguini per cui la previsione e l’etichetta sono diverse."
   legend={[
     { symbol: "E", sign: "E(t)", text: "si legge «E di t»: l’errore, che dipende dalla soglia t" },
@@ -171,6 +173,7 @@ Con `t` = 200, sui dodici pinguini, la somma scritta per intero è 0 + 0 + 0 +
 La terza è l’apprendimento.
 
 <Formula
+  name="Soglia imparata"
   words="Fra le soglie provate, quella imparata ha l’errore più piccolo."
   legend={[
     { symbol: "best", sign: "t*", text: "si legge «t asterisco»: la soglia imparata" },
@@ -323,6 +326,42 @@ Due modelli hanno imparato dagli stessi 179 pinguini. Il primo fa 0 errori su qu
 
   <p slot="explain">I pinguini del prossimo anno saranno nuovi per tutti e due. La stima migliore viene dai dati tenuti da parte: 3 errori contro 9.</p>
 </Exercise>
+
+## Costi e limiti
+
+<Sheet>
+
+| Voce | Una soglia |
+| --- | --- |
+| Ipotesi | Basta una misura sola: da un certo valore in su sono quasi tutti papua, sotto quasi tutti Adelia |
+| Obiettivo | Il minor numero di errori sui dati di addestramento |
+| Tempo | Per imparare, ogni soglia guarda tutti i pinguini: si scrive <Concept id="notazione-o">O(soglie × dati)</Concept>, e qui fa 46 × 179 = 8234 confronti. Con i pinguini già in ordine basta passarli una volta. Per rispondere, un confronto |
+| Memoria | Per imparare servono tutti i dati: O(dati). Sono 179 lunghezze e 179 etichette, 358 numeri. Quando ha imparato ne tiene uno solo: la soglia |
+| Garanzie | Sui dati di addestramento, nessun’altra soglia che divida i pinguini in due gruppi fa meno errori. Sui pinguini nuovi può farne di più |
+
+<Fragment slot="for">
+
+- È una frase che chiunque può leggere e discutere: «da 206 mm in su è un papua».
+- Per usarla bastano un righello e un confronto.
+- L’unità di misura non conta: con le lunghezze in centimetri la soglia sarebbe 20,6 e le risposte le stesse.
+
+</Fragment>
+<Fragment slot="against">
+
+- Guarda una misura sola: il peso e il becco restano fuori, anche quando aiuterebbero.
+- Non dice quanto è sicura: a 206 e a 230 mm risponde «papua» allo stesso modo.
+- La decidono i pochi pinguini vicini al confine: se cambia l’anno messo da parte, la soglia diventa 206,5 o 202,5 mm.
+
+</Fragment>
+<Fragment slot="fails">
+
+- Le misure dei due gruppi si mescolano: con un Adelia e un papua di 208 mm, qualunque soglia ne sbaglia uno. Serve un’altra misura, e un modello che le usi tutte e due, come un <Concept id="albero-decisionale">albero decisionale</Concept>.
+- Un gruppo sta nel mezzo e l’altro ai due lati: chi sta male può avere la temperatura troppo alta o troppo bassa. Una soglia trova un lato solo; ne servono due, cioè due domande.
+- Un gruppo è molto più raro dell’altro, e le misure si mescolano: la soglia con meno errori dà quasi a tutti la risposta più comune, e quelli rari non si riconoscono più. Vanno contati a parte gli errori di ogni gruppo, come si fa con le <Concept id="classi-sbilanciate">classi sbilanciate</Concept>.
+- Arriva un caso di un tipo mai visto, come un pinguino di una terza specie: la regola risponde lo stesso, papua o Adelia. Bisogna continuare a controllare le risposte sui casi nuovi, e quando serve imparare da capo.
+
+</Fragment>
+</Sheet>
 
 ## In pratica
 

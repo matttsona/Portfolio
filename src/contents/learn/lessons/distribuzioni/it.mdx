@@ -92,6 +92,7 @@ La <Concept id="varianza">varianza</Concept> prende la distanza di ogni valore d
 Con 2, 4, 4, 6, 9 la media è 5. Le distanze sono −3, −1, −1, 1, 4. I quadrati sono 9, 1, 1, 1, 16: sommati 28, divisi per 5 fanno 5,6. La radice è circa 2,37.
 
 <Formula
+  name="Deviazione standard"
   words="La deviazione standard è la radice della media dei quadrati delle distanze dalla media."
   legend={[
     { symbol: "spread", sign: "σ", text: "la deviazione standard. È una lettera greca, si legge «sigma»" },
@@ -184,6 +185,7 @@ Trova la grandezza del gruppo per cui l’errore standard è sotto le 4 sterline
 </Exercise>
 
 <Formula
+  name="Errore standard"
   words="L’errore standard è la deviazione standard dei valori, divisa per la radice di quanti ce ne sono nel gruppo."
   legend={[
     { symbol: "se", sign: "SE", text: "l’errore standard: quanto balla la media da un gruppo all’altro" },
@@ -242,6 +244,43 @@ Raccogli un campione di prezzi sempre più grande. Che cosa succede?
 
   <p slot="explain">Più dati mostrano meglio la forma che c’è, non la cambiano. È lo scambio più comune su questo teorema.</p>
 </Exercise>
+
+## Costi e limiti
+
+<Sheet>
+
+| Voce | Centro e deviazione standard |
+| --- | --- |
+| Ipotesi | I valori formano un gruppo solo. Per l’errore standard, in più, i casi sono pescati a caso e nessuno è legato a un altro |
+| Obiettivo | Raccontare tanti valori con due numeri: dove sta il centro, e quanto ci si allontana |
+| Tempo | Per la media si leggono i valori una volta: <Concept id="notazione-o">O(valori)</Concept>, qui 1308 somme. La mediana costa di più, perché vanno messi in fila: ogni valore si confronta circa tante volte quante si può dimezzare 1308, cioè dieci, e in tutto sono circa 1308 × 10 = 13080 confronti |
+| Memoria | Per media e deviazione standard bastano tre numeri, aggiornati a ogni valore che arriva: i valori non serve tenerli. La mediana li vuole tutti: O(valori), qui 1308 × 8 byte, circa 10 kB, cioè 10 mila byte |
+| Garanzie | Qualunque sia la forma, almeno tre valori su quattro stanno entro due deviazioni standard dalla media. Con la campana sono circa il 95% |
+| Iperparametri | Per media e mediana nessuno. Per l’istogramma, la larghezza delle colonne |
+
+<Fragment slot="for">
+
+- La media si può tenere aggiornata per sempre: arriva un biglietto nuovo e si corregge un numero, senza rileggere gli altri.
+- La mediana resiste ai valori sbagliati: se in 2, 4, 4, 6, 9 il 9 diventa 900, resta 4.
+- L’errore standard si calcola da un campione solo: dice quanto ti puoi fidare della media senza pescarne altri.
+
+</Fragment>
+<Fragment slot="against">
+
+- Due numeri non dicono la forma: 0, 0, 10, 10 ha media 5 e deviazione standard 5, e vicino a 5 non c’è niente.
+- La media sente anche un valore solo: quattro biglietti su 1308 bastano a spostarla di quasi una sterlina e mezza.
+- L’incertezza scende piano: per averne un decimo servono cento volte tanti casi.
+
+</Fragment>
+<Fragment slot="fails">
+
+- Due gruppi mescolati, come le pinne di due specie: la media cade in mezzo, dove non c’è quasi nessuno. Prima si guarda l’istogramma. Se ha due punte si descrive un gruppo alla volta, e se non si sa chi sta dove si prova una <Concept id="mistura-di-gaussiane">mistura di gaussiane</Concept>.
+- Una coda lunga: le percentuali della campana non valgono più, ed entro una deviazione standard cade il 92,4% dei prezzi invece del 68%. Si danno la mediana e il disegno.
+- Un campione scelto male, per esempio solo i passeggeri di prima classe: con tanti casi l’errore standard diventa piccolissimo, e la media resta sbagliata. Aggiungerne altri non serve, va cambiato il modo di sceglierli.
+- Casi legati fra loro: chi viaggiava insieme ha lo stesso biglietto e lo stesso prezzo. I passeggeri sono 1308, i prezzi indipendenti molti meno, e l’errore standard promette troppo. Si conta ogni biglietto una volta sola.
+
+</Fragment>
+</Sheet>
 
 ## In pratica
 

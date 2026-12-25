@@ -81,6 +81,7 @@ Prova con 3 persone e 3 sorteggi. Qual è la probabilità che una di loro non es
 </Exercise>
 
 <Formula
+  name="Probabilità di restare fuori dal bootstrap"
   words="La probabilità di restare fuori è quella di non uscire in un sorteggio, moltiplicata per sé stessa tante volte quanti sono i sorteggi."
   legend={[
     { symbol: "P", sign: "P", text: "la probabilità che una certa persona non esca mai" },
@@ -142,6 +143,7 @@ Un passeggero nuovo scende in tutti gli alberi, uno per uno. Ogni albero dà la 
 Per contare i voti basta una somma. Chi dice «sopravvissuto» vale +1, chi dice «morto» vale −1. Se alla fine la somma è maggiore di zero, i primi sono di più.
 
 <Formula
+  name="Voto della foresta casuale"
   words="S è la somma dei voti di tutti gli alberi. Se è maggiore di zero, la foresta risponde «sopravvissuto»; altrimenti «morto»."
   legend={[
     { symbol: "S", sign: "S", text: "la somma dei voti" },
@@ -352,6 +354,42 @@ L’albero potato ha avuto bisogno delle 261 persone della validazione per decid
 Lo abbiamo provato, con lo stesso limite di 5 domande: sul test fa 40 errori invece di 38. Qui avere più dati non ha aiutato. Lo riportiamo lo stesso, perché mostrare solo le prove riuscite è un modo di ingannare.
 
 </Deepen>
+
+## Costi e limiti
+
+<Sheet>
+
+| Voce | Foresta casuale |
+| --- | --- |
+| Ipotesi | Quella di un albero, e una in più: gli alberi sbagliano in punti diversi. Gli errori che fanno tutti insieme il voto non li toglie |
+| Obiettivo | A ogni nodo, il guadagno più alto fra poche caratteristiche estratte. La foresta nel suo insieme non ha un costo da abbassare |
+| Tempo | Tanti alberi, che possono crescere tutti insieme su più processori, perché nessuno aspetta gli altri. A ogni livello: <Concept id="notazione-o">O(alberi × caratteristiche per nodo × righe × log righe)</Concept>. Qui i nodi ne guardano 2 su 4, e cento alberi costano circa come 50 alberi interi. Una risposta passa da tutti: in media 800 domande, contro le 8,7 di un albero solo |
+| Memoria | I nodi di tutti gli alberi: O(alberi × righe). Qui sono 21.696, contro i 299 dell’albero intero. Con il limite di 5 domande in fila scendono a 4830 |
+| Garanzie | Aggiungendo alberi l’errore si assesta su un valore, invece di risalire: lo dimostra Breiman nel 2001. Quanto sia basso quel valore, nessuno lo promette |
+| Iperparametri | Quanti alberi, quante caratteristiche per nodo, quanto profondi. Li può giudicare l’errore out-of-bag |
+
+<Fragment slot="for">
+
+- Si giudica da sola: con l’errore out-of-bag non serve mettere da parte altri dati per la validazione.
+- È più ferma di un albero. Senza una persona su dieci cambiavano 7,3 risposte invece di 13,1.
+- Regge decine o centinaia di colonne, ognuna con un pezzetto di informazione, senza doverle scegliere prima.
+
+</Fragment>
+<Fragment slot="against">
+
+- Dietro ogni risposta ci sono cento percorsi, e nessuno basta a spiegarla.
+- Raddoppiare gli alberi raddoppia la memoria e l’attesa di ogni risposta. Dopo i primi, l’errore quasi non si muove.
+- L’importanza calcolata dai guadagni può ingannare: una colonna di numeri a caso superava il sesso.
+
+</Fragment>
+<Fragment slot="fails">
+
+- Alberi interi e un caso strano fra i dati: quasi due alberi su tre lo hanno visto, e lo ricordano tutti insieme. Così la donna di 50 anni riceveva «morto», 63 voti a 37. Si limita la profondità, guardando l’errore out-of-bag.
+- Poche colonne, e una che domina: gli alberi si somigliano e il voto aggiunge poco. Qui, in media, la foresta pareggia con l’albero potato. Si tiene l’albero, che almeno si legge.
+- La stessa persona in più righe: chi resta fuori da un’estrazione ha una copia dentro, e l’errore out-of-bag promette troppo. È una <Concept id="fuga-di-dati">fuga di dati</Concept>. Si estraggono le persone, non le righe.
+
+</Fragment>
+</Sheet>
 
 ## In pratica
 

@@ -230,6 +230,7 @@ Scegli un giro, un pinguino e la manopola, e leggi i numeri che prendono i simbo
 La prima è l’errore di un giro.
 
 <Formula
+  name="Quota di errori"
   words="L’errore del giro j è il numero di pinguini sbagliati, diviso per quanti ne sono stati giudicati."
   legend={[
     { symbol: "e", sign: "eⱼ", text: "si legge «e con j»: l’errore del giro j, una quota fra 0 e 1" },
@@ -246,6 +247,7 @@ La prima è l’errore di un giro.
 La seconda è la media dei giri.
 
 <Formula
+  name="Stima della validazione incrociata"
   words="La stima per la manopola m è la somma degli errori dei k giri, divisa per k."
   legend={[
     { symbol: "cv", sign: "CV(m)", text: "la stima della validazione incrociata con m intervalli. Le lettere vengono da «cross-validation»" },
@@ -262,6 +264,7 @@ Con `m` = 16, scritta per intero: (0,185 + 0,189 + 0,170 + 0,245 + 0,226) / 5 = 
 La terza è la scelta della manopola, e somiglia a quella della soglia.
 
 <Formula
+  name="Scelta dell’iperparametro"
   words="Fra le posizioni provate, quella scelta ha la stima più bassa."
   legend={[
     { symbol: "best", sign: "m*", text: "si legge «m asterisco»: la posizione scelta. Qui è 16" },
@@ -436,6 +439,43 @@ Ogni pinguino è stato pesato due volte, in due giorni vicini. Le pesate vengono
 
   <p slot="explain">Molti pinguini finiscono in tutti e due i gruppi, una pesata di qua e una di là. Il modello li riconosce invece di capire. Bisogna dividere i pinguini, non le pesate: tutte le misure dello stesso pinguino dalla stessa parte.</p>
 </Exercise>
+
+## Costi e limiti
+
+<Sheet>
+
+| Voce | Validazione incrociata |
+| --- | --- |
+| Ipotesi | I casi nuovi verranno dalla stessa fonte di quelli raccolti, e nessuno ne influenza un altro: sono <Concept id="dati-iid">dati indipendenti e della stessa fonte</Concept> |
+| Obiettivo | Una stima dell’errore su dati mai visti, per ogni posizione della manopola |
+| Tempo | Si impara da capo a ogni giro, per ogni posizione: <Concept id="notazione-o">O(giri × posizioni)</Concept> apprendimenti. Qui 5 × 8 = 40, più quello finale su tutti i 266 pinguini. Con un pinguino per giro sarebbero 266 × 8 = 2128 |
+| Memoria | Un modello alla volta: appena è stato giudicato, si tiene solo il suo errore. Sono 40 numeri, oltre ai 266 pinguini: O(casi) |
+| Garanzie | Ogni caso giudica una volta sola, e mai un modello che lo ha già visto. Di solito la stima è un po’ severa, perché a ogni giro si impara da quattro quinti dei dati |
+| Iperparametri | Quanti giri, di solito 5 o 10, e il seme del sorteggio, che va dichiarato |
+
+<Fragment slot="for">
+
+- Non spreca dati: ogni pinguino insegna in quattro giri e giudica in uno. Quando i casi sono pochi conta molto.
+- Dipende poco dal sorteggio: con dieci semi la stima va dal 20,3% al 22,5%, quella di una divisione sola dal 13,6% al 28,8%.
+- Guarda solo le risposte, non com’è fatto il modello: con gli stessi giri si confrontano metodi diversissimi.
+
+</Fragment>
+<Fragment slot="against">
+
+- Fa imparare tante volte: se un apprendimento dura un’ora, 40 durano quasi due giorni.
+- Non consegna un modello: quelli dei giri si buttano, e quello finale si impara di nuovo da tutti i dati.
+- La posizione che vince promette un po’ troppo, perché è stata scelta proprio per il suo errore basso. Per dire quanto sbaglierà serve ancora un test a parte.
+
+</Fragment>
+<Fragment slot="fails">
+
+- Lo stesso soggetto in due gruppi, come i pinguini pesati due volte: il modello lo riconosce, e l’errore viene troppo basso. Si dividono i soggetti, non le misure (in scikit-learn c’è `GroupKFold`).
+- Dati con un ordine nel tempo, come le vendite giorno per giorno: se li mescoli, il modello impara dal futuro per indovinare il passato. Chi giudica deve sempre venire dopo chi insegna (`TimeSeriesSplit`).
+- Un’etichetta rara: se in 1000 persone i malati sono 5, dopo un sorteggio in cinque gruppi almeno uno resta senza malati 96 volte su 100, e lì non c’è niente da riconoscere. Si dà a ogni gruppo la sua parte di casi rari (`StratifiedKFold`).
+- I casi nuovi vengono da un’altra parte, come un’altra isola o un’altra stagione: i giri non se ne accorgono, perché tutti i gruppi si somigliano. Servono dati raccolti dove il modello lavorerà.
+
+</Fragment>
+</Sheet>
 
 ## In pratica
 

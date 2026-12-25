@@ -60,6 +60,7 @@ You have already seen these operations. In <Concept id="k-means">k-means</Concep
 Back to the films. The score is a single calculation: each of your tastes times the film’s number in the same place, and then the sum. With the tastes (3, 1) and “Escape” (3, 3): 3 × 3 + 1 × 3 = 12. It is called the <Term id="prodotto-scalare">dot product</Term>, from the dot it is written with. It takes two vectors and returns a single number.
 
 <Formula
+  name="Dot product"
   words="The score is the first taste times the film’s first number, plus the second taste times the second number."
   legend={[
     { symbol: "score", sign: "p", text: "the score: the dot product of the two vectors" },
@@ -150,6 +151,7 @@ Move until all three distances say Ada.
 </Exercise>
 
 <Formula
+  name="Cosine similarity"
   words="The cosine is the dot product divided by the two lengths."
   legend={[
     { symbol: "cos", sign: "cos", text: "the cosine: from −1, opposite directions, to 1, the same direction" },
@@ -268,6 +270,43 @@ Between your tastes and Dario’s the cosine is −1. Is Dario’s opinion of an
 
   <p slot="explain">Your arrows are opposite: Dario gives every film a score with the opposite sign to yours. You only have to turn it round.</p>
 </Exercise>
+
+## Costs and limits
+
+<Sheet>
+
+| Entry | Multiply and add |
+| --- | --- |
+| Assumptions | The columns are the same for everyone and in the same order, and each counts in proportion: twice the action is worth twice as much |
+| Goal | A single number that says how well two lists agree, or how far apart they are |
+| Time | A dot product takes one multiplication per column. A matrix times a vector takes <Concept id="notazione-o">O(rows × columns)</Concept> of them: 4 × 3 = 12 in the table of films, 1000 × 50 = 50000 for a real catalogue. With the tastes of 200 people at once you multiply by 200 again, and they are 10 million |
+| Memory | Every cell: O(rows × columns). A number usually takes 8 bytes, the unit memory is measured in: the catalogue of 50000 takes up 400 kB, that is 400000 bytes. Twice the films, twice the space |
+| Guarantees | If all the tastes double, the scores double too, and the order stays the same. The cosine is always between −1 and 1 |
+| Hyperparameters | Which distance to use: Euclidean, Manhattan or cosine. The data do not say |
+
+<Fragment slot="for">
+
+- One operation, multiply and add, is enough for scores, lengths, angles and distances.
+- No row waits for the others: a graphics card works out a great many at the same moment.
+- The sums with 300 columns are the ones you did with two, even though the drawing is gone.
+
+</Fragment>
+<Fragment slot="against">
+
+- It boils everything down to one number, and the reason is lost: with the tastes (3, 1, 1) “Volcano” and “Escape” are level at 11, for very different reasons.
+- It only adds: it cannot say “I like action, but only if there is comedy too”. That takes one more column, prepared beforehand.
+- It trusts the columns it gets: if none of them is about what matters to you, a score comes out all the same, and it looks as good as any other.
+
+</Fragment>
+<Fragment slot="fails">
+
+- Columns measured in different ways, such as the rent in euros and the number of rooms: the one with the bigger numbers decides. First bring them to a <Concept id="scala-comune">common scale</Concept>.
+- A list of nothing but zeros, like the tastes of someone who has just arrived: it has no direction, and the cosine becomes 0 divided by 0. Treat that case on its own, for instance by suggesting the most watched films.
+- A film with very large numbers: its arrow is long, and with the dot product it nearly always wins, even when others go more in your direction. If only the direction counts, use the cosine.
+- A great many columns, most of them useless: all the distances look alike, and “the nearest” means little. This is the <Concept id="maledizione-della-dimensionalita">curse of dimensionality</Concept>: keep only the columns you need.
+
+</Fragment>
+</Sheet>
 
 ## In practice
 

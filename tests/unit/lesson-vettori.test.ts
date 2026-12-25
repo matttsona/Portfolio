@@ -83,3 +83,16 @@ test("in the texts: the third taste that puts the volcano first", () => {
   assert.deepEqual([level[0], level[1], caught[0], caught[3]], [11, 11, 15, 15]);
   said(["Bastano 2, 3 o 4", "sono pari a 11", "lo raggiunge a 15"], ["2, 3 or 4 will do", "are level at 11", "catches up at 15"]);
 });
+
+test("in the texts: costs and limits", () => {
+  const steps = [...multiply(ROWS, tastes)].length, [films, columns, people] = [1000, 50, 200], cells = films * columns;
+  assert.equal(steps, ROWS.length * ROWS[0].length);
+  assert.ok(Number.isNaN(cosine([0, 0], [3, 3])));
+  // The tie at 11: a film of action only, and one of action and comedy.
+  assert.deepEqual([ROWS[0], ROWS[1]], [[4, -2, 1], [3, 3, -1]]);
+  assert.deepEqual(times(ROWS, [3, 1, 1]).slice(0, 2), [11, 11]);
+  said(
+    [`${ROWS.length} × ${ROWS[0].length} = ${steps} nella tabella dei film, ${films} × ${columns} = ${cells} per un catalogo vero. Con i gusti di ${people} persone insieme si moltiplica ancora per ${people}, e sono ${(cells * people) / 1e6} milioni`, `il catalogo da ${cells} occupa ${(cells * 8) / 1000} kB`, "con i gusti (3; 1; 1) «Vulcano» e «Fuga» sono pari a 11"],
+    [`${ROWS.length} × ${ROWS[0].length} = ${steps} in the table of films, ${films} × ${columns} = ${cells} for a real catalogue. With the tastes of ${people} people at once you multiply by ${people} again, and they are ${(cells * people) / 1e6} million`, `the catalogue of ${cells} takes up ${(cells * 8) / 1000} kB`, "with the tastes (3, 1, 1) “Volcano” and “Escape” are level at 11"],
+  );
+});

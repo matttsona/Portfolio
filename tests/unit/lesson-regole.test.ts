@@ -140,3 +140,31 @@ test("the penguins: the rules against a plain count, and the table of the texts"
   assert.deepEqual(fresh.filter(({ x, papua }) => x >= 200 && !papua && !EXCEPTIONS.includes(x)).map(({ x }) => x).sort(), [201, 203, 210]);
   assert.deepEqual(saysOf(readProgram(`${rulesWith([])}\nadelie(X) :- pinna(X, 202).`).clauses, 202), { papua: true, adelie: true });
 });
+
+test("the texts: costs and limits", () => {
+  // The goals taken on, each compared with every line of the program.
+  const search = (program: string, question: string, limit?: number) => [...solve(readProgram(program).clauses, readQuestion(question), limit)];
+  const taken = (steps: ReturnType<typeof search>) => new Map(steps.flatMap(({ kind, goal, node, parent }): [number, string][] => (goal && (kind === "used" || kind === "closed") ? [[kind === "used" ? parent : node, write(goal)]] : [])));
+  const goals = taken(search(TWO_STEPS, "arriva(X, adriatico)")).size, lines = TWO_STEPS.split("\n").length;
+
+  // Water that splits in two and joins again: twice as many roads each time.
+  const roads = (times: number) => {
+    const facts = Array.from({ length: times }, (_, i) => [`sfocia(a${i}, b${i}).`, `sfocia(a${i}, c${i}).`, `sfocia(b${i}, a${i + 1}).`, `sfocia(c${i}, a${i + 1}).`]).flat();
+    const program = [...facts, ...anyDistance().split("\n").slice(-2)].join("\n");
+    return [...taken(search(program, "arriva(a0, mai)", 1e5)).values()].filter((goal) => goal === `sfocia(a${times}, mai)`).length;
+  };
+  assert.deepEqual([1, 2, 3, 6].map(roads), [2, 4, 8, 64]);
+  // A circle of facts: no end, with the rule in the right order.
+  assert.equal(search(`sfocia(a, b).\nsfocia(b, a).\n${anyDistance().split("\n").slice(-2).join("\n")}`, "arriva(a, mai)", 5000).at(-1)!.kind, "limit");
+
+  // The same lines, three questions; and the work done again.
+  assert.deepEqual(["arriva(brembo, adriatico)", "arriva(X, adriatico)", "arriva(brembo, X)"].map((question) => ask(anyDistance(), question).answers.length), [1, names.filter((name) => down(name).includes("adriatico")).length, down("brembo").length]);
+  const again = [...taken(search(anyDistance(), "arriva(X, adriatico)")).values()].filter((goal) => goal === "arriva(po, adriatico)").length;
+  assert.equal(again, 4);
+
+  const table = [...rounds()], [first, last] = [table[0], table.at(-1)!], size = (n: number) => rulesWith(EXCEPTIONS.slice(0, n)).split("\n").length;
+  said(
+    [`${goals} obiettivi × ${lines} righe = ${goals * lines} confronti`, `per 20 volte, sarebbero ${2 ** 20}`, `da ${size(0)} a ${size(EXCEPTIONS.length)}, e gli errori su quelli nuovi scendono solo da ${first.fresh} a ${last.fresh}`, "dimostra quattro volte", `porta gli errori da ${table.at(-2)!.known} a ${last.known}`],
+    [`${goals} goals × ${lines} lines = ${goals * lines} comparisons`, `20 times over, there would be ${2 ** 20}`, `from ${size(0)} to ${size(EXCEPTIONS.length)}, and the errors on the new ones only fall from ${first.fresh} to ${last.fresh}`, "proves four times", `takes the errors from ${table.at(-2)!.known} to ${last.known}`],
+  );
+});

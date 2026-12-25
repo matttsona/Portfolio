@@ -4,7 +4,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { test } from "node:test";
-import { extra, frequency, having, messages, probability, score, scorer, startOf, wordsOf } from "../../src/contents/learn/lessons/naive-bayes/model.ts";
+import { generator } from "../../src/contents/learn/lessons/gradient-boosting/rivals.ts";
+import { KEPT, WORDS } from "../../src/contents/learn/lessons/knn/messages.ts";
+import { extra, frequency, having, messages, probability, score, scorer, startOf, wordsOf, type Table } from "../../src/contents/learn/lessons/naive-bayes/model.ts";
 import { aside, countsOf, judge, MESSAGES, ratioOf, table } from "../../src/contents/learn/lessons/naive-bayes/messages.ts";
 
 const folder = resolve(import.meta.dirname, "../../src/contents/learn/lessons/naive-bayes");
@@ -94,4 +96,33 @@ test("the message that gets through, the empty one, and how sure the filter is",
   const expected = answers.reduce((sum, { p }) => sum + Math.min(p, 1 - p), 0), real = answers.filter(({ y, p }) => p >= 0.5 !== (y === 1)).length;
   assert.deepEqual([expected.toFixed(0), real], ["8", 18]);
   said(["Per 942 messaggi", "circa 8 errori. Sono 18"], ["For 942 messages", "about 8 errors. There are 18"]);
+});
+
+test("the texts: costs and limits", () => {
+  const learnt = table.spam + table.good, cells = learnt * table.words.length;
+  said(
+    [`Con 1000 messaggi invece di ${learnt} gli errori salgono in media solo da 18 a 22, su ${aside.length}`, `${table.words.length} × 2 = ${2 * table.words.length} numeri`, `: ${table.words.length} somme`, "si aspettava 8 errori, e ne ha fatti 18"],
+    [`With 1000 messages instead of ${learnt} the errors only rise from 18 to 22 on average, out of ${aside.length}`, `${table.words.length} × 2 = ${2 * table.words.length} numbers`, `: ${table.words.length} additions`, "expected 8 errors and made 18"],
+  );
+  assert.ok(textOf("it").includes(`${learnt} × 300 = ${cells.toLocaleString("de")} caselle`) && textOf("en").includes(`${learnt} × 300 = ${cells.toLocaleString("en")} cells`));
+  // A thousand messages, drawn thirty times, against all of them.
+  const learn = (messages: typeof KEPT): Table => {
+    const words = WORDS.map((word) => ({ word, spam: 0, good: 0 }));
+    for (const { spam, words: there } of messages) for (const i of there) words[i][spam ? "spam" : "good"]++;
+    const spam = messages.filter((message) => message.spam).length;
+    return { spam, good: messages.length - spam, words };
+  };
+  const errors = (learnt: Table) => aside.filter(({ y, words }) => scorer(learnt, 1)(words) >= 0 !== (y === 1)).length;
+  assert.equal(errors(learn(KEPT)), 18);
+  const drawn = Array.from({ length: 30 }, (_, seed) => {
+    const random = generator(seed + 1), order = [...KEPT];
+    for (let i = 0; i < 1000; i++) {
+      const j = i + random(order.length - i);
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+    return errors(learn(order.slice(0, 1000)));
+  });
+  assert.equal(Math.round(drawn.reduce((a, b) => a + b, 0) / drawn.length), 22);
+  // The word written another way is out of the vocabulary.
+  assert.ok(!wordsOf("fr33").some((word) => WORDS.includes(word)));
 });

@@ -107,3 +107,17 @@ test("the languages", () => {
   assert.deepEqual(families(climb(APART, "farthest"), 0.92)[1], "et,fi,hu");
   said(["Da 0.65 a 0.71", "si uniscono a 0.75", "distano 0.91, italiano e ungherese 0.90"], ["From 0.65 to 0.71", "join at 0.75", "are 0.91 apart, Italian and Hungarian 0.90"]);
 });
+
+test("the texts: costs and limits", () => {
+  const n = ALL.length, pairs = (groups: number) => (groups * (groups - 1)) / 2, comparisons = Array.from({ length: n - 1 }, (_, i) => pairs(n - i)).reduce((a, b) => a + b);
+  const groups = (["ward", "nearest"] as const).map((link) => cut(climbFast(table(SCALED), link), 3)), sizes = (own: number[], of: number[]) => [0, 1, 2].map((g) => of.filter((i) => own[i] === g).length);
+  const all = SCALED.map((_, i) => i), right = [0, 1, 2].reduce((sum, g) => sum + Math.max(...["A", "C", "G"].map((s) => all.filter((i) => groups[0][i] === g && SPECIES[i] === s).length)), 0), crowd = Math.max(...sizes(groups[1], all));
+  assert.equal(Math.round((pairs(100_000) * 8) / 1e9), 40);
+  for (const [locale, sign, phrases] of [
+    ["it", "de", (n: string) => [`farebbe ${n} confronti`, "chiedono 40 gigabyte solo per le distanze", `circa ${Math.round((pairs(342) * 8) / 1e3)} kB`, `metteva ${right} pinguini su 342 con la loro specie, «più vicini» ne lasciava ${crowd} tutti insieme`]],
+    ["en", "en", (n: string) => [`would make ${n} comparisons`, "need 40 gigabytes for the distances alone", `about ${Math.round((pairs(342) * 8) / 1e3)} kB`, `put ${right} penguins out of 342 with their species, while “nearest” left ${crowd} all together`]],
+  ] as const) {
+    const text = textOf(locale);
+    for (const phrase of [...phrases(comparisons.toLocaleString(sign)), `${pairs(n).toLocaleString(sign)} num`]) assert.ok(text.includes(phrase), `${locale}.mdx does not say "${phrase}"`);
+  }
+});
