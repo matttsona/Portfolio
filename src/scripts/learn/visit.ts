@@ -11,8 +11,9 @@ export function forgetVisit(): void {
   }
 }
 
+const VIEWS = ["list", "path", "map"] as const;
 export interface Kept {
-  view: "list" | "map";
+  view: (typeof VIEWS)[number];
   lesson: string | null;
   /** Its words are open, and the one being read. */
   inside: boolean;
@@ -23,7 +24,7 @@ export interface Kept {
 export function readKept(): Kept {
   try {
     const { view, lesson, inside, word, asked } = JSON.parse(sessionStorage.getItem(VISIT.map) ?? "{}");
-    return { view: view === "map" ? "map" : "list", lesson: typeof lesson === "string" ? lesson : null, inside: inside === true, word: typeof word === "string" ? word : null, asked: asked === true };
+    return { view: VIEWS.find((one) => one === view) ?? "list", lesson: typeof lesson === "string" ? lesson : null, inside: inside === true, word: typeof word === "string" ? word : null, asked: asked === true };
   } catch {
     return { view: "list", lesson: null, inside: false, word: null };
   }

@@ -128,6 +128,9 @@ test("the title beside the map goes to the head of its lesson, and comes back to
     }).observe(document, { subtree: true, childList: true, attributes: true });
   });
   const flown = () => page.evaluate(() => Reflect.get(window, "flown") as string[]);
+  // (Pressed while the panel is still coming in, Playwright tries again with the page scrolled another way: the title
+  // is out of sight there, and rightly does not fly.)
+  await expect.poll(() => panel(page, "knn").evaluate((el) => el.getAnimations({ subtree: true }).length)).toBe(0);
   await panel(page, "knn").getByRole("link", { name: "Vai alla lezione" }).click();
   await expect(page).toHaveURL(/\/knn$/);
   await expect.poll(flown).toEqual(["/learn/ai/machine-learning/knn"]);

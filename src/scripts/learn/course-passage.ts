@@ -127,7 +127,7 @@ const STAYS = "data-stays";
 export function markPlace(event: TransitionBeforeSwapEvent): void {
   const next = event.newDocument, id = lessonNow(), view = wayPressed(event)?.dataset.opens;
   if (id !== undefined) next.querySelector(`a[data-lesson-title="${CSS.escape(id)}"]`)?.closest("[data-pressed-whole]")?.setAttribute("data-from", "");
-  if (view === "list" || view === "map") askForView(view);
+  if (view === "list" || view === "path" || view === "map") askForView(view);
   if (waysThatStay(event, path(event.to.pathname))) next.querySelector("[data-page-scroller]")?.setAttribute(STAYS, String(scrollerNow()!.scrollTop));
 }
 
