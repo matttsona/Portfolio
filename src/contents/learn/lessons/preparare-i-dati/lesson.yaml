@@ -24,8 +24,8 @@ terms:
   mar:
     name: { it: Manca secondo la tabella, en: Missing by the table }
     definition:
-      it: "Un buco che dipende da altre colonne, che si conoscono: con quelle si può rimediare. In inglese MAR, «missing at random»."
-      en: "A gap that depends on other columns, which are known: with those it can be put right. Its usual name is MAR, “missing at random”."
+      it: "Un buco che dipende solo da altre colonne, che si conoscono: con quelle si può rimediare. In inglese MAR, «missing at random»."
+      en: "A gap that depends only on other columns, which are known: with those it can be put right. Its usual name is MAR, “missing at random”."
   mnar:
     name: { it: Manca secondo il valore, en: Missing by the value }
     definition:

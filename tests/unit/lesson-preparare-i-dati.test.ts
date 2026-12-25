@@ -62,9 +62,18 @@ test("in the texts: the gaps, column by column and group by group", () => {
     const [died, survived] = [0, 1].map((fate) => missing(noAge, (person) => (!one || person.class === one) && person.survived === fate));
     return died - survived;
   };
-  const whole = gap(), inside = [1, 2, 3].reduce((sum, one) => sum + (gap(one) * count((person) => person.class === one)) / 1309, 0);
-  assert.ok(inside < whole / 2);
-  said([`ci sono ${short(whole, 1)} punti`, `ne restano in media ${short(inside, 1)}:`], [`there are ${short(whole, 1)} points`, `${short(inside, 1)} are left on average`]);
+  const averaged = (weight: (died: number, survived: number, one: number) => number) => {
+    const weights = [1, 2, 3].map((one) => weight(count((person) => person.class === one && !person.survived), count((person) => person.class === one && !!person.survived), one));
+    return weights.reduce((sum, one, i) => sum + one * gap(i + 1), 0) / weights.reduce((sum, one) => sum + one, 0);
+  };
+  const noise = (one: number, fate: number, size: number) => ((share) => (share * (1 - share)) / size)(missing(noAge, (person) => person.class === one && person.survived === fate) / 100);
+  // By class size, by the dead, by the survivors, all alike, Mantel and Haenszel's weights, and the inverse of the variance.
+  const whole = gap(), inside = averaged((died, survived) => died + survived), ways = [inside, averaged((died) => died), averaged((_, survived) => survived), averaged(() => 1), averaged((died, survived) => (died * survived) / (died + survived)), averaged((died, survived, one) => 1 / (noise(one, 0, died) + noise(one, 1, survived)))];
+  const [least, most] = [Math.min(...ways), Math.max(...ways)];
+  assert.ok(1 - most / whole > 0.45 && 1 - least / whole < 0.65);
+  said([`ci sono ${short(whole, 1)} punti`, `ne restano in media ${short(inside, 1)}.`, `si va da ${short(least, 1)} a ${short(most, 1)}: circa metà`], [`there are ${short(whole, 1)} points`, `${short(inside, 1)} are left on average`, `give ${short(least, 1)} to ${short(most, 1)}: about half`]);
+  const cabins = count(({ cabin }) => cabin === 1), first = count((person) => person.cabin === 1 && person.class === 1);
+  said([`${first} delle ${cabins} cabine note sono di 1ª`], [`${first} of the ${cabins} known cabins are in 1st`]);
   const alive = (known: number) => short(missing(({ survived }) => survived === 1, ({ cabin }) => cabin === known), 1);
   said([`sopravvisse il ${alive(1)}%, fra gli altri il ${alive(0)}%`], [`${alive(1)}% survived, of the others ${alive(0)}%`]);
 });
@@ -124,16 +133,21 @@ test("the chains: the results in the file are what the code gives", () => {
 test("in the texts: what each piece of the chain is worth", () => {
   const steps = [["median", "out", "none"], ["median", "hot", "none"], ["median", "hot", "standard"], ["group", "hot", "standard"], ["flag", "hot", "standard"]] as const;
   const all = steps.map(([gaps, words, scale]) => errors("knn", gaps, words, scale)), means = all.map((one) => short(average(one)));
-  const after = (i: number) => duel(all[i], all[i - 1]);
+  // The first two against the row above, the ways of filling in against the median.
+  const after = (i: number) => duel(all[i], all[Math.min(i - 1, 2)]);
   assert.deepEqual(after(2), { fewer: 20, more: 0, same: 0 });
   said(
-    [`| Solo i numeri, buchi con la mediana | ${means[0]} |`, `| ${means[1]} | meno errori in ${after(1).fewer} sorteggi, di più in ${after(1).more} |`, `| ${means[2]} | meno errori in 20 sorteggi su 20 |`, `| Mediana del gruppo | ${means[3]} | meno in ${after(3).fewer}, di più in ${after(3).more} |`, `| ${means[4]} | meno in ${after(4).fewer}, di più in ${after(4).more} |`],
-    [`| Numbers only, gaps with the median | ${means[0]} |`, `| ${means[1]} | fewer errors in ${after(1).fewer} draws, more in ${after(1).more} |`, `| ${means[2]} | fewer errors in 20 draws out of 20 |`, `| Group's median | ${means[3]} | fewer in ${after(3).fewer}, more in ${after(3).more} |`, `| ${means[4]} | fewer in ${after(4).fewer}, more in ${after(4).more} |`],
+    [`| Solo i numeri, buchi con la mediana | ${means[0]} |`, `| ${means[1]} | meno errori in ${after(1).fewer} sorteggi, di più in ${after(1).more} (rispetto alla riga sopra) |`, `| ${means[2]} | meno errori in 20 sorteggi su 20 (rispetto alla riga sopra) |`, `| Mediana del gruppo | ${means[3]} | meno in ${after(3).fewer}, di più in ${after(3).more} (rispetto alla mediana) |`, `| ${means[4]} | meno in ${after(4).fewer}, di più in ${after(4).more} (rispetto alla mediana) |`],
+    [`| Numbers only, gaps with the median | ${means[0]} |`, `| ${means[1]} | fewer errors in ${after(1).fewer} draws, more in ${after(1).more} (against the row above) |`, `| ${means[2]} | fewer errors in 20 draws out of 20 (against the row above) |`, `| Group's median | ${means[3]} | fewer in ${after(3).fewer}, more in ${after(3).more} (against the median) |`, `| ${means[4]} | fewer in ${after(4).fewer}, more in ${after(4).more} (against the median) |`],
   );
   const order = short(average(errors("knn", "median", "order", "standard")));
   said([`fa ${order} errori contro ${means[2]} delle tre colonne`], [`makes ${order} errors against ${means[2]} for the three columns`]);
   // The goal: which chains of KNN stay under 65.
   for (const gaps of GAPS) for (const words of WORDS) for (const scale of SCALINGS) assert.equal(average(errors("knn", gaps, words, scale)) < 65, words !== "out" && (scale === "minmax" || scale === "standard"), `${gaps} ${words} ${scale}`);
+  // The quartiles are the worst of the three scales, and with 31 neighbours the other two change places.
+  for (const gaps of GAPS) for (const words of WORDS) if (words !== "out") for (const scale of ["minmax", "standard"] as const) assert.ok(average(errors("knn", gaps, words, "quartiles")) > average(errors("knn", gaps, words, scale)));
+  const wide = (["minmax", "standard"] as const).map((scale) => average(Array.from({ length: 20 }, (_, i) => errorsOf(i + 1, "knn", { gaps: "median", words: "hot", scale }, "training", 31))));
+  assert.ok(average(errors("knn", "median", "hot", "standard")) < average(errors("knn", "median", "hot", "minmax")) && wide[0] < wide[1], wide.join(" "));
   const row = (from: "training" | "everybody" | "answer") => METHODS.map((method) => short(average(leaks[method][from]))).join(" | ");
   said([`| Sui 1000 dell'addestramento | ${row("training")} |`, `| Su tutti i 1309 | ${row("everybody")} |`, `la stessa sorte | ${row("answer")} |`], [`| On the 1000 to learn from | ${row("training")} |`, `| On all 1309 | ${row("everybody")} |`, `the same fate | ${row("answer")} |`]);
   // Whoever always answers "died".

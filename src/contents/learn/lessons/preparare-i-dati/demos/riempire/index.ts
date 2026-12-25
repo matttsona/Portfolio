@@ -14,7 +14,7 @@ export default defineDemo({
   initial: { fill: "drop" },
   text: {
     it: { fill: "Chi non ha l’età", drop: "Si toglie", mean: "Media", median: "Mediana", group: "Mediana del gruppo", x: "età, anni", y: "passeggeri", say: "{count} passeggeri. Età media {mean}, deviazione standard {spread}. La colonna più alta, da {from} a {to} anni, ne ha {tallest}." },
-    en: { fill: "Whoever has no age", drop: "Goes", mean: "Mean", median: "Median", group: "Group’s median", x: "age, years", y: "passengers", say: "{count} passengers. Mean age {mean}, standard deviation {spread}. The tallest column, from {from} to {to} years, has {tallest}." },
+    en: { fill: "Whoever has no age", drop: "Dropped", mean: "Mean", median: "Median", group: "Group’s median", x: "age, years", y: "passengers", say: "{count} passengers. Mean age {mean}, standard deviation {spread}. The tallest column, from {from} to {to} years, has {tallest}." },
   },
   mount(root, context) {
     const { store, t } = context;

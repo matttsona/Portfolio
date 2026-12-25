@@ -6,18 +6,18 @@ The data are the 1309 passengers of the Titanic. Behind every row there is a rea
 
 ## Try it by hand
 
-Here are six passengers from the list, chosen by us. All of them were travelling alone. Read the table: which two are most alike?
-
-You probably said D and E, or A and F. Now let a calculation say it. For each column you take the difference between two passengers and square it, then add everything up and take the root: it is the <Concept id="distanza-euclidea">Euclidean distance</Concept>.
+Here are six passengers from the list, chosen by us. All of them were travelling alone. Read the table below: which two are most alike?
 
 <Demo id="a-mano" title="Who is like whom?" manual>
 Choose a passenger, then which columns count. The dotted cells are empty: the list says nothing there. The ports are Southampton (S), Cherbourg (C) and Queenstown (Q).
 </Demo>
 
+You probably said D and E, or A and F. The last column of the table answers with a calculation. For each column chosen you take the difference between two passengers and square it, then add everything up and take the root: it is the <Concept id="distanza-euclidea">Euclidean distance</Concept>.
+
 <Exercise id="stuck" kind="goal" demo="a-mano" goal="stuck">
 Let age count too, and find a passenger for whom no distance can be worked out.
 
-  <p slot="explain">They are B and E: their age is missing. The calculation stops with all the others, even those whose cells are all full. An empty cell does not spoil one difference, it spoils the whole row.</p>
+  <p slot="explain">They are B and E: their age is missing. An empty cell does not spoil one difference, it spoils the whole row.</p>
 </Exercise>
 
 You have met three problems.
@@ -26,7 +26,7 @@ You have met three problems.
 - Missing ages stop the calculation.
 - Words always stop it.
 
-We solve them one at a time, starting from the gaps. Then we will come back to these six.
+We solve them one at a time, starting from the gaps.
 
 ## Why a cell is empty
 
@@ -38,7 +38,6 @@ A cell with nothing written in it is a <Term id="valore-mancante">missing value<
 | Age | 263 | 20.1 |
 | Port | 2 | 0.2 |
 | Price | 1 | 0.1 |
-| Class, sex, relatives | 0 | 0 |
 
 The first question is not how to fill them, but why they are there. Look at who has no age.
 
@@ -60,16 +59,16 @@ The first question is not how to fill them, but why they are there. Look at who 
 >
 Ages are missing more often among those who died than among those who survived. What does the table suggest?
 
-  <p slot="explain">Between those who died and those who survived there are 8.9 points. Comparing only people of the same class, 3.8 are left on average: more than half of the difference was class. The rest does not vanish: in 1st it is 16.3 against 9.5, and the table does not say why. Before blaming one column, it always pays to check the others.</p>
+  <p slot="explain">Between those who died and those who survived there are 8.9 points. Comparing only people of the same class, 3.8 are left on average. Other ways of averaging over the classes give 3.4 to 4.5: about half of the difference is explained by class. The rest could even be chance: in 1st it is 16.3 against 9.5, and the table does not say why.</p>
 </Exercise>
 
 The possible reasons are of three kinds, and the remedy changes.
 
 - <Term id="mcar">Missing by chance</Term>: it happened to everyone with the same probability. A wet page, a sensor switched off. Those left are a smaller sample, but a fair one.
-- <Term id="mar">Missing by the table</Term>: it depends on other columns, which you do have. More in 3rd class than in 2nd.
+- <Term id="mar">Missing by the table</Term>: it depends only on other columns, which you do have. More in 3rd class than in 2nd.
 - <Term id="mnar">Missing by the value</Term>: it depends on the very thing that is not written. People who earn a lot skip the question about their salary.
 
-To see the difference you need to know the truth. So let us take the 1046 passengers with an age, and make some of the ages disappear ourselves, with a draw that is always the same. In the second and third cases some have 6 tickets in the draw instead of 1: those in 3rd class, or those aged 40 and over.
+To see the difference you need to know the truth: we take the 1046 passengers with an age, and make some of the ages disappear ourselves, with a draw. In the second and third cases some have 6 tickets in the draw instead of 1: those in 3rd class, or those aged 40 and over.
 
 <Demo id="spariscono" title="Where the mean goes" manual>
 The thin line on top is the <Concept id="istogramma">histogram</Concept> of everybody, the columns are the ages left. The dashed line is the true mean, the solid one the mean of those left. The correction takes the mean of each class, then weighs them by how many passengers the class really has.
@@ -81,11 +80,11 @@ Find a case where the mean of those left is off by more than 2 years, and even t
   <p slot="explain">It only happens when the high ages disappear. With 30% gone the mean falls from 29.9 to 26.5, and the correction only gets to 26.9. When the gaps depend on class, instead, you know the class and can put things right: at 40% the mean rises to 31.6, and corrected it comes back to 29.5.</p>
 </Exercise>
 
-There is a serious limit. By looking at the table you can find out that the gaps depend on other columns, as they do here on class. You cannot find out whether they also depend on the missing value, because that value is what you do not have. To know, you must ask whoever collected the data.
+There is a serious limit. By looking at the table you can find out that the gaps depend on other columns. You cannot find out whether they also depend on the missing value, because that value is what you do not have. To know, you must ask whoever collected the data.
 
 ## Filling in is guessing
 
-The simplest way is to remove the rows with a gap. It is what we did in <LessonTitle id="albero-decisionale" />, and it has two prices: you lose 263 passengers, and 208 of them are in 3rd class.
+The simplest way is to remove the rows with a gap. It is what the lesson <LessonTitle id="albero-decisionale" /> does, and it has two prices: you lose 263 passengers, and 208 of them are in 3rd class.
 
 The other way is <Term id="imputazione">imputation</Term>: writing a plausible value in the cell. Usually the <Concept id="media">mean</Concept> or the <Concept id="mediana">median</Concept> of the column. Or the median of the people most like that person: here, same class and same sex.
 
@@ -96,14 +95,14 @@ The columns are the ages after the remedy, the thin line the known ones. At the 
 <Exercise id="kept" kind="goal" demo="riempire" goal="kept">
 Of the three ways of filling in, find the one that narrows the ages least.
 
-  <p slot="explain">It is the group’s median: the standard deviation goes down from 14.4 to 13.2 years, with the other two to 12.9. Instead of one spike there are smaller ones, one for each group. Even so, the filled ages vary less than the real ones.</p>
+  <p slot="explain">It is the group’s median: the standard deviation goes down from 14.4 to 13.2 years, with the other two to 12.9. Even so, the filled ages vary less than the real ones.</p>
 </Exercise>
 
 The mean looks like a neutral value, but it writes the same age for 263 people. That column now shows 328 passengers between 28 and 30, when the known ones are 65. The <Concept id="deviazione-standard">standard deviation</Concept> goes down, and the data look more certain than they are.
 
-That is why it pays to keep, along with the value, the fact that it was missing. You add a column, 1 if the age was missing and 0 if it was there: it is the <Term id="indicatore">indicator column</Term>. The model can then treat a 28 that was read and a 28 that we wrote in differently.
+So it pays to keep the fact that it was missing, in one more column: 1 if the age was missing and 0 if it was there. It is the <Term id="indicatore">indicator column</Term>. The model can then treat a 28 that was read and a 28 that we wrote in differently.
 
-The same idea works when there are too many gaps to fill. The cabin is missing for three passengers out of four, and making it up makes no sense. “The cabin is known”, on the other hand, is a complete column: of those whose cabin is known 65.4% survived, of the others 30.3%. But be careful. If the cabin is known precisely because the person was saved and could tell, that column already gives the answer away. Before using it you must know how it came about.
+The cabin is missing for three passengers out of four, and making it up makes no sense. “The cabin is known”, on the other hand, is a complete column: of those whose cabin is known 65.4% survived, of the others 30.3%. Class plays a part here too: 256 of the 295 known cabins are in 1st. But be careful. If the cabin is known precisely because the person was saved and could tell, that column already gives the answer away.
 
 ## Words become numbers
 
@@ -119,11 +118,11 @@ Make all three ports the same distance apart, and not at zero.
   <p slot="explain">With a single number it is impossible. On a line one of the three is in the middle, and the longest distance is the sum of the other two. With three columns, instead, every pair is 1.41 apart, the root of 2.</p>
 </Exercise>
 
-The numbers 1, 2 and 3 tell the model that Cherbourg lies between Southampton and Queenstown, and that the first is twice as far from the third. Nobody ever said so: the order is made up.
+The numbers 1, 2 and 3 tell the model that Cherbourg lies between Southampton and Queenstown, and that the distance from the first to the third is double. The order is made up.
 
 <Term id="one-hot">One-hot encoding</Term> makes one column for each value, and answers yes or no. Southampton becomes 1 0 0, Cherbourg 0 1 0, Queenstown 0 0 1. Only one is “hot”, that is, switched on.
 
-If there really is an order, a number is fine. Class is already 1, 2, 3, and 2nd really does lie between the other two. There is still a choice in it: writing 1, 2, 3 says that the two steps are equal.
+If there really is an order, a number is fine. Class is already 1, 2, 3. Even so, you are writing that the two steps are equal.
 
 <Exercise
   id="sizes" kind="choice"
@@ -142,9 +141,9 @@ Which of these columns can be turned into a single number without making up an o
 
 In the three columns of the ports there is always a single 1, so they add up to 1 in every row. A <Concept id="regressione-lineare">linear regression</Concept> already has a number that is always added, the <Concept id="intercetta">intercept</Concept>. So the same thing can be said in infinitely many ways.
 
-Add 10 to the weight of every port and take 10 away from the intercept: all the predictions stay the same. The exact calculation does not know which to choose, and the weights can no longer be read.
+Add 10 to the weight of every port and take 10 away from the intercept: all the predictions stay the same. The weights can no longer be read.
 
-The remedy is to drop one column, for example Southampton. Its effect goes into the intercept, and the other two weights say how much changes with respect to Southampton. With <Concept id="regolarizzazione">regularisation</Concept> that charges for the squares of the weights, there is a single choice again. For KNN and for trees nothing is dropped.
+The remedy is to drop one column, for example Southampton. The other two weights say how much changes with respect to Southampton. With <Concept id="regolarizzazione">regularisation</Concept> that charges for the squares of the weights, there is a single choice again. For KNN and for trees nothing is dropped.
 
 </Deepen>
 
@@ -154,9 +153,7 @@ With 10,000 towns there are 10,000 columns, almost all zeros. Three remedies.
 
 - Put the rare values together in a single column, “other”.
 - Replace the town with a number that describes it: its inhabitants, its latitude.
-- Replace it with the mean of the answers in that town. It is powerful and dangerous: in a town with a single case, that mean is the answer. It must be worked out without ever using the row being prepared.
-
-Then there is the town never seen before. With yes-or-no columns it is a row of zeros, and that has to be decided before it turns up.
+- Replace it with the mean of the answers in that town. It is powerful and dangerous: in a town with a single case, that mean is the answer. It must be worked out on the training data only, in groups: for each group of rows, with the answers of the other groups. Leaving out only the row being prepared is not enough: the number left gives its answer away.
 
 </Deepen>
 
@@ -194,7 +191,7 @@ Move the price of the last ticket. At 5123.3 it is the same price with the point
 <Exercise id="crushed" kind="goal" demo="scale" goal="crushed">
 Crush the middle half of the tickets into less than a hundredth of the min-max scale.
 
-  <p slot="explain">The typing mistake is enough: eleven correct tickets end up between 0 and 0.016, and the middle half takes up 0.005. To a distance they have all become the same. One wrong value has wiped out a column.</p>
+  <p slot="explain">The typing mistake is enough: eleven correct tickets end up between 0 and 0.016, and the middle half takes up 0.005. One wrong value has wiped out a column.</p>
 </Exercise>
 
 The mean and the standard deviation hold out little better, because they too feel every value. What holds out are the <Term id="quartile">quartiles</Term>. In an ordered queue the first quartile has a quarter of the values below it, the third has three quarters; the one in the middle is the median.
@@ -213,7 +210,7 @@ The mean and the standard deviation hold out little better, because they too fee
   <math display="block"><mrow data-symbol="robust-new"><msup><mi>x</mi><mo>′</mo></msup></mrow><mo>=</mo><mfrac><mrow><mi data-symbol="robust-value">x</mi><mo>−</mo><msub data-symbol="middle"><mi>Q</mi><mn>2</mn></msub></mrow><mrow><msub data-symbol="high"><mi>Q</mi><mn>3</mn></msub><mo>−</mo><msub data-symbol="low"><mi>Q</mi><mn>1</mn></msub></mrow></mfrac></math>
 </Formula>
 
-On this scale the middle half is always 1 wide, whatever the last ticket does. The outlier, though, stays very far away: it has not disappeared, it has only stopped moving the others. If it is a mistake it must be corrected, and no scale does that for you.
+On this scale the middle half is always 1 wide, whatever the last ticket does. The outlier, though, stays very far away: if it is a mistake it must be corrected, and no scale does that for you.
 
 Not every method needs a scale.
 
@@ -245,7 +242,7 @@ The function `learn` reads a column and gets three numbers out of it. In the cod
 
 <CodePanel demo="codice" title="Learning three numbers" source={model} region="learn" />
 
-The function `apply` uses them. It works out no median and no mean: it is given the three numbers ready made.
+The function `apply` uses them.
 
 <CodePanel demo="codice" title="Using them" source={model} region="apply" symbols={{ center: "center", spread: "spread" }} />
 
@@ -269,20 +266,20 @@ Go forward: first the three numbers, then the rows one at a time. Then learn on 
 <Exercise id="moved" kind="goal" demo="codice" goal="moved">
 Make the learnt median change without touching the ages to learn from.
 
-  <p slot="explain">You can only do it by learning on all the rows: the median goes from 30 to 34 because the new seventy-year-old has come into the calculation. Learning on the training rows, the new age can be anything: the three numbers stay put.</p>
+  <p slot="explain">You can only do it by learning on all the rows: the median goes from 30 to 34 because the new seventy-year-old has come into the calculation.</p>
 </Exercise>
 
-For words there is a third function, which makes the yes-or-no columns. The list of possible values, `values`, is learnt on the training data too.
+For words there is a third function, which makes the yes-or-no columns. The list of possible values, `values`, is learnt on the training data too. `value === word ? 1 : 0` means: 1 if they are the same, otherwise 0.
 
 <CodePanel demo="codice" title="A column for each value" source={model} region="oneHot" />
 
-All these steps, plus the model, are tied together in a single object: the <Term id="pipeline">pipeline</Term>. It learns as a whole, on the data you give it, and then answers. As long as every step is in there, you cannot forget it on new data, nor learn it in the wrong place: in <Concept id="validazione-incrociata">cross-validation</Concept> the whole chain starts again from scratch at every round.
+All these steps, plus the model, are tied together in a single object: the <Term id="pipeline">pipeline</Term>. As long as every step is in there, and you give it the training data only, you cannot forget it on new data, nor learn it in the wrong place: in <Concept id="validazione-incrociata">cross-validation</Concept> the whole chain starts again from scratch at every round.
 
 ## Is it worth it?
 
 Back to the six passengers of the beginning, with the ages filled by the group’s median, the words in yes-or-no columns and a common scale, learnt on the whole list. There is nothing to predict here, so it is allowed. Now the nearest to A is F, at a distance of 0.51, while B is at 2.91. D and E are in the same place, but look how: we wrote E’s age ourselves, and it happens to be 22.
 
-It looks better. To know, you need a task: predicting who survived. Twenty times, 1000 passengers are drawn to learn from and 309 are left for the test. Whoever always answers “died” is wrong about 118 times on average. In the running there are KNN with 15 neighbours and a tree with 4 questions in a row.
+It looks better. To know, you need a task: predicting who survived. Twenty times, 1000 passengers are drawn to learn from and 309 are left for the test. Whoever always answers “died” is wrong about 118 times on average. In the running there are KNN with 15 neighbours and a tree with 4 questions in a row. KNN answers as most of the nearest cases do; the tree asks one question at a time.
 
 <Demo id="catena" title="Build the chain" manual>
 Each mark is a draw, the line is the mean. At the top, the table at the start: only the columns of numbers, with the gaps filled by the median. Below, the chain you choose. Change one piece at a time.
@@ -291,20 +288,20 @@ Each mark is a draw, the line is the mean. At the top, the table at the start: o
 <Exercise id="good" kind="goal" demo="catena" goal="good">
 With KNN, bring the errors under 65 on average.
 
-  <p slot="explain">You need both the sex and port, and a scale. The words alone bring them down only a little: 1 or 0 disappears next to tens of pounds. With the mean and the standard deviation you get to about 62; min-max stays just under 65, the quartiles do not.</p>
+  <p slot="explain">You need both the sex and port, and a scale. The words alone bring them down only a little: 1 or 0 disappears next to tens of pounds. With the mean and the standard deviation you get to about 62; min-max stays just under 65, the quartiles do not. Between the first two the difference is small, and with another number of neighbours it can turn round. Quartiles stand up to an outlier, but here they are the worst of the three: which one to use has to be tried.</p>
 </Exercise>
 
 Here is the KNN chain, one piece at a time.
 
-| Step | Mean errors on the 309 of the test | Compared with the row above |
+| Step | Mean errors on the 309 of the test | Comparison |
 | --- | --- | --- |
 | Numbers only, gaps with the median | 97.1 | |
-| Plus sex and port, yes or no | 92.45 | fewer errors in 16 draws, more in 2 |
-| Plus the scale with mean and deviation | 62.05 | fewer errors in 20 draws out of 20 |
-| Group’s median | 61.55 | fewer in 10, more in 9 |
-| Median and “missing” | 61.5 | fewer in 9, more in 10 |
+| Plus sex and port, yes or no | 92.45 | fewer errors in 16 draws, more in 2 (against the row above) |
+| Plus the scale with mean and deviation | 62.05 | fewer errors in 20 draws out of 20 (against the row above) |
+| Group’s median | 61.55 | fewer in 10, more in 9 (against the median) |
+| Median and “missing” | 61.5 | fewer in 10, more in 5 (against the median) |
 
-The scale is worth some thirty errors. Here the finer ways of filling in cannot be told apart from the plain median. And the port written as 1, 2, 3 makes 61.3 errors against 62.05 for the three columns: the made-up order, on these data, did no harm. That does not mean it is right, and with other data it may go differently: to know, you have to try.
+The scale is worth some thirty errors. Here the finer ways of filling in cannot be told apart from the plain median. And the port written as 1, 2, 3 makes 61.3 errors against 62.05 for the three columns: the made-up order, on these data, did no harm. With other data it may go differently.
 
 We tried many chains on the same draws. So the best one looks a little better than it is: for an honest number you need data never used for choosing.
 
@@ -329,7 +326,7 @@ And learning in the wrong place? We ran the chain with the group’s median agai
 | On all 1309 | 61.4 | 61.95 |
 | On all, with the median of those with the same class and the same fate | 58 | 57.85 |
 
-With 1309 rows a median hardly moves, and the second way changes little or nothing. It is still a mistake: you used data you would not have, and you could not know beforehand that it would turn out well. The third way is a hidden disaster. The age written in the gap depends on the answer, and the model reads it.
+With 1309 rows a median hardly moves, and the second way changes little or nothing. It is still a mistake: you used data you would not have. The third way is a worse mistake, and a hidden one. The age written in the gap depends on the answer, and the model reads it.
 
 <Exercise
   id="answer" kind="choice"
@@ -353,27 +350,26 @@ The third way makes the fewest errors of all. What do you do with it?
 | Assumptions | A gap can be guessed from the other rows, and new data are like the training data |
 | Goal | None of its own: what counts is the error of the model that comes after |
 | Time | One reading of the whole table: <Concept id="notazione-o">O(rows × columns)</Concept>. With 1309 rows and 7 columns that is 9163 cells. For median and quartiles, if the values are put in order: O(rows × log rows) for each column. They can also be found without sorting everything |
-| Memory | A few numbers for each column. But the table gets wider: with the port in three columns it goes from 7 to 9, that is 1309 × 9 = 11,781 numbers, 94 kB at 8 bytes each |
+| Memory | A few numbers for each column. Finding the median usually means keeping the column in memory. But the table gets wider: with the port in three columns it goes from 7 to 9, that is 1309 × 9 = 11,781 numbers, 94 kB at 8 bytes each |
 | Guarantees | Mean, median and scale do not use the answer. If the gaps are there by chance, those left give a mean that is right on average |
 | Hyperparameters | How to fill in, which scale, when a category is rare: chosen with validation, like those of the model |
 
 <Fragment slot="for">
 
 - It makes methods work that would otherwise stop, or look at a single column: here it saves KNN one error in three.
-- It is cheap: the table is read a few times, while many models read it again all through their training.
-- It can be read and discussed: every number learnt is a median, a mean, a list of values.
+- It is cheap: the table is read only a few times.
 
 </Fragment>
 <Fragment slot="against">
 
 - Every gap filled in is a guess. Afterwards, in the table, it can no longer be told from a real value, unless you add the indicator.
 - Filling in with the mean always narrows the column: here the standard deviation of the ages goes from 14.4 to 12.9 years.
-- Categories with many values make the columns explode: a million rows with 10,000 towns are 80 GB. Writing down only the 1s, in what is called a sparse table, takes 16 MB: for each row 8 bytes for the 1, 4 to say which column it is in and 4 for the row.
+- Categories with many values make the columns explode: a million rows with 10,000 towns are 80 GB. Writing down only the 1s, in what is called a sparse table, takes 16 MB.
 
 </Fragment>
 <Fragment slot="fails">
 
-- The gaps depend on the missing value: what is filled in is off, and the data do not say so. Ask how they were collected, and see how much the result changes under different guesses.
+- The gaps depend on the missing value: what is filled in is off, and the data do not say so. See how much the result changes under different guesses.
 - A huge value by mistake: min-max crushes all the others. Correct the mistake, or use median and quartiles.
 - A category never seen turns up: the chain stops, or the row is left with zeros only. Decide beforehand, and count how often it happens.
 - The numbers are learnt on the test data too: the verdict may become too optimistic. Put everything in the pipeline, and work nothing out before splitting.
@@ -393,13 +389,11 @@ Here “missing at random” is given its definition. It holds even when the gap
 
 <Library name="Little and Rubin, Statistical Analysis with Missing Data" url="https://doi.org/10.1002/9781119482260" kind="founding" task="The reference book on missing data. Third edition, 2019.">
 
-For those who must estimate and not only predict: it explains how to allow for the uncertainty of the values filled in.
-
 </Library>
 
 <Library name="pandas" url="https://pandas.pydata.org/docs/user_guide/missing_data.html" kind="today" status="active" version="3.1" task="Reading a table and counting its gaps.">
 
-`isna().sum()` says how many there are, column by column. It is the first line to write in front of a new table.
+`isna().sum()` says how many there are, column by column.
 
 </Library>
 
@@ -450,21 +444,21 @@ new = pd.DataFrame([[3, None, 0, 0, 7.75, "female", "Napoli"]], columns=x.column
 print(ready.fit(x, y).predict(new))   # [1]
 ```
 
-The code does not run in this page. We ran it on 25 December 2026 with scikit-learn 1.10.0, pandas 3.1.2 and Python 3.13. The numbers are accuracies, on other splits of the data: they tell the same story as our errors.
+The code does not run in this page. We ran it on 25 December 2026 with scikit-learn 1.10.0, pandas 3.1.2 and Python 3.13. The numbers are accuracies, on other splits of the data.
 
 The source of the data, in the words it asks to be quoted: Data obtained from hbiostat.org/data courtesy of the Vanderbilt University Department of Biostatistics.
 
 ### Where it is really used
 
-In drug trials the patients who stop turning up leave gaps, and sometimes they stop precisely because they are getting worse. The European Medicines Agency has a guideline on how to treat them and declare them in a request for authorisation.
+In drug trials the patients who stop turning up leave gaps, and sometimes they stop because the treatment is failing, or because they are already well: so says the European Medicines Agency’s guideline on how to handle these gaps and declare them in a request for authorisation.
 
-In research, in 2023 Kapoor and Narayanan gathered the cases of data leakage found in 17 fields, affecting 294 papers. Filling in the gaps on all the data, test included, is one of the types on their list.
+In research, in 2023 Kapoor and Narayanan gathered the cases of data leakage found in 17 fields, affecting 294 papers. Filling in the gaps on all the data, test included, is an example of one of the types on their list.
 
 <Deepen title="Trees that accept gaps">
 
 Some trees do not need any filling in. At each question they try sending those with the gap to one side and to the other, and keep the side that separates better. XGBoost does it, and so does scikit-learn’s `HistGradientBoostingClassifier`: two versions of <Concept id="gradient-boosting">gradient boosting</Concept>.
 
-It is what `trees` does in the code above: it takes the gaps and the words as they are, and reaches the same accuracy as the chain. The reason for the gaps matters to it too: if in future values go missing for other reasons, the way it has learnt may be wrong.
+It is what `trees` does in the code above: it takes the gaps and the words as they are, and reaches the same accuracy as the chain. If in future values go missing for other reasons, the way it has learnt may be wrong.
 
 </Deepen>
 
@@ -472,7 +466,7 @@ It is what `trees` does in the code above: it takes the gaps and the words as th
 
 If you must estimate a number, and say how uncertain it is, a single value for each gap is not enough: it pretends to know. Multiple imputation, proposed by Rubin, fills in the table many times, each time with different values, drawn from the plausible ones.
 
-The calculation is done on each of the tables. The mean of the results is the estimate, and how much they differ says how much uncertainty comes from the gaps. If the tables give very different results, the gaps weigh heavily on that number.
+The calculation is done on each of the tables. The mean of the results is the estimate, and how much they differ says how much uncertainty comes from the gaps.
 
 </Deepen>
 
@@ -480,13 +474,6 @@ The calculation is done on each of the tables. The mean of the results is the es
 
 ## Where it comes from, where it leads
 
-In <LessonTitle id="valutare-un-modello" /> the rule was not to touch the test data. Here you have applied it to numbers that looked harmless, such as a median. In <LessonTitle id="knn" /> you saw a wrong scale change the neighbours.
-
-| Problem | First remedy | What to check |
-| --- | --- | --- |
-| A gap | Median, and a “missing” column | Why it is missing |
-| A word | A yes-or-no column for each value | Whether there is a real order |
-| Different scales | Mean and standard deviation | Whether there is an outlier |
-| New data | A pipeline | Where it learnt its numbers |
+In <LessonTitle id="valutare-un-modello" /> the rule was not to touch the test data. Here you have applied it to numbers that looked harmless, such as a median. In <LessonTitle id="knn" /> you will see a wrong scale change the neighbours.
 
 A table in order can still tell a false story: the rows that are not there, a column that already knows the answer. The next lesson deals with that, <LessonTitle id="dati-che-ingannano" />.

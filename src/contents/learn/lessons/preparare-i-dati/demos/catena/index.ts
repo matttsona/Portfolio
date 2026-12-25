@@ -21,11 +21,11 @@ export default defineDemo({
   text: {
     it: {
       method: "Metodo", knn: "KNN", tree: "Albero", gaps: "Età mancanti", median: "Mediana", group: "Del gruppo", flag: "Più «mancava»", words: "Sesso e porto", out: "Fuori", order: "Numeri", hot: "Sì o no", scale: "Scala", none: "Nessuna", minmax: "Min-max", standard: "Media", quartiles: "Quartili",
-      x: "errori sui {out} della prova", first: "tabella di partenza", yours: "la tua catena", same: "La tabella di partenza: {mean} errori su {out}, in media su 20 sorteggi, da {least} a {most}.", say: "La tua catena: {mean} errori su {out}, in media. Rispetto alla partenza ({start}) ne fa meno in {fewer} sorteggi su 20, di più in {more}.",
+      x: "errori sui {out} della prova", first: "tabella di partenza", yours: "la tua catena", same: "La tabella di partenza: {mean} errori su {out}, in media su 20 sorteggi, da {least} a {most}.", say: "La tua catena: {mean} errori su {out}, in media. Rispetto alla partenza ({start}) ne fa meno in {fewer} {draws} su 20, di più in {more}.", draw: "sorteggio", draws: "sorteggi",
     },
     en: {
       method: "Method", knn: "KNN", tree: "Tree", gaps: "Missing ages", median: "Median", group: "Of the group", flag: "Plus “missing”", words: "Sex and port", out: "Out", order: "Numbers", hot: "Yes or no", scale: "Scale", none: "None", minmax: "Min-max", standard: "Mean", quartiles: "Quartiles",
-      x: "errors on the {out} of the test", first: "table at the start", yours: "your chain", same: "The table at the start: {mean} errors out of {out}, on average over 20 draws, from {least} to {most}.", say: "Your chain: {mean} errors out of {out}, on average. Against the start ({start}) it makes fewer in {fewer} draws out of 20, more in {more}.",
+      x: "errors on the {out} of the test", first: "table at the start", yours: "your chain", same: "The table at the start: {mean} errors out of {out}, on average over 20 draws, from {least} to {most}.", say: "Your chain: {mean} errors out of {out}, on average. Against the start ({start}) it makes fewer in {fewer} {draws} out of 20, more in {more}.", draw: "draw", draws: "draws",
     },
   },
   mount(root, context) {
@@ -39,8 +39,9 @@ export default defineDemo({
         const rows = [{ all: before(store.get()), name: "first", shape: "ring" }, { all: now(store.get()), name: "yours", shape: "disc" }] as const;
         rows.forEach(({ all, name, shape }, i) => {
           const base = 1.08 - i, center = average(all), up = pile(all, 1);
-          plot.points(all.map((x, k) => ({ x, y: base + 0.09 + 0.13 * up[k] })), { shape, size: 6, packed: true });
+          // (The mean first: no draw is hidden behind it.)
           plot.line([{ x: center, y: base }, { x: center, y: base + 0.62 }]);
+          plot.points(all.map((x, k) => ({ x, y: base + 0.09 + 0.13 * up[k] })), { shape, size: 6, packed: true });
           plot.text(t(name), { x: center > 80 ? 45 : 115, y: base + 0.72 }, { align: center > 80 ? "left" : "right", dy: 4 });
         });
       },
@@ -64,7 +65,7 @@ export default defineDemo({
     const state = store.get(), all = now(state), start = before(state);
     if (all === start) return t("same", { mean: number(average(all), 1), out: OUT, least: Math.min(...all), most: Math.max(...all) });
     const { fewer, more } = duel(all, start);
-    return t("say", { mean: number(average(all), 1), out: OUT, start: number(average(start), 1), fewer, more });
+    return t("say", { mean: number(average(all), 1), out: OUT, start: number(average(start), 1), fewer, draws: t(fewer === 1 ? "draw" : "draws"), more });
   },
   goals: {
     good: (state) => state.method === "knn" && average(now(state)) < 65,

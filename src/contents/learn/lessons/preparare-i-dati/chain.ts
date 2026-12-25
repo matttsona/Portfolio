@@ -44,7 +44,7 @@ export function prepare(training: readonly Passenger[], rest: readonly Passenger
 }
 
 /** The errors on the 309 left out, for a draw. */
-export function errorsOf(draw: number, method: Method, recipe: Recipe, from?: From): number {
+export function errorsOf(draw: number, method: Method, recipe: Recipe, from?: From, neighbours = NEIGHBOURS): number {
   const people = shuffled(ALL, draw), training = people.slice(0, LEARNING), rest = people.slice(LEARNING);
   const [rows, others] = prepare(training, rest, recipe, from);
   if (method === "tree") {
@@ -58,7 +58,7 @@ export function errorsOf(draw: number, method: Method, recipe: Recipe, from?: Fr
       return { sum, j };
     });
     // (At the same distance, the one that comes first in the list.)
-    const votes = far.sort((a, b) => a.sum - b.sum || a.j - b.j).slice(0, NEIGHBOURS).filter(({ j }) => training[j].survived).length;
-    return Number(2 * votes > NEIGHBOURS) !== rest[i].survived;
+    const votes = far.sort((a, b) => a.sum - b.sum || a.j - b.j).slice(0, neighbours).filter(({ j }) => training[j].survived).length;
+    return Number(2 * votes > neighbours) !== rest[i].survived;
   }).length;
 }
