@@ -195,6 +195,26 @@ test("the other exercises, wrong and right", async ({ page }) => {
   }
 });
 
+test("on a phone the drawing, the controls and the sentence fit in the screen together", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const fits = async (demo: Locator, name: string) => {
+    const tall = await demo.evaluate((el) => {
+      const say = el.querySelector("[data-demo-say]")!, words = document.createRange();
+      words.selectNodeContents(say);
+      return Math.round(words.getBoundingClientRect().bottom - el.querySelector("[data-demo-stage]")!.getBoundingClientRect().top + (el.querySelector<HTMLElement>("[data-step-bar]")?.offsetHeight ?? 0));
+    });
+    expect(tall, name).toBeLessThanOrEqual(612);
+  };
+  for (const name of DEMOS) await fits(await ready(page, name), name);
+  // With their second slider.
+  for (const [name, way] of [["desideri", "Nel costo"], ["malato", "Evolvi"]]) {
+    const demo = await ready(page, name);
+    await pick(demo, way);
+    await expect(say(demo)).not.toHaveText("Sto cercando.");
+    await fits(demo, `${name}, ${way}`);
+  }
+});
+
 test("both languages, nothing cut at 320 px, and no accessibility faults", async ({ page }) => {
   test.slow();
   await page.setViewportSize({ width: 320, height: 640 });
