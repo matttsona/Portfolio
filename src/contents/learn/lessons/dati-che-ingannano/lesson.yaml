@@ -1,14 +1,33 @@
 title:
   it: "Dati che ingannano: campioni distorti e fuga di dati"
   en: "Data that mislead: biased samples and data leakage"
+short:
+  it: Dati che ingannano
+  en: Data that mislead
 summary:
   it: "Un modello può sembrare perfetto perché i dati raccontano una storia sbagliata. Come accorgersene prima degli altri."
   en: "A model can look perfect because the data tell the wrong story. How to notice before others do."
-status: planned
+status: draft
+version: 1
+minutes: 40
 explains:
   - distorsione-di-selezione
   - distorsione-del-sopravvissuto
   - paradosso-di-simpson
+terms:
+  campione:
+    name:
+      it: Campione
+      en: Sample
+    definition:
+      it: "La parte che si guarda per dire qualcosa di tutti: le persone chiamate da un sondaggio, le righe di una tabella."
+      en: "The part one looks at to say something about everyone: the people called by a poll, the rows of a table."
 needs:
   - valutare-un-modello
   - probabilita-e-bayes
+sources:
+  - title: "titanic3, Vanderbilt Biostatistics Datasets (Thomas Cason, Frank E. Harrell Jr.)"
+    url: https://hbiostat.org/data/
+    kind: dataset
+    checked: 2026-12-25
+checked: 2026-12-25
