@@ -351,10 +351,10 @@ The second estimate is never lower than the first, and the result shows it. The 
 
 | Entry | Five ways of searching |
 | --- | --- |
-| Assumptions | There is a finite number of places, and for each one you know which roads leave it. For Dijkstra and A\* no length is negative. For A\* the estimate does not exaggerate |
+| Assumptions | There is a finite number of places, and for each one you know which roads leave it. For Dijkstra and A\* no length is negative. For A\* the estimate does not exaggerate, and in our code it is consistent too |
 | Goal | A road from the start to the goal. Depending on the method, any road, the one with the fewest stretches, or the shortest |
 | Time, depth first and breadth first | Each place is taken once at most, and the roads that leave it are looked at: <Concept id="notazione-o">O(places + roads)</Concept>. A map twice as big means twice the work. In Lucca, breadth first, 337 crossings and 958 ways out |
-| Time, Dijkstra | The list has to be kept in order as well. If the program finds the right spot without going through all of it, O((places + roads) × logarithm of the places). Our code does go through it: with 32 places in the list at most, as in Lucca, that is fine; with millions it is not |
+| Time, Dijkstra | The list has to be kept in order as well. If the program finds the right spot without going through all of it, O((places + roads) × <Concept id="logaritmo">logarithm</Concept> of the places), and the logarithm of 472 is about 9. Our code does go through it: with 32 places in the list at most, as in Lucca, that is fine; with millions it is not |
 | Time, greedy and A\* | At worst the same as Dijkstra, plus one estimate for each place found. A good estimate means looking at far fewer: in Lucca 39 and 212 crossings, instead of 462 |
 | Memory | All the places found, and for each one where it was reached from: O(places), for all five. In Lucca Dijkstra fills almost the whole map, 462 crossings out of 472 |
 | Guarantees | If there is a road, all five find it. The fewest stretches are guaranteed by breadth-first search, the shortest road by Dijkstra and A\* |

@@ -351,10 +351,10 @@ La seconda stima non è mai più bassa della prima, e il risultato si vede. I nu
 
 | Voce | Cinque modi di cercare |
 | --- | --- |
-| Ipotesi | I posti sono in numero finito, e di ognuno si sa quali strade ne escono. Per Dijkstra e A\* nessuna lunghezza è negativa. Per A\* la stima non esagera |
+| Ipotesi | I posti sono in numero finito, e di ognuno si sa quali strade ne escono. Per Dijkstra e A\* nessuna lunghezza è negativa. Per A\* la stima non esagera, e nel nostro codice è anche coerente |
 | Obiettivo | Una strada dalla partenza all’arrivo. Secondo il metodo, una qualunque, quella con meno tratti o la più corta |
 | Tempo, in profondità e in ampiezza | Ogni posto si prende al massimo una volta, e si guardano le strade che ne escono: <Concept id="notazione-o">O(posti + strade)</Concept>. Con una mappa doppia, il doppio del lavoro. A Lucca, in ampiezza, 337 incroci e 958 uscite |
-| Tempo, Dijkstra | In più la lista va tenuta in ordine. Se il programma trova il punto giusto senza scorrerla, O((posti + strade) × logaritmo dei posti). Il nostro codice la scorre: con al massimo 32 posti in lista, come a Lucca, va bene; con milioni no |
+| Tempo, Dijkstra | In più la lista va tenuta in ordine. Se il programma trova il punto giusto senza scorrerla, O((posti + strade) × <Concept id="logaritmo">logaritmo</Concept> dei posti), e il logaritmo di 472 è circa 9. Il nostro codice la scorre: con al massimo 32 posti in lista, come a Lucca, va bene; con milioni no |
 | Tempo, <En>greedy</En> e A\* | Nel caso peggiore come Dijkstra, più una stima per ogni posto trovato. Una stima buona ne fa guardare molti meno: a Lucca 39 e 212 incroci, invece di 462 |
 | Memoria | Tutti i posti trovati, e per ognuno da dove ci si arriva: O(posti), per tutti e cinque. Con Dijkstra a Lucca si riempie quasi tutta la mappa, 462 incroci su 472 |
 | Garanzie | Se una strada c’è, la trovano tutti e cinque. Il minor numero di tratti lo garantisce la ricerca in ampiezza, la strada più corta Dijkstra e A\* |

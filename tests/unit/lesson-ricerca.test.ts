@@ -195,6 +195,7 @@ test("the texts: costs and limits", () => {
   // Each stretch is looked at from its two ends, once each at most.
   assert.ok(METHODS.every((method) => across(method).ways <= 2 * STREETS.length));
   assert.ok(hasty.length <= 3 * cost.length);
+  const halvings = Math.log2(CROSSINGS.length).toFixed(0);
 
   // A step that earns something: from A (0) to B (1) for 2, or to C (2) for 3 and then -2. Boost's documentation, read
   // on 2026-12-24: Dijkstra for weights that are not negative, Bellman and Ford's algorithm for the others.
@@ -204,9 +205,9 @@ test("the texts: costs and limits", () => {
   assert.deepEqual([find("astar", { weight: 3 }).length, find("astar").length], [25, 17]);
 
   said(
-    [`in ampiezza, ${breadth.looked} incroci e ${breadth.ways} uscite`, `con al massimo ${cost.widest} posti in lista`, `a Lucca ${greedy.looked} e ${astar.looked} incroci, invece di ${cost.looked}`, `${cost.looked} incroci su ${CROSSINGS.length}`, `a Lucca sono ${hasty.length} metri invece di ${cost.length}, ma bastano ${hasty.looked} incroci`,
+    [`in ampiezza, ${breadth.looked} incroci e ${breadth.ways} uscite`, `con al massimo ${cost.widest} posti in lista`, `a Lucca ${greedy.looked} e ${astar.looked} incroci, invece di ${cost.looked}`, `il logaritmo di ${CROSSINGS.length} è circa ${halvings}`, `${cost.looked} incroci su ${CROSSINGS.length}`, `a Lucca sono ${hasty.length} metri invece di ${cost.length}, ma bastano ${hasty.looked} incroci`,
       `${breadth.length} metri invece di ${cost.length}`, "dopo 25 km invece di 17"],
-    [`breadth first, ${breadth.looked} crossings and ${breadth.ways} ways out`, `with ${cost.widest} places in the list at most`, `in Lucca ${greedy.looked} and ${astar.looked} crossings, instead of ${cost.looked}`, `${cost.looked} crossings out of ${CROSSINGS.length}`, `in Lucca it is ${hasty.length} metres instead of ${cost.length}, but ${hasty.looked} crossings are enough`,
+    [`breadth first, ${breadth.looked} crossings and ${breadth.ways} ways out`, `with ${cost.widest} places in the list at most`, `in Lucca ${greedy.looked} and ${astar.looked} crossings, instead of ${cost.looked}`, `the logarithm of ${CROSSINGS.length} is about ${halvings}`, `${cost.looked} crossings out of ${CROSSINGS.length}`, `in Lucca it is ${hasty.length} metres instead of ${cost.length}, but ${hasty.looked} crossings are enough`,
       `${breadth.length} metres instead of ${cost.length}`, "after 25 km instead of 17"],
   );
 });
