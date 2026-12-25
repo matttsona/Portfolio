@@ -40,6 +40,9 @@ intro:
         che-cos-e-un-modello:
           it: "Distinguere due specie di pinguini con una sola misura. Prima scegli tu il numero, poi lo trova il calcolo."
           en: "Telling two species of penguins apart with a single measure. First you choose the number, then the calculation finds it."
+        preparare-i-dati:
+          it: "Una tabella vera ha buchi, parole e scale diverse. Trasformarla in numeri che un modello può usare, senza inventare niente."
+          en: "A real table has gaps, words and different scales. Turning it into numbers a model can use, without making anything up."
     - title: { it: "Quanto ci si può fidare?", en: "How far can you trust it?" }
       text:
         it: "Un modello si giudica su dati che non ha mai visto, e guardando anche come sbaglia."

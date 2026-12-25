@@ -1,15 +1,89 @@
 title:
   it: "Preparare i dati: scale, categorie, valori mancanti"
   en: "Preparing data: scales, categories, missing values"
+short:
+  it: Preparare i dati
+  en: Preparing data
 summary:
   it: "Una tabella vera ha buchi, parole e misure su scale diverse. Come metterla in ordine senza inventare niente."
   en: "A real table has gaps, words and measures on different scales. How to put it in order without making anything up."
-status: planned
+status: published
+version: 1
+minutes: 40
 explains:
   - valore-mancante
   - imputazione
   - one-hot
   - pipeline
+terms:
+  mcar:
+    name: { it: Manca a caso, en: Missing by chance }
+    definition:
+      it: "Un buco capitato a chiunque con la stessa probabilità. Chi resta è un campione più piccolo ma onesto. In inglese MCAR, «missing completely at random»."
+      en: "A gap that happened to everyone with the same probability. Those left are a smaller but fair sample. Its usual name is MCAR, “missing completely at random”."
+  mar:
+    name: { it: Manca secondo la tabella, en: Missing by the table }
+    definition:
+      it: "Un buco che dipende solo da altre colonne, che si conoscono: con quelle si può rimediare. In inglese MAR, «missing at random»."
+      en: "A gap that depends only on other columns, which are known: with those it can be put right. Its usual name is MAR, “missing at random”."
+  mnar:
+    name: { it: Manca secondo il valore, en: Missing by the value }
+    definition:
+      it: "Un buco che dipende proprio dal valore che non c’è. Dai soli dati non si può scoprire. In inglese MNAR, «missing not at random»."
+      en: "A gap that depends on the very value that is not there. The data alone cannot reveal it. Its usual name is MNAR, “missing not at random”."
+  indicatore:
+    name: { it: Colonna indicatore, en: Indicator column }
+    definition:
+      it: "Una colonna in più che vale 1 dove il valore mancava e 0 dove c’era. Conserva il fatto che è stato riempito."
+      en: "An extra column that is 1 where the value was missing and 0 where it was there. It keeps the fact that it was filled in."
+  minimo-massimo:
+    name: { it: Scala minimo-massimo, en: Min-max scaling }
+    definition:
+      it: "Riscrivere una colonna in modo che il valore più piccolo sia 0 e il più grande 1. Un solo valore enorme schiaccia tutti gli altri."
+      en: "Rewriting a column so that its smallest value is 0 and its largest is 1. A single huge value crushes all the others."
+  quartile:
+    name: { it: Quartile, en: Quartile }
+    definition:
+      it: "Uno dei tre valori che dividono una fila ordinata in quattro parti uguali. Quello di mezzo è la mediana."
+      en: "One of the three values that divide an ordered queue into four equal parts. The one in the middle is the median."
 needs:
   - valutare-un-modello
   - distribuzioni
+sources:
+  - title: "titanic3, Vanderbilt Biostatistics Datasets (Thomas Cason, Frank E. Harrell Jr.)"
+    url: https://hbiostat.org/data/
+    kind: dataset
+    checked: 2026-12-25
+  - title: "Inference and Missing Data (Rubin, 1976)"
+    url: https://doi.org/10.1093/biomet/63.3.581
+    kind: paper
+    checked: 2026-12-25
+  - title: "Statistical Analysis with Missing Data, Third Edition (Little, Rubin, 2019)"
+    url: https://doi.org/10.1002/9781119482260
+    kind: book
+    checked: 2026-12-25
+  - title: "Multiple Imputation for Nonresponse in Surveys (Rubin, 1987)"
+    url: https://doi.org/10.1002/9780470316696
+    kind: book
+    checked: 2026-12-25
+  - title: "Leakage and the reproducibility crisis in machine-learning-based science (Kapoor, Narayanan, 2023)"
+    url: https://doi.org/10.1016/j.patter.2023.100804
+    kind: paper
+    checked: 2026-12-25
+  - title: "Common pitfalls and recommended practices (scikit-learn)"
+    url: https://scikit-learn.org/stable/common_pitfalls.html
+    kind: docs
+    checked: 2026-12-25
+  - title: "HistGradientBoostingClassifier (scikit-learn)"
+    url: https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.HistGradientBoostingClassifier.html
+    kind: docs
+    checked: 2026-12-25
+  - title: "XGBoost, frequently asked questions: missing values"
+    url: https://xgboost.readthedocs.io/en/stable/faq.html
+    kind: docs
+    checked: 2026-12-25
+  - title: "Missing data in confirmatory clinical trials (European Medicines Agency)"
+    url: https://www.ema.europa.eu/en/missing-data-confirmatory-clinical-trials-scientific-guideline
+    kind: docs
+    checked: 2026-12-25
+checked: 2026-12-25
