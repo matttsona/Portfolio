@@ -23,7 +23,7 @@ for (let column = 0; column < COLUMNS; column++) {
   }
 }
 const THROUGH = Array.from({ length: COLUMNS * ROWS }, (_, cell) => FOURS.filter((four) => four.includes(cell)));
-const CENTRE = Array.from({ length: ROWS }, (_, row) => cellAt(3, row));
+export const CENTRE = Array.from({ length: ROWS }, (_, row) => cellAt(3, row));
 /** The middle columns are looked at first: more fours pass through them, and good moves found early cut more. */
 export const ORDER = [3, 2, 4, 1, 5, 0, 6];
 
@@ -82,7 +82,7 @@ export function search(grid: Grid, turn: number, depth: number, weights: Weights
 // #endregion
 
 /** What a disc on this cell is worth, looking `depth` moves ahead, this one included. */
-function valueOf(grid: Grid, cell: number, turn: number, depth: number, weights: Weights, alpha?: number, beta?: number): number {
+export function valueOf(grid: Grid, cell: number, turn: number, depth: number, weights: Weights, alpha?: number, beta?: number): number {
   grid[cell] = turn;
   count.looked++;
   const value = fourOf(grid, cell) ? turn * (WIN + depth) : search(grid, -turn, depth - 1, weights, alpha, beta);
@@ -90,10 +90,24 @@ function valueOf(grid: Grid, cell: number, turn: number, depth: number, weights:
   return value;
 }
 
-/** The value of every column for whoever moves; nothing where the column is full. */
-export function values(grid: Grid, turn: number, depth: number, weights: Weights): (number | undefined)[] {
-  return Array.from({ length: COLUMNS }, (_, column) => {
+/** The position after some moves, one digit a column, from 1 to 7; the reader's come first. */
+export function gridOf(moves: string): Grid {
+  const grid: Grid = Array(COLUMNS * ROWS).fill(0);
+  [...moves].forEach((digit, i) => (grid[landing(grid, +digit - 1)] = i % 2 ? -1 : 1));
+  return grid;
+}
+/** The best column for whoever moves, by the values given; among equals the one nearest the middle. Null: it is full. */
+export const pick = (values: readonly (number | null)[], turn: number) =>
+  ORDER.filter((column) => values[column] !== null).reduce((best, column) => (turn * values[column]! > turn * values[best]! ? column : best));
+/** The value of each column, one at a time in the order they are looked at: a page can breathe between two. */
+export function* columnValues(grid: Grid, turn: number, depth: number, weights: Weights): Generator<{ column: number; value: number | null }> {
+  for (const column of ORDER) {
     const cell = landing(grid, column);
-    return cell < 0 ? undefined : valueOf(grid, cell, turn, depth, weights);
-  });
+    yield { column, value: cell < 0 ? null : valueOf(grid, cell, turn, depth, weights) };
+  }
+}
+export function valuesOf(grid: Grid, turn: number, depth: number, weights: Weights): (number | null)[] {
+  const values: (number | null)[] = Array(COLUMNS).fill(null);
+  for (const { column, value } of columnValues(grid, turn, depth, weights)) values[column] = value;
+  return values;
 }

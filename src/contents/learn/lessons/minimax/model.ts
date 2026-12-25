@@ -20,7 +20,7 @@ export const isOver = (board: Board) => winner(board) !== 0 || !board.includes(0
 export const play = (board: Board, square: number, turn: number): number[] => board.with(square, turn);
 
 // #region position
-export const board = [-1, 1, 0, 1, 0, 1, 0, -1, -1];
+export const board = [1, -1, -1, 0, -1, 1, 0, 1, 0];
 // #endregion
 
 // #region minimax
