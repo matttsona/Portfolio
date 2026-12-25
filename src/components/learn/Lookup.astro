@@ -106,6 +106,14 @@
     .lookup > .tools::-webkit-scrollbar {
       display: none;
     }
+    /* What is left comes last, and takes no room until then: under it there is only where to go. */
+    .lookup > .tools .filters {
+      margin-bottom: 0.5rem;
+    }
+    .lookup > .tools .result {
+      order: 3;
+      min-height: 0;
+    }
     .lookup > .tools details::details-content {
       content-visibility: visible;
     }

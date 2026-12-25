@@ -162,14 +162,15 @@ const lang = (text: Text, locale: "it" | "en") => (locale === "it" && text.it ==
       padding-bottom: 1rem;
     }
   }
-  /* Room for a thumb around each. */
+  /* Room for a thumb around each, and none added inside a long title. */
   @media (max-width: 767.98px), (pointer: coarse) {
     .glossary .where {
       margin-top: 0;
-      line-height: 2.75rem;
     }
     .glossary .where a {
-      padding-block: 0.75rem;
+      display: inline-block;
+      padding-block: 0.6875rem;
+      line-height: 1.4;
     }
   }
   @media (min-width: 768px) {
@@ -178,6 +179,9 @@ const lang = (text: Text, locale: "it" | "en") => (locale === "it" && text.it ==
       grid-template-columns: 13rem minmax(0, 1fr);
       gap: 0 1.5rem;
       padding-block: 0.875rem;
+    }
+    .glossary .word > summary {
+      align-items: start;
     }
     .glossary h3 {
       display: block;
