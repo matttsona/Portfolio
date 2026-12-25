@@ -57,6 +57,14 @@ test("in the texts: the gaps, column by column and group by group", () => {
   );
   const within = (one: number, fate: number) => short(missing(noAge, (person) => person.class === one && person.survived === fate), 1);
   said([`manca a ${within(3, 0)} morti su 100 e a ${within(3, 1)} sopravvissuti`, `in 1ª è ${within(1, 0)} contro ${within(1, 1)}`], [`${within(3, 0)} in 100 of those who died and ${within(3, 1)} in 100`, `in 1st it is ${within(1, 0)} against ${within(1, 1)}`]);
+  // The gap between the two fates, and what is left of it inside each class, weighed by how many the class has.
+  const gap = (one?: number) => {
+    const [died, survived] = [0, 1].map((fate) => missing(noAge, (person) => (!one || person.class === one) && person.survived === fate));
+    return died - survived;
+  };
+  const whole = gap(), inside = [1, 2, 3].reduce((sum, one) => sum + (gap(one) * count((person) => person.class === one)) / 1309, 0);
+  assert.ok(inside < whole / 2);
+  said([`ci sono ${short(whole, 1)} punti`, `ne restano in media ${short(inside, 1)}:`], [`there are ${short(whole, 1)} points`, `${short(inside, 1)} are left on average`]);
   const alive = (known: number) => short(missing(({ survived }) => survived === 1, ({ cabin }) => cabin === known), 1);
   said([`sopravvisse il ${alive(1)}%, fra gli altri il ${alive(0)}%`], [`${alive(1)}% survived, of the others ${alive(0)}%`]);
 });
@@ -141,5 +149,5 @@ test("in the texts: the cost, counted", () => {
   assert.ok(textOf("it").includes("1309 × 9 = 11.781 numeri, 94 kB"));
   // A million rows by 10,000 towns, 8 bytes a cell; sparse: 8 + 4 bytes for each 1, and 4 for each row.
   assert.deepEqual([(1e6 * 1e4 * 8) / 1e9, (1e6 * (8 + 4 + 4)) / 1e6], [80, 16]);
-  said(["sono 80 GB", "circa 16 MB"], ["are 80 GB", "about 16 MB"]);
+  said(["sono 80 GB", "bastano 16 MB"], ["are 80 GB", "takes 16 MB"]);
 });

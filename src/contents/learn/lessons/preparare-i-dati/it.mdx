@@ -54,13 +54,13 @@ La prima domanda non è come riempirli, ma perché ci sono. Guarda chi non ha l�
   id="why" kind="choice"
   options={[
     { id: "death", text: "Che l’età manca perché la persona è morta", why: "In 3ª classe manca a 29,9 morti su 100 e a 27,6 sopravvissuti su 100: quasi lo stesso. Il divario grande è fra le classi." },
-    { id: "class", text: "Che il divario viene in gran parte dalla classe: in 3ª mancano più età, e si moriva di più", right: true },
+    { id: "class", text: "Che il divario viene almeno in parte dalla classe: in 3ª mancano più età, e si moriva di più", right: true },
     { id: "chance", text: "Niente: i buchi capitano a caso", why: "A caso le tre classi avrebbero quote simili. Qui la 3ª ne ha cinque volte la 2ª." },
   ]}
 >
 Fra i morti l’età manca più spesso che fra i sopravvissuti. Che cosa ti fa pensare la tabella?
 
-  <p slot="explain">Se si guarda dentro una classe sola il divario si restringe, soprattutto in 3ª, dove sta la maggior parte dei buchi. Non sparisce del tutto: in 1ª è 16,3 contro 9,5. Prima di dare la colpa a una colonna conviene sempre controllare le altre.</p>
+  <p slot="explain">Fra morti e sopravvissuti ci sono 8,9 punti. Confrontando solo persone della stessa classe ne restano in media 3,8: più di metà del divario era la classe. Il resto non sparisce: in 1ª è 16,3 contro 9,5, e la tabella non dice perché. Prima di dare la colpa a una colonna conviene sempre controllare le altre.</p>
 </Exercise>
 
 I motivi possibili sono di tre tipi, e il rimedio cambia.
@@ -144,7 +144,7 @@ Nelle tre colonne dei porti c’è sempre un solo 1, quindi la loro somma fa 1 i
 
 Aggiungi 10 al peso di ogni porto e togli 10 all’intercetta: tutte le previsioni restano uguali. Il calcolo esatto non sa quale scegliere, e i pesi non si possono più leggere.
 
-Il rimedio è togliere una colonna, per esempio Southampton. Il suo effetto finisce nell’intercetta, e gli altri due pesi dicono quanto cambia rispetto a Southampton. Con la <Concept id="regolarizzazione">regolarizzazione</Concept>, che preferisce i pesi piccoli, la scelta torna a essere una sola. Per KNN e per gli alberi non si toglie niente.
+Il rimedio è togliere una colonna, per esempio Southampton. Il suo effetto finisce nell’intercetta, e gli altri due pesi dicono quanto cambia rispetto a Southampton. Con la <Concept id="regolarizzazione">regolarizzazione</Concept> che fa pagare i quadrati dei pesi, la scelta torna a essere una sola. Per KNN e per gli alberi non si toglie niente.
 
 </Deepen>
 
@@ -205,7 +205,7 @@ La media e la deviazione standard resistono poco meglio, perché sentono anche l
   legend={[
     { symbol: "robust-new", sign: "x′", text: "il valore sulla nuova scala" },
     { symbol: "robust-value", sign: "x", text: "il valore di partenza" },
-    { symbol: "middle", sign: "Q₂", text: "la mediana, cioè il secondo quartile" },
+    { symbol: "middle", sign: "Q₂", text: "la mediana, cioè il secondo quartile. Qui Q sta per quartile, non per il porto" },
     { symbol: "high", sign: "Q₃", text: "il terzo quartile: tre quarti dei valori sono più piccoli" },
     { symbol: "low", sign: "Q₁", text: "il primo quartile: un quarto dei valori è più piccolo" },
   ]}
@@ -220,7 +220,7 @@ Non tutti i metodi hanno bisogno di una scala.
 | Metodo | La scala conta? | Perché |
 | --- | --- | --- |
 | <Concept id="knn">KNN</Concept>, <Concept id="k-means">k-means</Concept> | Sì | Sommano differenze di colonne diverse |
-| <Concept id="discesa-del-gradiente">Discesa del gradiente</Concept> | Sì | Con misure grandi e piccole insieme i passi sono lenti |
+| <Concept id="discesa-del-gradiente">Discesa del gradiente</Concept> | Sì | Con misure molto diverse servono molti più passi |
 | <Concept id="albero-decisionale">Alberi</Concept> e foreste | No | Guardano una colonna alla volta, e solo l’ordine dei valori |
 
 ## Dove si imparano i numeri
@@ -276,7 +276,7 @@ Per le parole c’è una terza funzione, che fa le colonne sì o no. Anche l’e
 
 <CodePanel demo="codice" title="Una colonna per ogni valore" source={model} region="oneHot" />
 
-Tutti questi passaggi, più il modello, si legano in un oggetto solo: la <Term id="pipeline">pipeline</Term>. Impara tutta insieme, sui dati che le dai, e poi risponde. Così non si può dimenticare un passaggio sui dati nuovi, né impararlo nel posto sbagliato: nella <Concept id="validazione-incrociata">validazione incrociata</Concept> l’intera catena ricomincia da capo a ogni giro.
+Tutti questi passaggi, più il modello, si legano in un oggetto solo: la <Term id="pipeline">pipeline</Term>. Impara tutta insieme, sui dati che le dai, e poi risponde. Finché ogni passaggio sta lì dentro, non lo si può dimenticare sui dati nuovi, né imparare nel posto sbagliato: nella <Concept id="validazione-incrociata">validazione incrociata</Concept> l’intera catena ricomincia da capo a ogni giro.
 
 ## Conviene?
 
@@ -296,7 +296,7 @@ Con KNN, porta gli errori sotto 65 in media.
 
 Ecco la catena di KNN, un pezzo alla volta.
 
-| Passaggio | Errori medi su 309 | Rispetto alla riga sopra |
+| Passaggio | Errori medi sui 309 della prova | Rispetto alla riga sopra |
 | --- | --- | --- |
 | Solo i numeri, buchi con la mediana | 97,1 | |
 | Più sesso e porto, sì o no | 92,45 | meno errori in 16 sorteggi, di più in 2 |
@@ -304,7 +304,7 @@ Ecco la catena di KNN, un pezzo alla volta.
 | Mediana del gruppo | 61,55 | meno in 10, di più in 9 |
 | Mediana e «mancava» | 61,5 | meno in 9, di più in 10 |
 
-La scala vale una trentina di errori. I modi più raffinati di riempire qui non si distinguono dalla mediana semplice. E il porto scritto 1, 2, 3 fa 61,3 errori contro 62,05 delle tre colonne: l’ordine inventato, su questi dati, non ha fatto danni. Non vuol dire che sia giusto. Vuol dire che il porto conta poco, e che un controllo serve sempre.
+La scala vale una trentina di errori. I modi più raffinati di riempire qui non si distinguono dalla mediana semplice. E il porto scritto 1, 2, 3 fa 61,3 errori contro 62,05 delle tre colonne: l’ordine inventato, su questi dati, non ha fatto danni. Non vuol dire che sia giusto, e con altri dati può andare diversamente: per saperlo bisogna provare.
 
 Abbiamo provato tante catene sugli stessi sorteggi. La migliore sembra quindi un po’ più brava di quanto è: per un numero onesto servono dati mai usati per scegliere.
 
@@ -321,7 +321,7 @@ Scegli l’albero e cambia solo la scala: gli errori restano gli stessi, a parte
   <p slot="explain">«Prezzo almeno 26?» diventa, per esempio, «almeno −0,14?», e a sinistra e a destra vanno le stesse persone. L’errore ogni tanto viene dagli arrotondamenti, quando un valore cade esattamente sulla <Concept id="soglia">soglia</Concept>.</p>
 </Exercise>
 
-E a imparare nel posto sbagliato? Abbiamo rifatto la catena con la mediana del gruppo in tre modi.
+E a imparare nel posto sbagliato? Abbiamo rifatto la catena con la mediana del gruppo in tre modi. I numeri sono ancora gli errori medi sui 309 della prova.
 
 | Dove si imparano i numeri | KNN | Albero |
 | --- | --- | --- |
@@ -352,7 +352,7 @@ Il terzo modo fa meno errori di tutti. Che cosa ne fai?
 | --- | --- |
 | Ipotesi | Un buco si può indovinare dalle altre righe, e i dati nuovi somigliano a quelli dell’addestramento |
 | Obiettivo | Nessuno suo: conta l’errore del modello che viene dopo |
-| Tempo | Una lettura di tutta la tabella: <Concept id="notazione-o">O(righe × colonne)</Concept>. Con 1309 righe e 7 colonne sono 9163 caselle. Mediana e quartili vogliono in più i valori in fila: O(righe × log righe) per colonna |
+| Tempo | Una lettura di tutta la tabella: <Concept id="notazione-o">O(righe × colonne)</Concept>. Con 1309 righe e 7 colonne sono 9163 caselle. Per mediana e quartili, se si mettono i valori in fila: O(righe × log righe) per colonna. Si possono trovare anche senza ordinare tutto |
 | Memoria | Pochi numeri per colonna. La tabella però si allarga: con il porto in tre colonne passa da 7 a 9, cioè 1309 × 9 = 11.781 numeri, 94 kB a 8 byte l’uno |
 | Garanzie | Media, mediana e scala non usano la risposta. Se i buchi sono a caso, chi resta dà una media giusta in media |
 | Iperparametri | Come riempire, quale scala, quando una categoria è rara: si scelgono con la validazione, come quelli del modello |
@@ -360,20 +360,20 @@ Il terzo modo fa meno errori di tutti. Che cosa ne fai?
 <Fragment slot="for">
 
 - Fa funzionare metodi che altrimenti si fermano o guardano una colonna sola: qui a KNN toglie un errore su tre.
-- Costa poco: di solito molto meno dell’addestramento.
+- Costa poco: basta leggere la tabella poche volte, mentre molti modelli la rileggono per tutto l’addestramento.
 - Si può leggere e discutere: ogni numero imparato è una mediana, una media, un elenco di valori.
 
 </Fragment>
 <Fragment slot="against">
 
 - Ogni buco riempito è un’ipotesi. Dopo, nella tabella, non si distingue più da un dato, se non aggiungi l’indicatore.
-- Riempire con un valore solo restringe la colonna: le età passano da 14,4 a 12,9 anni di deviazione standard.
-- Le categorie con tanti valori fanno esplodere le colonne: un milione di righe con 10.000 città sono 80 GB. Se si scrivono solo gli 1, in una tabella detta sparsa, ne bastano circa 16 MB.
+- Riempire con la media restringe sempre la colonna: qui le età passano da 14,4 a 12,9 anni di deviazione standard.
+- Le categorie con tanti valori fanno esplodere le colonne: un milione di righe con 10.000 città sono 80 GB. Se si scrivono solo gli 1, in una tabella detta sparsa, bastano 16 MB: per ogni riga 8 byte per l’1, 4 per dire in che colonna sta e 4 per la riga.
 
 </Fragment>
 <Fragment slot="fails">
 
-- I buchi dipendono dal valore che manca: ogni riempimento è spostato, e i dati non lo dicono. Chiedi come sono stati raccolti, e prova a vedere quanto cambia il risultato con ipotesi diverse.
+- I buchi dipendono dal valore che manca: il riempimento è spostato, e i dati non lo dicono. Chiedi come sono stati raccolti, e prova a vedere quanto cambia il risultato con ipotesi diverse.
 - Un valore enorme per errore: min-max schiaccia tutti gli altri. Correggi l’errore, o usa mediana e quartili.
 - Arriva una categoria mai vista: la catena si ferma, o la riga resta di soli zeri. Decidi prima, e conta quante volte succede.
 - I numeri sono imparati anche sui dati di prova: il giudizio è troppo ottimista. Metti tutto nella pipeline, prima di dividere non calcolare niente.
@@ -387,7 +387,7 @@ Il terzo modo fa meno errori di tutti. Che cosa ne fai?
 
 <Library name="Rubin, Inference and Missing Data" url="https://doi.org/10.1093/biomet/63.3.581" kind="founding" task="Quando si può ignorare il motivo per cui un dato manca. Donald Rubin, 1976.">
 
-Da qui viene la distinzione fra i tipi di buchi. In inglese si dice «<En>missing at random</En>» anche quando i buchi dipendono da altre colonne: il nome inganna.
+Qui «<En>missing at random</En>» ha la sua definizione. Vale anche quando i buchi dipendono da altre colonne, se si conoscono: il nome inganna.
 
 </Library>
 
@@ -456,7 +456,7 @@ La fonte dei dati, con le parole che chiede di riportare: <En>Data obtained from
 
 ### Dove si usa davvero
 
-Negli studi sui farmaci i pazienti che smettono di presentarsi lasciano buchi, e a volte smettono proprio perché stanno peggio. L’Agenzia europea per i medicinali ha una linea guida su come trattarli e dichiararli prima di chiedere un’autorizzazione.
+Negli studi sui farmaci i pazienti che smettono di presentarsi lasciano buchi, e a volte smettono proprio perché stanno peggio. L’Agenzia europea per i medicinali ha una linea guida su come trattarli e dichiararli in una domanda di autorizzazione.
 
 Nella ricerca, Kapoor e Narayanan hanno raccolto nel 2023 le fughe di dati trovate in 17 campi, che toccano 294 articoli. Riempire i buchi su tutti i dati, prova compresa, è uno dei tipi del loro elenco.
 
@@ -472,7 +472,7 @@ Alcuni alberi non hanno bisogno di riempire. A ogni domanda provano a mandare ch
 
 Se devi stimare un numero, e dire quanto è incerto, un valore solo per ogni buco non basta: fa finta di sapere. L’imputazione multipla, proposta da Rubin, riempie la tabella tante volte, ogni volta con valori diversi, sorteggiati fra quelli plausibili.
 
-Si fa il calcolo su ognuna delle tabelle. La media dei risultati è la stima, e quanto differiscono fra loro dice quanta incertezza viene dai buchi. Se le tabelle danno risultati molto diversi, i dati che mancano contano più di quelli che ci sono.
+Si fa il calcolo su ognuna delle tabelle. La media dei risultati è la stima, e quanto differiscono fra loro dice quanta incertezza viene dai buchi. Se le tabelle danno risultati molto diversi, i buchi pesano molto su quel numero.
 
 </Deepen>
 

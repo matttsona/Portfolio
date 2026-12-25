@@ -54,13 +54,13 @@ The first question is not how to fill them, but why they are there. Look at who 
   id="why" kind="choice"
   options={[
     { id: "death", text: "That the age is missing because the person died", why: "In 3rd class it is missing for 29.9 in 100 of those who died and 27.6 in 100 of those who survived: almost the same. The large gap is between the classes." },
-    { id: "class", text: "That most of the difference comes from class: in 3rd more ages are missing, and more people died", right: true },
+    { id: "class", text: "That at least part of the difference comes from class: in 3rd more ages are missing, and more people died", right: true },
     { id: "chance", text: "Nothing: gaps happen by chance", why: "By chance the three classes would have similar shares. Here 3rd class has five times that of 2nd." },
   ]}
 >
 Ages are missing more often among those who died than among those who survived. What does the table suggest?
 
-  <p slot="explain">Look inside a single class and the difference shrinks, above all in 3rd, where most of the gaps are. It does not vanish altogether: in 1st it is 16.3 against 9.5. Before blaming one column, it always pays to check the others.</p>
+  <p slot="explain">Between those who died and those who survived there are 8.9 points. Comparing only people of the same class, 3.8 are left on average: more than half of the difference was class. The rest does not vanish: in 1st it is 16.3 against 9.5, and the table does not say why. Before blaming one column, it always pays to check the others.</p>
 </Exercise>
 
 The possible reasons are of three kinds, and the remedy changes.
@@ -144,7 +144,7 @@ In the three columns of the ports there is always a single 1, so they add up to 
 
 Add 10 to the weight of every port and take 10 away from the intercept: all the predictions stay the same. The exact calculation does not know which to choose, and the weights can no longer be read.
 
-The remedy is to drop one column, for example Southampton. Its effect goes into the intercept, and the other two weights say how much changes with respect to Southampton. With <Concept id="regolarizzazione">regularisation</Concept>, which prefers small weights, there is a single choice again. For KNN and for trees nothing is dropped.
+The remedy is to drop one column, for example Southampton. Its effect goes into the intercept, and the other two weights say how much changes with respect to Southampton. With <Concept id="regolarizzazione">regularisation</Concept> that charges for the squares of the weights, there is a single choice again. For KNN and for trees nothing is dropped.
 
 </Deepen>
 
@@ -205,7 +205,7 @@ The mean and the standard deviation hold out little better, because they too fee
   legend={[
     { symbol: "robust-new", sign: "x′", text: "the value on the new scale" },
     { symbol: "robust-value", sign: "x", text: "the value you start from" },
-    { symbol: "middle", sign: "Q₂", text: "the median, that is the second quartile" },
+    { symbol: "middle", sign: "Q₂", text: "the median, that is the second quartile. Here Q stands for quartile, not for the port" },
     { symbol: "high", sign: "Q₃", text: "the third quartile: three quarters of the values are smaller" },
     { symbol: "low", sign: "Q₁", text: "the first quartile: a quarter of the values are smaller" },
   ]}
@@ -220,7 +220,7 @@ Not every method needs a scale.
 | Method | Does the scale matter? | Why |
 | --- | --- | --- |
 | <Concept id="knn">KNN</Concept>, <Concept id="k-means">k-means</Concept> | Yes | They add up differences from different columns |
-| <Concept id="discesa-del-gradiente">Gradient descent</Concept> | Yes | With large and small measures together its steps are slow |
+| <Concept id="discesa-del-gradiente">Gradient descent</Concept> | Yes | With very different measures it takes many more steps |
 | <Concept id="albero-decisionale">Trees</Concept> and forests | No | They look at one column at a time, and only at the order of its values |
 
 ## Where the numbers are learnt
@@ -276,7 +276,7 @@ For words there is a third function, which makes the yes-or-no columns. The list
 
 <CodePanel demo="codice" title="A column for each value" source={model} region="oneHot" />
 
-All these steps, plus the model, are tied together in a single object: the <Term id="pipeline">pipeline</Term>. It learns as a whole, on the data you give it, and then answers. That way you cannot forget a step on new data, nor learn it in the wrong place: in <Concept id="validazione-incrociata">cross-validation</Concept> the whole chain starts again from scratch at every round.
+All these steps, plus the model, are tied together in a single object: the <Term id="pipeline">pipeline</Term>. It learns as a whole, on the data you give it, and then answers. As long as every step is in there, you cannot forget it on new data, nor learn it in the wrong place: in <Concept id="validazione-incrociata">cross-validation</Concept> the whole chain starts again from scratch at every round.
 
 ## Is it worth it?
 
@@ -296,7 +296,7 @@ With KNN, bring the errors under 65 on average.
 
 Here is the KNN chain, one piece at a time.
 
-| Step | Mean errors out of 309 | Compared with the row above |
+| Step | Mean errors on the 309 of the test | Compared with the row above |
 | --- | --- | --- |
 | Numbers only, gaps with the median | 97.1 | |
 | Plus sex and port, yes or no | 92.45 | fewer errors in 16 draws, more in 2 |
@@ -304,7 +304,7 @@ Here is the KNN chain, one piece at a time.
 | Group’s median | 61.55 | fewer in 10, more in 9 |
 | Median and “missing” | 61.5 | fewer in 9, more in 10 |
 
-The scale is worth some thirty errors. Here the finer ways of filling in cannot be told apart from the plain median. And the port written as 1, 2, 3 makes 61.3 errors against 62.05 for the three columns: the made-up order, on these data, did no harm. That does not mean it is right. It means that the port matters little, and that a check is always needed.
+The scale is worth some thirty errors. Here the finer ways of filling in cannot be told apart from the plain median. And the port written as 1, 2, 3 makes 61.3 errors against 62.05 for the three columns: the made-up order, on these data, did no harm. That does not mean it is right, and with other data it may go differently: to know, you have to try.
 
 We tried many chains on the same draws. So the best one looks a little better than it is: for an honest number you need data never used for choosing.
 
@@ -321,7 +321,7 @@ Choose the tree and change only the scale: the errors stay the same, apart from 
   <p slot="explain">“Price at least 26?” becomes, for example, “at least −0.14?”, and the same people go left and right. The odd error comes from rounding, when a value falls exactly on the <Concept id="soglia">threshold</Concept>.</p>
 </Exercise>
 
-And learning in the wrong place? We ran the chain with the group’s median again, in three ways.
+And learning in the wrong place? We ran the chain with the group’s median again, in three ways. The numbers are still the mean errors on the 309 of the test.
 
 | Where the numbers are learnt | KNN | Tree |
 | --- | --- | --- |
@@ -352,7 +352,7 @@ The third way makes the fewest errors of all. What do you do with it?
 | --- | --- |
 | Assumptions | A gap can be guessed from the other rows, and new data are like the training data |
 | Goal | None of its own: what counts is the error of the model that comes after |
-| Time | One reading of the whole table: <Concept id="notazione-o">O(rows × columns)</Concept>. With 1309 rows and 7 columns that is 9163 cells. Median and quartiles also want the values in order: O(rows × log rows) for each column |
+| Time | One reading of the whole table: <Concept id="notazione-o">O(rows × columns)</Concept>. With 1309 rows and 7 columns that is 9163 cells. For median and quartiles, if the values are put in order: O(rows × log rows) for each column. They can also be found without sorting everything |
 | Memory | A few numbers for each column. But the table gets wider: with the port in three columns it goes from 7 to 9, that is 1309 × 9 = 11,781 numbers, 94 kB at 8 bytes each |
 | Guarantees | Mean, median and scale do not use the answer. If the gaps are there by chance, those left give a mean that is right on average |
 | Hyperparameters | How to fill in, which scale, when a category is rare: chosen with validation, like those of the model |
@@ -360,20 +360,20 @@ The third way makes the fewest errors of all. What do you do with it?
 <Fragment slot="for">
 
 - It makes methods work that would otherwise stop, or look at a single column: here it saves KNN one error in three.
-- It is cheap: usually much cheaper than the training.
+- It is cheap: the table is read a few times, while many models read it again all through their training.
 - It can be read and discussed: every number learnt is a median, a mean, a list of values.
 
 </Fragment>
 <Fragment slot="against">
 
 - Every gap filled in is a guess. Afterwards, in the table, it can no longer be told from a real value, unless you add the indicator.
-- Filling in with a single value narrows the column: the standard deviation of the ages goes from 14.4 to 12.9 years.
-- Categories with many values make the columns explode: a million rows with 10,000 towns are 80 GB. Writing down only the 1s, in what is called a sparse table, takes about 16 MB.
+- Filling in with the mean always narrows the column: here the standard deviation of the ages goes from 14.4 to 12.9 years.
+- Categories with many values make the columns explode: a million rows with 10,000 towns are 80 GB. Writing down only the 1s, in what is called a sparse table, takes 16 MB: for each row 8 bytes for the 1, 4 to say which column it is in and 4 for the row.
 
 </Fragment>
 <Fragment slot="fails">
 
-- The gaps depend on the missing value: every way of filling in is off, and the data do not say so. Ask how they were collected, and see how much the result changes under different guesses.
+- The gaps depend on the missing value: what is filled in is off, and the data do not say so. Ask how they were collected, and see how much the result changes under different guesses.
 - A huge value by mistake: min-max crushes all the others. Correct the mistake, or use median and quartiles.
 - A category never seen turns up: the chain stops, or the row is left with zeros only. Decide beforehand, and count how often it happens.
 - The numbers are learnt on the test data too: the verdict is too optimistic. Put everything in the pipeline, and work nothing out before splitting.
@@ -387,7 +387,7 @@ The third way makes the fewest errors of all. What do you do with it?
 
 <Library name="Rubin, Inference and Missing Data" url="https://doi.org/10.1093/biomet/63.3.581" kind="founding" task="When the reason why a value is missing can be ignored. Donald Rubin, 1976.">
 
-The distinction between the kinds of gaps comes from here. “Missing at random” is said even when the gaps depend on other columns: the name is misleading.
+Here “missing at random” is given its definition. It holds even when the gaps depend on other columns, as long as those are known: the name is misleading.
 
 </Library>
 
@@ -456,7 +456,7 @@ The source of the data, in the words it asks to be quoted: Data obtained from hb
 
 ### Where it is really used
 
-In drug trials the patients who stop turning up leave gaps, and sometimes they stop precisely because they are getting worse. The European Medicines Agency has a guideline on how to treat them and declare them before asking for an authorisation.
+In drug trials the patients who stop turning up leave gaps, and sometimes they stop precisely because they are getting worse. The European Medicines Agency has a guideline on how to treat them and declare them in a request for authorisation.
 
 In research, in 2023 Kapoor and Narayanan gathered the cases of data leakage found in 17 fields, affecting 294 papers. Filling in the gaps on all the data, test included, is one of the types on their list.
 
@@ -472,7 +472,7 @@ It is what `trees` does in the code above: it takes the gaps and the words as th
 
 If you must estimate a number, and say how uncertain it is, a single value for each gap is not enough: it pretends to know. Multiple imputation, proposed by Rubin, fills in the table many times, each time with different values, drawn from the plausible ones.
 
-The calculation is done on each of the tables. The mean of the results is the estimate, and how much they differ says how much uncertainty comes from the gaps. If the tables give very different results, the data that are missing matter more than the ones that are there.
+The calculation is done on each of the tables. The mean of the results is the estimate, and how much they differ says how much uncertainty comes from the gaps. If the tables give very different results, the gaps weigh heavily on that number.
 
 </Deepen>
 

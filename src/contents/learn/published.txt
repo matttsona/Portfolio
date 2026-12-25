@@ -29,5 +29,5 @@
 /learn/ai/fondamenti/calibrazione
 /learn/ai/fondamenti/massima-verosimiglianza
 /learn/ai/fondamenti/entropia-e-informazione
-/learn/ai/fondamenti/preparare-i-dati
 /learn/ai/fondamenti/imparare-dagli-esempi
+/learn/ai/fondamenti/preparare-i-dati
