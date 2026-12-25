@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { test } from "node:test";
+import { aside, table } from "../../src/contents/learn/lessons/naive-bayes/messages.ts";
 import { corrected, differences, mean, spread, threshold } from "../../src/contents/learn/lessons/quattro-classificatori/model.ts";
 import { COSTS, DRAWS, errorsOf, firstOf, METHODS, MISSED, NEVER, PRICES } from "../../src/contents/learn/lessons/quattro-classificatori/results.ts";
 
@@ -78,4 +79,15 @@ test("the errors expected and the prices", () => {
   assert.deepEqual([short(at(50)[2].fit), short(at(50)[1].fit)], ["66.25", "75.2"]);
   assert.deepEqual(PRICES.filter((price) => at(price)[3].fit > at(price)[3].half), [2, 5, 10, 20]);
   said(["66.25 contro 75.2"], ["66.25 against 75.2"]);
+});
+
+test("the texts: costs and limits", () => {
+  const messages = table.spam + table.good, words = table.words.length, cells = messages * words, trainings = DRAWS.length * METHODS.length;
+  const pairs = pair("nb", "lr"), others = DRAWS.filter(({ errors }) => !firstOf(errors).includes("rf")).length;
+  assert.deepEqual([firstOf(DRAWS[0].errors), pair("nb", "knn").first, messages + aside.length], [["rf"], DRAWS.length, 5087]);
+  said(
+    [`${DRAWS.length} sorteggi per ${METHODS.length} metodi sono ${trainings} addestramenti`, `variano di ${spread(errorsOf("nb")).toFixed(2)}, la sua differenza dalla logistica solo di ${pairs.spread}`, `resta dietro a Naive Bayes ${DRAWS.length} volte su ${DRAWS.length}`, `in altri ${others} su ${DRAWS.length} non è la prima`, "dagli stessi 5087 messaggi, quindi"],
+    [`${DRAWS.length} draws for ${METHODS.length} methods make ${trainings} trainings`, `vary by ${spread(errorsOf("nb")).toFixed(2)}, its difference from logistic regression only by ${pairs.spread}`, `stays behind Naive Bayes ${DRAWS.length} times out of ${DRAWS.length}`, `in ${others} of the other draws is not first`, "from the same 5087 messages, so"],
+  );
+  assert.ok(textOf("it").includes(`${messages} × ${words} = ${cells.toLocaleString("de")} caselle`) && textOf("en").includes(`${messages} × ${words} = ${cells.toLocaleString("en")} cells`));
 });

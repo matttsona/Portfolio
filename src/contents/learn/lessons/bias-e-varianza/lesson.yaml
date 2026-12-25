@@ -26,4 +26,8 @@ sources:
     url: https://scikit-learn.org/stable/auto_examples/ensemble/plot_bias_variance.html
     kind: docs
     checked: 2026-12-24
+  - title: "A Unified Bias-Variance Decomposition and its Applications (Domingos, 2000)"
+    url: https://homes.cs.washington.edu/~pedrod/papers/mlc00a.pdf
+    kind: paper
+    checked: 2026-12-24
 checked: 2026-12-24

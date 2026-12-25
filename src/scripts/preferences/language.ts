@@ -1,5 +1,5 @@
 import { settlePage } from "../manifest/jump";
-import { holdLook } from "../learn/place";
+import { heldEntry, holdLook } from "../learn/place";
 import { isMessageKey, t, translatedAttributes, type Locale } from "@/i18n";
 
 export function getLanguage(): Locale {
@@ -35,10 +35,14 @@ export function applyLanguage(target: Document, locale: Locale): void {
 /**
  * Reading pages: the two languages have different heights, so chapters above the
  * viewport move when the language flips. Keep the first visible chapter where it was.
- * (A lesson keeps its own place: learn/place.ts.)
+ * (A lesson keeps its own place, and the glossary the word one is on: learn/place.ts.)
  */
-function chapterAnchor(): { element: HTMLElement; top: number } | null {
+function chapterAnchor(): { element: HTMLElement; top: number; twin?: () => HTMLElement } | null {
   const scroller = document.querySelector<HTMLElement>("[data-page-scroller]");
+  if (scroller?.querySelector("[data-lookup]")) {
+    const held = heldEntry(scroller);
+    return held && { ...held, top: held.element.getBoundingClientRect().top };
+  }
   const edge = scroller?.getBoundingClientRect().top ?? document.querySelector(".navbar-grid")?.getBoundingClientRect().bottom ?? 0;
   const fold = edge + 24;
   for (const element of document.querySelectorAll<HTMLElement>("[data-chapter-n]")) {
@@ -85,7 +89,7 @@ export function setLanguage(locale: Locale): void {
   if (hold) hold(locale, resume);
   if (anchor) {
     requestAnimationFrame(() => requestAnimationFrame(resume));
-    const delta = anchor.element.getBoundingClientRect().top - anchor.top;
+    const delta = (anchor.twin?.() ?? anchor.element).getBoundingClientRect().top - anchor.top;
     if (scroller) scroller.scrollTop += delta;
     else window.scrollBy(0, delta);
   }

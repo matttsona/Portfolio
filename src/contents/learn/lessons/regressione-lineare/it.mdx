@@ -191,6 +191,7 @@ Scegli un giorno e muovi la retta, e leggi i numeri che prendono i simboli. Poi 
 La prima formula è il modello.
 
 <Formula
+  name="Retta di regressione"
   words="La risposta per il giorno i è la pendenza per la sua temperatura, più l’intercetta."
   legend={[
     { symbol: "yhat", sign: "ŷᵢ", text: "si legge «y cappello con i»: le bici previste per il giorno i, in migliaia" },
@@ -205,6 +206,7 @@ La prima formula è il modello.
 La seconda è il voto della retta.
 
 <Formula
+  name="Somma dei quadrati dei residui"
   words="La somma dei quadrati si ottiene prendendo, per ogni giorno, le bici vere meno quelle previste, facendo il quadrato e sommando tutto."
   legend={[
     { symbol: "S", sign: "S(a, b)", text: "la somma dei quadrati della retta con pendenza a e intercetta b" },
@@ -223,6 +225,7 @@ Con `a` = 0,8 e `b` = 10, scritta per intero: 0,64 + 1,44 + 0,64 + 2,56 + 21,16 
 Le altre due sono l’<Concept id="apprendimento">apprendimento</Concept>: danno la pendenza e l’intercetta in fondo alla valle.
 
 <Formula
+  name="Pendenza dei minimi quadrati"
   words="La pendenza migliore è la somma dei prodotti delle distanze dalle medie, divisa per la somma dei quadrati delle distanze in gradi."
   legend={[
     { symbol: "a", sign: "a*", text: "si legge «a asterisco»: la pendenza imparata" },
@@ -237,6 +240,7 @@ Le altre due sono l’<Concept id="apprendimento">apprendimento</Concept>: danno
 </Formula>
 
 <Formula
+  name="Intercetta dei minimi quadrati"
   words="L’intercetta migliore è la media delle bici meno la pendenza imparata per la media delle temperature."
   legend={[
     { symbol: "b", sign: "b*", text: "si legge «b asterisco»: l’intercetta imparata" },
@@ -490,6 +494,43 @@ Un modello prevede quanto dura un viaggio in autobus. Su quattro viaggi nuovi i 
 
   <p slot="explain">Senza segno: 2 + 5 + 1 + 4 = 12, e 12 / 4 = 3 minuti. Con i segni la media sarebbe −1,5: direbbe che il modello tende a rispondere troppo, non di quanto sbaglia.</p>
 </Exercise>
+
+## Costi e limiti
+
+<Sheet>
+
+| Voce | Regressione lineare |
+| --- | --- |
+| Ipotesi | Ogni grado in più vale lo stesso numero di bici, a 0 gradi come a 20. Quello che la retta non spiega sta un po’ sopra e un po’ sotto, a caso |
+| Obiettivo | La somma dei quadrati dei residui, più piccola possibile |
+| Tempo | Per imparare si leggono i giorni due volte, una per le medie e una per le due somme: <Concept id="notazione-o">O(righe)</Concept>. Con 134 giorni sono 134 prodotti e 134 quadrati, 268 moltiplicazioni. Con più colonne ognuna si moltiplica per tutte le altre: O(righe × colonne²), finché le righe sono di più. Il doppio delle colonne, quattro volte il lavoro |
+| Memoria | Il modello è due numeri da 8 byte, con 134 giorni o con un milione. Nemmeno i giorni vanno tenuti: si leggono uno alla volta, e restano due medie e due somme. Con più colonne serve una somma per ogni coppia: O(colonne²) |
+| Garanzie | Il fondo è uno solo, se le temperature non sono tutte uguali, e la formula lo trova. Sui giorni nuovi non promette niente |
+| Iperparametri | Nessuno |
+
+<Fragment slot="for">
+
+- Si legge in una frase: ogni grado in più porta circa mille bici in più.
+- Si accontenta di pochi dati: i numeri da trovare sono solo due.
+- Non c’è niente da regolare e niente di sorteggiato: con gli stessi giorni esce sempre la stessa retta.
+
+</Fragment>
+<Fragment slot="against">
+
+- Somma gli effetti e basta. Se il caldo conta meno nei giorni di pioggia non se ne accorge, a meno di dargli una colonna fatta apposta.
+- Non sa quali risposte sono possibili: a −10 gradi prevede già meno di zero bici.
+- Le pendenze sembrano cause e non lo sono: la retta funziona altrettanto bene al contrario, dalle bici ai gradi.
+
+</Fragment>
+<Fragment slot="fails">
+
+- Fuori dai valori visti: va avanti dritta. A 33 gradi promette 40,8 mila bici, quasi il doppio di quelle vere. Si dice fin dove vale; per andare oltre servono dati.
+- Una relazione che curva: in certi tratti risponde sempre troppo, in altri sempre troppo poco. Si disegnano i punti, poi si aggiunge una colonna, come la temperatura al quadrato, o si passa a un <Concept id="albero-decisionale">albero</Concept>.
+- Un giorno di un altro tipo: il quadrato del suo residuo è enorme, e tira a sé la retta. Si cerca il perché, e lo si dice al modello con una colonna, come «piove».
+- Due colonne quasi uguali, come la temperatura media e la massima: i dati non dicono a quale dare il merito, e pochi giorni in più cambiano molto tutte e due le pendenze. Se ne toglie una, o si usa la <Concept id="regolarizzazione">regolarizzazione</Concept>.
+
+</Fragment>
+</Sheet>
 
 ## In pratica
 

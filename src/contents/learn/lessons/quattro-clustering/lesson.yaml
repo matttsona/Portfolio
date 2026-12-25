@@ -39,4 +39,8 @@ sources:
     url: https://scikit-learn.org/stable/auto_examples/cluster/plot_cluster_comparison.html
     kind: docs
     checked: 2026-12-24
+  - title: "HDBSCAN in scikit-learn 1.10.0, the code: all the pairs are compared, without a table of the distances"
+    url: https://github.com/scikit-learn/scikit-learn/blob/1.10.0/sklearn/cluster/_hdbscan/_linkage.pyx
+    kind: docs
+    checked: 2026-12-25
 checked: 2026-12-24

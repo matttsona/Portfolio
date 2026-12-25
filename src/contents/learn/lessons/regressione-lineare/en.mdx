@@ -191,6 +191,7 @@ Choose a day and move the line, and read the numbers the symbols take. Then tap 
 The first formula is the model.
 
 <Formula
+  name="Regression line"
   words="The answer for day i is the slope times its temperature, plus the intercept."
   legend={[
     { symbol: "yhat", sign: "ŷᵢ", text: "read “y hat sub i”: the bikes predicted for day i, in thousands" },
@@ -205,6 +206,7 @@ The first formula is the model.
 The second is the score of the line.
 
 <Formula
+  name="Sum of squared residuals"
   words="For the sum of squares take, for each day, the real bikes minus the predicted ones, square the result and add everything up."
   legend={[
     { symbol: "S", sign: "S(a, b)", text: "the sum of squares of the line with slope a and intercept b" },
@@ -223,6 +225,7 @@ With `a` = 0.8 and `b` = 10, written in full: 0.64 + 1.44 + 0.64 + 2.56 + 21.16 
 The other two are the <Concept id="apprendimento">learning</Concept>: they give the slope and the intercept at the bottom of the valley.
 
 <Formula
+  name="Least-squares slope"
   words="The best slope is the sum of the products of the distances from the means, divided by the sum of the squared distances in degrees."
   legend={[
     { symbol: "a", sign: "a*", text: "read “a star”: the learned slope" },
@@ -237,6 +240,7 @@ The other two are the <Concept id="apprendimento">learning</Concept>: they give 
 </Formula>
 
 <Formula
+  name="Least-squares intercept"
   words="The best intercept is the mean of the bikes minus the learned slope times the mean of the temperatures."
   legend={[
     { symbol: "b", sign: "b*", text: "read “b star”: the learned intercept" },
@@ -490,6 +494,43 @@ A model predicts how long a bus trip takes. On four new trips the residuals are 
 
   <p slot="explain">Without the sign: 2 + 5 + 1 + 4 = 12, and 12 / 4 = 3 minutes. With the signs the mean would be −1.5: it would say that the model tends to answer too much, not how far off it is.</p>
 </Exercise>
+
+## Costs and limits
+
+<Sheet>
+
+| Entry | Linear regression |
+| --- | --- |
+| Assumptions | One degree more is worth the same number of bikes, at 0 degrees as at 20. What the line does not explain falls a little above and a little below it, by chance |
+| Goal | The smallest possible sum of squared residuals |
+| Time | To learn, it reads the days twice, once for the means and once for the two sums: <Concept id="notazione-o">O(rows)</Concept>. With 134 days that is 134 products and 134 squares, 268 multiplications. With more columns, each one is multiplied by all the others: O(rows × columns²), as long as there are more rows than columns. Twice the columns, four times the work |
+| Memory | The model is two 8-byte numbers, with 134 days or with a million. The days need not be kept either: they are read one at a time, and what stays is two means and two sums. With more columns you need a sum for every pair: O(columns²) |
+| Guarantees | There is a single bottom, unless the temperatures are all the same, and the formula finds it. About new days it promises nothing |
+| Hyperparameters | None |
+
+<Fragment slot="for">
+
+- You can read it in one sentence: each degree more brings about a thousand bikes more.
+- It is content with few data: there are only two numbers to find.
+- There is nothing to tune and nothing drawn at random: the same days always give the same line.
+
+</Fragment>
+<Fragment slot="against">
+
+- It only adds effects up. If warmth counts for less on rainy days it does not notice, unless you give it a column made for that.
+- It does not know which answers are possible: at −10 degrees it already predicts fewer than zero bikes.
+- The slopes look like causes and are not: the line works just as well the other way round, from bikes to degrees.
+
+</Fragment>
+<Fragment slot="fails">
+
+- Outside the values seen: it goes straight on. At 33 degrees it promises 40.8 thousand bikes, almost twice the real ones. Say how far it holds; to go further you need data.
+- A relation that bends: over some stretches it always answers too much, over others always too little. Draw the points, then add a column, such as the temperature squared, or move on to a <Concept id="albero-decisionale">tree</Concept>.
+- A day of another kind: the square of its residual is huge, and pulls the line towards it. Look for the reason, and tell the model with a column, such as “it rains”.
+- Two columns that are almost the same, like the mean and the highest temperature: the data do not say which one deserves the credit, and a few more days change both slopes a lot. Drop one, or use <Concept id="regolarizzazione">regularisation</Concept>.
+
+</Fragment>
+</Sheet>
 
 ## In practice
 

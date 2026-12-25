@@ -210,6 +210,20 @@ test("the texts: where Gini and entropy part", () => {
   );
 });
 
+test("the texts: costs and limits", () => {
+  const { root, nodes, training, validation, test: last } = fullTree(SEED), columns = training[0].x.length, first = questions(training).length;
+  const mean = last.reduce((sum, { x }) => sum + path(root, x).length - 1, 0) / last.length, leaves = leavesOf(root), left = nodesOf(pruned(root, validation));
+  const alone = leaves.filter(({ people }) => people.length === 1).length, errors = [training, validation].map((people) => countErrors(root, people));
+  assert.ok(nodes.length < 2 * training.length);
+  said(
+    [`per ${training.length} righe è circa ${Math.round(Math.log2(training.length))}. Al primo livello sono ${columns} × ${training.length} = ${columns * training.length} valori da ordinare e ${first} domande da provare, e qui i livelli sono ${depthOf(root)}`, `in media ${comma(mean, 1)}`, `${nodes.length - leaves.length} domande e ${leaves.length} foglie, cioè ${nodes.length} nodi; quello potato ${left.length}`, `${alone} foglie sono nate da una persona sola`, `${errors[0]} errori su ${training.length} in addestramento e ${errors[1]} su ${validation.length} in validazione`],
+    [`for ${training.length} rows it is about ${Math.round(Math.log2(training.length))}. At the first level that is ${columns} × ${training.length} = ${columns * training.length} values to sort and ${first} questions to try, and here there are ${depthOf(root)} levels`, `${point(mean, 1)} on average`, `${nodes.length - leaves.length} questions and ${leaves.length} leaves, that is ${nodes.length} nodes; the pruned one has ${left.length}`, `${alone} leaves come from a single person`, `${errors[0]} errors out of ${training.length} in training and ${errors[1]} out of ${validation.length} in validation`],
+  );
+  // Another unit, another threshold, the same tree.
+  const months = training.map(({ x, y }) => ({ x: x.map((v, k) => (k === 2 ? v * 12 : v)), y })), other = nodesOf(grown(months));
+  assert.deepEqual(other.map(({ people, question }) => [people.length, question?.k]), nodes.map(({ people, question }) => [people.length, question?.k]));
+});
+
 test("the exercises' answers", () => {
   const four = (s: number, d: number) => Array.from({ length: s + d }, (_, i) => ({ x: [i < s ? 1 : 0], y: i < s ? 1 : 0 }));
   assert.equal(gini(four(3, 1)), 0.375);

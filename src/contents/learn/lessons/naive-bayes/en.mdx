@@ -39,6 +39,7 @@ On the left the word, then the number it multiplies by, on the right the ratio s
 Multiplying like this is allowed on one condition only: the <Concept id="indipendenza">independence</Concept> of the words, among spam alone and among good messages alone. You have already seen that it does not hold: “free” and “call” often go together. The method knows, and pretends not to. That is why it is called <Term id="naive-bayes">Naive Bayes</Term>.
 
 <Formula
+  name="Naive Bayes rule"
   words="The ratio between spam and good messages, after reading the message, is the starting ratio multiplied, for each word, by how many times as common the word is in spam as in good messages."
   legend={[
     { symbol: "after", sign: "R", text: "the ratio after reading: how many spam for every good message" },
@@ -77,6 +78,7 @@ The table says how often each word is in the two groups. With 0 made-up messages
 It is called <Term id="lisciamento">Laplace smoothing</Term>. With one made-up message on each side, “prize” in good messages goes from 0 to (0 + 1) / (3594 + 2), about 0.03%. Rare, but not impossible.
 
 <Formula
+  name="Laplace smoothing"
   words="The corrected frequency is the number of messages with the word, plus the made-up ones, divided by the number of messages in the group plus twice the made-up ones."
   legend={[
     { symbol: "freq", sign: "f", text: "the corrected frequency of the word in a group" },
@@ -278,16 +280,42 @@ In which of these cases can Naive Bayes on words not succeed?
   <p slot="explain">The two phrases have the same words in a different order, and order is not part of the calculation. To the filter they are the same message.</p>
 </Exercise>
 
-## Technical card
+## Costs and limits
+
+<Sheet>
 
 | Entry | Naive Bayes |
 | --- | --- |
-| Assumptions | Inside each group the words are independent; new messages are like those already seen |
-| Goal | The frequencies that make the data seen most probable, corrected with α. They are found by counting, with no trial and error |
-| Cost | To learn, a single reading of all the messages. In memory, two numbers for each word of the vocabulary |
-| Guarantees | It always ends, and the same data always give the same result |
+| Assumptions | Inside each group the words are independent. New messages are like those already seen |
+| Goal | The frequencies that make the data seen most probable, that is those of <Concept id="massima-verosimiglianza">maximum likelihood</Concept>, corrected with α. They are found by counting, with no trial and error |
+| Time | To learn, a single reading: <Concept id="notazione-o">O(messages × words of the vocabulary)</Concept>, here 4070 × 300 = 1,221,000 cells. To answer, one push for each word of the vocabulary: 300 additions. With twice the messages learning costs twice as much, and answering costs the same |
+| Memory | One frequency for each word in each group: O(words × groups), here 300 × 2 = 600 numbers. Once counted, the messages are no longer needed |
+| Guarantees | It always ends, and the same data always give the same result. If the words really were independent and the frequencies exact, no rule on the same words would make fewer mistakes |
 | <Concept id="iperparametro">Hyperparameters</Concept> | α and the size of the vocabulary. They are chosen with <Concept id="validazione-incrociata">cross-validation</Concept>, never on the test data |
-| When it fails | When the order of the words matters, when you need an exact probability, when the new data are different |
+
+<Fragment slot="for">
+
+- A new message is added to the counts, without doing the rest again. That is handy, because those who send spam keep changing their words.
+- A little data is enough: it looks at one word at a time, not at the combinations. With 1000 messages instead of 4070 the errors only rise from 18 to 22 on average, out of 1017.
+- Every answer is a sum of pushes: you can see which word weighed, and how much.
+
+</Fragment>
+<Fragment slot="against">
+
+- Two words that often go together, such as “free” and “call”, are two separate pieces of evidence to it. It counts both in full, and becomes too sure.
+- Each word has a single push, whatever stands beside it. “Free” weighs the same in “free prize” and in “free tonight”.
+- It knows only its own vocabulary. Whoever writes “fr33” instead of “free” hides the word from it.
+
+</Fragment>
+<Fragment slot="fails">
+
+- Order matters: “good, not boring” and “boring, not good” are the same message to it. Add to the vocabulary the pairs of words that stand side by side, such as “not boring”.
+- An exact probability is needed: here it expected 8 errors and made 18. Correct it on data kept aside, for example with <Concept id="scalatura-di-platt">Platt scaling</Concept>.
+- A word never seen in one group, with no smoothing: its zero wipes out all the rest of the message. One invented message on each side is enough.
+- Messages unlike those already seen, for example in another language: the spam words it knows are missing, and the answer is almost always “good”. Add new examples, and build the vocabulary and the counts again.
+
+</Fragment>
+</Sheet>
 
 ## In practice
 

@@ -70,6 +70,33 @@ test("in the texts: the tickets", () => {
   said(["1001 passeggeri vicini, sopra solo 304", "arrivano a 512 sterline"], ["1001 passengers close by, above only 304", "they reach 512 pounds"]);
 });
 
+test("in the texts: costs and limits", () => {
+  const n = FARES.length, halvings = Math.floor(Math.log2(n));
+  // Mean and deviation in one pass with three numbers: how many, the mean, the squares so far.
+  let [many, center, squares] = [0, 0, 0];
+  for (const fare of FARES) {
+    const off = fare - center;
+    center += off / ++many;
+    squares += off * (fare - center);
+  }
+  close(center, FACTS.fares.center, 1e-9);
+  close(Math.sqrt(squares / many), FACTS.fares.spread, 1e-9);
+  // Three out of four within two deviations, whatever the shape (Chebyshev), on lists drawn to be as odd as they can.
+  assert.ok(within("fares", 2) >= 0.75 && within("flippers", 2) >= 0.75);
+  for (let i = 1; i <= 200; i++) {
+    const odd = Array.from({ length: 2 + (i % 9) }, (_, j) => ((i * 7919 + j * j * 104729) % 13) ** (1 + (i % 4))), [at, wide] = [mean(odd), deviation(odd)];
+    assert.ok(odd.filter((value) => Math.abs(value - at) <= 2 * wide + 1e-9).length >= 0.75 * odd.length);
+  }
+  assert.equal(median([2, 4, 4, 6, 900]), 4);
+  const drop = FACTS.fares.center - mean(FARES.filter((fare) => fare < 500));
+  assert.ok(drop > 1.4 && drop < 1.5);
+  const share = (100 * within("fares", 1)).toFixed(1);
+  said(
+    [`qui ${n} somme`, `circa ${n} × ${halvings} = ${n * halvings} confronti`, `qui ${n} × 8 byte, circa ${Math.round((n * 8) / 1000)} kB`, `entro una deviazione standard cade il ${share}% dei prezzi`],
+    [`here ${n} additions`, `about ${n} × ${halvings} = ${n * halvings} comparisons`, `here ${n} × 8 bytes, about ${Math.round((n * 8) / 1000)} kB`, `within one standard deviation there are ${share}% of the prices`],
+  );
+});
+
 test("in the texts: the flippers and the groups", () => {
   const { center, spread } = FACTS.flippers;
   assert.equal(FLIPPERS.length, 151);

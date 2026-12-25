@@ -72,6 +72,7 @@ What is the log-likelihood of the same ten tosses with the knob at 50%? The natu
 </Exercise>
 
 <Formula
+  name="Log-likelihood"
   words="The log-likelihood of a value is the sum, over all the data, of the logarithm of the probability that this value gives to each piece of data."
   legend={[
     { symbol: "log", sign: "ℓ(p)", text: "the log-likelihood of position p" },
@@ -236,6 +237,43 @@ By mistake your 10 tosses end up in the file four times. What happens?
   <p slot="explain">The criterion multiplies the probabilities of the data, as if each were independent of the others. Four copies look like 40 real tosses. With repeated or related data the position may be fine, but the confidence is false.</p>
 </Exercise>
 
+## Costs and limits
+
+<Sheet>
+
+| Entry | Maximum likelihood |
+| --- | --- |
+| Assumptions | The family chosen, a toss or a bell curve, suits the data. Each piece of data is independent of the others |
+| Goal | The knobs that make the data seen least surprising, that is, the highest log-likelihood |
+| Time | For each position tried, one logarithm per piece of data is added up: <Concept id="notazione-o">O(data)</Concept>. With 10 tosses and 99 positions that is 990 logarithms. The code of the lesson takes 1960, because it works out the best one again each time. When a formula gives the top, like the share or the mean, reading the data once is enough |
+| Memory | One sum per position: the data can go by one at a time. For the pin two counts are enough, how many “up” and how many tosses |
+| Guarantees | If the family is right and the data grow, the answer gets closer to the true one, under conditions that usually hold. With few data it can be far off |
+| Hyperparameters | None. If you add imaginary tosses, how many |
+
+<Fragment slot="for">
+
+- A single criterion for very different models: here it found the share of a drawing pin, the bell curve of the penguins and the cost of a regression.
+- Along with the answer it tells you how uncertain it is: with 10 tosses the positions from 39% to 92% are plausible, with 640 only those from 66% to 73%.
+- The sum can be shared out: two computers each add up the logarithms of half the data, and the two results are added at the end.
+
+</Fragment>
+<Fragment slot="against">
+
+- The value alone does not say whether the model is good: −6.11 is only useful for comparing two knobs on the same data.
+- Trying every position is fine with one knob. With two there are 99 × 99 = 9801 combinations, with three almost a million: you need a formula, or <Concept id="discesa-del-gradiente">gradient descent</Concept>.
+- It wants to explain every piece of data, even a wrong one: a single flipper written as 1900 instead of 190 takes the centre of the bell from 190 to 201, and the width from 6.5 to 139.
+
+</Fragment>
+<Fragment slot="fails">
+
+- Few data: three tosses, all up, and the answer is 100%. Add a few imaginary tosses, that is, move to maximum a posteriori.
+- The wrong family: the most plausible bell curve for the Titanic prices puts 26% of the tickets below zero, and no number warns you. Draw the result over the data, and if it does not look like them change the family.
+- Repeated data: the same 10 tosses copied four times narrow the plausible positions from 39–92% to 55–83%, although you have seen nothing new. Take the copies out.
+- Two models, one inside the other, compared on the data they learnt from: the one with more knobs never loses, even if it has learnt chance. Compare them on <Concept id="dati-di-test">test data</Concept>.
+
+</Fragment>
+</Sheet>
+
 ## In practice
 
 <InPractice checked="2026-12-24">
@@ -309,13 +347,6 @@ Maximum likelihood does not promise zero <Concept id="bias">bias</Concept>. It p
 ## Where it comes from, where it leads
 
 In <LessonTitle id="probabilita-e-bayes" /> likelihood weighed one clue at a time. Here it weighs all the data together, and it is used to choose a model.
-
-| Question | Answer |
-| --- | --- |
-| What it chooses | The knobs that make the data seen least surprising |
-| How it is calculated | A sum of logarithms, one term for each piece of data |
-| What it assumes | That the family is suitable, and the data independent |
-| When it misleads | With few data, or when comparing models with different knobs on data already seen |
 
 ### How the method evolves
 

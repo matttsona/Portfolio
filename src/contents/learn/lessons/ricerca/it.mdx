@@ -147,6 +147,7 @@ Scegli un posto. La linea spessa è la strada fatta, quella tratteggiata la line
 </Demo>
 
 <Formula
+  name="Somma di A*"
   words="La somma di un posto è la strada fatta per arrivarci, più la stima di quella che manca."
   legend={[
     { symbol: "f", sign: "f(n)", text: "si legge «f di n»: la somma, il numero che mette in ordine la lista" },
@@ -177,6 +178,7 @@ Non hai nessuna idea di quanto manca, e scrivi `h` = 0 per tutti i posti. Come s
 A\* si fida della stima. Se la stima di un posto è troppo alta, quel posto resta in fondo alla lista, e la strada più corta può passare proprio di lì. Per essere sicuri del risultato c’è una condizione.
 
 <Formula
+  name="Stima ammissibile"
   words="Per ogni posto, la stima non supera la distanza vera dall’arrivo."
   legend={[
     { symbol: "h", sign: "h(n)", text: "la stima da n all’arrivo" },
@@ -342,6 +344,45 @@ Prendiamo una delle due posizioni più lontane, a 31 mosse da quella in ordine. 
 La seconda stima non è mai più bassa della prima, e il risultato si vede. I numeri esatti dipendono da come si risolvono le parità nella lista.
 
 </Deepen>
+
+## Costi e limiti
+
+<Sheet>
+
+| Voce | Cinque modi di cercare |
+| --- | --- |
+| Ipotesi | I posti sono in numero finito, e di ognuno si sa quali strade ne escono. Per Dijkstra e A\* nessuna lunghezza è negativa. Per A\* la stima non esagera, e nel nostro codice è anche coerente |
+| Obiettivo | Una strada dalla partenza all’arrivo. Secondo il metodo, una qualunque, quella con meno tratti o la più corta |
+| Tempo, in profondità e in ampiezza | Ogni posto si prende al massimo una volta, e si guardano le strade che ne escono: <Concept id="notazione-o">O(posti + strade)</Concept>. Con una mappa doppia, il doppio del lavoro. A Lucca, in ampiezza, 337 incroci e 958 uscite |
+| Tempo, Dijkstra | In più la lista va tenuta in ordine. Se il programma trova il punto giusto senza scorrerla, O((posti + strade) × <Concept id="logaritmo">logaritmo</Concept> dei posti), e il logaritmo di 472 è circa 9. Il nostro codice la scorre: con al massimo 32 posti in lista, come a Lucca, va bene; con milioni no |
+| Tempo, <En>greedy</En> e A\* | Nel caso peggiore come Dijkstra, più una stima per ogni posto trovato. Una stima buona ne fa guardare molti meno: a Lucca 39 e 212 incroci, invece di 462 |
+| Memoria | Tutti i posti trovati, e per ognuno da dove ci si arriva: O(posti), per tutti e cinque. Con Dijkstra a Lucca si riempie quasi tutta la mappa, 462 incroci su 472 |
+| Garanzie | Se una strada c’è, la trovano tutti e cinque. Il minor numero di tratti lo garantisce la ricerca in ampiezza, la strada più corta Dijkstra e A\* |
+| Iperparametri | Per A\* il peso della stima. Con 1 la strada è la più corta. Con 3 può essere lunga fino a 3 volte tanto: a Lucca sono 2017 metri invece di 1762, ma bastano 49 incroci |
+
+<Fragment slot="for">
+
+- Valgono per tutto ciò che è fatto di posizioni e mosse: le strade, le otto tessere, i movimenti di un robot. Basta sapere dove si può andare da qui.
+- Dijkstra e A\* non trovano soltanto una strada: quando finiscono è dimostrato che una più corta non c’è.
+- Se la mappa cambia si cerca di nuovo, e basta: una via chiusa si toglie dall’elenco, e non c’è niente da imparare da capo.
+
+</Fragment>
+<Fragment slot="against">
+
+- La stima la deve inventare qualcuno. Con le otto tessere quella buona fa guardare circa 20.000 posizioni, quella facile circa 144.000, e per molti problemi nessuno ne conosce una buona.
+- Vedono solo il numero scritto su ogni strada: salite, semafori e scale contano soltanto se qualcuno li ha messi in quel numero.
+- Per ogni arrivo si ricomincia, perché la stima cambia. Se gli arrivi sono tanti e la partenza è una, conviene lasciar finire Dijkstra: in un giro solo dà la strada più corta verso tutti.
+
+</Fragment>
+<Fragment slot="fails">
+
+- Una stima che esagera: moltiplicata per 3, sulla mappa piccola fa scegliere Torre, e A\* arriva dopo 25 km invece di 17. Si abbassa la stima finché non supera mai il vero.
+- Le possibilità si moltiplicano: con 3 scelte a ogni passo, dopo 20 passi le strade sono quasi 3 miliardi e mezzo, e la lista non sta più in un computer normale. Serve una stima migliore, oppure la ricerca in profondità ripetuta, che ricorda solo la strada in corso.
+- Un passo che fa guadagnare, per esempio con un buono sconto: da A a B si spendono 2 euro, oppure 3 fino a C e poi −2, cioè 1 in tutto. Dijkstra prende B a 2 euro e non ci torna più. Serve un metodo che ripassa sui posti già presi, come quello di Bellman e Ford.
+- La ricerca in ampiezza con strade di lunghezza diversa: a Lucca trova pochi tratti ma lunghi, 2519 metri invece di 1762. Va usata quando ogni passo costa uguale, come una mossa in un gioco.
+
+</Fragment>
+</Sheet>
 
 ## In pratica
 

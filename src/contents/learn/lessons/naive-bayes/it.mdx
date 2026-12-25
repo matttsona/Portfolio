@@ -39,6 +39,7 @@ A sinistra la parola, poi il numero per cui moltiplica, a destra il rapporto fin
 Moltiplicare così è lecito solo a una condizione: l’<Concept id="indipendenza">indipendenza</Concept> delle parole, fra gli spam da soli e fra i buoni da soli. Hai già visto che non è vera: «<En>free</En>» e «<En>call</En>» vanno spesso insieme. Il metodo lo sa, e fa finta di niente. Per questo si chiama <Term id="naive-bayes">Naive Bayes</Term>, dove «<En>naive</En>» vuol dire ingenuo.
 
 <Formula
+  name="Regola di Naive Bayes"
   words="Il rapporto fra spam e buoni, dopo aver letto il messaggio, è il rapporto di partenza moltiplicato, per ogni parola, per quante volte la parola è più frequente fra gli spam che fra i buoni."
   legend={[
     { symbol: "after", sign: "R", text: "il rapporto dopo aver letto: quanti spam per ogni messaggio buono" },
@@ -77,6 +78,7 @@ La tabella dice quanto spesso ogni parola compare nei due gruppi. Con 0 messaggi
 Si chiama <Term id="lisciamento">lisciamento di Laplace</Term>, in inglese «<En>Laplace smoothing</En>». Con un messaggio inventato per parte, «<En>prize</En>» fra i buoni passa da 0 a (0 + 1) / (3594 + 2), circa lo 0,03%. Raro, ma non impossibile.
 
 <Formula
+  name="Lisciamento di Laplace"
   words="La frequenza corretta è il numero di messaggi con la parola, più quelli inventati, diviso per il numero di messaggi del gruppo più due volte quelli inventati."
   legend={[
     { symbol: "freq", sign: "f", text: "la frequenza corretta della parola in un gruppo" },
@@ -278,16 +280,42 @@ In quale di questi casi Naive Bayes sulle parole non può riuscire?
   <p slot="explain">Le due frasi hanno le stesse parole in ordine diverso, e l’ordine non entra nel calcolo. Per il filtro sono lo stesso messaggio.</p>
 </Exercise>
 
-## Scheda tecnica
+## Costi e limiti
+
+<Sheet>
 
 | Voce | Naive Bayes |
 | --- | --- |
-| Ipotesi | Dentro ogni gruppo le parole sono indipendenti; i messaggi nuovi somigliano a quelli visti |
-| Obiettivo | Le frequenze che rendono più probabili i dati visti, corrette con α. Si trovano contando, senza tentativi |
-| Costo | Per imparare, una sola lettura di tutti i messaggi. In memoria, due numeri per ogni parola del vocabolario |
-| Garanzie | Finisce sempre, e gli stessi dati danno sempre lo stesso risultato |
+| Ipotesi | Dentro ogni gruppo le parole sono indipendenti. I messaggi nuovi somigliano a quelli visti |
+| Obiettivo | Le frequenze che rendono più probabili i dati visti, cioè quelle di <Concept id="massima-verosimiglianza">massima verosimiglianza</Concept>, corrette con α. Si trovano contando, senza tentativi |
+| Tempo | Per imparare, una lettura sola: <Concept id="notazione-o">O(messaggi × parole del vocabolario)</Concept>, qui 4070 × 300 = 1.221.000 caselle. Per rispondere, una spinta per ogni parola del vocabolario: 300 somme. Con il doppio dei messaggi imparare costa il doppio, rispondere costa uguale |
+| Memoria | Una frequenza per ogni parola in ogni gruppo: O(parole × gruppi), qui 300 × 2 = 600 numeri. Una volta contati, i messaggi non servono più |
+| Garanzie | Finisce sempre, e gli stessi dati danno sempre lo stesso risultato. Se le parole fossero davvero indipendenti e le frequenze esatte, nessuna regola sulle stesse parole sbaglierebbe meno |
 | <Concept id="iperparametro">Iperparametri</Concept> | α e la grandezza del vocabolario. Si scelgono con la <Concept id="validazione-incrociata">validazione incrociata</Concept>, mai sui dati della prova |
-| Quando fallisce | Se conta l’ordine delle parole, se serve una probabilità precisa, se i dati nuovi sono diversi |
+
+<Fragment slot="for">
+
+- Un messaggio nuovo si aggiunge ai conteggi, senza rifare il resto. È comodo, perché chi manda spam cambia parole di continuo.
+- Gli bastano pochi dati: guarda una parola alla volta, non le combinazioni. Con 1000 messaggi invece di 4070 gli errori salgono in media solo da 18 a 22, su 1017.
+- Ogni risposta è una somma di spinte: si vede quale parola ha pesato, e quanto.
+
+</Fragment>
+<Fragment slot="against">
+
+- Due parole che vanno spesso insieme, come «<En>free</En>» e «<En>call</En>», per lui sono due prove separate. Le conta tutte e due per intero, e diventa troppo sicuro.
+- Ogni parola ha una spinta sola, qualunque cosa abbia accanto. «<En>Free</En>» pesa uguale in «<En>free prize</En>» (premio gratis) e in «<En>free tonight</En>» (libero stasera).
+- Conosce solo il suo vocabolario. Chi scrive «<En>fr33</En>» al posto di «<En>free</En>» gli nasconde la parola.
+
+</Fragment>
+<Fragment slot="fails">
+
+- L’ordine conta: «bello, non noioso» e «noioso, non bello» per lui sono lo stesso messaggio. Si aggiungono al vocabolario le coppie di parole vicine, come «non noioso».
+- Serve una probabilità precisa: qui si aspettava 8 errori, e ne ha fatti 18. Si corregge su dati tenuti da parte, per esempio con la <Concept id="scalatura-di-platt">scalatura di Platt</Concept>.
+- Una parola mai vista in un gruppo, senza lisciamento: il suo zero cancella tutto il resto del messaggio. Basta un messaggio inventato per parte.
+- Messaggi diversi da quelli visti, per esempio in un’altra lingua: mancano le parole dello spam che conosce, e la risposta è quasi sempre «buono». Si aggiungono esempi nuovi, e si rifanno il vocabolario e i conteggi.
+
+</Fragment>
+</Sheet>
 
 ## In pratica
 

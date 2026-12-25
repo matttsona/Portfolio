@@ -1,6 +1,32 @@
+import "./tables.css";
+
 ## I pesi
 
 Il <Concept id="kernel">kernel</Concept> di Sobel guarda le differenze.
 
+<Formula
+  words="Si moltiplica ogni punto per il suo peso, e si somma."
+  legend={[
+    { symbol: "s", sign: "s", text: "il valore che resta" },
+    { symbol: "w", sign: "wᵢ", text: "un peso del kernel" },
+    { symbol: "x", sign: "xᵢ", text: "un punto dell’immagine" },
+  ]}
+>
+  <math display="block"><mi data-symbol="s">s</mi><mo>=</mo><msub data-symbol="w"><mi>w</mi><mn>1</mn></msub><mo>⋅</mo><msub data-symbol="x"><mi>x</mi><mn>1</mn></msub><mo>+</mo><msub data-symbol="w"><mi>w</mi><mn>2</mn></msub><mo>⋅</mo><msub data-symbol="x"><mi>x</mi><mn>2</mn></msub> <mo>+</mo><msub data-symbol="w"><mi>w</mi><mn>3</mn></msub><mo>⋅</mo><msub data-symbol="x"><mi>x</mi><mn>3</mn></msub> <mo>+</mo><msub data-symbol="w"><mi>w</mi><mn>4</mn></msub><mo>⋅</mo><msub data-symbol="x"><mi>x</mi><mn>4</mn></msub> <mo>+</mo><msub data-symbol="w"><mi>w</mi><mn>5</mn></msub><mo>⋅</mo><msub data-symbol="x"><mi>x</mi><mn>5</mn></msub> <mo>+</mo><msub data-symbol="w"><mi>w</mi><mn>6</mn></msub><mo>⋅</mo><msub data-symbol="x"><mi>x</mi><mn>6</mn></msub> <mo>+</mo><msub data-symbol="w"><mi>w</mi><mn>7</mn></msub><mo>⋅</mo><msub data-symbol="x"><mi>x</mi><mn>7</mn></msub> <mo>+</mo><msub data-symbol="w"><mi>w</mi><mn>8</mn></msub><mo>⋅</mo><msub data-symbol="x"><mi>x</mi><mn>8</mn></msub> <mo>+</mo><msub data-symbol="w"><mi>w</mi><mn>9</mn></msub><mo>⋅</mo><msub data-symbol="x"><mi>x</mi><mn>9</mn></msub></math>
+</Formula>
+
+<Deepen title="Quanto è forte un bordo">
+<Formula
+  name="Forza del bordo"
+  words="La forza è la radice delle due differenze al quadrato."
+  legend={[
+    { symbol: "G", sign: "G", text: "quanto è forte il bordo" },
+    { symbol: "h", sign: "h", text: "la differenza in orizzontale" },
+    { symbol: "v", sign: "v", text: "la differenza in verticale" },
+  ]}
+>
+  <math display="block"><mi data-symbol="G">G</mi><mo>=</mo><msqrt><msup data-symbol="h"><mi>h</mi><mn>2</mn></msup><mo>+</mo><msup data-symbol="v"><mi>v</mi><mn>2</mn></msup></msqrt></math>
+</Formula>
+</Deepen>
 
 Una <Term id="parola">parola</Term>.

@@ -43,6 +43,8 @@ export interface Paper {
   opens?: number;
   /** The way of the front: from the bottom up (1), or from the top down (-1). */
   way?: Sweep;
+  /** px of the viewport: what is over it is the same on both pages, and is not covered. */
+  from?: number;
   /** The page is out of sight already, and stays so. */
   hidden?: boolean;
   /** What the page to come needs, besides itself, and how long it is waited for (ms). */
@@ -53,7 +55,7 @@ export interface Paper {
   over?(): void;
 }
 
-export function underPaper(event: TransitionBeforePreparationEvent, { covers, opens, way = 1, hidden = false, next, light, traveller, over }: Paper): Passage {
+export function underPaper(event: TransitionBeforePreparationEvent, { covers, opens, way = 1, from, hidden = false, next, light, traveller, over }: Paper): Passage {
   let state: "covering" | "arriving" | "opening" = "covering";
   let phase = hidden ? 1 : 0, arrived = false, waited = 0, late = 0;
   const lay = () => set.cover.sweep(set.paper, phase, way, (set.view.bottom - set.view.top) * BAND);
@@ -105,7 +107,7 @@ export function underPaper(event: TransitionBeforePreparationEvent, { covers, op
     light?.release();
     traveller?.release();
     over?.();
-  });
+  }, from);
   set.layer.append(set.cover.element);
   if (traveller) set.layer.append(traveller.element);
   if (!light) lay();

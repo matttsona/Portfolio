@@ -63,6 +63,7 @@ Trova due metodi in cui uno fa meglio dell’altro in tutti e venti i sorteggi.
 Per leggere una coppia servono due numeri: la differenza media, e quanto la differenza cambia da un sorteggio all’altro. Il secondo è la sua <Concept id="deviazione-standard">deviazione standard</Concept>.
 
 <Formula
+  name="Media e variazione delle differenze"
   words="La media è la somma delle differenze divisa per quante sono. La variazione è la radice della media dei quadrati degli scarti, dividendo per una in meno."
   legend={[
     { symbol: "d", sign: "d", text: "la differenza in un sorteggio: errori del secondo metodo meno errori del primo" },
@@ -263,16 +264,43 @@ Hai confrontato due metodi su 20 sorteggi. Differenza media 1,2, variazione 3. C
   <p slot="explain">«Non lo sappiamo» e «sono uguali» sono frasi diverse. La prima dice che cosa hai misurato, la seconda promette di più.</p>
 </Exercise>
 
-## Scheda del confronto
+## Costi e limiti
 
-| Voce | In questa lezione |
+La tabella dice quanto costa ogni metodo, e spiega i tempi misurati prima. Gli elenchi parlano invece del confronto: che cosa ti dice, che cosa no, e quando inganna.
+
+<Sheet>
+
+| Metodo | Tempo e memoria |
 | --- | --- |
-| Che cosa cambia | Solo il metodo |
-| Che cosa resta uguale | Messaggi, parole, divisione, modo di scegliere gli iperparametri |
-| Quante prove | 20 sorteggi, ognuno con 1017 messaggi da parte |
-| Risultato | Naive Bayes, logistica e foresta non si distinguono. KNN sbaglia di più |
-| Che cosa può rovesciarlo | Il prezzo degli errori, altre parole o altri dati |
-| Limite | I venti sorteggi pescano dagli stessi 5087 messaggi: non sono venti prove indipendenti |
+| Naive Bayes | Per imparare, una lettura sola: <Concept id="notazione-o">O(messaggi × parole)</Concept>, qui 4070 × 300 = 1.221.000 caselle. Per rispondere, O(parole). In memoria due numeri per ogni parola |
+| Logistica | Per imparare, una lettura a ogni passo: O(passi × messaggi × parole). Per rispondere, O(parole). In memoria un numero per ogni parola |
+| KNN | Per imparare, niente. Per ogni risposta rilegge tutto l’archivio: O(messaggi × parole). Con il doppio dei messaggi, ogni risposta costa il doppio. In memoria tutti i messaggi |
+| Foresta | Per imparare, a ogni livello O(alberi × parole per nodo × messaggi × log messaggi). Per rispondere, una domanda per livello in ogni albero. In memoria tutti i nodi di tutti gli alberi |
+| Il confronto | 20 sorteggi per 4 metodi sono 80 addestramenti. In più, a ogni sorteggio, c’è la validazione incrociata che sceglie gli iperparametri. Da conservare restano solo 80 conteggi di errori |
+
+<Fragment slot="for">
+
+- Toglie di mezzo la fortuna del sorteggio. Gli errori di Naive Bayes variano di 4,91, la sua differenza dalla logistica solo di 2,54.
+- Sa dire anche «non lo so». Naive Bayes, logistica e foresta qui non si distinguono, mentre KNN resta dietro a Naive Bayes 20 volte su 20.
+- Mostra qualità che il numero di errori nasconde: il tempo, quanto sono oneste le probabilità, il prezzo di ogni errore. Quando gli errori sono pari, si sceglie con quelle.
+
+</Fragment>
+<Fragment slot="against">
+
+- Vale per questi dati. Sui tumori dell’esempio in Python, qui sotto, la logistica è prima e Naive Bayes ultimo.
+- I venti sorteggi pescano dagli stessi 5087 messaggi, quindi si somigliano. L’incertezza vera è più grande di quella che sembra.
+- Dice chi sbaglia meno, non perché. Per capirlo bisogna leggere i messaggi sbagliati, uno per uno.
+
+</Fragment>
+<Fragment slot="fails">
+
+- Una prova sola: il primo sorteggio lo vince la foresta, che in altri 14 su 20 non è la prima. Se ne fanno di più, e si guarda la differenza.
+- Ci si ferma quando il risultato piace: dopo cinque sorteggi Naive Bayes sembrava migliore davvero, dopo venti non più. Quante prove fare si decide prima.
+- Si scelgono le impostazioni guardando i messaggi da parte: vince la versione più fortunata, ed è una <Concept id="fuga-di-dati">fuga di dati</Concept>. Si scelgono prima, con la validazione.
+- Gli errori non costano tutti uguale: con un prezzo di 50 KNN, ultimo per numero di errori, diventa il primo. Prima si decide il prezzo, poi si confronta.
+
+</Fragment>
+</Sheet>
 
 ## In pratica
 
@@ -346,7 +374,7 @@ Dividi la differenza media per questa incertezza. Sotto 2, più o meno, può ess
 
 Nel 1996 David Wolpert ha dimostrato una cosa che sembra assurda. Se fai la media su tutti i problemi immaginabili, compresi quelli in cui le etichette sono messe a caso, ogni metodo sbaglia quanto ogni altro. In inglese si chiama «<En>no free lunch</En>», nessun pranzo gratis.
 
-I problemi veri però non sono tutti quelli immaginabili. Hanno una struttura, e un metodo va bene quando le sue ipotesi somigliano a quella struttura. Per questo le ipotesi stanno in cima alla scheda tecnica di ogni metodo, e per questo il confronto va rifatto sui tuoi dati.
+I problemi veri però non sono tutti quelli immaginabili. Hanno una struttura, e un metodo va bene quando le sue ipotesi somigliano a quella struttura. Per questo le ipotesi sono la prima riga dei «Costi e limiti» di ogni metodo, e per questo il confronto va rifatto sui tuoi dati.
 
 </Deepen>
 

@@ -117,3 +117,12 @@ test("the penguins with one to six bells", () => {
   assert.deepEqual(ALL[five.groups.indexOf(alone)], { x: 181, y: 58 });
   said(["con 1622.1", "risale a 1632.1", "325 pinguini su 342", "per 39 pinguini", "Dei 17 messi", "10 sono fra quei 39", "210 mm e un becco di 50.8: sta al 52%"], ["with 1622.1", "back up to 1632.1", "325 penguins out of 342", "about 39 penguins", "Of the 17 put", "10 are among those 39", "210 mm and a bill of 50.8: it is 52%"]);
 });
+
+test("the texts: costs and limits", () => {
+  const n = SCALED.length, sums = n * 3 * 2 * 2, { rounds } = climb(SCALED, 3, kmeansBest(SCALED, 3)), { points, made } = SHAPES.ring;
+  const ring = agreement(groupsOf(mixture(points, 2).own), made), centre = 10, pairs = (10 * 11) / 2;
+  said(
+    [`${n} × 3 × 2 × 2 = ${sums} conti a giro`, `tre campane bastano ${numbersOf(3)} numeri`, `${n} × 3 = ${n * 3} numeri`, "del 90% per 39, e fra quelli c'erano 10 dei suoi 17 errori", "160 punti su 160, dove k-means si fermava a 87", `le servono altri ${rounds} giri. E ogni giro ha ${sums} conti, dove k-means ne faceva ${n * 3 * 2}`, `ne indovina ${ring} su ${points.length}`, `ogni campana ha ${centre + pairs} numeri da scegliere`, "si ferma a una verosimiglianza media di -3.70 invece che di -3.10"],
+    [`${n} × 3 × 2 × 2 = ${sums} steps a round`, `Three bells take only ${numbersOf(3)} numbers`, `${n} × 3 = ${n * 3} numbers`, "90% sure about 39, and 10 of its 17 mistakes were among them", "160 points out of 160 in the right place, where k-means stopped at 87", `it needs another ${rounds} rounds. And each round takes ${sums} steps, where k-means took ${n * 3 * 2}`, `it gets ${ring} right out of ${points.length}`, `each bell has ${centre + pairs} numbers to choose`, "stops at a mean likelihood of -3.70 instead of -3.10"],
+  );
+});
