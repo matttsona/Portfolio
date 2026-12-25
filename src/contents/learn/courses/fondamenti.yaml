@@ -54,6 +54,9 @@ intro:
         bias-e-varianza:
           it: "Sbagliare sempre dalla stessa parte, o ogni volta in modo diverso: due errori, due rimedi."
           en: "Always being wrong on the same side, or in a different way each time: two errors, two remedies."
+        dimensione-vc:
+          it: "Le rette possibili sono infinite, ma su pochi punti danno poche risposte diverse. Contarle dice quanti esempi servono."
+          en: "There are infinitely many possible lines, but on a few points they give few different answers. Counting them says how many examples are needed."
     - title: { it: "Che matematica c’è sotto?", en: "What maths is underneath?" }
       text:
         it: "Poche idee, sempre le stesse, che tornano in ogni metodo. Si imparano meglio guardandole muovere."
