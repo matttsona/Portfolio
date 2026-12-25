@@ -15,11 +15,11 @@ export default defineDemo({
   initial: { copied: 0 },
   text: {
     it: {
-      x: "giorni in cui il secondo sito copia, %", y: "piove davvero, %", copied: "Copia", rule: "la regola: {share}%", one: "un sito solo: {share}%",
+      x: "giorni in cui copia, %", y: "piove davvero, %", copied: "Copia", rule: "la regola: {share}%", one: "un sito solo: {share}%",
       say: "Su 1000 giorni i due siti dicono «pioggia» insieme {all} volte, e piove {rainy} volte: il {share}%. La regola che somma due indizi dice sempre {rule}%.",
     },
     en: {
-      x: "days on which the second site copies, %", y: "it really rains, %", copied: "Copies", rule: "the rule: {share}%", one: "one site alone: {share}%",
+      x: "days on which it copies, %", y: "it really rains, %", copied: "Copies", rule: "the rule: {share}%", one: "one site alone: {share}%",
       say: "Out of 1000 days both sites say “rain” {all} times, and it rains {rainy} times: {share}%. The rule that adds up two clues always says {rule}%.",
     },
   },

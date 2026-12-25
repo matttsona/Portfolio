@@ -182,7 +182,7 @@
 }
 .demo[data-demo] .stage[data-demo-stage] .said {
   max-width: none;
-  min-height: 7lh;
+  min-height: 2lh;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -265,11 +265,37 @@
   .demo .desk.charges {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
+  .demo .desk.talk {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    margin-top: 0;
+  }
+  .demo[data-demo] .stage[data-demo-stage] .said {
+    min-height: 7lh;
+  }
   .demo .cards {
     grid-template-columns: 1fr 1fr;
   }
 }
 @media (max-width: 767.98px) {
+  .demo .picks {
+    gap: 0.5rem 1rem;
+  }
+  /* The rules first: the facts under them can grow without moving them. */
+  .demo .desk:not(.charges, .talk) > :first-child {
+    order: 1;
+  }
+  .demo .desk.talk {
+    margin-top: 0;
+  }
+  .demo[data-demo] .stage[data-demo-stage] .desk .facts {
+    gap: 0.375rem;
+    align-content: start;
+    min-height: 6rem;
+  }
+  .demo[data-demo] .stage[data-demo-stage] .desk .facts li {
+    padding: 0 0.375rem;
+    font-size: 0.8125rem;
+  }
   .demo[data-demo] :is(.stage[data-demo-stage], .more) .rules {
     font-size: 0.75rem;
     line-height: 1.125rem;

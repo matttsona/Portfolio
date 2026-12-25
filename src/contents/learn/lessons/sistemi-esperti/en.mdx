@@ -142,7 +142,7 @@ If they disagree, you add them and divide by 1 minus the smaller of the two, tak
 
 <CodePanel demo="certezza" title="All the cases" source={model} region="combine" />
 
-At first MYCIN kept the “fors” and the “againsts” apart, and subtracted them at the end. In their 1984 book the authors tell why they changed that: eight or nine rules in favour led to 0.999, and a single one against, worth 0.8, brought it all down to 0.199. With the new formula it stays at 0.99.
+At first MYCIN kept the “fors” and the “againsts” apart, and subtracted them at the end. In their 1984 book the authors tell why they changed that: eight or nine rules in favour led to 0.999, and a single one against, worth 0.8, brought it all down to 0.199. With the new formula it stays above 0.99.
 
 When a rule has several conditions, the weakest one counts: you take the smallest factor and multiply it by the rule’s own.
 
@@ -214,7 +214,7 @@ Other systems did go to work. R1, later called XCON, checked the orders for Digi
 To see why, take an invented shop with its delivery charges. If several rules fit the same parcel, the last one written wins.
 
 <Demo id="regole" title="One more rule">
-Each square is a possible parcel: where it is going, light or heavy, urgent or not, and so on. Go forward one rule at a time: the parcels whose price changes turn dark.
+Each square is a possible parcel: where it is going, light or heavy, urgent or not, and so on. Go forward one rule at a time: the squares of the parcels whose price changes are filled in.
 </Demo>
 
 Rule 7, “free with a card”, looks harmless. It changes 36 parcels, and it even sends a parcel abroad for free that used to cost €15. To notice, you have to compare it with the six already written. With many rules, the possible comparisons grow much faster than the rules.

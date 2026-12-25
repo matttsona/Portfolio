@@ -142,7 +142,7 @@ Se sono in disaccordo, si sommano e si divide per 1 meno il più piccolo dei due
 
 <CodePanel demo="certezza" title="Tutti i casi" source={model} region="combine" />
 
-All’inizio MYCIN teneva separati i «pro» e i «contro», e li sottraeva alla fine. Nel libro del 1984 gli autori raccontano perché cambiarono: otto o nine regole a favore portavano a 0,999, e una sola contraria da 0,8 faceva scendere tutto a 0,199. Con la formula nuova si resta a 0,99.
+All’inizio MYCIN teneva separati i «pro» e i «contro», e li sottraeva alla fine. Nel libro del 1984 gli autori raccontano perché cambiarono: otto o nine regole a favore portavano a 0,999, e una sola contraria da 0,8 faceva scendere tutto a 0,199. Con la formula nuova si resta sopra 0,99.
 
 Quando una regola ha più condizioni, vale la più debole: si prende il fattore minimo, e si moltiplica per quello della regola.
 
@@ -214,7 +214,7 @@ Altri sistemi al lavoro ci andarono davvero. R1, poi chiamato XCON, controllava 
 Per capirlo prendi un negozio inventato, con le tariffe di spedizione. Se più regole valgono per lo stesso pacco, vince l’ultima scritta.
 
 <Demo id="regole" title="Una regola in più">
-Ogni quadretto è un pacco possibile: per dove, leggero o pesante, urgente o no, e così via. Vai avanti di una regola alla volta: si anneriscono i pacchi che cambiano prezzo.
+Ogni quadretto è un pacco possibile: per dove, leggero o pesante, urgente o no, e così via. Vai avanti di una regola alla volta: si riempiono i quadretti dei pacchi che cambiano prezzo.
 </Demo>
 
 La regola 7, «con la tessera è gratis», sembra innocua. Cambia 36 pacchi, e fa partire gratis anche un pacco per l’estero che prima costava 15 €. Per accorgersene bisogna confrontarla con le sei già scritte. Con tante regole, i confronti possibili crescono molto più in fretta delle regole.

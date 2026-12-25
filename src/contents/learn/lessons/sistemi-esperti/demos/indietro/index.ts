@@ -16,7 +16,7 @@ export default defineDemo({
     it: {
       yes: "Sì", no: "No", why: "Perché me lo chiedi?", how: "Come ci sei arrivato?", again: "Ricomincia", said: "Le tue risposte", none: "ancora nessuna", rules: "Le regole",
       because: "Voglio sapere se la risposta è «{goal}». La dà la regola {n}.", chain: " Le serve «{fact}», che si ricava con la regola {n}.",
-      because2: " E in quella c’è «{fact}».", path: "Ho usato {rules}: {text}.", rule: "la regola {n}", then: "poi la regola {n}",
+      because2: " Una delle sue condizioni è «{fact}».", path: "Ho usato {rules}: {text}.", rule: "la regola {n}", then: "poi la regola {n}",
       nothing: "Nessuna regola porta a una conclusione. Non ho niente da dirti.", nothingWhy: "Ho provato tutte e sei le conclusioni che conosco. A ognuna mancava almeno una condizione.",
       count: "Domande fatte: {n}. In avanti, con tutti i fatti chiesti prima di cominciare, ne servivano {all}.",
       now: "Domanda {n}. Rispondi sì o no, oppure chiedi il perché.",
@@ -24,7 +24,7 @@ export default defineDemo({
     en: {
       yes: "Yes", no: "No", why: "Why do you ask?", how: "How did you get there?", again: "Start again", said: "Your answers", none: "none yet", rules: "The rules",
       because: "I want to know whether the answer is “{goal}”. Rule {n} gives it.", chain: " It needs “{fact}”, which rule {n} draws.",
-      because2: " And that one has “{fact}” in it.", path: "I used {rules}: {text}.", rule: "rule {n}", then: "then rule {n}",
+      because2: " One of its conditions is “{fact}”.", path: "I used {rules}: {text}.", rule: "rule {n}", then: "then rule {n}",
       nothing: "No rule leads to a conclusion. I have nothing to tell you.", nothingWhy: "I have tried all six conclusions I know. Each of them lacked at least one condition.",
       count: "Questions asked: {n}. Forwards, with all the facts asked for before starting, it would have taken {all}.",
       now: "Question {n}. Answer yes or no, or ask the reason.",
@@ -40,7 +40,11 @@ export default defineDemo({
     const yes = button(t("yes"), () => answer(true), signal), no = button(t("no"), () => answer(false), signal);
     const tell = button("", () => store.set({ telling: store.get().telling ? "" : "1" }), signal, "plain"), again = button(t("again"), () => store.set({ answers: "", telling: "" }), signal, "plain");
     acts.append(yes, no, tell, again);
-    root.append(asking, acts, told, element("p", "over", t("said")), said);
+    const desk = element("div", "desk talk"), left = element("div"), right = element("div");
+    left.append(asking, acts, told);
+    right.append(element("p", "over", t("said")), said);
+    desk.append(left, right);
+    root.append(desk);
     more.append(element("p", "over", t("rules")), rules.element);
     return () => {
       const { answers, telling } = store.get(), given = read(answers), now = consult(BASE, given), { question, why, advice, how } = now;
