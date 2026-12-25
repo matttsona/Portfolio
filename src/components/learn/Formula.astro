@@ -95,8 +95,9 @@ const { name, words, legend } = Astro.props;
   }
   .formula .legend button {
     display: grid;
-    grid-template-columns: 4.5rem minmax(0, 1fr);
+    grid-template-columns: minmax(4rem, max-content) minmax(0, 1fr);
     align-items: baseline;
+    column-gap: 0.5rem;
     width: 100%;
     min-height: 44px;
     margin: 0;

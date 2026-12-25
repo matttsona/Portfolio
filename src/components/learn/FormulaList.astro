@@ -205,7 +205,7 @@ const signsOf = ({ signs }: LessonFormula) => (signs.it === signs.en ? [{ signs:
   }
   .sheet li {
     display: grid;
-    grid-template-columns: 4.5rem minmax(0, 1fr);
+    grid-template-columns: minmax(4.5rem, max-content) minmax(0, 1fr);
     align-items: baseline;
     gap: 0 0.5rem;
     max-width: 68ch;
