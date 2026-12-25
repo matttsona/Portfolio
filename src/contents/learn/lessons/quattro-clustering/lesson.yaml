@@ -1,6 +1,9 @@
 title:
   it: "Quattro clustering, gli stessi dati"
   en: "Four clusterings, the same data"
+short:
+  it: Quattro clustering
+  en: Four clusterings
 summary:
   it: K-means, gerarchico, HDBSCAN e misture sugli stessi punti. Come si dà un voto a dei gruppi, e perché il giudice sbagliato premia i gruppi sbagliati.
   en: K-means, hierarchical, HDBSCAN and mixtures on the same points. How to score groups, and why the wrong judge rewards the wrong groups.

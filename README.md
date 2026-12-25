@@ -84,7 +84,7 @@ Aggiungere un elemento a `PROJECTS` in `src/data/projects.ts` con titolo nelle d
 
 Una lezione è una cartella, `src/contents/learn/lessons/<lezione>/`:
 
-- `lesson.yaml`: titolo, sommario, stato, versione, minuti, prerequisiti, fonti;
+- `lesson.yaml`: titolo, nome breve per la mappa (`short`, se il titolo è lungo), sommario, stato, versione, minuti, prerequisiti, fonti;
 - `it.mdx` e `en.mdx`: il testo nelle due lingue;
 - `demos/<nome>/index.ts`: le demo, richiamate nel testo con `<Demo id="<nome>" title="…">`.
 

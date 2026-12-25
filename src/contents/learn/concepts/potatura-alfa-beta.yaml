@@ -1,0 +1,7 @@
+name:
+  it: "Potatura alfa-beta"
+  en: "Alpha-beta pruning"
+reminder:
+  it: "Non guardare le mosse che non possono più cambiare la scelta. Il risultato è lo stesso, con molte meno posizioni da esaminare."
+  en: "Not looking at the moves that can no longer change the choice. The result is the same, with far fewer positions to examine."
+home: minimax

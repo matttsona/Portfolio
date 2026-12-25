@@ -1,6 +1,9 @@
 title:
   it: La regressione lineare
   en: Linear regression
+short:
+  it: Regressione lineare
+  en: Linear regression
 summary:
   it: Quando la risposta è un numero. Una retta con due valori da scegliere, e il modo di trovarli tutti e due insieme.
   en: When the answer is a number. A line with two values to choose, and the way to find both at once.

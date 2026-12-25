@@ -1,6 +1,9 @@
 title:
   it: La foresta casuale
   en: The random forest
+short:
+  it: Foresta casuale
+  en: Random forest
 summary:
   it: Tanti alberi diversi che votano, per non dipendere dalle stranezze di uno solo.
   en: Many different trees that vote, so as not to depend on the quirks of a single one.

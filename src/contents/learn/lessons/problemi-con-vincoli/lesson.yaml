@@ -1,0 +1,14 @@
+title:
+  it: "Problemi con vincoli: sudoku e orari"
+  en: "Constraint problems: sudoku and timetables"
+summary:
+  it: "Riempire tutte le caselle rispettando tutte le regole, senza provare ogni combinazione."
+  en: "Filling all the boxes while respecting all the rules, without trying every combination."
+status: planned
+explains:
+  - problema-con-vincoli
+  - vincolo
+  - dominio
+  - propagazione-dei-vincoli
+needs:
+  - ricerca

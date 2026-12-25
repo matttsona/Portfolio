@@ -1,6 +1,9 @@
 title:
   it: "Vettori, matrici e distanze"
   en: "Vectors, matrices and distances"
+short:
+  it: Vettori e matrici
+  en: Vectors and matrices
 summary:
   it: Un film e i tuoi gusti diventano due liste di numeri. Come si confrontano, che cosa vuol dire «vicino», e come si fa il conto su una tabella intera.
   en: A film and your tastes become two lists of numbers. How to compare them, what “near” means, and how to do the calculation on a whole table.

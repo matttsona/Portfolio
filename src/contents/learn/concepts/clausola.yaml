@@ -1,0 +1,7 @@
+name:
+  it: "Clausola"
+  en: "Clause"
+reminder:
+  it: "Alcune proposizioni, o le loro negazioni, unite da «o». Basta che una sia vera."
+  en: "Some propositions, or their negations, joined by “or”. One of them being true is enough."
+home: logica-proposizionale

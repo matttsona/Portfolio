@@ -1,6 +1,9 @@
 title:
   it: "Il clustering gerarchico"
   en: "Hierarchical clustering"
+short:
+  it: Clustering gerarchico
+  en: Hierarchical clustering
 summary:
   it: Unire i due gruppi più vicini, ancora e ancora, fino a un albero. Quanti gruppi vuoi, lo decidi alla fine.
   en: Joining the two nearest groups, again and again, until there is a tree. How many groups you want is decided at the end.

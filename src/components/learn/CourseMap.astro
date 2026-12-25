@@ -13,7 +13,7 @@ interface Props {
   graph: LearnGraph;
 }
 const { graph } = Astro.props;
-const { nodes, links, wide, tall } = graph;
+const { nodes, links, layouts } = graph;
 const node = new Map(nodes.map((one) => [one.lesson.id, one]));
 const STATES = ["todo", "started", "seen", "completed"] as const;
 
@@ -24,15 +24,13 @@ const relation = ({ needed, ancestor }: MapLink, other: MapNode) => [
   ancestor && learn(ancestor === other.lesson.id ? "map.older" : "map.newer"),
   needed && !ancestor && learn(needed === other.lesson.id ? "map.before" : "map.after"),
 ].filter((words) => !!words);
-/** What a title says before its colon: on the map, where all of it has no room. */
-const inShort = ({ it, en }: { it: string; en: string }) => named({ it: it.split(": ")[0], en: en.split(": ")[0] });
 /** px: from a single word in common to a dozen. */
 const thick = (weight: number) => Math.min(5, 0.75 + weight * 0.4).toFixed(2);
 ---
 
 <section class="map" aria-labelledby="map-title" data-map hidden>
   <h2 id="map-title" class="sr-only"><Localized {...learn("map.title")} /></h2>
-  <div class="stage" data-stage data-wide={`${wide.width} ${wide.height}`} data-tall={`${tall.width} ${tall.height}`}>
+  <div class="stage" data-stage data-worlds={layouts.map(({ width, height }) => `${width} ${height}`).join()}>
     <div class="ground" data-ground>
       <svg class="links" aria-hidden="true">
         <g data-links>
@@ -44,10 +42,10 @@ const thick = (weight: number) => Math.min(5, 0.75 + weight * 0.4).toFixed(2);
           ))}
         </g>
       </svg>
-      {nodes.map(({ lesson, course, wide, tall }, i) => (
-        <button type="button" class="node" data-node={lesson.id} data-version={lesson.version ?? 0} data-wide={`${wide.x} ${wide.y}`} data-tall={`${tall.x} ${tall.y}`} data-planned={!lesson.url || undefined} data-state="todo" aria-pressed="false" style={`--i:${i}`}>
+      {nodes.map(({ lesson, course, places }, i) => (
+        <button type="button" class="node" data-node={lesson.id} data-version={lesson.version ?? 0} data-places={places.map(({ x, y }) => `${x} ${y}`).join()} data-planned={!lesson.url || undefined} data-state="todo" aria-pressed="false" style={`--i:${i}`}>
           <CourseMark {...course} />
-          <span class="name" data-name><span class="whole" data-whole><Localized {...named(lesson.title)} /></span><span class="short" aria-hidden="true"><Localized {...inShort(lesson.title)} /></span></span>
+          <span class="name" data-name><span class="whole" data-whole><Localized {...named(lesson.title)} /></span><span class="short" aria-hidden="true" data-brief><Localized {...named(lesson.short)} /></span></span>
           <span class="sr-only">
             <Localized {...named(course.title)} />
             {lesson.url ? STATES.map((state) => <span data-word={state} hidden={state !== "todo"}><Localized {...learn(state)} /></span>) : <Localized {...learn("planned")} />}
@@ -244,15 +242,17 @@ const thick = (weight: number) => Math.min(5, 0.75 + weight * 0.4).toFixed(2);
     outline-offset: 0;
     z-index: 3;
   }
+  /* (Smaller where the lessons are close together: course-map.ts.) */
   .node :global(.course-mark) {
+    transform: scale(var(--mark, 1));
     transition: transform 200ms var(--ease-out);
   }
   .node:is(:hover, [aria-pressed="true"]) :global(.course-mark) {
-    transform: scale(1.3);
+    transform: scale(calc(var(--mark, 1) * 1.3));
   }
   .name {
     position: absolute;
-    top: calc(50% + 1.125rem);
+    top: calc(50% + 1rem * var(--mark, 1) + 0.125rem);
     left: 50%;
     width: max-content;
     max-width: 10.25rem;
@@ -536,9 +536,9 @@ const thick = (weight: number) => Math.min(5, 0.75 + weight * 0.4).toFixed(2);
       line-height: 1.15;
     }
   }
-  @media (min-width: 1000px) {
+  @media (min-width: 1100px) {
     .map {
-      --stage: clamp(26rem, 100svh - 19rem, 46rem);
+      --stage: clamp(26rem, 100svh - 14rem, 46rem);
       grid-template-columns: minmax(0, 1fr) 21rem;
       gap: 2rem;
     }
