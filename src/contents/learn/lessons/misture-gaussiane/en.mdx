@@ -269,8 +269,8 @@ A penguin arrives with a flipper of 150 mm, much shorter than all the others. Wh
 
 <Fragment slot="for">
 
-- It says how sure it is about each point. With the penguins it was less than 90% sure about 39, and 10 of its 17 mistakes were among them: you know which ones to look at by hand.
-- One group can be wide and another narrow, and they can be stretched or slanted. On the strips it puts 160 points out of 160 in the right place, where k-means stopped at 87.
+- A mixture says how sure it is about each point. With the penguins it was less than 90% sure about 39, and 10 of its 17 mistakes were among them: you know which ones to look at by hand.
+- Groups can have different widths, and can be stretched or slanted too. On the strips it puts 160 points out of 160 in the right place, where k-means stopped at 87.
 - There is a way to work out how many bells to use, the BIC. With the penguins it chose three, as many as the species, without seeing them.
 
 </Fragment>
@@ -278,7 +278,7 @@ A penguin arrives with a flipper of 150 mm, much shorter than all the others. Wh
 
 - It is slower than k-means. On the penguins, even starting from the groups k-means has already found, it needs another 17 rounds. And each round takes 4104 steps, where k-means took 2052.
 - A group that is not shaped like a bell gets covered with several bells. So the number of bells does not tell you how many groups exist.
-- The percentages always add up to 100%. A point very far from every bell can come out as 100% sure: to find out, you also have to look at how high the curve is at that point.
+- The percentages always add up to 100%. A point very far from every bell can come out as almost 100% sure. To notice that it is strange, you also have to look at how high the curve is there.
 
 </Fragment>
 <Fragment slot="fails">
@@ -286,7 +286,7 @@ A penguin arrives with a flipper of 150 mm, much shorter than all the others. Wh
 - Rings or curved groups: it draws ovals all the same, and on the ring it gets 81 right out of 160, like guessing. Use <Concept id="dbscan">DBSCAN</Concept>, which follows the crowded points.
 - Many measures and few points: with ten measures each bell has 65 numbers to choose, and a few points are not enough to choose them well. Use simpler bells, round or not slanted.
 - A bell that closes on a single point: the narrower it gets, the higher the likelihood climbs, but it has discovered nothing. Set a smallest width, and check how many points each bell has.
-- An unlucky start: on the strips, starting from the groups of k-means, EM stops at −3.70 instead of −3.10. Start several times, in different ways, and keep the highest likelihood.
+- An unlucky start: on the strips, starting from the groups of k-means, EM stops at a mean likelihood of −3.70 instead of −3.10. Start several times, in different ways, and keep the highest likelihood.
 
 </Fragment>
 </Sheet>

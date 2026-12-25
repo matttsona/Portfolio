@@ -274,15 +274,15 @@ I gruppi non hanno senso con nessuno dei quattro metodi. Che cosa controlli per 
 
 ## Costi e limiti
 
-La tabella spiega perché i tempi misurati crescono in modo così diverso. Gli elenchi parlano del confronto: che cosa fa vedere, che cosa non può dire, e quando porta fuori strada.
+La tabella spiega perché i tempi misurati crescono in modo così diverso. Gli elenchi parlano del confronto: che cosa fa vedere, che cosa non può dire, e quando inganna.
 
 <Sheet>
 
 | Metodo | Tempo e memoria |
 | --- | --- |
-| K-means | A ogni giro ogni punto si misura con ogni centro: <Concept id="notazione-o">O(punti × gruppi × misure)</Concept>. I giri sono pochi, quindi il doppio dei punti costa circa il doppio. In memoria, oltre ai dati, i centri e il gruppo di ogni punto |
+| K-means | A ogni giro si misura la distanza di ogni punto da ogni centro: <Concept id="notazione-o">O(punti × gruppi × misure)</Concept>. I giri sono pochi, quindi il doppio dei punti costa circa il doppio. In memoria, oltre ai dati, i centri e il gruppo di ogni punto |
 | Gerarchico | Guarda tutte le coppie di punti: O(punti × punti). Il doppio dei punti costa quattro volte tanto, e dieci volte più punti cento volte tanto. Anche la memoria cresce così, perché tiene la distanza di ogni coppia |
-| HDBSCAN | La versione che abbiamo cronometrato confronta tutte le coppie: O(punti × punti), come il gerarchico. Però non conserva le distanze: in memoria bastano i vicini più stretti di ogni punto |
+| HDBSCAN | La versione che abbiamo cronometrato confronta tutte le coppie: O(punti × punti), come il gerarchico. Però non conserva le distanze: in memoria bastano pochi vicini per ogni punto |
 | Campane | A ogni giro O(punti × campane × misure × misure): con 2 misure il doppio dei conti di k-means, con 100 misure cento volte tanto. In memoria la parte di ogni punto in ogni campana |
 | Il confronto | 7 insiemi per 4 metodi sono 28 divisioni in gruppi. Le prove con meno punti sono altre 3 × 20 × 4 = 240. Il nostro voto corretto guarda ogni coppia, O(punti × punti): per i pinguini 58.311 |
 
@@ -302,7 +302,7 @@ La tabella spiega perché i tempi misurati crescono in modo così diverso. Gli e
 </Fragment>
 <Fragment slot="fails">
 
-- I gruppi non esistono: i metodi ne disegnano lo stesso. Si guarda quanto vanno d’accordo fra loro: su «Niente» nessuna coppia di metodi supera 0,36, mentre sui pinguini k-means, gerarchico e campane stanno sopra 0,9.
+- I gruppi non esistono: i metodi li disegnano lo stesso. Si guarda quanto vanno d’accordo fra loro: su «Niente» nessuna coppia di metodi supera 0,36, mentre sui pinguini k-means, gerarchico e campane stanno sopra 0,9.
 - Due metodi sbagliano insieme: sull’anello gerarchico e campane vanno d’accordo a 0,89, e con i gruppi veri nessuno dei due supera il caso. L’accordo è un indizio, non una prova: si guarda anche il disegno, o una misura tenuta da parte.
 - Il giudice ha la stessa idea di gruppo di un concorrente: sulle strisce la silhouette dà 0,52 a k-means e 0,25 alla verità. Si controlla con qualcosa di esterno, come una mappa o qualcuno che conosce i dati.
 - Un metodo viene regolato guardando i gruppi veri, gli altri no: vince chi ha fatto più tentativi. Le impostazioni si fissano prima, come i 10 punti di HDBSCAN, uguali per tutti gli insiemi.

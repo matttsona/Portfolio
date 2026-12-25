@@ -274,15 +274,15 @@ The groups make no sense with any of the four methods. What do you check first?
 
 ## Costs and limits
 
-The table explains why the times we measured grow in such different ways. The lists are about the comparison: what it shows, what it cannot say, and when it leads you astray.
+The table explains why the times we measured grow in such different ways. The lists are about the comparison: what it shows, what it cannot say, and when it misleads.
 
 <Sheet>
 
 | Method | Time and memory |
 | --- | --- |
-| K-means | In every round each point is measured against each centre: <Concept id="notazione-o">O(points × groups × measures)</Concept>. The rounds are few, so twice the points cost about twice as much. In memory, besides the data, the centres and the group of each point |
+| K-means | In every round the distance of each point from each centre is measured: <Concept id="notazione-o">O(points × groups × measures)</Concept>. The rounds are few, so twice the points cost about twice as much. In memory, besides the data, the centres and the group of each point |
 | Hierarchical | It looks at every pair of points: O(points × points). Twice the points cost four times as much, and ten times the points a hundred times as much. Memory grows the same way, because it keeps the distance of every pair |
-| HDBSCAN | The version we timed compares every pair: O(points × points), like the hierarchical method. But it does not keep the distances: in memory the closest neighbours of each point are enough |
+| HDBSCAN | The version we timed compares every pair: O(points × points), like the hierarchical method. But it does not keep the distances: in memory a few neighbours for each point are enough |
 | Bells | In every round O(points × bells × measures × measures): with 2 measures twice the work of k-means, with 100 measures a hundred times as much. In memory the share of each point in each bell |
 | The comparison | 7 sets for 4 methods make 28 divisions into groups. The runs with fewer points are another 3 × 20 × 4 = 240. Our adjusted score looks at every pair, O(points × points): 58,311 for the penguins |
 
