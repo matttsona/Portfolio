@@ -194,6 +194,11 @@ export const PROGRAMS = {
   C: { law: "log", from: 1000, unit: "ns", times: [104, 117, 140, 157, 202] },
   D: { law: "nlog", from: 10_000, unit: "ms", times: [0.82, 1.76, 3.8, 8.35, 17.9] },
 } as const satisfies Record<string, { law: Law; from: number; unit: string; times: readonly number[] }>;
+/**
+ * The search of C again, among a thousand numbers and among 2²⁰: read from a list, or worked out one by one when
+ * needed (a range), with nothing to read. Nanoseconds, same day and same computer.
+ */
+export const READING = { from: 1000, to: 2 ** 20, list: [120, 1058], none: [513, 1035] };
 export type Program = keyof typeof PROGRAMS;
 /** How much longer a law says it takes, going from one n to another. */
 export const growth = (law: Law, from: number, to: number) => 10 ** (POWERS[law](to) - POWERS[law](from));

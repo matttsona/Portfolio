@@ -1,47 +1,449 @@
 import model from "./model.ts?raw";
 
-Bozza.
+A program works well with 100 rows. Tomorrow you give it a million: will it finish in a second, in an hour or next year? And will the data fit in memory? In this lesson you learn to answer before you start it, by counting.
 
-<Term id="ricerca-binaria">binary search</Term>
+## A hundred covered cards
 
-<Term id="complessita">complexity</Term>
+There are 100 covered cards, and under each one there is a number. The cards are in order: every number is higher than the one before. You have to find a particular one, turning as few cards as you can.
 
-<Term id="notazione-o">big O notation</Term>
-
-<Term id="virgola-mobile">floating point</Term>
-
-## Prove
-
-<Demo id="carte" title="carte" manual>
-Prova.
+<Demo id="carte" title="Find the number" manual>
+Touch a card to turn it. The chequered ones may still hide the number, the empty ones cannot. The numbers are invented, drawn at random.
 </Demo>
 
-<Demo id="crescita" title="crescita" manual>
-Prova.
+<Exercise id="seven" kind="goal" demo="carte" goal="seven">
+Find the number by turning 7 cards at most.
+
+  <p slot="explain">Always turn the one in the middle of the cards that are left. If its number is too high, you can discard it with all those after it; if it is too low, with those before it. The cards left are at most 100, 50, 25, 12, 6, 3, 1: seven cards turned.</p>
+</Exercise>
+
+This way of searching is called <Term id="ricerca-binaria">binary search</Term>: in an ordered list you look in the middle each time, and keep only the right half. With 100 cards, 7 looks are always enough. Someone who turns them one after the other, in the worst case, turns all 100.
+
+With a million cards the difference becomes enormous: a million looks against 20. Doubling the cards costs only one more look: the first one brings them back to as many as they were.
+
+<Formula
+  name="Looks of a binary search"
+  words="The looks that are always enough are the halvings that bring n down to 1, plus one."
+  legend={[
+    { symbol: "n", sign: "n", text: "how many cards there are" },
+    { symbol: "log", sign: "log₂ n", text: "the logarithm to base 2: how many times you halve n to get to 1. For 8 it is three: 8, 4, 2, 1" },
+    { symbol: "floor", sign: "⌊ ⌋", text: "rounded down: ⌊6.64⌋ = 6" },
+  ]}
+>
+  <math display="block"><mtext>looks</mtext><mo>=</mo><mrow data-symbol="floor"><mo>⌊</mo><mrow data-symbol="log"><msub><mi mathvariant="normal">log</mi><mn>2</mn></msub><mi data-symbol="n">n</mi></mrow><mo>⌋</mo></mrow><mo>+</mo><mn>1</mn></math>
+</Formula>
+
+The <Concept id="logaritmo">logarithm</Concept> of 100 to base 2 is 6.64, so 6 + 1 = 7. Here is the search in TypeScript: this is what counts the looks needed in the demo above.
+
+<CodePanel demo="carte" title="Binary search" source={model} region="search" />
+
+- `first` and `last` are the first and the last card still possible. `while` repeats as long as at least one is left.
+- `middle` is the card halfway. `Math.floor` drops the decimals.
+- If the number is too low, the search starts again from the next card. Otherwise it stops at the one before.
+
+## Counting, not timing
+
+How long does it take? You could use a stopwatch. But the seconds change with the computer, with the language and with whatever else is running. And they hold only for the data you tried.
+
+It is better to count the operations: here an operation is turning a card, elsewhere it is a comparison or a multiplication. The count is the same on every computer, and you can do it for data you do not have yet.
+
+Let us call n the amount of data. The way the count grows, as n grows, is the <Term id="complessita">complexity</Term> of the algorithm. There is one for time, which counts the operations, and one for memory, which counts how many numbers have to be kept.
+
+Usually one counts the worst case. With some luck you find the card at the first try, but you cannot promise that to anybody. “Never more than 7” you can.
+
+## A second or a century
+
+Counts grow in a few ways, always the same ones. We call them laws.
+
+| Operations | Where they come from |
+| --- | --- |
+| 1 | Looking at the first row: how many there are does not matter |
+| log₂ n | Halving every time |
+| n | Looking at every row once |
+| n log₂ n | Putting in order, with a good method |
+| n² | Comparing every row with all of them |
+| 2ⁿ | Trying every combination of n yes-or-no choices |
+
+To go from operations to time you need a division. A computer of today does, roughly, a billion simple operations a second.
+
+<Demo id="crescita" title="How long it lasts" manual>
+Each row is a law. A third of the bar is 1 second, two thirds are 32 years: every third is worth a billion times the one before. ns, µs and ms are a billionth, a millionth and a thousandth of a second.
 </Demo>
 
-<Demo id="definizione" title="definizione" manual>
-Prova.
+With a million data n log₂ n lasts 19.9 ms, n² lasts 16.7 minutes. For 2ⁿ, 60 data are enough to last 36.5 years.
+
+<Exercise id="wall" kind="goal" demo="crescita" goal="wall">
+Switch to the computer that is 1000 times faster. Find the first n of the slider for which 2ⁿ lasts more than a year.
+
+  <p slot="explain">It is 70, with 37.4 years. With today’s computer it was 60. A machine a thousand times faster moves the limit by only 10 data, because 2¹⁰ = 1024: every extra item doubles the work.</p>
+</Exercise>
+
+<Exercise id="triple" kind="number" answer={90} unit="seconds">
+A program grows as n², and with 1000 rows it takes 10 seconds. How many does it take with 3000?
+
+  <p slot="explain">The rows are 3 times as many, the operations 3² = 9 times as many: 90 seconds. Whoever answers 30 is thinking of a program that grows as n.</p>
+</Exercise>
+
+## Big O notation
+
+Counted properly, a real program may do for instance 3n² + 20n + 100 operations: 100 to get ready, 20 for each row, 3 for each pair of rows. The count is invented, but its shape is typical. Which part weighs the most?
+
+| n | 3n² | 20n | 100 | Total | Share of 3n² |
+| --- | --- | --- | --- | --- | --- |
+| 10 | 300 | 200 | 100 | 600 | 50% |
+| 100 | 30,000 | 2000 | 100 | 32,100 | 93.5% |
+| 1000 | 3,000,000 | 20,000 | 100 | 3,020,100 | 99.3% |
+
+As n grows, 20n and 100 hardly count any more. They can be thrown away.
+
+The 3 goes too. It depends on what you call an operation, and a machine three times faster cancels it. The growth is not cancelled by any machine: if n doubles, n² becomes four times as much.
+
+What is left is written O(n²) and read “big O of n squared”. It is <Term id="notazione-o">big O notation</Term>: it says how a cost grows, at most, when the data become many, without the small parts and without the fixed numbers. The base of the logarithm goes as well, because changing it multiplies by a fixed number: log₂ n is always 3.32 times log₁₀ n.
+
+To read it, just ask what happens if the data double.
+
+- O(1): the cost does not change.
+- O(log n): about one step is added.
+- O(n): it doubles.
+- O(n log n): it a little more than doubles.
+- O(n²): it becomes about four times as much.
+
+In the rest of the course you find words between the brackets. O(rows × columns) means that the cost doubles if the rows double, doubles if the columns double, and becomes four times as much if both do.
+
+### A ceiling, from a certain point on
+
+“At most” and “many” are vague words. The definition makes them precise with two numbers.
+
+<Formula
+  name="Definition of big O notation"
+  words="A cost is O of a law if, from a certain n₀ on, it never goes over c times that law."
+  legend={[
+    { symbol: "f", sign: "f(n)", text: "the cost, counted in operations" },
+    { symbol: "g", sign: "g(n)", text: "the law, for example n²" },
+    { symbol: "c", sign: "c", text: "a fixed number, which you choose" },
+    { symbol: "from", sign: "n₀", text: "from which n on it must hold; you choose this one too" },
+  ]}
+>
+  <math display="block"><mrow data-symbol="f"><mi>f</mi><mo>(</mo><mi>n</mi><mo>)</mo></mrow><mo>≤</mo><mi data-symbol="c">c</mi><mo>⋅</mo><mrow data-symbol="g"><mi>g</mi><mo>(</mo><mi>n</mi><mo>)</mo></mrow><mspace width="1em" /><mtext>for every</mtext><mspace width="0.4em" /><mi>n</mi><mo>≥</mo><mrow data-symbol="from"><msub><mi>n</mi><mn>0</mn></msub></mrow></math>
+</Formula>
+
+If you can find one pair of c and n₀ that works, the cost is O of that law. The number c absorbs the fixed numbers, n₀ sets the small cases aside.
+
+<Demo id="definizione" title="The cost and the ceiling" manual>
+The solid line is the cost 3n² + 20n + 100, the dashed one is the ceiling, c times the law. The dotted area, before n₀, does not count. After n₀, where the cost goes over the ceiling the drawing is dark.
 </Demo>
 
-<Demo id="ordinare" title="ordinare">
-Prova.
+<Exercise id="ceiling" kind="goal" demo="definizione" goal="holds">
+With the law n², find a c and an n₀ for which the definition holds.
+
+  <p slot="explain">With c = 3 it cannot be done: the cost always has 20n + 100 more. With c = 4 the ceiling is above from n = 25 on, with c = 5 from n = 14. One pair is enough, so the cost is O(n²).</p>
+</Exercise>
+
+Now try the law n. Even with c = 1000 the ceiling holds only up to n = 326, then the cost goes over it for ever. It happens with any c, so the cost is not O(n).
+
+With n³ the definition holds already with c = 1, from n = 8 on. That is right: big O is a ceiling, not a measure. A program that is O(n²) is also O(n³), just as whoever is under two metres tall is also under three. Usually one writes the lowest ceiling one knows.
+
+### When the fixed numbers count
+
+<Exercise
+  id="small" kind="choice"
+  options={[
+    { id: "a", text: "A, because O(n) is better than O(n²)", why: "It is, from a certain n on. With 50 rows A does 5000 operations and B 2500." },
+    { id: "same", text: "It is the same: fixed numbers are thrown away", why: "The notation throws them away, the computer does not. The real time has them all." },
+    { id: "b", text: "B, because with 50 rows it does half the operations", right: true },
+  ]}
+>
+Program A does 100n operations, program B does n². You have to handle many lists, all of 50 rows. Which one do you choose?
+
+  <p slot="explain">The two counts cross at n = 100, where both are 10,000. Below it B wins, above it A does. With 10,000 rows A does a million operations and B a hundred million.</p>
+</Exercise>
+
+<Deepen title="Why c = 4 and n₀ = 25 are enough for ever">
+
+The drawing stops at n = 60, but the definition is about every n. It takes an argument. The ceiling minus the cost is
+
+4n² − (3n² + 20n + 100) = n² − 20n − 100 = n × (n − 20) − 100.
+
+With n = 25 it is 25 × 5 − 100 = 25, which is positive. As n grows, both factors of n × (n − 20) grow, so the difference can only get larger.
+
+For the law n the argument goes the other way. If 3n² + 20n + 100 ≤ c × n, dividing by n gives 3n + 20 + 100/n ≤ c. But 3n grows without end and passes any c.
+
+</Deepen>
+
+<Deepen title="Omega, Theta and a century of history">
+
+Big O is a ceiling. The sign Ω (omega) is a floor: from a certain point on the cost does not go below c times the law. Θ (theta) means both things, with two different values of c: the cost grows just like that. Ours is Θ(n²).
+
+The sign O appears in a book by Paul Bachmann of 1894, and another mathematician, Edmund Landau, made it common. In 1976 Donald Knuth settled Ω and Θ for those who study algorithms. He complained about a mistake: rejecting a method “because it is O(n²)”, as if big O were a floor.
+
+</Deepen>
+
+## Two ways of putting in order
+
+Binary search wants a list in order. How much does it cost to put it in order? Let us take real data: the weight in grams of 12 penguins, the first ones weighed in the Palmer Penguins collection.
+
+- By insertion: take the numbers one at a time and move each to the left, until it meets one that is not higher.
+- By merging: join two groups that are already in order. You compare only the first two left, and the lower one goes ahead. You start from groups of one number, then of 2, of 4, of 8.
+
+<Demo id="ordinare" title="Twelve penguins in a row">
+The two methods go on together, one comparison per step. The solid columns are the two numbers being compared now. In merging, a line joins the numbers of a group.
 </Demo>
 
-<Demo id="memoria" title="memoria" manual>
-Prova.
-</Demo>
+With 12 penguins it is 47 comparisons against 32. With all the 342 penguins weighed, in the order of the file, it is 23,786 against 2435: almost ten times as many.
 
-<Demo id="virgola" title="virgola" manual>
-Prova.
-</Demo>
-
-<Demo id="legge" title="legge" manual>
-Prova.
-</Demo>
+By insertion, in the worst case, every number is compared with all those already settled: 1 + 2 + … + 11 = 66. In general that is n × (n − 1) / 2, which is O(n²). By merging every round doubles the groups, so there are about log₂ n rounds, and in a round the comparisons are fewer than n: O(n log n).
 
 <CodePanel
-  demo="ordinare" title="Pesi" source={model} region="values"
-  params={[{ name: "list", least: 2, most: 12, min: 1, max: 9999, whole: true, label: "list", hint: "2-12" }]}
+  demo="ordinare" title="The weights" source={model} region="values"
+  params={[{ name: "list", least: 2, most: 12, min: 1, max: 9999, whole: true, label: "The weights", hint: "list needs from 2 to 12 whole numbers between 1 and 9999, separated by commas." }]}
 />
 
+<CodePanel demo="ordinare" title="By insertion" source={model} region="insertion" />
+
+- The first loop takes the numbers one after the other. The second carries the number to the left, swapping it with its neighbour. `break` stops it when it has arrived.
+- `yield` shows a step, and here a step is a comparison. Counting the steps means counting the comparisons.
+
+You can read the cost in the code. A single loop over n items is O(n). A loop inside another, both up to n long, is O(n²). A loop that halves every time, as in binary search, is O(log n).
+
+<Exercise id="fewer" kind="goal" demo="ordinare" goal="fewer">
+Find a case in which insertion needs fewer comparisons than merging.
+
+  <p slot="explain">If the list is already in order, insertion needs only 11 comparisons, one for each number after the first. Merging needs 24. In the best case an O(n²) algorithm can cost as little as an O(n) one. Python makes use of this: `sorted` uses insertion on the short pieces and merging to join them.</p>
+</Exercise>
+
+<Exercise
+  id="loops" kind="choice"
+  options={[
+    { id: "square", text: "O(n²), because there are two loops", why: "It would be, if one were inside the other. Here they come one after the other, and the counts add up." },
+    { id: "linear", text: "O(n)", right: true },
+    { id: "power", text: "O(2ⁿ), because it is 2 times n", why: "2n and 2ⁿ are very different. With n = 20 the first is 40, the second more than a million." },
+  ]}
+>
+A program goes through all the rows to find the lowest value, then goes through them again to find the highest. What does it cost?
+
+  <p slot="explain">n + n = 2n operations, and the 2 is a fixed number: it is thrown away.</p>
+</Exercise>
+
+<Deepen title="The code of merging">
+
+`a` and `b` are the two groups to join, `i` and `j` say how many numbers of each have already gone ahead. When one group is finished, the rest of the other is added at the end without comparisons.
+
+<CodePanel demo="ordinare" title="By merging" source={model} region="merging" />
+
+</Deepen>
+
+<Deepen title="It cannot be done with less">
+
+A comparison can only answer “before”, “equal” or “after”. With 1 look you can tell one card, with 2 at most 3, with 3 at most 7, with 6 at most 63. For 100 cards you need at least 7: no method that can only compare can guarantee less.
+
+The same holds for putting in order. 12 different numbers can arrive in 479,001,600 orders, and a comparison, if it goes badly, rules out half of them at most: it takes at least 29. In general the minimum grows as n log₂ n, so merging is close to the best possible.
+
+</Deepen>
+
+## Does it fit in memory?
+
+Space can be counted too. A number with decimals usually takes 8 bytes, and a byte is eight digits, each 0 or 1.
+
+<Formula
+  name="Memory of a table"
+  words="The bytes of a table are the rows, times the columns, times the bytes of each number."
+  legend={[
+    { symbol: "rows", sign: "rows × columns", text: "how many cells there are" },
+    { symbol: "size", sign: "8 or 4", text: "the bytes of a number, depending on the format" },
+  ]}
+>
+  <math display="block"><mtext>bytes</mtext><mo>=</mo><mrow data-symbol="rows"><mtext>rows</mtext><mo>⋅</mo><mtext>columns</mtext></mrow><mo>⋅</mo><mrow data-symbol="size"><mtext>bytes per number</mtext></mrow></math>
+</Formula>
+
+A table of 100,000 rows and 10 columns weighs 100,000 × 10 × 8 = 8,000,000 bytes, 8 MB. One MB is a million bytes, one GB a billion.
+
+But some methods keep the distance between every point and all the others. The cells become n × n: with 100,000 points that is 80 GB. Many laptops have 16.
+
+<Demo id="memoria" title="The table of distances" manual>
+The filled square is the distances, a row and a column for every point. The dashed one is what fits in 16 GB. “Half” means keeping each pair only once.
+</Demo>
+
+<Exercise id="fits" kind="goal" demo="memoria" goal="fits">
+With 50,000 points, make the distances fit in 16 GB.
+
+  <p slot="explain">All of them, with 8 bytes, weigh 20 GB. There are two remedies, and each one halves: using 4 bytes per number, or keeping each pair only once, because from A to B it is as far as from B to A. That makes 10 GB. But the cost is still O(n²): with 100,000 points it is back to 40.</p>
+</Exercise>
+
+## A computer’s numbers are rounded
+
+Why 8 bytes, or 4? Because the computer keeps a fixed number of digits. A <Term id="virgola-mobile">floating-point number</Term> is made of a few digits and an exponent, which says where the point goes: like writing 6.02 × 10²³. With 8 bytes (64 bits) about 16 digits are good, with 4 bytes (32 bits) about 7.
+
+But the digits are in base 2. And in base 2 the number 0.1 never ends, like 1/3 = 0.333… in base 10. The computer uses the nearest among the numbers it has.
+
+<Demo id="virgola" title="What 0.1 + 0.2 makes" manual>
+The ticks are the numbers the computer has, greatly enlarged. The disc is the one it uses for the right result, the ring is the result it gets. Below are the real numbers, with 20 decimals.
+</Demo>
+
+<Exercise id="other" kind="goal" demo="virgola" goal="other">
+With 64 bits, find another sum that does not come out right.
+
+  <p slot="explain">Among the tenths there are seven more, for example 0.1 + 0.7 and 0.2 + 0.4. It is not a fault: it is the rounding laid down by the IEEE 754 standard, which almost all computers follow. That is why two numbers with decimals are not compared by asking whether they are equal, but whether the difference is tiny.</p>
+</Exercise>
+
+Using 4 bytes instead of 8 halves the memory and loses digits. For learning from data 7 digits are usually enough, because measurements have far fewer.
+
+## Learning and answering are two counts
+
+A method of the course has two costs in time. The first is learning, and you pay it now and then. The second is answering a new case, and you may pay it millions of times a day.
+
+| Method | Learning | Answering one case |
+| --- | --- | --- |
+| <LessonTitle id="knn" /> | Nothing: it keeps the cases | O(cases × columns) |
+| <LessonTitle id="naive-bayes" /> | O(cases × columns) | O(classes × columns) |
+| <LessonTitle id="regressione-lineare" /> | O(cases × columns²), with more cases than columns | O(columns) |
+| <LessonTitle id="regressione-logistica" /> | O(cases × columns) at every pass | O(columns) |
+| <LessonTitle id="albero-decisionale" /> | O(columns × cases × log cases) | O(depth) |
+| <LessonTitle id="foresta-casuale" /> | Like a tree, for every tree | O(trees × depth) |
+| <LessonTitle id="k-means" /> | O(cases × groups × columns) at every pass | O(groups × columns) |
+| <LessonTitle id="clustering-gerarchico" /> | At least all the pairs: O(cases²) | It does not answer new cases |
+
+Look at KNN: it learns nothing, but at every answer it goes through all the cases again. In <LessonTitle id="quattro-classificatori" /> 1017 answers cost it 246 ms, and the forest 60. With ten times the cases, KNN would take about ten times as long. The trees would only have a few more questions.
+
+## Double it and look
+
+Sometimes the code cannot be read. Then you time it, but with a trick: you double the data and look at how many times the time is multiplied. About 2 means n, about 4 means n², a little more than 2 suggests n log₂ n, a little more than 1 log₂ n.
+
+On 24 December 2026 we timed four programs in Python on a laptop. For every measurement we kept the fastest try out of hundreds.
+
+<Demo id="legge" title="Four programs, four laws" manual>
+The points are the times measured. The dashed line is the time expected by the law you choose, starting from the first point.
+</Demo>
+
+<Exercise id="all" kind="goal" demo="legge" goal="all">
+Find the law of all four programs.
+
+  <p slot="explain">A grows as n, B as n², C as log₂ n, D as n log₂ n. Between A and D the difference is subtle: with 16 times the data the time should become 16 or 20.8 times as long. That is why it takes many doublings and repeated measurements.</p>
+</Exercise>
+
+<Deepen title="Why program C grows more than expected">
+
+From 1000 to 16,000 data the law log₂ n expects 1.4 times the time, and we measured 1.9. The count of the looks is right. What changes is the cost of a look: a long list does not fit in the small, fast memory next to the processor, and reading from the large one takes longer.
+
+We ran a control, from 1000 to about a million numbers. The law expects 2 times. If the numbers are read from a list, the time goes from 120 to 1058 ns, 8.8 times. If they are worked out on the spot instead, with nothing to read, it goes from 513 to 1035 ns: 2 times, as expected.
+
+</Deepen>
+
+## Exercises
+
+<Exercise
+  id="once" kind="choice"
+  options={[
+    { id: "yes", text: "Yes, because binary search is O(log n)", why: "But first you have to put them in order, and that costs O(n log n): more than looking at everything once." },
+    { id: "no", text: "No, it is better to look at them all", right: true },
+    { id: "cannot", text: "No, because binary search only works with few data", why: "It is the other way round: the more data there are, the more it saves. It only needs a list in order." },
+  ]}
+>
+You have a million numbers in no order and you are looking for one, only once. Is it worth putting them in order to use binary search?
+
+  <p slot="explain">Looking at them all is a million operations, putting them in order about 20 million. But if you have to search the same list thousands of times, you pay for the order only once: it is worth it after about twenty searches.</p>
+</Exercise>
+
+## Costs and limits
+
+<Sheet>
+
+| Item | Counting with big O notation |
+| --- | --- |
+| Assumptions | Every operation costs more or less the same, wherever the data are |
+| Objective | To know how the cost grows, not how many seconds it lasts |
+| Time | Reading the code needs no computer. If you time an O(n²) program with 1000, 2000, 4000, 8000 and 16,000 data, the five tries together cost 341 times the first |
+| Memory | It is counted in the same way. Binary search keeps only three numbers besides the cards: O(1). The distances between 100,000 points are O(points²): 80 GB |
+| Guarantees | It holds for every n from n₀ on, even in the worst case |
+
+<Fragment slot="for">
+
+- You do it before writing the program, and it holds on any computer.
+- It says at once which methods will not stand up when the data grow.
+- It works for time and for memory.
+
+</Fragment>
+<Fragment slot="against">
+
+- It throws away the fixed numbers, and with few data they decide.
+- The worst case can be rare: by insertion, a list already in order costs O(n).
+- It counts the operations, not how far away the number to read is.
+
+</Fragment>
+<Fragment slot="fails">
+
+- Few data: the method with the better O can be the slower one. Time both on the real data.
+- Several quantities that grow: O(n) hides the columns. Write them all: O(rows × columns).
+- Data too big for the memory: the computer falls back on the disk, or the program stops. Count the bytes first, then work in pieces.
+
+</Fragment>
+</Sheet>
+
+## In practice
+
+<InPractice checked="2026-12-24">
+
+<Library name="On the computational complexity of algorithms" url="https://doi.org/10.1090/S0002-9947-1965-0170805-7" kind="founding" task="Putting problems into classes, by how fast the time to solve them grows. Juris Hartmanis and Richard Stearns, 1965.">
+
+It proves why fixed numbers can be thrown away: the classes do not change with the speed of the machine’s components.
+
+</Library>
+
+<Library name="Big Omicron and big Omega and big Theta" url="https://doi.org/10.1145/1008328.1008329" kind="founding" task="The meaning of O, Ω and Θ for those who study algorithms. Donald Knuth, 1976.">
+
+Seven pages, with the history of the three signs.
+
+</Library>
+
+<Library name="timeit" url="https://docs.python.org/3/library/timeit.html" kind="today" status="active" version="Python 3.15" task="Timing a piece of code, by repeating it.">
+
+The manual advises looking at the minimum of the tries: the higher times usually come from the other programs that are running.
+
+</Library>
+
+<Library name="NumPy" url="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.nbytes.html" kind="today" status="active" version="2.5" task="Tables of numbers all in the same format.">
+
+`nbytes` says how many bytes the numbers take.
+
+</Library>
+
+<Library name="pandas" url="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.memory_usage.html" kind="today" status="active" version="3.1" task="Tables with columns of different types.">
+
+`memory_usage(deep=True)` counts the texts too, which without `deep` can go unnoticed.
+
+</Library>
+
+In Python, doubling the points and counting the bytes:
+
+```python
+import timeit
+import numpy as np
+import pandas as pd
+from scipy.spatial.distance import pdist
+
+rng = np.random.default_rng(1)
+for n in (1000, 2000, 4000, 8000):
+    points = rng.random((n, 10))
+    seconds = min(timeit.repeat(lambda: pdist(points), number=1, repeat=20))
+    print(n, f"{1000 * seconds:.1f} ms")                 # 3.3, 13.1, 53.5, 217.1 ms
+
+table = rng.random((100_000, 10))
+print(table.nbytes, table.astype("float32").nbytes)      # 8000000 4000000
+
+frame = pd.DataFrame({"species": ["Adelie", "Gentoo"] * 50_000})
+print(frame.memory_usage(index=False)["species"])        # 800000
+print(frame.memory_usage(index=False, deep=True)["species"])  # 5500000
+print(0.1 + 0.2 == 0.3, round(0.1 + 0.2, 10) == 0.3)     # False True
+```
+
+The code does not run on this page. We ran it on 25 December 2026 with Python 3.13, NumPy 2.5.5, SciPy 1.18.1 and pandas 3.1.2, without PyArrow. `pdist` works out the distances: at every doubling the time becomes about four times as long.
+
+A real case. In 2021 a programmer wondered why the game GTA Online took 6 minutes to open. It was reading a list of about 63,000 items, and before adding one it compared it with all those already read: almost 2 billion comparisons. With that and another O(n²) count in the same reading removed, [the wait went down to 1 minute and 50 seconds](https://nee.lv/2021/02/28/How-I-cut-GTA-Online-loading-times-by-70/).
+
+</InPractice>
+
+## Where it comes from, where it leads
+
+In <LessonTitle id="che-cos-e-un-modello" /> the computer tried every threshold on every penguin, and it was enough for us that it finished. Now you can say what happens with a million penguins. And in <LessonTitle id="entropia-e-informazione" /> you find the cards again from another side: every yes-or-no question takes away at most 1 bit of uncertainty.
+
+### How the method evolves
+
+Every lesson of the course has a section “Costs and limits”: now you can read it, and ask yourself whether the method stands up with your data. The cost is not the only criterion. In <LessonTitle id="nessun-metodo-vince-sempre" /> we will see why no method is the best for every problem, and why the choice is still yours.

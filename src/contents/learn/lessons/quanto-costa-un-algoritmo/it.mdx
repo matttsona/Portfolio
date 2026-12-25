@@ -1,47 +1,449 @@
 import model from "./model.ts?raw";
 
-Bozza.
+Un programma va bene con 100 righe. Domani gliene dai un milione: finirà fra un secondo, fra un’ora o l’anno prossimo? E i dati staranno in memoria? In questa lezione impari a rispondere prima di farlo partire, contando.
 
-<Term id="ricerca-binaria">ricerca binaria</Term>
+## Cento carte coperte
 
-<Term id="complessita">complessità</Term>
+Ci sono 100 carte coperte, e sotto ognuna c’è un numero. Le carte sono in ordine: ogni numero è più alto di quello prima. Devi trovarne uno preciso, girando meno carte che puoi.
 
-<Term id="notazione-o">notazione O</Term>
-
-<Term id="virgola-mobile">virgola mobile</Term>
-
-## Prove
-
-<Demo id="carte" title="carte" manual>
-Prova.
+<Demo id="carte" title="Trova il numero" manual>
+Tocca una carta per girarla. Quelle a quadretti possono ancora nascondere il numero, quelle vuote no. I numeri sono inventati, estratti a sorte.
 </Demo>
 
-<Demo id="crescita" title="crescita" manual>
-Prova.
+<Exercise id="seven" kind="goal" demo="carte" goal="seven">
+Trova il numero girando al massimo 7 carte.
+
+  <p slot="explain">Gira sempre quella in mezzo alle carte rimaste. Se il suo numero è troppo alto, puoi scartarla insieme a tutte quelle dopo; se è troppo basso, insieme a quelle prima. Le carte rimaste sono al massimo 100, 50, 25, 12, 6, 3, 1: sette carte girate.</p>
+</Exercise>
+
+Questo modo di cercare si chiama <Term id="ricerca-binaria">ricerca binaria</Term>: in un elenco in ordine si guarda ogni volta a metà, e si tiene solo la metà giusta. Con 100 carte bastano sempre 7 sguardi. Chi le gira una dopo l’altra, nel caso peggiore, le gira tutte e 100.
+
+Con un milione di carte la differenza diventa enorme: un milione di sguardi contro 20. Raddoppiare le carte costa un solo sguardo in più: il primo le riporta a quante erano.
+
+<Formula
+  name="Sguardi della ricerca binaria"
+  words="Gli sguardi che bastano sempre sono i dimezzamenti che portano n a 1, più uno."
+  legend={[
+    { symbol: "n", sign: "n", text: "quante carte ci sono" },
+    { symbol: "log", sign: "log₂ n", text: "il logaritmo in base 2: quante volte si dimezza n per arrivare a 1. Per 8 sono tre: 8, 4, 2, 1" },
+    { symbol: "floor", sign: "⌊ ⌋", text: "arrotondato per difetto: ⌊6,64⌋ = 6" },
+  ]}
+>
+  <math display="block"><mtext>sguardi</mtext><mo>=</mo><mrow data-symbol="floor"><mo>⌊</mo><mrow data-symbol="log"><msub><mi mathvariant="normal">log</mi><mn>2</mn></msub><mi data-symbol="n">n</mi></mrow><mo>⌋</mo></mrow><mo>+</mo><mn>1</mn></math>
+</Formula>
+
+Il <Concept id="logaritmo">logaritmo</Concept> di 100 in base 2 è 6,64, quindi 6 + 1 = 7. Ecco la ricerca in TypeScript: è lei che conta gli sguardi necessari nella prova qui sopra.
+
+<CodePanel demo="carte" title="La ricerca binaria" source={model} region="search" />
+
+- `first` e `last` sono la prima e l’ultima carta ancora possibili. `while` ripete finché ne resta almeno una.
+- `middle` è la carta a metà. `Math.floor` toglie i decimali.
+- Se il numero è troppo basso, la ricerca riparte dalla carta dopo. Altrimenti si ferma a quella prima.
+
+## Contare, non cronometrare
+
+Quanto tempo ci mette? Potresti usare un cronometro. Ma i secondi cambiano con il computer, con il linguaggio e con gli altri programmi aperti. E valgono solo per i dati che hai provato.
+
+Conviene contare le operazioni: qui un’operazione è girare una carta, altrove è un confronto o una moltiplicazione. Il conto è lo stesso su tutti i computer, e si può fare anche per dati che non hai ancora.
+
+Chiamiamo n la quantità di dati. Il modo in cui il conto cresce, quando cresce n, è la <Term id="complessita">complessità</Term> dell’algoritmo. C’è quella in tempo, che conta le operazioni, e quella in memoria, che conta quanti numeri bisogna tenere.
+
+Di solito si conta il caso peggiore. Con un po’ di fortuna trovi la carta al primo colpo, ma non puoi prometterlo a nessuno. «Mai più di 7» invece sì.
+
+## Un secondo o un secolo
+
+I conti crescono in pochi modi, sempre gli stessi. Li chiamiamo leggi.
+
+| Operazioni | Da dove vengono |
+| --- | --- |
+| 1 | Guardare la prima riga: quante sono non importa |
+| log₂ n | Dimezzare ogni volta |
+| n | Guardare ogni riga una volta |
+| n log₂ n | Mettere in ordine, con un metodo buono |
+| n² | Confrontare ogni riga con tutte |
+| 2ⁿ | Provare tutte le combinazioni di n scelte sì o no |
+
+Per passare dalle operazioni al tempo serve una divisione. Un computer di oggi fa, all’incirca, un miliardo di operazioni semplici al secondo.
+
+<Demo id="crescita" title="Quanto dura" manual>
+Ogni riga è una legge. Un terzo della barra arriva a 1 secondo, due terzi a 32 anni: ogni terzo vale un miliardo di volte il precedente. ns, µs e ms sono un miliardesimo, un milionesimo e un millesimo di secondo.
 </Demo>
 
-<Demo id="definizione" title="definizione" manual>
-Prova.
+Con un milione di dati n log₂ n dura 19,9 ms, n² dura 16,7 minuti. A 2ⁿ bastano 60 dati per durare 36,5 anni.
+
+<Exercise id="wall" kind="goal" demo="crescita" goal="wall">
+Passa al computer 1000 volte più veloce. Trova il primo n del cursore per cui 2ⁿ dura più di un anno.
+
+  <p slot="explain">È 70, con 37,4 anni. Con il computer di oggi era 60. Una macchina mille volte più veloce sposta il limite di soli 10 dati, perché 2¹⁰ = 1024: ogni dato in più raddoppia il lavoro.</p>
+</Exercise>
+
+<Exercise id="triple" kind="number" answer={90} unit="secondi">
+Un programma cresce come n² e con 1000 righe impiega 10 secondi. Quanti ne impiega con 3000?
+
+  <p slot="explain">Le righe sono 3 volte tante, le operazioni 3² = 9 volte tante: 90 secondi. Chi risponde 30 pensa a un programma che cresce come n.</p>
+</Exercise>
+
+## La notazione O
+
+Contando bene, un programma vero può fare per esempio 3n² + 20n + 100 operazioni: 100 per prepararsi, 20 per ogni riga, 3 per ogni coppia di righe. Il conto è inventato, ma la forma è tipica. Quale pezzo pesa di più?
+
+| n | 3n² | 20n | 100 | Totale | Quota di 3n² |
+| --- | --- | --- | --- | --- | --- |
+| 10 | 300 | 200 | 100 | 600 | 50% |
+| 100 | 30.000 | 2000 | 100 | 32.100 | 93,5% |
+| 1000 | 3.000.000 | 20.000 | 100 | 3.020.100 | 99,3% |
+
+Quando n cresce, 20n e 100 non contano quasi più. Si possono buttare.
+
+Si butta anche il 3. Dipende da che cosa chiami operazione, e una macchina tre volte più veloce lo cancella. La crescita invece non la cancella nessuna macchina: se n raddoppia, n² diventa quattro volte tanto.
+
+Quello che resta si scrive O(n²) e si legge «o grande di n al quadrato». È la <Term id="notazione-o">notazione O</Term>: dice come cresce un costo, al massimo, quando i dati diventano tanti, senza i pezzi piccoli e senza i numeri fissi. Anche la base del logaritmo sparisce, perché cambiarla moltiplica per un numero fisso: log₂ n è sempre 3,32 volte log₁₀ n.
+
+Per leggerla basta chiedersi che cosa succede se i dati raddoppiano.
+
+- O(1): il costo non cambia.
+- O(log n): si aggiunge circa un passo.
+- O(n): raddoppia.
+- O(n log n): poco più che raddoppia.
+- O(n²): diventa circa quattro volte tanto.
+
+Nel resto del corso fra le parentesi trovi parole. O(righe × colonne) vuol dire che il costo raddoppia se raddoppiano le righe, raddoppia se raddoppiano le colonne, e diventa quattro volte tanto se raddoppiano tutte e due.
+
+### Un tetto, da un certo punto in poi
+
+«Al massimo» e «tanti» sono parole vaghe. La definizione le rende precise con due numeri.
+
+<Formula
+  name="Definizione della notazione O"
+  words="Un costo è O di una legge se, da un certo n₀ in poi, non supera mai c volte quella legge."
+  legend={[
+    { symbol: "f", sign: "f(n)", text: "il costo, contato in operazioni" },
+    { symbol: "g", sign: "g(n)", text: "la legge, per esempio n²" },
+    { symbol: "c", sign: "c", text: "un numero fisso, che scegli tu" },
+    { symbol: "from", sign: "n₀", text: "da quale n in poi deve valere; anche questo lo scegli tu" },
+  ]}
+>
+  <math display="block"><mrow data-symbol="f"><mi>f</mi><mo>(</mo><mi>n</mi><mo>)</mo></mrow><mo>≤</mo><mi data-symbol="c">c</mi><mo>⋅</mo><mrow data-symbol="g"><mi>g</mi><mo>(</mo><mi>n</mi><mo>)</mo></mrow><mspace width="1em" /><mtext>per ogni</mtext><mspace width="0.4em" /><mi>n</mi><mo>≥</mo><mrow data-symbol="from"><msub><mi>n</mi><mn>0</mn></msub></mrow></math>
+</Formula>
+
+Se riesci a trovare una coppia c e n₀ che funziona, il costo è O di quella legge. Il numero c assorbe i numeri fissi, n₀ mette da parte i casi piccoli.
+
+<Demo id="definizione" title="Il costo e il tetto" manual>
+La linea continua è il costo 3n² + 20n + 100, quella tratteggiata è il tetto, c volte la legge. La zona a puntini, prima di n₀, non conta. Dopo n₀, dove il costo supera il tetto il disegno è scuro.
 </Demo>
 
-<Demo id="ordinare" title="ordinare">
-Prova.
+<Exercise id="ceiling" kind="goal" demo="definizione" goal="holds">
+Con la legge n², trova c e n₀ per cui la definizione vale.
+
+  <p slot="explain">Con c = 3 non si può: al costo restano sempre 20n + 100 in più. Con c = 4 il tetto sta sopra da n = 25 in poi, con c = 5 da n = 14. Basta una coppia, quindi il costo è O(n²).</p>
+</Exercise>
+
+Prova ora con la legge n. Anche con c = 1000 il tetto regge solo fino a n = 326, poi il costo lo supera per sempre. Succede con qualunque c, quindi il costo non è O(n).
+
+Con n³ la definizione vale già con c = 1, da n = 8 in poi. È giusto: la O è un tetto, non una misura. Un programma O(n²) è anche O(n³), come chi è alto meno di due metri è anche alto meno di tre. Di solito si scrive il tetto più basso che si conosce.
+
+### Quando i numeri fissi contano
+
+<Exercise
+  id="small" kind="choice"
+  options={[
+    { id: "a", text: "A, perché O(n) è meglio di O(n²)", why: "Lo è da un certo n in poi. Con 50 righe A fa 5000 operazioni e B 2500." },
+    { id: "same", text: "È uguale: i numeri fissi si buttano", why: "Li butta la notazione, non il computer. Nel tempo vero ci sono tutti." },
+    { id: "b", text: "B, perché con 50 righe fa metà delle operazioni", right: true },
+  ]}
+>
+Il programma A fa 100n operazioni, il programma B ne fa n². Devi trattare tanti elenchi, tutti di 50 righe. Quale scegli?
+
+  <p slot="explain">I due conti si incrociano a n = 100, dove valgono tutti e due 10.000. Sotto vince B, sopra vince A. Con 10.000 righe A fa un milione di operazioni e B cento milioni.</p>
+</Exercise>
+
+<Deepen title="Perché c = 4 e n₀ = 25 bastano per sempre">
+
+Il disegno arriva a n = 60, ma la definizione parla di tutti gli n. Serve un ragionamento. Il tetto meno il costo è
+
+4n² − (3n² + 20n + 100) = n² − 20n − 100 = n × (n − 20) − 100.
+
+Con n = 25 fa 25 × 5 − 100 = 25, che è positivo. Se n cresce, crescono tutti e due i fattori di n × (n − 20), quindi la differenza può solo aumentare.
+
+Per la legge n si ragiona al contrario. Se 3n² + 20n + 100 ≤ c × n, dividendo per n si ottiene 3n + 20 + 100/n ≤ c. Ma 3n cresce senza fine e supera qualunque c.
+
+</Deepen>
+
+<Deepen title="Omega, Theta e un secolo di storia">
+
+La O è un tetto. Il segno Ω (omega) è un pavimento: da un certo punto in poi il costo non scende sotto c volte la legge. Θ (theta) vuol dire tutte e due le cose, con due c diversi: il costo cresce proprio così. Il nostro è Θ(n²).
+
+Il segno O compare in un libro di Paul Bachmann del 1894, e lo ha reso comune un altro matematico, Edmund Landau. Nel 1976 Donald Knuth ha fissato Ω e Θ per chi studia gli algoritmi. Si lamentava di un errore: scartare un metodo «perché è O(n²)», come se la O fosse un pavimento.
+
+</Deepen>
+
+## Due modi di mettere in ordine
+
+La ricerca binaria vuole un elenco in ordine. Metterlo in ordine quanto costa? Prendiamo dati veri: il peso in grammi di 12 pinguini, i primi pesati nella raccolta Palmer Penguins.
+
+- Per inserimento: prendi i numeri uno alla volta e sposta ciascuno verso sinistra, finché ne trova uno che non è più alto.
+- Per fusione: unisci due gruppi già in ordine. Confronti solo i primi due rimasti, e il più basso passa avanti. Si parte da gruppi di un numero, poi di 2, di 4, di 8.
+
+<Demo id="ordinare" title="Dodici pinguini in fila">
+I due metodi vanno avanti insieme, un confronto per passo. Le colonne piene sono i due numeri confrontati adesso. Nella fusione una linea unisce i numeri di un gruppo.
 </Demo>
 
-<Demo id="memoria" title="memoria" manual>
-Prova.
-</Demo>
+Con 12 pinguini sono 47 confronti contro 32. Con tutti i 342 pinguini pesati, nell’ordine del file, sono 23.786 contro 2435: quasi dieci volte tanti.
 
-<Demo id="virgola" title="virgola" manual>
-Prova.
-</Demo>
-
-<Demo id="legge" title="legge" manual>
-Prova.
-</Demo>
+Per inserimento, nel caso peggiore, ogni numero si confronta con tutti quelli già sistemati: 1 + 2 + … + 11 = 66. In generale fa n × (n − 1) / 2, cioè O(n²). Per fusione ogni giro raddoppia i gruppi, quindi i giri sono circa log₂ n, e in un giro i confronti sono meno di n: O(n log n).
 
 <CodePanel
-  demo="ordinare" title="Pesi" source={model} region="values"
-  params={[{ name: "list", least: 2, most: 12, min: 1, max: 9999, whole: true, label: "list", hint: "2-12" }]}
+  demo="ordinare" title="I pesi" source={model} region="values"
+  params={[{ name: "list", least: 2, most: 12, min: 1, max: 9999, whole: true, label: "I pesi", hint: "In list servono da 2 a 12 numeri interi fra 1 e 9999, separati da virgole." }]}
 />
 
+<CodePanel demo="ordinare" title="Per inserimento" source={model} region="insertion" />
+
+- Il primo ciclo prende i numeri uno dopo l’altro. Il secondo porta il numero a sinistra, scambiandolo con il vicino. `break` lo ferma quando è arrivato.
+- `yield` mostra un passo, e qui un passo è un confronto. Contare i passi vuol dire contare i confronti.
+
+Dal codice si legge il costo. Un ciclo solo su n dati è O(n). Un ciclo dentro l’altro, tutti e due lunghi fino a n, è O(n²). Un ciclo che dimezza ogni volta, come nella ricerca binaria, è O(log n).
+
+<Exercise id="fewer" kind="goal" demo="ordinare" goal="fewer">
+Trova un caso in cui per inserimento servono meno confronti che per fusione.
+
+  <p slot="explain">Se l’elenco è già in ordine, per inserimento bastano 11 confronti, uno per ogni numero dopo il primo. Per fusione ne servono 24. Nel caso migliore un algoritmo O(n²) può costare quanto uno O(n). Python lo sfrutta: `sorted` usa l’inserimento sui pezzi corti e la fusione per unirli.</p>
+</Exercise>
+
+<Exercise
+  id="loops" kind="choice"
+  options={[
+    { id: "square", text: "O(n²), perché i cicli sono due", why: "Sarebbe così se uno fosse dentro l’altro. Qui sono uno dopo l’altro, e i conti si sommano." },
+    { id: "linear", text: "O(n)", right: true },
+    { id: "power", text: "O(2ⁿ), perché 2 volte n", why: "2n e 2ⁿ sono molto diversi. Con n = 20 il primo è 40, il secondo più di un milione." },
+  ]}
+>
+Un programma scorre tutte le righe per trovare il valore più basso, poi le scorre di nuovo per trovare il più alto. Quanto costa?
+
+  <p slot="explain">n + n = 2n operazioni, e il 2 è un numero fisso: si butta.</p>
+</Exercise>
+
+<Deepen title="Il codice della fusione">
+
+`a` e `b` sono i due gruppi da unire, `i` e `j` dicono quanti numeri di ciascuno sono già passati avanti. Quando un gruppo finisce, il resto dell’altro si aggiunge in fondo senza confronti.
+
+<CodePanel demo="ordinare" title="Per fusione" source={model} region="merging" />
+
+</Deepen>
+
+<Deepen title="Meno di così non si può">
+
+Con un confronto si può rispondere solo «prima», «uguale» o «dopo». Con 1 sguardo distingui una carta, con 2 al massimo 3, con 3 al massimo 7, con 6 al massimo 63. Per 100 carte ne servono almeno 7: nessun metodo che sa solo confrontare può garantire di meno.
+
+Vale anche per mettere in ordine. 12 numeri diversi possono arrivare in 479.001.600 ordini, e un confronto, se va male, ne esclude al massimo la metà: ne servono almeno 29. In generale il minimo cresce come n log₂ n, quindi la fusione è vicina al meglio possibile.
+
+</Deepen>
+
+## Ci sta in memoria?
+
+Anche lo spazio si conta. Un numero con la virgola occupa di solito 8 byte, e un byte sono otto cifre 0 o 1.
+
+<Formula
+  name="Memoria di una tabella"
+  words="I byte di una tabella sono le righe, per le colonne, per i byte di ogni numero."
+  legend={[
+    { symbol: "rows", sign: "righe × colonne", text: "quante caselle ci sono" },
+    { symbol: "size", sign: "8 oppure 4", text: "i byte di un numero, secondo il formato" },
+  ]}
+>
+  <math display="block"><mtext>byte</mtext><mo>=</mo><mrow data-symbol="rows"><mtext>righe</mtext><mo>⋅</mo><mtext>colonne</mtext></mrow><mo>⋅</mo><mrow data-symbol="size"><mtext>byte per numero</mtext></mrow></math>
+</Formula>
+
+Una tabella di 100.000 righe e 10 colonne pesa 100.000 × 10 × 8 = 8.000.000 di byte, 8 MB. Un MB è un milione di byte, un GB un miliardo.
+
+Ma alcuni metodi tengono la distanza fra ogni punto e tutti gli altri. Le caselle diventano n × n: con 100.000 punti sono 80 GB. Molti portatili ne hanno 16.
+
+<Demo id="memoria" title="La tabella delle distanze" manual>
+Il quadrato pieno sono le distanze, una riga e una colonna per ogni punto. Quello tratteggiato è quanto sta in 16 GB. «Metà» vuol dire tenere ogni coppia una volta sola.
+</Demo>
+
+<Exercise id="fits" kind="goal" demo="memoria" goal="fits">
+Con 50.000 punti, fai stare le distanze in 16 GB.
+
+  <p slot="explain">Tutte, con 8 byte, pesano 20 GB. Ci sono due rimedi, e ognuno dimezza: usare 4 byte per numero, o tenere ogni coppia una volta sola, perché da A a B c’è la stessa distanza che da B ad A. Si arriva a 10 GB. Ma il costo resta O(n²): con 100.000 punti si torna a 40.</p>
+</Exercise>
+
+## I numeri del computer sono arrotondati
+
+Perché 8 byte, o 4? Perché il computer tiene un numero fisso di cifre. Un <Term id="virgola-mobile">numero in virgola mobile</Term> è fatto di poche cifre e di un esponente, che dice dove va la virgola: come scrivere 6,02 × 10²³. Con 8 byte (64 bit) le cifre buone sono circa 16, con 4 byte (32 bit) circa 7.
+
+Le cifre però sono in base 2. E in base 2 il numero 0,1 non finisce mai, come 1/3 = 0,333… in base 10. Il computer usa il più vicino fra i numeri che ha.
+
+<Demo id="virgola" title="Quanto fa 0,1 + 0,2" manual>
+Le tacche sono i numeri che il computer ha, molto ingranditi. Il disco è quello che usa per il risultato giusto, l’anello è il risultato che ottiene. Sotto ci sono i numeri veri, con 20 decimali.
+</Demo>
+
+<Exercise id="other" kind="goal" demo="virgola" goal="other">
+Con 64 bit, trova un’altra somma che non torna.
+
+  <p slot="explain">Fra i decimi ce ne sono altre sette, per esempio 0,1 + 0,7 e 0,2 + 0,4. Non è un guasto: è l’arrotondamento previsto dalla norma IEEE 754, seguita da quasi tutti i computer. Per questo due numeri con la virgola non si confrontano chiedendo se sono uguali, ma se la differenza è piccolissima.</p>
+</Exercise>
+
+Usare 4 byte al posto di 8 dimezza la memoria e perde cifre. Per imparare dai dati di solito 7 cifre bastano, perché le misure ne hanno molte meno.
+
+## Imparare e rispondere sono due conti
+
+Un metodo del corso ha due costi in tempo. Il primo è imparare, e si paga ogni tanto. Il secondo è rispondere a un caso nuovo, e si può pagare milioni di volte al giorno.
+
+| Metodo | Imparare | Rispondere a un caso |
+| --- | --- | --- |
+| <LessonTitle id="knn" /> | Niente: tiene i casi | O(casi × colonne) |
+| <LessonTitle id="naive-bayes" /> | O(casi × colonne) | O(classi × colonne) |
+| <LessonTitle id="regressione-lineare" /> | O(casi × colonne²), con più casi che colonne | O(colonne) |
+| <LessonTitle id="regressione-logistica" /> | O(casi × colonne) a ogni passata | O(colonne) |
+| <LessonTitle id="albero-decisionale" /> | O(colonne × casi × log casi) | O(profondità) |
+| <LessonTitle id="foresta-casuale" /> | Come un albero, per ogni albero | O(alberi × profondità) |
+| <LessonTitle id="k-means" /> | O(casi × gruppi × colonne) a ogni passata | O(gruppi × colonne) |
+| <LessonTitle id="clustering-gerarchico" /> | Almeno tutte le coppie: O(casi²) | Non risponde a casi nuovi |
+
+Guarda KNN: non impara niente, ma a ogni risposta ripassa tutti i casi. In <LessonTitle id="quattro-classificatori" /> 1017 risposte costano 246 ms a lui e 60 alla foresta. Con dieci volte i casi, KNN ci metterebbe circa dieci volte tanto. Gli alberi avrebbero solo qualche domanda in più.
+
+## Raddoppia e guarda
+
+A volte il codice non si può leggere. Allora si cronometra, ma con un trucco: si raddoppiano i dati e si guarda per quanto si moltiplica il tempo. Circa 2 vuol dire n, circa 4 vuol dire n², poco più di 2 fa pensare a n log₂ n, poco più di 1 a log₂ n.
+
+Il 24 dicembre 2026 abbiamo cronometrato quattro programmi in Python su un portatile. Per ogni misura abbiamo tenuto la prova più veloce fra centinaia.
+
+<Demo id="legge" title="Quattro programmi, quattro leggi" manual>
+I punti sono i tempi misurati. La linea tratteggiata è il tempo previsto dalla legge che scegli, a partire dal primo punto.
+</Demo>
+
+<Exercise id="all" kind="goal" demo="legge" goal="all">
+Trova la legge di tutti e quattro i programmi.
+
+  <p slot="explain">A cresce come n, B come n², C come log₂ n, D come n log₂ n. Fra A e D la differenza è sottile: con dati 16 volte tanti il tempo dovrebbe diventare 16 o 20,8 volte. Per questo servono tanti raddoppi e misure ripetute.</p>
+</Exercise>
+
+<Deepen title="Perché il programma C cresce più del previsto">
+
+Da 1000 a 16.000 dati la legge log₂ n prevede 1,4 volte il tempo, e noi ne abbiamo misurate 1,9. Il conto degli sguardi è giusto. A cambiare è il costo di uno sguardo: un elenco lungo non sta nella memoria piccola e veloce vicina al processore, e leggere da quella grande richiede più tempo.
+
+Abbiamo fatto una prova di controllo, da 1000 a circa un milione di numeri. La legge prevede 2 volte. Se i numeri si leggono da un elenco, il tempo passa da 120 a 1058 ns, 8,8 volte. Se invece si calcolano al momento, senza niente da leggere, passa da 513 a 1035 ns: 2 volte, come previsto.
+
+</Deepen>
+
+## Esercizi
+
+<Exercise
+  id="once" kind="choice"
+  options={[
+    { id: "yes", text: "Sì, perché la ricerca binaria è O(log n)", why: "Prima però devi ordinare, e costa O(n log n): più che guardare tutto una volta." },
+    { id: "no", text: "No, conviene guardarli tutti", right: true },
+    { id: "cannot", text: "No, perché la ricerca binaria funziona solo con pochi dati", why: "È il contrario: più i dati sono tanti, più fa risparmiare. Le serve solo un elenco in ordine." },
+  ]}
+>
+Hai un milione di numeri in disordine e ne cerchi uno, una volta sola. Conviene metterli in ordine per usare la ricerca binaria?
+
+  <p slot="explain">Guardarli tutti è un milione di operazioni, ordinarli circa 20 milioni. Se però devi cercare migliaia di volte nello stesso elenco, l’ordine si paga una volta sola: conviene dopo una ventina di ricerche.</p>
+</Exercise>
+
+## Costi e limiti
+
+<Sheet>
+
+| Voce | Contare con la notazione O |
+| --- | --- |
+| Ipotesi | Ogni operazione costa più o meno lo stesso, ovunque siano i dati |
+| Obiettivo | Sapere come cresce il costo, non quanti secondi dura |
+| Tempo | Leggere il codice non richiede computer. Se cronometri un programma O(n²) con 1000, 2000, 4000, 8000 e 16.000 dati, le cinque prove insieme costano 341 volte la prima |
+| Memoria | Si conta allo stesso modo. La ricerca binaria tiene solo tre numeri oltre alle carte: O(1). Le distanze fra 100.000 punti sono O(punti²): 80 GB |
+| Garanzie | Vale per tutti gli n da n₀ in poi, anche nel caso peggiore |
+
+<Fragment slot="for">
+
+- Si fa prima di scrivere il programma, e vale su qualunque computer.
+- Dice subito quali metodi non reggeranno quando i dati cresceranno.
+- Vale per il tempo e per la memoria.
+
+</Fragment>
+<Fragment slot="against">
+
+- Butta via i numeri fissi, e con pochi dati decidono loro.
+- Il caso peggiore può essere raro: per inserimento, un elenco già in ordine costa O(n).
+- Conta le operazioni, non quanto è lontano il dato da leggere.
+
+</Fragment>
+<Fragment slot="fails">
+
+- Pochi dati: il metodo con la O migliore può essere il più lento. Si cronometrano tutti e due sui dati veri.
+- Più quantità che crescono: O(n) nasconde le colonne. Si scrivono tutte: O(righe × colonne).
+- Dati troppo grandi per la memoria: il computer si appoggia al disco, o il programma si ferma. Prima si contano i byte, poi si lavora a pezzi.
+
+</Fragment>
+</Sheet>
+
+## In pratica
+
+<InPractice checked="2026-12-24">
+
+<Library name="On the computational complexity of algorithms" url="https://doi.org/10.1090/S0002-9947-1965-0170805-7" kind="founding" task="Mettere i problemi in classi, secondo quanto cresce il tempo per risolverli. Juris Hartmanis e Richard Stearns, 1965.">
+
+Dimostra perché i numeri fissi si possono buttare: le classi non cambiano con la velocità dei componenti della macchina.
+
+</Library>
+
+<Library name="Big Omicron and big Omega and big Theta" url="https://doi.org/10.1145/1008328.1008329" kind="founding" task="Il significato di O, Ω e Θ per chi studia gli algoritmi. Donald Knuth, 1976.">
+
+Sette pagine, con la storia dei tre segni.
+
+</Library>
+
+<Library name="timeit" url="https://docs.python.org/3/library/timeit.html" kind="today" status="active" version="Python 3.15" task="Cronometrare un pezzo di codice, ripetendolo.">
+
+Il manuale consiglia di guardare il minimo delle prove: i tempi più alti di solito dipendono dagli altri programmi aperti.
+
+</Library>
+
+<Library name="NumPy" url="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.nbytes.html" kind="today" status="active" version="2.5" task="Tabelle di numeri tutti dello stesso formato.">
+
+`nbytes` dice quanti byte occupano i numeri.
+
+</Library>
+
+<Library name="pandas" url="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.memory_usage.html" kind="today" status="active" version="3.1" task="Tabelle con colonne di tipo diverso.">
+
+`memory_usage(deep=True)` conta anche i testi, che senza `deep` possono sfuggire.
+
+</Library>
+
+In Python, raddoppiando i punti e contando i byte:
+
+```python
+import timeit
+import numpy as np
+import pandas as pd
+from scipy.spatial.distance import pdist
+
+rng = np.random.default_rng(1)
+for n in (1000, 2000, 4000, 8000):
+    points = rng.random((n, 10))
+    seconds = min(timeit.repeat(lambda: pdist(points), number=1, repeat=20))
+    print(n, f"{1000 * seconds:.1f} ms")                 # 3.3, 13.1, 53.5, 217.1 ms
+
+table = rng.random((100_000, 10))
+print(table.nbytes, table.astype("float32").nbytes)      # 8000000 4000000
+
+frame = pd.DataFrame({"species": ["Adelie", "Gentoo"] * 50_000})
+print(frame.memory_usage(index=False)["species"])        # 800000
+print(frame.memory_usage(index=False, deep=True)["species"])  # 5500000
+print(0.1 + 0.2 == 0.3, round(0.1 + 0.2, 10) == 0.3)     # False True
+```
+
+Il codice non gira in questa pagina. L’abbiamo eseguito il 25 dicembre 2026 con Python 3.13, NumPy 2.5.5, SciPy 1.18.1 e pandas 3.1.2, senza PyArrow. `pdist` calcola le distanze: a ogni raddoppio il tempo diventa circa quattro volte tanto.
+
+Un caso vero. Nel 2021 un programmatore si è chiesto perché il gioco GTA Online ci mettesse 6 minuti ad aprirsi. Leggeva un elenco di circa 63.000 oggetti, e prima di aggiungerne uno lo confrontava con tutti quelli già letti: quasi 2 miliardi di confronti. Tolto questo e un altro conto O(n²) nella stessa lettura, [l’attesa è scesa a 1 minuto e 50 secondi](https://nee.lv/2021/02/28/How-I-cut-GTA-Online-loading-times-by-70/).
+
+</InPractice>
+
+## Da dove viene, dove porta
+
+In <LessonTitle id="che-cos-e-un-modello" /> il computer provava tutte le soglie su tutti i pinguini, e ci bastava che finisse. Adesso sai dire che cosa succede con un milione di pinguini. E in <LessonTitle id="entropia-e-informazione" /> ritrovi le carte da un altro lato: ogni domanda sì o no toglie al massimo 1 bit di incertezza.
+
+### Come si evolve il metodo
+
+Ogni lezione del corso ha una sezione «Costi e limiti»: adesso puoi leggerla, e chiederti se il metodo regge con i tuoi dati. Il costo non è l’unico criterio. In <LessonTitle id="nessun-metodo-vince-sempre" /> vedremo perché nessun metodo è il migliore per tutti i problemi, e perché la scelta resta a te.

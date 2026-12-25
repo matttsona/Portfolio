@@ -13,11 +13,11 @@ export default defineDemo({
   initial: { a: 1, b: 2, format: "64" },
   text: {
     it: {
-      a: "Primo numero", b: "Secondo numero", format: "Bit per numero", exact: "{c} esatto", tick: "Fra due tacche",
+      a: "Primo numero", b: "Secondo numero", format: "Bit per numero", exact: "{c} esatto", tick: "Una tacca",
       after: "{a} + {b} cade una tacca dopo {c}: il computer risponde {sum}.", before: "{a} + {b} cade una tacca prima di {c}: il computer risponde {sum}.", same: "{a} + {b} cade proprio sulla tacca di {c}: qui il conto torna.",
     },
     en: {
-      a: "First number", b: "Second number", format: "Bits per number", exact: "exactly {c}", tick: "Between two ticks",
+      a: "First number", b: "Second number", format: "Bits per number", exact: "exactly {c}", tick: "One tick",
       after: "{a} + {b} falls one tick after {c}: the computer answers {sum}.", before: "{a} + {b} falls one tick before {c}: the computer answers {sum}.", same: "{a} + {b} falls right on the tick of {c}: here the sum comes out right.",
     },
   },

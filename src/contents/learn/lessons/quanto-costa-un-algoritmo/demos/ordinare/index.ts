@@ -42,12 +42,12 @@ export default defineDemo({
   initial: { list, order: "file" },
   text: {
     it: {
-      order: "Ordine di partenza", file: "Com’è", up: "Già in ordine", down: "Al contrario", insertion: "Per inserimento: {count}", merging: "Per fusione: {count}", none: "",
+      order: "Ordine di partenza", file: "Com’è", up: "In ordine", down: "Inverso", insertion: "Per inserimento: {count}", merging: "Per fusione: {count}", none: "",
       both: "Confronto {count}. Per inserimento: {a} e {b}. Per fusione: {c} e {d}.", onlyInsertion: "Per fusione ha finito con {merging} confronti. Per inserimento è al {count}: {a} e {b}.",
       onlyMerging: "Per inserimento ha finito con {insertion} confronti. Per fusione è al {count}: {c} e {d}.", end: "Tutti in ordine. Confronti per inserimento: {insertion}. Per fusione: {merging}.",
     },
     en: {
-      order: "Starting order", file: "As it is", up: "Already in order", down: "Backwards", insertion: "By insertion: {count}", merging: "By merging: {count}", none: "",
+      order: "Starting order", file: "As is", up: "In order", down: "Reversed", insertion: "By insertion: {count}", merging: "By merging: {count}", none: "",
       both: "Comparison {count}. By insertion: {a} and {b}. By merging: {c} and {d}.", onlyInsertion: "Merging has finished with {merging} comparisons. Insertion is at number {count}: {a} and {b}.",
       onlyMerging: "Insertion has finished with {insertion} comparisons. Merging is at number {count}: {c} and {d}.", end: "All in order. Comparisons by insertion: {insertion}. By merging: {merging}.",
     },

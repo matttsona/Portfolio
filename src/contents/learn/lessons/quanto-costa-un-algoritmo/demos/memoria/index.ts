@@ -3,7 +3,7 @@ import { createChoice, createSlider } from "@/scripts/learn/kit/controls";
 import { defineDemo } from "@/scripts/learn/kit/demo";
 import { createPlot } from "@/scripts/learn/kit/plot";
 import { COLUMNS, distances, LAPTOP } from "../../samples";
-import { big, bytesOf, tall } from "../../view";
+import { big, bytesOf, element, tall } from "../../view";
 
 const POINTS = [1000, 2000, 5000, 10_000, 20_000, 30_000, 40_000, 50_000, 60_000, 70_000, 80_000, 100_000, 150_000, 200_000];
 const PAD = { top: 8, right: 8, bottom: 8, left: 8 };
@@ -13,12 +13,12 @@ export default defineDemo({
   initial: { size: POINTS.indexOf(10_000), bytes: "8", pairs: "all" },
   text: {
     it: {
-      size: "Punti (n)", bytes: "Byte per numero", pairs: "Distanze", all: "Tutte", once: "Ogni coppia una volta", laptop: "16 GB", square: "distanze",
+      size: "Punti (n)", bytes: "Byte", pairs: "Distanze", all: "Tutte", once: "Metà", laptop: "16 GB",
       fits: "{n} punti. La tabella dei dati, con {columns} colonne: {data}. Le distanze: {count} numeri, {weight}. In 16 GB ci stanno.",
       not: "{n} punti. La tabella dei dati, con {columns} colonne: {data}. Le distanze: {count} numeri, {weight}. In 16 GB non ci stanno.",
     },
     en: {
-      size: "Points (n)", bytes: "Bytes per number", pairs: "Distances", all: "All", once: "Each pair once", laptop: "16 GB", square: "distances",
+      size: "Points (n)", bytes: "Bytes", pairs: "Distances", all: "All", once: "Half", laptop: "16 GB",
       fits: "{n} points. The table of the data, with {columns} columns: {data}. The distances: {count} numbers, {weight}. They fit in 16 GB.",
       not: "{n} points. The table of the data, with {columns} columns: {data}. The distances: {count} numbers, {weight}. They do not fit in 16 GB.",
     },
@@ -47,14 +47,16 @@ export default defineDemo({
           plot.line([{ x: 0, y: 0 }, { x: 0, y: n }, { x: n, y: 0 }, { x: 0, y: 0 }]);
         }
         plot.line(corner(laptop), { dashed: true });
-        plot.text(t("laptop"), { x: laptop, y: laptop }, { align: "right", dy: 18 });
+        plot.text(t("laptop"), { x: 0.97 * laptop, y: laptop }, { align: "right", dy: 18 });
         if (n > 0.45 * side) plot.text(`${big(n, locale)} × ${big(n, locale)}`, { x: 0, y: 0 }, { align: "left", dy: -8 });
       },
     }, context);
     const size = createSlider(context, "size", { label: t("size"), min: 0, max: POINTS.length - 1, show: (i) => big(POINTS[i], locale) });
     const bytes = createChoice(context, "bytes", { label: t("bytes"), options: ["8", "4"].map((value) => ({ value, text: value })) });
     const pairs = createChoice(context, "pairs", { label: t("pairs"), options: (["all", "once"] as const).map((value) => ({ value, text: t(value) })) });
-    root.append(size.element, bytes.element, pairs.element, canvas);
+    const beside = element("div", "beside");
+    beside.append(bytes.element, pairs.element);
+    root.append(size.element, beside, canvas);
     return () => {
       for (const control of [size, bytes, pairs]) control.update();
       plot.redraw();

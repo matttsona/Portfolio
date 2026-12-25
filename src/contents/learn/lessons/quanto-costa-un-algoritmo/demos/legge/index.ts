@@ -19,14 +19,14 @@ export default defineDemo({
   text: {
     it: {
       program: "Programma", law: "Legge", x: "dati, in migliaia", y: "tempo, {unit}",
-      none: "Programma {program}. A ogni raddoppio dei dati il tempo diventa {each} volte quello di prima.",
+      none: "Programma {program}. A ogni raddoppio dei dati il tempo si moltiplica per: {each}.",
       wrong: "Con {law} il tempo dell’ultimo punto sarebbe {expected} volte quello del primo. Invece è {measured} volte.",
       right: "Sì, {law}: dal primo all’ultimo punto {expected} volte previste, {measured} misurate. {what}",
       A: "Il programma A cerca il numero più alto di un elenco.", B: "Il programma B calcola tutte le distanze fra n punti.", C: "Il programma C cerca un numero in un elenco ordinato, a metà ogni volta.", D: "Il programma D mette in ordine un elenco.",
     },
     en: {
       program: "Program", law: "Law", x: "data, in thousands", y: "time, {unit}",
-      none: "Program {program}. Every time the data double, the time becomes {each} times the one before.",
+      none: "Program {program}. Every time the data double, the time is multiplied by: {each}.",
       wrong: "With {law} the time of the last point would be {expected} times that of the first. Instead it is {measured} times.",
       right: "Yes, {law}: from the first point to the last, {expected} times expected and {measured} measured. {what}",
       A: "Program A looks for the highest number in a list.", B: "Program B works out all the distances between n points.", C: "Program C looks for a number in an ordered list, halving each time.", D: "Program D puts a list in order.",
@@ -38,7 +38,7 @@ export default defineDemo({
     const now = () => nowOf(store.get()), end = () => 1.06 * now().points.at(-1)!.n, top = () => 1.15 * now().points.at(-1)!.time;
     const plot = createPlot(canvas, {
       x: () => ({ min: 0, max: end() / 1000, label: t("x") }), y: () => ({ min: 0, max: top(), label: t("y", { unit: now().unit }) }),
-      padding: { top: 26, right: 14, bottom: 38, left: 38 }, height: () => tall(context, 380, 180, 300),
+      padding: { top: 26, right: 14, bottom: 38, left: 38 }, height: () => tall(context, 430, 180, 300),
       paint(plot) {
         const { picked, points } = now(), [first] = points, curve: Point[] = [];
         plot.axes();
@@ -70,9 +70,9 @@ export default defineDemo({
       plot.redraw();
     };
   },
-  say({ store, t, locale, number }) {
+  say({ store, t, locale }) {
     const { program, picked, law, points } = nowOf(store.get()), first = points[0], last = points.at(-1)!;
-    if (!picked) return t("none", { program, each: points.slice(1).map(({ time }, i) => number(time / points[i].time, 1)).join(", ") });
+    if (!picked) return t("none", { program, each: points.slice(1).map(({ time }, i) => (time / points[i].time).toFixed(1).replace(".", locale === "it" ? "," : ".")).join("; ") });
     const words = { law: LAWS[picked]!, expected: brief(growth(picked, first.n, last.n), locale), measured: brief(last.time / first.time, locale), what: t(program) };
     return t(picked === law ? "right" : "wrong", words);
   },
