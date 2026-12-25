@@ -7,12 +7,103 @@ short:
 summary:
   it: "Centinaia di regole scritte con gli esperti sapevano fare diagnosi. Poi mantenerle è diventato più difficile che scriverle."
   en: "Hundreds of rules written with experts could make diagnoses. Then maintaining them became harder than writing them."
-status: planned
+status: published
+version: 1
+minutes: 40
 explains:
   - base-di-conoscenza
   - concatenazione-in-avanti
   - concatenazione-all-indietro
   - fattore-di-certezza
+terms:
+  motore-inferenziale:
+    name:
+      it: Motore inferenziale
+      en: Inference engine
+    definition:
+      it: "Il programma che applica le regole ai fatti e ne ricava di nuovi. Non sa niente dell’argomento: quello sta tutto nella base di conoscenza."
+      en: "The program that applies the rules to the facts and draws new ones. It knows nothing about the subject: all of that is in the knowledge base."
+  fragilita:
+    name:
+      it: Fragilità
+      en: Brittleness
+    definition:
+      it: "Il difetto di un sistema che va bene nel suo campo e, appena fuori, tace o dà una risposta assurda senza accorgersene."
+      en: "The fault of a system that does well in its field and, just outside it, falls silent or gives an absurd answer without noticing."
 needs:
   - fatti-e-regole
   - probabilita-e-bayes
+sources:
+  - title: "Antimicrobial Selection by a Computer: A Blinded Evaluation by Infectious Diseases Experts (Yu and others, 1979)"
+    url: https://doi.org/10.1001/jama.1979.03300120033020
+    kind: paper
+    checked: 2026-12-25
+  - title: "An Evaluation of MYCIN’s Advice, chapter 31 of Rule-Based Expert Systems (Yu and others, 1984)"
+    url: https://people.dbmi.columbia.edu/shortliffe/Buchanan-Shortliffe-1984/Chapter-31.pdf
+    kind: book
+    checked: 2026-12-25
+  - title: "Uncertainty and Evidential Support, chapter 10 of Rule-Based Expert Systems (Buchanan, Shortliffe, 1984)"
+    url: https://people.dbmi.columbia.edu/shortliffe/Buchanan-Shortliffe-1984/Chapter-10.pdf
+    kind: book
+    checked: 2026-12-25
+  - title: "Major Lessons from This Work, chapter 36 of Rule-Based Expert Systems (Buchanan, Shortliffe, 1984)"
+    url: https://people.dbmi.columbia.edu/shortliffe/Buchanan-Shortliffe-1984/Chapter-36.pdf
+    kind: book
+    checked: 2026-12-25
+  - title: "A Model of Inexact Reasoning in Medicine (Shortliffe, Buchanan, 1975)"
+    url: https://doi.org/10.1016/0025-5564(75)90047-4
+    kind: paper
+    checked: 2026-12-25
+  - title: "Probabilistic Interpretations for MYCIN’s Certainty Factors (Heckerman, 1986)"
+    url: https://arxiv.org/abs/1304.3419
+    kind: paper
+    checked: 2026-12-25
+  - title: "R1: An Expert in the Computer Systems Domain (McDermott, 1980)"
+    url: https://cdn.aaai.org/AAAI/1980/AAAI80-076.pdf
+    kind: paper
+    checked: 2026-12-25
+  - title: "Assessing the Maintainability of XCON-in-RIME (Soloway, Bachant, Jensen, 1987)"
+    url: https://cdn.aaai.org/AAAI/1987/AAAI87-148.pdf
+    kind: paper
+    checked: 2026-12-25
+  - title: "Some Expert Systems Need Common Sense (McCarthy, 1984)"
+    url: https://www-formal.stanford.edu/jmc/someneed/someneed.html
+    kind: paper
+    checked: 2026-12-25
+  - title: "CYC: A Large-Scale Investment in Knowledge Infrastructure (Lenat, 1995)"
+    url: https://doi.org/10.1145/219717.219745
+    kind: paper
+    checked: 2026-12-25
+  - title: "DENDRAL: A Case Study of the First Expert System for Scientific Hypothesis Formation (Lindsay, Buchanan, Feigenbaum, Lederberg, 1993)"
+    url: https://doi.org/10.1016/0004-3702(93)90068-M
+    kind: paper
+    checked: 2026-12-25
+  - title: "Rete: A Fast Algorithm for the Many Pattern/Many Object Pattern Match Problem (Forgy, 1982)"
+    url: https://doi.org/10.1016/0004-3702(82)90020-0
+    kind: paper
+    checked: 2026-12-25
+  - title: "Adding Run History to CLIPS (Tuttle, Eick, 1991)"
+    url: https://ntrs.nasa.gov/citations/19920007373
+    kind: paper
+    checked: 2026-12-25
+  - title: "Symbolics to Cut 10%, Take Big Charge (Computer Business Review, 10 January 1988)"
+    url: https://www.techmonitor.ai/technology/symbolics_to_cut_10_take_big_charge/
+    kind: docs
+    checked: 2026-12-25
+  - title: "Symbolics, Inc.: A failure of heterogeneous engineering (student case study, MIT 6.933J)"
+    url: https://ocw.mit.edu/courses/6-933j-the-structure-of-engineering-revolutions-fall-2001/30eb0d06f5903c7a4256d397a92f6628_Symbolics.pdf
+    kind: paper
+    checked: 2026-12-25
+  - title: "A Modern Compiler for the French Tax Code (Merigoux, Monat, Protzenko, 2021)"
+    url: https://arxiv.org/abs/2011.07966
+    kind: paper
+    checked: 2026-12-25
+  - title: "Decision-support logic, WHO SMART Guidelines"
+    url: https://smart.who.int/dak-smbp/decision-logic.html
+    kind: docs
+    checked: 2026-12-25
+  - title: "Fraud prevention rules, Stripe Radar documentation"
+    url: https://docs.stripe.com/radar/rules
+    kind: docs
+    checked: 2026-12-25
+checked: 2026-12-25
