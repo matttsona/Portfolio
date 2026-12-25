@@ -48,6 +48,9 @@ intro:
         logica-del-primo-ordine:
           it: "«Tutti» e «almeno uno»: tradurre le frasi in clausole e dimostrare con una regola sola, su mondi di qualunque grandezza."
           en: "“All” and “at least one”: turning sentences into clauses and proving with a single rule, in worlds of any size."
+        sistemi-esperti:
+          it: "Un motore e centinaia di regole scritte con gli esperti: come arriva a una risposta, e perché diventa difficile da cambiare."
+          en: "An engine and hundreds of rules written with experts: how it reaches an answer, and why it becomes hard to change."
     - title: { it: "Quale strada porta alla soluzione?", en: "Which way leads to the solution?" }
       text:
         it: "Provarle tutte costa troppo: conta l’ordine in cui si guardano."

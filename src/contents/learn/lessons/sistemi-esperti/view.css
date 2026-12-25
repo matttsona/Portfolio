@@ -1,0 +1,326 @@
+/* The lesson's own marks, inside the stage of its demos (view.ts). */
+.demo[data-demo] :is(.stage[data-demo-stage], .more) .over {
+  margin: 1rem 0 0.375rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.demo[data-demo] .stage[data-demo-stage] > .over:first-child,
+.demo[data-demo] .stage[data-demo-stage] .desk .over:first-child {
+  margin-top: 0;
+}
+.demo .desk {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+.demo .desk > div {
+  min-width: 0;
+}
+.demo .picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 2rem;
+}
+/* The rules: the one in use is inked, those that could be used have a dotted side, those used a tick. */
+.demo[data-demo] :is(.stage[data-demo-stage], .more) .rules {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: rule;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.375rem;
+}
+.demo[data-demo] :is(.stage[data-demo-stage], .more) .rules li {
+  display: flex;
+  gap: 0.625rem;
+  margin: 0;
+  padding: 0.125rem 0.5rem;
+  border-left: 3px solid transparent;
+  counter-increment: rule;
+}
+.demo .rules li::before {
+  content: counter(rule);
+  flex: none;
+  min-width: 2ch;
+  color: var(--muted);
+  text-align: right;
+}
+.demo[data-demo] :is(.stage[data-demo-stage], .more) .rules li[data-ready] {
+  border-left: 3px dotted var(--foreground);
+}
+.demo[data-demo] .rules li[data-done] span::after {
+  content: " ✓";
+}
+.demo[data-demo] .stage[data-demo-stage] .rules li[data-now] {
+  background: var(--foreground);
+  color: var(--background);
+}
+.demo[data-demo] .stage[data-demo-stage] .rules li[data-now]::before {
+  color: inherit;
+}
+.demo[data-demo] .stage[data-demo-stage] .rules li[data-later] {
+  visibility: hidden;
+}
+/* The facts: those given in a thin frame, those the rules have added in a thick one. */
+.demo[data-demo] .stage[data-demo-stage] .facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  max-width: none;
+  min-height: 2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.demo[data-demo] .stage[data-demo-stage] .facts li {
+  margin: 0;
+  padding: 0.125rem 0.5rem;
+  border: 1px solid var(--muted);
+  font-size: 0.9375rem;
+}
+.demo[data-demo] .stage[data-demo-stage] .facts li[data-added] {
+  border: 2px solid var(--foreground);
+  font-weight: 700;
+}
+.demo[data-demo] .stage[data-demo-stage] .facts li[data-now] {
+  background: var(--foreground);
+  color: var(--background);
+}
+.demo[data-demo] .more .marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  margin: 0;
+  font-size: 0.9375rem;
+}
+.demo .marks span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.demo .marks i {
+  width: 14px;
+  height: 14px;
+}
+.demo .marks .now {
+  background: currentColor;
+}
+.demo .marks .ready {
+  width: 3px;
+  border-left: 3px dotted currentColor;
+}
+.demo .marks .done {
+  display: none;
+}
+/* Buttons: the cards to lay down, the answers, the lines of the trial. */
+.demo[data-demo] .stage[data-demo-stage] button {
+  min-height: 44px;
+  margin: 0;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  color: var(--foreground);
+  font: inherit;
+  line-height: 1.3;
+  text-align: start;
+  cursor: pointer;
+}
+.demo[data-demo] .stage[data-demo-stage] button[hidden] {
+  display: none;
+}
+.demo[data-demo] .stage[data-demo-stage] button:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 2px;
+}
+.demo[data-demo] .stage[data-demo-stage] button[aria-pressed="true"] {
+  background: var(--foreground);
+  color: var(--background);
+}
+.demo .cards {
+  display: grid;
+  gap: 0.375rem;
+}
+.demo[data-demo] .stage[data-demo-stage] .cards button {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+.demo .cards i {
+  font-style: normal;
+  opacity: 0.7;
+}
+.demo[data-demo] .stage[data-demo-stage] > .plain {
+  margin-top: 0.75rem;
+  text-align: center;
+}
+/* The consultation. */
+.demo[data-demo] .stage[data-demo-stage] .asking {
+  min-height: 2lh;
+  margin: 0 0 0.75rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.demo .acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.demo[data-demo] .stage[data-demo-stage] .acts button:not(.plain) {
+  min-width: 4.5rem;
+  border-color: var(--foreground);
+  font-weight: 700;
+  text-align: center;
+}
+.demo[data-demo] .stage[data-demo-stage] .told {
+  min-height: 4lh;
+  max-width: 62ch;
+  margin: 0.75rem 0 0;
+}
+.demo[data-demo] .stage[data-demo-stage] .said {
+  max-width: none;
+  min-height: 2lh;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.demo[data-demo] .stage[data-demo-stage] .said li {
+  margin: 0;
+}
+/* The trial: a bar for each line, dithered, and inked for the program once it is found. */
+.demo .trial {
+  display: grid;
+  gap: 0.25rem;
+  margin-top: 0.75rem;
+}
+.demo[data-demo] .stage[data-demo-stage] .trial button {
+  display: grid;
+  grid-template-columns: 1.25rem 13.5rem minmax(0, 1fr) 2rem;
+  gap: 0 0.75rem;
+  align-items: center;
+  min-height: 34px;
+  padding: 0 0.5rem;
+}
+.demo .trial i {
+  font-style: normal;
+}
+.demo .trial .name {
+  color: var(--muted);
+}
+.demo .trial [data-open] .name {
+  color: var(--foreground);
+}
+.demo .trial [data-program] .name {
+  font-weight: 700;
+}
+.demo .trial .bar {
+  height: 14px;
+}
+.demo .trial .bar::before {
+  content: "";
+  display: block;
+  box-sizing: border-box;
+  width: var(--share);
+  height: 100%;
+  border-right: 2px solid var(--foreground);
+  background: repeating-conic-gradient(var(--foreground) 0 25%, transparent 0 50%) 0 0 / 4px 4px;
+}
+.demo .trial [data-program] .bar::before {
+  background: var(--foreground);
+}
+.demo .trial b {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+/* The parcels: twelve to a row, inked when their price has just changed. */
+.demo .parcels {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 3px;
+  max-width: 21rem;
+}
+.demo .parcels i {
+  aspect-ratio: 1;
+  border: 1px solid var(--line);
+}
+.demo .parcels i[data-on] {
+  border-color: var(--foreground);
+  background: var(--foreground);
+}
+.demo[data-demo] .stage[data-demo-stage] .figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  margin: 1rem 0 0;
+  font-variant-numeric: tabular-nums;
+}
+@media (min-width: 768px) {
+  .demo .desk {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    gap: 1.5rem;
+  }
+  .demo .desk.charges {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .demo .desk.talk {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    margin-top: 0;
+  }
+  .demo[data-demo] .stage[data-demo-stage] .said {
+    min-height: 7lh;
+  }
+  .demo .cards {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 767.98px) {
+  .demo .picks {
+    gap: 0.5rem 1rem;
+  }
+  /* The rules first: the facts under them can grow without moving them. */
+  .demo .desk:not(.charges, .talk) > :first-child {
+    order: 1;
+  }
+  .demo .desk.talk {
+    margin-top: 0;
+  }
+  .demo[data-demo] .stage[data-demo-stage] .desk .facts {
+    gap: 0.375rem;
+    align-content: start;
+    min-height: 6rem;
+  }
+  .demo[data-demo] .stage[data-demo-stage] .desk .facts li {
+    padding: 0 0.375rem;
+    font-size: 0.8125rem;
+  }
+  .demo[data-demo] :is(.stage[data-demo-stage], .more) .rules {
+    font-size: 0.75rem;
+    line-height: 1.125rem;
+  }
+  .demo[data-demo] .stage[data-demo-stage] .demo-choice {
+    margin-top: 0;
+    font-size: 0.9375rem;
+  }
+  .demo[data-demo] .stage[data-demo-stage] .demo-choice legend {
+    margin-bottom: 0.25rem;
+  }
+  .demo[data-demo] .stage[data-demo-stage] .demo-choice label {
+    min-width: 0;
+    padding-inline: 0.625rem;
+  }
+  .demo[data-demo] .stage[data-demo-stage] .trial button {
+    grid-template-columns: 1rem minmax(0, 1.5fr) minmax(0, 1fr) 1.5rem;
+    gap: 0 0.5rem;
+    font-size: 0.875rem;
+  }
+  .demo .parcels {
+    max-width: 14rem;
+    gap: 2px;
+  }
+  .demo[data-demo] .stage[data-demo-stage] .cards button {
+    font-size: 0.9375rem;
+  }
+}

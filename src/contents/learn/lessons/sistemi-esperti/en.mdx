@@ -1,0 +1,421 @@
+import model from "./model.ts?raw";
+import "./tables.css";
+
+In the Seventies and Eighties, making an intelligent program often meant sitting down next to an expert and writing out their rules, hundreds of them. At least one of those programs, when put to the test, did as well as the specialists. So why did we not carry on that way?
+
+## Try it by hand
+
+The six rules below are about bread that does not rise. We made them up, and they are enough for an example, not for running a bakery. Read the arrow as “then”.
+
+<Demo id="a-mano" title="You are the engine" manual>
+There are three facts on the table. A rule can be used when everything before its arrow is on the table: then you add what comes after it. Carry on for as long as you can.
+</Demo>
+
+<Exercise id="over" kind="goal" demo="a-mano" goal="over">
+Use the rules until there are none left to use.
+
+  <p slot="explain">They are numbers 2, 3 and 6, and they take you from three facts to six. You can use 6 whenever you like, but 3 only after 2. The order makes no difference to the result here, because a rule adds facts and never takes any away.</p>
+</Exercise>
+
+You did not need to know anything about bread. You compared words with words, and a machine can do that.
+
+## Rules on one side, engine on the other
+
+An <Concept id="sistema-esperto">expert system</Concept> comes in two parts.
+
+- The <Term id="base-di-conoscenza">knowledge base</Term> holds the rules and the facts: it is what the expert knows.
+- The <Term id="motore-inferenziale">inference engine</Term> applies the rules to the facts and draws new ones. It knows nothing about the subject.
+
+What you did by hand is <Term id="concatenazione-in-avanti">forward chaining</Term>: you start from the facts, use the rules you can, and begin again with the new facts until no more come out.
+
+<Demo id="avanti" title="One engine, two subjects">
+At each step the engine looks for the rules it can use and takes the first one written. Then change the base and start again from the beginning: between the bread and the bicycle, only the rules and facts are different.
+</Demo>
+
+The engine takes a few lines, and they are the ones running above.
+
+<CodePanel demo="avanti" title="Forwards" source={model} region="forward" />
+
+- `known` are the known facts. `ready` are the rules that are ready: `filter` keeps those in which every condition (`every`) is among the known facts (`includes`) and the conclusion is not there yet (`!`).
+- `yield` shows the step. If no rule is ready, `return` stops everything.
+- `push` adds the conclusion (`then`) of the first ready rule to the facts. This language counts from zero, so `ready[0]` is the first.
+
+Keeping the two parts separate pays off. The authors of MYCIN, a system from the Seventies that recommended antibiotics, took out the rules and kept the engine: they called it EMYCIN. With other rules it became PUFF, which interpreted breathing tests.
+
+<Exercise
+  id="clash" kind="choice"
+  options={[
+    { id: "engine", text: "The engine has a bug", why: "It did what it should: it used every rule that was ready. Both conclusions do follow from the rules." },
+    { id: "rules", text: "The base lacks a rule saying which advice wins", right: true },
+    { id: "order", text: "The rules are written in the wrong order", why: "A different order changes which advice comes first. In the end both are still there." },
+  ]}
+>
+In the demo choose the bread and case 2: a cold kitchen and yeast that is out of date. In the end the system says both “start again with new yeast” and “wait somewhere warm”. Where is the problem?
+
+  <p slot="explain">The engine does not know that the two pieces of advice do not go together: to it they are two different words. A person has to write it down, for instance by adding a condition to rule 4: “yeast not dead”. Remember this case, it will come back.</p>
+</Exercise>
+
+## Backwards, one question at a time
+
+Going forwards you need all the facts before you start. With a person in front of you that is no good: you would ask pointless questions too. <Term id="concatenazione-all-indietro">Backward chaining</Term> starts from a possible conclusion, looks for the rules that give it, and asks only for what they need. It is how <Concept id="prolog">Prolog</Concept> works, and it was how MYCIN worked.
+
+<Demo id="indietro" title="What is wrong with the bicycle?" manual>
+Answer the program’s questions. At each one you can ask why it wants to know, and at the end how it got to its answer. These rules are made up too.
+</Demo>
+
+“Why do you ask?” shows the rules still open. “How did you get there?” shows the ones used. The program does not have to invent an explanation: its own steps are the explanation.
+
+<Exercise id="gears" kind="goal" demo="indietro" goal="gears">
+Answer so that the program tells you to get the gears adjusted.
+
+  <p slot="explain">No flat tyre, pedals spinning freely, happens often: three questions. From one rule it worked out that the chain is off, from the next that putting it back is not enough.</p>
+</Exercise>
+
+<Exercise id="silent" kind="goal" demo="indietro" goal="silent">
+Now make it have nothing to tell you.
+
+  <p slot="explain">Four “no” answers are enough. The program does not say “this is not my field”: it has run out of rules. Reading that silence as “all is well” is the <Concept id="mondo-chiuso">closed world</Concept> assumption: it holds only if the rules cover every possible fault.</p>
+</Exercise>
+
+There are 8 possible questions. We tried all 256 combinations of yes and no: it asks from 2 to 7, and 3.2 on average. That average treats all the combinations as equally common, and in real life they are not.
+
+<CodePanel demo="indietro" title="Backwards" source={model} region="backward" />
+
+- `useful` are the rules that give the fact being sought, `goal`. If there are none (`length === 0`), the person is asked: `ask`.
+- Otherwise it takes just one (`some`) with all its conditions (`every`) proved.
+- Each condition is proved by the same function, `prove`: this is <Concept id="ricorsione">recursion</Concept>. `why` carries the open rules along, `[...why, rule]`, and is there to answer “why do you ask?”.
+
+| Direction | Forwards | Backwards |
+| --- | --- | --- |
+| Starts from | the facts | a conclusion |
+| Asks for | everything at once | only what it needs |
+| Finds | all that follows | the answer sought |
+| Suits | data that come by themselves | a person to question |
+
+Our program stops at the first piece of advice that holds. If the tube is punctured and the chain squeals, it asks you nothing about the chain.
+
+<Exercise
+  id="way" kind="choice"
+  options={[
+    { id: "forward", text: "Forwards", right: true },
+    { id: "backward", text: "Backwards", why: "It would have to try all the possible conclusions one by one, every time a reading comes in. And there is nobody to put questions to." },
+    { id: "same", text: "It makes no difference", why: "With the same rules, the same conclusions are true. The work it takes to find them is not the same." },
+  ]}
+>
+A greenhouse has sensors that send temperature and humidity every minute. The rules say when to open the windows, water the plants or raise the alarm. Which end is it better to start from?
+
+  <p slot="explain">The facts come by themselves, and you care about everything that follows from them. Backwards is better when there is one precise question and every fact has a price, because somebody has to be asked.</p>
+</Exercise>
+
+## How much you believe it
+
+Many of an expert’s rules are not certain. “If the chain squeals, it is probably dry.” In MYCIN almost every rule had a <Term id="fattore-di-certezza">certainty factor</Term>, a number from −1 to 1, usually given by the experts: 1 is certainly yes, −1 certainly no, and 0 means that the clue says nothing.
+
+What if two rules lead to the same conclusion? The chain squeals: 0.6. You have not oiled it for a year: 0.5. Adding them up would give 1.1, more than certain. So the second clue takes only a share of what is missing from 1: half of 0.4 is 0.2, and that makes 0.8.
+
+<Demo id="certezza" title="The second clue" manual>
+Move the two factors. The bar at the bottom is how much is believed after hearing them both. Try a clue against as well, below zero.
+</Demo>
+
+<Formula
+  name="Two clues that agree"
+  words="The factor of the two clues together is the first, plus the second multiplied by what the first lacked to reach 1."
+  legend={[
+    { symbol: "CF", sign: "F", text: "the certainty factor of the two clues together" },
+    { symbol: "a", sign: "a", text: "the factor of the first clue, from 0 to 1" },
+    { symbol: "b", sign: "b", text: "the factor of the second, from 0 to 1" },
+    { symbol: "left", sign: "1 − a", text: "what the first lacks to be certain" },
+  ]}
+>
+  <math display="block"><mi data-symbol="CF">F</mi><mo>=</mo><mi data-symbol="a">a</mi><mo>+</mo><mi data-symbol="b">b</mi><mo>×</mo><mrow data-symbol="left"><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>a</mi><mo stretchy="false">)</mo></mrow></math>
+</Formula>
+
+<CodePanel
+  demo="certezza" title="The two clues" source={model} region="clues"
+  params={[{ name: "a", min: -0.95, max: 0.95, label: "Factor of the first clue", hint: "A number between −0.95 and 0.95." }, { name: "b", min: -0.95, max: 0.95, label: "Factor of the second clue", hint: "A number between −0.95 and 0.95." }]}
+/>
+
+<Exercise id="sure" kind="goal" demo="certezza" goal="sure">
+With two clues in favour, neither above 0.5, get to a factor of 0.75.
+
+  <p slot="explain">0.5 + 0.5 × 0.5 = 0.75. It is the only way: with either factor any smaller you fall short.</p>
+</Exercise>
+
+<Exercise id="three" kind="number" answer={0.875} tolerance={0.0005}>
+A third clue in favour comes along, also worth 0.5. What factor do you go up to from 0.75?
+
+  <p slot="explain">0.75 + 0.5 × 0.25 = 0.875. Each clue worth 0.5 halves what is missing. You never reach 1, but with many weak clues you get very close.</p>
+</Exercise>
+
+<Deepen title="The other cases of the sum">
+
+If both clues are against, the sum is the same with the signs changed: `a + b × (1 + a)`. With −0.6 and −0.5 it comes to −0.8.
+
+If they disagree, you add them and divide by 1 minus the smaller of the two, taken without its sign: 0.6 and −0.5 give 0.1 ÷ 0.5 = 0.2.
+
+<CodePanel demo="certezza" title="All the cases" source={model} region="combine" />
+
+At first MYCIN kept the “fors” and the “againsts” apart, and subtracted them at the end. In their 1984 book the authors tell why they changed that: eight or nine rules in favour led to 0.999, and a single one against, worth 0.8, brought it all down to 0.199. With the new formula it stays above 0.99.
+
+When a rule has several conditions, the weakest one counts: you take the smallest factor and multiply it by the rule’s own.
+
+</Deepen>
+
+## Two clues that are only one
+
+The sum works if the clues are separate. Two sites give the forecast, in an invented place where it rains on 200 days out of 1000. When it is going to rain, a site says “rain” 80 times out of 100. When it is not, it says so by mistake 10 times out of 100.
+
+| They say “rain” | Rain | Dry | Share of rain |
+| --- | --- | --- | --- |
+| One site alone | 160 | 80 | 66.7% |
+| Two, each on its own | 128 | 8 | 94.1% |
+| Two, but the second copies | 160 | 80 | 66.7% |
+
+<Demo id="doppione" title="Two forecasts, or a copy" manual>
+The slider sets on how many days out of 100 the second site copies the first. The dashed line at the top is what the two-clue rule believes, read as we explain below. The curve is how often it really rains.
+</Demo>
+
+The rule of the factors has no way of noticing: it is given two numbers, not their history. To get a probability out of them we need a way to read the factors: we use the one David Heckerman proposed in 1986, explained below. One site’s clue is worth 0.875, two make 0.984. Starting from 200 rainy days out of 1000 that means 94.1%, copy or no copy.
+
+It is the same mistake as with “free” and “call” in <LessonTitle id="probabilita-e-bayes" />. The assumption underneath is the same: clues with <Concept id="indipendenza">independence</Concept> inside each group, here the rainy days and the dry ones.
+
+<Exercise
+  id="copy" kind="choice"
+  options={[
+    { id: "two", text: "Two rules, each with its own factor", why: "The second sign adds nothing: whoever wrote it had read the first. The sum would treat it as fresh evidence." },
+    { id: "one", text: "One rule only, with “at least one sign” as its condition", right: true },
+    { id: "low", text: "Two rules, with both factors lowered by guesswork", why: "It may give a sensible number with two signs, but then it is too low when there is only one." },
+  ]}
+>
+A shop puts up two signs saying “closed”, and the second is always a copy of the first. How do you write that in the base?
+
+  <p slot="explain">Clues that come from the same source go into the same rule. You have to know that one copies the other, and the factors do not say so.</p>
+</Exercise>
+
+<Deepen title="When the factor is Bayes’ theorem">
+
+Call λ (read “lambda”) how many times more frequent the clue is when the thing is true. For a site it is 80% ÷ 10% = 8. Define the factor like this: `1 − 1/λ`. With 8 it comes to 0.875.
+
+The formula for two clues can be rewritten: `a + b × (1 − a) = 1 − (1 − a) × (1 − b)`. Put the two factors in and you get `1 − 1/(λ₁ × λ₂)`. The two λ are multiplied, which is what <Concept id="teorema-di-bayes">Bayes’ theorem</Concept> does with two clues that are independent inside each group.
+
+It is one of the readings Heckerman proposed. In MYCIN’s original definition the factor was the share of the doubt that a clue removes. One site takes rain from 20% to 66.7%: it removes 46.7 points out of 80, or 0.583. With two independent sites the formula gives 0.826, but the doubt really removed is 0.926.
+
+According to MYCIN’s authors, though, the exact values mattered little. Two of the team tried rounding them to a scale with only three intervals: the list of germs changed in 5 cases out of 10, the treatment in 1, partly because one antibiotic works against several bacteria.
+
+</Deepen>
+
+## MYCIN on trial
+
+To find out whether MYCIN was any good, in 1979 Victor Yu and others published a blind trial. They took ten cases of meningitis. For each they asked for a treatment from MYCIN, from five specialists at their university and from three others, down to a student; they added the treatment really given. Eight outside experts judged the treatments without knowing whose they were, or that one came from a program.
+
+<Demo id="processo" title="Which one is the program?" manual>
+These are the published counts: only the order of the lines was shuffled by us. Touch a line to see who it is.
+</Demo>
+
+<Exercise id="program" kind="goal" demo="processo" goal="program">
+Find the program’s line. Before you touch anything, look at all three measures.
+
+  <p slot="explain">It is line E: 52 “acceptable” verdicts out of 80, 65%, the highest number. The five specialists are between 34 and 50, 44.4 on average, or 55.5%.</p>
+</Exercise>
+
+The best of the specialists is at 50: two verdicts away, over ten cases in all. You can say that MYCIN was on the specialists’ level in that trial. That it was better than them, no.
+
+And yet it was never tried on the wards. The authors write that this had been their intention from the start, and that in 1978 the knowledge base on infections was laid to rest. Among the reasons they give are computers that were still too expensive, shortcomings in its knowledge and its interface, and a field too narrow to justify the cost. They had thought that to be adopted it was enough to be needed and to work well: “in retrospect, that was naive”.
+
+## The thousandth rule
+
+Other systems did go to work. R1, later called XCON, checked the orders for Digital’s computers: given what the customer wanted, it decided which parts were missing and where they should be fitted. It started in January 1980. That year it had 772 rules, and in 1987 it had 6,200. So somebody did write the thousandth. The trouble came afterwards.
+
+To see why, take an invented shop with its delivery charges. If several rules fit the same parcel, the last one written wins.
+
+<Demo id="regole" title="One more rule">
+Each square is a possible parcel: where it is going, light or heavy, urgent or not, and so on. Go forward one rule at a time: the squares of the parcels whose price changes are filled in.
+</Demo>
+
+With the bread, a new rule could only add conclusions. Here a parcel has one price, and the new rule takes the place of an old one.
+
+Rule 7, “free with a card”, looks harmless. It changes 36 parcels, and it even sends a parcel abroad for free that used to cost €15. To notice, you have to compare it with the six already written. With many rules, the possible comparisons grow much faster than the rules.
+
+<Formula
+  name="Pairs of rules"
+  words="Each rule pairs up with all the others; you divide by two because the pair 3 and 7 is the same as 7 and 3."
+  legend={[
+    { symbol: "c", sign: "c", text: "the number of different pairs" },
+    { symbol: "n", sign: "n", text: "the number of rules" },
+  ]}
+>
+  <math display="block"><mi data-symbol="c">c</mi><mo>=</mo><mfrac><mrow><mi data-symbol="n">n</mi><mo>×</mo><mo stretchy="false">(</mo><mi data-symbol="n">n</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><mn>2</mn></mfrac></math>
+</Formula>
+
+<Exercise id="pairs" kind="number" answer={190} unit="pairs">
+How many pairs can you make with 20 rules?
+
+  <p slot="explain">20 × 19 ÷ 2 = 190. With 10 rules there were 45: twice the rules, more than four times the pairs.</p>
+</Exercise>
+
+| XCON | Rules | Possible pairs |
+| --- | --- | --- |
+| 1980 | 772 | 297,606 |
+| 1987 | 6,200 | 19,216,900 |
+
+There are 8 times as many rules, and almost 65 times as many pairs. Not all of them need checking: a rule about cables and one about disks may never meet. But to know that, you have to know them both.
+
+Meanwhile the products kept changing, and about half of XCON’s rules changed every year. That is about 3,100, more than 12 for each working day if you count 250 of them. In 1987 Elliot Soloway, Judith Bachant and Keith Jensen write that the program performs satisfactorily, but is harder and harder to change. The people who work on it are often unsure what a rule really does, and are afraid to touch it. The remedy they describe is to rewrite it in a new language which, among other things, splits the rules into 40 groups, each with its own job.
+
+<Exercise
+  id="before" kind="choice"
+  options={[
+    { id: "read", text: "Reading the new rule again and checking that it is right", why: "On its own it may well be right, like “free with a card”. The trouble starts when it meets the others." },
+    { id: "more", text: "Adding an exception for every odd case that comes to mind", why: "Each exception is one more rule, and pairs up with all those already there." },
+    { id: "old", text: "Running the cases already solved and seeing which answers change", right: true },
+  ]}
+>
+Before a new rule is put to use, what tells you most about the damage it may do?
+
+  <p slot="explain">It is what the demo does: 96 parcels, before and after. Here you can try them all; for a real system you keep a collection of cases with their approved answers. Whatever the collection leaves out stays unchecked.</p>
+</Exercise>
+
+## Just outside the rules
+
+In 1984 John McCarthy gave an example. Tell MYCIN that a patient has the cholera bacterium in the intestines, and it answers with two weeks of an antibiotic, and nothing else. That would kill the bacteria, he remarks, but most likely the patient would be dead long before: the diarrhoea has to be treated too, and a doctor presumably knows it. MYCIN “doesn’t know its own limitations”.
+
+This is <Term id="fragilita">brittleness</Term>: a system does well in its field and, just outside it, falls silent or says something absurd, in the same tone as ever.
+
+Douglas Lenat tried to write down common sense as well, in a project called Cyc. It began in 1984. By 1995 it held about a million statements written by hand, and a century of one person’s work.
+
+What about a model that learns from examples? Just outside its field it can go wrong too, in another way.
+
+| Faced with a case never seen | Written rules | Learnt model |
+| --- | --- | --- |
+| Does it answer? | only if a rule fits | almost always: <Concept id="knn">KNN</Concept> finds a neighbour anyway |
+| Does it warn you? | not unless someone planned for it | not unless someone planned for it |
+| Does it say why? | yes, the rules it used | it depends: a <Concept id="albero-decisionale">tree</Concept> does, many others do not |
+| How is it corrected? | with one more rule | with more examples |
+
+So why did they stop? We found more than one reason: rules that got harder and harder to change, as in XCON; absurd answers at the edges; the effort of getting the rules out of the experts, which MYCIN’s authors call the bottleneck. Then the market deflated: in 1987 Symbolics, which sold expensive computers also used for these programs, was in crisis. An MIT study points to inflated promises, less public money and rivals’ cheaper machines. How much each of them weighed, our sources do not measure.
+
+## Costs and limits
+
+<Sheet>
+
+| Entry | Expert system |
+| --- | --- |
+| Assumptions | What the expert knows can be written as “if, then” rules, and the rules are right. With certainty factors, clues that are separate from each other |
+| Goal | To find the conclusions that follow from the facts. There is no error to make as small as possible: the rules are not learnt |
+| Time | Forwards, with our program, <Concept id="notazione-o">O(rules × conditions × facts)</Concept>: each round goes over all the conditions in the base again, and there is at most one more round than there are rules. For the bread, 4 rounds × 6 rules = 24 checks. Backwards the worst case is exponential in the depth, as in Prolog. The real cost is people: the first rules of R1, fewer than 200, took about four months; in another four, with experts pointing out the mistakes, they almost tripled |
+| Memory | O(conditions + facts): the base, and the facts drawn, at most one for each rule |
+| Guarantees | With rules like ours, going forwards always finishes, because every round adds a fact and the possible facts are limited, and it finds everything that follows from the rules. If a rule is wrong, the conclusions that use it may be wrong too |
+| Hyperparameters | None to look for with data. The order of the rules and the factors are chosen by people |
+
+<Fragment slot="for">
+
+- For every answer it shows the rules it used: whoever disagrees knows which one to argue about.
+- It needs no examples: it is enough that somebody knows the rules, or that they are already in a law or a contract.
+- It is corrected one point at a time, with no training to do again.
+
+</Fragment>
+<Fragment slot="against">
+
+- The rules are written by people, who write them again when the world changes.
+- A new rule can change the answers of the old ones.
+- What an expert can do but cannot put into words, such as recognising a face, does not go into the rules.
+
+</Fragment>
+<Fragment slot="fails">
+
+- A case outside the rules: it falls silent, or gives the answer to a different case. Write a rule for “not my field” and pass the case on to a person.
+- Two rules ready that do not go together: the bread gets two different pieces of advice. Decide which one wins, and try the rules together on cases whose answer is known.
+- Clues that repeat the same thing: the sum takes them for two, and with the two sites it believes 94.1% where 66.7% is true. Put them into one rule, or count the combinations on data.
+- Rules that go in a circle, “if A then B” and “if B then A”: backwards, our program never gets to an answer. Mark the conclusions already open, or go forwards.
+
+</Fragment>
+</Sheet>
+
+<Deepen title="Not checking everything every time">
+
+Our engine repeats almost the same work at every round. With rules like ours that can be avoided: for each rule keep count of the conditions still missing, and when a fact arrives lower the count only where that fact is written. Each condition is touched once: O(conditions).
+
+Real engines have rules with variables, such as “if a parcel weighs more than 20 kg”. There CLIPS, which you will find below, uses Rete, a method by Charles Forgy from 1982: remember which facts satisfy each condition, and which combinations fit together, and send only the new facts through. The price is memory, for the combinations remembered.
+
+</Deepen>
+
+## In practice
+
+<InPractice checked="2026-12-25">
+
+<Library name="DENDRAL" url="https://doi.org/10.1016/0004-3702(93)90068-M" kind="founding" task="Finding out how the molecule of an unknown compound is made. Robert Lindsay, Bruce Buchanan, Edward Feigenbaum and Joshua Lederberg.">
+
+In the title of this account from 1993 the authors call it the first expert system for forming scientific hypotheses.
+
+</Library>
+
+<Library name="A Model of Inexact Reasoning in Medicine" url="https://doi.org/10.1016/0025-5564(75)90047-4" kind="founding" task="MYCIN’s certainty factors. Edward Shortliffe and Bruce Buchanan, 1975.">
+
+The 1984 book on MYCIN, where many of the numbers in this lesson come from, can be read in full [online](https://people.dbmi.columbia.edu/shortliffe/Buchanan-Shortliffe-1984/Chapter-36.pdf).
+
+</Library>
+
+<Library name="R1" url="https://cdn.aaai.org/AAAI/1980/AAAI80-076.pdf" kind="founding" task="The rules that configured Digital’s computers. John McDermott, 1980.">
+
+It goes forwards: the facts hold the customer’s order, and the rules complete it one piece at a time.
+
+</Library>
+
+<Library name="CLIPS" url="https://www.clipsrules.net/" kind="today" status="active" version="6.4.2" task="A free forward engine, born at NASA in 1985.">
+
+From Python it is used through `clipspy`, below.
+
+</Library>
+
+<Library name="Apache KIE" url="https://kie.apache.org/" kind="today" status="active" version="10.2.0" task="Rules and decision tables for companies, in Java. It contains Drools.">
+
+In a decision table each row is a rule: the conditions in the first columns, the answer in the last.
+
+</Library>
+
+The bread of case 1, with CLIPS:
+
+```python
+import clips
+
+rules = [
+    ("yeast-out-of-date", "dead-yeast"),
+    ("boiling-water", "dead-yeast"),
+    ("dough-not-rising dead-yeast", "start-again-with-new-yeast"),
+    ("cold-kitchen", "slow-yeast"),
+    ("dough-not-rising slow-yeast", "wait-somewhere-warm"),
+    ("sticky-dough", "add-flour"),
+]
+engine = clips.Environment()
+for n, (when, then) in enumerate(rules, start=1):
+    conditions = " ".join(f"(known {fact})" for fact in when.split())
+    engine.build(f"(defrule rule-{n} {conditions} => (assert (known {then})))")
+
+for fact in ["dough-not-rising", "boiling-water", "sticky-dough"]:
+    engine.assert_string(f"(known {fact})")
+print([rule.name for rule in engine.activations()])   # ['rule-6', 'rule-2']
+print(engine.run())                                   # 3
+print([fact[0] for fact in engine.facts()])
+# ['dough-not-rising', 'boiling-water', 'sticky-dough',
+#  'add-flour', 'dead-yeast', 'start-again-with-new-yeast']
+```
+
+The rules that are ready are the same, 2 and 6, and so are the final facts. The order is different: between two ready rules CLIPS normally takes the one that became ready last. The code does not run on this page. We ran it on 25 December 2026 with clipspy 1.0.6 and Python 3.13.
+
+Where written rules are used today:
+
+- Tax. In France in 2021 income tax was worked out with about 90,000 lines of rules, in a language born in 1990. Those who studied them write that they were proving harder and harder to maintain.
+- Medical guidelines. The World Health Organization turns some of its own into decision tables, ready for programs.
+- Payments. Stripe Radar joins the two roads: learnt models give each payment a level of risk, and the shop can write rules that use it, for instance to block it or have it checked.
+
+</InPractice>
+
+## Where it comes from, where it leads
+
+In <LessonTitle id="fatti-e-regole" /> you wrote rules for Prolog. <LessonTitle id="logica-proposizionale" /> and <LessonTitle id="logica-del-primo-ordine" /> say when a conclusion really follows. Here you have seen what happens when the rules run into the thousands and the world does not stand still.
+
+Rules can also come from examples, with nobody writing them: that is the <Concept id="albero-decisionale">decision tree</Concept>.
+
+### How the method evolves
+
+So far there have been few possibilities to try. In <LessonTitle id="ricerca" /> you will see what to do when there are too many to look at them all.
