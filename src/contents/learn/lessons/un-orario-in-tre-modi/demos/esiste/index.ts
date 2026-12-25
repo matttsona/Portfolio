@@ -22,16 +22,16 @@ export default defineDemo({
   initial: INITIAL,
   text: {
     it: {
-      table: "Che cosa risponde ciascun modo", question: "Stanno a casa", stop: "Ferma",
-      small: "Scuola piccola: Ita e Mat lunedì", friday: "Media: Ita lunedì, Mat venerdì", monday: "Media: Ita e Mat lunedì", room: "Media: Sci e Tec lunedì e martedì",
+      table: "Che cosa risponde ciascun modo", stop: "Ferma",
+      small: "Scuola piccola. A casa: Ita e Mat lunedì", friday: "Media. A casa: Ita lunedì, Mat venerdì", monday: "Media. A casa: Ita e Mat lunedì", room: "Media. A casa: Sci e Tec lunedì e martedì",
       prolog: "Prolog", constraints: "Vincoli", genetic: "Genetico", ask: "prova", busy: "…", found: "c’è", none: "non c’è", tired: "non so",
       prologUnit: "{n} passi", constraintsUnit: "{n} tentativi", geneticUnit: "{n} prove",
       start: "Tocca una casella: quel modo si mette al lavoro su quella domanda.", working: "{way}, {work}…", sayFound: "{way}, {work}: ecco un orario, quindi esiste.", sayNone: "{way}, {work}: ha chiuso tutte le strade. Un orario non esiste.",
       sayTired: "{way}, {work}: fermato senza risposta. Tocca ancora per farlo continuare.", sayStuck: "{way}, sorteggio {draw}, {work}: alla stringa migliore restano scontri: {best}. Tocca ancora per un altro sorteggio.",
     },
     en: {
-      table: "What each way answers", question: "At home", stop: "Stop",
-      small: "Small school: Ita and Mat on Monday", friday: "Medium: Ita on Monday, Mat on Friday", monday: "Medium: Ita and Mat on Monday", room: "Medium: Sci and Tec on Monday and Tuesday",
+      table: "What each way answers", stop: "Stop",
+      small: "Small school. Off: Ita and Mat Monday", friday: "Medium. Off: Ita Monday, Mat Friday", monday: "Medium. Off: Ita and Mat Monday", room: "Medium. Off: Sci and Tec Monday, Tuesday",
       prolog: "Prolog", constraints: "Constraints", genetic: "Genetic", ask: "try", busy: "…", found: "exists", none: "none", tired: "unknown",
       prologUnit: "{n} steps", constraintsUnit: "{n} attempts", geneticUnit: "{n} tries",
       start: "Tap a box: that way sets to work on that question.", working: "{way}, {work}…", sayFound: "{way}, {work}: here is a timetable, so one exists.", sayNone: "{way}, {work}: it has closed every road. No timetable exists.",
@@ -39,9 +39,9 @@ export default defineDemo({
     },
   },
   mount(root, context) {
-    const { store, t, signal } = context, table = element("table", "answers"), head = table.createTHead().insertRow(), body = table.createTBody();
+    const { store, t, signal } = context, table = element("table", "answers"), head = table.createTHead().insertRow();
     table.setAttribute("aria-label", t("table"));
-    head.append(...[t("question"), ...WAYS.map((way) => t(way))].map((text) => Object.assign(element("th", "", text), { scope: "col" })));
+    head.append(...WAYS.map((way) => Object.assign(element("th", "", t(way)), { scope: "col" })));
     /** The searches stopped without an answer: they go on from there. */
     const open = new Map<string, Generator<Progress>>();
     let now: { key: string; stop(): void } | null = null;
@@ -81,8 +81,9 @@ export default defineDemo({
       };
     }
     const buttons = NAMES.flatMap((name) => {
+      const body = table.createTBody();
+      body.insertRow().append(Object.assign(element("th", "", t(name)), { scope: "rowgroup", colSpan: WAYS.length }));
       const line = body.insertRow();
-      line.append(Object.assign(element("th", "", t(name)), { scope: "row" }));
       return WAYS.map((way) => {
         const button = Object.assign(element("button"), { type: "button" });
         button.addEventListener("click", () => ask(name, way), { signal });

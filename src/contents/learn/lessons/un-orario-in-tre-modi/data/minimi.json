@@ -1,6 +1,7 @@
 {
-  "about": "The fewest hours that change in the first timetable of the medium school, for each teacher (italian, maths, science, technology, english) and day at home (Monday to Friday).",
-  "source": "Worked out with OR-Tools 9.15 (CP-SAT), each one proved to be the least (OPTIMAL), on 25 December 2026",
+  "source": "https://matttsona.vercel.app/learn/ai/ai-simbolica/un-orario-in-tre-modi",
+  "note": "Quante ore cambiano, al minimo, nel primo orario della scuola media: una riga per insegnante (italiano, matematica, scienze, tecnologia, inglese), una colonna per giorno a casa. Calcolato il 25 dicembre 2026 con OR-Tools 9.15 (CP-SAT), che per ognuno ha provato che è il minimo.",
+  "licence": "CC0",
   "least": [
     [9, 8, 8, 5, 7],
     [8, 8, 7, 2, 9],

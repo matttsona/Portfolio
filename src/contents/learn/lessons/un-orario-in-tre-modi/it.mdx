@@ -1,31 +1,415 @@
-Bozza.
+import model from "./model.ts?raw";
 
-## Bozza
+Una scuola deve fare l’orario. Gli insegnanti sono pochi, il laboratorio è uno, e qualcuno chiede un giorno a casa. In questo corso hai visto tre modi di affrontare un problema così: dire le regole a <Concept id="prolog">Prolog</Concept>, togliere i valori impossibili, far evolvere tante soluzioni insieme. Li mettiamo sulla stessa scuola. Chi trova un orario, e con quanto lavoro? E che cosa risponde quando un orario non esiste?
 
-<Demo id="a-mano" title="Bozza" manual>
-Bozza.
+## Prova a mano
+
+La scuola è inventata e piccola: due classi, 1A e 1B, tre giorni di due ore. In una settimana ogni classe fa due ore di italiano, due di matematica, una di scienze e una di tecnologia. Per ogni materia c’è un solo insegnante, lo stesso nelle due classi. Le regole sono cinque:
+
+- ogni classe fa tutte le ore di ogni materia;
+- un insegnante non è in due classi alla stessa ora;
+- scienze e tecnologia si fanno in laboratorio, una classe per volta;
+- in una classe una materia non c’è due volte nello stesso giorno;
+- chi insegna italiano resta a casa lunedì, chi insegna matematica mercoledì.
+
+<Demo id="a-mano" title="Riempi l’orario" manual>
+Tocca un’ora, poi una materia. Il numero accanto alla materia dice quante ore mancano a quella classe. Ogni regola violata è uno scontro: le ore coinvolte prendono un bordo spesso.
 </Demo>
 
-<Demo id="scritture" title="Bozza" manual>
-Bozza.
+<Exercise id="solved" kind="goal" demo="a-mano" goal="solved">
+Completa l’orario senza scontri.
+
+  <p slot="explain">Una soluzione, ora per ora da lunedì a mercoledì. 1A: matematica, scienze, italiano, matematica, italiano, tecnologia. 1B: scienze, matematica, matematica, italiano, tecnologia, italiano. Gli orari giusti sono 32 in tutto.</p>
+</Exercise>
+
+## Una scuola, tre scritture
+
+Le regole sono le stesse per tutti e tre. Cambia come le scrivi.
+
+In Prolog servono sei fatti, uno per ogni ora della settimana. Poi una domanda sola, molto lunga.
+
+```prolog
+ora(lun1, 1).
+ora(lun2, 1).
+ora(mar1, 2).
+ora(mar2, 2).
+ora(mer1, 3).
+ora(mer2, 3).
+
+?- ora(ItaA1, GItaA1), GItaA1 \= 1,
+   ora(ItaA2, GItaA2), GItaA1 < GItaA2, GItaA2 \= 1,
+   ora(MatA1, GMatA1), GMatA1 \= 3, ItaA1 \= MatA1, ItaA2 \= MatA1, …
+```
+
+Il primo fatto dice che la prima ora di lunedì sta nel giorno 1. `ItaA1` è una variabile: l’ora in cui 1A fa la prima lezione di italiano. `GItaA1` è il suo giorno. Il segno `\=` vuol dire «diverso da». La domanda si legge così: trova un’ora per la prima lezione di italiano, non di lunedì; poi un’ora per la seconda, in un giorno che viene dopo e che non è lunedì; e avanti, fino all’ultima lezione di 1B. Gli obiettivi sono 62.
+
+Con i <Concept id="vincolo">vincoli</Concept> l’orario è fatto di caselle. Ce n’è una per ogni ora di ogni classe, e il suo valore è una materia. Ce n’è una per ogni materia di ogni classe, e il suo valore è un gruppo di giorni. È la scrittura di <LessonTitle id="problemi-con-vincoli" />.
+
+Per l’<Concept id="algoritmo-genetico">algoritmo genetico</Concept> un orario è una stringa di materie: le ore di 1A in fila, poi quelle di 1B. Il suo costo è il numero di scontri. Costo zero vuol dire orario giusto.
+
+<Demo id="scritture" title="La stessa regola, scritta tre volte" manual>
+Scegli una regola e leggi che cosa diventa in ogni scrittura. Nella stringa le materie su fondo pieno sono in uno scontro di quel tipo.
 </Demo>
 
-<Demo id="passo" title="Bozza">
-Bozza.
+A Prolog manca ancora qualcosa da dire: due lezioni di 1A non cadono nella stessa ora. Sono 26 obiettivi. Nelle altre due scritture non serve, perché in ogni posto c’è una materia sola. E la stringa rispetta da sola anche la prima regola: nasce con le ore giuste, e poi si scambiano di posto. Scegliere la scrittura vuol dire scegliere quali regole non dovrai più controllare.
+
+Quante sono le stringhe? In una classe si contano i modi di mettere in fila le sue ore, senza distinguere due ore della stessa materia.
+
+<Formula
+  name="Stringhe possibili di un orario"
+  words="Il numero di stringhe si trova così. Per una classe, dividi il fattoriale delle ore della settimana per il fattoriale delle ore di ogni materia. Poi moltiplica il risultato per sé stesso, una volta per classe."
+  legend={[
+    { symbol: "all", sign: "S", text: "quante stringhe ci sono" },
+    { symbol: "week", sign: "n", text: "le ore di una classe in una settimana" },
+    { symbol: "subject", sign: "a, b, …", text: "le ore di ogni materia. Il segno ! è il fattoriale: 4! = 1 × 2 × 3 × 4 = 24" },
+    { symbol: "classes", sign: "k", text: "quante sono le classi" },
+  ]}
+>
+  <math display="block"><mi data-symbol="all">S</mi><mo>=</mo><msup><mrow><mo>(</mo><mfrac><mrow data-symbol="week"><mi>n</mi><mo>!</mo></mrow><mrow data-symbol="subject"><mi>a</mi><mo>!</mo><mo>×</mo><mi>b</mi><mo>!</mo><mo>×</mo><mo>…</mo></mrow></mfrac><mo>)</mo></mrow><mi data-symbol="classes">k</mi></msup></math>
+</Formula>
+
+<Exercise id="strings" kind="number" answer={32400}>
+Nella scuola piccola ogni classe ha 6 ore: 2 di italiano, 2 di matematica, 1 di scienze, 1 di tecnologia. Le classi sono 2. Quante sono le stringhe?
+
+  <p slot="explain">6! = 720. Diviso 2! × 2! × 1! × 1! = 4 fa 180 per una classe. Con due classi, 180 × 180 = 32.400. Quelle senza scontri sono 32: una su mille, circa.</p>
+</Exercise>
+
+## Un passo alla volta
+
+Prolog sceglie, poi controlla, e se non va torna indietro: è il <Concept id="backtracking">backtracking</Concept>. I vincoli tolgono dalle caselle i valori impossibili, poi provano. Il genetico parte da orari interi e sbagliati, e tiene i figli migliori.
+
+<Demo id="passo" title="Tre modi al lavoro">
+Cambia modo e vai avanti. Di Prolog si vedono solo i passi in cui mette una lezione, non i controlli. Del genetico si vede la stringa migliore di ogni generazione. Il sorteggio cambia l’ordine delle prove.
 </Demo>
 
-<Demo id="gara" title="Bozza" manual>
-Bozza.
+Ognuno conta il suo lavoro con una misura diversa:
+
+- Prolog conta i passi. Un passo è un obiettivo provato: una riga del programma, oppure un controllo.
+- I vincoli contano i tentativi. Un tentativo è un valore messo in una casella, con tutta la <Concept id="propagazione-dei-vincoli">propagazione</Concept> che ne segue.
+- Il genetico conta le prove. Una prova è una stringa a cui si calcola il costo.
+
+Un passo è un confronto solo. Un tentativo, sulla scuola media che vedrai fra poco, ne chiede in media 210. Una prova ne chiede 90. Perciò questi numeri non si confrontano fra loro. Servono a vedere come cresce il lavoro dello stesso metodo quando cambia la scuola. Per confrontare i metodi resta il tempo, che dipende dal computer e da come è scritto il programma.
+
+<Exercise id="tries" kind="number" answer={146}>
+La popolazione è di 30 stringhe. La prima generazione costa 30 prove. Le seguenti ne costano 29, perché la migliore passa così com’è e il suo costo si sa già. Quante prove servono per la prima generazione e altre quattro?
+
+  <p slot="explain">30 + 4 × 29 = 146. È quello che succede con il sorteggio 3.</p>
+</Exercise>
+
+Ecco come si conta il costo. `genes` è la stringa. Il primo ciclo guarda chi doveva stare a casa, il secondo le ore dello stesso giorno, il terzo la stessa ora nelle altre classi. `collide` dice se due materie hanno lo stesso insegnante o lo stesso laboratorio.
+
+<CodePanel demo="passo" title="Contare gli scontri" source={model} region="clashes" />
+
+L’algoritmo genetico è quello di <LessonTitle id="ricerca-locale" />, senza una riga cambiata. Riceve quattro funzioni nuove. L’incrocio prende alcune classi intere da un genitore e le altre dal secondo. La mutazione scambia due ore di una classe. Così le ore di ogni materia restano sempre giuste.
+
+<CodePanel demo="passo" title="Creare, incrociare, mutare un orario" source={model} region="people" />
+
+- `CHANCE` è 0,9: nove figli su dieci hanno uno scambio.
+- `genes.with(i, x)` è una copia della stringa con `x` al posto `i`.
+
+## La gara
+
+Le scuole sono tre. La piccola la conosci. La media è quella di <LessonTitle id="problemi-con-vincoli" />: tre classi, cinque giorni di tre ore. La grande ha cinque classi, cinque giorni di cinque ore e otto materie. La media e la grande qui non hanno richieste, e un orario esiste per tutte.
+
+Le stringhe della media sono 94.594.500 moltiplicato per sé stesso tre volte: più di 800.000 miliardi di miliardi.
+
+<Demo id="gara" title="Tre modi, lo stesso tempo" manual>
+A ogni sorteggio ciascun modo ha al massimo 3 secondi di lavoro su questo dispositivo. Un cerchio è un orario trovato, una croce una ricerca fermata. L’asse va per potenze di dieci: ogni linea tratteggiata è un tempo dieci volte più lungo. «A metà» è la mediana del lavoro, quando l’orario è stato trovato.
 </Demo>
 
-<Demo id="esiste" title="Bozza" manual>
-Bozza.
+Un sorteggio cambia l’ordine dei fatti per Prolog, l’ordine dei valori per i vincoli, e tutto il caso di cui vive il genetico.
+
+<Exercise id="five" kind="goal" demo="gara" goal="five">
+Fai almeno cinque sorteggi con la scuola media, e guarda quanto si sparpagliano i cerchi di ogni riga.
+
+  <p slot="explain">Prolog è quello che cambia di più: nei nostri 200 sorteggi va da 4053 a 415.395 passi, cento volte tanto. Un sorteggio solo non dice quanto è veloce un metodo.</p>
+</Exercise>
+
+Con più pazienza abbiamo contato noi, una volta sola: 200 sorteggi per la piccola e la media, 100 per la grande. Ci siamo fermati a un milione di passi, 200.000 tentativi, un milione di prove. Fra parentesi, il minimo e il massimo.
+
+| Scuola | Prolog, passi | Vincoli, tentativi | Genetico, prove |
+| --- | --- | --- | --- |
+| Piccola | 192 (154–234) | 4 (4–5) | 204 (30–958) |
+| Media | 99.911 (4053–415.395) | 144 (32–2050) | 1741 (523–10.035) |
+| Grande | trovato 0 volte su 100 | trovato 11 volte su 100 | 16.879 (5511–423.227) |
+
+Il primo numero è la <Concept id="mediana">mediana</Concept>. Leggi una colonna per volta. Dalla piccola alla media Prolog fa 500 volte più passi: sceglie un’ora per italiano senza guardare che cosa resta a matematica, e se ne accorge molte lezioni dopo. Ai vincoli bastano 36 volte più tentativi, perché le strade chiuse si vedono prima.
+
+Sulla scuola grande vince il genetico: 100 su 100. Forse ti aspettavi i vincoli. Ma attenzione a che cosa abbiamo misurato: tre programmi scritti per questo corso, non tre idee. Il nostro risolutore guarda due caselle alla volta. In fondo alla lezione un risolutore professionale, che usa anche i vincoli, fa l’orario della scuola grande in un decimo di secondo.
+
+<Exercise
+  id="units" kind="choice"
+  options={[
+    { id: "twelve", text: "I vincoli hanno fatto dodici volte meno lavoro", why: "Un tentativo e una prova non costano uguale: qui sono circa 210 confronti contro 90." },
+    { id: "both", text: "Tutti e due trovano l’orario; il lavoro va confrontato in un altro modo", right: true },
+    { id: "luck", text: "Il genetico ha avuto sfortuna", why: "I numeri sono mediane di 200 sorteggi. La fortuna di uno solo non c’entra." },
+  ]}
+>
+Scuola media: 144 tentativi per i vincoli, 1741 prove per il genetico. Che cosa puoi dire?
+
+  <p slot="explain">Sono unità diverse. Per confrontarle serve il tempo sullo stesso dispositivo, e vale per questi due programmi.</p>
+</Exercise>
+
+## Quando un orario non c’è
+
+Adesso qualcuno chiede troppo. Le domande sono quattro: per ognuna, un orario esiste?
+
+<Demo id="esiste" title="C’è o non c’è?" manual>
+Ogni casella è un modo e una domanda. Toccala per farlo lavorare: 100.000 passi, 20.000 tentativi o 20.000 prove. Se risponde «non so», toccala ancora: Prolog e i vincoli continuano da dove erano, il genetico ricomincia con un altro sorteggio.
 </Demo>
 
-<Demo id="desideri" title="Bozza" manual>
-Bozza.
+<Exercise id="asked" kind="goal" demo="esiste" goal="asked">
+Fai rispondere i vincoli e il genetico alle due domande di mezzo. In una delle due un orario esiste, nell’altra no. Chi te lo dice?
+
+  <p slot="explain">I vincoli: «c’è» per italiano lunedì e matematica venerdì, «non c’è» per tutti e due lunedì. Il genetico può trovare il primo, se il sorteggio è buono. Sul secondo risponde «non so», e lo farà sempre.</p>
+</Exercise>
+
+Italiano e matematica a casa lunedì, nella scuola media, è impossibile. Restano inglese e il laboratorio: due classi al lavoro, e le classi sono tre. I vincoli lo provano in 3 tentativi. Il genetico arriva a 3 o 4 scontri e resta lì, in tutti i nostri 200 sorteggi. Non ha modo di sapere se il quarto passo avanti è difficile o non esiste.
+
+Però guarda la domanda prima, dove un orario esiste. In 20.000 prove il genetico lo trova 63 volte su 200. Le altre 137 si ferma a uno, due o tre scontri. Dall’esterno, un sorteggio sfortunato e una domanda impossibile si somigliano.
+
+Un <Term id="metodo-completo">metodo completo</Term>, se ha tutto il tempo che serve, trova una soluzione oppure dimostra che non c’è. Backtracking e vincoli sono completi, perché chiudono le strade una per una senza saltarne nessuna. L’algoritmo genetico non lo è.
+
+Completo non vuol dire veloce. Prolog prova che la scuola piccola non può lasciare a casa italiano e matematica lunedì, in 1612 passi. Nella media trova l’orario del venerdì dopo 17.383.616 passi. Per la domanda impossibile gliene abbiamo dati due miliardi, e non aveva finito. La risposta c’è, in fondo. Nessuno l’ha aspettata.
+
+E l’ultima riga? Scienze e tecnologia a casa lunedì e martedì. Tre classi per quattro ore di laboratorio fanno 12 ore, e in tre giorni ce ne sono 9. È impossibile, e lo vedi con una moltiplicazione. Il nostro risolutore dopo 200.000 tentativi non lo sa ancora: guarda le caselle a coppie, e nessuna coppia da sola è sbagliata. Dire «non so» in quel caso è la risposta giusta. «Non trovato» e «non esiste» sono due frasi diverse.
+
+<Exercise
+  id="stuck" kind="choice"
+  options={[
+    { id: "none", text: "Un orario non esiste", why: "Con le stesse prove, in un problema che una soluzione ce l’ha, 137 sorteggi su 200 finiscono così." },
+    { id: "almost", text: "Manca poco: con più prove ci arriva", why: "Un solo scontro sembra poco, ma il costo non dice se si può togliere." },
+    { id: "nothing", text: "Per sapere se esiste serve un altro metodo", right: true },
+  ]}
+>
+Un algoritmo genetico lavora tutta la notte su una scuola nuova. Al mattino il miglior orario ha uno scontro. Che cosa ne ricavi?
+
+  <p slot="explain">Hai un orario quasi buono, che può essere utile. Ma sull’esistenza di uno perfetto non sai niente: serve un metodo completo, che arrivi in fondo, oppure un ragionamento come quello sulle ore di laboratorio.</p>
+</Exercise>
+
+<Exercise id="laboratory" kind="number" answer={20} unit="ore">
+Nella scuola grande ci sono cinque classi. Ognuna fa 2 ore di scienze e 2 di tecnologia, in un laboratorio solo. Quante ore di laboratorio servono in una settimana?
+
+  <p slot="explain">5 × (2 + 2) = 20. La settimana ne ha 25. Se il laboratorio chiude un giorno ne restano 20, giuste giuste; se chiude due giorni ne restano 15, e l’orario non esiste. Lo chiederemo a un risolutore vero in «In pratica».</p>
+</Exercise>
+
+## Un desiderio non è una regola
+
+Un’ora buca è un’ora in cui un insegnante aspetta fra due lezioni. Un orario con ore buche si può usare: è solo più scomodo. La domanda allora non è più «ce n’è uno?» ma «qual è il migliore?».
+
+Il genetico ha già un costo, e basta aggiungere le ore buche. Ma uno scontro è più grave di un’ora buca. Quanto di più, lo decidi tu, con un peso.
+
+<Formula
+  name="Costo di un orario con desideri"
+  words="Il costo è il peso per il numero di scontri, più le ore buche."
+  legend={[
+    { symbol: "cost", sign: "c", text: "il costo: più è basso, meglio è" },
+    { symbol: "weight", sign: "p", text: "il peso: quante ore buche vale uno scontro" },
+    { symbol: "clashes", sign: "s", text: "quanti sono gli scontri" },
+    { symbol: "gaps", sign: "b", text: "quante sono le ore buche" },
+  ]}
+>
+  <math display="block"><mi data-symbol="cost">c</mi><mo>=</mo><mi data-symbol="weight">p</mi><mo>×</mo><mi data-symbol="clashes">s</mi><mo>+</mo><mi data-symbol="gaps">b</mi></math>
+</Formula>
+
+<Demo id="desideri" title="Poche ore buche, in tre modi" manual>
+«Non chiesto»: i vincoli danno il primo orario che trovano. «Regola»: nessuna ora buca, obbligatorio. «Nel costo»: il genetico, con 5000 prove e la formula qui sopra. Prova anche il peso 0.
 </Demo>
 
-<Demo id="malato" title="Bozza" manual>
-Bozza.
+<Exercise id="both" kind="goal" demo="desideri" goal="both">
+Con «Nel costo», trova un peso e un sorteggio che danno zero scontri e zero ore buche.
+
+  <p slot="explain">Va già bene il peso 1 con il sorteggio 1. Con il peso 0 non riesce mai: gli scontri non costano niente, e il genetico toglie le ore buche ammassando le lezioni di un insegnante nella stessa ora.</p>
+</Exercise>
+
+<Exercise id="weight" kind="number" answer={4}>
+Un orario ha uno scontro e nessuna ora buca. Un altro ha zero scontri e 3 ore buche. Qual è il più piccolo peso intero con cui il secondo costa meno?
+
+  <p slot="explain">Il primo costa p, il secondo 3. Serve p maggiore di 3, quindi 4. Con un peso troppo basso il genetico preferisce un orario che non si può usare.</p>
+</Exercise>
+
+Lo abbiamo ripetuto per 200 sorteggi. Con il peso 1 gli orari senza scontri sono 127, con il peso 2 sono 186, con il peso 5 sono 194 e con il peso 10 sono 195. Fra 5 e 10 la differenza è di un sorteggio: non dice niente. Quelli anche senza ore buche sono sempre fra 114 e 131.
+
+E i vincoli? Se non chiedi niente, le ore buche vanno da 0 a 6, e sono zero solo 2 volte su 200. Se la scrivi come regola, spariscono sempre: 200 su 200, con una mediana di 137 tentativi. Qui funziona perché un orario senza ore buche esiste. Se non esistesse, la regola ti lascerebbe senza niente. Un risolutore che accetta un obiettivo, come quello di «In pratica», cerca invece il minimo e prova che è il minimo.
+
+Prolog dà gli orari nell’ordine in cui li incontra. Per avere il migliore li dovrebbe elencare tutti, o quasi.
+
+## Un cambio all’ultimo momento
+
+L’orario è appeso da un mese. Un insegnante si ammala, e per un po’ deve stare a casa un giorno preciso. Il nuovo orario deve cambiare il meno possibile: ogni ora spostata è una famiglia da avvisare.
+
+<Demo id="malato" title="Quante ore cambiano" manual>
+In alto scegli chi resta a casa, e quando. Le ore su fondo grigio sono cambiate. «Da capo»: i vincoli, come se il vecchio orario non ci fosse. «Prima il vecchio»: i vincoli, che in ogni casella provano per primo il valore di prima. «Evolvi»: il genetico parte dal vecchio orario, e il costo è 8 per ogni scontro più 1 per ogni ora cambiata.
 </Demo>
+
+<Exercise id="still" kind="goal" demo="malato" goal="still">
+Trova una richiesta che si accontenta senza cambiare nemmeno un’ora.
+
+  <p slot="explain">Per esempio tecnologia lunedì, o inglese lunedì: quel giorno non hanno lezioni. Con «Da capo» però scienze martedì cambia 19 ore, anche se il minimo è zero: chi ricomincia non sa che cosa c’era.</p>
+</Exercise>
+
+«Prima il vecchio» costa poche righe. `old` è l’orario di prima, `domains` i valori ancora possibili di ogni casella.
+
+<CodePanel demo="malato" title="Il valore di prima, per primo" source={model} region="keep" />
+
+Le richieste possibili sono 25. In media «Da capo» cambia 19 ore su 45, «Prima il vecchio» 11. Il minimo, calcolato con OR-Tools e provato, è 4,8. «Prima il vecchio» lo raggiunge 8 volte su 25. Quando dopo 1000 tentativi non ha ancora risposto, si arrende e riparte da capo.
+
+«Evolvi» va molto vicino al minimo quando riesce: in media 0,3 ore in più. Ma riesce 345 volte su 500, cioè con 20 sorteggi per richiesta. Per le più difficili quasi mai: italiano a casa mercoledì, 0 su 20. Se ti serve un orario comunque, tieni pronto un altro metodo.
+
+## Quale scegliere
+
+| Se | Comincia da |
+| --- | --- |
+| Hai fatti e regole, e vuoi fare domande diverse agli stessi fatti. Le combinazioni sono poche | Prolog |
+| Le regole sono obblighi, e un «non esiste» vale quanto un orario | Vincoli |
+| Sai dare un costo a una soluzione, e te ne basta una buona | Genetico |
+| Il problema è grande e serio | Un risolutore già pronto, che mescola più idee |
+
+<Exercise
+  id="which" kind="choice"
+  options={[
+    { id: "genetic", text: "Genetico: dà sempre qualcosa in mano", why: "Un turno con uno scontro qui non si può usare. E se non lo trova, non sai se assumere qualcuno." },
+    { id: "constraints", text: "Vincoli", right: true },
+    { id: "prolog", text: "Prolog, con una domanda lunga e la prima riga che va bene", why: "Risponderebbe con certezza, ma forse fra anni: sceglie senza guardare avanti." },
+  ]}
+>
+Un ospedale fa i turni di notte. Le regole vengono dalla legge. Se i turni non sono possibili, bisogna saperlo per chiamare altre persone. Da dove cominci?
+
+  <p slot="explain">Servono due cose: rispettare ogni regola, e una prova quando non si può. Le dà un metodo completo che taglia le strade presto.</p>
+</Exercise>
+
+## Costi e limiti
+
+Gli elenchi parlano del confronto: che cosa fa vedere, e quando inganna. I conti sono sulla scuola media, senza richieste.
+
+<Sheet>
+
+| Metodo | Tempo e memoria |
+| --- | --- |
+| Prolog | Nel caso peggiore prova tutti i modi di dare un’ora a ogni lezione: <Concept id="notazione-o">O(ore elevato alle lezioni)</Concept>, qui 15⁴⁵. In memoria solo la strada aperta: al massimo un’ora per ognuna delle 45 lezioni, più gli obiettivi che restano |
+| Vincoli | Nel caso peggiore O(valori elevato alle caselle). In pratica dipende da quanto taglia la propagazione. In memoria i valori rimasti, copiati a ogni tentativo aperto: al massimo 60 caselle × 345 valori = 20.700 numeri |
+| Genetico | O(prove × coppie da confrontare). Le coppie sono 45 nello stesso giorno e 45 alla stessa ora: con 1741 prove, 156.690 confronti. In memoria due generazioni di 30 stringhe da 45 materie: 2700 numeri |
+
+<Fragment slot="for">
+
+- La scuola e le regole sono le stesse per tutti: le differenze vengono dal metodo e da come è scritto.
+- Molti sorteggi mostrano quanto un risultato cambia per caso. Per Prolog, sulla scuola media, di cento volte.
+- La domanda impossibile separa chi prova da chi cerca. Una gara di sola velocità non lo farebbe vedere.
+
+</Fragment>
+<Fragment slot="against">
+
+- I programmi sono nostri, corti e fatti per essere letti. Un risolutore professionale cambia la classifica sulla scuola grande.
+- Le scuole sono tre, e inventate. Quelle vere hanno supplenze, aule, palestre, docenti in due sedi.
+- La scrittura pesa quanto il metodo. Sulla scuola media basta cambiare l’ordine delle materie nella domanda, e Prolog va da 5680 a 715.867 passi.
+
+</Fragment>
+<Fragment slot="fails">
+
+- Confronti i numeri di due colonne: passi, tentativi e prove non sono la stessa cosa. Confronta il tempo, sullo stesso dispositivo.
+- Prendi «fermato» per «impossibile»: rinunci a un orario che esiste. Chiedi una prova, o un metodo completo con più tempo.
+- Guardi un sorteggio solo: può essere il più fortunato. Fanne molti, e guarda il minimo, la mediana e il massimo.
+- Regoli bene un metodo e gli altri no: vince quello curato. Fissa le regolazioni prima, su altri sorteggi, come abbiamo fatto per il genetico.
+
+</Fragment>
+</Sheet>
+
+## In pratica
+
+<InPractice checked="2026-12-25">
+
+<Library name="On the Complexity of Timetable and Multicommodity Flow Problems" url="https://doi.org/10.1137/0205048" kind="founding" task="Perché l’orario è difficile. Shimon Even, Alon Itai e Adi Shamir, 1976.">
+
+Dimostra che anche una versione molto semplice dell’orario è NP-completa: nessuno conosce un metodo che sia veloce su tutti i casi.
+
+</Library>
+
+<Library name="Constraint logic programming" url="https://doi.org/10.1145/41625.41635" kind="founding" task="Un linguaggio come Prolog che ragiona con i vincoli. Joxan Jaffar e Jean-Louis Lassez, 1987.">
+
+Definisce una famiglia di linguaggi logici che ragionano con i vincoli. Sono i primi due modi di questa lezione, messi insieme.
+
+</Library>
+
+<Library name="Genetic algorithms and highly constrained problems: The time-table case" url="https://doi.org/10.1007/BFb0029731" kind="founding" task="L’algoritmo genetico sull’orario scolastico. Alberto Colorni, Marco Dorigo e Vittorio Maniezzo, convegno del 1990.">
+
+Cinque pagine negli atti, usciti nel 1991. Ne abbiamo controllato titolo, autori e data, non il testo.
+
+</Library>
+
+<Library name="OR-Tools" url="https://developers.google.com/optimization/cp/cp_solver" kind="today" status="active" version="9.15" task="CP-SAT, il risolutore di Google per scelte fra numeri interi, con o senza un obiettivo.">
+
+[Chi lo scrive](https://doi.org/10.4230/LIPIcs.CP.2023.3) lo descrive come un risolutore di vincoli costruito sopra uno per la <Concept id="soddisfacibilita">soddisfacibilità</Concept>. Fa lavorare insieme più strategie, e fra queste c’è la ricerca locale.
+
+</Library>
+
+<Library name="SWI-Prolog, library(clpfd)" url="https://www.swi-prolog.org/pldoc/man?section=clpfd" kind="today" status="active" version="11.0.4" task="I vincoli su numeri interi dentro Prolog.">
+
+Il manuale la indica anche per pianificare e fare orari. I valori impossibili si tolgono prima di provare, e [`labeling`](https://www.swi-prolog.org/pldoc/man?predicate=labeling/2) prova quelli rimasti. Dice anche che è completo e che finisce sempre. Noi non l’abbiamo eseguita.
+
+</Library>
+
+Ecco la scuola grande con CP-SAT. Per ogni classe, giorno, ora e materia c’è una casella che vale 0 o 1. `home` è chi resta a casa. `minimize` si usa solo con il desiderio delle ore buche.
+
+```python
+from ortools.sat.python import cp_model
+
+HOURS = {"italian": 4, "maths": 4, "english": 4, "history": 3, "geography": 3, "art": 3, "science": 2, "technology": 2}
+FIVE = range(5)                               # five classes, five days, five hours a day
+
+def school(home=(), wish=False):
+    m = cp_model.CpModel()
+    x = {(c, d, h, s): m.new_bool_var(f"{c} {d} {h} {s}") for c in FIVE for d in FIVE for h in FIVE for s in HOURS}
+    for c in FIVE:
+        for s, n in HOURS.items():
+            m.add(sum(x[c, d, h, s] for d in FIVE for h in FIVE) == n)
+            for d in FIVE:
+                m.add_at_most_one(x[c, d, h, s] for h in FIVE)
+    gaps = []
+    for d in FIVE:
+        for h in FIVE:
+            for c in FIVE:
+                m.add_exactly_one(x[c, d, h, s] for s in HOURS)
+            m.add_at_most_one(x[c, d, h, s] for c in FIVE for s in ("science", "technology"))
+        for s in HOURS:
+            busy = [sum(x[c, d, h, s] for c in FIVE) for h in FIVE]
+            for h in FIVE:
+                m.add(busy[h] <= (0 if (s, d) in home else 1))
+                gaps.append(m.new_bool_var(f"gap {s} {d} {h}"))
+                for before in range(h):
+                    for after in range(h + 1, 5):
+                        m.add(gaps[-1] >= busy[before] + busy[after] - busy[h] - 1)
+    if wish:
+        m.minimize(sum(gaps))
+    return m
+
+lab = ("science", "technology")
+solver = cp_model.CpSolver()
+for name, model in {
+    "no requests": school(),
+    "laboratory shut on Monday": school([(s, 0) for s in lab]),
+    "shut on Monday and Tuesday": school([(s, d) for s in lab for d in (0, 1)]),
+    "fewest gap hours": school(wish=True),
+}.items():
+    status = solver.solve(model)
+    print(name, solver.status_name(status), solver.objective_value if model.has_objective() else "")
+# no requests OPTIMAL
+# laboratory shut on Monday OPTIMAL
+# shut on Monday and Tuesday INFEASIBLE
+# fewest gap hours OPTIMAL 0.0
+```
+
+Il codice non gira in questa pagina. L’abbiamo eseguito il 25 dicembre 2026 con OR-Tools 9.15 e Python 3.13. Sul nostro computer ogni domanda ha preso fra uno e tre decimi di secondo. `OPTIMAL` senza un obiettivo vuol dire che un orario è stato trovato. Con l’obiettivo, che non ne esiste uno migliore: qui zero ore buche. `INFEASIBLE` è la prova che non esiste, e arriva proprio dove il conto delle ore di laboratorio diceva 15 contro 20.
+
+Nella vita vera le idee si mescolano. Alla gara internazionale di orari universitari del 2019, ITC 2019, [ha vinto](https://www.apereo.org/news/2020/unitime-2019-competition-winners) un gruppo danese. [Una rassegna del 2022](https://arxiv.org/abs/2201.07525) chiama il loro metodo <En>fix-and-optimize</En>: si tiene ferma una parte dell’orario, si migliora il resto, poi si cambia parte. Il terzo posto è andato a una <Concept id="ricottura-simulata">ricottura simulata</Concept>.
+
+Anche cambiare poco ha un nome, perturbazione minima. [Un lavoro del 2020](https://arxiv.org/abs/2008.12342) la usa per i corsi aggiunti o tolti poco prima dell’inizio delle lezioni.
+
+</InPractice>
+
+## Da dove viene, dove porta
+
+In <LessonTitle id="fatti-e-regole" /> dicevi che cosa è vero, e la macchina cercava. In <LessonTitle id="problemi-con-vincoli" /> hai imparato a togliere prima di provare. In <LessonTitle id="ricerca-locale" /> hai rinunciato alla prova per avere qualcosa in fretta. Qui la domanda era la stessa per tutti, e le risposte no: «ecco un orario», «non esiste», «non so». Un buon metodo dice quale delle tre sta dando.
+
+### Come si evolve il metodo
+
+Il confine fra i tre si è consumato. Prolog ha preso i vincoli. I risolutori di vincoli imparano dalle strade chiuse, come quelli della logica, e usano la ricerca locale per migliorare. Una cosa non cambia: le regole le scrive qualcuno, a mano. Quando nessuno le sa scrivere, ma ci sono molti esempi, si passa al machine learning, a cominciare da <LessonTitle id="che-cos-e-un-modello" />.

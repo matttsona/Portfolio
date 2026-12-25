@@ -1,0 +1,972 @@
+{
+ "limits": {
+  "prolog": 1000000,
+  "constraints": 200000,
+  "genetic": 1000000
+ },
+ "race": {
+  "small": {
+   "prolog": {
+    "draws": 200,
+    "found": 200,
+    "least": 154,
+    "middle": 192,
+    "most": 234,
+    "first": [
+     199,
+     187,
+     187,
+     167,
+     198
+    ]
+   },
+   "constraints": {
+    "draws": 200,
+    "found": 200,
+    "least": 4,
+    "middle": 4,
+    "most": 5,
+    "first": [
+     4,
+     4,
+     4,
+     4,
+     4
+    ]
+   },
+   "genetic": {
+    "draws": 200,
+    "found": 200,
+    "least": 30,
+    "middle": 204,
+    "most": 958,
+    "first": [
+     204,
+     146,
+     146,
+     204,
+     233
+    ]
+   }
+  },
+  "medium": {
+   "prolog": {
+    "draws": 200,
+    "found": 200,
+    "least": 4053,
+    "middle": 99911,
+    "most": 415395,
+    "first": [
+     173903,
+     170014,
+     4242,
+     288185,
+     5075
+    ]
+   },
+   "constraints": {
+    "draws": 200,
+    "found": 200,
+    "least": 32,
+    "middle": 144,
+    "most": 2050,
+    "first": [
+     62,
+     241,
+     240,
+     539,
+     65
+    ]
+   },
+   "genetic": {
+    "draws": 200,
+    "found": 200,
+    "least": 523,
+    "middle": 1741,
+    "most": 10035,
+    "first": [
+     1683,
+     1799,
+     3829,
+     1625,
+     2002
+    ]
+   }
+  },
+  "large": {
+   "prolog": {
+    "draws": 100,
+    "found": 0,
+    "least": null,
+    "middle": null,
+    "most": null,
+    "first": [
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "constraints": {
+    "draws": 100,
+    "found": 11,
+    "least": 21433,
+    "middle": 111599,
+    "most": 187102,
+    "first": [
+     null,
+     null,
+     146272,
+     null,
+     null
+    ]
+   },
+   "genetic": {
+    "draws": 100,
+    "found": 100,
+    "least": 5511,
+    "middle": 16879,
+    "most": 423227,
+    "first": [
+     8817,
+     11688,
+     125049,
+     16299,
+     5511
+    ]
+   }
+  }
+ },
+ "cases": {
+  "small": {
+   "prolog": {
+    "work": 1612,
+    "found": false,
+    "over": true
+   },
+   "constraints": {
+    "work": 0,
+    "end": "none"
+   },
+   "genetic": {
+    "found": 0,
+    "left": [
+     0,
+     0,
+     200,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  "friday": {
+   "prolog": {
+    "work": 17383616,
+    "found": true,
+    "over": true
+   },
+   "constraints": {
+    "work": 39,
+    "end": "found"
+   },
+   "genetic": {
+    "found": 63,
+    "left": [
+     63,
+     82,
+     45,
+     10,
+     0,
+     0
+    ]
+   }
+  },
+  "monday": {
+   "prolog": {
+    "work": 100000000,
+    "found": false,
+    "over": false
+   },
+   "constraints": {
+    "work": 3,
+    "end": "none"
+   },
+   "genetic": {
+    "found": 0,
+    "left": [
+     0,
+     0,
+     0,
+     179,
+     21,
+     0
+    ]
+   }
+  },
+  "room": {
+   "prolog": {
+    "work": 100000000,
+    "found": false,
+    "over": false
+   },
+   "constraints": {
+    "work": 200000,
+    "end": null
+   },
+   "genetic": {
+    "found": 0,
+    "left": [
+     0,
+     0,
+     0,
+     197,
+     3,
+     0
+    ]
+   }
+  }
+ },
+ "alone": [
+  null,
+  null,
+  294362,
+  315929,
+  null,
+  null,
+  null,
+  457615,
+  393894,
+  null,
+  121947,
+  120379,
+  102905,
+  105389,
+  82311,
+  128889,
+  93089,
+  108430,
+  114504,
+  97271,
+  245486,
+  115024,
+  97086,
+  116596,
+  null
+ ],
+ "italianMonday": 955276062,
+ "monday": {
+  "work": 2000000000,
+  "over": false
+ },
+ "wishes": [
+  {
+   "weight": 0,
+   "valid": 0,
+   "none": 0,
+   "clashes": 19.725,
+   "gaps": 0
+  },
+  {
+   "weight": 1,
+   "valid": 127,
+   "none": 117,
+   "clashes": 0.43,
+   "gaps": 0.115
+  },
+  {
+   "weight": 2,
+   "valid": 186,
+   "none": 131,
+   "clashes": 0.07,
+   "gaps": 0.345
+  },
+  {
+   "weight": 5,
+   "valid": 194,
+   "none": 118,
+   "clashes": 0.03,
+   "gaps": 0.51
+  },
+  {
+   "weight": 10,
+   "valid": 195,
+   "none": 114,
+   "clashes": 0.025,
+   "gaps": 0.54
+  }
+ ],
+ "asRule": {
+  "draws": 200,
+  "found": 200,
+  "least": 28,
+  "middle": 137,
+  "most": 1349,
+  "first": [
+   50,
+   233,
+   240,
+   243,
+   35
+  ]
+ },
+ "unasked": {
+  "none": 2,
+  "mean": 3.635,
+  "least": 0,
+  "most": 6
+ },
+ "repairs": [
+  {
+   "again": 21,
+   "mended": 21,
+   "evolved": [
+    11,
+    null,
+    9,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    10,
+    null,
+    null,
+    null,
+    11,
+    10,
+    null
+   ]
+  },
+  {
+   "again": 22,
+   "mended": 22,
+   "evolved": [
+    8,
+    null,
+    null,
+    null,
+    9,
+    null,
+    null,
+    9,
+    null,
+    null,
+    9,
+    9,
+    null,
+    null,
+    null,
+    null,
+    9,
+    8,
+    null,
+    null
+   ]
+  },
+  {
+   "again": 22,
+   "mended": 22,
+   "evolved": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "again": 20,
+   "mended": 6,
+   "evolved": [
+    6,
+    5,
+    5,
+    8,
+    5,
+    6,
+    6,
+    null,
+    null,
+    null,
+    null,
+    5,
+    6,
+    7,
+    null,
+    null,
+    null,
+    5,
+    5,
+    5
+   ]
+  },
+  {
+   "again": 28,
+   "mended": 28,
+   "evolved": [
+    null,
+    null,
+    null,
+    8,
+    8,
+    null,
+    8,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    8,
+    7,
+    null
+   ]
+  },
+  {
+   "again": 21,
+   "mended": 14,
+   "evolved": [
+    null,
+    8,
+    8,
+    8,
+    9,
+    null,
+    8,
+    8,
+    8,
+    null,
+    8,
+    8,
+    null,
+    null,
+    11,
+    10,
+    null,
+    8,
+    null,
+    null
+   ]
+  },
+  {
+   "again": 22,
+   "mended": 11,
+   "evolved": [
+    8,
+    8,
+    null,
+    null,
+    null,
+    8,
+    null,
+    8,
+    10,
+    null,
+    null,
+    9,
+    null,
+    9,
+    8,
+    8,
+    null,
+    null,
+    8,
+    null
+   ]
+  },
+  {
+   "again": 20,
+   "mended": 21,
+   "evolved": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    9
+   ]
+  },
+  {
+   "again": 16,
+   "mended": 2,
+   "evolved": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ]
+  },
+  {
+   "again": 26,
+   "mended": 26,
+   "evolved": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    13,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "again": 16,
+   "mended": 8,
+   "evolved": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6
+   ]
+  },
+  {
+   "again": 19,
+   "mended": 0,
+   "evolved": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "again": 22,
+   "mended": 3,
+   "evolved": [
+    3,
+    4,
+    4,
+    3,
+    3,
+    4,
+    5,
+    null,
+    4,
+    6,
+    4,
+    4,
+    5,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    4
+   ]
+  },
+  {
+   "again": 24,
+   "mended": 0,
+   "evolved": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "again": 33,
+   "mended": 16,
+   "evolved": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    6,
+    4,
+    8,
+    4,
+    4,
+    4,
+    4,
+    8,
+    4
+   ]
+  },
+  {
+   "again": 0,
+   "mended": 0,
+   "evolved": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "again": 6,
+   "mended": 0,
+   "evolved": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "again": 13,
+   "mended": 13,
+   "evolved": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    5,
+    4,
+    4,
+    4,
+    6,
+    4,
+    4,
+    4,
+    4,
+    7
+   ]
+  },
+  {
+   "again": 22,
+   "mended": 14,
+   "evolved": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    7,
+    6,
+    8,
+    6,
+    6,
+    9,
+    6,
+    6,
+    6,
+    6,
+    6,
+    7,
+    6
+   ]
+  },
+  {
+   "again": 31,
+   "mended": 7,
+   "evolved": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    4,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ]
+  },
+  {
+   "again": 0,
+   "mended": 0,
+   "evolved": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "again": 6,
+   "mended": 6,
+   "evolved": [
+    6,
+    7,
+    7,
+    6,
+    8,
+    6,
+    7,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    7,
+    6
+   ]
+  },
+  {
+   "again": 13,
+   "mended": 11,
+   "evolved": [
+    7,
+    7,
+    null,
+    8,
+    7,
+    7,
+    null,
+    null,
+    9,
+    7,
+    null,
+    7,
+    null,
+    8,
+    7,
+    8,
+    10,
+    8,
+    null,
+    null
+   ]
+  },
+  {
+   "again": 22,
+   "mended": 15,
+   "evolved": [
+    8,
+    7,
+    8,
+    7,
+    8,
+    7,
+    null,
+    8,
+    8,
+    8,
+    8,
+    7,
+    7,
+    7,
+    7,
+    8,
+    7,
+    7,
+    null,
+    7
+   ]
+  },
+  {
+   "again": 31,
+   "mended": 9,
+   "evolved": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    5,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  }
+ ]
+}

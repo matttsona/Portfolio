@@ -37,6 +37,8 @@ export default defineDemo({
     const asks = addRequests(context, week, IDS, ({ subject, day }) => t("off", { subject: words.subjects[IDS[subject]], day: words.days[day] }), (request: Request) => store.set({ ...request }));
     const how = createChoice(context, "how", { label: t("how"), options: WAYS.map((value) => ({ value, text: t(value) })) }), seed = createSlider(context, "seed", { label: t("seed"), min: 1, max: 20 });
     root.append(row("week-desk", week.element, row("week-side", how.element, seed.element)));
+    how.element.classList.add("repair-choice");
+    seed.element.classList.add("repair-draw");
     const search = follow(context, {
       key: () => keyOf(store.get()),
       known: () => store.get().result?.key,

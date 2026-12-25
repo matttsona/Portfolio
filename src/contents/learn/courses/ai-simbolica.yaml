@@ -68,9 +68,9 @@ intro:
         ricerca-locale:
           it: "Quando le soluzioni sono troppe: partire da una e migliorarla, accettare a volte di peggiorare, o farne evolvere tante."
           en: "When there are too many solutions: starting from one and improving it, sometimes accepting a worse one, or letting many evolve."
-  later:
-    it: "Arriverà un orario di scuola, uno solo, risolto in tre modi."
-    en: "A school timetable is on its way: just one, solved in three ways."
+        un-orario-in-tre-modi:
+          it: "La stessa scuola con le regole, con i vincoli e con l’evoluzione: chi trova l’orario, e che cosa risponde quando non c’è."
+          en: "The same school with rules, with constraints and with evolution: which one finds the timetable, and what it answers when there is none."
   start:
     it: "Dalla prima lezione. Se non l’hai già fatto, leggi prima «Che cos’è un modello», nei Fondamenti: serve per vedere la differenza fra imparare una regola e riceverla."
     en: "From the first lesson. If you have not done so yet, read “What a model is” in the Foundations first: it helps to see the difference between learning a rule and being given one."

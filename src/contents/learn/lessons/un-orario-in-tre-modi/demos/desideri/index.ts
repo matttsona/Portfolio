@@ -22,12 +22,12 @@ export default defineDemo({
   initial: INITIAL,
   text: {
     it: {
-      table: "L’orario delle tre classi", how: "Poche ore buche", none: "Non chiesto", rule: "Regola", score: "Voto", weight: "Peso di uno scontro", seed: "Sorteggio", wait: "Sto cercando.",
+      table: "L’orario delle tre classi", how: "Poche ore buche", none: "Non chiesto", rule: "Regola", score: "Nel costo", weight: "Peso scontri", seed: "Sorteggio", wait: "Sto cercando.",
       sayNone: "Vincoli, {work} tentativi. Scontri: {clashes}. Ore buche: {gaps}, quante ne capitano.", sayRule: "Vincoli, con la regola «nessuna ora buca», {work} tentativi. Scontri: {clashes}. Ore buche: {gaps}.",
       sayScore: "Genetico, {work} prove. Scontri: {clashes}. Ore buche: {gaps}. Costo: {weight} × {clashes} + {gaps} = {cost}.",
     },
     en: {
-      table: "The timetable of the three classes", how: "Few gap hours", none: "Not asked", rule: "Rule", score: "Mark", weight: "Weight of a clash", seed: "Draw", wait: "Searching.",
+      table: "The timetable of the three classes", how: "Few gap hours", none: "Not asked", rule: "Rule", score: "In the cost", weight: "Clash weight", seed: "Draw", wait: "Searching.",
       sayNone: "Constraints, {work} attempts. Clashes: {clashes}. Gap hours: {gaps}, as it happens.", sayRule: "Constraints, with the rule “no gap hours”, {work} attempts. Clashes: {clashes}. Gap hours: {gaps}.",
       sayScore: "Genetic, {work} tries. Clashes: {clashes}. Gap hours: {gaps}. Cost: {weight} × {clashes} + {gaps} = {cost}.",
     },
@@ -36,7 +36,7 @@ export default defineDemo({
     const { store, t, locale } = context, words = WORDS[locale], week = createWeek(context, SCHOOL, t("table"));
     const how = createChoice(context, "how", { label: t("how"), options: WAYS.map((value) => ({ value, text: t(value) })) });
     const weight = createSlider(context, "weight", { label: t("weight"), min: 0, max: 10 }), seed = createSlider(context, "seed", { label: t("seed"), min: 1, max: 20 });
-    root.append(row("week-desk", week.element, row("week-side", how.element, seed.element, weight.element)));
+    root.append(row("week-desk", week.element, row("week-side", how.element, row("week-pair", seed.element, weight.element))));
     const search = follow(context, {
       key: () => keyOf(store.get()),
       known: () => store.get().result?.key,

@@ -10,6 +10,8 @@ const SIZES = ["small", "medium", "large"] as const;
 const MOST = 3000;
 /** ms from one count on the page to the next. */
 const PAUSE = 120;
+/** The left end of the axis; under this width (px) there is no room for the work beside the name. */
+const LEFT = -1.4, NARROW = 260;
 interface Run {
   size: SchoolName;
   way: Way;
@@ -35,16 +37,16 @@ export default defineDemo({
   initial: INITIAL,
   text: {
     it: {
-      size: "Scuola", small: "Piccola", medium: "Media", large: "Grande", one: "Un sorteggio", five: "Altri cinque", stop: "Ferma",
+      size: "Scuola", small: "Piccola", medium: "Media", large: "Grande", one: "Un altro", five: "Altri 5", stop: "Ferma",
       prolog: "Prolog", constraints: "Vincoli", genetic: "Genetico", across: "tempo su questo dispositivo",
       prologUnit: "{n} passi", constraintsUnit: "{n} tentativi", geneticUnit: "{n} prove", found: "{found} su {draws}", middle: "{found} su {draws}, a metà {work}",
-      busy: "Sorteggio {draw}, {way}: {work}.", say: "Sorteggio {draw}. {list}.", yes: "{way}: trovato, {work}", no: "{way}: fermato dopo {time}, {work}", idle: "Fermo. Premi «Un sorteggio» per ripartire.",
+      busy: "Sorteggio {draw}, {way}: {work}.", say: "Sorteggio {draw}. {list}.", yes: "{way}: trovato, {work}", no: "{way}: fermato dopo {time}, {work}", idle: "Fermo. Premi «Un altro» per ripartire.",
     },
     en: {
-      size: "School", small: "Small", medium: "Medium", large: "Large", one: "One draw", five: "Five more", stop: "Stop",
+      size: "School", small: "Small", medium: "Medium", large: "Large", one: "One more", five: "5 more", stop: "Stop",
       prolog: "Prolog", constraints: "Constraints", genetic: "Genetic", across: "time on this device",
       prologUnit: "{n} steps", constraintsUnit: "{n} attempts", geneticUnit: "{n} tries", found: "{found} of {draws}", middle: "{found} of {draws}, middle {work}",
-      busy: "Draw {draw}, {way}: {work}.", say: "Draw {draw}. {list}.", yes: "{way}: found, {work}", no: "{way}: stopped after {time}, {work}", idle: "Stopped. Press “One draw” to start again.",
+      busy: "Draw {draw}, {way}: {work}.", say: "Draw {draw}. {list}.", yes: "{way}: found, {work}", no: "{way}: stopped after {time}, {work}", idle: "Stopped. Press “One more” to start again.",
     },
   },
   mount(root, context) {
@@ -53,7 +55,7 @@ export default defineDemo({
     const unit = (way: Way, n: number) => t(`${way}Unit`, { n: big(n, locale) });
     const here = () => store.get().runs.filter(({ size }) => size === store.get().size);
     const plot = createPlot(canvas, {
-      x: { min: -1.15, max: 3.7, step: 0, label: t("across") }, y: { min: 0, max: 3, step: 0 }, height: () => 246, padding: { left: 4, right: 4, top: 4, bottom: 38 },
+      x: { min: LEFT, max: 3.7, step: 0, label: t("across") }, y: { min: 0, max: 3, step: 0 }, height: () => 222, padding: { left: 4, right: 4, top: 4, bottom: 38 },
       paint(plot) {
         plot.axes();
         for (const at of [-1, 0, 1, 2, 3]) {
@@ -62,12 +64,12 @@ export default defineDemo({
         }
         WAYS.forEach((way, i) => {
           const floor = 2 - i, runs = here().filter((run) => run.way === way), found = runs.filter(({ end }) => end === "found"), y = floor + 0.27;
-          if (i) plot.line([{ x: -1.15, y: floor + 1 }, { x: 3.7, y: floor + 1 }], { thin: true });
+          if (i) plot.line([{ x: LEFT, y: floor + 1 }, { x: 3.7, y: floor + 1 }], { thin: true });
           plot.points(runs.filter(({ end }) => end !== "found").map(({ ms }) => ({ x: placeOn(ms), y })), { shape: "cross", size: 9 });
           plot.points(found.map(({ ms }) => ({ x: placeOn(ms), y })), { shape: "ring", size: 10, packed: true });
-          plot.text(t(way), { x: -1.1, y: floor + 0.66 }, { align: "left" });
+          plot.text(t(way), { x: LEFT + 0.05, y: floor + 0.66 }, { align: "left" });
           const said = { found: found.length, draws: runs.length };
-          if (runs.length) plot.text(found.length ? t("middle", { ...said, work: unit(way, middle(found.map(({ work }) => work))) }) : t("found", said), { x: 3.65, y: floor + 0.66 }, { align: "right" });
+          if (runs.length) plot.text(found.length && canvas.clientWidth >= NARROW ? t("middle", { ...said, work: unit(way, middle(found.map(({ work }) => work))) }) : t("found", said), { x: 3.65, y: floor + 0.66 }, { align: "right" });
         });
       },
     }, context);
