@@ -17,11 +17,11 @@ export default defineDemo({
   initial: { size: "10", jar: "small" },
   text: {
     it: {
-      size: "Palline per manciata", jar: "Palline nel barattolo", small: "10 mila", huge: "1 miliardo", full: "piena: sbaglia", hollow: "vuota: indovina", x: "palline piene nella manciata, %",
+      size: "Palline per manciata", jar: "Palline nel barattolo", small: "10 mila", huge: "1 miliardo", full: "sbaglia", hollow: "indovina", x: "palline piene nella manciata, %",
       one: "piena", many: "piene", first: "Manciata 1: {full} {balls} su {size}, {share}%.", say: "Manciata {i}: {full} {balls} su {size}, {share}%. Le {i} manciate vanno da {low}% a {high}%.",
     },
     en: {
-      size: "Balls per handful", jar: "Balls in the jar", small: "10 thousand", huge: "1 billion", full: "full: wrong", hollow: "hollow: right", x: "full balls in the handful, %",
+      size: "Balls per handful", jar: "Balls in the jar", small: "10 thousand", huge: "1 billion", full: "wrong", hollow: "right", x: "full balls in the handful, %",
       one: "full", many: "full", first: "Handful 1: {full} {balls} out of {size}, {share}%.", say: "Handful {i}: {full} {balls} out of {size}, {share}%. The {i} handfuls go from {low}% to {high}%.",
     },
   },
