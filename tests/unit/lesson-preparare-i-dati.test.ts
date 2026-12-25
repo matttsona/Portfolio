@@ -115,7 +115,7 @@ test("the chains: the results in the file are what the code gives", () => {
 
 test("in the texts: what each piece of the chain is worth", () => {
   const steps = [["median", "out", "none"], ["median", "hot", "none"], ["median", "hot", "standard"], ["group", "hot", "standard"], ["flag", "hot", "standard"]] as const;
-  const all = steps.map((step) => errors("knn", ...step)), means = all.map((one) => short(average(one)));
+  const all = steps.map(([gaps, words, scale]) => errors("knn", gaps, words, scale)), means = all.map((one) => short(average(one)));
   const after = (i: number) => duel(all[i], all[i - 1]);
   assert.deepEqual(after(2), { fewer: 20, more: 0, same: 0 });
   said(
