@@ -111,8 +111,8 @@ test("in the texts: the clues", () => {
   const { days, rainy, hit, alarm } = SKY, cells = (copied: number) => { const { rainy, dry, share } = twoSites(copied); return `| ${round(rainy, 0)} | ${round(dry, 0)} | ${round(100 * share)}% |`; };
   const one = factorOf(hit / alarm);
   close(rainy * hit, 160);
-  said([`dove piove ${rainy} giorni su ${days}`, `«pioggia» ${100 * hit} volte su 100`, `per sbaglio ${100 * alarm} volte su 100`, `| Un sito solo ${cells(100)}`, `| Due, ognuno per conto suo ${cells(0)}`, `| Due, ma il secondo copia ${cells(100)}`, `il fattore è ${one}, e due fanno ${round(combine(one, one), 3)}`, `vuol dire ${round(100 * twoSites(0).share)}%`, "da 66.7% a 94.1%", "0.75 + 0.5 × 0.25 = 0.875"],
-    [`where it rains on ${rainy} days out of ${days}`, `“rain” ${100 * hit} times out of 100`, `by mistake ${100 * alarm} times out of 100`, `| One site alone ${cells(100)}`, `| Two, each on its own ${cells(0)}`, `| Two, but the second copies ${cells(100)}`, `one site's clue is ${one}, and two make ${round(combine(one, one), 3)}`, `that means ${round(100 * twoSites(0).share)}%`, "from 66.7% to 94.1%", "0.75 + 0.5 × 0.25 = 0.875"]);
+  said([`dove piove ${rainy} giorni su ${days}`, `«pioggia» ${100 * hit} volte su 100`, `per sbaglio ${100 * alarm} volte su 100`, `| Un sito solo ${cells(100)}`, `| Due, ognuno per conto suo ${cells(0)}`, `| Due, ma il secondo copia ${cells(100)}`, `il fattore è ${one}, e due fanno ${round(combine(one, one), 3)}`, `vuol dire ${round(100 * twoSites(0).share)}%`, "crede 94.1% dove è vero 66.7%", "0.75 + 0.5 × 0.25 = 0.875"],
+    [`where it rains on ${rainy} days out of ${days}`, `“rain” ${100 * hit} times out of 100`, `by mistake ${100 * alarm} times out of 100`, `| One site alone ${cells(100)}`, `| Two, each on its own ${cells(0)}`, `| Two, but the second copies ${cells(100)}`, `one site's clue is ${one}, and two make ${round(combine(one, one), 3)}`, `that means ${round(100 * twoSites(0).share)}%`, "believes 94.1% where 66.7% is true", "0.75 + 0.5 × 0.25 = 0.875"]);
 });
 
 test("in the texts: the MYCIN trial", () => {

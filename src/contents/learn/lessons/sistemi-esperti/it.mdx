@@ -260,7 +260,7 @@ Prima di mettere in uso una regola nuova, che cosa ti dice di più sui danni che
 
 ## Appena fuori dalle regole
 
-Nel 1984 John McCarthy raccontò una prova. Aveva detto a MYCIN che un paziente aveva nell’intestino il batterio del colera. Il programma rispose con due settimane di un antibiotico, e nient’altro. Il batterio, osserva McCarthy, morirebbe, ma con ogni probabilità il paziente sarebbe già morto da un pezzo: la cosa più urgente era un’altra, e un medico lo sa. MYCIN «non conosce i propri limiti».
+Nel 1984 John McCarthy raccontò una prova. Aveva detto a MYCIN che un paziente aveva nell’intestino il batterio del colera. Il programma rispose con due settimane di un antibiotico, e nient’altro. Il batterio, osserva McCarthy, morirebbe, ma con ogni probabilità il paziente sarebbe già morto da un pezzo: la cosa più urgente era un’altra, e un medico presumibilmente lo sa. MYCIN «non conosce i propri limiti».
 
 Questa è la <Term id="fragilita">fragilità</Term>: un sistema va bene nel suo campo e, appena fuori, tace o dice una cosa assurda, con lo stesso tono di sempre.
 
@@ -315,7 +315,7 @@ Rispondi «no» a tutto e il programma della bici non ha niente da dirti. Che co
 | Obiettivo | Trovare le conclusioni che seguono dai fatti. Nessun errore da rendere minimo: le regole non si imparano |
 | Tempo | In avanti, con il nostro programma, <Concept id="notazione-o">O(regole × condizioni × fatti)</Concept>: a ogni giro si riguardano tutte le condizioni della base, e i giri sono al massimo uno più delle regole. Per il pane 4 giri × 6 regole = 24 controlli. All’indietro il caso peggiore è esponenziale nella profondità, come in Prolog. Il costo vero sono le persone: per le prime regole di R1, meno di 200, ci vollero circa quattro mesi, più altri quattro a farle correggere dagli esperti |
 | Memoria | O(condizioni + fatti): la base, e i fatti ricavati, al massimo uno per regola |
-| Garanzie | In avanti finisce sempre, perché ogni giro aggiunge un fatto, e trova tutto quello che segue dalle regole. Se una regola è sbagliata, lo sono anche le conclusioni che la usano |
+| Garanzie | In avanti finisce sempre, perché ogni giro aggiunge un fatto e i fatti possibili sono contati, e trova tutto quello che segue dalle regole. Se una regola è sbagliata, possono esserlo anche le conclusioni che la usano |
 | Iperparametri | Nessuno da cercare con i dati. L’ordine delle regole e i fattori li scelgono le persone |
 
 <Fragment slot="for">
@@ -335,8 +335,8 @@ Rispondi «no» a tutto e il programma della bici non ha niente da dirti. Che co
 <Fragment slot="fails">
 
 - Un caso fuori dalle regole: tace, o dà la risposta di un altro caso. Scrivi una regola per «non è il mio campo» e passa il caso a una persona.
-- Due regole pronte che si contraddicono: il pane riceve due consigli opposti. Decidi quale vince, e prova le regole insieme su casi con la risposta già nota.
-- Indizi che ripetono la stessa cosa: il fattore sale lo stesso, da 66,7% a 94,1%. Mettili in una regola sola, oppure conta le combinazioni sui dati.
+- Due regole pronte che non stanno insieme: il pane riceve due consigli diversi. Decidi quale vince, e prova le regole insieme su casi con la risposta già nota.
+- Indizi che ripetono la stessa cosa: il conto li prende per due, e crede 94,1% dove è vero 66,7%. Mettili in una regola sola, oppure conta le combinazioni sui dati.
 - Regole in cerchio, «se A allora B» e «se B allora A»: all’indietro il nostro programma non finisce più. Segna le conclusioni già aperte, oppure vai in avanti.
 
 </Fragment>

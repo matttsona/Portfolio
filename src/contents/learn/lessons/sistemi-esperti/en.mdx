@@ -260,7 +260,7 @@ Before a new rule is put to use, what tells you most about the damage it may do?
 
 ## Just outside the rules
 
-In 1984 John McCarthy described a test. He had told MYCIN that a patient had the cholera bacterium in the intestines. The program answered with two weeks of an antibiotic, and nothing else. That would kill the bacteria, McCarthy remarks, but most likely the patient would be dead long before: something else was more urgent, and a doctor knows it. MYCIN “doesn’t know its own limitations”.
+In 1984 John McCarthy described a test. He had told MYCIN that a patient had the cholera bacterium in the intestines. The program answered with two weeks of an antibiotic, and nothing else. That would kill the bacteria, McCarthy remarks, but most likely the patient would be dead long before: something else was more urgent, and a doctor presumably knows it. MYCIN “doesn’t know its own limitations”.
 
 This is <Term id="fragilita">brittleness</Term>: a system does well in its field and, just outside it, falls silent or says something absurd, in the same tone as ever.
 
@@ -315,7 +315,7 @@ You answer “no” to everything and the bicycle program has nothing to tell yo
 | Goal | To find the conclusions that follow from the facts. There is no error to make as small as possible: the rules are not learnt |
 | Time | Forwards, with our program, <Concept id="notazione-o">O(rules × conditions × facts)</Concept>: each round goes over all the conditions in the base again, and there is at most one more round than there are rules. For the bread, 4 rounds × 6 rules = 24 checks. Backwards the worst case is exponential in the depth, as in Prolog. The real cost is people: the first rules of R1, fewer than 200, took about four months, plus another four of having them corrected by the experts |
 | Memory | O(conditions + facts): the base, and the facts drawn, at most one for each rule |
-| Guarantees | Forwards it always finishes, because every round adds a fact, and it finds everything that follows from the rules. If a rule is wrong, so are the conclusions that use it |
+| Guarantees | Forwards it always finishes, because every round adds a fact and the possible facts are limited, and it finds everything that follows from the rules. If a rule is wrong, the conclusions that use it may be wrong too |
 | Hyperparameters | None to look for with data. The order of the rules and the factors are chosen by people |
 
 <Fragment slot="for">
@@ -335,8 +335,8 @@ You answer “no” to everything and the bicycle program has nothing to tell yo
 <Fragment slot="fails">
 
 - A case outside the rules: it falls silent, or gives the answer to a different case. Write a rule for “not my field” and pass the case on to a person.
-- Two rules ready that contradict each other: the bread gets two opposite pieces of advice. Decide which one wins, and try the rules together on cases whose answer is known.
-- Clues that repeat the same thing: the factor goes up all the same, from 66.7% to 94.1%. Put them into one rule, or count the combinations on data.
+- Two rules ready that do not go together: the bread gets two different pieces of advice. Decide which one wins, and try the rules together on cases whose answer is known.
+- Clues that repeat the same thing: the sum takes them for two, and believes 94.1% where 66.7% is true. Put them into one rule, or count the combinations on data.
 - Rules that go in a circle, “if A then B” and “if B then A”: backwards, our program never ends. Mark the conclusions already open, or go forwards.
 
 </Fragment>
