@@ -57,3 +57,12 @@
     padding-inline: 0.25rem;
   }
 }
+/* The narrowest phones: four columns still fit, so nothing has to scroll. */
+@media (max-width: 359.98px) {
+  .demo[data-demo] .more[data-demo-more] table.counts {
+    font-size: 0.8125rem;
+  }
+  .demo[data-demo] .more[data-demo-more] table.counts :is(th, td) {
+    padding-inline: 0.125rem;
+  }
+}

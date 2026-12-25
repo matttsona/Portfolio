@@ -11,11 +11,11 @@ export default defineDemo({
   initial: { moved: 0 },
   text: {
     it: {
-      moved: "Domande delle donne spostate", men: "uomini ammessi, %", women: "donne ammesse, %", x: "domande, %", mean: "in tutto {mean}%", department: "Dipartimento", menRate: "Uomini ammessi", womenRate: "Donne ammesse", place: "Domande delle donne",
+      moved: "Domande delle donne spostate", men: "uomini ammessi, %", women: "donne ammesse, %", x: "domande, %", mean: "in tutto {mean}%", department: "Dipar\u00adtimento", menRate: "Uomini ammessi", womenRate: "Donne ammesse", place: "Domande delle donne",
       say: "In tutto è ammesso il {men}% degli uomini e il {women}% delle donne. {who}.", behind: "Le donne sembrano sfavorite", ahead: "Ora sono avanti le donne",
     },
     en: {
-      moved: "Women’s applications moved", men: "men admitted, %", women: "women admitted, %", x: "applications, %", mean: "overall {mean}%", department: "Department", menRate: "Men admitted", womenRate: "Women admitted", place: "Women’s applications",
+      moved: "Women’s applications moved", men: "men admitted, %", women: "women admitted, %", x: "applications, %", mean: "overall {mean}%", department: "Depart\u00adment", menRate: "Men admitted", womenRate: "Women admitted", place: "Women’s appli\u00adcations",
       say: "Overall, {men}% of the men and {women}% of the women are admitted. {who}.", behind: "Women look disadvantaged", ahead: "Now women are ahead",
     },
   },
