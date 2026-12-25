@@ -124,7 +124,7 @@ Tutti i mondi non si possono guardare. Bisogna lavorare sulle formule.
 
 ## Dalla frase alle clausole
 
-Come il risolutore della lezione scorsa, la macchina vuole <Concept id="clausola">clausole</Concept>, cioè letterali uniti da `∨`. Ora un letterale è un predicato con i suoi argomenti, da solo o con `¬` davanti. Ci si arriva in sei passi, sempre gli stessi.
+Come il risolutore della lezione scorsa, la macchina vuole <Concept id="clausola">clausole</Concept>, cioè letterali uniti da `∨`. Ora un letterale è un predicato con ciò che ha fra parentesi, da solo o con `¬` davanti. Ci si arriva in sei passi, sempre gli stessi.
 
 1. Via le frecce: `P → Q` diventa `¬P ∨ Q`.
 2. I `¬` vanno dentro, fino al predicato.
@@ -455,7 +455,7 @@ print(check(premises, Exists(x, Filled(x))))     # sat
 print(check(row, Exists(x, RightOf(x, x))))      # unknown
 ```
 
-Sono le tre risposte di questa lezione. `unsat`: premesse e conclusione negata non stanno insieme, quindi segue. `sat`: c’è un mondo che la smentisce, quindi non segue. `unknown`: dopo 5000 millesimi di secondo si è arreso. Il codice non gira in questa pagina. L’abbiamo eseguito il 25 dicembre 2026 con Z3 5.5.0 e Python 3.13.
+Sono le tre risposte di questa lezione. `unsat`: premesse e conclusione negata non stanno insieme, quindi segue. `sat`: c’è un mondo che la smentisce, quindi non segue. `unknown`: dopo 5 secondi, i 5000 millesimi di `timeout`, si è arreso. Il codice non gira in questa pagina. L’abbiamo eseguito il 25 dicembre 2026 con Z3 5.5.0 e Python 3.13.
 
 Dove si usa davvero:
 

@@ -124,7 +124,7 @@ We cannot look at all the worlds. We have to work on the formulas.
 
 ## From the sentence to the clauses
 
-Like the solver of the last lesson, the machine wants <Concept id="clausola">clauses</Concept>, that is literals joined by `∨`. A literal is now a predicate with its arguments, on its own or with `¬` in front. It takes six steps, always the same ones.
+Like the solver of the last lesson, the machine wants <Concept id="clausola">clauses</Concept>, that is literals joined by `∨`. A literal is now a predicate with what stands in its brackets, on its own or with `¬` in front. It takes six steps, always the same ones.
 
 1. The arrows go: `P → Q` becomes `¬P ∨ Q`.
 2. The `¬` signs go in, as far as the predicate.
@@ -455,7 +455,7 @@ print(check(premises, Exists(x, Filled(x))))     # sat
 print(check(row, Exists(x, RightOf(x, x))))      # unknown
 ```
 
-These are the three answers of this lesson. `unsat`: the premises and the negated conclusion cannot stand together, so it follows. `sat`: there is a world that refutes it, so it does not follow. `unknown`: after 5000 thousandths of a second it gave up. The code does not run on this page. We ran it on 25 December 2026 with Z3 5.5.0 and Python 3.13.
+These are the three answers of this lesson. `unsat`: the premises and the negated conclusion cannot stand together, so it follows. `sat`: there is a world that refutes it, so it does not follow. `unknown`: after 5 seconds, the 5000 thousandths of `timeout`, it gave up. The code does not run on this page. We ran it on 25 December 2026 with Z3 5.5.0 and Python 3.13.
 
 Where it is really used:
 
