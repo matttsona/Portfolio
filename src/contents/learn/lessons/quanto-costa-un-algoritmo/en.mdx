@@ -46,7 +46,7 @@ How long does it take? You could use a stopwatch. But the seconds change with th
 
 It is better to count the operations: here an operation is turning a card, elsewhere it is a comparison or a multiplication. The count is the same on every computer, and you can do it for data you do not have yet.
 
-Let us call n the amount of data. The way the count grows, as n grows, is the <Term id="complessita">complexity</Term> of the algorithm. There is one for time, which counts the operations, and one for memory, which counts how many numbers have to be kept.
+Let us call n the amount of data. The way the count grows, as n grows, is the <Term id="complessita">complexity</Term> of the <Concept id="algoritmo">algorithm</Concept>. There is one for time, which counts the operations, and one for memory, which counts how many numbers have to be kept.
 
 Usually one counts the worst case. With some luck you find the card at the first try, but you cannot promise that to anybody. “Never more than 7” you can.
 
@@ -85,7 +85,7 @@ A program grows as n², and with 1000 rows it takes 10 seconds. How many does it
 
 ## Big O notation
 
-Counted properly, a real program may do for instance 3n² + 20n + 100 operations: 100 to get ready, 20 for each row, 3 for each pair of rows. The count is invented, but its shape is typical. Which part weighs the most?
+Counted properly, a real program may do for instance 3n² + 20n + 100 operations: 100 to get ready, 20 for each row, and 3 every time it compares two rows, n² times. The count is invented, but its shape is typical. Which part weighs the most?
 
 | n | 3n² | 20n | 100 | Total | Share of 3n² |
 | --- | --- | --- | --- | --- | --- |
@@ -270,7 +270,7 @@ With 50,000 points, make the distances fit in 16 GB.
 
 ## A computer’s numbers are rounded
 
-Why 8 bytes, or 4? Because the computer keeps a fixed number of digits. A <Term id="virgola-mobile">floating-point number</Term> is made of a few digits and an exponent, which says where the point goes: like writing 6.02 × 10²³. With 8 bytes (64 bits) about 16 digits are good, with 4 bytes (32 bits) about 7.
+Why 8 bytes, or 4? Because the computer keeps a fixed number of digits. A <Term id="virgola-mobile">floating-point number</Term> is made of a few digits and an exponent, which says where the point goes: like writing 6.02 × 10²³. With 8 bytes (64 <Concept id="bit">bits</Concept>) about 16 digits are good, with 4 bytes (32 bits) about 7.
 
 But the digits are in base 2. And in base 2 the number 0.1 never ends, like 1/3 = 0.333… in base 10. The computer uses the nearest among the numbers it has.
 
@@ -352,7 +352,7 @@ You have a million numbers in no order and you are looking for one, only once. I
 | Goal | To know how the cost grows, not how many seconds it lasts |
 | Time | Reading the code needs no computer. If you time an O(n²) program with 1000, 2000, 4000, 8000 and 16,000 items, the five tries together cost 341 times the first |
 | Memory | It is counted in the same way. Binary search keeps only three numbers besides the cards: O(1). The distances between 100,000 points are O(points²): 80 GB |
-| Guarantees | It holds for every n from n₀ on, even in the worst case |
+| Guarantees | It holds for every n from n₀ on. If the worst case was counted, it holds for any data |
 
 <Fragment slot="for">
 

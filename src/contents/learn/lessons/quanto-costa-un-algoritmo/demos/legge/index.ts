@@ -60,12 +60,14 @@ export default defineDemo({
       choice.element.classList.add("four");
       return { name, choice };
     });
-    root.append(program.element, ...laws.map(({ choice }) => choice.element), canvas);
+    // (Only the laws of the program on screen are in the page.)
+    const shown = document.createElement("div");
+    root.append(program.element, shown, canvas);
     return () => {
       program.update();
       for (const { name, choice } of laws) {
-        choice.element.hidden = name !== store.get().program;
         choice.update();
+        if (name === store.get().program && shown.firstChild !== choice.element) shown.replaceChildren(choice.element);
       }
       plot.redraw();
     };

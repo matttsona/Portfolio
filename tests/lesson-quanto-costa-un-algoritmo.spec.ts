@@ -62,7 +62,7 @@ test("the demos, and the exercises that ask for them", async ({ page }) => {
     await act();
     await check(exercise(page, id), "right");
   };
-  const pick = (demo: Locator, name: string) => demo.locator(".demo-choice:not([hidden]) label", { has: page.getByText(name, { exact: true }) }).click();
+  const pick = (demo: Locator, name: string) => demo.locator(".demo-choice label", { has: page.getByText(name, { exact: true }) }).click();
   let demo = await ready(page, "carte");
   await expect(say(demo)).toHaveText("Cerca il numero 855. È sotto una di queste 100 carte.");
   const turn = (n: number) => demo.locator(".cards button").nth(n - 1).click();

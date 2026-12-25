@@ -46,7 +46,7 @@ Quanto tempo ci mette? Potresti usare un cronometro. Ma i secondi cambiano con i
 
 Conviene contare le operazioni: qui un’operazione è girare una carta, altrove è un confronto o una moltiplicazione. Il conto è lo stesso su tutti i computer, e si può fare anche per dati che non hai ancora.
 
-Chiamiamo n la quantità di dati. Il modo in cui il conto cresce, quando cresce n, è la <Term id="complessita">complessità</Term> dell’algoritmo. C’è quella in tempo, che conta le operazioni, e quella in memoria, che conta quanti numeri bisogna tenere.
+Chiamiamo n la quantità di dati. Il modo in cui il conto cresce, quando cresce n, è la <Term id="complessita">complessità</Term> dell’<Concept id="algoritmo">algoritmo</Concept>. C’è quella in tempo, che conta le operazioni, e quella in memoria, che conta quanti numeri bisogna tenere.
 
 Di solito si conta il caso peggiore. Con un po’ di fortuna trovi la carta al primo colpo, ma non puoi prometterlo a nessuno. «Mai più di 7» invece sì.
 
@@ -85,7 +85,7 @@ Un programma cresce come n² e con 1000 righe impiega 10 secondi. Quanti ne impi
 
 ## La notazione O
 
-Contando bene, un programma vero può fare per esempio 3n² + 20n + 100 operazioni: 100 per prepararsi, 20 per ogni riga, 3 per ogni coppia di righe. Il conto è inventato, ma la forma è tipica. Quale pezzo pesa di più?
+Contando bene, un programma vero può fare per esempio 3n² + 20n + 100 operazioni: 100 per prepararsi, 20 per ogni riga, e 3 ogni volta che mette a confronto due righe, n² volte. Il conto è inventato, ma la forma è tipica. Quale pezzo pesa di più?
 
 | n | 3n² | 20n | 100 | Totale | Quota di 3n² |
 | --- | --- | --- | --- | --- | --- |
@@ -270,7 +270,7 @@ Con 50.000 punti, fai stare le distanze in 16 GB.
 
 ## I numeri del computer sono arrotondati
 
-Perché 8 byte, o 4? Perché il computer tiene un numero fisso di cifre. Un <Term id="virgola-mobile">numero in virgola mobile</Term> è fatto di poche cifre e di un esponente, che dice dove va la virgola: come scrivere 6,02 × 10²³. Con 8 byte (64 bit) le cifre buone sono circa 16, con 4 byte (32 bit) circa 7.
+Perché 8 byte, o 4? Perché il computer tiene un numero fisso di cifre. Un <Term id="virgola-mobile">numero in virgola mobile</Term> è fatto di poche cifre e di un esponente, che dice dove va la virgola: come scrivere 6,02 × 10²³. Con 8 byte (64 <Concept id="bit">bit</Concept>) le cifre buone sono circa 16, con 4 byte (32 bit) circa 7.
 
 Le cifre però sono in base 2. E in base 2 il numero 0,1 non finisce mai, come 1/3 = 0,333… in base 10. Il computer usa il più vicino fra i numeri che ha.
 
@@ -352,7 +352,7 @@ Hai un milione di numeri in disordine e ne cerchi uno, una volta sola. Conviene 
 | Obiettivo | Sapere come cresce il costo, non quanti secondi dura |
 | Tempo | Leggere il codice non richiede computer. Se cronometri un programma O(n²) con 1000, 2000, 4000, 8000 e 16.000 dati, le cinque prove insieme costano 341 volte la prima |
 | Memoria | Si conta allo stesso modo. La ricerca binaria tiene solo tre numeri oltre alle carte: O(1). Le distanze fra 100.000 punti sono O(punti²): 80 GB |
-| Garanzie | Vale per tutti gli n da n₀ in poi, anche nel caso peggiore |
+| Garanzie | Vale per tutti gli n da n₀ in poi. Se si è contato il caso peggiore, vale per qualunque dato |
 
 <Fragment slot="for">
 
