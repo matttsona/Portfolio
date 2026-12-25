@@ -68,7 +68,8 @@ function said(it: string[], en: string[]): void {
     for (const phrase of phrases) assert.ok(text.includes(phrase), `${locale}.mdx does not say "${phrase}"`);
   }
 }
-const inAll = (value: number, digits = 1) => (100 * value).toFixed(digits);
+/** In a hundred, rounded as the demos do: 85.05 is 85.1. */
+const inAll = (value: number) => (Math.round(1000 * value + 1e-9) / 10).toFixed(1);
 
 test("in the texts: the worlds", () => {
   const piles = [0, 1, 2, 3].map((n) => rightInEachWorld(answers).filter((count) => count === n).length), after = (worlds: number) => NAMES.map((name) => total(WORLDS.slice(0, worlds).map((world) => hits(ANSWERS[name], world))));

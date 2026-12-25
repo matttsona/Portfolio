@@ -178,12 +178,12 @@ The bet lies in two places.
 - In the rules the method is able to write. A <Concept id="regressione-logistica">logistic regression</Concept> on two measures divides the plane with a straight line. It cannot separate two spirals, not even with a million examples.
 - In which rule it prefers, among those it is able to write. A <Concept id="albero-decisionale">decision tree</Concept> can isolate every point, but it starts with the questions that separate the most.
 
-| Method | What it takes for granted | How it divides the plane |
-| --- | --- | --- |
-| Logistic regression | A weighted sum of the measures is enough | With a straight line |
-| <Concept id="naive-bayes">Naive Bayes</Concept> | In each class every measure follows a bell curve, and the measures do not depend on one another | With a smooth curve, such as an oval |
-| KNN, the 5 neighbours | Those nearby have the same answer | With an edge that follows the points |
-| Decision tree | A few thresholds matter, one measure at a time | Into rectangles |
+| Method | What it bets on |
+| --- | --- |
+| Logistic regression | A weighted sum of the measures is enough. It divides the plane with a straight line |
+| <Concept id="naive-bayes">Naive Bayes</Concept> | In each class every measure follows a bell curve, and the measures do not depend on one another. It divides with a smooth curve, such as an oval |
+| KNN, the 5 neighbours | Those nearby have the same answer. It divides with an edge that follows the points |
+| Decision tree | A few thresholds matter, one measure at a time. It divides into rectangles |
 
 Let us test them on four different drawings. In each they learn from the same 200 points, invented and drawn from a fixed seed.
 
@@ -194,7 +194,7 @@ Each panel is a method. The discs and the squares are the two classes, the dots 
 Each drawing has a different winner.
 
 - Slanted border: logistic regression, with 99.3%.
-- Two clouds: Naive Bayes, with 85.0%.
+- Two clouds: Naive Bayes, with 85.1%.
 - Two spirals: the neighbours, with 99.8%.
 - Stripes: the tree, with 98.4%.
 

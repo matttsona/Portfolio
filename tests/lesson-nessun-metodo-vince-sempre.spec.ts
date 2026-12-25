@@ -85,7 +85,7 @@ test("the demos, and the exercises that ask for them", async ({ page }) => {
   demo = await ready(page, "quadri");
   await expect(say(demo)).toHaveText("Su 100 punti nuovi vince la logistica, con 99,3 giusti. La validazione incrociata, che vede solo i 200 punti, sceglie la logistica.");
   await goal("bells", () => demo.locator("label", { hasText: "Due nuvole" }).click());
-  await expect(say(demo)).toContainText("vince il Naive Bayes, con 85 giusti");
+  await expect(say(demo)).toContainText("vince il Naive Bayes, con 85,1 giusti");
   demo = await ready(page, "gira");
   await goal("overtake", () => slide(demo.getByRole("slider"), 10));
   await expect(say(demo)).toHaveText("Dati girati di 10°. Su 100 punti nuovi l’albero ne indovina 88, i vicini 89,2.");

@@ -178,12 +178,12 @@ La scommessa sta in due posti.
 - Nelle regole che il metodo sa scrivere. Una <Concept id="regressione-logistica">regressione logistica</Concept> su due misure divide il piano con una retta. Due spirali non può separarle, nemmeno con un milione di esempi.
 - In quale regola preferisce, fra quelle che sa scrivere. Un <Concept id="albero-decisionale">albero decisionale</Concept> può isolare ogni punto, ma comincia dalle domande che separano di più.
 
-| Metodo | Che cosa dà per vero | Come divide il piano |
-| --- | --- | --- |
-| Regressione logistica | Basta una somma pesata delle misure | Con una retta |
-| <Concept id="naive-bayes">Naive Bayes</Concept> | In ogni classe ogni misura segue una campana, e le misure non dipendono l’una dall’altra | Con una curva morbida, per esempio un ovale |
-| KNN, i 5 vicini | Chi sta vicino ha la stessa risposta | Con un bordo che segue i punti |
-| Albero decisionale | Contano poche soglie, una misura alla volta | In rettangoli |
+| Metodo | Su che cosa scommette |
+| --- | --- |
+| Regressione logistica | Basta una somma pesata delle misure. Divide il piano con una retta |
+| <Concept id="naive-bayes">Naive Bayes</Concept> | In ogni classe ogni misura segue una campana, e le misure non dipendono l’una dall’altra. Divide con una curva morbida, per esempio un ovale |
+| KNN, i 5 vicini | Chi sta vicino ha la stessa risposta. Divide con un bordo che segue i punti |
+| Albero decisionale | Contano poche soglie, una misura alla volta. Divide in rettangoli |
 
 Mettiamoli alla prova su quattro disegni diversi. In ognuno imparano dagli stessi 200 punti, inventati e tirati a sorte con un seme fisso.
 
@@ -194,7 +194,7 @@ Ogni riquadro è un metodo. I dischi e i quadrati sono le due classi, il puntina
 In ogni disegno vince un metodo diverso.
 
 - Confine obliquo: la logistica, con il 99,3%.
-- Due nuvole: il Naive Bayes, con l’85,0%.
+- Due nuvole: il Naive Bayes, con l’85,1%.
 - Due spirali: i vicini, con il 99,8%.
 - Strisce: l’albero, con il 98,4%.
 
