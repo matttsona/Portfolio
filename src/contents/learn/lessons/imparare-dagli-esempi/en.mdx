@@ -59,7 +59,7 @@ The “really” bar is the exact count. It needs the true error, the very numbe
     { symbol: "e", sign: "e", text: "a fixed number, about 2.718" },
   ]}
 >
-  <math display="block"><mi data-symbol="chance">P</mi><mo stretchy="false">(</mo><mo stretchy="false">|</mo><mrow data-symbol="seen"><mover><mi>p</mi><mo>^</mo></mover></mrow><mo>−</mo><mi data-symbol="true">p</mi><mo stretchy="false">|</mo><mo>&gt;</mo><mi data-symbol="gap">ε</mi><mo stretchy="false">)</mo><mo>≤</mo><mn>2</mn><mo>⋅</mo><msup><mi data-symbol="e">e</mi><mrow><mo>−</mo><mn>2</mn><mi data-symbol="n">n</mi><mrow data-symbol="gap"><msup><mi>ε</mi><mn>2</mn></msup></mrow></mrow></msup></math>
+  <math display="block"><mtable><mtr><mtd style="text-align: left"><mi data-symbol="chance">P</mi><mo stretchy="false">(</mo><mo stretchy="false">|</mo><mrow data-symbol="seen"><mover><mi>p</mi><mo>^</mo></mover></mrow><mo>−</mo><mi data-symbol="true">p</mi><mo stretchy="false">|</mo><mo>&gt;</mo><mi data-symbol="gap">ε</mi><mo stretchy="false">)</mo></mtd></mtr><mtr><mtd style="text-align: left"><mo form="infix">≤</mo><mn>2</mn><mo>⋅</mo><msup><mi data-symbol="e">e</mi><mrow><mo>−</mo><mn>2</mn><mi data-symbol="n">n</mi><mrow data-symbol="gap"><msup><mi>ε</mi><mn>2</mn></msup></mrow></mrow></msup></mtd></mtr></mtable></math>
 </Formula>
 
 The two vertical bars take the distance without its sign: too many errors or too few count the same.
@@ -179,7 +179,7 @@ Each dot is a person who has written down ten guesses at random. At each toss, t
 
 In crowd number 3, one person in a thousand guesses all ten tosses. They seem to know something. Then, out of 100 new tosses, they guess 47.
 
-The sum is short. One person guesses them all with probability 1/1024, that is, 1/2 multiplied by itself ten times. Nobody out of a thousand does with probability (1023/1024)¹⁰⁰⁰ = 38%. So in 62% of crowds somebody does.
+The sum is short. One person guesses them all with <Concept id="probabilita">probability</Concept> 1/1024, that is, 1/2 multiplied by itself ten times. Nobody out of a thousand does with probability (1023/1024)¹⁰⁰⁰ = 38%. So in 62% of crowds somebody does.
 
 Now read the scene again: each person is a rule, each toss an example. The rule chosen has zero errors on ten examples, and its true error is 50%. Hoeffding’s inequality is not wrong: it is about a rule fixed beforehand. If you choose after looking, you pick the very rule the sample flatters most.
 
@@ -206,7 +206,7 @@ Suppose each rule is misled by at most 1% of the samples. How many samples misle
     { symbol: "gap", sign: "ε", text: "the distance allowed" },
   ]}
 >
-  <math display="block"><mi>P</mi><mo stretchy="false">(</mo><mtext>at least one</mtext><mo stretchy="false">)</mo><mo>≤</mo><mn>2</mn><mo>⋅</mo><mi data-symbol="rules">M</mi><mo>⋅</mo><msup><mi>e</mi><mrow><mo>−</mo><mn>2</mn><mi data-symbol="n">n</mi><mrow data-symbol="gap"><msup><mi>ε</mi><mn>2</mn></msup></mrow></mrow></msup></math>
+  <math display="block"><mtable><mtr><mtd style="text-align: left"><mi>P</mi><mo stretchy="false">(</mo><mtext>at least one</mtext><mo stretchy="false">)</mo></mtd></mtr><mtr><mtd style="text-align: left"><mo form="infix">≤</mo><mn>2</mn><mo>⋅</mo><mi data-symbol="rules">M</mi><mo>⋅</mo><msup><mi>e</mi><mrow><mo>−</mo><mn>2</mn><mi data-symbol="n">n</mi><mrow data-symbol="gap"><msup><mi>ε</mi><mn>2</mn></msup></mrow></mrow></msup></mtd></mtr></mtable></math>
 </Formula>
 
 In the examples you need, M ends up inside the logarithm: ln(2M/δ) / (2ε²). Make it grow.

@@ -59,7 +59,7 @@ La barra «davvero» è il conto esatto. Per farlo serve l’errore vero, propri
     { symbol: "e", sign: "e", text: "un numero fisso, circa 2,718" },
   ]}
 >
-  <math display="block"><mi data-symbol="chance">P</mi><mo stretchy="false">(</mo><mo stretchy="false">|</mo><mrow data-symbol="seen"><mover><mi>p</mi><mo>^</mo></mover></mrow><mo>−</mo><mi data-symbol="true">p</mi><mo stretchy="false">|</mo><mo>&gt;</mo><mi data-symbol="gap">ε</mi><mo stretchy="false">)</mo><mo>≤</mo><mn>2</mn><mo>⋅</mo><msup><mi data-symbol="e">e</mi><mrow><mo>−</mo><mn>2</mn><mi data-symbol="n">n</mi><mrow data-symbol="gap"><msup><mi>ε</mi><mn>2</mn></msup></mrow></mrow></msup></math>
+  <math display="block"><mtable><mtr><mtd style="text-align: left"><mi data-symbol="chance">P</mi><mo stretchy="false">(</mo><mo stretchy="false">|</mo><mrow data-symbol="seen"><mover><mi>p</mi><mo>^</mo></mover></mrow><mo>−</mo><mi data-symbol="true">p</mi><mo stretchy="false">|</mo><mo>&gt;</mo><mi data-symbol="gap">ε</mi><mo stretchy="false">)</mo></mtd></mtr><mtr><mtd style="text-align: left"><mo form="infix">≤</mo><mn>2</mn><mo>⋅</mo><msup><mi data-symbol="e">e</mi><mrow><mo>−</mo><mn>2</mn><mi data-symbol="n">n</mi><mrow data-symbol="gap"><msup><mi>ε</mi><mn>2</mn></msup></mrow></mrow></msup></mtd></mtr></mtable></math>
 </Formula>
 
 Le due barre verticali prendono la distanza senza il segno: troppi errori o troppo pochi, è lo stesso.
@@ -179,7 +179,7 @@ Ogni punto è una persona, che ha scritto dieci previsioni a caso. A ogni lancio
 
 Nella folla numero 3 una persona su mille indovina tutti e dieci i lanci. Sembra che sappia qualcosa. Poi, su 100 lanci nuovi, ne indovina 47.
 
-Il conto è breve. Per una persona sola, indovinarli tutti ha probabilità 1/1024, cioè 1/2 moltiplicato per sé stesso dieci volte. Che non ci riesca nessuno di mille ha probabilità (1023/1024)¹⁰⁰⁰ = 38%. Nel 62% delle folle, quindi, qualcuno ci riesce.
+Il conto è breve. Per una persona sola, indovinarli tutti ha <Concept id="probabilita">probabilità</Concept> 1/1024, cioè 1/2 moltiplicato per sé stesso dieci volte. Che non ci riesca nessuno di mille ha probabilità (1023/1024)¹⁰⁰⁰ = 38%. Nel 62% delle folle, quindi, qualcuno ci riesce.
 
 Ora rileggi la scena: ogni persona è una regola, ogni lancio un esempio. La regola scelta ha zero errori su dieci esempi, e il suo errore vero è 50%. Hoeffding non ha sbagliato: parla di una regola fissata prima. Se scegli dopo aver guardato, vai a cercare proprio la regola che il campione fa sembrare migliore.
 
@@ -206,7 +206,7 @@ Supponi che ogni regola sia ingannata al massimo dall’1% dei campioni. Quanti 
     { symbol: "gap", sign: "ε", text: "la distanza tollerata" },
   ]}
 >
-  <math display="block"><mi>P</mi><mo stretchy="false">(</mo><mtext>almeno una</mtext><mo stretchy="false">)</mo><mo>≤</mo><mn>2</mn><mo>⋅</mo><mi data-symbol="rules">M</mi><mo>⋅</mo><msup><mi>e</mi><mrow><mo>−</mo><mn>2</mn><mi data-symbol="n">n</mi><mrow data-symbol="gap"><msup><mi>ε</mi><mn>2</mn></msup></mrow></mrow></msup></math>
+  <math display="block"><mtable><mtr><mtd style="text-align: left"><mi>P</mi><mo stretchy="false">(</mo><mtext>almeno una</mtext><mo stretchy="false">)</mo></mtd></mtr><mtr><mtd style="text-align: left"><mo form="infix">≤</mo><mn>2</mn><mo>⋅</mo><mi data-symbol="rules">M</mi><mo>⋅</mo><msup><mi>e</mi><mrow><mo>−</mo><mn>2</mn><mi data-symbol="n">n</mi><mrow data-symbol="gap"><msup><mi>ε</mi><mn>2</mn></msup></mrow></mrow></msup></mtd></mtr></mtable></math>
 </Formula>
 
 Negli esempi che servono, M finisce dentro il logaritmo: ln(2M/δ) / (2ε²). Prova a farlo crescere.
