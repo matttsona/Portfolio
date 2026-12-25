@@ -175,6 +175,14 @@
   display: flex;
   gap: 0 1.5rem;
 }
+@media (max-width: 359.98px) {
+  .demo[data-demo] .stage[data-demo-stage] .beside {
+    gap: 0 1rem;
+  }
+  .demo[data-demo] .stage[data-demo-stage] .beside .demo-choice label {
+    min-width: 2.75rem;
+  }
+}
 /* Four letters in a row; four laws on two rows where one is too short. */
 @media (max-width: 767.98px) {
   .demo[data-demo] .stage[data-demo-stage] .demo-choice.letters label {

@@ -259,7 +259,7 @@ A table of 100,000 rows and 10 columns weighs 100,000 × 10 × 8 = 8,000,000 byt
 But some methods keep the distance between every point and all the others. The cells become n × n: with 100,000 points that is 80 GB. Many laptops have 16.
 
 <Demo id="memoria" title="The table of distances" manual>
-The filled square is the distances, a row and a column for every point. The dashed one is what fits in 16 GB. “Half” means keeping each pair only once.
+The dotted square is the distances, a row and a column for every point. The dashed one is what fits in 16 GB. “Half” means keeping each pair only once.
 </Demo>
 
 <Exercise id="fits" kind="goal" demo="memoria" goal="fits">
@@ -275,7 +275,7 @@ Why 8 bytes, or 4? Because the computer keeps a fixed number of digits. A <Term 
 But the digits are in base 2. And in base 2 the number 0.1 never ends, like 1/3 = 0.333… in base 10. The computer uses the nearest among the numbers it has.
 
 <Demo id="virgola" title="What 0.1 + 0.2 makes" manual>
-The ticks are the numbers the computer has, greatly enlarged. The disc is the one it uses for the right result, the ring is the result it gets. Below are the real numbers, with 20 decimals.
+The ticks are the numbers the computer has, greatly enlarged. The disc is the one it uses for the right result, the ring is the result it gets. Below you find the numbers it really uses, with 20 decimals.
 </Demo>
 
 <Exercise id="other" kind="goal" demo="virgola" goal="other">

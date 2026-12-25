@@ -37,18 +37,17 @@ export default defineDemo({
       y: () => ({ min: 0, max: now().side, step: 0 }),
       padding: PAD, height: (width) => Math.min(width, tall(context, 420, 180, 280)),
       paint(plot) {
-        const { n, pairs, laptop, side } = now(), corner = (at: number) => [{ x: 0, y: 0 }, { x: 0, y: at }, { x: at, y: at }, { x: at, y: 0 }, { x: 0, y: 0 }];
+        const { n, pairs, laptop } = now(), corner = (at: number) => [{ x: 0, y: 0 }, { x: 0, y: at }, { x: at, y: at }, { x: at, y: 0 }, { x: 0, y: 0 }];
         if (pairs === "all") {
-          plot.region({ x0: 0, x1: n, y0: 0, y1: n }, { level: 0.25 });
+          plot.region({ x0: 0, x1: n, y0: 0, y1: n });
           plot.line(corner(n));
         } else {
           const step = n / 64;
-          for (let x = 0; x < n; x += step) plot.region({ x0: x, x1: x + step, y0: 0, y1: n - x - step / 2 }, { level: 0.25 });
+          for (let x = 0; x < n; x += step) plot.region({ x0: x, x1: x + step, y0: 0, y1: n - x - step / 2 });
           plot.line([{ x: 0, y: 0 }, { x: 0, y: n }, { x: n, y: 0 }, { x: 0, y: 0 }]);
         }
         plot.line(corner(laptop), { dashed: true });
         plot.text(t("laptop"), { x: 0.97 * laptop, y: laptop }, { align: "right", dy: 18 });
-        if (n > 0.45 * side) plot.text(`${big(n, locale)} × ${big(n, locale)}`, { x: 0, y: 0 }, { align: "left", dy: -8 });
       },
     }, context);
     const size = createSlider(context, "size", { label: t("size"), min: 0, max: POINTS.length - 1, show: (i) => big(POINTS[i], locale) });
