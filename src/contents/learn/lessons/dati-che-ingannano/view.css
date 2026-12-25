@@ -39,6 +39,9 @@
     display: grid;
     grid-template-columns: repeat(3, 1fr);
   }
+  .demo[data-demo] .stage[data-demo-stage] .demo-choice.six label {
+    padding-inline: 0.375rem;
+  }
   .demo[data-demo] .stage[data-demo-stage] .demo-choice.six label:nth-child(3n + 1) {
     border-left: 0;
   }

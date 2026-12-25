@@ -19,7 +19,7 @@ export default defineDemo({
       say: "Tornano {home} aerei su {planes}.", more: "La corazza ne salva {more}.",
     },
     en: {
-      armour: "Armour", none: "None", engines: "Engines", cockpit: "Cockpit", body: "Fuselage", wings: "Wings", tail: "Tail", show: "Holes", back: "Those back", all: "All planes",
+      armour: "Armour", none: "None", engines: "Engines", cockpit: "Cockpit", body: "Body", wings: "Wings", tail: "Tail", show: "Holes", back: "Those back", all: "All planes",
       part: "Part", area: "Surface", seen: "Holes, planes back", every: "Holes, all planes",
       say: "{home} planes out of {planes} come back.", more: "The armour saves {more}.",
     },
@@ -41,8 +41,10 @@ export default defineDemo({
           if (part === armour) plot.region({ x0, x1, y0, y1 }, { level: 0.25 });
           plot.line([{ x: x0, y: y0 }, { x: x0, y: y1 }, { x: x1, y: y1 }, { x: x1, y: y0 }, { x: x0, y: y0 }], { thin: part !== armour });
         }
-        if (show === "all") plot.points(now.filter(({ back }) => !back).flatMap(({ hits }) => hits), { shape: "cross", size: 6, packed: true });
-        plot.points(now.filter(({ back }) => back).flatMap(({ hits }) => hits), { size: 4, packed: true });
+        // (Smaller where the plane is small: on a phone they would be a single stain.)
+        const mark = plot.distanceX(0, 1) < 12 ? 3 : 4;
+        if (show === "all") plot.points(now.filter(({ back }) => !back).flatMap(({ hits }) => hits), { shape: "cross", size: mark + 2, packed: true });
+        plot.points(now.filter(({ back }) => back).flatMap(({ hits }) => hits), { size: mark, packed: true });
       },
     });
     const armour = createChoice(context, "armour", { label: t("armour"), options: ARMOURS.map((value) => ({ value, text: t(value) })) });

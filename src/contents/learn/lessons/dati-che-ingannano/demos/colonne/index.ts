@@ -12,11 +12,11 @@ export default defineDemo({
   initial: { moment: "0" },
   text: {
     it: {
-      moment: "Quando rispondi", m0: "Partenza", m1: "Naufragio", m2: "Giorni dopo", x: "risposte giuste, %", port: "porto", class: "classe", sex: "sesso", boat: "scialuppa", body: "corpo", all: "insieme", always: "sempre «morto»",
+      moment: "Quando rispondi", m0: "Partenza", m1: "Naufragio", m2: "Dopo", x: "risposte giuste, %", port: "porto", class: "classe", sex: "sesso", boat: "scialuppa", body: "corpo", all: "insieme", always: "sempre «morto»",
       say: "Le colonne già scritte sono {columns}. Insieme danno {right} risposte giuste su {all}: {share}%.",
     },
     en: {
-      moment: "When you answer", m0: "Departure", m1: "Sinking", m2: "Days later", x: "right answers, %", port: "port", class: "class", sex: "sex", boat: "lifeboat", body: "body", all: "together", always: "always “died”",
+      moment: "When you answer", m0: "Sailing", m1: "Sinking", m2: "After", x: "right answers, %", port: "port", class: "class", sex: "sex", boat: "lifeboat", body: "body", all: "together", always: "always “died”",
       say: "The columns already written are {columns}. Together they give {right} right answers out of {all}: {share}%.",
     },
   },
@@ -31,12 +31,12 @@ export default defineDemo({
         plot.text(t("always"), { x: always, y: top + 0.6 }, { dy: -8 });
         COLUMNS.forEach(({ name, at }, i) => {
           const y = top - i, there = at <= moment;
-          plot.text(t(name), { x: 50, y }, { align: "right", dy: 4 });
+          plot.text(`${t(name)} `, { x: 50, y }, { align: "right", dy: 4 });
           if (there) plot.line([{ x: 50, y }, { x: alone[i], y }], { thin: true });
           plot.points([{ x: alone[i], y }], { shape: there ? "disc" : "ring", quiet: !there });
         });
         const y = 0, x = share(together[moment]);
-        plot.text(t("all"), { x: 50, y }, { align: "right", dy: 4 });
+        plot.text(`${t("all")} `, { x: 50, y }, { align: "right", dy: 4 });
         plot.region({ x0: 50, x1: x, y0: y - 0.28, y1: y + 0.28 }, { level: 0.5 });
         plot.line([{ x, y: y - 0.35 }, { x, y: y + 0.35 }]);
       },
@@ -49,7 +49,7 @@ export default defineDemo({
     };
   },
   say({ store, t, number, locale }) {
-    const moment = Number(store.get().moment), columns = new Intl.ListFormat(locale).format(known(moment).map((name) => t(name)));
+    const moment = Number(store.get().moment), columns = new Intl.ListFormat(locale === "en" ? "en-GB" : locale).format(known(moment).map((name) => t(name)));
     return t("say", { columns, right: together[moment], all: PASSENGERS, share: number(share(together[moment]), 1) });
   },
 });

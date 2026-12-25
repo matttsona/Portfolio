@@ -22,7 +22,7 @@ export default defineDemo({
   mount(root, context) {
     const { store, t, number } = context;
     const drawings = (["men", "women"] as Group[]).map((group) => createDrawing(context, {
-      x: { min: 0, max: 100, step: 25, label: group === "women" ? t("x") : undefined }, y: { min: 0, max: 100, step: 50, label: t(group) },
+      x: { min: 0, max: 100, step: 0, label: group === "women" ? t("x") : undefined }, y: { min: 0, max: 100, step: 50, label: t(group) },
       padding: { top: 26, right: 14, bottom: group === "women" ? 38 : 22, left: 34 }, height: () => tall(context, 330, 340, 400) / 2,
       paint(plot) {
         const { moved } = store.get(), mean = percent(overall(group, moved));
@@ -33,7 +33,7 @@ export default defineDemo({
           plot.region({ x0: from, x1: to, y0: 0, y1: high }, { level: 0.125, symbol: "r" });
           plot.line([{ x: from, y: 0 }, { x: from, y: high }, { x: to, y: high }, { x: to, y: 0 }], { symbol: "w" });
           // (A letter needs its room: the narrowest columns are read from the table.)
-          if (plot.distanceX(from, to) > 11) plot.text(DEPARTMENTS[i].name, { x: (from + to) / 2, y: high }, { dy: -5 });
+          if (plot.distanceX(from, to) > 9) plot.text(DEPARTMENTS[i].name, { x: (from + to) / 2, y: 0 }, { dy: 15 });
           from = to;
         });
         plot.line([{ x: 0, y: mean }, { x: 100, y: mean }], { dashed: true, symbol: "t" });
