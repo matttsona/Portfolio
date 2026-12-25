@@ -37,3 +37,4 @@
 /learn/ai/fondamenti/dati-che-ingannano
 /learn/ai/ai-simbolica/logica-proposizionale
 /learn/ai/ai-simbolica/sistemi-esperti
+/learn/ai/ai-simbolica/minimax
