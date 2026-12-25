@@ -34,7 +34,7 @@ export default defineDemo({
       over: "Tolti {left} e {right} non resta niente: è la clausola vuota. Hai finito in {n} passi: la conclusione segue.",
     },
     en: {
-      problem: "The argument", socrates: "Socrates", filled: "The filled figure", clauses: "The clauses", premise: "premise", denied: "conclusion denied", from: "from {a} and {b}", back: "Undo the last one", empty: "empty clause",
+      problem: "The argument", socrates: "Socrates", filled: "The filled figure", clauses: "The clauses", premise: "premise", denied: "negated conclusion", from: "from {a} and {b}", back: "Undo the last one", empty: "empty clause",
       start: "Touch two clauses that contradict each other at one point.", held: "You are holding {a}. Which one do you try it with?",
       none: "{a} and {b} have no predicate that appears in one with ¬ and in the other without, and that matches.", old: "From {a} and {b} comes a clause that is there already: {n}.",
       made: "{left} and {right} match{known}. With those two removed, {n} is left.", with: " with {known}", plain: "",

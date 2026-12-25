@@ -158,14 +158,10 @@ test("the machine on its own, and the search that never ends", async ({ page }) 
   await expect(say(demo)).toContainText("Giro 22. Clausole fatte: 17. In attesa: 0. Non c’è più niente da provare");
   await pick(demo, "row");
   await toEnd(demo);
-  await expect(say(demo)).toHaveText("Giro 60. Clausole fatte: 656. In attesa: 599. Qui la fermiamo noi. Lei andrebbe avanti.");
+  await expect(say(demo)).toHaveText("Giro 60. Clausole fatte: 690. In attesa: 633. Qui la fermiamo noi. La macchina andrebbe avanti.");
 });
 
 test("the other exercises, wrong and right", async ({ page }) => {
-  for (const [answer, verdict] of [["64", "wrong"], ["512", "right"]] as const) {
-    await exercise(page, "worlds").locator("input[data-answer]").fill(answer);
-    await check(exercise(page, "worlds"), verdict);
-  }
   for (const [id, bad, good] of [["late", "all", "one"], ["row", "large", "endless"], ["skolem", "constant", "function"], ["horn", "right", "shapes"], ["hour", "no", "nothing"], ["none", "and", "arrow"], ["big", "yes", "no"]]) {
     for (const [option, verdict] of [[bad, "wrong"], [good, "right"]] as const) {
       await exercise(page, id).locator(`label:has(input[value="${option}"])`).click();

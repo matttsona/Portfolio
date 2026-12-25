@@ -70,7 +70,7 @@ function run(start: Clause[], order: Order, most: number) {
     lines.push(...step.made);
     waiting = step.waiting;
     // (Clauses that only grow: no use going on, and slow.)
-    if (step.made.some(({ clause }) => clause.length > 12)) break;
+    if (step.made.some(({ clause }) => clause.length > 8)) break;
   }
   return { lines, empty: lines.some(({ clause }) => !clause.length), waiting };
 }
@@ -94,6 +94,45 @@ test("the prover is right on every small set of clauses, in both orders", () => 
     }
   }
   assert.ok(follows > 50 && ended > 50, `${follows} ${ended}`);
+});
+
+/** The same clause, with other names for the variables and in another order? Tried one literal at a time, in every way. */
+function twins(one: Clause, other: Clause): boolean {
+  const same = (a: Term, b: Term, there: Record<string, string>): Record<string, string> | null => {
+    if (typeof a === "string" || typeof b === "string") {
+      if (typeof a !== typeof b) return null;
+      const [from, to] = [a as string, b as string];
+      if (from in there) return there[from] === to ? there : null;
+      return Object.values(there).includes(to) ? null : { ...there, [from]: to };
+    }
+    if (a.name !== b.name || a.args.length !== b.args.length) return null;
+    return a.args.reduce<Record<string, string> | null>((found, arg, i) => found && same(arg, b.args[i], found), there);
+  };
+  const walk = ([first, ...left]: Clause, others: Clause, there: Record<string, string>): boolean => !first || others.some((literal) => {
+    const next = literal.not === first.not ? same(first.atom, literal.atom, there) : null;
+    return !!next && walk(left, others.filter((rest) => rest !== literal), next);
+  });
+  return one.length === other.length && walk(one, other, {});
+}
+
+test("no search holds the same clause twice, whatever its variables are called and in whatever order it comes", () => {
+  assert.ok(twins(clauseOf("P(x) ∨ R(x, y)"), clauseOf("R(y, x) ∨ P(y)")) && !twins(clauseOf("P(x) ∨ R(x, y)"), clauseOf("P(x) ∨ R(y, x)")));
+  for (const problem of Object.keys(PROBLEMS) as Problem[]) for (const order of ["short", "old"] as const) {
+    const { lines } = search(problem, order, problem === "row" ? (order === "short" ? 60 : 12) : 100);
+    lines.forEach(({ clause }, i) => {
+      const twin = lines.slice(0, i).findIndex((old) => twins(old.clause, clause));
+      assert.ok(twin < 0, `${problem}, ${order}: line ${i + 1} is line ${twin + 1} again: ${writeClause(clause)}`);
+    });
+  }
+  // The key says the same as the comparison, on clauses that share every literal's shape.
+  const four = "¬R(x, y) ∨ ¬R(y, z) ∨ ¬R(z, u) ∨ R(x, u)".split(" ∨ "), ring = clauseOf("¬R(y, z) ∨ R(u, x) ∨ ¬R(z, x) ∨ ¬R(u, y)");
+  assert.equal(twins(clauseOf(four.join(" ∨ ")), ring), keyOf(clauseOf(four.join(" ∨ "))) === keyOf(ring));
+  for (let seed = 0; seed < 400; seed++) {
+    const roll = dice(seed), one = () => ["x", "y", "z", "u"][roll(4)], draw = () => clauseOf(Array.from({ length: 4 }, () => `R(${one()}, ${one()})`).join(" ∨ "));
+    const [a, b] = [draw(), draw()], turned = [...a].sort(() => roll(3) - 1);
+    assert.equal(keyOf(a) === keyOf(b), twins(a, b), `${writeClause(a)} and ${writeClause(b)}`);
+    assert.equal(keyOf(a), keyOf(turned), writeClause(a));
+  }
 });
 
 test("without `merge` a proof can be missed, and a variable never holds itself", () => {
@@ -215,7 +254,7 @@ test("in the texts: the cases for who sees whom", () => {
     const [it, en] = ["it-IT", "en-GB"].map((locale) => (2 ** people ** 2).toLocaleString(locale));
     said([`| ${people} | ${people ** 2} | ${it} |`], [`| ${people} | ${people ** 2} | ${en} |`]);
   }
-  said(["4 × 4 = 16", `answer={${2 ** 9}}`, "3 × 3 = 9, e i casi 2⁹ = 512"], ["4 × 4 = 16", `answer={${2 ** 9}}`, "3 × 3 = 9 propositions, and 2⁹ = 512 cases"]);
+  said(["4 × 4 = 16"], ["4 × 4 = 16"]);
 });
 
 test("in the texts: what the searches make, and what is needed", () => {

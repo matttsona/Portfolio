@@ -20,8 +20,8 @@ terms:
       it: "Mondo"
       en: "World"
     definition:
-      it: "Le cose di cui si parla, almeno una, e per ogni predicato quali cose lo rendono vero. I manuali lo chiamano interpretazione."
-      en: "The things being talked about, at least one, and for each predicate the things that make it true. Textbooks call it an interpretation."
+      it: "Le cose di cui si parla, almeno una, con quale cosa indica ogni nome e quali cose rendono vero ogni predicato. I manuali lo chiamano interpretazione."
+      en: "The things being talked about, at least one, with which thing each name stands for and which things make each predicate true. Textbooks call it an interpretation."
   funzione-di-skolem:
     name:
       it: "Funzione di Skolem"

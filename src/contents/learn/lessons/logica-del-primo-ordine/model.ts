@@ -86,15 +86,26 @@ export function merge(clause: Clause): Clause[] {
   }));
 }
 
-/** How many names and variables there are in it. */
+/** How many predicates, names and variables there are in it. */
 export function size(clause: Clause): number {
   const count = (term: Term): number => (typeof term === "string" ? 1 : 1 + term.args.reduce((sum, arg) => sum + count(arg), 0));
   return clause.reduce((sum, { atom }) => sum + count(atom), 0);
 }
-/** The same for two clauses that say the same thing with other variables, or in another order. */
+/** The ways kept open at each literal: all of them up to four literals; beyond, a repeat may slip through, but time stays short. */
+const WAYS = 24;
+/** The same for two clauses that say the same thing with other variables, or in another order: of all the orders, the one that reads first. */
 export function keyOf(clause: Clause): string {
-  const shape = (literal: Literal) => JSON.stringify(renamed([literal]));
-  return JSON.stringify(renamed([...clause].sort((a, b) => (shape(a) < shape(b) ? -1 : 1))));
+  let ways = [{ key: "", names: {} as Known, left: clause }];
+  for (let i = 0; i < clause.length; i++) {
+    const next = ways.flatMap(({ key, names, left }) => left.map((literal) => {
+      const all = { ...names };
+      for (const name of variablesOf([literal])) all[name] ??= `${Object.keys(all).length}`;
+      return { key: key + JSON.stringify(inPlace([literal], all)), names: all, left: left.filter((other) => other !== literal) };
+    }));
+    const first = next.reduce((least, { key }) => (key < least ? key : least), next[0].key);
+    ways = next.filter(({ key }) => key === first).slice(0, WAYS);
+  }
+  return ways[0].key;
 }
 /** P or not P: true whatever happens, no use to a proof. */
 const isEmptyTalk = (clause: Clause) => clause.some((one) => clause.some((other) => one.not !== other.not && same(one.atom, other.atom)));

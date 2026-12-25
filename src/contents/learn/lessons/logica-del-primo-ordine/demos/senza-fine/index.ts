@@ -15,14 +15,14 @@ export default defineDemo({
   text: {
     it: {
       problem: "Le premesse", lacking: "Manca il triangolo", row: "La fila",
-      lacking_words: "Come prima, ma senza «ogni triangolo è pieno». C’è una figura piena?", row_words: "Ogni figura ne ha una alla sua destra, e chi è a destra di chi è a destra è a destra. C’è una figura a destra di sé stessa?",
+      lacking_words: "Come prima, ma senza «ogni triangolo è pieno». C’è una figura piena?", row_words: "Ogni figura ne ha una alla sua destra. Se b è a destra di a, e c è a destra di b, allora c è a destra di a. C’è una figura a destra di sé stessa?",
       chart: "Clausole in attesa, giro per giro", taken: "Presa", none: "nessuna", rounds: "giri", most: "{n} in attesa",
       start: "Clausole date: {n}. Guarda quante restano in attesa.", step: "Giro {n}. Clausole fatte: {made}. In attesa: {waiting}.",
-      ended: " Non c’è più niente da provare e la clausola vuota non è uscita: la conclusione non segue.", stopped: " Qui la fermiamo noi. Lei andrebbe avanti.",
+      ended: " Non c’è più niente da provare e la clausola vuota non è uscita: la conclusione non segue.", stopped: " Qui la fermiamo noi. La macchina andrebbe avanti.",
     },
     en: {
       problem: "The premises", lacking: "No triangle", row: "The row",
-      lacking_words: "As before, but without “every triangle is filled”. Is there a filled figure?", row_words: "Every figure has one to its right, and what is to the right of the right is to the right. Is there a figure to the right of itself?",
+      lacking_words: "As before, but without “every triangle is filled”. Is there a filled figure?", row_words: "Every figure has one to its right. If b is to the right of a, and c is to the right of b, then c is to the right of a. Is there a figure to the right of itself?",
       chart: "Clauses waiting, round by round", taken: "Taken", none: "none", rounds: "rounds", most: "{n} waiting",
       start: "Clauses given: {n}. Watch how many are left waiting.", step: "Round {n}. Clauses made: {made}. Waiting: {waiting}.",
       ended: " There is nothing left to try and the empty clause has not come out: the conclusion does not follow.", stopped: " Here we stop it. Left alone, it would go on.",
