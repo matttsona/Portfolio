@@ -4,7 +4,7 @@ A model is right 95 times out of 100, on paper. Then you use it, and it is wrong
 
 ## Try it by hand
 
-A town of 100,000 people is discussing whether to build a swimming pool. The town is invented, so we know the truth: 55% are in favour. You do not know it, and you ask a <Term id="campione">sample</Term>, that is, some of the residents, drawn from a list.
+A town of 100,000 people is discussing whether to build a swimming pool. The town is invented, so the truth is known: 55% are in favour. Whoever runs a poll does not know it, and asks a <Term id="campione">sample</Term>, that is, some of the residents, drawn from a list.
 
 There are two lists. One has everybody. The other has only the 40,000 who own a telephone, and among them 40% are in favour.
 
@@ -71,7 +71,7 @@ Leave the list perfect, at 61%. Get the magazine’s result by moving only who a
   <p slot="explain">For example, 16% of Roosevelt’s voters answer and 36% of the others. But you also get there with a list at 41% in which everybody answers at 24%. The ballots are the same: the data collected cannot tell which of the two things happened.</p>
 </Exercise>
 
-Telling them apart takes another source. In 1937 a Gallup survey asked people whether they had received the ballot, and whether they had sent it back. Scholars have used it, and they do not say the same thing.
+Telling them apart takes another source. In 1937 a Gallup survey asked people whether they had taken part in the magazine’s poll. Two scholars have used it, and they do not say the same thing.
 
 - Squire (1988) concludes that both the list and the answers were biased. But if everybody had answered, the magazine would at least have got the winner right.
 - Lusinchi (2012) writes that the best-known explanation, “they had asked the rich”, is wrong: people with telephones and cars preferred Roosevelt too. The blame lies mostly with those who did not answer, largely Roosevelt voters.
@@ -100,11 +100,11 @@ It happens whenever the cases that went badly disappear from the data: companies
 
 <Deepen title="What Wald really did">
 
-A drawing goes around the internet, of a plane covered in red dots, with Wald stopping the generals a moment before the mistake. The source we read, the 1984 article by Mangel and Samaniego, tells something more sober: eight technical memoranda, over a hundred pages, with a method for estimating the probability of surviving a hit. There is no trace in it of the scene with the generals.
+The story is often told with Wald stopping the generals a moment before the mistake. The 1984 article by Mangel and Samaniego, which goes through his work, does not mention that scene. It tells of eight technical memoranda, over a hundred pages, with a method for estimating the probability of surviving a hit.
 
 The rule for the parts of the plane fits in one line. The probability of surviving a hit to a part is the share of holes seen there, divided by the share of the surface, times the probability of surviving any hit.
 
-With our planes, any one hit lets the plane return 851 times out of 1000. For the engines: 0.11 / 0.16 × 0.851 = 0.58. The value we had decided is 0.5. It is not exact because the planes are only 200, but it points to the right part without ever having seen a downed plane.
+With our planes, any one hit lets the plane return 851 times out of 1000. For the engines: 0.11 / 0.16 × 0.851 = 0.59. The value we had decided is 0.5. With only 200 planes the noise is felt, but the part it points to is the right one, without ever having seen a downed plane.
 
 </Deepen>
 
@@ -112,7 +112,7 @@ With our planes, any one hit lets the plane return 851 times out of 1000. For th
 
 So far some data were missing. Now they are all there, and they mislead just the same.
 
-In the autumn of 1973 the six largest departments of the graduate school at Berkeley received 4526 applications. 44.5% of the men and 30.4% of the women were admitted. It looks like plain discrimination. Now look at one department at a time.
+For the autumn of 1973 the six largest departments of the graduate school at Berkeley received 4526 applications. 44.5% of the men and 30.4% of the women were admitted. It looks like plain discrimination. Now look at one department at a time.
 
 <Demo id="facolta" title="Six departments, then all together" manual>
 Each column is a department: as wide as the share of that group’s applications it receives, as tall as the share it admits. The dashed line is the result of all of them together. The slider moves the women’s applications towards the departments the men chose. The admission rates, department by department, never change.
@@ -120,7 +120,7 @@ Each column is a department: as wide as the share of that group’s applications
 
 In four departments out of six, women are admitted more often than men. In department A it is 82% against 62%. In the other two the difference is a few points.
 
-The explanation is in the width of the columns. More than half of the men, 51%, applied to A and B, where it is easy to get in. Among the women it is 7%. The others chose departments that turn almost everybody away, men and women.
+The explanation is in the width of the columns. More than half of the men, 51%, applied to A and B, where it is easy to get in. Among the women it is 7%. The others chose departments that turn away between six and nine applications out of ten, from men and women alike.
 
 When a difference that is there in the groups disappears or turns around once they are added up, it is a <Term id="paradosso-di-simpson">Simpson’s paradox</Term>. The result of all together is a mean, and each group enters it with its own weight.
 
@@ -170,7 +170,7 @@ A drug lowers blood pressure, and in this way prevents some strokes. Somebody sp
 
 ## The answer hidden in a column
 
-Back to models. You want to predict who survived on the Titanic. The list we use has 1309 passengers: behind each row there is a real person. Among the columns there is one, `boat`, with the number of the lifeboat. Another, `body`, has the number given to the bodies that were recovered.
+You want to predict who survived on the Titanic. The list we use has 1309 passengers: behind each row there is a real person. Among the columns there is one, `boat`, with the number of the lifeboat. Another, `body`, has the number given to the bodies that were recovered.
 
 The model is a table: it looks at those with the same values, and answers like the majority. We judged it with five rounds of <Concept id="validazione-incrociata">cross-validation</Concept>.
 
@@ -180,7 +180,7 @@ Each row is a column of the data, with the right answers it gives by itself. The
 
 With port, class and sex the model reaches 80.1%. Always answering “died”, our <Concept id="modello-di-riferimento">baseline</Concept>, gives 61.8%. With the lifeboat it rises to 97.6%, with 32 mistakes in all.
 
-The validation is done properly, and the number is useless. If you know who got into a lifeboat, the ship has already sunk, and the answer is all but written. It is a <Concept id="fuga-di-dati">data leak</Concept>. In the lesson <LessonTitle id="valutare-un-modello" /> it came through the test rows, here it comes through a column.
+The validation is done properly, and the number is useless: if you know who got into a lifeboat, the ship has already sunk. It is a <Concept id="fuga-di-dati">data leak</Concept>. In the lesson <LessonTitle id="valutare-un-modello" /> it came through the test rows, here it comes through a column.
 
 There is a single question to ask of each column: when I have to answer, will this value already be there?
 
@@ -213,7 +213,7 @@ In each round 10 rows judge and 40 teach. The crosses are the mistakes. Above, t
 
 Above, the model gets 3 rows out of 50 wrong, 6%. Below, it gets 26 wrong, 52%. It is not a lucky draw: with 200 different seeds the means are 5.3% and 50.0%.
 
-Among 2000 columns of noise, some happen to separate these very 50 rows well. If you choose them by looking at all the rows, the choice already contains the ones that will act as judges. This holds for everything that learns from the data: choosing the columns, computing a mean to fill the gaps, turning a knob. It has to be done again inside each round.
+Among 2000 columns of noise, some happen to separate these very 50 rows well. If you look at all the rows to choose them, you have already looked at the ones that will act as judges. This holds for everything that learns from the data: choosing the columns, computing a mean to fill the gaps, turning a knob. It has to be done again inside each round.
 
 <Exercise id="same" kind="goal" demo="rumore" goal="same">
 Change the number of columns until the two ways give the same error.
@@ -260,7 +260,7 @@ Three more leaks come from the way the rows are split.
 
 Sometimes the data are complete, the validation is right, and the model still learns the wrong thing.
 
-In the 1990s an American project wanted to predict which pneumonia patients were at risk of dying, so as to treat the others at home. A rule-based system learned this: people with asthma are at lower risk. The story is told in a 2015 paper by Caruana and others.
+In the 1990s a large project wanted to predict which pneumonia patients were at risk of dying, so as to treat the others at home. A rule-based system learned this: people with asthma are at lower risk. The story is told in a 2015 paper by Caruana and others.
 
 In the data it was true. Patients with asthma were usually sent straight to intensive care, and the treatment was so effective that fewer of them died than of the others. The model did not see the cause, it saw only the result. Used to decide whom to send home, it would have taken care away from those who needed it most.
 
@@ -338,13 +338,12 @@ Here the method is the series of checks.
 
 - Almost all of them are questions: they are asked before training, with no calculation.
 - Choosing inside the rounds uncovers the leak even where nobody suspected it: here the error goes from 6% to 52%.
-- Splitting by person or by date costs one line of code.
+- Splitting by person or by date takes no extra calculation.
 
 </Fragment>
 <Fragment slot="against">
 
 - A new sample costs far more than a calculation: halving the noise takes four times the people.
-- The score after the checks is usually lower, and has to be explained to those who had seen the first one.
 - Some answers are not in the table. You have to find whoever filled it in.
 
 </Fragment>
@@ -386,13 +385,13 @@ A <Concept id="pipeline">`Pipeline`</Concept> redoes every step inside each roun
 
 </Library>
 
-The same experiment in Python, with other random numbers. In addition, 25 people with 4 rows each: here too the labels are drawn by chance.
+The same experiment in Python, with other random numbers.
 
 ```python
 import numpy as np
 from sklearn.feature_selection import SelectKBest, f_classif
-from sklearn.model_selection import GroupKFold, StratifiedKFold, cross_val_score
-from sklearn.neighbors import KNeighborsClassifier, NearestCentroid
+from sklearn.model_selection import cross_val_score
+from sklearn.neighbors import NearestCentroid
 from sklearn.pipeline import make_pipeline
 
 rng = np.random.default_rng(1)
@@ -402,17 +401,9 @@ choose, model = SelectKBest(f_classif, k=20), NearestCentroid()
 before = cross_val_score(model, choose.fit_transform(X, y), y, cv=5)
 inside = cross_val_score(make_pipeline(choose, model), X, y, cv=5)
 print(before.mean().round(2), inside.mean().round(2))    # 0.98 0.58
-
-person = np.repeat(np.arange(25), 4)
-X = rng.normal(size=(25, 10))[person] + rng.normal(scale=0.3, size=(100, 10))
-y = rng.integers(0, 2, 25)[person]
-near = KNeighborsClassifier(1)
-mixed = cross_val_score(near, X, y, cv=StratifiedKFold(5, shuffle=True, random_state=1))
-apart = cross_val_score(near, X, y, groups=person, cv=GroupKFold(5))
-print(mixed.mean().round(2), apart.mean().round(2))      # 1.0 0.6
 ```
 
-The code does not run in this page. We ran it on 25 December 2026 with scikit-learn 1.10.0, NumPy 2.5.5 and Python 3.13. The numbers are shares of right answers. The first of each pair is the deception: 98% and 100%, where the truth is 50%. The second ones, 58% and 60%, waver around 50% because the rows are few.
+The code does not run in this page. We ran it on 25 December 2026 with scikit-learn 1.10.0, NumPy 2.5.5 and Python 3.13. The two numbers are shares of right answers: 98% with the columns chosen before, 58% with the choice inside the rounds. The truth is 50%, and with 50 rows the measurement wavers by some points.
 
 It is not a beginner’s mistake. In 2023 Kapoor and Narayanan gathered the reviews already published in 17 scientific fields, from medicine to political science: data leakage affected 294 papers. They warn that this is a minimum. In a case they worked out again, the prediction of civil wars, once the leaks were removed the complex models did not do much better than a <Concept id="regressione-logistica">logistic regression</Concept>.
 
@@ -424,4 +415,4 @@ In <LessonTitle id="valutare-un-modello" /> you learned to judge a model on rows
 
 ### How the method evolves
 
-The checks of this lesson come back in every course. With the methods that choose by themselves among many columns, such as the <LessonTitle id="foresta-casuale" />, a column that comes from the future can often be recognised because it is by far the most important. And a language model that has read the questions of an exam during training falls for the last deception: the judge has already taught.
+With the methods that choose by themselves among many columns, such as the <LessonTitle id="foresta-casuale" />, a column that comes from the future can often be recognised because it is by far the most important. And a language model that has read the questions of an exam during training falls for the last deception: the judge has already taught.
