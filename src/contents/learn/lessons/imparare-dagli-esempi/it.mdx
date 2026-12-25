@@ -64,7 +64,7 @@ La barra «davvero» è il conto esatto. Per farlo serve l’errore vero, propri
 
 Le due barre verticali prendono la distanza senza il segno: troppi errori o troppo pochi, è lo stesso.
 
-Facciamo il conto con 100 esempi e 10 punti. n ⋅ ε² = 100 × 0,1² = 1. Restano 2 × e⁻² = 2 × 0,135 = 0,27. Al massimo il 27% dei campioni inganna. Se l’errore vero è 50%, davvero sono il 3,5%, quasi otto volte meno. La formula è larga perché deve andare bene per qualsiasi errore vero.
+Facciamo il conto con 100 esempi e 10 punti. n ⋅ ε² = 100 × 0,1² = 1. Restano 2 × e⁻² = 2 × 0,135 = 0,27. Al massimo il 27% dei campioni inganna. Se l’errore vero è 50%, davvero sono il 3,5%, quasi otto volte meno. La formula è larga. In cambio sta in una riga, e vale per qualsiasi errore vero.
 
 Gli esempi però stanno nell’esponente. Con 200 la promessa scende a 3,7%, con 400 a 0,07%.
 
@@ -257,7 +257,7 @@ Abbiamo ripetuto il sorteggio 1000 volte per ogni grandezza del campione. Con un
 | 100 | 19,8 | fino a 13,0 | 0,9 | 1 |
 | 1000 | 6,3 | fino a 3,9 | 0,1 | 1 |
 
-Il divario si chiude, e la promessa tiene. È anche larga: dice una distanza circa una volta e mezza quella vera, e quindi chiede più del doppio degli esempi necessari. I motivi sono due. Hoeffding si prepara al caso peggiore, un errore vero del 50%, e qui molti sono più piccoli. E la somma conta più volte gli stessi campioni: le soglie 205 e 206 mm rispondono diversamente per un pinguino solo, quindi le ingannano quasi gli stessi sorteggi.
+Il divario si chiude, e la promessa tiene. È anche larga: dice una distanza circa una volta e mezza quella vera, e quindi chiede più del doppio degli esempi necessari. I motivi sono tre. La formula è larga già per una regola sola, come hai visto. Si prepara al caso peggiore, un errore vero del 50%, e qui molti sono più piccoli. E la somma conta più volte gli stessi campioni: le soglie 205 e 206 mm rispondono diversamente per un pinguino solo, quindi le ingannano quasi gli stessi sorteggi.
 
 <Exercise id="fooled" kind="goal" demo="pinguini" goal="fooled">
 Trova un sorteggio, da tutte e tre le isole, in cui la soglia scelta ha zero errori visti ma un errore vero sopra il 10%.
@@ -406,7 +406,7 @@ Il barattolo e le mille monete di questa lezione vengono dalla sua seconda lezio
 
 <Library name="scikit-learn" url="https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.permutation_test_score.html" kind="today" status="active" version="1.10" task="Il risultato di un modello poteva uscire per caso?">
 
-`permutation_test_score` mescola le etichette tante volte e fa imparare di nuovo il modello. Se con le etichette mescolate va bene lo stesso, non aveva imparato niente.
+`permutation_test_score` mescola le etichette tante volte e fa imparare di nuovo il modello. Se con le etichette mescolate va bene lo stesso, il risultato non prova che avesse imparato qualcosa.
 
 </Library>
 
@@ -433,7 +433,7 @@ Il codice non gira in questa pagina. L’abbiamo eseguito il 24 dicembre 2026 co
 
 ### Dove si usa davvero
 
-- Nel 2019 quattro ricercatori hanno rifatto da capo il test di ImageNet, la raccolta di foto su cui si confrontano i modelli da anni. Con 10.000 foto nuove il caso sposta il risultato di un punto o poco più; i modelli ne hanno persi da 11 a 14. L’ordine fra loro è rimasto quasi lo stesso, quindi la colpa non è di averli scelti tante volte sullo stesso test. Per gli autori le foto nuove erano un po’ più difficili, cioè di un’altra fonte ([Recht e altri](https://arxiv.org/abs/1902.10811)).
+- Nel 2019 quattro ricercatori hanno rifatto da capo il test di ImageNet, la raccolta di foto su cui si confrontano i modelli da anni. Con 10.000 foto nuove il caso sposta il risultato di un punto o poco più; i modelli ne hanno persi da 11 a 14. L’ordine fra loro è rimasto quasi lo stesso. Per gli autori la colpa non è di averli scelti tante volte sullo stesso test: le foto nuove erano un po’ più difficili. Nelle parole di questa lezione, venivano da un’altra fonte ([Recht e altri](https://arxiv.org/abs/1902.10811)).
 - Gli alberi di Hoeffding imparano da dati che arrivano senza fine. Prima di scegliere una domanda aspettano di avere abbastanza esempi, e quanti ne servono lo dice la disuguaglianza ([Domingos e Hulten, 2000](https://doi.org/10.1145/347090.347107)). Oggi si trovano in River, con il nome `HoeffdingTreeClassifier`.
 
 </InPractice>

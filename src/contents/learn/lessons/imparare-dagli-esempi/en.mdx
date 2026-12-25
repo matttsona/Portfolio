@@ -64,7 +64,7 @@ The “really” bar is the exact count. It needs the true error, the very numbe
 
 The two vertical bars take the distance without its sign: too many errors or too few count the same.
 
-Take 100 examples and 10 points. n ⋅ ε² = 100 × 0.1² = 1. That leaves 2 × e⁻² = 2 × 0.135 = 0.27. At most 27% of the samples mislead. If the true error is 50%, only 3.5% really do, almost eight times fewer. The formula is loose because it has to be good for any true error.
+Take 100 examples and 10 points. n ⋅ ε² = 100 × 0.1² = 1. That leaves 2 × e⁻² = 2 × 0.135 = 0.27. At most 27% of the samples mislead. If the true error is 50%, only 3.5% really do, almost eight times fewer. The formula is loose. In return it fits on one line, and holds for any true error.
 
 But the examples are in the exponent. With 200 the promise drops to 3.7%, with 400 to 0.07%.
 
@@ -257,7 +257,7 @@ We repeated the draw 1000 times for each sample size. With a risk of 5% the prom
 | 100 | 19.8 | up to 13.0 | 0.9 | 1 |
 | 1000 | 6.3 | up to 3.9 | 0.1 | 1 |
 
-The gap closes, and the promise holds. It is also loose: its distance is about one and a half times the real one, so it asks for more than twice the examples needed. There are two reasons. Hoeffding prepares for the worst case, a true error of 50%, and here many are smaller. And the sum counts the same samples several times: the thresholds 205 and 206 mm disagree on one penguin only, so almost the same draws mislead both.
+The gap closes, and the promise holds. It is also loose: its distance is about one and a half times the real one, so it asks for more than twice the examples needed. There are three reasons. The formula is loose even for a single rule, as you have seen. It prepares for the worst case, a true error of 50%, and here many are smaller. And the sum counts the same samples several times: the thresholds 205 and 206 mm disagree on one penguin only, so almost the same draws mislead both.
 
 <Exercise id="fooled" kind="goal" demo="pinguini" goal="fooled">
 Find a draw, from all three islands, in which the threshold chosen has zero errors seen but a true error above 10%.
@@ -406,7 +406,7 @@ The jar and the thousand coins of this lesson come from its second lecture.
 
 <Library name="scikit-learn" url="https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.permutation_test_score.html" kind="today" status="active" version="1.10" task="Could a model’s result have come out by chance?">
 
-`permutation_test_score` shuffles the labels many times and has the model learn again. If it does just as well with shuffled labels, it had learnt nothing.
+`permutation_test_score` shuffles the labels many times and has the model learn again. If it does just as well with shuffled labels, the result does not prove it had learnt anything.
 
 </Library>
 
@@ -433,7 +433,7 @@ The code does not run on this page. We ran it on 24 December 2026 with SciPy 1.1
 
 ### Where it is really used
 
-- In 2019 four researchers rebuilt from scratch the test set of ImageNet, the collection of photos on which models have been compared for years. With 10,000 new photos chance moves the result by a point or a little more; the models lost 11 to 14. Their order stayed almost the same, so choosing them many times on the same test is not to blame. For the authors the new photos were slightly harder, that is, from another source ([Recht and others](https://arxiv.org/abs/1902.10811)).
+- In 2019 four researchers rebuilt from scratch the test set of ImageNet, the collection of photos on which models have been compared for years. With 10,000 new photos chance moves the result by a point or a little more; the models lost 11 to 14. Their order stayed almost the same. For the authors, choosing them many times on the same test is not to blame: the new photos were slightly harder. In the words of this lesson, they came from another source ([Recht and others](https://arxiv.org/abs/1902.10811)).
 - Hoeffding trees learn from data that arrive without end. Before choosing a question they wait for enough examples, and the inequality says how many that takes ([Domingos and Hulten, 2000](https://doi.org/10.1145/347090.347107)). Today they can be found in River, under the name `HoeffdingTreeClassifier`.
 
 </InPractice>
