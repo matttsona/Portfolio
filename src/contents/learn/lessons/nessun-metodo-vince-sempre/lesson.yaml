@@ -52,6 +52,10 @@ sources:
     url: https://arxiv.org/abs/2606.30410
     kind: paper
     checked: 2026-12-24
+  - title: "Position: The No Free Lunch Theorem, Kolmogorov Complexity, and the Role of Inductive Biases in Machine Learning (Goldblum et al., 2024)"
+    url: https://arxiv.org/abs/2304.05366
+    kind: paper
+    checked: 2026-12-25
   - title: "palmerpenguins: Palmer Archipelago (Antarctica) penguin data"
     url: https://github.com/allisonhorst/palmerpenguins
     kind: dataset

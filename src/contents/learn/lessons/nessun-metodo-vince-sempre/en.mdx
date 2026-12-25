@@ -89,7 +89,7 @@ Now put the worlds in pairs: each with the one identical in everything except th
 
 The same reasoning holds for each of the u cases. In all, the right answers are u × 2ᵘ/2. Divide by the 2ᵘ worlds and u/2 is left.
 
-More can be said. In how many worlds does a method get exactly k right? In as many as there are ways of choosing which k cases are right, because each choice corresponds to a single world. Here too the method does not appear. That is why the piles are 1, 3, 3 and 1 for everyone: neither the worst world nor the best one tells one method from another.
+More can be said. In how many worlds does a method get exactly k right? In as many as there are ways of choosing which k cases are right, because each choice corresponds to a single world. Here too the method does not appear: the piles are 1, 3, 3 and 1 for everyone.
 
 If the possible answers are K instead of two, each case is right in one world out of K, and the mean is u/K. If a method draws lots, for each draw its answers are fixed and the sum is the same. Then it is the same on average over the draws too.
 
@@ -131,7 +131,7 @@ Find a position of the knob where it pays to answer the opposite of most alike.
   <p slot="explain">Already at × 1/2 a pair that agrees makes a world less probable, and the opposite gets 2.60 out of 3 right. Such cases exist: on a chessboard each square has the opposite colour to the squares that share a side with it.</p>
 </Exercise>
 
-The sum the demo does is a mean in which each world weighs as much as it is probable.
+Here is the sum the demo does.
 
 <Formula
   name="Right answers on average"
@@ -196,7 +196,7 @@ Each drawing has a different winner.
 - Two spirals: the neighbours, with 99.8%.
 - Stripes: the tree, with 98.4%.
 
-And the winner in one place can come last in another: on the two clouds logistic regression stops at 55.4%. It does not depend on the draw: with other points, 30 times for each drawing, the same method always won.
+The winner in one place can come last in another: on the two clouds logistic regression stops at 55.4%. It does not depend on the draw: with other points, 30 times for each drawing, the same method always won.
 
 <Exercise id="bells" kind="goal" demo="quadri" goal="bells">
 In which drawing is the right border a circle? Think of which method can trace it, then choose the drawing where it wins.
@@ -236,7 +236,7 @@ It happens with real data too. In 2022 a study compared trees and neural network
 
 There is no winner for all problems. You look for the one for the problem in front of you.
 
-1. Write down what you know. Does each column make sense on its own? Do similar cases have similar answers? When a measure grows, does the answer always move the same way?
+1. Write down what you know. Does each column make sense on its own? Do similar cases have similar answers?
 2. Start from a simple <Concept id="modello-di-riferimento">baseline</Concept>. If always answering the most common label gets to 95%, 96% is not worth much.
 3. Try a few methods that bet in different ways, all with the same rounds of cross-validation.
 4. Keep the best one, and measure it once only on the <Concept id="dati-di-test">test set</Concept>.
@@ -313,7 +313,6 @@ You have to predict whether a house will sell within a month. You have 3,000 row
 
 - It holds for every method, even those nobody has invented yet.
 - It changes the question: from “which is the best method?” to “what do I know about this problem?”.
-- It says why a result on other data does not replace a test on your own.
 
 </Fragment>
 <Fragment slot="against">

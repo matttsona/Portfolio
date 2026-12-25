@@ -54,6 +54,9 @@ intro:
         bias-e-varianza:
           it: "Sbagliare sempre dalla stessa parte, o ogni volta in modo diverso: due errori, due rimedi."
           en: "Always being wrong on the same side, or in a different way each time: two errors, two remedies."
+        nessun-metodo-vince-sempre:
+          it: "Perché non esiste un metodo migliore di tutti gli altri, e come si cerca quello adatto al tuo problema."
+          en: "Why there is no method better than all the others, and how to look for the one that suits your problem."
     - title: { it: "Che matematica c’è sotto?", en: "What maths is underneath?" }
       text:
         it: "Poche idee, sempre le stesse, che tornano in ogni metodo. Si imparano meglio guardandole muovere."

@@ -89,7 +89,7 @@ Ora metti i mondi in coppie: ognuno con quello identico in tutto, tranne che su 
 
 Lo stesso ragionamento vale per ognuno degli u casi. In tutto le risposte giuste sono u × 2ᵘ/2. Dividi per i 2ᵘ mondi e resta u/2.
 
-Si può dire di più. In quanti mondi un metodo ne indovina esattamente k? In tanti quanti sono i modi di scegliere quali k casi sono giusti, perché a ogni scelta corrisponde un mondo solo. Anche qui il metodo non compare. Ecco perché le pile sono 1, 3, 3 e 1 per tutti: né il mondo peggiore né quello migliore distinguono un metodo da un altro.
+Si può dire di più. In quanti mondi un metodo ne indovina esattamente k? In tanti quanti sono i modi di scegliere quali k casi sono giusti, perché a ogni scelta corrisponde un mondo solo. Nemmeno qui il metodo compare: le pile sono 1, 3, 3 e 1 per tutti.
 
 Se le risposte possibili sono K invece di due, ogni caso è giusto in un mondo su K, e la media è u/K. Se un metodo tira a sorte, per ogni sorteggio le sue risposte sono fissate e il conto è lo stesso. Allora è lo stesso anche in media sui sorteggi.
 
@@ -131,7 +131,7 @@ Trova una posizione della manopola in cui conviene rispondere al contrario del p
   <p slot="explain">Già con × 1/2 una coppia d’accordo rende un mondo meno probabile, e il contrario indovina 2,60 su 3. Casi così esistono: in una scacchiera ogni casella ha il colore opposto a quello delle caselle con cui confina.</p>
 </Exercise>
 
-Il conto che fa la demo è una media in cui ogni mondo pesa quanto è probabile.
+Ecco il conto che fa la demo.
 
 <Formula
   name="Risposte giuste in media"
@@ -196,7 +196,7 @@ In ogni disegno vince un metodo diverso.
 - Due spirali: i vicini, con il 99,8%.
 - Strisce: l’albero, con il 98,4%.
 
-E chi vince da una parte può finire ultimo da un’altra: sulle due nuvole la logistica si ferma al 55,4%. Non dipende dal sorteggio: con altri punti, 30 volte per disegno, ha vinto sempre lo stesso metodo.
+Chi vince da una parte può finire ultimo da un’altra: sulle due nuvole la logistica si ferma al 55,4%. Non dipende dal sorteggio: con altri punti, 30 volte per disegno, ha vinto sempre lo stesso metodo.
 
 <Exercise id="bells" kind="goal" demo="quadri" goal="bells">
 In quale disegno il confine giusto è un cerchio? Pensa a quale metodo sa tracciarlo, poi scegli il disegno in cui vince.
@@ -236,7 +236,7 @@ Succede anche con dati veri. Nel 2022 uno studio ha confrontato alberi e reti ne
 
 Un vincitore per tutti i problemi non c’è. Si cerca quello per il problema che hai davanti.
 
-1. Scrivi che cosa sai. Ogni colonna ha un senso da sola? Casi simili hanno risposte simili? Quando una misura cresce, la risposta va sempre dalla stessa parte?
+1. Scrivi che cosa sai. Ogni colonna ha un senso da sola? Casi simili hanno risposte simili?
 2. Comincia da un <Concept id="modello-di-riferimento">modello di riferimento</Concept> semplice. Se rispondere sempre la più comune arriva al 95%, un 96% vale poco.
 3. Prova pochi metodi che scommettono in modo diverso, tutti con gli stessi giri di validazione incrociata.
 4. Tieni il migliore, e misuralo una volta sola sui <Concept id="dati-di-test">dati di test</Concept>.
@@ -313,7 +313,6 @@ Devi prevedere se una casa si venderà entro un mese. Hai 3000 righe con prezzo,
 
 - Vale per ogni metodo, anche per quelli che nessuno ha ancora inventato.
 - Cambia la domanda: da «qual è il metodo migliore?» a «che cosa so di questo problema?».
-- Dice perché un risultato su altri dati non sostituisce una prova sui tuoi.
 
 </Fragment>
 <Fragment slot="against">
