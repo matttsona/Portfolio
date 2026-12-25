@@ -62,6 +62,9 @@ intro:
         minimax:
           it: "Quando a ogni mossa risponde un avversario: scegliere la migliore, e saltare i calcoli che non possono cambiarla."
           en: "When an opponent answers every move: choosing the best one, and skipping the calculations that cannot change it."
+        ricerca-locale:
+          it: "Quando le soluzioni sono troppe: partire da una e migliorarla, accettare a volte di peggiorare, o farne evolvere tante."
+          en: "When there are too many solutions: starting from one and improving it, sometimes accepting a worse one, or letting many evolve."
   later:
     it: "Arriveranno anche i problemi con tanti vincoli, come il sudoku."
     en: "Problems with many constraints, such as sudoku, are on their way too."

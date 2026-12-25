@@ -69,7 +69,7 @@ We need a move: a small change that still visits every city once. Here is one. T
     { symbol: "taken", sign: "|ab|, |cd|", text: "the distance between a and b and the one between c and d: the roads taken out" },
   ]}
 >
-  <math display="block" style="font-size: min(1em, 5.2vw)"><mi data-symbol="change" mathvariant="normal">Δ</mi><mo>=</mo><mrow data-symbol="put"><mo>|</mo><mi>a</mi><mi>c</mi><mo>|</mo><mo>+</mo><mo>|</mo><mi>b</mi><mi>d</mi><mo>|</mo></mrow><mo>−</mo><mrow data-symbol="taken"><mo>|</mo><mi>a</mi><mi>b</mi><mo>|</mo><mo>−</mo><mo>|</mo><mi>c</mi><mi>d</mi><mo>|</mo></mrow></math>
+  <math display="block" style="font-size: min(1em, 4.4vw)"><mi data-symbol="change" mathvariant="normal">Δ</mi><mo>=</mo><mrow data-symbol="put"><mo>|</mo><mi>a</mi><mi>c</mi><mo>|</mo><mo>+</mo><mo>|</mo><mi>b</mi><mi>d</mi><mo>|</mo></mrow><mo>−</mo><mrow data-symbol="taken"><mo>|</mo><mi>a</mi><mi>b</mi><mo>|</mo><mo>−</mo><mo>|</mo><mi>c</mi><mi>d</mi><mo>|</mo></mrow></math>
 </Formula>
 
 <Exercise id="delta" kind="number" answer={-150} unit="km">
@@ -182,7 +182,7 @@ You start hot and cool a little at a time. At first the search wanders everywher
   <math display="block"><msub data-symbol="T"><mi>T</mi><mi>k</mi></msub><mo>=</mo><msub data-symbol="hot"><mi>T</mi><mn>0</mn></msub><mo>⋅</mo><msup><mrow><mo>(</mo><mfrac><msub data-symbol="cold"><mi>T</mi><mi>N</mi></msub><msub data-symbol="hot"><mi>T</mi><mn>0</mn></msub></mfrac><mo>)</mo></mrow><mrow data-symbol="time"><mi>k</mi><mo>/</mo><mi>N</mi></mrow></msup></math>
 </Formula>
 
-From 500 to 5, halfway through, the temperature is 500 × (1/100)^½ = 500/10 = 50.
+From 500 to 5: halfway through, k/N is 1/2, and an exponent of 1/2 is a square root. √(5/500) = √(1/100) = 1/10, and the temperature is 500 × 1/10 = 50.
 
 <CodePanel
   demo="raffredda" title="Simulated annealing" source={model} region="anneal" symbols={{ temperature: "T", hot: "hot", cold: "cold", change: "change" }}
