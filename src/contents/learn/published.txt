@@ -36,6 +36,8 @@
 /learn/ai/fondamenti/preparare-i-dati
 /learn/ai/fondamenti/dati-che-ingannano
 /learn/ai/ai-simbolica/logica-proposizionale
+/learn/ai/ai-simbolica/logica-del-primo-ordine
 /learn/ai/ai-simbolica/sistemi-esperti
 /learn/ai/ai-simbolica/minimax
 /learn/ai/ai-simbolica/problemi-con-vincoli
+/learn/ai/ai-simbolica/ricerca-locale

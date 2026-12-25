@@ -1,0 +1,456 @@
+import model from "./model.ts?raw";
+
+Devi passare per venti città, una volta ciascuna, e tornare a casa. In che ordine, per fare meno strada? Gli ordini possibili sono più di 60 milioni di miliardi. Non si possono guardare tutti, e stavolta nessuna mappa dice da che parte andare. Si può trovare lo stesso un buon giro?
+
+## Prova a mano
+
+Sei su una barca e cerchi il punto più profondo. L’acqua è scura. Con un peso legato a una corda misuri la profondità qui sotto e dai due lati, e poi ti sposti. Il fondale è inventato.
+
+<Demo id="fondale" title="Che cosa c’è sotto la barca" manual>
+Spostati dove è più profondo, finché ai due lati lo è di meno. Il quadrato è la barca, i fili sono le misure già fatte. Poi scopri il fondale.
+</Demo>
+
+<Exercise id="deepest" kind="goal" demo="fondale" goal="deepest">
+Porta la barca nel punto più profondo di tutti.
+
+  <p slot="explain">È a 1500 metri dalla riva, profondo 224 m. Le fosse sono sei. Se vai sempre dove è più profondo, ci arrivi da 9 punti di partenza su 48. Dagli altri 39 ti fermi prima, in un’altra fossa.</p>
+</Exercise>
+
+Hai fatto una <Term id="ricerca-locale">ricerca locale</Term>. Si tiene una soluzione sola, si guardano quelle vicine e si passa a una migliore, finché ce n’è. Per <Term id="vicina">vicina</Term> si intende una soluzione a cui si arriva con un cambiamento piccolo, che chiameremo mossa. Il posto in cui ci si ferma è un <Concept id="minimo-locale">minimo locale</Concept>: intorno è tutto peggio, ma altrove può esserci di meglio.
+
+Somiglia alla <Concept id="discesa-del-gradiente">discesa del gradiente</Concept>. Lì però la pendenza diceva da che parte andare. Qui la pendenza non c’è: si prova, si misura, si sceglie.
+
+## Un giro per venti città
+
+Le venti città sono i capoluoghi di regione. Le distanze sono in linea d’aria, arrotondate al chilometro: si vola anche sopra il mare. Un giro è un ordine delle città, e dall’ultima si torna alla prima. È il problema del commesso viaggiatore, uno dei più studiati dell’informatica.
+
+Quanti sono i giri? Parti da Ancona. Per la seconda città hai 19 scelte, per la terza 18, e così via fino a 1. Poi si divide per 2, perché un giro fatto al contrario è lungo uguale.
+
+<Formula
+  name="Giri possibili"
+  words="Moltiplica tutti i numeri interi da 1 fino al numero delle città meno una. Poi dividi per 2."
+  legend={[
+    { symbol: "count", sign: "G", text: "quanti giri diversi ci sono" },
+    { symbol: "cities", sign: "n", text: "quante sono le città: almeno 3" },
+    { symbol: "factorial", sign: "!", text: "si legge «fattoriale»: il prodotto dei numeri interi da 1 a quello che lo precede. 4! = 1 × 2 × 3 × 4 = 24" },
+  ]}
+>
+  <math display="block"><mi data-symbol="count">G</mi><mo>=</mo><mfrac><mrow data-symbol="factorial"><mo>(</mo><mi data-symbol="cities">n</mi><mo>−</mo><mn>1</mn><mo>)</mo><mo>!</mo></mrow><mn>2</mn></mfrac></math>
+</Formula>
+
+Con 20 città sono 19!/2 = 60.822.550.204.416.000. A un milione al secondo servono più di 1900 anni.
+
+<Exercise id="five" kind="number" answer={12}>
+Quanti giri diversi ci sono con 5 città?
+
+  <p slot="explain">4! = 1 × 2 × 3 × 4 = 24, e 24/2 = 12. Con 6 città diventano 60, con 10 sono 181.440.</p>
+</Exercise>
+
+Per sapere quanto è buono un giro ci serve un metro. Con un metodo esatto, una volta sola, abbiamo calcolato il più corto: 3444 km.
+
+<Deepen title="Come si sa che è il più corto">
+
+Non serve guardare tutti i giri. Prendi un gruppo di città già visitate e l’ultima di loro: di tutti i modi di arrivare lì conta solo il più corto, perché il resto del viaggio non dipende dall’ordine di prima. Si riempie una tabella, dai gruppi piccoli ai grandi. È il metodo di Held e Karp, del 1962.
+
+Le caselle sono 2¹⁹ × 19 = 9.961.472: si calcolano in pochi secondi. Ma ogni città in più le fa più che raddoppiare, e con 40 sarebbero più di 21.000 miliardi. Per il commesso viaggiatore esistono metodi esatti che vanno molto più lontano. Per tanti altri problemi no, e le idee di questa lezione valgono anche per quelli.
+
+</Deepen>
+
+## Girare un pezzo
+
+Serve una mossa: un cambiamento piccolo che lasci ogni città al suo unico passaggio. Eccone una. Prendi un pezzo del giro e percorrilo al contrario. Il pezzo comincia in b e finisce in c; prima c’è a, dopo c’è d. Dentro il pezzo le lunghezze non cambiano. Cambiano solo i due tratti alle estremità. Per questo si chiama <Term id="due-opt">2-opt</Term>: «opt» sta per «ottimo», perché alla fine nessuno scambio di due tratti accorcia il giro.
+
+<Formula
+  name="Cambio di lunghezza di un giro"
+  words="Il cambio di lunghezza è la somma dei due tratti che metti, meno i due che togli."
+  legend={[
+    { symbol: "change", sign: "Δ", text: "si legge «delta»: di quanto cambia il giro. Sotto zero il giro si accorcia" },
+    { symbol: "put", sign: "|ac|, |bd|", text: "la distanza fra a e c e quella fra b e d: i tratti nuovi" },
+    { symbol: "taken", sign: "|ab|, |cd|", text: "la distanza fra a e b e quella fra c e d: i tratti tolti" },
+  ]}
+>
+  <math display="block" style="font-size: min(1em, 4.4vw)"><mi data-symbol="change" mathvariant="normal">Δ</mi><mo>=</mo><mrow data-symbol="put"><mo>|</mo><mi>a</mi><mi>c</mi><mo>|</mo><mo>+</mo><mo>|</mo><mi>b</mi><mi>d</mi><mo>|</mo></mrow><mo>−</mo><mrow data-symbol="taken"><mo>|</mo><mi>a</mi><mi>b</mi><mo>|</mo><mo>−</mo><mo>|</mo><mi>c</mi><mi>d</mi><mo>|</mo></mrow></math>
+</Formula>
+
+<Exercise id="delta" kind="number" answer={-150} unit="km">
+Fra a e b ci sono 300 km, fra c e d 250, fra a e c 180, fra b e d 220. Giri il pezzo da b a c. Quanto vale Δ?
+
+  <p slot="explain">180 + 220 − 300 − 250 = −150. Il giro si accorcia di 150 km. Per saperlo bastano quattro numeri: con venti città, gli altri diciotto tratti non li guardi.</p>
+</Exercise>
+
+Partiamo dal giro in ordine alfabetico: Ancona, Aosta, Bari… Misura 8955 km.
+
+<Demo id="mossa" title="Il giro alfabetico, un pezzo alla volta" manual>
+Scegli dove comincia e dove finisce il pezzo. Il tratteggio è ciò che togli, le linee spesse sono ciò che metti. Prova tu, poi lascia fare alla macchina: a ogni mossa la frase dice quante ne ha provate.
+</Demo>
+
+<Exercise id="one" kind="goal" demo="mossa" goal="one">
+Dal giro alfabetico, porta la lunghezza sotto 8000 km con una mossa sola.
+
+  <p slot="explain">Le mosse che ci riescono sono due su 170: girare da Bari a Milano, che porta il giro a 7741 km, e da Bologna a Catanzaro, 7995 km. Conviene togliere due tratti lunghi insieme.</p>
+</Exercise>
+
+Con 20 città i giri vicini sono 170. La macchina li prova in fila, fa la prima mossa che accorcia e va avanti da lì. Quando 170 prove di seguito falliscono, si ferma. Partendo dal giro alfabetico succede dopo 33 mosse e 528 prove, a 3505 km: 61 più del giro migliore. Chiamiamo prova ogni soluzione di cui si calcola la lunghezza: sarà la nostra unità di lavoro.
+
+<CodePanel demo="mossa" title="Il cambio di lunghezza" source={model} region="change" symbols={{ a: "ends", b: "ends", c: "ends", d: "ends" }} />
+
+<CodePanel demo="mossa" title="La discesa" source={model} region="descend" symbols={{ change: "change" }} />
+
+- `trip` è l’elenco delle città nell’ordine del giro, `km` la tabella delle distanze: `km[a][c]` è quella fra a e c.
+- `i` e `j` sono i posti in cui il pezzo comincia e finisce. Si conta da 0.
+- `%` è il resto della divisione: dopo l’ultimo posto si torna al primo.
+- `turn` dà il giro con quel pezzo al contrario. `failed` conta le prove fallite di seguito.
+
+<Exercise
+  id="local" kind="choice"
+  options={[
+    { id: "best", text: "Che il giro è il più corto possibile", why: "Hai guardato 170 giri su 60 milioni di miliardi. Partendo da quello alfabetico ci si ferma a 3505 km, e ne esiste uno da 3444." },
+    { id: "near", text: "Che nessun giro a una mossa di distanza è più corto", right: true },
+    { id: "wrong", text: "Che la partenza era sbagliata", why: "Forse, ma da qui non si vede. Anche il giro più corto di tutti si fermerebbe così." },
+  ]}
+>
+La discesa si ferma: nessuna delle 170 mosse accorcia il giro. Che cosa sai?
+
+  <p slot="explain">Sai solo che cosa c’è intorno, come nella barca. Un giro più corto può stare a due mosse di distanza, con la prima che allunga.</p>
+</Exercise>
+
+## Ripartire da capo
+
+Il primo rimedio lo conosci da <LessonTitle id="k-means" />: si riparte da un altro punto e si tiene il risultato migliore. Qui ogni partenza è un giro tirato a sorte, da un <Concept id="seme">seme</Concept> fisso.
+
+<Demo id="ripartenze" title="Duecento discese" manual>
+Aggiungi una discesa alla volta. Ogni colonna conta quante si sono fermate a quella lunghezza; la più marcata, con il triangolo, è dove è finita l’ultima.
+</Demo>
+
+Arrivano al giro più corto 56 discese su 200. La peggiore si ferma a 4000 km. In media ne servono 584 prove a testa.
+
+Se una discesa riesce 56 volte su 200, cioè il 28%, fallisce il 72%. Due falliscono tutte e due con <Concept id="probabilita">probabilità</Concept> 0,72 × 0,72 = 0,52, dieci con 0,72 moltiplicato per sé stesso dieci volte: 0,04.
+
+<Exercise id="again" kind="number" answer={43.75} tolerance={0.05} unit="%">
+In un altro problema una discesa trova il meglio una volta su 4. Ne fai due, da partenze a sorte. Con quale probabilità almeno una lo trova?
+
+  <p slot="explain">Falliscono tutte e due con probabilità 0,75 × 0,75 = 0,5625. Almeno una riesce negli altri casi: 1 − 0,5625 = 0,4375, cioè il 43,75%. Non il 50%: a volte riescono tutte e due.</p>
+</Exercise>
+
+Ripartire è facile, e spesso basta. Ma butta via tutto ogni volta, anche i pezzi già buoni. E quando le città sono tante, una discesa che arriva proprio in fondo diventa rara.
+
+## Accettare di peggiorare
+
+Il secondo rimedio: per uscire da una fossa bisogna risalire un po’. Allora a volte si accetta anche una mossa che allunga il giro. Non sempre, e non tutte allo stesso modo. Decide un numero, la <Term id="temperatura">temperatura</Term> T.
+
+Prendi un peggioramento di 100 km. Con T = 50 si accetta 14 volte su 100. Con T = 100 sono 37, con T = 500 sono 82.
+
+<Formula
+  name="Probabilità di accettare un peggioramento"
+  words="Dividi il peggioramento per la temperatura. Poi eleva e a quel numero, con il meno davanti."
+  legend={[
+    { symbol: "p", sign: "p", text: "la probabilità di accettare la mossa" },
+    { symbol: "e", sign: "e", text: "circa 2,718: è il numero del logaritmo naturale. Con il meno all’esponente si divide: e⁻² = 1/e² = 0,14" },
+    { symbol: "change", sign: "Δ", text: "di quanto il giro si allunga: qui è sopra zero. Se non si allunga, la mossa si fa sempre" },
+    { symbol: "T", sign: "T", text: "la temperatura, sopra zero. Si misura come Δ, in chilometri" },
+  ]}
+>
+  <math display="block"><mi data-symbol="p">p</mi><mo>=</mo><msup><mi data-symbol="e">e</mi><mrow><mo>−</mo><mi data-symbol="change" mathvariant="normal">Δ</mi><mo>/</mo><mi data-symbol="T">T</mi></mrow></msup></math>
+</Formula>
+
+<Demo id="accettare" title="Quante volte si dice di sì" manual>
+Muovi il peggioramento e la temperatura. Ogni quadratino è un sorteggio: pieno se la mossa è accettata.
+</Demo>
+
+<Exercise id="half" kind="goal" demo="accettare" goal="half">
+Trova una temperatura a cui un peggioramento di 100 km è accettato circa una volta su due.
+
+  <p slot="explain">Vanno bene 140, 145 e 150. La metà esatta è dove Δ/T = 0,693, il <Concept id="logaritmo-naturale">logaritmo naturale</Concept> di 2: T = 100/0,693 = 144.</p>
+</Exercise>
+
+<CodePanel demo="raffredda" title="Accettare o no" source={model} region="accept" symbols={{ change: "change", temperature: "T" }} />
+
+`random()` tira un numero a caso fra 0 e 1: è sotto p proprio con probabilità p. `Math.exp` eleva e a un numero.
+
+## Raffreddare piano
+
+Si parte caldi e si raffredda poco alla volta. All’inizio la ricerca gira dappertutto, alla fine accetta quasi soltanto le mosse che accorciano. È la <Term id="ricottura-simulata">ricottura simulata</Term>. Il nome viene dai metalli: scaldati e poi raffreddati lentamente, i loro atomi si sistemano in ordine.
+
+<Formula
+  name="Raffreddamento a rapporto costante"
+  words="La temperatura parte da quella iniziale e finisce a quella finale. A ogni prova si moltiplica per lo stesso numero, poco più piccolo di 1."
+  legend={[
+    { symbol: "T", sign: "T con k", text: "la temperatura dopo k prove" },
+    { symbol: "hot", sign: "T con 0", text: "la temperatura iniziale. Nel codice è hot, «caldo»" },
+    { symbol: "cold", sign: "T con N", text: "quella finale. Nel codice è cold, «freddo»" },
+    { symbol: "time", sign: "k/N", text: "la parte di lavoro già fatta: k prove su N. Va da 0 a 1" },
+  ]}
+>
+  <math display="block"><msub data-symbol="T"><mi>T</mi><mi>k</mi></msub><mo>=</mo><msub data-symbol="hot"><mi>T</mi><mn>0</mn></msub><mo>⋅</mo><msup><mrow><mo>(</mo><mfrac><msub data-symbol="cold"><mi>T</mi><mi>N</mi></msub><msub data-symbol="hot"><mi>T</mi><mn>0</mn></msub></mfrac><mo>)</mo></mrow><mrow data-symbol="time"><mi>k</mi><mo>/</mo><mi>N</mi></mrow></msup></math>
+</Formula>
+
+Da 500 a 5: a metà strada k/N è 1/2, e un esponente 1/2 è una radice quadrata. √(5/500) = √(1/100) = 1/10, e la temperatura è 500 × 1/10 = 50.
+
+<CodePanel
+  demo="raffredda" title="Ricottura simulata" source={model} region="anneal" symbols={{ temperature: "T", hot: "hot", cold: "cold", change: "change" }}
+  params={[
+    { name: "hot", min: 1, max: 5000, label: "Temperatura iniziale", hint: "In hot serve un numero fra 1 e 5000, non più piccolo di cold." },
+    { name: "cold", min: 1, max: 5000, label: "Temperatura finale", hint: "In cold serve un numero fra 1 e 5000, non più grande di hot." },
+    { name: "tries", min: 60, max: 200000, whole: true, label: "Prove", hint: "In tries serve un numero intero fra 60 e 200000." },
+  ]}
+/>
+
+A ogni giro del ciclo `upTo` sorteggia una mossa. `**` eleva a potenza.
+
+<Demo id="raffredda" title="Il giro mentre si raffredda">
+Avvia e guarda la lunghezza: prima sale e scende, poi cala. La linea tratteggiata è il giro più corto che esista. Cambia il sorteggio, poi i numeri nel riquadro del codice.
+</Demo>
+
+Un sorteggio solo non dice molto. Ecco 200 sorteggi, sempre da 500 a 5:
+
+| Prove | Quante volte su 200 trova il giro più corto |
+| --- | --- |
+| 500 | 1 |
+| 2000 | 65 |
+| 20.000 | 173 |
+
+Troppo in fretta, e il giro si congela dov’è. Più piano va meglio, ma ogni volta costa di più e guadagna di meno.
+
+<Exercise id="slow" kind="goal" demo="raffredda" goal="slow">
+Passa a 110 città, i capoluoghi di regione e di provincia. Fai scendere il giro sotto 6100 km.
+
+  <p slot="explain">Con 2000 prove si resta sopra i 13.000 km. Con 100.000 ci riescono 9 sorteggi su 20, con 200.000 sono 16. Aiuta anche partire meno caldi: con 50.000 prove, da 500 non ci riesce nessuno, da 100 ci riescono in 4.</p>
+</Exercise>
+
+<Deepen title="Una garanzia che non si può usare">
+
+Bruce Hajek dimostrò nel 1988 quando la ricottura, continuando senza fine, tende al meglio. La temperatura deve scendere lentissima, per esempio come c/ln(k + 1), dove k conta le prove. E c deve essere almeno la profondità della fossa sbagliata più profonda: quanto bisogna risalire, al minimo, per uscirne verso qualcosa di meglio. Allora la probabilità di trovarsi in un giro minimo tende a 1.
+
+Facciamo il conto. Supponi che quella fossa sia profonda 200 km. Per scendere a temperatura 5 serve ln(k + 1) = 200/5 = 40, cioè k = e⁴⁰, circa 235 milioni di miliardi di prove. I giri possibili sono 61 milioni di miliardi: si fa prima a guardarli tutti. In pratica si raffredda molto più in fretta, e la garanzia si perde.
+
+</Deepen>
+
+## Tante soluzioni insieme
+
+Finora c’era una soluzione sola. Un <Term id="algoritmo-genetico">algoritmo genetico</Term> ne tiene molte, la <Term id="popolazione">popolazione</Term>, e prende in prestito le parole dall’evoluzione. Ogni soluzione è una stringa, cioè una fila di numeri, e ha un costo: più è basso, meglio è. Per passare da una generazione all’altra:
+
+1. <Term id="selezione">Selezione</Term>: si estraggono due stringhe a sorte, e quella che costa meno fa da genitore. Lo stesso per il secondo genitore: può uscire anche la stessa stringa.
+2. <Term id="incrocio">Incrocio</Term>: il figlio prende l’inizio dal primo genitore e la fine dal secondo.
+3. <Term id="mutazione">Mutazione</Term>: a volte un pezzetto del figlio cambia a caso.
+
+La migliore passa così com’è, per non perderla. Le altre lasciano il posto ai figli.
+
+Vediamolo su un problema piccolo: otto regine su una scacchiera, nessuna sulla riga, sulla colonna o sulla diagonale di un’altra. Una regina per colonna; la cifra dice la riga, contando dal basso. Il costo è il numero di coppie che si attaccano. Le stringhe sono 8⁸ = 16.777.216, e solo 92 hanno costo zero.
+
+<Demo id="generazione" title="Come nasce una generazione">
+Ecco le otto stringhe e i loro costi. Nel figlio le cifre su fondo pieno vengono dal secondo genitore, quella incorniciata è mutata. Il tratteggio unisce le regine che si attaccano. Dopo il settimo figlio, ogni passo è una generazione.
+</Demo>
+
+Con il sorteggio 10 bastano 15 generazioni. È andata bene: su 200 sorteggi, entro 300 generazioni solo 80 hanno trovato una soluzione.
+
+<Exercise
+  id="child" kind="choice"
+  options={[
+    { id: "swap", text: "36815724", why: "L’inizio viene dal primo genitore, la fine dal secondo. Qui è il contrario." },
+    { id: "right", text: "24736815", right: true },
+    { id: "head", text: "24715724", why: "La fine del secondo genitore sono le sue ultime cinque cifre, non le prime cinque." },
+  ]}
+>
+I genitori sono 24748552 e 15736815. Si taglia dopo la terza cifra e non c’è mutazione. Qual è il figlio?
+
+  <p slot="explain">Le prime tre cifre del primo, 247, poi dalla quarta in avanti quelle del secondo, 36815.</p>
+</Exercise>
+
+Le prossime righe non sanno niente di regine. Ricevono da fuori quattro funzioni: creare, valutare, incrociare, mutare. Cambiando quelle, lo stesso codice lavora su un altro problema.
+
+<CodePanel demo="generazione" title="Chi fa da genitore" source={model} region="select" />
+
+<CodePanel demo="generazione" title="L’algoritmo genetico" source={model} region="evolve" />
+
+- `rate` mette insieme una stringa, `genes`, e il suo costo.
+- `next` è la generazione nuova: comincia con la migliore e si riempie di figli finché sono `size`.
+- `while (true)` ripete senza fine: decide chi lo usa quando smettere.
+
+## Incrociare due giri
+
+Con le città l’incrocio semplice si rompe. Se unisci l’inizio di un giro e la fine di un altro, una città può comparire due volte e un’altra mancare. Un rimedio lo descrisse Lawrence Davis nel 1985, per l’ordine in cui mettere dei rettangoli in una scatola. Vale anche per i giri: tieni l’inizio del primo, poi aggiungi le città che mancano nell’ordine in cui le visita il secondo.
+
+<Demo id="incrocio" title="Due genitori, due modi di incrociarli" manual>
+Le lettere sono otto città. Sposta il taglio e confronta i due figli. Le caselle piene vengono dal secondo genitore, il bordo tratteggiato segna le città ripetute.
+</Demo>
+
+<Exercise id="valid" kind="goal" demo="incrocio" goal="valid">
+Trova il taglio con cui anche l’incrocio semplice dà un giro valido.
+
+  <p slot="explain">Dopo la quinta città. Lì l’inizio dei due genitori contiene le stesse cinque città, in ordine diverso: A, B, C, D ed E. Allora nella fine del secondo ci sono proprio le tre che mancano.</p>
+</Exercise>
+
+<CodePanel demo="incrocio" title="L’incrocio che tiene l’ordine" source={model} region="order" />
+
+`filter` tiene solo le città che rispettano la condizione: qui, quelle che non sono già nell’inizio.
+
+## La gara
+
+Tre metodi, lo stesso numero di prove. Le regolazioni le abbiamo scelte prima, su altri sorteggi: la ricottura va da 100 a 5, la popolazione è di 20 giri, e il 30% dei figli ha un pezzo girato.
+
+<Demo id="gara" title="Chi trova il giro più corto" manual>
+Ogni riga è un metodo, ogni colonna dice quanti sorteggi sono finiti a quella distanza dal giro più corto. Più a sinistra è meglio: la prima colonna raccoglie tutti quelli entro l’1%. Cambia città e prove.
+</Demo>
+
+Con 20 città vince il metodo più semplice. In 2000 prove le discese ripetute trovano il giro più corto 122 volte su 200, la ricottura 96, il genetico 1. Con 10.000 prove sono 200, 166 e 74.
+
+Con 110 città i primi due si scambiano di posto. In 30 sorteggi da un milione di prove il giro più corto, 5841 km, non lo trova nessuno. La ricottura finisce fra 5848 e 5923 km, le discese fra 5921 e 6084. Il genetico va da 5921 a 6610.
+
+Il genetico arriva ultimo tre volte su tre, con queste regolazioni e questo incrocio. E il conto delle prove lo favorisce: una sua prova somma tutti i tratti del figlio, le altre ne guardano quattro.
+
+Non vuol dire che incrociare non serva. Nel 2013 [Yuichi Nagata e Shigenobu Kobayashi](https://doi.org/10.1287/ijoc.1120.0506) hanno unito un incrocio fatto apposta per i giri e una ricerca locale: su giri fino a 200.000 città il loro algoritmo genetico ha superato i migliori metodi approssimati di allora. E su altri problemi la classifica può cambiare: <LessonTitle id="nessun-metodo-vince-sempre" />. Nel 2006 la NASA mandò in orbita [un’antenna](https://ntrs.nasa.gov/citations/20060024675) trovata da un algoritmo evolutivo, un parente di questo, che faceva evolvere forme di filo piegato.
+
+## Esercizi
+
+<Exercise
+  id="hot" kind="choice"
+  options={[
+    { id: "wander", text: "Cambia giro di continuo, quasi a caso", right: true },
+    { id: "stop", text: "Si ferma nel primo minimo locale", why: "Questo succede a temperatura quasi zero, quando i peggioramenti sono sempre rifiutati." },
+    { id: "best", text: "Trova il giro più corto, perché esce da ogni fossa", why: "Esce da ogni fossa, anche da quella giusta. Accetta quasi tutto, quindi non ha motivo di restare dove il giro è corto." },
+  ]}
+>
+Lasci la temperatura della ricottura ferma a 100.000 km. Che cosa fa la ricerca?
+
+  <p slot="explain">Con T così grande Δ/T è quasi zero e p quasi 1: ogni mossa va bene. La temperatura alta serve all’inizio, per girare. Poi deve scendere.</p>
+</Exercise>
+
+<Exercise
+  id="proof" kind="choice"
+  options={[
+    { id: "none", text: "Che un orario così non esiste", why: "Non trovare non è dimostrare. Con le regine 120 sorteggi su 200 non hanno trovato niente, eppure le soluzioni sono 92." },
+    { id: "bigger", text: "Che serve una popolazione più grande", why: "Può darsi, ma il risultato non lo dice. Forse serve più tempo, un’altra mutazione, o un orario così non c’è." },
+    { id: "nothing", text: "Niente di sicuro", right: true },
+  ]}
+>
+Un algoritmo genetico cerca un orario scolastico senza sovrapposizioni. Dopo un’ora non l’ha trovato. Che cosa puoi concludere?
+
+  <p slot="explain">Questi metodi guardano una piccola parte delle soluzioni. Se ne trovano una, è facile controllarla. Se non la trovano, non sai se manca o se non l’hanno vista. Per dire che non esiste serve un metodo che le escluda tutte.</p>
+</Exercise>
+
+## Costi e limiti
+
+<Sheet>
+
+| Voce | Ricerca locale, ricottura, algoritmo genetico |
+| --- | --- |
+| Ipotesi | Ogni soluzione ha un costo, e soluzioni simili hanno costi simili. Se no, guardare lì vicino non aiuta |
+| Obiettivo | Il costo più basso che si riesce a trovare nel tempo dato |
+| Tempo | Lo decidi tu: è il numero di prove. Una prova costa quattro distanze nella discesa e nella ricottura, n nel genetico, dove n sono le città. Fare la mossa, quando è accettata, costa n: il giro viene copiato. L’incrocio scritto qui costa n². Per sapere che una discesa è ferma le prove sono n × (n − 3)/2, cioè <Concept id="notazione-o">O</Concept>(n²): 170 con 20 città, 5885 con 110 |
+| Memoria | Per tutti la tabella delle distanze, n × n numeri: 400 con 20 città, 12.100 con 110. In più un giro solo, O(n), cioè 20 numeri. Il genetico ne tiene tanti quanti sono nella popolazione: 20 × 20 = 400 numeri. Il nostro codice conserva anche l’elenco delle mosse: 170, o 5885 |
+| Garanzie | La discesa si ferma in un minimo locale, e non sa se è il migliore. Ricottura e genetico, in un tempo dato, non garantiscono nemmeno quello |
+| Iperparametri | Le mosse. Per la ricottura le due temperature e il numero di prove. Per il genetico la popolazione, l’incrocio, la mutazione e quando fermarsi |
+
+<Fragment slot="for">
+
+- Basta saper calcolare un costo e fare un cambiamento piccolo. Il problema può essere quasi qualsiasi.
+- Una soluzione c’è sempre: puoi fermarti quando vuoi e tenere la migliore trovata fin lì.
+- Occupano poca memoria: la discesa e la ricottura tengono un giro solo, oltre alle distanze, non una tabella di milioni di caselle.
+
+</Fragment>
+<Fragment slot="against">
+
+- Non sai quanto manca al meglio. Noi lo sappiamo perché l’abbiamo calcolato con un altro metodo.
+- Cambiando sorteggio cambia il risultato: servono più sorteggi prima di dire che un metodo va bene.
+- Le regolazioni contano, e quelle buone per un problema possono andare male su un altro.
+
+</Fragment>
+<Fragment slot="fails">
+
+- La discesa si ferma presto: partendo dall’ordine alfabetico, 61 km sopra il giro più corto. Riparti da altri punti, oppure usa la ricottura.
+- Il raffreddamento è troppo rapido: con 500 prove il giro più corto esce 1 volta su 200. Dai più prove, o parti meno caldo.
+- La popolazione diventa tutta uguale: l’incrocio di due giri uguali dà lo stesso giro. Aumenta la mutazione o la popolazione.
+- Il costo dice solo sì o no: vicino a una soluzione sbagliata non si vede se ci si avvicina. Conta gli errori, come le coppie di regine, oppure trattalo come un <Concept id="problema-con-vincoli">problema con vincoli</Concept>.
+
+</Fragment>
+</Sheet>
+
+## In pratica
+
+<InPractice checked="2026-12-25">
+
+<Library name="A Method for Solving Traveling-Salesman Problems" url="https://doi.org/10.1287/opre.6.6.791" kind="founding" task="Migliorare un giro capovolgendone un pezzo. G. A. Croes, 1958.">
+
+Le mosse che accorciano si fanno finché ce ne sono. Poi l’articolo cerca un modo di arrivare al giro migliore di tutti. Partiva dai giri di Merrill Flood, che nel 1956 correggeva già [una coppia di tratti alla volta](https://www.math.uwaterloo.ca/tsp/methods/papers/lk_report.pdf).
+
+</Library>
+
+<Library name="Optimization by Simulated Annealing" url="https://doi.org/10.1126/science.220.4598.671" kind="founding" task="La ricottura simulata. Scott Kirkpatrick, C. D. Gelatt e M. P. Vecchi, 1983.">
+
+La usa per disporre i circuiti di un computer e per il commesso viaggiatore, fino a 6000 città. Vlado Černý arrivò alla stessa idea per conto suo, in un articolo del 1985.
+
+</Library>
+
+<Library name="Adaptation in Natural and Artificial Systems" url="https://doi.org/10.7551/mitpress/1090.001.0001" kind="founding" task="Il libro da cui nasce il campo degli algoritmi genetici. John Holland, 1975.">
+
+L’evoluzione al computer era già stata simulata, per esempio da Alex Fraser nel 1957, per studiare la genetica. Holland ne fa un modello matematico dell’adattamento, da usare anche in economia, nella teoria dei giochi e nell’intelligenza artificiale.
+
+</Library>
+
+<Library name="OR-Tools" url="https://developers.google.com/optimization/routing" kind="today" status="active" version="9.15" task="Giri di consegna, orari e altri problemi di scelta. Libera, di Google.">
+
+Per i giri usa la ricerca locale, con molte mosse diverse. [La guida](https://developers.google.com/optimization/routing/routing_options) consiglia in genere la ricerca guidata: quando si ferma, fa pagare di più alcuni tratti di quel giro, a cominciare dai più lunghi, e continua da lì.
+
+</Library>
+
+<Library name="pymoo" url="https://pymoo.org/" kind="today" status="active" version="0.6.2" task="Algoritmi genetici in Python, anche con più obiettivi insieme.">
+
+Ha già incroci e mutazioni per [gli ordinamenti](https://pymoo.org/customization/permutation.html), come i nostri giri.
+
+</Library>
+
+Ecco OR-Tools sulle venti città, con tre metodi e due secondi a testa.
+
+```python
+from math import asin, cos, radians, sin, sqrt
+from ortools.constraint_solver import pywrapcp, routing_enums_pb2 as options
+
+names = "Ancona Aosta Bari Bologna Cagliari Campobasso Catanzaro Firenze Genova L’Aquila Milano Napoli Palermo Perugia Potenza Roma Torino Trento Trieste Venezia".split()
+lat = [43.607, 45.738, 41.121, 44.494, 39.231, 41.559, 38.882, 43.779, 44.405, 42.351,
+       45.464, 40.852, 38.117, 43.112, 40.642, 41.892, 45.07, 46.068, 45.65, 45.437]
+lon = [13.51, 7.317, 16.87, 11.339, 9.119, 14.667, 16.601, 11.246, 8.944, 13.4,
+       9.19, 14.268, 13.364, 12.389, 15.808, 12.511, 7.687, 11.121, 13.777, 12.333]
+
+def km(a, b):
+    p, q = radians(lat[a]), radians(lat[b])
+    h = sin((q - p) / 2) ** 2 + cos(p) * cos(q) * sin(radians(lon[b] - lon[a]) / 2) ** 2
+    return round(2 * 6371 * asin(sqrt(h)))
+
+cities = pywrapcp.RoutingIndexManager(20, 1, 0)  # 20 cities, 1 traveller, from Ancona
+trip = pywrapcp.RoutingModel(cities)
+cost = trip.RegisterTransitCallback(lambda i, j: km(cities.IndexToNode(i), cities.IndexToNode(j)))
+trip.SetArcCostEvaluatorOfAllVehicles(cost)
+
+for name in ("GREEDY_DESCENT", "SIMULATED_ANNEALING", "GUIDED_LOCAL_SEARCH"):
+    search = pywrapcp.DefaultRoutingSearchParameters()
+    search.local_search_metaheuristic = getattr(options.LocalSearchMetaheuristic, name)
+    search.time_limit.seconds = 2
+    found = trip.SolveWithParameters(search)
+    print(name, found.ObjectiveValue())
+
+i, order = trip.Start(0), []
+while not trip.IsEnd(i):
+    order.append(names[cities.IndexToNode(i)])
+    i = found.Value(trip.NextVar(i))
+print(" ".join(order))
+```
+
+Il codice non gira in questa pagina. L’abbiamo eseguito il 25 dicembre 2026 con OR-Tools 9.15 e Python 3.13. La discesa si ferma da sola a 3535 km, dopo pochi millesimi di secondo. La ricottura arriva a 3520 e la ricerca guidata trova il giro da 3444. Abbiamo provato anche con otto secondi: i numeri sono gli stessi. Con un’altra versione della libreria possono cambiare.
+
+</InPractice>
+
+## Da dove viene, dove porta
+
+In <LessonTitle id="ricerca" /> si costruiva una strada un passo alla volta, tenendo aperte tutte le altre. Qui si parte da una soluzione già intera e la si cambia. Si dimentica tutto il resto, e con questo la garanzia.
+
+| Domanda | Ricerca su una mappa | Ricerca locale |
+| --- | --- | --- |
+| Che cosa si tiene | tutte le strade aperte | una soluzione, o una popolazione |
+| Che cosa conta | il percorso | solo il punto d’arrivo |
+| Quando si ferma | quando ha la strada migliore | quando scade il tempo, o intorno è tutto peggio |
+
+### Come si evolve il metodo
+
+La regola che accetta i peggioramenti è del 1953: Nicholas Metropolis e quattro colleghi la scrissero per simulare molecole. Trent’anni dopo è diventata la ricottura. L’idea di cambiare poco e misurare torna ogni volta che la pendenza non si può calcolare. Quando si può, di solito conviene la discesa del gradiente: è lei che addestra le reti neurali.
+
+La prossima lezione, <LessonTitle id="un-orario-in-tre-modi" />, mette alla prova sullo stesso problema le regole, i vincoli e un algoritmo genetico.

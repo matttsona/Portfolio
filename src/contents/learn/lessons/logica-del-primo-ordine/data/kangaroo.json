@@ -1,0 +1,19 @@
+{
+  "source": "https://www.gutenberg.org/ebooks/28696",
+  "where": "Lewis Carroll, Symbolic Logic, Part I (fourth edition, 1897), book VIII, chapter I, problem 60",
+  "licence": "Public domain",
+  "clauses": [
+    "¬House(x) ∨ Cat(x)",
+    "¬Moon(x) ∨ Pet(x)",
+    "¬Detested(x) ∨ Avoided(x)",
+    "¬Carnivore(x) ∨ Prowler(x)",
+    "¬Cat(x) ∨ Mouser(x)",
+    "¬Friendly(x) ∨ House(x)",
+    "¬Kangaroo(x) ∨ ¬Pet(x)",
+    "¬Mouser(x) ∨ Carnivore(x)",
+    "Friendly(x) ∨ Detested(x)",
+    "¬Prowler(x) ∨ Moon(x)"
+  ],
+  "denied": ["Kangaroo(k)", "¬Avoided(k)"],
+  "answer": "I always avoid a kangaroo."
+}
