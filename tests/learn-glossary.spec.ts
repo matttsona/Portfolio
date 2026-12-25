@@ -43,13 +43,13 @@ const scrollTop = (page: Page) => page.locator("[data-page-scroller]").evaluate(
 /** No passage is running any more. */
 const settled = (page: Page) => expect(page.locator(".passage")).toHaveCount(0);
 
-// --- The four ways ---------------------------------------------------------------------------------------
+// --- The five ways ---------------------------------------------------------------------------------------
 
-test("the four ways are on all three pages, in the same place and the same order, and say which one it is", async ({ page }) => {
+test("the five ways are on all three pages, in the same place and the same order, and say which one it is", async ({ page }) => {
   let place: unknown;
   for (const [url, current] of [[INDEX, "Elenco"], [GLOSSARY, "Glossario"], [FORMULAS, "Formule"]]) {
     await open(page, url);
-    expect(await ways(page).locator("a, button").allInnerTexts()).toEqual(["Elenco", "Mappa", "Glossario", "Formule"]);
+    expect(await ways(page).locator("a, button").allInnerTexts()).toEqual(["Elenco", "Percorso", "Mappa", "Glossario", "Formule"]);
     await expect(ways(page).locator("[aria-current], [aria-pressed='true']")).toHaveText([new RegExp(current)]);
     const box = await ways(page).boundingBox();
     expect(place ??= box).toEqual(box);
