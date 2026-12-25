@@ -45,7 +45,7 @@ Take a <Concept id="soglia">threshold</Concept> and five points at 2, 4, 5, 7 an
 The threshold slides from left to right, and below it a row is written for each new colouring. One way: the full points are always after the threshold. Two ways: they can be before it too.
 </Demo>
 
-One way gives 6 colourings out of 32: one for each gap between two points, plus the two ends. With n points they are n + 1. Two ways give 10, that is 2n.
+One way gives 6 colourings out of 32: one for each gap between two points, plus the two ends. With n points there are n + 1. Two ways give 10, that is 2n.
 
 This is the code of the demo. Change the points: the number of colourings depends on how many there are, not on where they stand.
 
@@ -115,7 +115,7 @@ If one of the points is inside the triangle of the other three, or on the segmen
 
 Otherwise the four points are the corners of a quadrilateral, and its diagonals cross. It is the case you tried by hand. Either way at least one colouring is missing.
 
-With p measures the same happens with p + 2 points. Look for p + 2 numbers, not all zero, that add up to 0 and that, used as weights, bring the sum of the points to 0 as well. That is p + 1 equations with p + 2 unknowns, so there is always a solution. Put the points with a positive weight in one group and those with a negative weight in the other: the two groups have the same weighted mean. That mean lies inside the figure of both, and no plane can part them. This is Radon’s theorem.
+With p measures the same happens with p + 2 points. Look for p + 2 numbers, not all zero, that add up to 0 and that, used as weights, bring the sum of the points to 0 as well. That is p + 1 equations with p + 2 unknowns, so there is always a solution. Put the points with a positive weight in one group and those with a negative weight in the other. Those with weight 0 go wherever you like. The two groups have the same weighted mean. That mean lies inside the figure of both, and no plane can part them. This is Radon’s theorem.
 
 With p + 1 points it can be done. Take the one with every measure at 0 and, for each measure, the one with 1 there and 0 elsewhere. Give each measure the weight +1 if its point is to be full, −1 if empty. The constant is +1/2 or −1/2, according to the colour of the first point.
 
@@ -191,13 +191,13 @@ With dimension d no group of more than d points is shattered. The groups of that
 
 </Deepen>
 
-Now the sum of the last lesson can be done again. With <Concept id="disuguaglianza-di-hoeffding">Hoeffding’s inequality</Concept> the promised distance between the error seen and the true error grew with the logarithm of the number of rules. In place of that number, which is now infinite, we put the colourings. Here we call the distance a price: it is what flexibility costs.
+Now the calculation of the last lesson can be done again. With <Concept id="disuguaglianza-di-hoeffding">Hoeffding’s inequality</Concept> the promised distance between the error seen and the true error grew with the square root of the logarithm of the number of rules. In place of that number, which is now infinite, we put the colourings. Here we call the distance a price: it is what flexibility costs.
 
 <Formula
   name="The price of flexibility"
   words="With probability at least 1 − δ, the error on new cases exceeds the error on the examples by at most this price, whichever rule you choose."
   legend={[
-    { symbol: "price", sign: "price", text: "how far apart the two errors can be, from 0 to 1" },
+    { symbol: "price", sign: "price", text: "how far apart the two errors can be: 0.45 means 45 percentage points, above 1 it promises nothing" },
     { symbol: "n", sign: "n", text: "how many examples" },
     { symbol: "m", sign: "m(2n)", text: "the colourings of 2n points, at most" },
     { symbol: "risk", sign: "δ", text: "the risk that the promise fails; delta" },
@@ -207,6 +207,8 @@ Now the sum of the last lesson can be done again. With <Concept id="disuguaglian
 </Formula>
 
 Why 2n and not n? The true error is about infinitely many cases. The proof replaces it with the error on a second, imaginary group of n examples. The points in play become 2n, and only their colourings count.
+
+Usually m(2n) is not known. In its place we put the sum of Sauer’s lemma, which is never smaller: that is what the code does.
 
 <CodePanel
   demo="limite" title="Your numbers" source={model} region="inputs"
@@ -239,11 +241,11 @@ So what is the formula for? For giving the direction. To get down to 10 you need
 
 ## The price of flexibility
 
-In <LessonTitle id="valutare-un-modello" /> a model divided the weight of the penguins into m equal intervals. In each interval it answered with the more common sex. How flexible is it?
+In <LessonTitle id="valutare-un-modello" /> a model divided the weight of the penguins into equal intervals. There their number was called m. Here we call it b, because m(n) already stands for the colourings. In each interval it answered with the more common sex. How flexible is it?
 
-Put one point in each interval: each takes whatever answer it likes, and the m points are shattered. With one point more, two fall in the same interval and are bound to have the same answer. The dimension is m.
+Put one point in each interval: each takes whatever answer it likes, and the b points are shattered. With one point more, two fall in the same interval and are bound to have the same answer. The dimension is b.
 
-Here the rules are finite in number, 2 × 2 × … × 2, that is 2ᵐ. So the price of the last lesson holds, and it is lower: the square root of (m · ln 2 + ln (2/δ)) / (2n). We add it to the error seen, with δ = 5%.
+Here the rules are finite in number, 2 × 2 × … × 2, that is 2ᵇ. So the price of the last lesson holds, and it is lower: the square root of (b · ln 2 + ln (2/δ)) / (2n). We add it to the error seen, with δ = 5%.
 
 <Demo id="prezzo" title="Error seen plus price" manual>
 Each column is a number of intervals. The dense part is the error on the penguins seen, the sparse part is the price. Together they are what can be promised for new penguins.
@@ -254,10 +256,10 @@ More intervals bring the error seen down and the price up. In between there is a
 <Exercise id="lowest" kind="goal" demo="prezzo" goal="lowest">
 Let the model learn from all 333 penguins. How many intervals give the lowest total?
 
-  <p slot="explain">16: error seen 21.3%, price 14.9 points, 36.2 in all. It is the same number that <Concept id="validazione-incrociata">cross-validation</Concept> chose, here without setting anyone aside.</p>
+  <p slot="explain">16: error seen 21.3%, price 14.9 points, 36.2 in all. <Concept id="validazione-incrociata">Cross-validation</Concept> had chosen 16 too, but on 266 penguins: the other 67 were set aside for the final test. On those 266 this sum chooses 16 as well, with 37.0 against 38.0 for 8 intervals.</p>
 </Exercise>
 
-Choosing in this way is called structural risk minimisation. The theory stays cautious. With 200 penguins it stops at 8 intervals, while validation chose 16. And with all 333 it promises at most 36 errors out of 100, when cross-validation measured 20.
+Choosing in this way is called structural risk minimisation. The theory stays cautious. With 200 penguins it stops at 8 intervals, while validation chose 16. And with all 333 it promises at most 36 errors out of 100, or 37 with the correction below. Cross-validation measured 20, on 266 penguins.
 
 There is also a detail not to skip. The promise holds for a number of intervals decided beforehand. To make it hold for all eight together, the risk is divided by 8. With 333 penguins and 16 intervals the price goes up by 1 point, and the choice stays the same.
 
@@ -279,11 +281,11 @@ Find the two cases in which the model does not make a single error on the pengui
   <p slot="explain">It is the neighbour, with either set of labels. On the new ones, though, it is wrong 18 times out of 100 with the real sex and 53 with the coin. No errors on the data seen, for a model that can learn anything at all, prove nothing.</p>
 </Exercise>
 
-With the coin, the line never gets below 36 errors: it is too rigid to remember a hundred tosses. That is why its 18 errors with the real sex mean something. A rigid model that is seldom wrong has found a regularity.
+On the 100 penguins seen, the line with the coin never gets below 36 errors: it is too rigid to remember a hundred tosses. That is why its 18 errors with the real sex, again on those 100, mean something. Indeed, on the new ones it is wrong 23 times out of 100, against 47 with the coin. A rigid model that is seldom wrong has found a regularity.
 
 But look at the neighbour. Its dimension is infinite with the real sex and with the coin, yet one time it learns and the other it does not. The difference is in the data, and the dimension does not look at the data.
 
-It is the same for neural networks. Their dimension grows at least in proportion to the weights. When the weights are many more than the examples, the price goes over 100. Why networks so flexible work well on new cases is still an open question.
+It is the same for neural networks. Their dimension can grow a great deal with the weights: there are networks where it grows more than in proportion ([Bartlett and others, 2019](https://jmlr.org/papers/v20/17-612.html)). When it is much larger than the number of examples, the price goes over 100. Why networks so flexible work well on new cases is still an open question.
 
 ## Exercises
 
@@ -314,7 +316,7 @@ One model has 3 parameters, another has 300. Which has the larger VC dimension?
 | --- | --- |
 | Assumptions | Two possible answers, and <Concept id="dati-iid">independent examples from the same source</Concept> |
 | Objective | Counting the colourings, to limit the distance between the error seen and the true one |
-| Time | Trying whether n points are shattered: 2ⁿ colourings, <Concept id="notazione-o">O(2<sup>points</sup>)</Concept> trials. With 20 points they are 1,048,576. Finding the line with the fewest errors, by trying every pair of points: O(examples³). With the 100 penguins it is almost 2 million checks |
+| Time | Trying whether n points are shattered: 2ⁿ colourings, <Concept id="notazione-o">O(2<sup>points</sup>)</Concept> trials. With 20 points that is 1,048,576. Finding the line with the fewest errors, by trying every pair of points: O(examples³). With the 100 penguins it is almost 2 million checks |
 | Memory | The list of colourings: O(colourings × points). For the line, on 100 points, it is 9902 rows of 100 digits |
 | Guarantees | It holds for any source of data and any rule chosen, except with probability δ |
 | Hyperparameters | None. The risk δ is for you to decide |
@@ -366,13 +368,13 @@ The figures quoted here are in table 1, with no altered images and no penalty on
 
 <Library name="scikit-learn" url="https://scikit-learn.org/stable/modules/learning_curve.html" kind="today" status="active" version="1.10" task="Measuring what the theory puts a limit on.">
 
-`validation_curve` changes the flexibility, `learning_curve` changes the number of examples. Both draw the error seen beside the validation error.
+`validation_curve` changes the flexibility, `learning_curve` changes the number of examples. Both return the scores on the data seen and on the validation data. To draw them there are `ValidationCurveDisplay` and `LearningCurveDisplay`.
 
 </Library>
 
 <Library name="NetworKit" url="https://networkit.github.io/dev-docs/python_api/centrality.html" kind="today" status="active" version="11.3" task="Networks of millions of nodes. Here the VC dimension does a real job.">
 
-`ApproxBetweenness` estimates how many shortest paths go through each node by looking at only a sample of them. How large it must be is set by a bound built on the VC dimension, by <a href="https://doi.org/10.1145/2556195.2556224">Riondato and Kornaropoulos (2014)</a>.
+`ApproxBetweenness` estimates what share of the shortest paths goes through each node, by looking at only a sample of them. How large the sample must be is set by a bound built on the VC dimension, by <a href="https://doi.org/10.1145/2556195.2556224">Riondato and Kornaropoulos (2014)</a>.
 
 </Library>
 
@@ -407,9 +409,9 @@ The code does not run on this page. We ran it on 24 December 2026 with SciPy 1.1
 
 Take n points, never three in a row, and remove one of them, P. Every colouring of the other n − 1 is completed with P full, with P empty, or in both ways.
 
-Both ways work when some line through P gives that colouring to the others: just move it a hair to one side or the other. Turn a line around P through a full circle. It meets each of the other points twice, and each time the colouring changes: they are 2(n − 1) different colourings.
+Both ways work when some line through P gives that colouring to the others: just move it a hair to one side or the other. Turn a line around P through a full circle. It meets each of the other points twice, and each time the colouring changes: that makes 2(n − 1) different colourings.
 
-So one point more adds 2(n − 1) colourings. We start from 2 with a single point, and arrive at 2 + 2(1 + 2 + … + (n − 1)) = n² − n + 2. In 1965 Cover did the sum for any number of measures.
+So one point more adds 2(n − 1) colourings. We start from 2 with a single point, and arrive at 2 + 2(1 + 2 + … + (n − 1)) = n² − n + 2. In 1965 Cover worked it out for any number of measures.
 
 </Deepen>
 
@@ -417,7 +419,7 @@ So one point more adds 2(n − 1) colourings. We start from 2 with a single poin
 
 ## Where it comes from, where it leads
 
-In <LessonTitle id="imparare-dagli-esempi" /> the rules were a finite list. Now they can be infinite, as long as the colourings grow slowly. The sum of error seen and price is the same U-shaped curve as in <LessonTitle id="bias-e-varianza" />, looked at from another side: there it was measured on many samples, here it is promised in advance.
+In <LessonTitle id="imparare-dagli-esempi" /> the rules were a finite list. Now they can be infinite, as long as the colourings grow slowly. The sum of error seen and price has the same U shape as the curve in <LessonTitle id="bias-e-varianza" />, looked at from another side: there it was measured on many samples, here it is promised in advance.
 
 | Question | Where it is answered |
 | --- | --- |

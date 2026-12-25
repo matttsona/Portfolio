@@ -115,7 +115,7 @@ Se uno dei punti sta dentro il triangolo degli altri tre, o sul segmento fra due
 
 Altrimenti i quattro punti sono i vertici di un quadrilatero, e le sue diagonali si incrociano. È il caso che hai provato a mano. In tutti e due i casi manca almeno una colorazione.
 
-Con p misure lo stesso succede con p + 2 punti. Cerca p + 2 numeri, non tutti zero, che sommati facciano 0, e che usati come pesi portino a 0 anche la somma dei punti. Sono p + 1 equazioni con p + 2 incognite, quindi una soluzione c’è sempre. Metti in un gruppo i punti con peso positivo e nell’altro quelli con peso negativo: i due gruppi hanno la stessa media pesata. Quella media sta dentro la figura di entrambi, e nessun piano può dividerli. È il teorema di Radon.
+Con p misure lo stesso succede con p + 2 punti. Cerca p + 2 numeri, non tutti zero, che sommati facciano 0, e che usati come pesi portino a 0 anche la somma dei punti. Sono p + 1 equazioni con p + 2 incognite, quindi una soluzione c’è sempre. Metti in un gruppo i punti con peso positivo e nell’altro quelli con peso negativo. Quelli con peso 0 vanno dove vuoi. I due gruppi hanno la stessa media pesata. Quella media sta dentro la figura di entrambi, e nessun piano può dividerli. È il teorema di Radon.
 
 Con p + 1 punti invece ci si riesce. Prendi quello con tutte le misure a 0 e, per ogni misura, quello che ha 1 lì e 0 altrove. Dai a ogni misura peso +1 se il suo punto dev’essere pieno, −1 se vuoto. La costante vale +1/2 o −1/2, secondo il colore del primo.
 
@@ -191,13 +191,13 @@ Con dimensione d nessun gruppo di più di d punti è frantumato. I gruppi più p
 
 </Deepen>
 
-Adesso il conto della lezione scorsa si può rifare. Con la <Concept id="disuguaglianza-di-hoeffding">disuguaglianza di Hoeffding</Concept> la distanza promessa fra errore visto ed errore vero cresceva con il logaritmo del numero di regole. Al posto di quel numero, che ora è infinito, si mettono le colorazioni. La distanza qui la chiamiamo prezzo: è quanto costa la flessibilità.
+Adesso il conto della lezione scorsa si può rifare. Con la <Concept id="disuguaglianza-di-hoeffding">disuguaglianza di Hoeffding</Concept> la distanza promessa fra errore visto ed errore vero cresceva con la radice quadrata del logaritmo del numero di regole. Al posto di quel numero, che ora è infinito, si mettono le colorazioni. La distanza qui la chiamiamo prezzo: è quanto costa la flessibilità.
 
 <Formula
   name="Il prezzo della flessibilità"
   words="Con probabilità almeno 1 − δ, l’errore sui casi nuovi supera quello sugli esempi al massimo di questo prezzo, qualunque regola tu scelga."
   legend={[
-    { symbol: "price", sign: "prezzo", text: "di quanto i due errori possono essere lontani, da 0 a 1" },
+    { symbol: "price", sign: "prezzo", text: "di quanto i due errori possono essere lontani: 0,45 vuol dire 45 punti percentuali, sopra 1 non promette niente" },
     { symbol: "n", sign: "n", text: "quanti esempi" },
     { symbol: "m", sign: "m(2n)", text: "le colorazioni di 2n punti, al massimo" },
     { symbol: "risk", sign: "δ", text: "il rischio che la promessa non valga; delta" },
@@ -207,6 +207,8 @@ Adesso il conto della lezione scorsa si può rifare. Con la <Concept id="disugua
 </Formula>
 
 Perché 2n e non n? L’errore vero riguarda infiniti casi. La dimostrazione lo sostituisce con l’errore su un secondo gruppo di n esempi, immaginario. I punti in gioco diventano 2n, e contano solo le loro colorazioni.
+
+Di solito m(2n) non si conosce. Al suo posto si mette la somma del lemma di Sauer, che non è mai più piccola: è quello che fa il codice.
 
 <CodePanel
   demo="limite" title="I tuoi numeri" source={model} region="inputs"
@@ -239,11 +241,11 @@ A che cosa serve allora la formula? A dire la direzione. Per scendere a 10 servo
 
 ## Il prezzo della flessibilità
 
-In <LessonTitle id="valutare-un-modello" /> un modello divideva il peso dei pinguini in m intervalli uguali. In ogni intervallo rispondeva con il sesso più comune. Quanto è flessibile?
+In <LessonTitle id="valutare-un-modello" /> un modello divideva il peso dei pinguini in intervalli uguali. Lì il loro numero si chiamava m. Qui lo chiamiamo b, perché m(n) sono già le colorazioni. In ogni intervallo rispondeva con il sesso più comune. Quanto è flessibile?
 
-Metti un punto in ogni intervallo: ognuno prende la risposta che vuole, e gli m punti sono frantumati. Con un punto in più, due cadono nello stesso intervallo e hanno per forza la stessa risposta. La dimensione è m.
+Metti un punto in ogni intervallo: ognuno prende la risposta che vuole, e i b punti sono frantumati. Con un punto in più, due cadono nello stesso intervallo e hanno per forza la stessa risposta. La dimensione è b.
 
-Qui le regole sono in numero finito, 2 × 2 × … × 2, cioè 2ᵐ. Vale quindi il prezzo della lezione scorsa, che è più basso: la radice quadrata di (m · ln 2 + ln (2/δ)) / (2n). Lo sommiamo all’errore visto, con δ = 5%.
+Qui le regole sono in numero finito, 2 × 2 × … × 2, cioè 2ᵇ. Vale quindi il prezzo della lezione scorsa, che è più basso: la radice quadrata di (b · ln 2 + ln (2/δ)) / (2n). Lo sommiamo all’errore visto, con δ = 5%.
 
 <Demo id="prezzo" title="Errore visto più prezzo" manual>
 Ogni colonna è un numero di intervalli. La parte fitta è l’errore sui pinguini visti, quella rada è il prezzo. La loro somma è quanto si può promettere sui pinguini nuovi.
@@ -254,10 +256,10 @@ Più intervalli abbassano l’errore visto e alzano il prezzo. In mezzo c’è u
 <Exercise id="lowest" kind="goal" demo="prezzo" goal="lowest">
 Fai imparare il modello da tutti i 333 pinguini. Quanti intervalli danno la somma più bassa?
 
-  <p slot="explain">16: errore visto 21,3%, prezzo 14,9 punti, in tutto 36,2. È lo stesso numero scelto dalla <Concept id="validazione-incrociata">validazione incrociata</Concept>, qui senza mettere da parte nessuno.</p>
+  <p slot="explain">16: errore visto 21,3%, prezzo 14,9 punti, in tutto 36,2. Anche la <Concept id="validazione-incrociata">validazione incrociata</Concept> aveva scelto 16, ma su 266 pinguini: gli altri 67 erano da parte per la prova finale. Su quei 266 anche questa somma sceglie 16, con 37,0 contro i 38,0 di 8 intervalli.</p>
 </Exercise>
 
-Scegliere così si chiama minimizzare il rischio strutturale. La teoria resta prudente. Con 200 pinguini si ferma a 8 intervalli, mentre la validazione ne sceglieva 16. E con tutti e 333 promette al massimo 36 errori su 100, quando la validazione incrociata ne misurava 20.
+Scegliere così si chiama minimizzare il rischio strutturale. La teoria resta prudente. Con 200 pinguini si ferma a 8 intervalli, mentre la validazione ne sceglieva 16. E con tutti e 333 promette al massimo 36 errori su 100, 37 con la correzione qui sotto. La validazione incrociata ne misurava 20, su 266 pinguini.
 
 C’è anche un dettaglio da non saltare. La promessa vale per un numero di intervalli deciso prima. Per farla valere per tutti e otto insieme si divide il rischio per 8. Con 333 pinguini e 16 intervalli il prezzo sale di 1 punto, e la scelta resta la stessa.
 
@@ -279,11 +281,11 @@ Trova i due casi in cui il modello non fa nemmeno un errore sui pinguini visti.
   <p slot="explain">È il vicino, con tutte e due le etichette. Sui nuovi però sbaglia 18 volte su 100 con il sesso vero e 53 con la moneta. Zero errori sui dati visti, per un modello che può imparare qualunque cosa, non sono una prova.</p>
 </Exercise>
 
-La retta con la moneta non scende sotto 36 errori: è troppo rigida per ricordare cento lanci. Per questo i suoi 18 errori con il sesso vero vogliono dire qualcosa. Un modello rigido che sbaglia poco ha trovato una regolarità.
+Sui 100 pinguini visti, la retta con la moneta non scende sotto 36 errori: è troppo rigida per ricordare cento lanci. Per questo i suoi 18 errori con il sesso vero, sempre su quei 100, vogliono dire qualcosa. Sui nuovi infatti sbaglia 23 volte su 100, contro le 47 con la moneta. Un modello rigido che sbaglia poco ha trovato una regolarità.
 
 Guarda però il vicino. La sua dimensione è infinita con il sesso vero e con la moneta, ma una volta impara e l’altra no. La differenza sta nei dati, e la dimensione i dati non li guarda.
 
-Per le reti neurali è lo stesso. La loro dimensione cresce almeno in proporzione ai pesi. Quando i pesi sono molti più degli esempi, il prezzo passa 100. Perché reti così flessibili funzionino bene sui casi nuovi è una domanda ancora aperta.
+Per le reti neurali è lo stesso. Con i pesi la dimensione può crescere molto: ci sono reti in cui cresce più che in proporzione ([Bartlett e altri, 2019](https://jmlr.org/papers/v20/17-612.html)). Quando è molto più grande del numero degli esempi, il prezzo passa 100. Perché reti così flessibili funzionino bene sui casi nuovi è una domanda ancora aperta.
 
 ## Esercizi
 
@@ -366,13 +368,13 @@ I numeri citati qui sono nella tabella 1, senza immagini ritoccate e senza penal
 
 <Library name="scikit-learn" url="https://scikit-learn.org/stable/modules/learning_curve.html" kind="today" status="active" version="1.10" task="Misurare quello che la teoria limita.">
 
-`validation_curve` cambia la flessibilità, `learning_curve` cambia il numero di esempi. Tutte e due disegnano l’errore visto accanto a quello di validazione.
+`validation_curve` cambia la flessibilità, `learning_curve` cambia il numero di esempi. Tutte e due restituiscono i punteggi sui dati visti e su quelli di validazione. Per disegnarli ci sono `ValidationCurveDisplay` e `LearningCurveDisplay`.
 
 </Library>
 
 <Library name="NetworKit" url="https://networkit.github.io/dev-docs/python_api/centrality.html" kind="today" status="active" version="11.3" task="Reti di milioni di nodi. Qui la dimensione VC lavora davvero.">
 
-`ApproxBetweenness` stima da quanti percorsi più brevi passa ogni nodo guardandone solo un campione. Quanto grande dev’essere lo decide un limite costruito sulla dimensione VC, di <a href="https://doi.org/10.1145/2556195.2556224">Riondato e Kornaropoulos (2014)</a>.
+`ApproxBetweenness` stima quale quota dei percorsi più brevi passa da ogni nodo, guardandone solo un campione. Quanto grande dev’essere il campione lo decide un limite costruito sulla dimensione VC, di <a href="https://doi.org/10.1145/2556195.2556224">Riondato e Kornaropoulos (2014)</a>.
 
 </Library>
 
@@ -417,7 +419,7 @@ Quindi un punto in più aggiunge 2(n − 1) colorazioni. Si parte da 2 con un pu
 
 ## Da dove viene, dove porta
 
-In <LessonTitle id="imparare-dagli-esempi" /> le regole erano un elenco finito. Adesso possono essere infinite, purché le colorazioni crescano piano. La somma di errore visto e prezzo è la stessa curva a conca di <LessonTitle id="bias-e-varianza" />, guardata da un’altra parte: lì si misurava su tanti campioni, qui si promette in anticipo.
+In <LessonTitle id="imparare-dagli-esempi" /> le regole erano un elenco finito. Adesso possono essere infinite, purché le colorazioni crescano piano. La somma di errore visto e prezzo ha la stessa forma a conca della curva di <LessonTitle id="bias-e-varianza" />, guardata da un’altra parte: lì si misurava su tanti campioni, qui si promette in anticipo.
 
 | Domanda | Dove si risponde |
 | --- | --- |

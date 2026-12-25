@@ -202,10 +202,15 @@ test("in the texts: the penguins and their intervals", () => {
   close(100 * (shared.price - low.price), 1, 0.05);
   const cross = KNOB.map((m) => crossError(rest, m, 5, SEED)), picked = lowest(KNOB, cross), measured = 100 * Math.min(...cross);
   assert.deepEqual([picked, lowest(KNOB, VALIDATED)], [16, 16]);
+  // (The 266 that cross-validation had: the other 67 were for the test.)
+  const some = KNOB.map((m) => errorShare(rest, learn(rest, m)) + priceOf(m, rest.length)), [eight, sixteen] = [8, 16].map((m) => 100 * some[KNOB.indexOf(m)]);
+  assert.deepEqual([rest.length, lowest(KNOB, some)], [266, 16]);
   said((n) => [`È a ${chosen(25)} intervalli con 25 pinguini, a ${chosen(100)} con 100`, `${low.m}: errore visto ${n(100 * low.seen, 1)}%, prezzo ${n(100 * low.price, 1)} punti, in tutto ${n(100 * low.sum, 1)}`,
-    `Con 200 pinguini si ferma a ${chosen(200)} intervalli, mentre la validazione ne sceglieva ${picked}. E con tutti e 333 promette al massimo ${n(100 * low.sum)} errori su 100, quando la validazione incrociata ne misurava ${n(measured)}`, "il prezzo sale di 1 punto"],
+    `aveva scelto ${picked}, ma su ${rest.length} pinguini: gli altri ${333 - rest.length} `, `anche questa somma sceglie 16, con ${n(sixteen, 1)} contro i ${n(eight, 1)} di 8`,
+    `Con 200 pinguini si ferma a ${chosen(200)} intervalli, mentre la validazione ne sceglieva ${picked}. E con tutti e 333 promette al massimo ${n(100 * low.sum)} errori su 100, ${n(100 * shared.sum)} con la correzione qui sotto. La validazione incrociata ne misurava ${n(measured)}, su ${rest.length} pinguini`, "il prezzo sale di 1 punto"],
   (n) => [`It is at ${chosen(25)} intervals with 25 penguins, at ${chosen(100)} with 100`, `${low.m}: error seen ${n(100 * low.seen, 1)}%, price ${n(100 * low.price, 1)} points, ${n(100 * low.sum, 1)} in all`,
-    `With 200 penguins it stops at ${chosen(200)} intervals, while validation chose ${picked}. And with all 333 it promises at most ${n(100 * low.sum)} errors out of 100, when cross-validation measured ${n(measured)}`, "the price goes up by 1 point"]);
+    `had chosen ${picked} too, but on ${rest.length} penguins: the other ${333 - rest.length} `, `this sum chooses 16 as well, with ${n(sixteen, 1)} against ${n(eight, 1)} for 8`,
+    `With 200 penguins it stops at ${chosen(200)} intervals, while validation chose ${picked}. And with all 333 it promises at most ${n(100 * low.sum)} errors out of 100, or ${n(100 * shared.sum)} with the correction below. Cross-validation measured ${n(measured)}, on ${rest.length} penguins`, "the price goes up by 1 point"]);
 });
 
 test("in the texts: the experiment, the costs and the code in Python", () => {
@@ -216,8 +221,8 @@ test("in the texts: the experiment, the costs and the code in Python", () => {
   const rows = 100 ** 2 - 100 + 2, checks = choose(100, 2) * 4 * 100;
   assert.equal(cover(100, 2), rows);
   assert.ok(checks < 2e6 && checks > 1.9e6);
-  said((n) => [`sbaglia ${of(sex.fresh)} volte su 100 con il sesso vero e ${of(coin.fresh)} con la moneta`, `non scende sotto ${blind.seen} errori`, `i suoi ${line.seen} errori con il sesso vero`, `Con 20 punti sono 1.048.576`, `sono ${n(rows)} righe da 100 cifre`, "quasi 2 milioni di controlli"],
-    (n) => [`it is wrong ${of(sex.fresh)} times out of 100 with the real sex and ${of(coin.fresh)} with the coin`, `never gets below ${blind.seen} errors`, `its ${line.seen} errors with the real sex`, `With 20 points they are 1,048,576`, `it is ${n(rows)} rows of 100 digits`, "almost 2 million checks"]);
+  said((n) => [`sbaglia ${of(sex.fresh)} volte su 100 con il sesso vero e ${of(coin.fresh)} con la moneta`, `non scende sotto ${blind.seen} errori`, `i suoi ${line.seen} errori con il sesso vero`, `Sui nuovi infatti sbaglia ${of(line.fresh)} volte su 100, contro le ${of(blind.fresh)} con la moneta`, `Con 20 punti sono 1.048.576`, `sono ${n(rows)} righe da 100 cifre`, "quasi 2 milioni di controlli"],
+    (n) => [`it is wrong ${of(sex.fresh)} times out of 100 with the real sex and ${of(coin.fresh)} with the coin`, `never gets below ${blind.seen} errors`, `its ${line.seen} errors with the real sex`, `on the new ones it is wrong ${of(line.fresh)} times out of 100, against ${of(blind.fresh)} with the coin`, `With 20 points that is 1,048,576`, `it is ${n(rows)} rows of 100 digits`, "almost 2 million checks"]);
   const code = [[3, 2], [4, 2], [10, 2], [4, 3], [5, 3]].map(([n, measures]) => `# ${n} points, ${measures} measures: ${cover(n, measures)} of ${2 ** n}`);
   said(() => code, () => code);
   assert.equal(2 ** 20, 1_048_576);

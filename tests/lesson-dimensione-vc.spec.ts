@@ -74,7 +74,7 @@ test("counting goes forward and back, one way and two ways", async ({ page }) =>
 test("a line by hand: all 8 colourings of three points, and never two of the 16 of four", async ({ page }) => {
   test.slow();
   const demo = await ready(page, "a-mano");
-  await expect(say(demo)).toHaveText("Adesso: pieno C, vuoti A e B. Colorazioni trovate: 1 su 8.");
+  await expect(say(demo)).toHaveText("Adesso: pieno C, vuoti A e B. Combinazioni trovate: 1 su 8.");
   await goal(page, "all", async () => {
     // (Three directions, the line in the middle and beyond the points, and the full side one way and the other.)
     for (const side of ["there", "here"]) {
@@ -84,7 +84,7 @@ test("a line by hand: all 8 colourings of three points, and never two of the 16 
         await slide(demo, 1, shift);
       }
     }
-    await expect(say(demo)).toContainText("Colorazioni trovate: 8 su 8. Ci sono tutte.");
+    await expect(say(demo)).toContainText("Combinazioni trovate: 8 su 8. Ci sono tutte.");
   });
   await pick(demo, "4");
   for (const side of ["there", "here"]) {
@@ -94,7 +94,7 @@ test("a line by hand: all 8 colourings of three points, and never two of the 16 
       await slide(demo, 1, shift);
     }
   }
-  await expect(say(demo)).toContainText("Colorazioni trovate: 14 su 16. Le due che mancano hanno i pieni su una diagonale e i vuoti sull’altra.");
+  await expect(say(demo)).toContainText("Combinazioni trovate: 14 su 16. Le due che mancano hanno i pieni su una diagonale e i vuoti sull’altra.");
 });
 
 test("shattering: kinds of model, layouts, a dragged point and a picked colouring", async ({ page }) => {
@@ -102,7 +102,7 @@ test("shattering: kinds of model, layouts, a dragged point and a picked colourin
   const demo = await ready(page, "frantuma");
   await expect(say(demo)).toContainText("Riescono tutte le 8 colorazioni: questi punti sono frantumati.");
   await slide(demo, 0, 4);
-  await expect(say(demo)).toHaveText("Riescono 14 colorazioni su 16. Nel disegno: pieno D, vuoti A, B e C. Non si può fare: la figura tratteggiata di un gruppo tocca l’altro gruppo.");
+  await expect(say(demo)).toHaveText("Riescono 14 colorazioni su 16. Nel disegno: pieno D, vuoti A, B e C. Non si può fare: le figure tratteggiate dei due gruppi si toccano.");
   // (D is in the middle of the drawing: up from there, it is no longer inside the triangle.)
   const box = (await demo.locator("canvas").boundingBox())!, x = box.x + box.width / 2, y = box.y + box.height / 2;
   await page.mouse.move(x, y);

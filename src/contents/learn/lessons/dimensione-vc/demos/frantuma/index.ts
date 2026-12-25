@@ -36,7 +36,7 @@ export default defineDemo({
       all: "Riescono tutte le {all} colorazioni: questi punti sono frantumati.", some: "Riescono {done} colorazioni su {all}.",
       can: "Nel disegno: {colouring}. Si può fare.", cannot: "Nel disegno: {colouring}. Non si può fare: {why}.",
       noThreshold: "c’è un vuoto a destra di un pieno", noEither: "da sinistra a destra il colore cambia più di una volta", noInterval: "c’è un vuoto fra due pieni",
-      noLine: "la figura tratteggiata di un gruppo tocca l’altro gruppo", noRectangle: "il rettangolo più piccolo attorno ai pieni prende anche un vuoto",
+      noLine: "le figure tratteggiate dei due gruppi si toccano", noRectangle: "il rettangolo più piccolo attorno ai pieni prende anche un vuoto",
     },
     en: {
       kind: "Kind of model", threshold: "threshold", either: "two ways", interval: "interval", line: "line", rectangle: "rectangle",
@@ -44,7 +44,7 @@ export default defineDemo({
       all: "All {all} colourings can be done: these points are shattered.", some: "{done} colourings out of {all} can be done.",
       can: "In the drawing: {colouring}. It can be done.", cannot: "In the drawing: {colouring}. It cannot be done: {why}.",
       noThreshold: "there is an empty point to the right of a full one", noEither: "from left to right the colour changes more than once", noInterval: "there is an empty point between two full ones",
-      noLine: "the dashed figure of one group touches the other group", noRectangle: "the smallest rectangle around the full points takes an empty one too",
+      noLine: "the dashed figures of the two groups meet", noRectangle: "the smallest rectangle around the full points takes an empty one too",
     },
   },
   mount(root, context) {

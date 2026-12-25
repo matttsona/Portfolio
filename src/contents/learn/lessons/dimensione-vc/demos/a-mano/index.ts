@@ -42,11 +42,11 @@ export default defineDemo({
   text: {
     it: {
       points: "Punti", side: "Lato pieno", here: "uno", there: "l’altro", angle: "Direzione della retta", shift: "Posizione della retta",
-      say: "Adesso: {colouring}. Colorazioni trovate: {found} su {all}.", all: "Ci sono tutte.", crossed: "Le due che mancano hanno i pieni su una diagonale e i vuoti sull’altra.",
+      say: "Adesso: {colouring}. Combinazioni trovate: {found} su {all}.", all: "Ci sono tutte.", crossed: "Le due che mancano hanno i pieni su una diagonale e i vuoti sull’altra.",
     },
     en: {
       points: "Points", side: "Full side", here: "one", there: "other", angle: "Direction of the line", shift: "Position of the line",
-      say: "Now: {colouring}. Colourings found: {found} of {all}.", all: "That is all of them.", crossed: "The two missing have the full points on one diagonal and the empty ones on the other.",
+      say: "Now: {colouring}. Combinations found: {found} of {all}.", all: "That is all of them.", crossed: "The two missing have the full points on one diagonal and the empty ones on the other.",
     },
   },
   mount(root, context) {
