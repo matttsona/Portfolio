@@ -28,6 +28,7 @@ Più campane sommate, ognuna con il suo peso, sono una <Term id="mistura-di-gaus
 ## La formula
 
 <Formula
+  name="Altezza della gaussiana"
   words="L’altezza della campana in x è e elevato a meno la metà del quadrato della distanza dalla media, misurata in larghezze. Il tutto diviso per la larghezza e per la radice di due pi greco."
   legend={[
     { symbol: "h", sign: "h", text: "quanto è alta la campana sulla misura x" },
@@ -147,6 +148,7 @@ Torniamo ai 342 pinguini, con pinna e becco sulla <Concept id="scala-comune">sca
 Una campana in più porta però sei numeri in più da scegliere: due per la cima, due per le larghezze, uno per l’inclinazione, uno per il peso. Il <Term id="bic">BIC</Term>, del 1978, li fa pagare.
 
 <Formula
+  name="Criterio di informazione bayesiano (BIC)"
   words="Il BIC è quanti numeri si scelgono, per il logaritmo di quanti sono i punti, meno due volte la somma dei logaritmi delle altezze."
   legend={[
     { symbol: "p", sign: "p", text: "quanti numeri si scelgono. Con tre campane 17: tre volte 6, meno 1 perché i pesi insieme fanno 1" },
@@ -252,16 +254,42 @@ Arriva un pinguino con una pinna di 150 mm, molto più corta di tutte le altre. 
   <p slot="explain">Le percentuali dicono a quale campana somiglia di più, non se somiglia a qualcuna. Per accorgersi che è strano si guarda l’altezza totale della curva: lì è quasi zero.</p>
 </Exercise>
 
-## Scheda tecnica
+## Costi e limiti
+
+<Sheet>
 
 | Voce | Misture di gaussiane |
 | --- | --- |
 | Ipotesi | Ogni gruppo è una gaussiana, con la sua media, le sue larghezze e la sua inclinazione. I punti sono indipendenti |
-| Obiettivo | Rendere più grande possibile la verosimiglianza |
-| Costo | A ogni giro punti × campane × quadrato del numero di misure, più i giri e le partenze |
-| Garanzie | La verosimiglianza non scende mai. Può però fermarsi su una cima bassa: servono più partenze |
-| Iperparametri | Il numero di campane, quanta libertà dare alle forme, la larghezza minima |
-| Quando fallisce | Gruppi non a campana, molte misure e pochi punti, campane che si chiudono su un punto solo, partenze sfortunate |
+| Obiettivo | La verosimiglianza più alta: le campane con cui è più facile vedere proprio quei punti |
+| Tempo | A ogni giro ogni punto incontra ogni campana, e per tenere conto dell’inclinazione le misure si guardano a coppie: <Concept id="notazione-o">O(punti × campane × misure × misure)</Concept>. Per i pinguini con tre campane sono 342 × 3 × 2 × 2 = 4104 conti a giro. Il doppio dei punti costa il doppio, il doppio delle misure circa quattro volte tanto. Poi si moltiplica per i giri e per le partenze |
+| Memoria | Per descrivere tre campane bastano 17 numeri. Mentre le cerchi serve anche la parte di ogni punto in ogni campana: 342 × 3 = 1026 numeri |
+| Garanzie | La verosimiglianza non scende mai. Che la cima raggiunta sia la più alta, però, non è garantito |
+| Iperparametri | Il numero di campane, quanta libertà dare alle forme, la larghezza minima, quante partenze |
+
+<Fragment slot="for">
+
+- Dice quanto è sicura di ogni punto. Sui pinguini lo era meno del 90% per 39, e fra quelli c’erano 10 dei suoi 17 errori: sai quali guardare a mano.
+- I gruppi possono essere uno largo e uno stretto, allungati, inclinati. Sulle strisce mette al loro posto 160 punti su 160, dove k-means si fermava a 87.
+- Per scegliere quante campane usare c’è un conto, il BIC. Con i pinguini ne ha scelte tre, quante sono le specie, senza vederle.
+
+</Fragment>
+<Fragment slot="against">
+
+- È più lenta di k-means. Sui pinguini, anche partendo dai gruppi che k-means ha già trovato, le servono altri 17 giri. E ogni giro ha 4104 conti, dove k-means ne faceva 2052.
+- Un gruppo che non ha la forma di una campana viene coperto con più campane. Quindi il loro numero non dice quanti gruppi esistono.
+- Le percentuali fanno sempre 100% in tutto. Un punto lontanissimo da tutte le campane può risultare sicuro al 100%: per scoprirlo devi guardare anche quanto è alta la curva in quel punto.
+
+</Fragment>
+<Fragment slot="fails">
+
+- Gruppi ad anello o curvi: disegna ovali lo stesso, e sull’anello ne indovina 81 su 160, come tirando a caso. Si usa <Concept id="dbscan">DBSCAN</Concept>, che segue i punti fitti.
+- Molte misure e pochi punti: con dieci misure ogni campana ha 65 numeri da scegliere, e pochi punti non bastano per sceglierli bene. Si usano campane più semplici, tonde o non inclinate.
+- Una campana che si chiude su un punto solo: più si stringe, più la verosimiglianza sale, ma non ha scoperto niente. Si fissa una larghezza minima, e si controlla quanti punti ha ogni campana.
+- Una partenza sfortunata: sulle strisce, partendo dai gruppi di k-means, EM si ferma a −3,70 invece che a −3,10. Si riparte più volte, in modi diversi, e si tiene la verosimiglianza più alta.
+
+</Fragment>
+</Sheet>
 
 ## In pratica
 
