@@ -87,7 +87,7 @@ test("accepting, and cooling", () => {
   assert.deepEqual(near, [140, 145, 150]);
   const often = [50, 100, 500].map((T) => Math.round(100 * Math.exp(-100 / T)));
   assert.deepEqual(often, [14, 37, 82]);
-  said([`A T = 50 si accetta ${often[0]} volte su 100, a T = 100 ${often[1]} volte, a T = 500 ${often[2]} volte`], [`At T = 50 it is accepted ${often[0]} times out of 100, at T = 100 ${often[1]} times, at T = 500 ${often[2]} times`]);
+  said([`Con T = 50 si accetta ${often[0]} volte su 100. Con T = 100 sono ${often[1]}, con T = 500 sono ${often[2]}.`], [`With T = 50 it is accepted ${often[0]} times out of 100. With T = 100 it is ${often[1]}, with T = 500 it is ${often[2]}.`]);
   const steps = [...anneal(ALPHABET, KM, draws(1), 500, 5, 2000)];
   assert.equal(Math.round(steps[1000].temperature * 1e6) / 1e6, 50);
   for (const { trip, length } of [steps[10], steps[1999]]) assert.equal(length, lengthOf(trip, KM));
