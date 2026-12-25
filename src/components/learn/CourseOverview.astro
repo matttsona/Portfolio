@@ -2,13 +2,14 @@
 // /learn/ai: the courses in order, each with its introduction and its lessons, part by part (`topics` in its yaml). Planned lessons are
 // named, not linked; scripts/learn/progress.ts says which are to see, started, seen or completed. A lesson's title goes
 // to its page and comes back (data-lesson-title, scripts/learn/course-passage.ts). Lesson 0 is the course's introduction.
-// The same lessons are also a map (CourseMap.astro): scripts/learn/map/course-map.ts shows one or the other.
+// The same lessons are also a path (CoursePath.astro) and a map (CourseMap.astro): scripts/learn/map/course-map.ts shows one of the three.
 import { buildGraph } from "../../contents/learn/graph";
 import { getCatalogue } from "../../contents/learn/query";
 import { learn, named } from "../../i18n/pages/learn";
 import Localized from "../manifest/Localized.astro";
 import CourseFrame from "./CourseFrame.astro";
 import CourseMap from "./CourseMap.astro";
+import CoursePath from "./CoursePath.astro";
 import LessonFilters from "./LessonFilters.astro";
 import Marks from "./Marks.astro";
 
@@ -23,6 +24,7 @@ const graph = buildGraph(catalogue);
   </div>
   <LessonFilters words="filter" courses={graph.courses} total={graph.nodes.length} states />
   <CourseMap graph={graph} />
+  <CoursePath courses={courses} graph={graph} />
   <div data-list>
     {
       courses.map((course) => (
@@ -90,7 +92,7 @@ const graph = buildGraph(catalogue);
     margin: 0.25rem 0 0;
     text-wrap: pretty;
   }
-  /* The paper over the list, under the map (scripts/learn/map/view-change.ts). */
+  /* The paper over the list, under the map (scripts/learn/map/view-change.ts), or over any view (scripts/learn/view-sweep.ts). */
   :global(.view-cover) {
     z-index: 1;
   }
