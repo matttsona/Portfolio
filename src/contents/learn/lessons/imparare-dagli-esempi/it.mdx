@@ -37,7 +37,7 @@ Un sondaggio sente 1000 persone prese a caso in una città di 50.000 abitanti. U
 
 ## Quanto è raro un campione che inganna
 
-Una manciata può ingannare. Mettiamoci d’accordo su che cosa vuol dire. Un campione inganna quando l’errore visto è lontano da quello vero più di una distanza che decidi tu. Quella distanza si scrive ε, la lettera greca epsilon.
+Una manciata può ingannare. Un campione inganna quando l’errore visto è lontano da quello vero più di una distanza che decidi tu. Quella distanza si scrive ε, la lettera greca epsilon.
 
 Se l’errore vero si conosce, i campioni che ingannano si possono contare esattamente, senza pescare niente.
 
@@ -132,7 +132,7 @@ Ti basta una distanza di 20 punti, con un rischio del 5%. Quanti esempi servono?
   <p slot="explain">2 × 0,2² = 0,08, e 3,689 / 0,08 = 46,1. Gli esempi sono interi, quindi 47. È circa un quarto di 185, perché la distanza è doppia.</p>
 </Exercise>
 
-Spesso gli esempi li hai già, e vuoi sapere quanto può essere lontano l’errore vero. Dalla stessa formula si isola ε, che diventa il margine: la radice quadrata di ln(2/δ) diviso 2n. Qui sotto c’è il codice, con i 20 casi dell’inizio.
+Spesso gli esempi li hai già, e vuoi sapere quanto può essere lontano l’errore vero. Dalla stessa formula si isola ε, che diventa il margine: si divide ln(2/δ) per 2n, poi si fa la radice quadrata. Con i 20 casi dell’inizio: 3,689 / 40 = 0,092, e la radice è 0,304. Ecco il codice.
 
 <CodePanel
   demo="codice" title="Il tuo campione" source={model} region="values"
@@ -160,7 +160,7 @@ Con 2 sbagliati su 20 l’errore visto è 10% e il margine è 30,4 punti. L’er
   id="meaning" kind="choice"
   options={[
     { id: "rule", text: "La regola sbaglia 5 volte su 100", why: "Questo è un errore, e l’errore visto è 10%. Il 5% riguarda la fascia, non la regola." },
-    { id: "samples", text: "Su 100 campioni presi così, al massimo 5 danno una fascia che non contiene l’errore vero", right: true },
+    { id: "samples", text: "Su 100 campioni presi così, in media al massimo 5 danno una fascia che non contiene l’errore vero", right: true },
     { id: "cases", text: "Il 5% dei casi sta fuori dalla fascia", why: "La fascia parla dell’errore vero, che è un numero solo. I singoli casi non ci stanno né dentro né fuori." },
   ]}
 >
@@ -217,14 +217,14 @@ Sposta le regole da 1 a un milione. La linea piena è la promessa per tutte le r
 
 Con 5 punti di distanza e un rischio del 5%, per una regola servono 738 esempi, per 1000 ne servono 2120, per un milione 3501. Ogni volta che moltiplichi le regole per dieci paghi circa 460 esempi, sempre gli stessi.
 
-Ora torna alla calcolatrice e metti 1000 in `rules`. Il margine passa da 30,4 a 51,5 punti, e l’errore vero può arrivare a 61,5%: peggio che tirare a caso. Gli stessi 18 su 20, scelti fra mille, non dicono quasi niente.
+Ora torna alla calcolatrice e metti 1000 in `rules`. Il margine ora è la radice di ln(2M/δ) / (2n): passa da 30,4 a 51,5 punti, e l’errore vero può arrivare a 61,5%: peggio che tirare a caso. Gli stessi 18 su 20, scelti fra mille, non dicono quasi niente.
 
-Per questo si tengono da parte i <Concept id="dati-di-test">dati di test</Concept>. Quando li apri la regola è già scelta, quindi M torna a 1. Con 1000 casi di test il margine è di 4,3 punti, qualunque cosa tu abbia fatto prima.
+Per questo si tengono da parte i <Concept id="dati-di-test">dati di test</Concept>. Quando li apri la regola è già scelta, quindi M torna a 1. Con 1000 casi di test e un rischio del 5% il margine è di 4,3 punti, purché quei casi non siano mai serviti a scegliere.
 
 <Exercise id="budget" kind="goal" demo="prezzo" goal="most">
-Hai 3000 esempi, vuoi 5 punti di distanza e accetti un rischio del 5%. Trova il numero più grande di regole fra cui puoi scegliere.
+Hai 3000 esempi, vuoi 5 punti di distanza e accetti un rischio del 5%. Fra i valori del cursore, trova il numero più grande di regole fra cui puoi scegliere.
 
-  <p slot="explain">Con 10.000 regole servono 2580 esempi. Con 100.000 ne servono 3041: 41 di troppo.</p>
+  <p slot="explain">Con 10.000 regole servono 2580 esempi. Con 100.000 ne servono 3041: 41 di troppo. Il limite esatto è 81.725 regole.</p>
 </Exercise>
 
 <Deepen title="Perché basta sommare">
@@ -249,7 +249,7 @@ Riprendi le soglie della lezione <LessonTitle id="che-cos-e-un-modello" />: da u
 Il cerchio vuoto è la soglia scelta, con il suo errore visto; il punto pieno è il suo errore vero. Aumenta i pinguini, poi cambia sorteggio.
 </Demo>
 
-Abbiamo ripetuto il sorteggio 1000 volte per ogni grandezza del campione. Con un rischio del 5% la promessa può fallire al massimo 50 volte.
+Abbiamo ripetuto il sorteggio 1000 volte per ogni grandezza del campione. Con un rischio del 5% la promessa può fallire in media al massimo 50 volte.
 
 | Pinguini nel campione | Distanza promessa | Distanza più grande fra le 64, in 950 sorteggi su 1000 | Divario della soglia scelta, in media | Promesse fallite |
 | --- | --- | --- | --- | --- |
@@ -267,7 +267,7 @@ Trova un sorteggio, da tutte e tre le isole, in cui la soglia scelta ha zero err
 
 ## Una promessa a due condizioni
 
-Metti insieme i pezzi. Con probabilità almeno 1 − δ, la regola scelta è vicina alla migliore possibile, a meno di una distanza che decidi tu. Se per qualsiasi distanza e qualsiasi rischio esiste un numero di esempi che basta, uguale per ogni fonte di dati, si parla di <Term id="apprendimento-pac">apprendimento PAC</Term>, dall’inglese «<En>probably approximately correct</En>»: probabilmente, approssimativamente corretto. L’idea è di Leslie Valiant, del 1984. Con un numero finito di regole gli esempi che bastano ci sono sempre: li hai appena calcolati.
+Metti insieme i pezzi. Con probabilità almeno 1 − δ, la regola scelta è vicina alla migliore fra quelle in gara, a meno di una distanza che decidi tu. Se per qualsiasi distanza e qualsiasi rischio esiste un numero di esempi che basta, uguale per ogni fonte di dati, si parla di <Term id="apprendimento-pac">apprendimento PAC</Term>, dall’inglese «<En>probably approximately correct</En>»: probabilmente, approssimativamente corretto. L’idea è di Leslie Valiant, del 1984. Con un numero finito di regole gli esempi che bastano ci sono sempre: il conto è quello di prima, con metà della distanza (il perché è nell’approfondimento qui sotto).
 
 La promessa però ha due condizioni.
 
@@ -278,13 +278,13 @@ Esempi così si chiamano <Term id="dati-iid">dati indipendenti e della stessa fo
 
 Rompiamo la seconda condizione. Torna ai pinguini, portali a 1000 e scegli «Torgersen». Su quell’isola ci sono solo Adelia. La soglia scelta non sbaglia mai sul campione, ma il suo errore vero è 8,8%, e la promessa era di 6,3 punti. Altri esempi non aiutano: vengono da un altro barattolo.
 
-Per rompere la prima bastano i giorni di fila. Da dicembre 2017 a novembre 2018 il servizio di biciclette di Seoul ha contato i noleggi di ogni giorno. Una regola pigra dice ogni mattina: oggi almeno 10.000 noleggi. In un anno sbaglia 117 giorni su 352, il 33%. (I 13 che mancano sono giorni in cui il servizio si è fermato.) Tu hai 30 giorni per giudicarla.
+Per rompere la prima bastano i giorni di fila. Da dicembre 2017 a novembre 2018 il servizio di biciclette di Seoul ha contato i noleggi di ogni giorno. Una regola pigra dice ogni mattina: oggi almeno 10.000 noleggi. In un anno sbaglia 117 giorni su 352, il 33%. (I 13 che mancano sono giorni in cui il servizio si è fermato.)
 
 <Demo id="giorni" title="Trenta giorni per giudicare" manual>
 Ogni segno è un giorno. Trascina la fascia sul calendario, oppure usa il cursore. In basso vedi dove cadono tutti i gruppi di 30 giorni. Poi scegli «a sorte».
 </Demo>
 
-Con 30 esempi e un rischio del 5% il margine è di 24,8 punti. Su 1000 gruppi di giorni presi a sorte non ne esce nessuno. Dei 323 gruppi di giorni di fila ne escono 215, due su tre. La formula è giusta, gli esempi no: d’inverno un giorno con pochi noleggi ne annuncia un altro. Trenta giorni di gennaio somigliano a un esempio solo, visto trenta volte.
+Con 30 esempi e un rischio del 5% il margine è di 24,8 punti. Su 1000 gruppi di giorni presi a sorte non ne esce nessuno. Dei 323 gruppi di giorni di fila ne escono 215, due su tre. La formula è giusta, gli esempi no: i giorni vicini cadono nella stessa stagione, e la stagione decide quasi tutto. Qui trenta giorni di fila dicono quanto uno o due presi a sorte. E se li prendi tutti in gennaio cade anche la seconda condizione: gennaio non è l’anno.
 
 <Exercise id="perfect" kind="goal" demo="giorni" goal="perfect">
 Trova 30 giorni di fila in cui la regola non sbaglia mai.
@@ -300,7 +300,7 @@ Supponi che il campione non inganni nessuna regola: per tutte, errore visto e ve
 - L’errore visto di A non supera quello di B, perché ha vinto A.
 - L’errore visto di B è al massimo il suo errore vero più ε.
 
-In fila: A sbaglia al massimo 2ε più di B. Se vuoi arrivare a 5 punti dalla migliore, devi quindi chiedere ε = 2,5 punti.
+In fila: A sbaglia al massimo 2ε più di B. Se vuoi arrivare a 5 punti dalla migliore, devi quindi chiedere ε = 2,5 punti. Con 1000 regole e un rischio del 5% servono 8478 esempi, non 2120: quattro volte tanti.
 
 </Deepen>
 
@@ -310,7 +310,7 @@ La formula conta le regole. Se sono infinite, il conto si ferma. Le nostre sogli
 
 Con i modelli grandi il conto si può fare, e non dice niente. Una rete neurale è un modello con tantissimi numeri da scegliere, i pesi. Con un milione di pesi da 32 bit le reti possibili sono 2<sup>32.000.000</sup>, e il logaritmo naturale di quel numero è circa 22 milioni. Per 5 punti di distanza servirebbero 4,4 miliardi di esempi. Con un milione di esempi il margine è 333 punti, ma un errore non può superare 100.
 
-Eppure reti così funzionano anche su dati nuovi. Un esperimento del 2017 mostra quanto è difficile spiegarlo: reti dello stesso tipo imparano senza fatica anche etichette assegnate a caso, dove da imparare non c’è niente ([Zhang e altri](https://arxiv.org/abs/1611.03530)). Perché con i dati veri vadano bene è una domanda su cui si lavora ancora.
+Eppure reti così funzionano anche su dati nuovi. Un esperimento del 2017 mostra quanto è difficile spiegarlo: su una raccolta di piccole foto, reti dello stesso tipo arrivano a zero errori anche con etichette assegnate a caso ([Zhang e altri](https://arxiv.org/abs/1611.03530)). Le imparano a memoria: sui casi nuovi tirano a indovinare. Quindi zero errori sui casi visti non spiega perché, con i dati veri, vadano bene anche sui nuovi. Ci si lavora ancora.
 
 ## Esercizi
 
@@ -324,7 +324,7 @@ Eppure reti così funzionano anche su dati nuovi. Un esperimento del 2017 mostra
 >
 Due regole hanno indovinato 18 casi su 20. La prima è stata scritta da un esperto, prima di vedere i casi. La seconda è la migliore di 1000, scelta su quegli stessi 20. Di quale ti fidi di più?
 
-  <p slot="explain">Per la prima M è 1, e l’errore vero è al massimo 40,4%. Per la seconda M è 1000, e può arrivare a 61,5%. Conta come è stata scelta, non solo il risultato.</p>
+  <p slot="explain">Per la prima M è 1 e, con un rischio del 5%, l’errore vero è al massimo 40,4%. Per la seconda M è 1000, e può arrivare a 61,5%. Conta come è stata scelta, non solo il risultato.</p>
 </Exercise>
 
 <Exercise
@@ -346,7 +346,7 @@ Hai 5000 foto di funghi, tutte dello stesso bosco. La regola che riconosce i vel
 
 | Voce | Hoeffding per M regole |
 | --- | --- |
-| Ipotesi | Esempi i.i.d., presi dove userai la regola. Regole decise prima di guardarli |
+| Ipotesi | Esempi i.i.d., presi dove userai la regola. Regole in numero finito, decise prima di guardarli |
 | Obiettivo | Un margine valido per tutte le regole insieme, salvo un rischio δ |
 | Tempo | La formula: <Concept id="notazione-o">O(1)</Concept>, un logaritmo e una radice. Scegliere la regola: O(regole × esempi). Per 64 soglie e 100 pinguini sono 6400 risposte |
 | Memoria | O(regole): un contatore di sbagli per regola, qui 64 numeri. Gli esempi si possono guardare uno alla volta |
@@ -433,7 +433,7 @@ Il codice non gira in questa pagina. L’abbiamo eseguito il 24 dicembre 2026 co
 
 ### Dove si usa davvero
 
-- Nel 2019 quattro ricercatori hanno rifatto da capo il test di ImageNet, la raccolta di foto su cui si confrontano i modelli da anni. Con 10.000 foto nuove il caso sposta il risultato di un punto o poco più; i modelli ne hanno persi da 11 a 14. L’ordine fra loro è rimasto quasi lo stesso. Per gli autori la colpa non è di averli scelti tante volte sullo stesso test: le foto nuove erano un po’ più difficili. Nelle parole di questa lezione, venivano da un’altra fonte ([Recht e altri](https://arxiv.org/abs/1902.10811)).
+- Nel 2019 quattro ricercatori hanno rifatto da capo il test di ImageNet, la raccolta di foto su cui si confrontano i modelli da anni. Con 10.000 foto nuove il caso sposta il risultato di un punto o poco più; i modelli ne hanno persi da 11 a 14. L’ordine fra loro è rimasto quasi lo stesso. Per gli autori la causa più probabile non è averli scelti tante volte sullo stesso test: le foto nuove erano un po’ più difficili ([Recht e altri](https://arxiv.org/abs/1902.10811)). Venivano dallo stesso sito, scelte con la stessa procedura, eppure il barattolo non era proprio lo stesso. Uno studio del 2020 attribuisce gran parte del calo a una distorsione nella scelta delle foto nuove: tolta quella, di 11,7 punti ne restano da spiegare circa 3,6 ([Engstrom e altri](https://arxiv.org/abs/2005.09619)).
 - Gli alberi di Hoeffding imparano da dati che arrivano senza fine. Prima di scegliere una domanda aspettano di avere abbastanza esempi, e quanti ne servono lo dice la disuguaglianza ([Domingos e Hulten, 2000](https://doi.org/10.1145/347090.347107)). Oggi si trovano in River, con il nome `HoeffdingTreeClassifier`.
 
 </InPractice>
@@ -442,6 +442,6 @@ Il codice non gira in questa pagina. L’abbiamo eseguito il 24 dicembre 2026 co
 
 In <LessonTitle id="valutare-un-modello" /> hai imparato a tenere da parte dei dati. Ora sai quanto vale quello che dicono, e perché devono restare chiusi fino alla fine. In <LessonTitle id="distribuzioni" /> hai visto le medie di campioni grandi stringersi attorno alla media vera: l’errore visto è proprio una media, di zeri e di uno.
 
-Restano due domande. Con M regole il prezzo è ln M; ma una soglia può essere un numero qualsiasi, e allora M è infinito. In <LessonTitle id="dimensione-vc" /> si contano non le regole, ma i modi diversi in cui possono rispondere sui tuoi esempi, e il conto torna finito.
+Restano due domande. Con M regole gli esempi da aggiungere crescono con ln M; ma una soglia può essere un numero qualsiasi, e allora M è infinito. In <LessonTitle id="dimensione-vc" /> si contano non le regole, ma i modi diversi in cui possono rispondere sui tuoi esempi. Quel numero è finito e, se cresce piano, la promessa torna a valere.
 
 L’altra: la promessa dice che l’errore visto è vicino a quello vero, non che sia piccolo. Quale tipo di regole lo rende piccolo dipende dal problema, e se ne parla in <LessonTitle id="nessun-metodo-vince-sempre" />.

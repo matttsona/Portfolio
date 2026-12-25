@@ -39,14 +39,15 @@ export default defineDemo({
   mount(root, context) {
     const { store, stepper, t } = context, tosses = () => Math.min(TOSSES, stepper.current);
     let ahead = new Set<number>();
-    const people = createMarks(context, { high: 176, count: () => Number(store.get().people), full: (i) => ahead.has(i) });
+    const key = createKey([{ mark: "disc", text: t("ahead"), strong: true }, { mark: "ring", text: t("behind") }]);
+    const people = createMarks(context, { key, high: 176, count: () => Number(store.get().people), full: (i) => ahead.has(i) });
     const again = createMarks(context, { high: 44, count: () => AGAIN, full: (i) => (stepper.current > TOSSES ? crowdOf(store.get()).again[i] : undefined) });
     const choice = createChoice(context, "people", { label: t("people"), options: ["10", "100", "1000"].map((value) => ({ value, text: value })) });
     const slider = createSlider(context, "seed", { label: t("seed"), min: 1, max: 20 });
     const title = document.createElement("p");
     title.className = "again-title";
     title.textContent = t("best");
-    root.append(choice.element, slider.element, createKey([{ mark: "disc", text: t("ahead"), strong: true }, { mark: "ring", text: t("behind") }]), people.canvas, title, again.canvas);
+    root.append(choice.element, slider.element, key, people.canvas, title, again.canvas);
     return () => {
       ahead = new Set(lead(crowdOf(store.get()).right, tosses()).who);
       choice.update();

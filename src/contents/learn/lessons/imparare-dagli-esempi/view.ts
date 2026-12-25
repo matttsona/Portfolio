@@ -26,8 +26,9 @@ export function createLineKey(lines: ["line" | "dashes", string][], band?: strin
   return key;
 }
 
-/** Marks in rows, as large as they can be in a box `high` px tall: in ink if `full`, or an outline; a dot if not known yet. */
-export function createMarks(context: Context, { high, count, full }: { high: number; count(): number; full(i: number): boolean | undefined }): { canvas: HTMLCanvasElement; plot: Plot } {
+/** Marks in rows, as large as they can be in a box `high` px tall: in ink if `full`, or an outline; a dot if not known yet.
+ *  The `key` shows a dot too, when the marks are too small for an outline. */
+export function createMarks(context: Context, { high, count, full, key }: { high: number; count(): number; full(i: number): boolean | undefined; key?: HTMLElement }): { canvas: HTMLCanvasElement; plot: Plot } {
   const { canvas, plot } = createCanvas(context, {
     x: () => ({ min: 0, max: canvas.clientWidth }), y: { min: 0, max: high }, padding: { top: 0, right: 0, bottom: 0, left: 0 }, height: () => high,
     paint(plot) {
@@ -38,6 +39,7 @@ export function createMarks(context: Context, { high, count, full }: { high: num
       const at = (i: number): Point => ({ x: ((i % columns) + 0.5) * pitch, y: top - (Math.floor(i / columns) + 0.5) * pitch });
       const places = Array.from({ length: all }, (_, i) => i);
       // (Under a certain size an outline is a blot: a dot stands for it too.)
+      key?.classList.toggle("tiny-marks", pitch < 8);
       const outlined = (i: number) => pitch >= 8 && full(i) === false;
       plot.points(places.filter((i) => !full(i) && !outlined(i)).map(at), { size: 1.5, packed: true, quiet: true });
       plot.points(places.filter(outlined).map(at), { shape: "ring", size: pitch - 3, packed: true, quiet: true });

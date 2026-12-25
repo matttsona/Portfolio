@@ -80,6 +80,8 @@ test("in the texts: Hoeffding by hand, and the examples needed", () => {
     [`At most ${percent(hundred, 0)}% of the samples mislead`, `only ${percent(really)}% really do, almost eight times fewer`, `With 200 the promise drops to ${percent(two)}%, with 400 to ${percent(four, 2)}%`]);
   said([`Con 180 esempi la promessa è ${percent(promise(180, 0.1, 1))}%, con 190 è ${percent(promise(190, 0.1, 1))}%`], [`With 180 examples the promise is ${percent(promise(180, 0.1, 1))}%, with 190 it is ${percent(promise(190, 0.1, 1))}%`]);
   assert.equal(Math.log(40).toFixed(3), "3.689");
+  assert.deepEqual([(Math.log(40) / 40).toFixed(3), margin(20, 1, 0.05).toFixed(3)], ["0.092", "0.304"]);
+  said(["3.689 / 40 = 0.092, e la radice è 0.304"], ["3.689 / 40 = 0.092, and the root is 0.304"]);
   said([`${(Math.log(40) / 0.005).toFixed(1)}. Servono ${needed(0.05, 1, 0.05)} esempi`], [`${(Math.log(40) / 0.005).toFixed(1)}. You need ${needed(0.05, 1, 0.05)} examples`]);
   const row = (gap: number) => [needed(gap, 1, 0.05), needed(gap, 1, 0.005)];
   assert.deepEqual([row(0.1), row(0.05), row(0.01)], [[185, 300], [738, 1199], [18445, 29958]]);
@@ -94,8 +96,8 @@ test("in the texts: the calculator, one rule and a thousand", () => {
   const one = between(2, 20, 1, 0.05), many = between(2, 20, 1000, 0.05), large = between(100, 1000, 1, 0.05);
   assert.deepEqual([one.from, many.from], [0, 0]);
   const [narrow, wide] = [1, 1000].map((M) => percent(margin(20, M, 0.05)));
-  said([`il margine è ${narrow} punti`, `fra 0% e ${percent(one.to)}%`, `la fascia va da ${percent(large.from)}% a ${percent(large.to)}%`, `Il margine passa da ${narrow} a ${wide} punti, e l'errore vero può arrivare a ${percent(many.to)}%`, `i margini no: ${narrow} punti contro ${wide}`, `al massimo ${percent(one.to)}%. Per la seconda M è 1000, e può arrivare a ${percent(many.to)}%`, `il margine è di ${percent(margin(1000, 1, 0.05))} punti`],
-    [`the margin is ${narrow} points`, `between 0% and ${percent(one.to)}%`, `the band goes from ${percent(large.from)}% to ${percent(large.to)}%`, `The margin goes from ${narrow} to ${wide} points, and the true error can be as high as ${percent(many.to)}%`, `the margins are not: ${narrow} points against ${wide}`, `at most ${percent(one.to)}%. For the second M is 1000, and it can be as high as ${percent(many.to)}%`, `the margin is ${percent(margin(1000, 1, 0.05))} points`]);
+  said([`il margine è ${narrow} punti`, `fra 0% e ${percent(one.to)}%`, `la fascia va da ${percent(large.from)}% a ${percent(large.to)}%`, `(2n): passa da ${narrow} a ${wide} punti, e l'errore vero può arrivare a ${percent(many.to)}%`, `i margini no: ${narrow} punti contro ${wide}`, `al massimo ${percent(one.to)}%. Per la seconda M è 1000, e può arrivare a ${percent(many.to)}%`, `il margine è di ${percent(margin(1000, 1, 0.05))} punti`],
+    [`the margin is ${narrow} points`, `between 0% and ${percent(one.to)}%`, `the band goes from ${percent(large.from)}% to ${percent(large.to)}%`, `(2n): it goes from ${narrow} to ${wide} points, and the true error can be as high as ${percent(many.to)}%`, `the margins are not: ${narrow} points against ${wide}`, `at most ${percent(one.to)}%. For the second M is 1000, and it can be as high as ${percent(many.to)}%`, `the margin is ${percent(margin(1000, 1, 0.05))} points`]);
 });
 
 test("in the texts: the crowd", () => {
@@ -113,6 +115,11 @@ test("in the texts: the price of M rules", () => {
   assert.deepEqual([1, 1000, 1e6, 1e4, 1e5].map((M) => needed(0.05, M, 0.05)), [738, 2120, 3501, 2580, 3041]);
   close(Math.log(10) / 0.005, 460, 1);
   said(["per una regola servono 738 esempi, per 1000 ne servono 2120, per un milione 3501", "servono 2580 esempi", "ne servono 3041: 41 di troppo"], ["one rule needs 738 examples, 1000 rules need 2120, a million need 3501", "you need 2580 examples", "you need 3041: 41 too many"]);
+  // The exact limit of the exercise, and half the distance for the best rule in the race.
+  const limit = Math.floor((0.05 / 2) * Math.exp(2 * 3000 * 0.05 ** 2));
+  assert.deepEqual([limit, needed(0.05, limit, 0.05), needed(0.05, limit + 1, 0.05), needed(0.025, 1000, 0.05)], [81725, 3000, 3001, 8478]);
+  for (const [text, exact] of [[TEXTS.it, "Il limite esatto è 81.725 regole"], [TEXTS.en, "The exact limit is 81,725 rules"]]) assert.ok(text.includes(exact));
+  said(["servono 8478 esempi, non 2120"], ["you need 8478 examples, not 2120"]);
   // The networks of a million weights, 32 bits each: ln M, the examples, the margin.
   const lnM = 32e6 * Math.log(2);
   close(lnM / 1e6, 22, 0.2);
@@ -171,6 +178,20 @@ test("in the texts: thirty days in a row, and by lot", () => {
   for (let i = 1; i <= 20; i++) assert.equal(new Set(atRandom(i)).size, WINDOW);
   said([`il margine è di ${percent(gap)} punti`, `Dei ${rows} gruppi di giorni di fila ne escono ${outside}, due su tre`], [`the margin is ${percent(gap)} points`, `Out of the ${rows} groups of days in a row ${outside} do, two in three`]);
   close(outside / rows, 2 / 3, 0.01);
+  // How many days by lot are off, on average, as much as thirty in a row: one and a half. And it is the season: the tie
+  // between a day and the next one almost goes away once each month's mean is taken out.
+  const spread = Array.from({ length: rows }, (_, first) => (wrongShare(inARow(first)) - all) ** 2).reduce((a, b) => a + b, 0) / rows;
+  close((all * (1 - all)) / spread, 1.5, 0.05);
+  const month = (day: number) => new Date(Date.UTC(2017, 11, 1 + day)).getUTCMonth(), next = RUNNING.filter((day) => RUNNING.includes(day + 1));
+  const tie = (value: (day: number) => number) => {
+    const [a, b] = [next.map(value), next.map((day) => value(day + 1))], mean = (all: number[]) => all.reduce((x, y) => x + y, 0) / all.length;
+    const [u, v] = [a, b].map((all) => all.map((x) => x - mean(all)));
+    return u.reduce((sum, x, i) => sum + x * v[i], 0) / Math.sqrt(u.reduce((sum, x) => sum + x * x, 0) * v.reduce((sum, x) => sum + x * x, 0));
+  };
+  const usual = Array.from({ length: 12 }, (_, i) => wrongShare(RUNNING.filter((day) => month(day) === i)));
+  close(tie((day) => Number(isWrong(day))), 0.76, 0.01);
+  close(tie((day) => Number(isWrong(day)) - usual[month(day)]), 0.13, 0.01);
+  said(["dicono quanto uno o due presi a sorte"], ["say as much as one or two taken by lot"]);
   // From 22 May to 20 June: days 172 to 201 of the year that starts on 1 December.
   const spring = inARow(RUNNING.indexOf(172));
   assert.deepEqual([spring[0], spring.at(-1), wrongShare(spring)], [172, 201, 0]);

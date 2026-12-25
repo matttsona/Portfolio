@@ -11,6 +11,14 @@
 .marks-key .mark.mark-dashes {
   border-top-style: dashed;
 }
+/* Marks too small for an outline are dots, and so in the key (createMarks). */
+.marks-key.tiny-marks .mark.mark-ring {
+  width: 4px;
+  height: 4px;
+  margin-inline: 3px;
+  border: 0;
+  background: currentColor;
+}
 .demo .stage .again-title {
   margin: 0.25rem 0 0;
 }

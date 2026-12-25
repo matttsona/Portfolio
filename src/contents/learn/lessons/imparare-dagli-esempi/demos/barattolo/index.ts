@@ -34,7 +34,8 @@ export default defineDemo({
   },
   mount(root, context) {
     const { store, stepper, t } = context, now = () => handfulsOf(store.get())[stepper.current - 1];
-    const marks = createMarks(context, { high: 72, count: () => now().length, full: (i) => now()[i] });
+    const key = createKey([{ mark: "disc", text: t("full"), strong: true }, { mark: "ring", text: t("hollow") }]);
+    const marks = createMarks(context, { key, high: 72, count: () => now().length, full: (i) => now()[i] });
     const { canvas, plot } = createCanvas(context, {
       x: { min: 0, max: 100, step: 25, label: t("x") }, y: () => ({ min: 0, max: piled().top, step: 0 }), padding: PADDING, height: () => tall(context, 400, 150, 230),
       paint(plot) {
@@ -52,7 +53,7 @@ export default defineDemo({
       createChoice(context, "size", { label: t("size"), options: SIZES.map((size) => ({ value: String(size), text: String(size) })) }),
       createChoice(context, "jar", { label: t("jar"), options: (["small", "huge"] as const).map((value) => ({ value, text: t(value) })) }),
     ];
-    root.append(...choices.map(({ element }) => element), createKey([{ mark: "disc", text: t("full"), strong: true }, { mark: "ring", text: t("hollow") }]), marks.canvas, canvas);
+    root.append(...choices.map(({ element }) => element), key, marks.canvas, canvas);
     return () => {
       for (const choice of choices) choice.update();
       marks.plot.redraw();

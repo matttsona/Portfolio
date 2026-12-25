@@ -5,8 +5,8 @@ short:
   it: Imparare dagli esempi
   en: Learning from examples
 summary:
-  it: "Una regola che va bene sui casi visti andrà bene anche su quelli nuovi? Quasi sempre sì, se gli esempi sono abbastanza e le regole provate non sono troppe."
-  en: "Will a rule that works on the cases seen also work on new ones? Almost always, if there are enough examples and not too many rules were tried."
+  it: "Una regola che va bene sui casi visti andrà bene anche su quelli nuovi? Quasi sempre sì, se gli esempi sono abbastanza, se vengono dalla stessa fonte dei casi nuovi e se le regole provate non sono troppe."
+  en: "Will a rule that works on the cases seen also work on new ones? Almost always, if there are enough examples, if they come from the same source as the new cases and if not too many rules were tried."
 status: published
 version: 1
 minutes: 40
@@ -71,6 +71,10 @@ sources:
     url: https://arxiv.org/abs/1902.10811
     kind: paper
     checked: 2026-12-24
+  - title: "Identifying Statistical Bias in Dataset Replication (Engstrom and others, 2020)"
+    url: https://arxiv.org/abs/2005.09619
+    kind: paper
+    checked: 2026-12-25
   - title: "Understanding Deep Learning Requires Rethinking Generalization (Zhang and others, 2017)"
     url: https://arxiv.org/abs/1611.03530
     kind: paper
