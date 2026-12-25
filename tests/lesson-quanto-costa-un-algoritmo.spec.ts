@@ -159,6 +159,7 @@ test("both languages, nothing cut at 320 px, and no accessibility faults", async
       expect(out, `${lang} ${name}`).toEqual([]);
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    expect(await page.locator(`.body[data-locale="${lang}"] table`).evaluateAll((all) => all.map((table) => [table, table.parentElement!]).filter((pair) => pair.some((el) => el.scrollWidth > el.clientWidth + 1)).length), `${lang} tables`).toBe(0);
     // A sign too long for its column would lie over the words beside it.
     const over = await page.locator(`.body[data-locale="${lang}"] .formula .sign`).evaluateAll((signs) => signs.filter((sign) => {
       const range = document.createRange();
@@ -166,6 +167,7 @@ test("both languages, nothing cut at 320 px, and no accessibility faults", async
       return range.getBoundingClientRect().right > sign.nextElementSibling!.getBoundingClientRect().left;
     }).map((sign) => sign.textContent));
     expect(over, lang).toEqual([]);
+    await page.evaluate(() => scrollTo(0, 0));
     const { violations } = await new AxeBuilder({ page }).include(`.body[data-locale="${lang}"]`).analyze();
     expect(violations.map(({ id, nodes }) => `${id}: ${nodes[0].html}`), lang).toEqual([]);
   }

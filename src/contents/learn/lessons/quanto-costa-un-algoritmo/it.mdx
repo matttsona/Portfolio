@@ -1,4 +1,5 @@
 import model from "./model.ts?raw";
+import "./tables.css";
 
 Un programma va bene con 100 righe. Domani gliene dai un milione: finirà fra un secondo, fra un’ora o l’anno prossimo? E i dati staranno in memoria? In questa lezione impari a rispondere prima di farlo partire, contando.
 
@@ -29,7 +30,7 @@ Con un milione di carte la differenza diventa enorme: un milione di sguardi cont
     { symbol: "floor", sign: "⌊ ⌋", text: "arrotondato per difetto: ⌊6,64⌋ = 6" },
   ]}
 >
-  <math display="block"><mtext>sguardi</mtext><mo>=</mo><mrow data-symbol="floor"><mo>⌊</mo><mrow data-symbol="log"><msub><mi mathvariant="normal">log</mi><mn>2</mn></msub><mi data-symbol="n">n</mi></mrow><mo>⌋</mo></mrow><mo>+</mo><mn>1</mn></math>
+  <math display="block"><mrow><mtext>sguardi</mtext><mo>=</mo><mrow data-symbol="floor"><mo>⌊</mo><mrow data-symbol="log"><msub><mi mathvariant="normal">log</mi><mn>2</mn></msub><mi data-symbol="n">n</mi></mrow><mo>⌋</mo></mrow><mo>+</mo><mn>1</mn></mrow></math>
 </Formula>
 
 Il <Concept id="logaritmo">logaritmo</Concept> di 100 in base 2 è 6,64, quindi 6 + 1 = 7. Ecco la ricerca in TypeScript: è lei che conta gli sguardi necessari nella prova qui sopra.
@@ -297,8 +298,8 @@ Un metodo del corso ha due costi in tempo. Il primo è imparare, e si paga ogni 
 | <LessonTitle id="naive-bayes" /> | O(casi × colonne) | O(classi × colonne) |
 | <LessonTitle id="regressione-lineare" /> | O(casi × colonne²), con più casi che colonne | O(colonne) |
 | <LessonTitle id="regressione-logistica" /> | O(casi × colonne) a ogni passata | O(colonne) |
-| <LessonTitle id="albero-decisionale" /> | O(colonne × casi × log casi) | O(profondità) |
-| <LessonTitle id="foresta-casuale" /> | Come un albero, per ogni albero | O(alberi × profondità) |
+| <LessonTitle id="albero-decisionale" /> | O(colonne × casi × log casi) a ogni livello | O(profondità) |
+| <LessonTitle id="foresta-casuale" /> | Come un albero ma con meno colonne, per ogni albero | O(alberi × profondità) |
 | <LessonTitle id="k-means" /> | O(casi × gruppi × colonne) a ogni passata | O(gruppi × colonne) |
 | <LessonTitle id="clustering-gerarchico" /> | Almeno tutte le coppie: O(casi²) | Non risponde a casi nuovi |
 
@@ -322,7 +323,7 @@ Trova la legge di tutti e quattro i programmi.
 
 <Deepen title="Perché il programma C cresce più del previsto">
 
-Da 1000 a 16.000 dati la legge log₂ n prevede 1,4 volte il tempo, e noi ne abbiamo misurate 1,9. Gli sguardi sono quelli previsti, ma ognuno costa di più: un elenco lungo non sta nella memoria piccola e veloce vicina al processore, e leggere da quella grande richiede più tempo.
+Da 1000 a 16.000 dati la legge log₂ n prevede 1,4 volte il tempo, e noi ne abbiamo misurate 1,9. Gli sguardi sono quelli previsti, ma ognuno costa di più. La causa più probabile è la memoria: un elenco lungo non sta nella memoria piccola e veloce vicina al processore, e leggere da quella grande richiede più tempo.
 
 Una prova di controllo, da 1000 a circa un milione di numeri. La legge prevede 2 volte. Se i numeri si leggono da un elenco, il tempo passa da 120 a 1058 ns, 8,8 volte. Se invece si calcolano al momento, senza niente da leggere, passa da 513 a 1035 ns: 2 volte, come previsto.
 

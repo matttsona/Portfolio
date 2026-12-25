@@ -1,4 +1,5 @@
 import model from "./model.ts?raw";
+import "./tables.css";
 
 A program works well with 100 rows. Tomorrow you give it a million: will it finish in a second, in an hour or next year? And will the data fit in memory? In this lesson you learn to answer before you start it, by counting.
 
@@ -29,7 +30,7 @@ With a million cards the difference becomes enormous: a million looks against 20
     { symbol: "floor", sign: "⌊ ⌋", text: "rounded down: ⌊6.64⌋ = 6" },
   ]}
 >
-  <math display="block"><mtext>looks</mtext><mo>=</mo><mrow data-symbol="floor"><mo>⌊</mo><mrow data-symbol="log"><msub><mi mathvariant="normal">log</mi><mn>2</mn></msub><mi data-symbol="n">n</mi></mrow><mo>⌋</mo></mrow><mo>+</mo><mn>1</mn></math>
+  <math display="block"><mrow><mtext>looks</mtext><mo>=</mo><mrow data-symbol="floor"><mo>⌊</mo><mrow data-symbol="log"><msub><mi mathvariant="normal">log</mi><mn>2</mn></msub><mi data-symbol="n">n</mi></mrow><mo>⌋</mo></mrow><mo>+</mo><mn>1</mn></mrow></math>
 </Formula>
 
 The <Concept id="logaritmo">logarithm</Concept> of 100 to base 2 is 6.64, so 6 + 1 = 7. Here is the search in TypeScript: this is what counts the looks needed in the demo above.
@@ -297,8 +298,8 @@ A method of the course has two costs in time. The first is learning, and you pay
 | <LessonTitle id="naive-bayes" /> | O(cases × columns) | O(classes × columns) |
 | <LessonTitle id="regressione-lineare" /> | O(cases × columns²), with more cases than columns | O(columns) |
 | <LessonTitle id="regressione-logistica" /> | O(cases × columns) at every pass | O(columns) |
-| <LessonTitle id="albero-decisionale" /> | O(columns × cases × log cases) | O(depth) |
-| <LessonTitle id="foresta-casuale" /> | Like a tree, for every tree | O(trees × depth) |
+| <LessonTitle id="albero-decisionale" /> | O(columns × cases × log cases) at every level | O(depth) |
+| <LessonTitle id="foresta-casuale" /> | Like a tree but with fewer columns, for every tree | O(trees × depth) |
 | <LessonTitle id="k-means" /> | O(cases × groups × columns) at every pass | O(groups × columns) |
 | <LessonTitle id="clustering-gerarchico" /> | At least all the pairs: O(cases²) | It does not answer new cases |
 
@@ -322,7 +323,7 @@ Find the law of all four programs.
 
 <Deepen title="Why program C grows more than expected">
 
-From 1000 to 16,000 items the law log₂ n expects 1.4 times the time, and we measured 1.9. The looks are as many as expected, but each one costs more: a long list does not fit in the small, fast memory next to the processor, and reading from the large one takes longer.
+From 1000 to 16,000 items the law log₂ n expects 1.4 times the time, and we measured 1.9. The looks are as many as expected, but each one costs more. The most likely cause is the memory: a long list does not fit in the small, fast memory next to the processor, and reading from the large one takes longer.
 
 A control, from 1000 to about a million numbers. The law expects 2 times. If the numbers are read from a list, the time goes from 120 to 1058 ns, 8.8 times. If they are worked out on the spot instead, with nothing to read, it goes from 513 to 1035 ns: 2 times, as expected.
 
