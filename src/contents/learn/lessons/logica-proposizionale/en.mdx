@@ -1,0 +1,445 @@
+import model from "./model.ts?raw";
+import "./tables.css";
+
+“If the blip is zurry, the gnack whistles. The gnack does not whistle. So the blip is not zurry.” You do not know what a blip is, and yet you can tell whether the argument holds. Here you learn to check it by looking at every case. Then you have a machine do it.
+
+## Try it by hand
+
+On an invented island there are two kinds of people: those who always tell the truth and those who always lie. You meet three islanders, A, B and C, and each says something about the others.
+
+<Demo id="isola" title="Who is lying?" manual>
+Decide for each one whether they tell the truth or lie. A sentence fits when it is true and said by a truth-teller, or false and said by a liar.
+</Demo>
+
+<Exercise id="fits" kind="goal" demo="isola" goal="fits">
+Find the choice in which all three sentences fit.
+
+  <p slot="explain">A lies, B and C tell the truth. If A told the truth, B and C would both be lying. Then C’s sentence, “at least one of A and B is lying”, would be true in the mouth of a liar.</p>
+</Exercise>
+
+Raymond Smullyan made puzzles like this famous with a book of 1978; this one is ours. There are eight cases. To know that there is no other solution you have to rule them all out, in an orderly way.
+
+## Sentences true or false
+
+A <Term id="proposizione">proposition</Term> is a sentence that can only be true or false: “it is raining”, “A is lying”. A question, an order or “this film is beautiful” are not: about the film everyone has their own answer.
+
+For a proposition we write a capital letter: `P`, `Q`, `R`. True is T, false is F. A few words join the letters, and each has a sign.
+
+| Sign | Read | When it is true |
+| --- | --- | --- |
+| `¬P` | not P | when P is false |
+| `P ∧ Q` | P and Q | when both are true |
+| `P ∨ Q` | P or Q | when at least one of the two is true |
+
+`¬` applies only to what comes straight after it: `¬P ∨ Q` is `(¬P) ∨ Q`.
+
+All that counts is whether the parts are true or false, not what they are about. So a lamp will do too: each proposition becomes a switch, pressed if it is true.
+
+<Demo id="interruttori" title="Two switches and a lamp" manual>
+Touch the two switches and change the wiring. The lamp lights up when the whole sentence is true. The table marks the present case.
+</Demo>
+
+In English “or” has two meanings. “Anyone with a pass or a ticket may come in” includes those who have both. “Either you come by train or you come by car” usually wants just one. In logic `∨` is always the first: at least one.
+
+<Exercise id="stairs" kind="goal" demo="interruttori" goal="stairs">
+Keep both switches pressed, and find the wiring in which the lamp is off.
+
+  <p slot="explain">It is “exactly one”, the wiring of a staircase: each switch, by itself, changes the state of the lamp. The signs above can say it too: `(P ∨ Q) ∧ ¬(P ∧ Q)`, at least one but not both.</p>
+</Exercise>
+
+Claude Shannon treated circuits as formulas in a 1938 article.
+
+<Exercise
+  id="negation" kind="choice"
+  options={[
+    { id: "both", text: "It is not raining and it is not cold", why: "Too much. If it rains but it is warm, “it is raining and it is cold” is false, and so is this." },
+    { id: "either", text: "It is not raining, or it is not cold", right: true },
+    { id: "warm", text: "It is raining, but it is not cold", why: "That is one of the cases, not all: “it is raining and it is cold” is false when it does not rain, too." },
+  ]}
+>
+Someone says “it is raining and it is cold”, and they are wrong. What can you conclude?
+
+  <p slot="explain">To make an “and” false, one false part is enough. So `¬(P ∧ Q)` amounts to `¬P ∨ ¬Q`. In the same way `¬(P ∨ Q)` amounts to `¬P ∧ ¬Q`. These are De Morgan’s laws.</p>
+</Exercise>
+
+## If… then
+
+Four cards have a letter on one side and a number on the other. You see D, K, 3 and 7. Someone claims: “if there is a D on one side, there is a 3 on the other”. Which cards must you turn over to know whether it is true of these four?
+
+<Demo id="carte" title="Which cards do you turn over?" manual>
+Choose the cards before looking at what may be behind them. The same rule is there with journeys, too.
+</Demo>
+
+<Exercise id="turn" kind="goal" demo="carte" goal="needed">
+Choose all the cards that can show the rule to be false, and no others.
+
+  <p slot="explain">The D and the 7. Behind the D there may not be a 3. Behind the 7 there may be a D: that would break the rule too. The K has nothing to do with it. The 3 is no use: if there is no D behind it, the rule was not talking about it.</p>
+</Exercise>
+
+The problem is by the psychologist Peter Wason. Adding up four experiments with abstract rules like this, out of 128 students 59 turned over what here are D and 3, and 42 only the D. Five gave the right answer.
+
+In 1971 Wason and Diana Shapiro tried journeys: 10 people out of 16 solved it, against 2 out of 16 with letters and numbers. In 1979 two other researchers, in five experiments, found no advantage, and with journeys others after them found none either.
+
+With a rule people know well, though, the advantage is there. “Anyone drinking beer must be over 19” was solved by 14 students out of 20, against 1 out of 20 with letters (Griggs and Cox, 1983). Why it helps is still debated.
+
+The sentence of the rule is an <Term id="implicazione">implication</Term>, `P → Q`: “if P, then Q”. It is false in one case only, when P is true and Q is false.
+
+| P | Q | `P → Q` | With the cards |
+| --- | --- | --- | --- |
+| T | T | T | D and 3: it holds |
+| T | F | F | D and another number: broken |
+| F | T | T | K and 3: it holds |
+| F | F | T | K and 7: it holds |
+
+The last two rows are surprising. If P is false the rule has not been violated, and we count it as true. If we counted them as false, “if P, then Q” would have the same column as “P and Q”, and would say that P is true.
+
+<Formula
+  name="Implication"
+  words="“If P, then Q” amounts to “P is false, or Q is true”: the two formulas have the same value in every case."
+  legend={[
+    { symbol: "if", sign: "P → Q", text: "if P, then Q" },
+    { symbol: "same", sign: "↔", text: "“if and only if”: true when the two parts have the same value" },
+    { symbol: "or", sign: "¬P ∨ Q", text: "not P, or Q" },
+  ]}
+>
+  <math display="block"><mrow data-symbol="if"><mo stretchy="false">(</mo><mi>P</mi><mo>→</mo><mi>Q</mi><mo stretchy="false">)</mo></mrow><mo data-symbol="same">↔</mo><mrow data-symbol="or"><mo stretchy="false">(</mo><mo>¬</mo><mi>P</mi><mo>∨</mo><mi>Q</mi><mo stretchy="false">)</mo></mrow></math>
+</Formula>
+
+The arrow does not say that P causes Q, nor that they have anything to do with each other. “If 2 + 2 makes 5, the Moon is made of cheese” is true for this table. It sounds absurd because “if” usually implies a link too, and here it is left out.
+
+A rule can be turned around in two ways.
+
+- `Q → P` is the <Term id="inversa">converse</Term>. It says something else: every dog is an animal, but not every animal is a dog.
+- `¬Q → ¬P` is the <Term id="contronominale">contrapositive</Term>. It says the same as the rule: it is false only when Q is false and P is true, the same case as before.
+
+<Exercise
+  id="alarm" kind="choice"
+  options={[
+    { id: "converse", text: "If the door is open, the alarm is ringing", why: "That is the converse. The door may be open with the alarm silent, and the rule is not violated." },
+    { id: "inverse", text: "If the alarm is not ringing, the door is closed", why: "That is the converse again, said with two “nots”: it rules out a door open in silence, which the rule allows." },
+    { id: "contrapositive", text: "If the door is closed, the alarm is not ringing", right: true },
+  ]}
+>
+Rule: “if the alarm is ringing, the door is open”. Which sentence says exactly the same?
+
+  <p slot="explain">P is “the alarm is ringing”, Q is “the door is open”. The contrapositive is “if not Q, then not P”: door closed, so alarm silent. Both forbid a single case, the alarm ringing with the door closed.</p>
+</Exercise>
+
+## Every case in a table
+
+The list of all the cases, with the value of the formula in each, is the <Term id="tavola-di-verita">truth table</Term>. With a longer formula you work from the inside: put in the values, work out the small parts, then the ones that contain them.
+
+Where there are no brackets, after `¬` come `∧`, then `∨`, then `→`, and last `↔`.
+
+<Demo id="tavola" title="Write a formula">
+Build the formula with the buttons: only the signs that may come next are active. Then go on: each step fills a row, with the working beside it.
+</Demo>
+
+<Exercise id="arrow" kind="goal" demo="tavola" goal="arrow">
+Write a formula with P and Q that has the same column as `P → Q`, that is T, F, T, T, without using the arrows.
+
+  <p slot="explain">One is `¬P ∨ Q`. Another is `¬(P ∧ ¬Q)`: it does not happen that P is true and Q false. Two formulas with the same column say the same thing.</p>
+</Exercise>
+
+A formula true in every row, such as `P ∨ ¬P`, is called a <Term id="tautologia">tautology</Term>. One false in every row, such as `P ∧ ¬P`, is a <Term id="contraddizione">contradiction</Term>.
+
+How many rows are there? Every extra letter doubles them, because each case splits in two.
+
+<Formula
+  name="Rows of the truth table"
+  words="The rows are 2 multiplied by itself as many times as there are letters."
+  legend={[
+    { symbol: "r", sign: "r", text: "the number of rows, that is of cases" },
+    { symbol: "two", sign: "2", text: "the values a letter can have: true or false" },
+    { symbol: "n", sign: "n", text: "the number of different letters in the formula" },
+  ]}
+>
+  <math display="block"><mi data-symbol="r">r</mi><mo>=</mo><msup><mn data-symbol="two">2</mn><mi data-symbol="n">n</mi></msup></math>
+</Formula>
+
+| Letters | Rows | Time, at a million rows a second |
+| --- | --- | --- |
+| 20 | 1,048,576 | 1 second |
+| 40 | about 1,100 billion | almost 13 days |
+| 60 | over 1 billion billion | more than 36,000 years |
+
+<Exercise id="rows" kind="number" answer={64} unit="rows">
+A formula has 6 different letters, and one of them appears three times. How many rows does its table have?
+
+  <p slot="explain">2⁶ = 64. Only the different letters count, not how often they appear: a letter has the same value all along the row.</p>
+</Exercise>
+
+## When a conclusion follows
+
+An argument has premises and a conclusion. It holds if there is no case in which the premises are all true and the conclusion is false. The conclusion is then called a <Term id="conseguenza-logica">logical consequence</Term> of the premises: it follows from them. And the table is enough to check it.
+
+<Demo id="ragionamento" title="Four arguments on trial">
+The first premise is always “if P, then Q”. Go on: the rows where a premise is false drop out, then you look at the conclusion in those left. Change the subject, and see what changes in the table.
+</Demo>
+
+With rain, train or made-up words the table is identical. That answers the question at the start: here the form is enough.
+
+<Formula
+  name="Logical consequence"
+  words="From “if P, then Q” and from P, Q follows: in every row where the two premises are true, Q is true as well."
+  legend={[
+    { symbol: "rule", sign: "P → Q", text: "the first premise" },
+    { symbol: "premise", sign: "P", text: "the second premise" },
+    { symbol: "follows", sign: "⊨", text: "“it follows that”: the conclusion is true in every case where the premises are" },
+    { symbol: "conclusion", sign: "Q", text: "the conclusion" },
+  ]}
+>
+  <math display="block"><mrow data-symbol="rule"><mi>P</mi><mo>→</mo><mi>Q</mi></mrow><mo>,</mo><mspace width="0.4em"/><mi data-symbol="premise">P</mi><mspace width="0.4em"/><mo data-symbol="follows">⊨</mo><mspace width="0.4em"/><mi data-symbol="conclusion">Q</mi></math>
+</Formula>
+
+The two arguments that hold have Latin names: the one above is <Term id="modus-ponens">modus ponens</Term>, the other, `P → Q`, `¬Q` ⊨ `¬P`, is <Term id="modus-tollens">modus tollens</Term>. The other two look like them and do not hold. The row that refutes them is the same: P false and Q true.
+
+<Exercise id="friend" kind="goal" demo="ragionamento" goal="friend">
+Choose an argument that does not hold, and follow the steps to the row that refutes it.
+
+  <p slot="explain">They are “Q so P” and “¬P so ¬Q”. The road may be wet because someone has washed it: the premises are true, and it is not raining. They would hold if “if” meant “if and only if”.</p>
+</Exercise>
+
+Back to the island. Call `A` the proposition “A tells the truth”, and likewise `B` and `C`. A’s sentence is `¬B ∧ ¬C`, and it fits when it has the same value as `A`: that is `A ↔ (¬B ∧ ¬C)`. The others are `B ↔ ¬A` and `C ↔ (¬A ∨ ¬B)`.
+
+| A | B | C | Does A fit? | Does B fit? | Does C fit? |
+| --- | --- | --- | --- | --- | --- |
+| T | T | T | no | no | no |
+| T | T | F | no | no | yes |
+| T | F | T | no | yes | yes |
+| T | F | F | yes | yes | no |
+| F | T | T | yes | yes | yes |
+| F | T | F | yes | yes | no |
+| F | F | T | yes | no | yes |
+| F | F | F | no | no | no |
+
+The premises are all true in one row only. So from the three sentences `¬A` follows, and so do `B` and `C`. Now it is proved: there are no other solutions.
+
+## The same question, for a machine
+
+With 60 letters the table cannot be written. It is better to change the question: is there at least one case in which everything is true? This is <Term id="soddisfacibilita">satisfiability</Term>, SAT for short.
+
+Answering this answers the one before too. Add to the premises the negated conclusion. If there is no case in which they are all true, no row refutes the argument, and the conclusion follows. It is proof by contradiction.
+
+Programs that solve SAT usually want the formula written in one way. A <Term id="clausola">clause</Term> is a row of letters, negated or not, joined by `∨`: one of them being true is enough. A formula made of clauses joined by `∧` is in <Term id="forma-normale-congiuntiva">conjunctive normal form</Term>: they must all be true. Each letter, with its `¬` if it has one, is called a <Term id="letterale">literal</Term>.
+
+Every formula can be rewritten like this, starting from the false rows of its table. Each false row gives a clause that forbids that case. `B ↔ ¬A` is false when A and B are both true, and when they are both false. The two clauses are then `¬A ∨ ¬B` and `A ∨ B`.
+
+The three sentences of the island give 10 clauses. Some can be shortened: `¬A ∨ ¬B ∨ C` and `¬A ∨ ¬B ∨ ¬C` together say `¬A ∨ ¬B`, because C makes no difference. Shortened, and with one repetition removed, 7 are left.
+
+In the program A, B and C are 1, 2 and 3, minus means “not” and zero closes a clause.
+
+<CodePanel
+  demo="risolutore" title="The clauses of the island" source={model} region="clauses"
+  params={[{ name: "clauses", least: 2, most: 60, min: -5, max: 5, whole: true, label: "The clauses, each closed by a zero", hint: "It takes whole numbers from −5 to 5, separated by commas. Each clause has at least one number and ends with 0; at most 10 clauses." }]}
+/>
+
+## One value at a time
+
+The solver gives a letter a value and simplifies. It removes the clauses already true and, from the others, the literal that has become false. The values given so far, one after the other, are a road. Then it looks at what is left.
+
+1. No clause is left: it has found a solution.
+2. A clause is left empty: nothing can make it true, and the road is closed.
+3. A clause has a single literal: that literal must be true. There is nothing to choose.
+4. Otherwise it takes a letter and tries it true first; if that fails, false.
+
+Going back from a closed road is Prolog’s <Concept id="backtracking">backtracking</Concept>.
+
+<Demo id="risolutore" title="The solver on the island">
+Clauses with a dotted border are true already, the filled one decides the next value. Below are the roads tried: a full box is a true letter, an empty one is a false letter.
+</Demo>
+
+On the first road A is true. Then B and C must be false, and the clause `B ∨ C` is left empty. On the second, with A false, there is nothing left to choose.
+
+<CodePanel demo="risolutore" title="Simplifying" source={model} region="simplify" />
+
+<CodePanel demo="risolutore" title="Searching" source={model} region="solve" />
+
+- In `simplify`, `given` is the literal just made true. The function goes through the clauses. If the literal is there (`includes`) it moves on without keeping them (`continue`). Otherwise `filter` keeps the literals different (`!==`) from the opposite of `given`.
+- In `solve`, `left` are the clauses left and `given` is the list of values given so far. The first three `if`s are cases 1, 2 and 3.
+- `Math.abs` drops the minus sign: what remains is the letter’s number, to be tried true and then false.
+- `solve` calls itself on the clauses left: it is a <Concept id="ricorsione">recursion</Concept>.
+
+<Exercise id="never" kind="goal" demo="risolutore" goal="never">
+Change the numbers in the box of the clauses: write some, with at least two letters, that nobody can satisfy.
+
+  <p slot="explain">The direct way is to forbid all four cases: `1, 2, 0, 1, -2, 0, -1, 2, 0, -1, -2, 0`. Three will do as well: `1, 0, -1, 2, 0, -2, 0`, that is A, “if A then B” and not B.</p>
+</Exercise>
+
+<Deepen title="Why it is never wrong, and how many roads it can take">
+
+A forced value loses no solution: with the other one that clause would be false. When it chooses, it tries both. So, if there is a solution, some road reaches it. And it always ends, because every step gives a value to a new letter, and there are n.
+
+Two roads part at a letter, true in one and false in the other: no row of the table is in both. So there cannot be more roads than rows, 2ⁿ.
+
+With <Concept id="clausola-di-horn">Horn clauses</Concept>, which have at most one literal without `¬`, there is no need to choose at all. Once the forced values are finished, if no clause is empty, every clause left has at least two literals, so at least one is negated. Just make all the other letters false.
+
+</Deepen>
+
+<Deepen title="When the clauses become too many">
+
+Rewriting as clauses can be expensive. Take `(P₁ ∧ Q₁) ∨ (P₂ ∧ Q₂) ∨ …` with 10 brackets. Each clause takes one literal from every bracket, in all the possible ways: that makes 2¹⁰ = 1024 clauses of 10 literals.
+
+The remedy is new letters, an idea of Grigori Tseitin’s. Each bracket gets a name: `N₁ ↔ (P₁ ∧ Q₁)` takes 3 clauses. Then we ask for `N₁ ∨ N₂ ∨ …`. Altogether that is 3 × 10 + 1 = 31 clauses. The new formula has more letters, but it has a solution exactly when the first one has.
+
+</Deepen>
+
+## When the problem is hard
+
+How hard does the solver work? Let us draw many formulas at random. Each clause has three different letters, and a coin decides whether each is negated. The number that matters is how many clauses there are for each letter.
+
+<Demo id="casuali" title="Few clauses, many clauses" manual>
+For every point of the curves we drew and solved 500 formulas, with this solver and a fixed draw. With the slider and the button you pick one of them, which is solved now.
+</Demo>
+
+<Exercise id="hard" kind="goal" demo="casuali" goal="hard">
+With 40 letters, take the slider to where the most roads are needed.
+
+  <p slot="explain">At 4.6 or 4.8 clauses per letter: half of the formulas take at least 59 roads. With 2 clauses per letter the <Concept id="mediana">median</Concept> is 1 road, with 8 it is 18.</p>
+</Exercise>
+
+David Mitchell, Bart Selman and Hector Levesque described it in 1992, after a 1991 study by Peter Cheeseman and others on similar problems. Their explanation: with few clauses there are many solutions, and one is found early. With many, the roads close early. In between there are few solutions, if any, and you notice late that you are on the wrong road.
+
+The peak is close to the point where one formula in two has a solution: here 4.4 clauses per letter, in their study, with 50 letters, about 4.3. With few letters the passage is less sharp: compare 10 and 40. With 10 the median climbs to 5 roads and up to 8 does not come down.
+
+This holds for formulas drawn in this way. One that comes from a circuit or a timetable has a structure, and may be easy or hard for other reasons.
+
+## Exercises
+
+<Exercise
+  id="premise" kind="choice"
+  options={[
+    { id: "logic", text: "The argument does not hold", why: "It does: it is a modus ponens. The form is fine, and it says what follows, not what is true." },
+    { id: "one", text: "At least one premise is false", right: true },
+    { id: "nothing", text: "Nothing: logic does not apply here", why: "It applies, and says something exact: with premises all true, that conclusion could not have been false." },
+  ]}
+>
+“If the bat flies, it is a bird. The bat flies. So the bat is a bird.” The conclusion is false. What do you gather?
+
+  <p slot="explain">The first premise is false: the bat flies, but it is a mammal. An argument that holds guarantees its conclusion only from true premises.</p>
+</Exercise>
+
+<Exercise
+  id="means" kind="choice"
+  options={[
+    { id: "false", text: "The conclusion is false", why: "It is the opposite: it is its negation that cannot stand with the premises." },
+    { id: "bug", text: "The clauses are badly written", why: "“No solution” is an answer like any other, and here it is the one we hoped for." },
+    { id: "follows", text: "The conclusion follows from the premises", right: true },
+  ]}
+>
+You give a solver the premises and the negated conclusion. It answers that there is no solution. What does that mean?
+
+  <p slot="explain">No case has true premises and a false conclusion: that is the definition of logical consequence. One extreme case: if the premises already contradict each other, the answer is the same for any conclusion.</p>
+</Exercise>
+
+## Costs and limits
+
+<Sheet>
+
+| Entry | Truth table and solver |
+| --- | --- |
+| Assumptions | Every proposition is true or false, with nothing in between. The value of the whole sentence depends only on that of its parts |
+| Time | The table works out every row, <Concept id="notazione-o">O(2ⁿ × length of the formula)</Concept>, where n is the letters: with 20 letters there are 1,048,576 rows, and every extra letter doubles them. The solver tries at most 2ⁿ roads, and often far fewer |
+| Memory | The table can be worked out one row at a time, without keeping it: O(n + length of the formula). The solver keeps only the open road. Ours copies the clauses left at every value given, so O(n × length of the clauses): for the island at most 4 copies, the first with 7 clauses |
+| Guarantees | They always finish, and the answer is certain: if there is a solution they find it, if there is none they prove it |
+
+<Fragment slot="for">
+
+- When an argument does not hold, it gives the case that refutes it, not just a “no”.
+- The solver’s “no” is about every case, not a sample.
+
+</Fragment>
+<Fragment slot="against">
+
+- Every extra letter can double the work.
+- Turning sentences into formulas is up to you, and nobody points out a mistake there.
+
+</Fragment>
+<Fragment slot="fails">
+
+- Sentences with “all” and “some”: “all men are mortal” becomes a single letter, and the argument about Socrates is lost. You need <LessonTitle id="logica-del-primo-ordine" />.
+- Uncertain facts: “it is probably raining” cannot be reduced to true or false. This calls for <Concept id="probabilita">probability</Concept>.
+- Premises that contradict each other: anything follows from them, even `P` and `¬P` together. First check that the premises alone have a solution.
+- Hard formulas: the time can become enormous, and the number of letters alone does not tell you. Use a modern solver, with a time limit: past it, no answer.
+
+</Fragment>
+</Sheet>
+
+Can it always be done quickly? A time that grows like n² or n³ counts as fast, one like 2ⁿ does not. Nobody knows a fast method for every formula, or has proved that there is none. This is the problem “P versus NP”: P are the questions answered quickly, NP those where a given solution is checked quickly. Stephen Cook proved in 1971 that SAT is among the hardest of NP: a fast method for it would give a fast method for all of them.
+
+## In practice
+
+<InPractice checked="2026-12-25">
+
+<Library name="An Investigation of the Laws of Thought" url="https://www.gutenberg.org/ebooks/15114" kind="founding" task="Treating reasoning as a calculation with symbols. George Boole, 1854.">
+
+The adjective “Boolean” comes from him: in programming languages it means a value that is true or false.
+
+</Library>
+
+<Library name="Introduction to a General Theory of Elementary Propositions" url="https://doi.org/10.2307/2370324" kind="founding" task="The table as a general method for any formula. Emil Post, 1921.">
+
+In the same year they appear in Ludwig Wittgenstein’s “Tractatus”. Who came first is debated: the table of implication is already in a manuscript of 1893 by Charles Peirce, left unpublished at the time.
+
+</Library>
+
+<Library name="A machine program for theorem-proving" url="https://doi.org/10.1145/368273.368557" kind="founding" task="The solver of this lesson. Martin Davis, George Logemann and Donald Loveland, 1962.">
+
+It improves a 1960 method by Davis and Hilary Putnam, which combined clauses with each other and made them grow too much for the memory of the time. The initials of the four give its name, DPLL. Ours leaves out one of their rules: a letter that always appears with the same sign can be set at once.
+
+</Library>
+
+<Library name="PySAT" url="https://pysathq.github.io/" kind="today" status="active" version="1.9.dev27" task="Using many SAT solvers from Python, with the clauses written as here.">
+
+Nearly all of them start from the same idea, and also draw a new clause from a closed road, so as not to repeat the same mistake.
+
+</Library>
+
+<Library name="Z3" url="https://github.com/Z3Prover/z3" kind="today" status="active" version="5.5.0" task="Formulas written as they are, with numbers and comparisons too, without having to rewrite them as clauses yourself.">
+
+Handy when there are quantities too.
+
+</Library>
+
+The island in Python, first with the 7 clauses, then with the three sentences.
+
+```python
+from pysat.solvers import Solver
+from z3 import And, Bools, Not, Or, Solver as Z3
+
+clauses = [[-1, -2], [-1, -3], [1, 2, 3], [1, 2], [-1, -2, -3], [1, 3], [2, 3]]
+with Solver(name="cadical195", bootstrap_with=clauses) as solver:
+    print(solver.solve(), solver.get_model())     # True [-1, 2, 3]
+    print(solver.solve(assumptions=[1]))          # False
+
+A, B, C = Bools("A B C")
+island = Z3()
+island.add(A == And(Not(B), Not(C)), B == Not(A), C == Or(Not(A), Not(B)))
+print(island.check(), island.model())             # sat [C = True, A = False, B = True]
+island.add(A)
+print(island.check())                             # unsat
+```
+
+`-1, 2, 3` means A false, B and C true. The last line is the proof by contradiction: with the three sentences, A true cannot stand. The code does not run on this page. We ran it on 25 December 2026 with PySAT 1.9.dev27, Z3 5.5.0 and Python 3.13.
+
+Where it is really used:
+
+- Installing programs. “A requires B” is a clause, `¬A ∨ B`. Conda, a package installer used in data work, lists among its steps writing packages and constraints as a SAT problem.
+- Checking processors. In a 2019 article Centaur Technology tells how it verified the instructions of its x86 processors, with SAT solvers among the tools.
+- Proving theorems. Can the numbers 1, 2, 3… be coloured red or blue so that no three numbers with a² + b² = c² have the same colour? Up to 7824 yes, up to 7825 no. Marijn Heule, Oliver Kullmann and Victor Marek proved it in 2016: about 2 days on 800 processor cores, and a proof of almost 200 terabytes.
+
+</InPractice>
+
+## Where it comes from, where it leads
+
+In <LessonTitle id="fatti-e-regole" /> the rules had one form only: some conditions and a conclusion. Here the form is free.
+
+| Question | Prolog | SAT solver |
+| --- | --- | --- |
+| What you give it | facts and rules | any formula, as clauses |
+| What it looks for | a proof | a case in which everything is true |
+| “No” means | I have not proved it | there is no such case |
+
+### How the method evolves
+
+The next lesson, <LessonTitle id="logica-del-primo-ordine" />, opens the propositions and looks inside: things, their properties, “all” and “some”. In <LessonTitle id="problemi-con-vincoli" /> you will see the same idea, giving a value and removing at once those that have become impossible, with more than two values to choose from.
