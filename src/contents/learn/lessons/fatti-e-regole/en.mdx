@@ -520,7 +520,7 @@ The last row of the table comes from <Concept id="apprendimento">learning</Conce
 <Fragment slot="fails">
 
 - A recursive rule that starts with itself: to prove `reaches` it needs another `reaches`, and it never ends. Put `flows` first, which takes one step downstream, and `reaches` after it.
-- Facts that form a circle, like two streets that take you back to where you started: it goes round for ever, even with the rule in the right order. Add `:- table reaches/2.`, or mark the places already seen, as in the lesson <LessonTitle id="ricerca" />.
+- Facts that form a circle, like two streets that take you back to where you started: it goes round for ever, even with the rule in the right order. Write `:- table reaches/2.` at the top, or mark the places already seen, as in the lesson <LessonTitle id="ricerca" />.
 - A missing fact: the Oglio “does not flow” into the Po, and the ostrich flies. Read `false` as a “no” only where the list is complete; elsewhere it means “not on record”.
 - Cases that look alike but have different answers, like the penguins with a 208 mm flipper: one more exception takes the errors from 1 to 6. If there are examples, let a <Concept id="albero-decisionale">decision tree</Concept> learn the rules.
 
