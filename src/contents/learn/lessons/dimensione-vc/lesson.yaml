@@ -7,7 +7,7 @@ short:
 summary:
   it: "Contare quante risposte diverse può dare un tipo di modello, per sapere di quanti esempi ha bisogno."
   en: "Counting how many different answers a kind of model can give, to know how many examples it needs."
-status: draft
+status: published
 version: 1
 minutes: 40
 explains:
