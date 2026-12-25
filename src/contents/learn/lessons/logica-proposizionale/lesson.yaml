@@ -7,7 +7,9 @@ short:
 summary:
   it: "Dire con precisione «e», «o», «se… allora», e controllare un ragionamento guardando tutti i casi."
   en: "Saying “and”, “or”, “if… then” precisely, and checking an argument by looking at every case."
-status: planned
+status: draft
+version: 1
+minutes: 40
 explains:
   - proposizione
   - tavola-di-verita
@@ -18,3 +20,9 @@ explains:
   - forma-normale-congiuntiva
 needs:
   - fatti-e-regole
+sources:
+  - title: "The complexity of theorem-proving procedures (Cook, 1971)"
+    url: https://doi.org/10.1145/800157.805047
+    kind: paper
+    checked: 2026-12-25
+checked: 2026-12-25

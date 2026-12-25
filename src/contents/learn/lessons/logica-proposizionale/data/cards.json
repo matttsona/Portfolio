@@ -1,0 +1,17 @@
+{
+  "source": "https://doi.org/10.1080/00335557143000068",
+  "licence": "Counts reported in a published paper: facts, quoted with their source",
+  "title": "Natural and contrived experience in a reasoning problem",
+  "authors": "P. C. Wason, Diana Shapiro (1971), Quarterly Journal of Experimental Psychology 23, 63-71",
+  "checked": "2026-12-25",
+  "kept": "Table I: the cards picked by 128 people in four earlier experiments (13 picked others). Table VI: how many solved it with letters and numbers, and with journeys.",
+  "people": 128,
+  "others": 13,
+  "picked": [
+    { "cards": ["p", "q"], "people": 59 },
+    { "cards": ["p"], "people": 42 },
+    { "cards": ["p", "q", "notQ"], "people": 9 },
+    { "cards": ["p", "notQ"], "people": 5 }
+  ],
+  "versions": { "letters": { "right": 2, "people": 16 }, "journeys": { "right": 10, "people": 16 } }
+}
