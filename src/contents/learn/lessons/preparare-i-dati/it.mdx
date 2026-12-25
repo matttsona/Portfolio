@@ -72,7 +72,7 @@ I motivi possibili sono di tre tipi, e il rimedio cambia.
 Per vedere la differenza serve sapere la verità. Prendiamo allora i 1046 passeggeri con l’età, e ne facciamo sparire una parte noi, con un sorteggio sempre uguale. Nel secondo e nel terzo caso alcuni hanno nel sorteggio 6 biglietti invece di 1: chi è in 3ª classe, oppure chi ha almeno 40 anni.
 
 <Demo id="spariscono" title="Dove va la media" manual>
-La linea sottile in alto è l’istogramma di tutti, le colonne sono le età rimaste. La riga tratteggiata è la media vera, quella piena la media di chi resta. La correzione fa la media di ogni classe, e poi le pesa con quanti passeggeri ha davvero la classe.
+La linea sottile in alto è l’<Concept id="istogramma">istogramma</Concept> di tutti, le colonne sono le età rimaste. La riga tratteggiata è la media vera, quella piena la media di chi resta. La correzione fa la media di ogni classe, e poi le pesa con quanti passeggeri ha davvero la classe.
 </Demo>
 
 <Exercise id="lost" kind="goal" demo="spariscono" goal="lost">
@@ -185,7 +185,7 @@ Le età vanno da 0 a 80 anni. Dove finisce un ventenne, sulla scala minimo-massi
   <p slot="explain">(20 − 0) / (80 − 0) = 0,25: un quarto della strada.</p>
 </Exercise>
 
-Tutto dipende da due valori soli, il più piccolo e il più grande. E se il più grande è strano? Prendiamo dodici biglietti veri, a passi uguali nella fila dal meno caro al più caro. L’ultimo costa 512,33 sterline.
+Tutto dipende da due valori soli, il più piccolo e il più grande. E se il più grande è un <Concept id="valore-anomalo">valore anomalo</Concept>, lontanissimo dagli altri? Prendiamo dodici biglietti veri, a passi uguali nella fila dal meno caro al più caro. L’ultimo costa 512,33 sterline.
 
 <Demo id="scale" title="Un biglietto carissimo" manual>
 Sposta il prezzo dell’ultimo biglietto. A 5123,3 è lo stesso prezzo con la virgola un posto più in là: un errore di battitura. La trama copre la metà centrale dei biglietti, quella senza i tre meno cari e i tre più cari.
@@ -213,7 +213,7 @@ La media e la deviazione standard resistono poco meglio, perché sentono anche l
   <math display="block"><mrow data-symbol="robust-new"><msup><mi>x</mi><mo>′</mo></msup></mrow><mo>=</mo><mfrac><mrow><mi data-symbol="robust-value">x</mi><mo>−</mo><msub data-symbol="middle"><mi>Q</mi><mn>2</mn></msub></mrow><mrow><msub data-symbol="high"><mi>Q</mi><mn>3</mn></msub><mo>−</mo><msub data-symbol="low"><mi>Q</mi><mn>1</mn></msub></mrow></mfrac></math>
 </Formula>
 
-Con questa scala la metà centrale è sempre larga 1, qualunque cosa faccia l’ultimo biglietto. Il valore strano però resta lontanissimo: non è sparito, ha solo smesso di spostare gli altri. Se è un errore va corretto, nessuna scala lo fa al posto tuo.
+Con questa scala la metà centrale è sempre larga 1, qualunque cosa faccia l’ultimo biglietto. Il valore anomalo però resta lontanissimo: non è sparito, ha solo smesso di spostare gli altri. Se è un errore va corretto, nessuna scala lo fa al posto tuo.
 
 Non tutti i metodi hanno bisogno di una scala.
 
@@ -318,7 +318,7 @@ Abbiamo provato tante catene sugli stessi sorteggi. La migliore sembra quindi un
 >
 Scegli l’albero e cambia solo la scala: gli errori restano gli stessi, a parte uno ogni tanto. Perché?
 
-  <p slot="explain">«Prezzo almeno 26?» diventa, per esempio, «almeno −0,14?», e a sinistra e a destra vanno le stesse persone. L’errore ogni tanto viene dagli arrotondamenti, quando un valore cade esattamente sulla soglia.</p>
+  <p slot="explain">«Prezzo almeno 26?» diventa, per esempio, «almeno −0,14?», e a sinistra e a destra vanno le stesse persone. L’errore ogni tanto viene dagli arrotondamenti, quando un valore cade esattamente sulla <Concept id="soglia">soglia</Concept>.</p>
 </Exercise>
 
 E a imparare nel posto sbagliato? Abbiamo rifatto la catena con la mediana del gruppo in tre modi.
@@ -405,7 +405,7 @@ Per chi deve stimare e non solo prevedere: spiega come tenere conto dell’incer
 
 <Library name="scikit-learn" url="https://scikit-learn.org/stable/common_pitfalls.html" kind="today" status="active" version="1.10" task="Riempire, codificare, scalare e legare tutto in una Pipeline.">
 
-La pagina sugli errori comuni ha un esempio estremo: su numeri del tutto casuali, scegliere le colonne prima di dividere dà un’accuratezza di 0,76 invece di 0,5.
+La pagina sugli errori comuni ha un esempio estremo: su numeri del tutto casuali, scegliere le colonne prima di dividere dà un’<Concept id="accuratezza">accuratezza</Concept> di 0,76 invece di 0,5.
 
 </Library>
 
@@ -486,7 +486,7 @@ In <LessonTitle id="valutare-un-modello" /> la regola era non toccare i dati di 
 | --- | --- | --- |
 | Un buco | Mediana, e una colonna «mancava» | Perché manca |
 | Una parola | Una colonna sì o no per ogni valore | Se c’è un ordine vero |
-| Scale diverse | Media e deviazione standard | Se c’è un valore strano |
+| Scale diverse | Media e deviazione standard | Se c’è un valore anomalo |
 | Dati nuovi | Una pipeline | Dove ha imparato i suoi numeri |
 
 Una tabella in ordine può ancora raccontare una storia falsa: le righe che non ci sono, una colonna che conosce già la risposta. Se ne occupa la prossima lezione, <LessonTitle id="dati-che-ingannano" />.

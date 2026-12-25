@@ -72,7 +72,7 @@ The possible reasons are of three kinds, and the remedy changes.
 To see the difference you need to know the truth. So let us take the 1046 passengers with an age, and make some of the ages disappear ourselves, with a draw that is always the same. In the second and third cases some have 6 tickets in the draw instead of 1: those in 3rd class, or those aged 40 and over.
 
 <Demo id="spariscono" title="Where the mean goes" manual>
-The thin line on top is the histogram of everybody, the columns are the ages left. The dashed line is the true mean, the solid one the mean of those left. The correction takes the mean of each class, then weighs them by how many passengers the class really has.
+The thin line on top is the <Concept id="istogramma">histogram</Concept> of everybody, the columns are the ages left. The dashed line is the true mean, the solid one the mean of those left. The correction takes the mean of each class, then weighs them by how many passengers the class really has.
 </Demo>
 
 <Exercise id="lost" kind="goal" demo="spariscono" goal="lost">
@@ -185,7 +185,7 @@ Ages go from 0 to 80 years. Where does a twenty-year-old end up on the min-max s
   <p slot="explain">(20 − 0) / (80 − 0) = 0.25: a quarter of the way.</p>
 </Exercise>
 
-Everything depends on two values alone, the smallest and the largest. What if the largest is a strange one? Let us take twelve real tickets, at equal steps along the queue from the cheapest to the dearest. The last one costs 512.33 pounds.
+Everything depends on two values alone, the smallest and the largest. What if the largest is an <Concept id="valore-anomalo">outlier</Concept>, very far from the others? Let us take twelve real tickets, at equal steps along the queue from the cheapest to the dearest. The last one costs 512.33 pounds.
 
 <Demo id="scale" title="One very dear ticket" manual>
 Move the price of the last ticket. At 5123.3 it is the same price with the point one place further on: a typing mistake. The dots cover the middle half of the tickets, without the three cheapest and the three dearest.
@@ -213,7 +213,7 @@ The mean and the standard deviation hold out little better, because they too fee
   <math display="block"><mrow data-symbol="robust-new"><msup><mi>x</mi><mo>′</mo></msup></mrow><mo>=</mo><mfrac><mrow><mi data-symbol="robust-value">x</mi><mo>−</mo><msub data-symbol="middle"><mi>Q</mi><mn>2</mn></msub></mrow><mrow><msub data-symbol="high"><mi>Q</mi><mn>3</mn></msub><mo>−</mo><msub data-symbol="low"><mi>Q</mi><mn>1</mn></msub></mrow></mfrac></math>
 </Formula>
 
-On this scale the middle half is always 1 wide, whatever the last ticket does. The strange value, though, stays very far away: it has not disappeared, it has only stopped moving the others. If it is a mistake it must be corrected, and no scale does that for you.
+On this scale the middle half is always 1 wide, whatever the last ticket does. The outlier, though, stays very far away: it has not disappeared, it has only stopped moving the others. If it is a mistake it must be corrected, and no scale does that for you.
 
 Not every method needs a scale.
 
@@ -318,7 +318,7 @@ We tried many chains on the same draws. So the best one looks a little better th
 >
 Choose the tree and change only the scale: the errors stay the same, apart from the odd one. Why?
 
-  <p slot="explain">“Price at least 26?” becomes, for example, “at least −0.14?”, and the same people go left and right. The odd error comes from rounding, when a value falls exactly on the threshold.</p>
+  <p slot="explain">“Price at least 26?” becomes, for example, “at least −0.14?”, and the same people go left and right. The odd error comes from rounding, when a value falls exactly on the <Concept id="soglia">threshold</Concept>.</p>
 </Exercise>
 
 And learning in the wrong place? We ran the chain with the group’s median again, in three ways.
@@ -405,7 +405,7 @@ For those who must estimate and not only predict: it explains how to allow for t
 
 <Library name="scikit-learn" url="https://scikit-learn.org/stable/common_pitfalls.html" kind="today" status="active" version="1.10" task="Filling in, encoding, scaling and tying it all together in a Pipeline.">
 
-Its page on common pitfalls has an extreme example: on completely random numbers, choosing the columns before splitting gives an accuracy of 0.76 instead of 0.5.
+Its page on common pitfalls has an extreme example: on completely random numbers, choosing the columns before splitting gives an <Concept id="accuratezza">accuracy</Concept> of 0.76 instead of 0.5.
 
 </Library>
 
@@ -486,7 +486,7 @@ In <LessonTitle id="valutare-un-modello" /> the rule was not to touch the test d
 | --- | --- | --- |
 | A gap | Median, and a “missing” column | Why it is missing |
 | A word | A yes-or-no column for each value | Whether there is a real order |
-| Different scales | Mean and standard deviation | Whether there is a strange value |
+| Different scales | Mean and standard deviation | Whether there is an outlier |
 | New data | A pipeline | Where it learnt its numbers |
 
 A table in order can still tell a false story: the rows that are not there, a column that already knows the answer. The next lesson deals with that, <LessonTitle id="dati-che-ingannano" />.
