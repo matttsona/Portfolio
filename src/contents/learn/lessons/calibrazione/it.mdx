@@ -259,7 +259,7 @@ Porti il filtro in un’azienda dove lo spam è 2 messaggi su 100. Che cosa fai 
 | Ipotesi | Gli esempi per correggere somigliano a quelli che arriveranno. Platt: l’errore ha la forma di una S. Gradini: se il totale sale, la probabilità non scende |
 | Obiettivo | Platt: la perdita più bassa possibile, scegliendo due numeri. Gradini: i quadrati delle distanze più bassi possibile, con gradini che non scendono mai |
 | Tempo di Platt | Si parte da due numeri provvisori e si migliorano un giro alla volta. Ogni giro rilegge tutti i totali: <Concept id="notazione-o">O(esempi)</Concept>. Qui bastano 9 giri su 1696 totali |
-| Tempo dei gradini | Prima si mettono in ordine gli esempi, e con il doppio degli esempi costa poco più del doppio: O(esempi × logaritmo degli esempi), qui circa 18000 confronti. Poi basta un passaggio, con al massimo 1695 unioni |
+| Tempo dei gradini | Prima si mettono in ordine gli esempi, e con il doppio degli esempi costa poco più del doppio: O(esempi × <Concept id="logaritmo">logaritmo</Concept> degli esempi), qui circa 18000 confronti. Poi basta un passaggio, con al massimo 1695 unioni |
 | Memoria | Platt tiene 2 numeri, qualunque sia la quantità di esempi. I gradini ne tengono due ciascuno, da dove partono e la loro quota: qui sono 12, quindi 24 numeri |
 | Garanzie | Platt: un solo minimo, se i totali degli spam e dei buoni si mescolano almeno un po’, come qui. Se `a` è positivo l’ordine dei messaggi non cambia. Gradini: un solo risultato, e l’ordine può solo creare pareggi |
 | Iperparametri | Nessuno. Decidi solo quanti esempi tenere da parte per correggere |

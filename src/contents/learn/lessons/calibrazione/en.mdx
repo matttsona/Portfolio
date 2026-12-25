@@ -259,14 +259,14 @@ You take the filter to a company where spam is 2 messages in 100. What do you do
 | Assumptions | The examples used to correct are like the ones that will arrive. Platt: the error has the shape of an S. Steps: if the total goes up, the probability does not go down |
 | Goal | Platt: the lowest possible loss, by choosing two numbers. Steps: the lowest possible squared distances, with steps that never go down |
 | Time for Platt | It starts from two provisional numbers and improves them one round at a time. Each round reads all the totals again: <Concept id="notazione-o">O(examples)</Concept>. Here 9 rounds over 1696 totals are enough |
-| Time for the steps | First the examples are put in order, and with twice the examples this costs a little more than twice as much: O(examples × logarithm of the examples), here about 18000 comparisons. Then one pass is enough, with at most 1695 merges |
+| Time for the steps | First the examples are put in order, and with twice the examples this costs a little more than twice as much: O(examples × <Concept id="logaritmo">logarithm</Concept> of the examples), here about 18000 comparisons. Then one pass is enough, with at most 1695 merges |
 | Memory | Platt keeps 2 numbers, however many examples there are. The steps keep two each, where they start and their share: here there are 12, so 24 numbers |
 | Guarantees | Platt: one minimum only, if the totals of the spam and of the good messages overlap at least a little, as they do here. If `a` is positive the order of the messages does not change. Steps: one result only, and the order can only gain ties |
 | Hyperparameters | None. You only decide how many examples to set aside for the correction |
 
 <Fragment slot="for">
 
-- The model stays as it is: all you need is its totals on examples set aside. It works even for a model you cannot change, or whose inside you do not know.
+- The model stays as it is: all you need is its totals on examples set aside. It works even for a model you cannot change, or one you cannot see inside.
 - The threshold worked out from the costs starts to do its job: if a blocked good message costs as much as 50 spam, the mean cost goes down from 162.9 to 137.5.
 - It is easy to check, by counting: on the messages of the final test Platt promises 33.2 errors and makes 29.
 
