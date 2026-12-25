@@ -72,6 +72,7 @@ Quanto fa la log-verosimiglianza degli stessi dieci lanci con la manopola al 50%
 </Exercise>
 
 <Formula
+  name="Log-verosimiglianza"
   words="La log-verosimiglianza di un valore è la somma, su tutti i dati, del logaritmo della probabilità che quel valore dà a ciascun dato."
   legend={[
     { symbol: "log", sign: "ℓ(p)", text: "la log-verosimiglianza della posizione p" },
@@ -236,6 +237,43 @@ Per sbaglio i tuoi 10 lanci finiscono nel file quattro volte. Che cosa succede?
   <p slot="explain">Il criterio moltiplica le probabilità dei dati, come se ognuno fosse indipendente dagli altri. Quattro copie sembrano 40 lanci veri. Con dati ripetuti o legati fra loro la posizione può essere buona, ma la sicurezza è finta.</p>
 </Exercise>
 
+## Costi e limiti
+
+<Sheet>
+
+| Voce | Massima verosimiglianza |
+| --- | --- |
+| Ipotesi | La famiglia scelta, un lancio o una campana, è adatta ai dati. Ogni dato è indipendente dagli altri |
+| Obiettivo | Le manopole che rendono i dati visti meno sorprendenti, cioè la log-verosimiglianza più alta |
+| Tempo | Per ogni posizione provata si somma un logaritmo per dato: <Concept id="notazione-o">O(dati)</Concept>. Con 10 lanci e 99 posizioni sono 990 logaritmi. Il codice della lezione ne fa 1960, perché ricalcola ogni volta anche la migliore. Quando la cima si trova con una formula, come la quota o la media, basta leggere i dati una volta |
+| Memoria | Una somma per posizione: i dati possono passare uno alla volta. Per la puntina bastano due conteggi, quanti «su» e quanti lanci |
+| Garanzie | Se la famiglia è giusta e i dati aumentano, la risposta si avvicina a quella vera, con condizioni che di solito valgono. Con pochi dati può essere lontana |
+| Iperparametri | Nessuno. Se aggiungi lanci immaginari, quanti |
+
+<Fragment slot="for">
+
+- Un criterio solo per modelli molto diversi: qui ha trovato la quota di una puntina, la campana dei pinguini e il costo di una regressione.
+- Insieme alla risposta dice quanto è incerta: con 10 lanci sono plausibili le posizioni da 39% a 92%, con 640 solo quelle da 66% a 73%.
+- Il conto si divide: due computer sommano i logaritmi di metà dei dati ciascuno, e alla fine si sommano i due risultati.
+
+</Fragment>
+<Fragment slot="against">
+
+- Il valore da solo non dice se il modello è buono: −6,11 serve soltanto a confrontare due manopole sugli stessi dati.
+- Provare tutte le posizioni va bene con una manopola. Con due le combinazioni sono 99 × 99 = 9801, con tre quasi un milione: serve una formula, o la <Concept id="discesa-del-gradiente">discesa del gradiente</Concept>.
+- Vuole spiegare ogni dato, anche quello sbagliato: una sola pinna scritta 1900 invece di 190 porta il centro della campana da 190 a 201, e la larghezza da 6,5 a 139.
+
+</Fragment>
+<Fragment slot="fails">
+
+- Pochi dati: tre lanci tutti in su, e la risposta è 100%. Si aggiunge qualche lancio immaginario, cioè si passa al massimo a posteriori.
+- La famiglia sbagliata: la campana più plausibile per i prezzi del Titanic mette sotto zero il 26% dei biglietti, e nessun numero avvisa. Si disegna il risultato sopra i dati, e se non somiglia si cambia famiglia.
+- Dati ripetuti: gli stessi 10 lanci copiati quattro volte restringono le posizioni plausibili da 39–92% a 55–83%, senza che tu abbia visto niente di nuovo. Si tolgono le copie.
+- Due modelli, uno dentro l’altro, confrontati sui dati da cui hanno imparato: quello con più manopole non perde mai, anche se ha imparato il caso. Si confrontano su <Concept id="dati-di-test">dati di test</Concept>.
+
+</Fragment>
+</Sheet>
+
 ## In pratica
 
 <InPractice checked="2026-12-24">
@@ -309,13 +347,6 @@ La massima verosimiglianza non promette di avere <Concept id="bias">bias</Concep
 ## Da dove viene, dove porta
 
 In <LessonTitle id="probabilita-e-bayes" /> la verosimiglianza pesava un indizio alla volta. Qui pesa tutti i dati insieme, e serve a scegliere un modello.
-
-| Domanda | Risposta |
-| --- | --- |
-| Che cosa sceglie | Le manopole che rendono i dati visti meno sorprendenti |
-| Come si calcola | Una somma di logaritmi, un addendo per dato |
-| Che cosa suppone | Che la famiglia sia adatta, e i dati indipendenti |
-| Quando inganna | Con pochi dati, o confrontando modelli con manopole diverse sui dati già visti |
 
 ### Come si evolve il metodo
 

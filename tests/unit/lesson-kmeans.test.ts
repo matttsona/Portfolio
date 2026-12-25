@@ -194,3 +194,17 @@ test("the texts: the shapes, the outlier and how many groups", () => {
   const two = table(bestOf(SCALED, 2, 20).groups).slice(0, 2).sort((a, b) => b[0] - a[0]);
   said("{n} pinguini antartici finiscono con gli Adelia e {n} con i papua", "{n} chinstrap penguins end up with the Adélies and {n} with the Gentoos", ...whole(two[0][1], two[1][1]));
 });
+
+test("the texts: costs and limits", () => {
+  const rounds = Array.from({ length: 20 }, (_, i) => runFrom(SCALED, 3, i + 1, "random").rounds);
+  said(
+    "sono {n} × 3 × 2 = {n} quadrati a giro, e nei venti sorteggi i giri andavano da {n} a {n}", "that is {n} × 3 × 2 = {n} squares a round, and in the twenty draws there were from {n} to {n} rounds",
+    ...whole(SCALED.length, SCALED.length * 6, Math.min(...rounds), Math.max(...rounds)),
+  );
+  const nowhere = scattered(342, 1), scores = [2, 3, 4, 5].map((k) => silhouette(nowhere, bestOf(nowhere, k, 20)));
+  said("la silhouette ne sceglieva {n}", "the silhouette chose {n}", ...whole(scores.indexOf(Math.max(...scores)) + 2));
+  const lowest = bestOf(ISLANDS.points, 9, 50).total, lucky = Array.from({ length: 1000 }, (_, i) => runFrom(ISLANDS.points, 9, i + 1, "random").total).filter((total) => total < lowest + 0.01).length;
+  said("arrivava al totale migliore {n} volte su 1000", "it reached the best total {n} times out of 1000", ...whole(lucky));
+  const [mm, cm] = (["mm", "cm"] as const).map((unit) => bestOf(ALL.map(UNITS[unit].to), 3, 100).groups);
+  said("in centimetri {n} pinguini cambiavano gruppo", "in centimetres {n} penguins changed group", ...whole(ALL.length - agreement(cm, mm)));
+});

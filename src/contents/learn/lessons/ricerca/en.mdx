@@ -147,6 +147,7 @@ Choose a place. The thick line is the road walked, the dashed one the straight l
 </Demo>
 
 <Formula
+  name="A* sum"
   words="The sum of a place is the road walked to get there, plus the estimate of what is left."
   legend={[
     { symbol: "f", sign: "f(n)", text: "read “f of n”: the sum, the number that puts the list in order" },
@@ -177,6 +178,7 @@ You have no idea how much is left, and you write `h` = 0 for every place. How do
 A\* trusts the estimate. If the estimate of a place is too high, that place stays at the bottom of the list, and the shortest road may go right through it. To be sure of the result there is a condition.
 
 <Formula
+  name="Admissible estimate"
   words="For every place, the estimate does not exceed the true distance to the goal."
   legend={[
     { symbol: "h", sign: "h(n)", text: "the estimate from n to the goal" },
@@ -342,6 +344,45 @@ Take one of the two furthest positions, 31 moves from the ordered one. Two easy 
 The second estimate is never lower than the first, and the result shows it. The exact numbers depend on how ties in the list are settled.
 
 </Deepen>
+
+## Costs and limits
+
+<Sheet>
+
+| Entry | Five ways of searching |
+| --- | --- |
+| Assumptions | There is a finite number of places, and for each one you know which roads leave it. For Dijkstra and A\* no length is negative. For A\* the estimate does not exaggerate, and in our code it is consistent too |
+| Goal | A road from the start to the goal. Depending on the method, any road, the one with the fewest stretches, or the shortest |
+| Time, depth first and breadth first | Each place is taken once at most, and the roads that leave it are looked at: <Concept id="notazione-o">O(places + roads)</Concept>. A map twice as big means twice the work. In Lucca, breadth first, 337 crossings and 958 ways out |
+| Time, Dijkstra | The list has to be kept in order as well. If the program finds the right spot without going through all of it, O((places + roads) × <Concept id="logaritmo">logarithm</Concept> of the places), and the logarithm of 472 is about 9. Our code does go through it: with 32 places in the list at most, as in Lucca, that is fine; with millions it is not |
+| Time, greedy and A\* | At worst the same as Dijkstra, plus one estimate for each place found. A good estimate means looking at far fewer: in Lucca 39 and 212 crossings, instead of 462 |
+| Memory | All the places found, and for each one where it was reached from: O(places), for all five. In Lucca Dijkstra fills almost the whole map, 462 crossings out of 472 |
+| Guarantees | If there is a road, all five find it. The fewest stretches are guaranteed by breadth-first search, the shortest road by Dijkstra and A\* |
+| Hyperparameters | For A\*, the weight of the estimate. With 1 the road is the shortest. With 3 it can be up to 3 times as long: in Lucca it is 2017 metres instead of 1762, but 49 crossings are enough |
+
+<Fragment slot="for">
+
+- They work for anything made of positions and moves: streets, the eight tiles, the movements of a robot. All you need to know is where you can go from here.
+- Dijkstra and A\* do more than find a road: when they finish, it is proved that there is no shorter one.
+- If the map changes you search again, and that is all: a closed street comes off the list, and there is nothing to learn from scratch.
+
+</Fragment>
+<Fragment slot="against">
+
+- Somebody has to come up with the estimate. With the eight tiles the good one means looking at about 20,000 positions, the easy one about 144,000, and for many problems nobody knows a good one.
+- They see only the number written on each road: slopes, traffic lights and steps count only if somebody has put them into that number.
+- Each new goal means starting again, because the estimate changes. With many goals and one start, it is better to let Dijkstra finish: in a single run it gives the shortest road to all of them.
+
+</Fragment>
+<Fragment slot="fails">
+
+- An estimate that exaggerates: multiplied by 3, on the small map it leads to the Tower, and A\* arrives after 25 km instead of 17. Lower the estimate until it never exceeds the truth.
+- The possibilities multiply: with 3 choices at each step, after 20 steps there are almost three and a half billion roads, and the list no longer fits in an ordinary computer. You need a better estimate, or depth-first search repeated deeper and deeper, which remembers only the road it is on.
+- A step that earns something, with a voucher for example: from A to B you spend 2 euros, or 3 to C and then −2, that is 1 in all. Dijkstra takes B at 2 euros and never goes back to it. You need a method that goes over the places already taken again, like the one by Bellman and Ford.
+- Breadth-first search with roads of different lengths: in Lucca it finds few stretches but long ones, 2519 metres instead of 1762. Use it when every step costs the same, like a move in a game.
+
+</Fragment>
+</Sheet>
 
 ## In practice
 

@@ -47,6 +47,7 @@ An event happens once in 32 times. How many bits of surprise is it worth?
 Before opening the boxes you do not know which surprise is waiting for you. But you can work out its mean, giving each box the weight of its probability. It is called <Term id="entropia">entropy</Term>, and it says how uncertain you are.
 
 <Formula
+  name="Entropy"
   words="Entropy is the surprise of each case, multiplied by its probability, added up over all the cases."
   legend={[
     { symbol: "H", sign: "H", text: "the entropy, in bits" },
@@ -211,6 +212,44 @@ One text has a higher entropy per letter than another. Is it more interesting?
 
   <p slot="explain">Shannon says so on the very first page: meaning does not count here. A clue is useful when it removes uncertainty about something you care about, and for that you need mutual information.</p>
 </Exercise>
+
+## Costs and limits
+
+<Sheet>
+
+| Entry | Entropy and Huffman’s code |
+| --- | --- |
+| Assumptions | The probabilities come from counts, and the cases that will arrive are like the ones counted. Huffman gives each symbol its own code, without looking at the symbols next to it |
+| Goal | To say in bits how much you do not know, and how much uncertainty a clue removes. For Huffman, to write the text with as few digits as possible |
+| Time for entropy | The cases are read once, <Concept id="notazione-o">O(cases)</Concept>, then each different value takes one logarithm: for the sentence, 59 reads and 12 logarithms. To choose a clue you count again for each one: with 300 words and 4070 messages that is 1221000 checks |
+| Time for Huffman | After the count there is one join fewer than the different symbols: here 11. If the groups are kept in order it costs O(different symbols × logarithm of the different symbols), and a longer text does not make them grow |
+| Memory | One count for each different value: 12 for the sentence. Huffman’s tree has 12 symbols and 11 joins, 23 groups in all. Whoever receives the text must have the tree too, and the 185 bits do not include it |
+| Guarantees | With one code per symbol, nobody goes below the entropy on average. Huffman gives the best of these codes, and stays within 1 bit of the entropy |
+| Hyperparameters | None. A different base for the logarithm only changes the unit |
+
+<Fragment slot="for">
+
+- It works with anything you can count, even if it is not a number: letters, words, species. There, a mean does not exist.
+- Mutual information is zero only if two things are independent: it notices every link, not just those where one grows along with the other.
+- It tells you in advance how much there is to gain: at 3.14 bits per symbol, with the limit at 3.10, there is no point in looking for a better code of the same kind.
+
+</Fragment>
+<Fragment slot="against">
+
+- It does not know what the data mean: a row of random letters has a higher entropy than a page of a newspaper.
+- With a measurement, such as a weight, you first have to make bands, and the result depends on them: with bands half as wide it can go up by as much as 1 bit.
+- Counting letters one by one, it does not see the pieces that repeat. Our sentence copied 100 times costs Huffman 18500 bits, while a program that recognises the pieces already written stays under 1000.
+
+</Fragment>
+<Fragment slot="fails">
+
+- Few cases: the entropy nearly always comes out too low. With 4 tosses of a fair coin you get 0.78 bits on average instead of 1. You need more cases, many for each possible value.
+- A clue with a different value in every row, like the customer code: it looks like the best of all and says nothing about new customers. Take it out, or check the clue on <Concept id="dati-di-validazione">data set aside</Concept>.
+- Two clues that speak only together: a light is on when two switches are in different positions. Each switch alone removes 0 bits, the two together 1 bit. If you discard them one at a time you lose them: they have to be tried as a pair.
+- A probability of 0 given to something that then happens: the surprise is infinite, and a single case ruins the average of all the others. Use <Concept id="lisciamento">smoothing</Concept>.
+
+</Fragment>
+</Sheet>
 
 ## In practice
 

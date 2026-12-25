@@ -217,16 +217,42 @@ Where would you use DBSCAN first?
   <p slot="explain">Positions on a map, shapes stretched along the streets, many single rides to leave out: it is made for this. With many columns, instead, the <Concept id="maledizione-della-dimensionalita">curse of dimensionality</Concept> comes back.</p>
 </Exercise>
 
-## Technical sheet
+## Costs and limits
 
-| Item | DBSCAN |
+<Sheet>
+
+| Entry | DBSCAN |
 | --- | --- |
 | Assumptions | A group is a crowded area, separated by sparse ones. All the groups are more or less equally crowded: HDBSCAN removes this second assumption |
-| Objective | No total to make small: it finds all the chains of core points near each other |
-| Cost | A list of neighbours for each point. With few columns an index finds them quickly, in the worst case all the pairs are compared |
+| Goal | No total to make small: it finds all the chains of core points near each other |
+| Time | To know who is in each circle, our code measures all the distances: <Concept id="notazione-o">O(points × points)</Concept>, that is four times as much if the points double. For the earthquakes there are 1363 × 1363 = 1,857,769 of them. Libraries divide the space into zones and look only at the nearby ones: with few columns and a suitable radius, the time grows little more than the points do |
+| Memory | The list of neighbours of each point: O(points × neighbours). At 15 km each earthquake has 15.6 on average, itself included; at 40 km it has 47. The wider the circle, the longer the list |
 | Guarantees | It always stops. The order of the points does not change the groups, except for border points contested by two |
 | Hyperparameters | The radius and how many points it must hold. For HDBSCAN, the smallest size of a group |
-| When it fails | Crowded and sparse groups together, crowded bridges between two groups, many columns, measures on different scales |
+
+<Fragment slot="for">
+
+- It does not ask how many groups there are. It found ten groups of earthquakes from their positions alone.
+- It follows any shape, strips and rings included: the group stretches as long as it finds a crowd.
+- It leaves out whoever is alone, 823 earthquakes out of 1363. And sometimes the isolated cases, such as a fraud or a fault, are the very ones you are looking for.
+
+</Fragment>
+<Fragment slot="against">
+
+- The radius is for you to find, and it decides everything. At 15 km the central Apennines are a group of 250 shocks, at 40 km a chain of 474.
+- A group has no centre to sum it up. To understand what it is you have to look at its points, as we did with the dates.
+- The groups do not stay put: a new point can act as a bridge and join two of them. Every now and then everything has to be done again.
+
+</Fragment>
+<Fragment slot="fails">
+
+- Crowded and sparse groups together: no radius suits them all. Use HDBSCAN, which tries every one.
+- Two groups that touch in a crowded area: they become one. Try a <Concept id="mistura-di-gaussiane">mixture of Gaussians</Concept>, which can describe even groups that overlap.
+- Many columns: nearly all the points are equally far apart, and no radius separates crowded from sparse. It is the <Concept id="maledizione-della-dimensionalita">curse of dimensionality</Concept>: choose a few columns that matter.
+- Measures on different scales, such as degrees and kilometres: the circles become ovals. First choose a <Concept id="scala-comune">common scale</Concept>, then the radius.
+
+</Fragment>
+</Sheet>
 
 ## In practice
 
