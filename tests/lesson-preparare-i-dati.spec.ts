@@ -107,6 +107,9 @@ test("the demos, and the exercises that ask for them", async ({ page }) => {
   await expect(say(demo)).toContainText("meno in 20 sorteggi su 20");
   await pick(demo, "tree");
   await expect(say(demo)).toContainText("60,8 errori su 309");
+  await pick(demo, "out");
+  await pick(demo, "quartiles");
+  await expect(say(demo)).toContainText("ne fa meno in 1 sorteggio su 20");
 });
 
 test("the other exercises, wrong and right", async ({ page }) => {
@@ -136,6 +139,8 @@ test("both languages, nothing cut at 320 px, and no accessibility faults", async
       expect(out, `${lang} ${name}`).toEqual([]);
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    const cut = await page.locator(`.body[data-locale="${lang}"] table`).evaluateAll((all) => all.filter((table) => table.scrollWidth > table.clientWidth + 1).map((table) => `${table.scrollWidth - table.clientWidth} px: ${table.querySelector("tr")!.textContent!.replace(/\s+/g, " ")}`));
+    expect(cut, `${lang}: tables wider than the page`).toEqual([]);
     // From the top: a button cut by the edge of the view is measured too small.
     await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
     await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);

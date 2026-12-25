@@ -149,7 +149,7 @@ test("in the texts: what each piece of the chain is worth", () => {
   const wide = (["minmax", "standard"] as const).map((scale) => average(Array.from({ length: 20 }, (_, i) => errorsOf(i + 1, "knn", { gaps: "median", words: "hot", scale }, "training", 31))));
   assert.ok(average(errors("knn", "median", "hot", "standard")) < average(errors("knn", "median", "hot", "minmax")) && wide[0] < wide[1], wide.join(" "));
   const row = (from: "training" | "everybody" | "answer") => METHODS.map((method) => short(average(leaks[method][from]))).join(" | ");
-  said([`| Sui 1000 dell'addestramento | ${row("training")} |`, `| Su tutti i 1309 | ${row("everybody")} |`, `la stessa sorte | ${row("answer")} |`], [`| On the 1000 to learn from | ${row("training")} |`, `| On all 1309 | ${row("everybody")} |`, `the same fate | ${row("answer")} |`]);
+  said([`| Sui 1000 per imparare | ${row("training")} |`, `| Su tutti i 1309 | ${row("everybody")} |`, `la stessa sorte | ${row("answer")} |`], [`| On the 1000 to learn from | ${row("training")} |`, `| On all 1309 | ${row("everybody")} |`, `the same fate | ${row("answer")} |`]);
   // Whoever always answers "died".
   const always = average(Array.from({ length: 20 }, (_, i) => shuffled(ALL, i + 1).slice(-OUT).filter(({ survived }) => survived).length));
   close(always, 118, 1);

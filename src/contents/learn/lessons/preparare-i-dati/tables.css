@@ -1,0 +1,10 @@
+/* This lesson's tables, whole on the narrowest phones. (Not in view.css, which comes with the demos: the text is there before them.)
+   Not the one of the costs and limits, which has a shape of its own on a phone (Sheet.astro), nor the ones in the demos (view.css). */
+@media (max-width: 374.98px) {
+  html:has([data-demo^="preparare-i-dati/"]) .chapter .body table:not(.sheet *, .demo *) {
+    font-size: 0.875rem;
+  }
+  html:has([data-demo^="preparare-i-dati/"]) .chapter .body :is(th, td):not(.sheet *, .demo *) {
+    padding: 0.25rem;
+  }
+}
