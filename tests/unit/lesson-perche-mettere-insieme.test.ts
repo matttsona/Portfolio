@@ -161,8 +161,8 @@ test("the weight of the tree, and weights over a thousand draws", () => {
   said(rows.map((row, i) => `| ${names.it[i]} | ${it(row[1])} | ${it(row[0])} e ${it(row[2])} |`), rows.map((row, i) => `| ${names.en[i]} | ${en(row[1])} | ${en(row[0])} and ${en(row[2])} |`));
   const { wins, apartFrom, five } = first;
   said([`in ${1000 - wins.learntEqual} su 1000`, `vincono ${wins.learntEqual} volte su 1000`, `distano di solito ${it(apartFrom.learntEqual[1])}`, `si sposta di ${it(apartFrom.equal)}`], [`in ${1000 - wins.learntEqual} out of 1,000`, `win ${wins.learntEqual} times out of 1,000`, `usually ${en(apartFrom.learntEqual[1])} apart`, `moves by ${en(apartFrom.equal)}`]);
-  said([`errore mediano ${it(five.picked[1])}, la media uguale di cinque ${it(five.equal[1])}, i pesi imparati ${it(five.learnt[1])}. La media uguale batte il migliore ${five.wins.equalPicked} volte, i pesi imparati ${five.wins.learntPicked}. Il guadagno tipico è ${it(five.apart[1])}`],
-    [`median error of ${en(five.picked[1])}, the equal average of five ${en(five.equal[1])}, the learnt weights ${en(five.learnt[1])}. The equal average beats the best ${five.wins.equalPicked} times, the learnt weights ${five.wins.learntPicked}. The typical gain is ${en(five.apart[1])}`]);
+  said([`errore mediano ${it(five.picked[1])}, la media uguale di cinque ${it(five.equal[1])}, i pesi imparati ${it(five.learnt[1])}. La media uguale batte il migliore ${five.wins.equalPicked} volte, i pesi imparati ${five.wins.learntPicked}. Fra i pesi imparati e il migliore ci sono di solito ${it(five.apart[1])}`],
+    [`median error of ${en(five.picked[1])}, the equal average of five ${en(five.equal[1])}, the learnt weights ${en(five.learnt[1])}. The equal average beats the best ${five.wins.equalPicked} times, the learnt weights ${five.wins.learntPicked}. The learnt weights and the best are usually ${en(five.apart[1])} apart`]);
   // The other thousand, and the other three hundred, say the same.
   for (const set of [first, second]) {
     assert.ok(set.wins.learntEqual > 750 && set.wins.wrongEqual < 250 && set.learnt[1] < set.equal[1] && set.equal[1] < set.wrong[1] && set.wrong[1] < set.picked[1]);

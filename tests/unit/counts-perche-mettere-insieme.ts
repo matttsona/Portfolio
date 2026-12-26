@@ -1,7 +1,7 @@
 // The counts of the lesson "Perché mettere insieme i modelli funziona" that take too long for a unit test: a thousand
 // draws of the days with three models, three hundred with five, two copies of each model, the invented day two thousand
 // times; and all of it once more on other draws, to see how much a number moves. Run it after a change of the lesson's
-// days.ts, samples.ts or days: node tests/unit/counts-perche-mettere-insieme.ts (about half an hour, on eight cores).
+// days.ts, samples.ts or days: node tests/unit/counts-perche-mettere-insieme.ts (about twenty minutes, on eight cores).
 // It writes the JSON beside it, and the two files the demos read: data/prova.json and data/coppie.json of the lesson.
 import { writeFileSync } from "node:fs";
 import { resolve } from "node:path";
