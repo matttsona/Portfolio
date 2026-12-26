@@ -17,10 +17,10 @@ export default defineDemo({
   },
   mount(root, context) {
     const { store, t, number } = context;
-    const days = createDays(context, { labels: { degrees: t("degrees"), bikes: t("bikes") }, height: () => tall(context, 340, 170, 290), curves: () => [{ fit: FITS[0], quiet: true }, { fit: FITS[store.get().notch] }] });
+    const days = createDays(context, { labels: { degrees: t("degrees"), bikes: t("bikes") }, height: () => tall(context, 340, 170, 280), curves: () => [{ fit: FITS[0], quiet: true }, { fit: FITS[store.get().notch] }] });
     const canvas = drawing();
     const plot = createPlot(canvas, {
-      x: { min: 0, max: SOFT.length - 1, step: 0 }, y: { min: 0, max: MOST, step: 4, label: t("error") }, padding: { top: 24, right: 12, bottom: 22, left: 30 }, height: () => 128,
+      x: { min: 0, max: SOFT.length - 1, step: 0 }, y: { min: 0, max: MOST, step: 4, label: t("error") }, padding: { top: 24, right: 12, bottom: 22, left: 30 }, height: () => (innerWidth < 768 ? 112 : 128),
       paint(plot) {
         const { notch } = store.get(), line = (what: "seen" | "rest") => errors.map((error, x) => ({ x, y: error[what] }));
         plot.axes();

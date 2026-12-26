@@ -1,4 +1,4 @@
-// One weight: the error, the price and their sum. The reader looks for the bottom of the sum.
+// One weight: the sum of the squared residuals, the price and their sum. The reader looks for the bottom of the sum.
 import { createChoice, createSlider } from "@/scripts/learn/kit/controls";
 import { defineDemo } from "@/scripts/learn/kit/demo";
 import { createPlot, type Point } from "@/scripts/learn/kit/plot";
@@ -11,8 +11,8 @@ const across = Array.from({ length: 101 }, (_, i) => i / 10);
 export default defineDemo({
   initial: { strength: "5.2", w: 8 },
   text: {
-    it: { strength: "Freno", w: "Peso w", axis: "peso w", up: "errore e prezzo", error: "errore", price: "prezzo", total: "totale", say: "Peso {w}. Errore {error} più prezzo {strength} × {w}² = {price}. Totale: {total}." },
-    en: { strength: "Brake", w: "Weight w", axis: "weight w", up: "error and price", error: "error", price: "price", total: "total", say: "Weight {w}. Error {error} plus price {strength} × {w}² = {price}. Total: {total}." },
+    it: { strength: "Freno", w: "Peso w", axis: "peso w", up: "residui e prezzo", error: "residui", price: "prezzo", total: "totale", say: "Peso {w}. Residui {error} più prezzo {strength} × {w}² = {price}. Totale: {total}." },
+    en: { strength: "Brake", w: "Weight w", axis: "weight w", up: "residuals and price", error: "residuals", price: "price", total: "total", say: "Weight {w}. Residuals {error} plus price {strength} × {w}² = {price}. Total: {total}." },
   },
   mount(root, context) {
     const { store, t, number } = context, canvas = drawing();
@@ -28,10 +28,12 @@ export default defineDemo({
         if (strength()) {
           draw((w) => priceAt(w, "squares", strength()), { thin: true });
           draw(total);
-          plot.text(t("price"), { x: 2.2, y: priceAt(2.2, "squares", strength()) }, { dy: -6 });
-          plot.text(t("total"), { x: 3.2, y: total(3.2) }, { dy: -9 });
+          // (The price low down, on the right of its line; the total high up, inside its bowl.)
+          plot.text(`\u00a0${t("price")}`, { x: Math.sqrt(30 / strength()), y: 30 }, { align: "left", dy: 4 });
+          const high = across.findLast((x) => total(x) <= 340)!;
+          plot.text(`${t("total")}\u00a0\u00a0`, { x: high, y: total(high) }, { align: "right", dy: 4 });
         }
-        plot.text(t("error"), { x: 6.6, y: errorAt(6.6) }, { dy: strength() ? 15 : -9 });
+        plot.text(t("error"), { x: 8.6, y: errorAt(8.6) }, { dy: strength() ? 15 : -9 });
         plot.points([{ x: now, y: Math.min(MOST, total(now)) }], { size: 12 });
       },
     }, context);

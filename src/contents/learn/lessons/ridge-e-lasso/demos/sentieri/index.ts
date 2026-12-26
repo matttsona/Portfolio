@@ -20,7 +20,7 @@ function pathOf(price: Price): Path {
   }
   return path;
 }
-const LAST = STRENGTHS.length - 1, HIGH = 18, MOST = 10;
+const LAST = STRENGTHS.length - 1, HIGH = 20, MOST = 10;
 
 export default defineDemo({
   initial: { price: "squares", notch: 0 },
@@ -32,7 +32,7 @@ export default defineDemo({
     const { store, t, number, locale, more } = context, path = () => pathOf(store.get().price as Price), x = { min: 0, max: LAST, step: 0 };
     const top = drawing(), bottom = drawing(), at = (max: number, min = 0) => [{ x: store.get().notch, y: min }, { x: store.get().notch, y: max }];
     const weights = createPlot(top, {
-      x, y: { min: -HIGH, max: HIGH, step: 6, label: t("weights") }, padding: { top: 24, right: 12, bottom: 6, left: 30 }, height: () => tall(context, 440, 160, 300),
+      x, y: { min: -HIGH, max: HIGH, step: 10, label: t("weights") }, padding: { top: 24, right: 12, bottom: 6, left: 30 }, height: () => tall(context, 440, 160, 280),
       paint(plot) {
         const { fits } = path(), { notch } = store.get();
         plot.axes();
@@ -45,7 +45,7 @@ export default defineDemo({
       },
     }, context);
     const errors = createPlot(bottom, {
-      x, y: { min: 0, max: MOST, step: 5, label: t("errors") }, padding: { top: 24, right: 12, bottom: 22, left: 30 }, height: () => 128,
+      x, y: { min: 0, max: MOST, step: 5, label: t("errors") }, padding: { top: 24, right: 12, bottom: 22, left: 30 }, height: () => (innerWidth < 768 ? 112 : 128),
       paint(plot) {
         const { seen, aside } = path(), { notch } = store.get(), line = (values: number[]) => values.map((y, x) => ({ x, y }));
         plot.axes();

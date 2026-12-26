@@ -5,20 +5,73 @@ short:
   it: Ridge e lasso
   en: Ridge and lasso
 summary:
-  it: Far pagare i pesi di una retta con molte colonne, perché impari meno dal caso. Con un prezzo restano tutti piccoli, con l’altro alcuni vanno a zero.
-  en: Putting a price on the weights of a line with many columns, so that it learns less from chance. With one price they all stay small, with the other some go to zero.
-status: draft
+  it: Una retta con molte colonne e pochi giorni impara anche il caso. Far pagare i suoi pesi la frena, e con uno dei due prezzi alcune colonne spariscono.
+  en: A line with many columns and few days also learns from chance. Putting a price on its weights holds it back, and with one of the two prices some columns disappear.
+status: published
 version: 1
 minutes: 40
 explains:
   - ridge
   - lasso
+terms:
+  peso:
+    name:
+      it: Peso
+      en: Weight
+    definition:
+      it: "Il numero per cui un modello moltiplica una colonna. In una retta con una colonna sola è la pendenza."
+      en: "The number by which a model multiplies a column. In a line with a single column it is the slope."
+  soglia-morbida:
+    name:
+      it: Soglia morbida
+      en: Soft threshold
+    definition:
+      it: "Avvicinare un numero a zero di una quantità fissa, e fermarsi a zero se il numero era più piccolo. È il conto con cui il lasso azzera un peso."
+      en: "Moving a number towards zero by a fixed amount, and stopping at zero if the number was smaller than that. It is how the lasso sets a weight to zero."
+  discesa-per-coordinate:
+    name:
+      it: Discesa per coordinate
+      en: Coordinate descent
+    definition:
+      it: "Cercare il fondo di un costo cambiando un peso alla volta, con gli altri fermi, e ricominciando il giro finché non si muovono più."
+      en: "Looking for the bottom of a cost by changing one weight at a time, with the others kept still, and going round again until they no longer move."
+  elastic-net:
+    name:
+      it: Elastic net
+      en: Elastic net
+    definition:
+      it: "Una retta che paga insieme i quadrati dei pesi, come ridge, e i loro valori assoluti, come il lasso."
+      en: "A line that pays both for the squares of its weights, like ridge, and for their absolute values, like the lasso."
 needs:
   - regressione-lineare
   - discesa-del-gradiente
   - valutare-un-modello
 evolvesFrom: regressione-lineare
 sources:
+  - title: "Ridge Regression: Biased Estimation for Nonorthogonal Problems (Hoerl, Kennard, 1970)"
+    url: https://doi.org/10.1080/00401706.1970.10488634
+    kind: paper
+    checked: 2026-12-26
+  - title: "Regression Shrinkage and Selection via the Lasso (Tibshirani, 1996)"
+    url: https://doi.org/10.1111/j.2517-6161.1996.tb02080.x
+    kind: paper
+    checked: 2026-12-26
+  - title: "Regularization and Variable Selection via the Elastic Net (Zou, Hastie, 2005)"
+    url: https://doi.org/10.1111/j.1467-9868.2005.00503.x
+    kind: paper
+    checked: 2026-12-26
+  - title: "Regularization Paths for Generalized Linear Models via Coordinate Descent (Friedman, Hastie, Tibshirani, 2010)"
+    url: https://doi.org/10.18637/jss.v033.i01
+    kind: paper
+    checked: 2026-12-26
+  - title: "A fast and scalable framework for large-scale and ultrahigh-dimensional sparse regression with application to the UK Biobank (Qian and others, 2020)"
+    url: https://doi.org/10.1371/journal.pgen.1009141
+    kind: paper
+    checked: 2026-12-26
+  - title: "Linear Models, scikit-learn 1.10.0 User Guide"
+    url: https://scikit-learn.org/stable/modules/linear_model.html
+    kind: docs
+    checked: 2026-12-26
   - title: "Seoul Bike Sharing Demand, CC BY 4.0 (Veerappampalayam Easwaramoorthy, UCI Machine Learning Repository, 2020)"
     url: https://doi.org/10.24432/C5F62R
     kind: dataset

@@ -7,7 +7,8 @@ import { answers, type Fit, powersOf, TEN_DAYS } from "./samples";
 import "./view.css";
 
 export type Context = Pick<DemoContext<object, unknown>, "locale" | "symbols" | "signal">;
-export const tall = ({ room }: Pick<DemoContext<object, unknown>, "room">, rest: number, least = 180, most = 320) => Math.max(least, Math.min(most, Math.floor(room() - rest)));
+/** The height left to a drawing when the rest of the demo takes `rest`: on a phone, less, so that the sentence is seen with it. */
+export const tall = ({ room }: Pick<DemoContext<object, unknown>, "room">, rest: number, least = 180, most = 320) => Math.max(least, Math.min(innerWidth < 768 ? 0.8 * most : most, Math.floor(room() - rest)));
 
 export function element<K extends keyof HTMLElementTagNameMap>(tag: K, className = "", text = ""): HTMLElementTagNameMap[K] {
   const el = document.createElement(tag);
@@ -26,6 +27,8 @@ export const NAMES: Record<Locale, string[]> = {
   it: ["temp. media", "temp. massima", "temp. minima", "rugiada", "umidità", "vento medio", "vento massimo", "visibilità", "sole", "pioggia, mm", "ore di pioggia", "neve", "festa", "fine settimana"],
   en: ["mean temp.", "highest temp.", "lowest temp.", "dew point", "humidity", "mean wind", "strongest wind", "visibility", "sun", "rain, mm", "hours of rain", "snow", "holiday", "weekend"],
 };
+/** The same, whole, for a sentence. */
+export const nameOf = (j: number, locale: Locale) => NAMES[locale][j].replace("temp.", locale === "it" ? "temperatura" : "temperature");
 /** A number that can be enormous: from 1000 up, whole, with the thousands told apart as the texts do. */
 export function amount(value: number, locale: Locale): string {
   const size = Math.abs(value);
@@ -51,6 +54,16 @@ export function inside(points: readonly Point[], min: number, max: number): Poin
     }
   });
   if (piece.length) pieces.push(piece);
+  return pieces.filter(({ length }) => length > 1);
+}
+
+/** The pieces of a closed line that are inside a window of the plot (its points are close together). */
+export function framed(points: readonly (readonly number[])[], x: Axis, y: Axis): Point[][] {
+  const pieces: Point[][] = [[]];
+  for (const [a, b] of points) {
+    if (a >= x.min && a <= x.max && b >= y.min && b <= y.max) pieces.at(-1)!.push({ x: a, y: b });
+    else if (pieces.at(-1)!.length) pieces.push([]);
+  }
   return pieces.filter(({ length }) => length > 1);
 }
 

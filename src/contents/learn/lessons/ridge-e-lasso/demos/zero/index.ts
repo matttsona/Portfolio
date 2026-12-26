@@ -12,8 +12,8 @@ const across = Array.from({ length: 121 }, (_, i) => i / 10 - 2);
 export default defineDemo({
   initial: { price: "squares", notch: 2 },
   text: {
-    it: { price: "Prezzo", squares: "Quadrati", absolutes: "Valori assoluti", brake: "Freno", axis: "peso w", up: "errore più prezzo", saySquares: "Freno {strength}. Il fondo è a w = {pull} / ({size} + {strength}) {=w}.", sayAbsolutes: "Freno {strength}. Il fondo è a w = ({pull} − {half}) / {size} {=w}.", sayZero: "Freno {strength}, metà {half}. La spinta è {pull} e non supera {half}: il fondo è a w = 0." },
-    en: { price: "Price", squares: "Squares", absolutes: "Absolute values", brake: "Brake", axis: "weight w", up: "error plus price", saySquares: "Brake {strength}. The bottom is at w = {pull} / ({size} + {strength}) {=w}.", sayAbsolutes: "Brake {strength}. The bottom is at w = ({pull} − {half}) / {size} {=w}.", sayZero: "Brake {strength}, half {half}. The pull is {pull}, not above {half}: the bottom is at w = 0." },
+    it: { price: "Prezzo", squares: "Quadrati", absolutes: "Valori assoluti", brake: "Freno", axis: "peso w", up: "residui più prezzo", saySquares: "Freno {strength}. Il fondo è a w = {pull} / ({size} + {strength}) {=w}.", sayAbsolutes: "Freno {strength}. Il fondo è a w = ({pull} − {half}) / {size} {=w}.", sayZero: "Freno {strength}, metà {half}. La spinta è {pull} e non supera {half}: il fondo è a w = 0." },
+    en: { price: "Price", squares: "Squares", absolutes: "Absolute values", brake: "Brake", axis: "weight w", up: "residuals plus price", saySquares: "Brake {strength}. The bottom is at w = {pull} / ({size} + {strength}) {=w}.", sayAbsolutes: "Brake {strength}. The bottom is at w = ({pull} − {half}) / {size} {=w}.", sayZero: "Brake {strength}, half {half}. The pull is {pull}, not above {half}: the bottom is at w = 0." },
   },
   mount(root, context) {
     const { store, t, number } = context, canvas = drawing();
