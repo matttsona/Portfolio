@@ -1,26 +1,8 @@
 // The models of the earlier lessons on the same days, for the comparison: the mean, the straight line, a tree, a forest.
+import { fitLine, onLine } from "../../../../scripts/learn/kit/least-squares.ts";
+import { bestCut } from "../../../../scripts/learn/kit/trees/cut.ts";
 import { TEMPERATURE, type Parts } from "./days.ts";
-import { answer, bestCut, boost, growTree, judge, learn, mean, predict, type Day, type Tree } from "./model.ts";
-
-/** Least squares with any number of columns: an intercept, then a slope for each (the normal equations, by elimination). */
-export function fitLine(days: readonly Day[]): number[] {
-  const rows = days.map(({ x }) => [1, ...x]), size = rows[0].length;
-  const table = Array.from({ length: size }, (_, i) => [
-    ...Array.from({ length: size }, (_, j) => rows.reduce((sum, row) => sum + row[i] * row[j], 0)),
-    rows.reduce((sum, row, n) => sum + row[i] * days[n].y, 0),
-  ]);
-  for (let i = 0; i < size; i++) {
-    const pivot = table.slice(i).reduce((best, row, j) => (Math.abs(row[i]) > Math.abs(table[best][i]) ? i + j : best), i);
-    [table[i], table[pivot]] = [table[pivot], table[i]];
-    for (let j = 0; j < size; j++) {
-      if (j === i) continue;
-      const factor = table[j][i] / table[i][i];
-      for (let k = i; k <= size; k++) table[j][k] -= factor * table[i][k];
-    }
-  }
-  return table.map((row, i) => row[size] / row[i]);
-}
-export const onLine = ([start, ...slopes]: readonly number[], x: readonly number[]): number => slopes.reduce((sum, slope, k) => sum + slope * x[k], start);
+import { answer, boost, growTree, judge, learn, mean, predict, type Day, type Tree } from "./model.ts";
 
 export const alone = (days: Day[], depth: number): Tree => growTree(days, days.map(({ y }) => y), depth);
 
