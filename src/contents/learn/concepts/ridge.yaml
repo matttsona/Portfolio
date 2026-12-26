@@ -1,0 +1,7 @@
+name:
+  it: Ridge
+  en: Ridge
+reminder:
+  it: "Una retta, anche con molte colonne, che paga i quadrati dei suoi pesi. I pesi diventano più piccoli, quasi mai zero."
+  en: "A line, with many columns too, that pays for the squares of its weights. The weights get smaller, hardly ever zero."
+home: ridge-e-lasso
