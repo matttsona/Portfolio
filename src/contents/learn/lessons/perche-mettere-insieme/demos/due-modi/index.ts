@@ -3,7 +3,7 @@ import { createChoice } from "@/scripts/learn/kit/controls";
 import { defineDemo } from "@/scripts/learn/kit/demo";
 import { createPlot } from "@/scripts/learn/kit/plot";
 import { type Base, gather, type Pieces, type Way } from "../../samples";
-import { drawing, tall } from "../../view";
+import { drawing, isNarrow, tall } from "../../view";
 
 const MOST = 50;
 interface State {
@@ -25,18 +25,18 @@ export default defineDemo({
   text: {
     it: {
       base: "Modello", line: "Retta", stump: "Ceppo", whole: "Albero intero", way: "Come si mettono insieme", parallel: "In parallelo", row: "In fila", x: "modelli", y: "gradi al quadrato", bias: "bias²", variance: "varianza",
-      say: "{models}. Bias al quadrato {bias2}, varianza {variance}: insieme {all}. Uno da solo: {bias1} e {variance1}, insieme {all1}.", one: "1 modello", many: "{n} modelli",
+      say: "{models}: bias² {bias2} + varianza {variance} {=all}. Uno da solo: {bias1} + {variance1} {=all1}.", one: "1 modello", many: "{n} modelli",
     },
     en: {
       base: "Model", line: "Line", stump: "Stump", whole: "Whole tree", way: "How they are put together", parallel: "In parallel", row: "In a row", x: "models", y: "squared degrees", bias: "bias²", variance: "variance",
-      say: "{models}. Squared bias {bias2}, variance {variance}: together {all}. One by itself: {bias1} and {variance1}, together {all1}.", one: "1 model", many: "{n} models",
+      say: "{models}: bias² {bias2} + variance {variance} {=all}. One by itself: {bias1} + {variance1} {=all1}.", one: "1 model", many: "{n} models",
     },
   },
   steps: { run: ({ base, way }: Readonly<State>) => gather(base as Base, way as Way, MOST), interval: 220 },
   mount(root, context) {
     const { store, stepper, t } = context, canvas = drawing();
     const plot = createPlot(canvas, {
-      x: { min: 1, max: MOST, step: 0, label: t("x") }, y: () => ({ min: 0, max: TOPS[`${store.get().base} ${store.get().way}`], step: 2, label: t("y") }), padding: { top: 24, right: 14, bottom: 38, left: 26 }, height: () => tall(context, 380, 170, 320),
+      x: { min: 1, max: MOST, step: 0, label: t("x") }, y: () => ({ min: 0, max: TOPS[`${store.get().base} ${store.get().way}`], step: 2, label: t("y") }), padding: { top: 24, right: 14, bottom: 38, left: 26 }, height: () => tall(context, 400, 160, 320) - (isNarrow() ? 40 : 0),
       paint(plot) {
         const { index } = stepper, { base, way } = store.get(), top = TOPS[`${base} ${way}`], steps = Array.from({ length: index + 1 }, (_, i) => stepper.at(i) as Pieces), alone = aloneOf(base);
         plot.axes();

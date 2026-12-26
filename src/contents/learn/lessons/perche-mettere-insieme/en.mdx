@@ -41,7 +41,7 @@ The three numbers under the demo are always tied together in the same way.
     { symbol: "B", sign: "1/B ∑ᵢ", text: "the average over the B models" },
   ]}
 >
-  <math display="block" style="font-size: min(1em, 3.9vw)"><msup data-symbol="error"><mrow><mo>(</mo><mover accent="true"><mi>x</mi><mo>¯</mo></mover><mo>−</mo><mi>t</mi><mo>)</mo></mrow><mn>2</mn></msup><mo>=</mo><mrow data-symbol="B"><mfrac><mn>1</mn><mi>B</mi></mfrac><munder><mo>∑</mo><mi>i</mi></munder></mrow><msup data-symbol="alone"><mrow><mo>(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mi>t</mi><mo>)</mo></mrow><mn>2</mn></msup><mo>−</mo><mrow data-symbol="B"><mfrac><mn>1</mn><mi>B</mi></mfrac><munder><mo>∑</mo><mi>i</mi></munder></mrow><msup data-symbol="apart"><mrow><mo>(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mover accent="true"><mi>x</mi><mo>¯</mo></mover><mo>)</mo></mrow><mn>2</mn></msup></math>
+  <math display="block" style="font-size: min(1em, 3.3vw)"><msup data-symbol="error"><mrow><mo>(</mo><mover accent="true"><mi>x</mi><mo>¯</mo></mover><mo>−</mo><mi>t</mi><mo>)</mo></mrow><mn>2</mn></msup><mo>=</mo><mrow data-symbol="B"><mfrac><mn>1</mn><mi>B</mi></mfrac><munder><mo>∑</mo><mi>i</mi></munder></mrow><msup data-symbol="alone"><mrow><mo>(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mi>t</mi><mo>)</mo></mrow><mn>2</mn></msup><mo>−</mo><mrow data-symbol="B"><mfrac><mn>1</mn><mi>B</mi></mfrac><munder><mo>∑</mo><mi>i</mi></munder></mrow><msup data-symbol="apart"><mrow><mo>(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mover accent="true"><mi>x</mi><mo>¯</mo></mover><mo>)</mo></mrow><mn>2</mn></msup></math>
 </Formula>
 
 On 11 July: 5.67 − 4.67 = 1.
@@ -205,7 +205,7 @@ Over 2,000 days the numbers are steadier. In each cell, bias² + variance.
 
 In parallel the saying holds: the bias hardly moves, and the variance of the two trees is halved. In a row it half holds. The bias of the stump disappears, but the variance grows along the way: 0.18 after the first stump, 1.07 after fifty. It ends a little below that of a single stump thanks to the share. Adding each correction in full it would get to 2.00.
 
-The whole tree in a row has nothing left to correct: it already touches every measure.
+The whole tree in a row ends up where it gets by itself: once it touches every measure there is nothing left to correct.
 
 <Exercise
   id="lines" kind="choice"
@@ -227,7 +227,7 @@ The same happens with the bikes. With 50 copies in parallel, over 1,000 draws, t
 If the answer is a choice, yes or no, there is no average to take: they vote. The formula of the disagreement holds for squared errors, not for votes counted as right or wrong.
 
 <Demo id="voti" title="Who is right, and where" manual>
-Three models answer five questions. Tap a cell to make it right or wrong. The last row is the vote: it is right if at least two are right.
+Three models, A, B and C, answer five questions. Tap a cell to make it right or wrong. The last row is the vote: it is right if at least two are right.
 </Demo>
 
 <Exercise id="worse" kind="goal" demo="voti" goal="worse">

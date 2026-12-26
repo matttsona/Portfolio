@@ -47,8 +47,11 @@
   text-align: center;
 }
 .demo[data-demo] .stage[data-demo-stage] .votes tr > :first-child {
-  width: 22%;
+  width: 16%;
   text-align: start;
+}
+.demo[data-demo] .stage[data-demo-stage] .votes tr > :last-child {
+  width: 19%;
 }
 .demo[data-demo] .stage[data-demo-stage] .votes thead th {
   color: var(--muted);

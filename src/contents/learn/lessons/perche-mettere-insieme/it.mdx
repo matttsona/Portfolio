@@ -41,7 +41,7 @@ I tre numeri sotto la demo sono sempre legati allo stesso modo.
     { symbol: "B", sign: "1/B ∑ᵢ", text: "la media sui B modelli" },
   ]}
 >
-  <math display="block" style="font-size: min(1em, 3.9vw)"><msup data-symbol="error"><mrow><mo>(</mo><mover accent="true"><mi>x</mi><mo>¯</mo></mover><mo>−</mo><mi>t</mi><mo>)</mo></mrow><mn>2</mn></msup><mo>=</mo><mrow data-symbol="B"><mfrac><mn>1</mn><mi>B</mi></mfrac><munder><mo>∑</mo><mi>i</mi></munder></mrow><msup data-symbol="alone"><mrow><mo>(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mi>t</mi><mo>)</mo></mrow><mn>2</mn></msup><mo>−</mo><mrow data-symbol="B"><mfrac><mn>1</mn><mi>B</mi></mfrac><munder><mo>∑</mo><mi>i</mi></munder></mrow><msup data-symbol="apart"><mrow><mo>(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mover accent="true"><mi>x</mi><mo>¯</mo></mover><mo>)</mo></mrow><mn>2</mn></msup></math>
+  <math display="block" style="font-size: min(1em, 3.3vw)"><msup data-symbol="error"><mrow><mo>(</mo><mover accent="true"><mi>x</mi><mo>¯</mo></mover><mo>−</mo><mi>t</mi><mo>)</mo></mrow><mn>2</mn></msup><mo>=</mo><mrow data-symbol="B"><mfrac><mn>1</mn><mi>B</mi></mfrac><munder><mo>∑</mo><mi>i</mi></munder></mrow><msup data-symbol="alone"><mrow><mo>(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mi>t</mi><mo>)</mo></mrow><mn>2</mn></msup><mo>−</mo><mrow data-symbol="B"><mfrac><mn>1</mn><mi>B</mi></mfrac><munder><mo>∑</mo><mi>i</mi></munder></mrow><msup data-symbol="apart"><mrow><mo>(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mover accent="true"><mi>x</mi><mo>¯</mo></mover><mo>)</mo></mrow><mn>2</mn></msup></math>
 </Formula>
 
 L’11 luglio: 5,67 − 4,67 = 1.
@@ -205,7 +205,7 @@ Su 2000 giorni i numeri sono più fermi. In ogni casella, bias² + varianza.
 
 In parallelo la frase regge: il bias quasi non si muove, e la varianza dei due alberi si dimezza. In fila regge a metà. Il bias del ceppo sparisce, ma la varianza cresce lungo la strada: 0,18 dopo il primo ceppo, 1,07 dopo cinquanta. Finisce un po’ sotto quella di un ceppo solo grazie alla quota. Sommando ogni correzione per intero arriverebbe a 2,00.
 
-L’albero intero in fila non ha più niente da correggere: tocca già ogni misura.
+L’albero intero in fila arriva dove arriva da solo: quando tocca ogni misura non resta niente da correggere.
 
 <Exercise
   id="lines" kind="choice"
@@ -227,7 +227,7 @@ Sulle bici succede lo stesso. Con 50 copie in parallelo, su 1000 estrazioni, l�
 Se la risposta è una scelta, sì o no, non c’è una media da fare: si vota. La formula del disaccordo vale per gli errori al quadrato, non per i voti contati giusti o sbagliati.
 
 <Demo id="voti" title="Chi ha ragione, e dove" manual>
-Tre modelli rispondono a cinque domande. Tocca una casella per renderla giusta o sbagliata. L’ultima riga è il voto: è giusto se almeno due hanno ragione.
+Tre modelli, A, B e C, rispondono a cinque domande. Tocca una casella per renderla giusta o sbagliata. L’ultima riga è il voto: è giusto se almeno due hanno ragione.
 </Demo>
 
 <Exercise id="worse" kind="goal" demo="voti" goal="worse">

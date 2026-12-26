@@ -3,13 +3,14 @@ import { defineDemo } from "@/scripts/learn/kit/demo";
 import { majorityOf, rightsOf, VOTES } from "../../samples";
 import { element } from "../../view";
 
+const NAMES = ["A", "B", "C"];
 const countOf = (votes: string) => majorityOf(votes).filter(Boolean).length;
 
 export default defineDemo({
   initial: { votes: VOTES },
   text: {
-    it: { table: "Chi ha ragione in ogni domanda", question: "Domanda {n}", voter: "Modello {n}", right: "giusta", wrong: "sbagliata", majority: "Voto", total: "Giuste", say: "Giuste su 5: {a}, {b} e {c}. Il voto: {all}. {end}", more: "Meglio di ciascuno.", less: "Peggio di ciascuno.", between: "Non è né meglio né peggio di tutti e tre." },
-    en: { table: "Who is right on each question", question: "Question {n}", voter: "Model {n}", right: "right", wrong: "wrong", majority: "Vote", total: "Right", say: "Right out of 5: {a}, {b} and {c}. The vote: {all}. {end}", more: "Better than each of them.", less: "Worse than each of them.", between: "Neither better nor worse than all three." },
+    it: { table: "Chi ha ragione in ogni domanda", question: "Domanda {n}", voter: "Modello {name}", right: "giusta", wrong: "sbagliata", majority: "Voto", total: "Giuste", say: "Giuste su 5: {a} per A, {b} per B, {c} per C. Il voto: {all}. {end}", more: "Meglio di ciascuno.", less: "Peggio di ciascuno.", between: "Non è né meglio né peggio di tutti e tre." },
+    en: { table: "Who is right on each question", question: "Question {n}", voter: "Model {name}", right: "right", wrong: "wrong", majority: "Vote", total: "Right", say: "Right out of 5: {a} for A, {b} for B, {c} for C. The vote: {all}. {end}", more: "Better than each of them.", less: "Worse than each of them.", between: "Neither better nor worse than all three." },
   },
   mount(root, { store, t, signal }) {
     const table = element("table", "votes"), head = table.createTHead().insertRow(), body = table.createTBody();
@@ -21,7 +22,7 @@ export default defineDemo({
     }), Object.assign(element("th", "", t("total")), { scope: "col" }));
     const voters = [0, 1, 2].map((v) => {
       const row = body.insertRow();
-      row.append(Object.assign(element("th", "", t("voter", { n: v + 1 })), { scope: "row" }));
+      row.append(Object.assign(element("th", "", NAMES[v]), { scope: "row" }));
       const buttons = Array.from({ length: 5 }, (_, q) => {
         const button = Object.assign(element("button"), { type: "button" }), place = 5 * v + q;
         button.addEventListener("click", () => {
@@ -45,7 +46,7 @@ export default defineDemo({
         el.setAttribute("aria-label", name);
       };
       voters.forEach(({ buttons, total }, v) => {
-        buttons.forEach((button, q) => write(button, votes[5 * v + q] === "1", `${t("voter", { n: v + 1 })}, ${t("question", { n: q + 1 }).toLowerCase()}: ${t(votes[5 * v + q] === "1" ? "right" : "wrong")}`));
+        buttons.forEach((button, q) => write(button, votes[5 * v + q] === "1", `${t("voter", { name: NAMES[v] })}, ${t("question", { n: q + 1 }).toLowerCase()}: ${t(votes[5 * v + q] === "1" ? "right" : "wrong")}`));
         total.textContent = String(rights[v]);
       });
       together.forEach((cell, q) => {

@@ -16,8 +16,8 @@ const at = (curve: (typeof curves)[0], share: number) => curve.points[Math.round
 export default defineDemo({
   initial: { share: 0.5 },
   text: {
-    it: { share: "Peso dell’albero", x: "peso dell’albero; il resto alla retta", y: "errore, migliaia di bici", own: "già visti", aside: "messi da parte", fresh: "nuovi", say: "Albero {share}, retta {rest}. Errore sui giorni già visti: {own}; quando erano messi da parte: {aside}; sui nuovi: {fresh}." },
-    en: { share: "Weight of the tree", x: "weight of the tree; the rest to the line", y: "error, thousands of bikes", own: "seen", aside: "set aside", fresh: "new", say: "Tree {share}, line {rest}. Error on the days already seen: {own}; when they were set aside: {aside}; on the new ones: {fresh}." },
+    it: { share: "Peso dell’albero", x: "peso dell’albero", y: "errore, migliaia di bici", own: "già visti", aside: "messi da parte", fresh: "nuovi", say: "Albero {share}, retta {rest}. Errore sui giorni già visti: {own}; quando erano messi da parte: {aside}; sui nuovi: {fresh}." },
+    en: { share: "Weight of the tree", x: "weight of the tree", y: "error, thousands of bikes", own: "seen", aside: "set aside", fresh: "new", say: "Tree {share}, line {rest}. Error on the days already seen: {own}; when they were set aside: {aside}; on the new ones: {fresh}." },
   },
   mount(root, context) {
     const { store, t, number } = context, canvas = drawing();

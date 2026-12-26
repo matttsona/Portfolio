@@ -22,11 +22,11 @@ export default defineDemo({
     const { store, t, number, locale, more } = context, names = NAMES[locale];
     const { canvas, plot } = createAnswers(context, {
       rows: () => KEYS.map((key) => ({ name: names[key], value: store.get()[key] })), average: () => ({ name: t("average"), value: partsOf(store.get()).average }),
-      truth: () => truth, axis: () => ({ min: 16, max: 40, label: t("bikes"), truth: `${t("truth")} ${truth}` }),
+      truth: () => truth, axis: () => ({ min: 16, max: 34, label: t("bikes"), truth: `${t("truth")} ${truth}` }),
     });
-    const sliders = KEYS.map((key) => createSlider(context, key, { label: names[key], min: 16, max: 40 }));
+    const sliders = KEYS.map((key) => createSlider(context, key, { label: names[key], min: 16, max: 34 }));
     const table = element("table"), head = table.createTHead().insertRow(), body = table.createTBody();
-    head.append(element("th"), ...["miss", "square"].map((key) => element("th", "", t(key as "miss"))));
+    head.append(element("td"), ...["miss", "square"].map((key) => element("th", "", t(key as "miss"))));
     const cells = [...KEYS.map((key) => names[key]), t("average")].map((name) => {
       const row = body.insertRow();
       row.append(Object.assign(element("th", "", name), { scope: "row" }));
