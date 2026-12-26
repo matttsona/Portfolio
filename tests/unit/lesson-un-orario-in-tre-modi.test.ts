@@ -82,14 +82,12 @@ test("the three ways step by step, and what a step of each costs", () => {
     assert.equal(clashes(small, last.genes, SMALL_REQUESTS), 0);
   }
   assert.equal([...walk("genetic", 3)].at(-1)!.work, 146);
-  // (On average over 200 draws; the first ones again.)
-  assert.deepEqual(counts.compared, { medium: 199, large: 562 });
   let asked = 0, attempts = 0;
-  for (const seed of seeds(20)) {
+  for (const seed of seeds(200)) {
     const problem = mixed(timetable(medium), draws(seed));
-    attempts += insist({ ...problem, agree: (...all) => (asked++, problem.agree(...all)) }, 100, 2000, seed).attempts;
+    attempts += insist({ ...problem, agree: (...all) => (asked++, problem.agree(...all)) }, 100, 200_000, seed).attempts;
   }
-  assert.ok(Math.abs(asked / attempts - 200) < 20);
+  assert.deepEqual([Math.round(asked / attempts), counts.compared], [199, 199]);
   // The pairs a string is looked at for: two hours of a day, two classes at an hour.
   const pairs = 3 * 5 * 3 + 15 * 3;
   assert.equal(pairs, 90);

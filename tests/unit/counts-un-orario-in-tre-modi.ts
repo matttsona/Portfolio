@@ -46,13 +46,12 @@ const monday = countProlog(medium, CASES.monday.requests, Infinity);
 /** Prolog on the medium school again: from 200 draws to the next 200 the one in the middle moves a lot. */
 const many = seeds(20_000).map((seed) => countProlog(medium, [], Infinity, seed));
 const batches = Array.from({ length: 100 }, (_, i) => summed(many.slice(200 * i, 200 * (i + 1))).middle!);
-/** Values compared in an attempt, on average, for each draw. */
-const compared = (name: SchoolName, draw: number) => {
-  const problem = mixed(timetable(SCHOOLS[name]), draws(draw));
-  let asked = 0;
-  const { attempts } = insist({ ...problem, agree: (...all) => (asked++, problem.agree(...all)) }, 100, 2000, draw);
-  return asked / attempts;
-};
+/** Values compared in an attempt on the medium school, on average: all those of 200 draws, over all their attempts. */
+let asked = 0, attempts = 0;
+for (const seed of seeds(200)) {
+  const problem = mixed(timetable(medium), draws(seed));
+  attempts += insist({ ...problem, agree: (...all) => (asked++, problem.agree(...all)) }, 100, LIMITS.constraints, seed).attempts;
+}
 
 const wishes = [0, 1, 2, 5, 10].map((weight) => {
   const all = seeds(200).map((seed) => { const random = draws(seed); return runTo(living(wishful(medium, weight, random), random), 5000).genes; }), valid = all.filter((genes) => !clashes(medium, genes));
@@ -65,4 +64,4 @@ const repairs = every.map((request) => {
   const evolvedAll = seeds(20).map((seed) => runTo(evolved(request, seed), 20_000).genes);
   return { again: changedFrom(again(request).solution!).length, mended: changedFrom(mended(request).solution!).length, evolved: evolvedAll.map((genes) => (clashes(medium, genes, [request]) ? null : changedFrom(genes).length)) };
 });
-writeFileSync(resolve(import.meta.dirname, "counts-un-orario-in-tre-modi.json"), `${JSON.stringify({ limits: LIMITS, race, cases, alone, italianMonday, monday, many: { ...summed(many), batches: { least: Math.min(...batches), most: Math.max(...batches) } }, compared: Object.fromEntries((["medium", "large"] as const).map((name) => [name, Math.round(seeds(200).reduce((sum, draw) => sum + compared(name, draw), 0) / 200)])), wishes, asRule, unasked: { none: unasked.filter((gaps) => !gaps).length, mean: unasked.reduce((sum, gaps) => sum + gaps, 0) / 200, least: Math.min(...unasked), most: Math.max(...unasked) }, repairs }, null, 1)}\n`);
+writeFileSync(resolve(import.meta.dirname, "counts-un-orario-in-tre-modi.json"), `${JSON.stringify({ limits: LIMITS, race, cases, alone, italianMonday, monday, many: { ...summed(many), batches: { least: Math.min(...batches), most: Math.max(...batches) } }, compared: Math.round(asked / attempts), wishes, asRule, unasked: { none: unasked.filter((gaps) => !gaps).length, mean: unasked.reduce((sum, gaps) => sum + gaps, 0) / 200, least: Math.min(...unasked), most: Math.max(...unasked) }, repairs }, null, 1)}\n`);

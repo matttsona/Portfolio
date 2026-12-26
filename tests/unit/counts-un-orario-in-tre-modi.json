@@ -34,6 +34,20 @@
      4
     ]
    },
+   "recalling": {
+    "draws": 200,
+    "found": 200,
+    "least": 4,
+    "middle": 4,
+    "most": 5,
+    "first": [
+     4,
+     4,
+     4,
+     4,
+     4
+    ]
+   },
    "genetic": {
     "draws": 200,
     "found": 200,
@@ -76,6 +90,20 @@
      240,
      539,
      65
+    ]
+   },
+   "recalling": {
+    "draws": 200,
+    "found": 200,
+    "least": 32,
+    "middle": 139,
+    "most": 672,
+    "first": [
+     48,
+     269,
+     630,
+     147,
+     71
     ]
    },
    "genetic": {
@@ -122,6 +150,20 @@
      null
     ]
    },
+   "recalling": {
+    "draws": 100,
+    "found": 100,
+    "least": 773,
+    "middle": 2532,
+    "most": 23353,
+    "first": [
+     1920,
+     5450,
+     1548,
+     3505,
+     2564
+    ]
+   },
    "genetic": {
     "draws": 100,
     "found": 100,
@@ -149,6 +191,10 @@
     "work": 0,
     "end": "none"
    },
+   "recalling": {
+    "work": 0,
+    "end": "none"
+   },
    "genetic": {
     "found": 0,
     "left": [
@@ -169,6 +215,10 @@
    },
    "constraints": {
     "work": 39,
+    "end": "found"
+   },
+   "recalling": {
+    "work": 38,
     "end": "found"
    },
    "genetic": {
@@ -193,6 +243,10 @@
     "work": 3,
     "end": "none"
    },
+   "recalling": {
+    "work": 3,
+    "end": "none"
+   },
    "genetic": {
     "found": 0,
     "left": [
@@ -212,6 +266,10 @@
     "over": false
    },
    "constraints": {
+    "work": 200000,
+    "end": null
+   },
+   "recalling": {
     "work": 200000,
     "end": null
    },
@@ -257,9 +315,29 @@
  ],
  "italianMonday": 955276062,
  "monday": {
-  "work": 2000000000,
-  "over": false
+  "work": 94885285341,
+  "found": false,
+  "over": true
  },
+ "many": {
+  "draws": 20000,
+  "found": 20000,
+  "least": 3203,
+  "middle": 35577,
+  "most": 444840,
+  "first": [
+   173903,
+   170014,
+   4242,
+   288185,
+   5075
+  ],
+  "batches": {
+   "least": 11798,
+   "most": 132129
+  }
+ },
+ "compared": 199,
  "wishes": [
   {
    "weight": 0,
