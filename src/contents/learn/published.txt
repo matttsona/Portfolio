@@ -42,3 +42,4 @@
 /learn/ai/ai-simbolica/problemi-con-vincoli
 /learn/ai/ai-simbolica/ricerca-locale
 /learn/ai/ai-simbolica/un-orario-in-tre-modi
+/learn/ai/machine-learning/formula-esatta-o-discesa

@@ -1,0 +1,36 @@
+title:
+  it: "Formula esatta o discesa? Tempo e precisione al crescere dei dati"
+  en: "Exact formula or descent? Time and precision as the data grow"
+short:
+  it: Formula o discesa
+  en: Formula or descent
+summary:
+  it: "La stessa retta trovata in un colpo solo o un passo alla volta: quanto lavoro costa, quante cifre si perdono, e quando la formula non basta."
+  en: "The same line found in one go or one step at a time: how much work it costs, how many digits are lost, and when the formula is not enough."
+status: published
+version: 1
+minutes: 40
+terms:
+  equazioni-normali:
+    name:
+      it: Equazioni normali
+      en: Normal equations
+    definition:
+      it: "Le equazioni che dicono che la pendenza dell’errore è zero in ogni direzione: una per ogni peso. La loro soluzione è il punto dei minimi quadrati."
+      en: "The equations that say the slope of the error is zero in every direction: one for each weight. Their solution is the point of least squares."
+  numero-di-condizionamento:
+    name:
+      it: Numero di condizionamento
+      en: Condition number
+    definition:
+      it: "Di quante volte una tabella allunga di più nella direzione in cui allunga di più che in quella in cui allunga di meno. Alto vuol dire colonne quasi uguali, o su scale molto diverse."
+      en: "How many times more a table stretches in the direction it stretches most than in the one it stretches least. High means columns that are nearly the same, or on very different scales."
+needs:
+  - regressione-lineare
+  - discesa-del-gradiente
+sources:
+  - title: "Numerical methods for solving linear least squares problems (Golub, 1965)"
+    url: https://doi.org/10.1007/BF01436075
+    kind: paper
+    checked: 2026-12-26
+checked: 2026-12-26
