@@ -174,7 +174,7 @@ With a single column, half the brake is taken away from the pull; if nothing is 
   words="The size of the weight is the pull without its sign minus half the brake, divided by the sum of the squares of the column. If the difference is below zero, zero is taken."
   legend={[
     { symbol: "w", sign: "|w|", text: "the size of the weight. Its sign is that of the pull" },
-    { symbol: "max", sign: "max(0, …)", text: "the larger of 0 and what follows: never below zero" },
+    { symbol: "max", sign: "max", text: "the larger of the two numbers in brackets: never below zero" },
     { symbol: "pull", sign: "|∑ xᵢyᵢ|", text: "the pull, without its sign" },
     { symbol: "alpha", sign: "α/2", text: "half the brake" },
     { symbol: "size", sign: "∑ xᵢ²", text: "the sum of the squares of the column" },
@@ -259,7 +259,7 @@ Choose the lasso, and find the brake with the lowest error on the days set aside
 
 Only now do we open the 322 days.
 
-| Line | Columns used | Error on the 30 seen | Error on the 322 new |
+| Error of each line | Columns | 30 seen | 322 new |
 | --- | --- | --- | --- |
 | Mean temperature only | 1 | 6.17 | 6.64 |
 | All of them, no brake | 13 | 2.75 | 5.96 |
@@ -268,7 +268,7 @@ Only now do we open the 322 days.
 
 Both brakes help. But this is one draw only. We repeated it 1,000 times, choosing the brake afresh each time.
 
-| Line | Median error on the new days | 8 times out of 10 it is between |
+| Error on the new days | Median | 8 times out of 10 between |
 | --- | --- | --- |
 | Mean temperature only | 6.68 | 6.53 and 7.01 |
 | All of them, no brake | 7.15 | 5.75 and 12.80 |

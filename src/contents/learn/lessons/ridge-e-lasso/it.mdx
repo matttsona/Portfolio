@@ -174,7 +174,7 @@ Con una colonna sola, dalla spinta si toglie metà del freno; se non ne resta, i
   words="La grandezza del peso è la spinta senza segno meno metà del freno, divisa per la somma dei quadrati della colonna. Se la differenza è sotto zero si prende zero."
   legend={[
     { symbol: "w", sign: "|w|", text: "la grandezza del peso. Il segno è quello della spinta" },
-    { symbol: "max", sign: "max(0, …)", text: "il più grande fra 0 e quello che segue: mai sotto zero" },
+    { symbol: "max", sign: "max", text: "il più grande dei due numeri fra parentesi: mai sotto zero" },
     { symbol: "pull", sign: "|∑ xᵢyᵢ|", text: "la spinta, senza segno" },
     { symbol: "alpha", sign: "α/2", text: "metà del freno" },
     { symbol: "size", sign: "∑ xᵢ²", text: "la somma dei quadrati della colonna" },
@@ -259,7 +259,7 @@ Scegli il lasso, e trova il freno con l’errore più basso sui giorni messi da 
 
 Solo adesso apriamo i 322 giorni.
 
-| Retta | Colonne usate | Errore sui 30 visti | Errore sui 322 nuovi |
+| Errore di ogni retta | Colonne | 30 visti | 322 nuovi |
 | --- | --- | --- | --- |
 | Solo temperatura media | 1 | 6,17 | 6,64 |
 | Tutte, senza freno | 13 | 2,75 | 5,96 |
@@ -268,7 +268,7 @@ Solo adesso apriamo i 322 giorni.
 
 Tutti e due i freni aiutano. Ma è un’estrazione sola. L’abbiamo ripetuta 1000 volte, scegliendo il freno da capo ogni volta.
 
-| Retta | Errore mediano sui nuovi | 8 volte su 10 sta fra |
+| Errore sui nuovi | Mediana | 8 volte su 10 fra |
 | --- | --- | --- |
 | Solo temperatura media | 6,68 | 6,53 e 7,01 |
 | Tutte, senza freno | 7,15 | 5,75 e 12,80 |
