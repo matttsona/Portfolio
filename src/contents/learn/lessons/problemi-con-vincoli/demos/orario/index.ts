@@ -1,7 +1,7 @@
 // The timetable of a small school: ask for a day at home for a teacher, and see whether one can still be made.
 import { defineDemo } from "@/scripts/learn/kit/demo";
 import data from "../../data/orario.json";
-import { type Answer, clash, gapsIn, insist, type Request, type School, timetable, weekOf } from "../../timetable";
+import { type Answer, clash, gapsIn, insist, type Request, type School, timetable, weekOf } from "@/scripts/learn/kit/constraints/timetable";
 import { big, element } from "../../view";
 
 const SCHOOL: School = data, GROUPS = ["1A", "1B", "1C"];
