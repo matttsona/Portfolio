@@ -56,7 +56,7 @@ export default defineDemo({
         // (Below the staircase each cell is the same as its mirror: added up once.)
         cell.toggleAttribute("data-same", !isGone && k < i);
       }));
-      const [fixed, warmth, sunny] = found.map((weight) => (weight === null ? "?" : formatNumber(weight, locale, 2)));
+      const [fixed, warmth, sunny] = found.map((weight) => (weight === null ? "?" : big(weight, locale, 2)));
       weights.textContent = t("weights", { fixed, warmth, sunny });
     };
   },

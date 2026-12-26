@@ -45,15 +45,19 @@
   font-variant-numeric: tabular-nums;
 }
 .demo[data-demo] .race-table :is(th, td) {
-  padding: 0.25rem 0;
+  padding: 0.25rem 0 0.25rem 0.5rem;
   border: 0;
   text-align: right;
   font-weight: 400;
+}
+.demo[data-demo] .race-table td {
+  white-space: nowrap;
 }
 .demo[data-demo] .race-table thead th {
   color: var(--muted);
 }
 .demo[data-demo] .race-table tbody th {
+  padding-left: 0;
   text-align: left;
 }
 .demo[data-demo] .race-table tbody tr:first-child th {
@@ -104,7 +108,7 @@
   font-weight: 700;
 }
 /* Rows, columns and what to count, side by side where there is room. */
-.demo .stage :is(.work-knobs, .valley-knobs) {
+.demo .stage .knobs:not(.race-choices) {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
   gap: 0 2rem;
@@ -159,28 +163,37 @@
   .demo .digits i {
     height: 10px;
   }
-  /* The name beside its two buttons, a choice a line. */
-  .demo[data-demo] .stage[data-demo-stage] .race-choices {
+  /* The name beside its slider or its two buttons, one to a line. */
+  .demo[data-demo] .stage[data-demo-stage] .knobs {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.25rem;
-    margin-top: 0.25rem;
+    margin-block: 0.25rem 0.5rem;
   }
-  .demo[data-demo] .stage[data-demo-stage] .race-choices .demo-choice {
+  .demo[data-demo] .stage[data-demo-stage] .knobs :is(.demo-choice, .demo-slider) {
     display: grid;
     grid-template-columns: 5.5rem minmax(0, 1fr);
     align-items: center;
+    gap: 0 0.5rem;
     margin: 0;
   }
-  .demo[data-demo] .stage[data-demo-stage] .race-choices legend {
+  .demo[data-demo] .stage[data-demo-stage] .knobs .demo-slider {
+    grid-template-columns: 5.5rem minmax(0, 1fr) auto;
+    min-height: 44px;
+  }
+  .demo[data-demo] .stage[data-demo-stage] .knobs legend {
     float: left;
     margin: 0;
   }
-  .demo[data-demo] .stage[data-demo-stage] .race-choices .demo-choice > div {
+  .demo[data-demo] .stage[data-demo-stage] .knobs .demo-choice > div {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
   }
-  .demo[data-demo] .stage[data-demo-stage] .race-choices label {
+  .demo[data-demo] .stage[data-demo-stage] .knobs label {
     min-width: 0;
+  }
+  .demo[data-demo] .stage[data-demo-stage] .knobs .demo-choice label {
     padding-inline: 0.25rem;
   }
   .demo[data-demo] .stage[data-demo-stage] .equations {
@@ -200,10 +213,13 @@
   .demo[data-demo] .stage[data-demo-stage] .equations :is(th, td) {
     padding: 0 0.125rem;
   }
-  .demo[data-demo] .stage[data-demo-stage] .race-choices .demo-choice {
+  .demo[data-demo] .stage[data-demo-stage] .knobs .demo-choice {
     grid-template-columns: 4.5rem minmax(0, 1fr);
   }
-  .demo[data-demo] .stage[data-demo-stage] .race-choices label {
+  .demo[data-demo] .stage[data-demo-stage] .knobs .demo-slider {
+    grid-template-columns: 4.5rem minmax(0, 1fr) auto;
+  }
+  .demo[data-demo] .stage[data-demo-stage] .knobs :is(legend, label) {
     font-size: 0.875rem;
   }
   .demo[data-demo] .race-table {

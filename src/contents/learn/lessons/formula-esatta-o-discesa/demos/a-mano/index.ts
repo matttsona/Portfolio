@@ -37,7 +37,7 @@ export default defineDemo({
         const weights = after(store.get().steps);
         plot.axes();
         plot.line(across(exact), { dashed: true });
-        plot.text(t("formula"), { x: -5, y: answerAt(-5, exact) }, { dy: -14 });
+        plot.text(t("formula"), { x: 29, y: answerAt(29, exact) }, { align: "right", dy: -10 });
         plot.line(across(weights));
         plot.points(SIX.degrees.map((x, i) => ({ x, y: SIX.y[i] })), { size: 10 });
         plot.points([{ x: ASKED, y: answerAt(ASKED, weights) }], { shape: "ring", size: 14 });

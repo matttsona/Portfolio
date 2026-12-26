@@ -37,7 +37,7 @@ export default defineDemo({
       formula: "Formula", descent: "Discesa", batches: "Mini-batch", time: "tempo", work: "prodotti", steps: "passi", title: "Passi, lavoro e tempo",
       sizerows: "{n} righe", sizecolumns: "{n} colonne", shape: "{rows} righe, {columns} colonne",
       busy: "Sorteggio {draw}, {size}: {way}.", idle: "Fermo. Premi «Un altro» per ripartire.",
-      draws: "{size}, a metà di {draws} sorteggi. {list}.", draw: "{size}, un sorteggio. {list}.", done: "{way}: {time}", late: "{way}: non arriva, fermata dopo {time}",
+      draws: "{size}, a metà di {draws} sorteggi. {list}.", draw: "{size}, un sorteggio. {list}.", done: "{way} {time}", late: "{way} non arrivata in {time}", across: "righe", over: "colonne",
       note: "La croce: non è arrivata. Le manca al massimo {left} su un peso, nella tabella più grande.",
     },
     en: {
@@ -45,26 +45,24 @@ export default defineDemo({
       formula: "Formula", descent: "Descent", batches: "Mini-batches", time: "time", work: "products", steps: "steps", title: "Steps, work and time",
       sizerows: "{n} rows", sizecolumns: "{n} columns", shape: "{rows} rows, {columns} columns",
       busy: "Draw {draw}, {size}: {way}.", idle: "Stopped. Press “One more” to start again.",
-      draws: "{size}, middle of {draws} draws. {list}.", draw: "{size}, one draw. {list}.", done: "{way}: {time}", late: "{way}: does not arrive, stopped after {time}",
+      draws: "{size}, middle of {draws} draws. {list}.", draw: "{size}, one draw. {list}.", done: "{way} {time}", late: "{way} not there after {time}", across: "rows", over: "columns",
       note: "The cross: it has not arrived. At most {left} is missing on a weight, in the largest table.",
     },
   },
   mount(root, context) {
     const { store, t, locale, signal } = context, canvas = createCanvas();
     const here = () => store.get().runs.filter(({ race }) => race === nameOf(store.get()));
-    const sizeName = (size: number) => {
-      const { grows } = store.get(), [n, d] = SIZES[grows as Race["grows"]][size];
-      return t(grows === "rows" ? "sizerows" : "sizecolumns", { n: big(grows === "rows" ? n : d, locale) });
-    };
     const plot = createPlot(canvas, {
-      x: { min: -0.45, max: 2.45, step: 0 }, y: { min: LOW, max: HIGH, step: 0 }, height: () => tall(context, 330, 200, 300), padding: { left: 48, right: 4, top: 30, bottom: 26 },
+      x: { min: -0.45, max: 2.45, step: 0 }, y: { min: LOW, max: HIGH, step: 0 }, height: () => tall(context, 330, 200, 300), padding: { left: 56, right: 4, top: 30, bottom: 26 },
       paint(plot) {
         plot.axes();
         for (let power = LOW; power <= HIGH; power++) {
           if (power > LOW) plot.line([{ x: -0.45, y: power }, { x: 2.45, y: power }], { thin: true, dashed: true });
           if (power % 2 === 0 || power === 3) plot.text(timeOf(10 ** power, locale), { x: -0.48, y: power }, { align: "right", dy: 4 });
         }
-        for (const size of [0, 1, 2]) plot.text(sizeName(size), { x: size, y: LOW }, { dy: 18 });
+        const { grows } = store.get(), isRows = grows === "rows";
+        plot.text(t(isRows ? "across" : "over"), { x: -0.48, y: LOW }, { align: "right", dy: 20 });
+        SIZES[grows as Race["grows"]].forEach(([n, d], size) => plot.text(big(isRows ? n : d, locale), { x: size, y: LOW }, { dy: 20 }));
         const runs = here();
         WAYS.forEach((way, i) => {
           const x = -0.3 + i * 0.98;
@@ -119,7 +117,7 @@ export default defineDemo({
       store.set({ runs, still: false, busy: { race, draw, size: 0, way: "formula" } });
     }
     const one = createButton(context, t("one"), start), stop = createButton(context, t("stop"), () => store.set({ busy: null, still: true }));
-    root.append(canvas, box("race-choices", ...choices.map(({ element }) => element)), box("race-row", one, stop));
+    root.append(canvas, box("knobs race-choices", ...choices.map(({ element }) => element)), box("race-row", one, stop));
     signal.addEventListener("abort", () => now?.stop(), { once: true });
     return () => {
       const { busy, still, grows } = store.get(), race = nameOf(store.get());
@@ -155,9 +153,9 @@ export default defineDemo({
     if (!here.length) return t("idle");
     const draws = here.length / (3 * WAYS.length), list = WAYS.map((way) => {
       const { arrived, ms } = summary(here, 2, way)!;
-      return t(arrived ? "done" : "late", { way: t(way), time: timeOf(ms, locale) });
+      return t(arrived ? "done" : "late", { way: way === "formula" ? t(way) : t(way).toLowerCase(), time: timeOf(ms, locale) });
     });
-    return t(draws === 1 ? "draw" : "draws", { size: named(2), draws, list: list.join("; ") });
+    return t(draws === 1 ? "draw" : "draws", { size: named(2), draws, list: list.join(", ") });
   },
   goals: {
     /** The four races on the columns, all run at least once. */

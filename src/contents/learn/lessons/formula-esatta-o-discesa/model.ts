@@ -92,7 +92,7 @@ const without = (values: readonly number[], much: number, direction: readonly nu
 /** The same rows, column by column. */
 export const turned = (rows: readonly number[][]) => rows[0].map((_, j) => rows.map((row) => row[j]));
 
-// #region remember
+/** The descent that remembers its way (conjugate gradients): the counts of the lesson run it, no demo does. */
 export function* remember(rows: number[][], y: number[]) {
   const weights = rows[0].map(() => 0);
   let left = [...y];
@@ -110,4 +110,3 @@ export function* remember(rows: number[][], y: number[]) {
     yield weights;
   }
 }
-// #endregion

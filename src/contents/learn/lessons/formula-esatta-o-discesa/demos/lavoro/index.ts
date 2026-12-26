@@ -18,17 +18,17 @@ export default defineDemo({
     it: {
       rows: "Righe", columns: "Colonne", what: "Conta", work: "Lavoro", memory: "Memoria", formula: "Formula", step: "Discesa, un passo", batch: "Un passo su {batch} righe", table: "La tabella intera", sums: "Formula: le somme",
       down: "Discesa: pesi e pendenze", few: "{batch} righe, pesi, pendenze", laptop: "16 GB",
-      sayWork: "{rows} righe, {columns} colonne. La formula costa come {steps} passi della discesa su tutte le righe.{solving}", oneStep: "{rows} righe, {columns} colonne. La formula costa meno di due passi della discesa su tutte le righe.",
+      sayWork: "Righe: {rows}. Colonne: {columns}. La formula costa come {steps} passi della discesa su tutte le righe.{solving}", oneStep: "Righe: {rows}. Colonne: {columns}. La formula costa meno di due passi della discesa su tutte le righe.",
       solving: " Più di metà del suo lavoro sono le equazioni, non le somme.",
-      sayMemory: "{rows} righe, {columns} colonne. La tabella occupa {table}, le somme della formula {sums}. {fits}",
+      sayMemory: "Righe: {rows}. Colonne: {columns}. La tabella occupa {table}, le somme della formula {sums}. {fits}",
       both: "In 16 GB stanno tutte e due.", onlySums: "In 16 GB la tabella non sta, le somme sì: le righe si possono leggere un po’ alla volta.", onlyTable: "In 16 GB sta la tabella, ma non le somme.", neither: "In 16 GB non sta nessuna delle due. Restano i passi su poche righe.",
     },
     en: {
       rows: "Rows", columns: "Columns", what: "Count", work: "Work", memory: "Memory", formula: "Formula", step: "Descent, one step", batch: "One step on {batch} rows", table: "The whole table", sums: "Formula: the sums",
       down: "Descent: weights and slopes", few: "{batch} rows, weights, slopes", laptop: "16 GB",
-      sayWork: "{rows} rows, {columns} columns. The formula costs as much as {steps} steps of the descent on all the rows.{solving}", oneStep: "{rows} rows, {columns} columns. The formula costs less than two steps of the descent on all the rows.",
+      sayWork: "Rows: {rows}. Columns: {columns}. The formula costs as much as {steps} steps of the descent on all the rows.{solving}", oneStep: "Rows: {rows}. Columns: {columns}. The formula costs less than two steps of the descent on all the rows.",
       solving: " More than half of its work is the equations, not the sums.",
-      sayMemory: "{rows} rows, {columns} columns. The table takes {table}, the sums of the formula {sums}. {fits}",
+      sayMemory: "Rows: {rows}. Columns: {columns}. The table takes {table}, the sums of the formula {sums}. {fits}",
       both: "Both fit in 16 GB.", onlySums: "In 16 GB the table does not fit, the sums do: the rows can be read a few at a time.", onlyTable: "In 16 GB the table fits, but the sums do not.", neither: "Neither fits in 16 GB. Steps on a few rows are what is left.",
     },
   },
@@ -46,8 +46,14 @@ export default defineDemo({
         const all = bars();
         plot.axes();
         for (let power = 0; power <= reach(); power += 3) {
+          // (There the line of the laptop has its own words.)
+          if (store.get().what === "memory" && (power === 9 || power === 12)) continue;
           plot.line([{ x: power, y: 0 }, { x: power, y: all.length }], { thin: true, dashed: true });
           plot.text(["1", "10³", "10⁶", "10⁹", "10¹²", "10¹⁵", "10¹⁸"][power / 3], { x: power, y: 0 }, { dy: 16, align: power === 0 ? "left" : power === reach() ? "right" : "center" });
+        }
+        if (store.get().what === "memory") {
+          plot.line([{ x: Math.log10(LAPTOP), y: 0 }, { x: Math.log10(LAPTOP), y: all.length }]);
+          plot.text(t("laptop"), { x: Math.log10(LAPTOP), y: 0 }, { dy: 16 });
         }
         all.forEach(({ name, value, written }, i) => {
           const y = all.length - i - 0.9, wide = Math.log10(value);
@@ -56,13 +62,12 @@ export default defineDemo({
           plot.text(name, { x: 0.1, y: y + 0.34 }, { align: "left", dy: -7 });
           plot.text(written, { x: reach() - 0.1, y: y + 0.34 }, { align: "right", dy: -7 });
         });
-        if (store.get().what === "memory") plot.line([{ x: Math.log10(LAPTOP), y: 0 }, { x: Math.log10(LAPTOP), y: all.length }]);
       },
     }, context);
     const rows = createSlider(context, "rows", { label: t("rows"), min: 0, max: ROWS.length - 1, show: (i) => many(ROWS[i], locale) });
     const columns = createSlider(context, "columns", { label: t("columns"), min: 0, max: COLUMNS.length - 1, show: (i) => many(COLUMNS[i], locale) });
     const what = createChoice(context, "what", { label: t("what"), options: (["work", "memory"] as const).map((value) => ({ value, text: t(value) })) });
-    root.append(box("work-knobs", rows.element, columns.element, what.element), canvas);
+    root.append(box("knobs", rows.element, columns.element, what.element), canvas);
     return () => {
       for (const control of [rows, columns, what]) control.update();
       plot.redraw();

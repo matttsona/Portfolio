@@ -1,8 +1,8 @@
 // What the demos count and time: the tables drawn for the race, how much work each method takes, when a descent may stop,
 // and the two columns that look more and more alike. Nothing here touches the page.
 import days from "./data/days.json" with { type: "json" };
-import settings from "./data/settings.json" with { type: "json" };
 import { addRow, atRightAngles, byFormula, eliminate, emptySums, goBack, step, type Sums, turned } from "./model.ts";
+import settings from "./settings.ts";
 
 /** Numbers from 0 to 1, always the same for the same seed (mulberry32). */
 export function generator(seed: number): () => number {
@@ -136,10 +136,10 @@ export function* solving({ rows, y }: Pick<Table, "rows" | "y">): Generator<unde
   }
   return goBack(sums);
 }
-type Tuned = Record<Kind, Record<string, { descent: Record<Rule, number>; batches: Record<Rule, { size: number; rate: number; patience: number }> }>>;
+type Tuned = Record<string, { descent: Record<Rule, number>; batches: Record<Rule, Required<How>> }>;
 /** The rates chosen on other draws (tests/unit/counts-formula-esatta-o-discesa.ts). */
 export function settingsOf(kind: Kind, [rows, columns]: readonly [number, number], rule: Rule): { descent: How; batches: How } {
-  const { descent, batches } = (settings as unknown as Tuned)[kind][`${rows}x${columns}`];
+  const { descent, batches } = (settings[kind] as Tuned)[`${rows}x${columns}`];
   return { descent: { rate: descent[rule] }, batches: batches[rule] };
 }
 
