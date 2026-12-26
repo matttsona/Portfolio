@@ -33,7 +33,7 @@ export default defineDemo({
           const high = across.findLast((x) => total(x) <= 340)!;
           plot.text(`${t("total")}\u00a0\u00a0`, { x: high, y: total(high) }, { align: "right", dy: 4 });
         }
-        plot.text(t("error"), { x: 8.6, y: errorAt(8.6) }, { dy: strength() ? 15 : -9 });
+        plot.text(t("error"), { x: 8, y: errorAt(8) }, { dy: strength() ? 15 : -9 });
         plot.points([{ x: now, y: Math.min(MOST, total(now)) }], { size: 12 });
       },
     }, context);

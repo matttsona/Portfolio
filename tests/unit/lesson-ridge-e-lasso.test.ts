@@ -186,7 +186,8 @@ test("twenty draws: which columns the lasso keeps", () => {
   const sets = (rows: boolean[][]) => new Set(rows.map((row) => row.join())).size, always = (rows: boolean[][]) => rows[0].flatMap((_, j) => (rows.every((row) => row[j]) ? [j] : []));
   const [month, half] = [kept(30), kept(200)];
   assert.deepEqual([month.length, sets(month), always(month), sets(half), always(half)], [DRAWS, 20, [], 10, [COLUMN.highest, COLUMN.sun, COLUMN.hours]]);
-  said(["venti insiemi di colonne diversi. Nessuna colonna c'è sempre. Con 200 giorni gli insiemi scendono a 10, e tre colonne"], ["twenty different sets of columns. No column is always there. With 200 days the sets go down to 10, and three columns"]);
+  assert.equal(Math.round((200 * 200) / ALL.y.length), 114);
+  said(["in comune circa 114 giorni", "venti insiemi di colonne diversi. Nessuna colonna c'è sempre. Con 200 giorni gli insiemi scendono a 10, e tre colonne"], ["share about 114 days", "twenty different sets of columns. No column is always there. With 200 days the sets go down to 10, and three columns"]);
 });
 
 test("the costs: the rounds, the numbers read, the lines of the validation", () => {

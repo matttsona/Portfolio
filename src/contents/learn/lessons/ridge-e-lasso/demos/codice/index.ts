@@ -30,7 +30,7 @@ export default defineDemo({
   mount(root, context) {
     const { stepper, locale, number, t } = context, canvas = drawing(), rows = FIVE.length;
     const plot = createPlot(canvas, {
-      x: { min: -4, max: 10, step: 4, label: t("weight") }, y: { min: 0, max: rows, step: 0 }, padding: { top: 6, right: 12, bottom: 36, left: 98 }, height: () => tall(context, 330, 170, 250),
+      x: { min: -4, max: 10, step: 4, label: t("weight") }, y: { min: 0, max: rows, step: 0 }, padding: { top: 6, right: 12, bottom: 36, left: 116 }, height: () => tall(context, 330, 170, 250),
       paint(plot) {
         const { w, j } = stepper.current;
         plot.axes();

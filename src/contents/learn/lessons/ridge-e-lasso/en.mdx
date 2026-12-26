@@ -83,7 +83,7 @@ In other data the pull is 30 and the sum of the squares of the column is 10. Whi
 
 <Deepen title="Why ridge always has exactly one answer">
 
-Put the same column in twice. The bottom is found with two equations, one for each weight, and they say the same thing:
+Put in the same column twice, with a sum of squares of 10 and a pull of 40. The bottom is found with two equations, one for each weight, and they say the same thing:
 
 > 10 w₁ + 10 w₂ = 40, and again 10 w₁ + 10 w₂ = 40
 
@@ -299,7 +299,7 @@ Now all fourteen columns, with the lasso, on twenty different draws.
 Each row is a column of the data, each filled box a draw in which the lasso kept it. On the right is how many times. The brake grows along with the days, 50 for every 30, because with more days the sum of the residuals grows too.
 </Demo>
 
-With 30 days, twenty draws give twenty different sets of columns. No column is always there. With 200 days the sets go down to 10, and three columns stay every time. Part of this steadiness is not real: two draws of 200 out of 352 have many days in common.
+With 30 days, twenty draws give twenty different sets of columns. No column is always there. With 200 days the sets go down to 10, and three columns stay every time. Beware, though: two draws of 200 out of 352 share about 114 days, and part of the likeness may come from there.
 
 So a zero says that with these days and this brake the column did not earn back its price. It does not say that the column does not matter. And a weight that is not zero is not the effect of that measure on the bikes: the brake has changed it, and it depends on which other columns have stayed.
 
