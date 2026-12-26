@@ -40,7 +40,7 @@ function twinsIn(lesson: HTMLElement): { blocks: Twins[]; stages: Twins[] } {
   // (Beside the text the contents stand still.)
   const toc = lesson.querySelector<HTMLElement>("nav.toc"), beside = toc && getComputedStyle(toc).position === "sticky";
   for (const el of all(lesson, SHARED)) if (!el.closest("[data-locale], [popover]") && !(beside && toc.contains(el))) blocks.push(pair(el, el));
-  for (const it of all(lesson, '.body[data-locale="it"], h2[data-locale="it"]')) {
+  for (const it of all(lesson, '.body[data-locale="it"], h2[data-locale="it"], [data-report-words][data-locale="it"]')) {
     const en = it.nextElementSibling;
     if (!(en instanceof HTMLElement) || en.dataset.locale !== "en") continue;
     blocks.push(pair(it, en));

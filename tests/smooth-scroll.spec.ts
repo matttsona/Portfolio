@@ -322,6 +322,7 @@ test("Lenis is only where a mouse scrolls a page that scrolls", async ({ page },
 });
 
 test("the page under About stands still, and About has its own smooth scroll", async ({ page }, info) => {
+  test.skip(isMobile(info.project.name), "On a small screen a page to read has no ABOUT in its bar");
   await open(page);
   await setTop(page, 9000);
   await page.locator("#nav-about").click();

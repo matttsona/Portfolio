@@ -255,7 +255,7 @@ test("a double click on the link is one step, and does not cut the letters", asy
 
 /**
  * Presses a contents link of the text in the page itself, on the first frame at which the paper over it is
- * still whole or, with `opening`, has begun to open: earlier and surer than any pointer. `detail` 0: from the keyboard.
+ * still whole or, with `opening`, has opened at its top: earlier and surer than any pointer. `detail` 0: from the keyboard.
  * `finger`: the touch events that come before the click.
  */
 const pressLink = (page: Page, n: number, { opening = false, detail = 1, finger = [] as string[] } = {}) =>
@@ -263,11 +263,14 @@ const pressLink = (page: Page, n: number, { opening = false, detail = 1, finger 
     Reflect.deleteProperty(window, "pressed");
     const look = () => {
       const link = document.querySelector<HTMLElement>(`[data-reading] a[href="#${n}"]`);
-      const solid = Number(document.querySelector(".passage__paper polygon")?.getAttribute("points")?.split(" ")[0]?.split(",")[1]);
-      if (!link || (opening && document.querySelector(".passage") && !(solid > link.closest("main")!.getBoundingClientRect().top + 1))) return requestAnimationFrame(look);
+      // Closed, the paper is drawn from its top; opening, from its bottom, and the third corner is where the front is.
+      const [first, , front] = (document.querySelector(".passage__paper polygon")?.getAttribute("points") ?? "").split(" ").map((corner) => Number(corner.split(",")[1]));
+      // At the top of the text, the first place where the paper gives way: there it is seen a quarter of the front later (SEEN, BAND).
+      const { top = 0, height = 0 } = link?.closest("main")!.getBoundingClientRect() ?? {}, y = opening ? top + 1 : 0;
+      if (!link || (opening && document.querySelector(".passage") && !(first > y && front > y + height * 0.7 * 0.25 + 1))) return requestAnimationFrame(look);
       const before = !!document.querySelector(".passage");
       for (const type of finger) link.dispatchEvent(new Event(type, { bubbles: true }));
-      link.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, detail }));
+      link.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, detail, clientY: y }));
       Reflect.set(window, "pressed", { before, after: !!document.querySelector(".passage") });
     };
     requestAnimationFrame(look);
@@ -388,7 +391,8 @@ test("no passage where the browser has already animated the way back (a swipe)",
   expect(await passages(page)).toBe(before + 1);
 });
 
-test("Forward twice, to the text and to About over it: the letters are gone when the panel moves", async ({ page }) => {
+test("Forward twice, to the text and to About over it: the letters are gone when the panel moves", async ({ page, isMobile }) => {
+  test.skip(isMobile, "On a small screen a page to read has no ABOUT in its bar");
   await open(page);
   await page.locator(CTA).click();
   await onText(page);
@@ -611,7 +615,8 @@ test("a click for a new tab, and any other pair of pages, start nothing", async 
   await expect(page.locator(LAYER)).toHaveCount(0);
 });
 
-test("About: opened half way, and open over the text when going back", async ({ page }) => {
+test("About: opened half way, and open over the text when going back", async ({ page, isMobile }) => {
+  test.skip(isMobile, "On a small screen a page to read has no ABOUT in its bar");
   await open(page);
   await page.locator(CTA).click();
   await expect(page.locator(LAYER)).toHaveCount(1);

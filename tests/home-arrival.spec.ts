@@ -136,7 +136,8 @@ test("a home that takes its size late still composes itself", async ({ page }) =
   expect(await page.locator(HARBOUR).evaluate((root) => (root as HTMLElement).harbourProbe!.state().entrance.ms), "all of it").toBeGreaterThan(900);
 });
 
-test("HOME with About open over a text: the text does not show again, and the town composes itself", async ({ page }) => {
+test("HOME with About open over a text: the text does not show again, and the town composes itself", async ({ page, isMobile }) => {
+  test.skip(isMobile, "On a small screen a page to read has no ABOUT in its bar");
   await page.goto("/manifest/ai/read");
   await expect(page.locator("#theme-toggle")).toBeEnabled();
   await page.locator("#nav-about").click();
@@ -164,7 +165,8 @@ const neverIdle = (page: Page) => page.addInitScript(() => {
   window.requestIdleCallback = () => 0;
 });
 
-test("with About open too, the page waits for the town", async ({ page }) => {
+test("with About open too, the page waits for the town", async ({ page, isMobile }) => {
+  test.skip(isMobile, "On a small screen a page to read has no ABOUT in its bar");
   await neverIdle(page);
   await page.goto("/manifest/ai/read");
   await expect(page.locator("#theme-toggle")).toBeEnabled();

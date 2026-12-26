@@ -210,7 +210,8 @@ test.describe("BACK and the browser's back", () => {
     await expect(page).toHaveURL(/\/manifest\/ai$/);
   });
 
-  test("About opened and closed in between leaves BACK to the previous page", async ({ page }) => {
+  test("About opened and closed in between leaves BACK to the previous page", async ({ page, isMobile }) => {
+    test.skip(isMobile, "On a small screen a page to read has no ABOUT in its bar");
     await toReading(page);
     // With its X.
     await page.locator("#nav-about").click();
@@ -269,7 +270,8 @@ test.describe("BACK and the browser's back", () => {
     await expect(page.locator("[data-story-symbol]")).toHaveCount(1);
   });
 
-  test("chapter links work on a fragment entry the site did not make", async ({ page }) => {
+  test("chapter links work on a fragment entry the site did not make", async ({ page, isMobile }) => {
+    test.skip(isMobile, "On a small screen a page to read has no ABOUT in its bar");
     await toReading(page);
     await page.evaluate(() => void (location.hash = "3"));
     await expect(page).toHaveURL(/#3$/);
@@ -346,7 +348,8 @@ test.describe("BACK and the browser's back", () => {
     await expect(page.locator("[data-story-symbol]")).toHaveCount(1);
   });
 
-  test("a chapter link clicked while About is still closing adds no entry", async ({ page }) => {
+  test("a chapter link clicked while About is still closing adds no entry", async ({ page, isMobile }) => {
+    test.skip(isMobile, "On a small screen a page to read has no ABOUT in its bar");
     await toReading(page);
     await page.locator("#nav-about").click();
     await expectOpen(page);
@@ -376,7 +379,8 @@ test.describe("BACK and the browser's back", () => {
 });
 
 test.describe("deferred Task 11 items", () => {
-  test("M-6: a page reached with About open counts one more step back", async ({ page }) => {
+  test("M-6: a page reached with About open counts one more step back", async ({ page, isMobile }) => {
+    test.skip(isMobile, "On a small screen a page to read has no ABOUT in its bar");
     await open(page, "/manifest/ai");
     expect(await page.evaluate(() => history.state?.portfolioDepth ?? 0)).toBe(0);
     await page.locator("#nav-about").click();
@@ -387,7 +391,8 @@ test.describe("deferred Task 11 items", () => {
     expect(await page.evaluate(() => history.state?.portfolioDepth)).toBe(1);
   });
 
-  test("M-5: back onto an About entry recorded over another page restores that page", async ({ page }) => {
+  test("M-5: back onto an About entry recorded over another page restores that page", async ({ page, isMobile }) => {
+    test.skip(isMobile, "On a small screen a page to read has no ABOUT in its bar");
     await open(page, "/manifest/ai");
     await page.locator("#nav-about").click();
     await expectOpen(page);
@@ -412,7 +417,8 @@ test.describe("deferred Task 11 items", () => {
     expect(await page.evaluate(() => Reflect.get(window, "__story") === document.querySelector("[data-story-symbol]"))).toBe(true);
   });
 
-  test("back onto an About entry recorded over a scrolled chapter restores the place under it", async ({ page }) => {
+  test("back onto an About entry recorded over a scrolled chapter restores the place under it", async ({ page, isMobile }) => {
+    test.skip(isMobile, "On a small screen a page to read has no ABOUT in its bar");
     await open(page, "/manifest/ai/read#5");
     await page.locator("[data-page-scroller]").evaluate((el) => void (el.scrollTop += 700));
     const place = await page.locator("[data-page-scroller]").evaluate((el) => el.scrollTop);
@@ -433,7 +439,8 @@ test.describe("deferred Task 11 items", () => {
     expect(Math.abs((await top()) - place)).toBeLessThan(1);
   });
 
-  test("M-3: opening About moves the focus out of the page it covers", async ({ page }) => {
+  test("M-3: opening About moves the focus out of the page it covers", async ({ page, isMobile }) => {
+    test.skip(isMobile, "On a small screen a page to read has no ABOUT in its bar");
     await open(page, "/manifest/ai");
     await page.locator("#main-content").focus();
     // A mouse click that focuses nothing (Safari): the panel must still take the focus out of main.

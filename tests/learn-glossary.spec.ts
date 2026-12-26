@@ -159,13 +159,16 @@ test("the letters lead to their words, in the order of the language on screen", 
   await open(page, GLOSSARY);
   const letters = page.locator("[data-jumps]:visible a");
   const italian = await letters.allInnerTexts();
-  expect(italian).toEqual([...italian].sort());
+  // What begins with no letter ("2-opt") goes last, under "#".
+  const place = (letter: string) => (letter === "#" ? "~" : letter);
+  expect(italian).toEqual([...italian].sort((a, b) => (place(a) < place(b) ? -1 : 1)));
   await letters.filter({ hasText: /^S$/ }).click();
   await expect(page).toHaveURL(/#lettera-s$/);
   await expect.poll(async () => (await topOf(page.locator("#lettera-s"))) - (await topOf(page.locator("[data-page-scroller]")))).toBeLessThan(40);
   await toEnglish(page);
-  const names = await page.locator('.glossary[data-locale="en"] h3').allInnerTexts();
-  expect(names.map((name) => name.trim())).toEqual([...names].map((name) => name.trim()).sort(new Intl.Collator("en", { numeric: true }).compare));
+  const names = (await page.locator('.glossary[data-locale="en"] h3').allInnerTexts()).map((name) => name.trim());
+  const { compare } = new Intl.Collator("en", { numeric: true }), lettered = (name: string) => /^[a-z]/i.test(name.normalize("NFD"));
+  expect(names).toEqual([...names].sort((a, b) => Number(lettered(b)) - Number(lettered(a)) || compare(a, b)));
   await expect(letters.filter({ hasText: /^Z$/ })).toHaveAttribute("href", "#letter-z");
 });
 

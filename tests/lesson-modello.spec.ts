@@ -356,7 +356,8 @@ for (const [width, height] of [[1280, 800], [390, 844]]) {
       ["a paragraph after the demos", paragraph("Per questo i 95 pinguini", "That is why the 95 penguins"), [10]],
       ["a paragraph between two demos", paragraph("Ora gli stessi passi", "Now the same steps"), [100, 10]],
       ["a paragraph before the demos", paragraph("Il problema è riconoscere", "The task is to tell"), [10]],
-      ["the sources, after the text", () => page.locator("[data-lesson-end] ~ * li:visible").first(), [10]],
+      ["the ways to report a mistake, after the text", () => page.locator("[data-report-text] ~ ul li:visible").first(), [10]],
+      ["the sources, after the text", () => page.locator("#lesson-sources ~ * li").first(), [10]],
     ];
     for (const [name, look, places] of looks) for (const below of places) {
       const place = async (lang: Lang) => (await look(lang).boundingBox())!.y;
