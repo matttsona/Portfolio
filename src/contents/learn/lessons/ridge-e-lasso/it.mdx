@@ -55,7 +55,7 @@ Una retta che impara così si chiama <Term id="ridge">ridge</Term>. Il freno si 
     { symbol: "w", sign: "wⱼ", text: "il peso della colonna j. Il ² lo moltiplica per sé stesso" },
   ]}
 >
-  <math display="block" style="font-size: min(1em, 5.4vw)"><mi data-symbol="C">C</mi><mo>=</mo><munder><mo data-symbol="i">∑</mo><mi>i</mi></munder><msup><mrow><mo>(</mo><msub data-symbol="y"><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub data-symbol="yhat"><mover accent="true"><mi>y</mi><mo>^</mo></mover><mi>i</mi></msub><mo>)</mo></mrow><mn>2</mn></msup><mo>+</mo><mi data-symbol="alpha">α</mi><munder><mo data-symbol="j">∑</mo><mi>j</mi></munder><msubsup data-symbol="w"><mi>w</mi><mi>j</mi><mn>2</mn></msubsup></math>
+  <math display="block" style="font-size: min(1em, 5vw)"><mi data-symbol="C">C</mi><mo>=</mo><munder><mo data-symbol="i">∑</mo><mi>i</mi></munder><msup><mrow><mo>(</mo><msub data-symbol="y"><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub data-symbol="yhat"><mover accent="true"><mi>y</mi><mo>^</mo></mover><mi>i</mi></msub><mo>)</mo></mrow><mn>2</mn></msup><mo>+</mo><mi data-symbol="alpha">α</mi><munder><mo data-symbol="j">∑</mo><mi>j</mi></munder><msubsup data-symbol="w"><mi>w</mi><mi>j</mi><mn>2</mn></msubsup></math>
 </Formula>
 
 Con una colonna sola il fondo si calcola subito.
@@ -164,7 +164,7 @@ Con questo prezzo la retta si chiama <Term id="lasso">lasso</Term>.
     { symbol: "w", sign: "|wⱼ|", text: "il valore assoluto del peso della colonna j" },
   ]}
 >
-  <math display="block" style="font-size: min(1em, 5.4vw)"><mi data-symbol="C">C</mi><mo>=</mo><mrow data-symbol="rss"><munder><mo>∑</mo><mi>i</mi></munder><msup><mrow><mo>(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mover accent="true"><mi>y</mi><mo>^</mo></mover><mi>i</mi></msub><mo>)</mo></mrow><mn>2</mn></msup></mrow><mo>+</mo><mi data-symbol="alpha">α</mi><munder><mo>∑</mo><mi>j</mi></munder><mrow data-symbol="w"><mo stretchy="false">|</mo><msub><mi>w</mi><mi>j</mi></msub><mo stretchy="false">|</mo></mrow></math>
+  <math display="block" style="font-size: min(1em, 5vw)"><mi data-symbol="C">C</mi><mo>=</mo><mrow data-symbol="rss"><munder><mo>∑</mo><mi>i</mi></munder><msup><mrow><mo>(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mover accent="true"><mi>y</mi><mo>^</mo></mover><mi>i</mi></msub><mo>)</mo></mrow><mn>2</mn></msup></mrow><mo>+</mo><mi data-symbol="alpha">α</mi><munder><mo>∑</mo><mi>j</mi></munder><mrow data-symbol="w"><mo stretchy="false">|</mo><msub><mi>w</mi><mi>j</mi></msub><mo stretchy="false">|</mo></mrow></math>
 </Formula>
 
 Con una colonna sola, dalla spinta si toglie metà del freno; se non ne resta, il peso è 0. Si chiama <Term id="soglia-morbida">soglia morbida</Term>.

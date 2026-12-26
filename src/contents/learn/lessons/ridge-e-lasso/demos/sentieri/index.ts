@@ -32,7 +32,7 @@ export default defineDemo({
     const { store, t, number, locale, more } = context, path = () => pathOf(store.get().price as Price), x = { min: 0, max: LAST, step: 0 };
     const top = drawing(), bottom = drawing(), at = (max: number, min = 0) => [{ x: store.get().notch, y: min }, { x: store.get().notch, y: max }];
     const weights = createPlot(top, {
-      x, y: { min: -HIGH, max: HIGH, step: 10, label: t("weights") }, padding: { top: 24, right: 12, bottom: 6, left: 30 }, height: () => tall(context, 440, 160, 280),
+      x, y: { min: -HIGH, max: HIGH, step: 10, label: t("weights") }, padding: { top: 24, right: 12, bottom: 6, left: 30 }, height: () => tall(context, 440, 160, innerWidth < 768 ? 215 : 280),
       paint(plot) {
         const { fits } = path(), { notch } = store.get();
         plot.axes();

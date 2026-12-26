@@ -55,7 +55,7 @@ A line that learns like this is called <Term id="ridge">ridge</Term>. The brake 
     { symbol: "w", sign: "wⱼ", text: "the weight of column j. The ² multiplies it by itself" },
   ]}
 >
-  <math display="block" style="font-size: min(1em, 5.4vw)"><mi data-symbol="C">C</mi><mo>=</mo><munder><mo data-symbol="i">∑</mo><mi>i</mi></munder><msup><mrow><mo>(</mo><msub data-symbol="y"><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub data-symbol="yhat"><mover accent="true"><mi>y</mi><mo>^</mo></mover><mi>i</mi></msub><mo>)</mo></mrow><mn>2</mn></msup><mo>+</mo><mi data-symbol="alpha">α</mi><munder><mo data-symbol="j">∑</mo><mi>j</mi></munder><msubsup data-symbol="w"><mi>w</mi><mi>j</mi><mn>2</mn></msubsup></math>
+  <math display="block" style="font-size: min(1em, 5vw)"><mi data-symbol="C">C</mi><mo>=</mo><munder><mo data-symbol="i">∑</mo><mi>i</mi></munder><msup><mrow><mo>(</mo><msub data-symbol="y"><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub data-symbol="yhat"><mover accent="true"><mi>y</mi><mo>^</mo></mover><mi>i</mi></msub><mo>)</mo></mrow><mn>2</mn></msup><mo>+</mo><mi data-symbol="alpha">α</mi><munder><mo data-symbol="j">∑</mo><mi>j</mi></munder><msubsup data-symbol="w"><mi>w</mi><mi>j</mi><mn>2</mn></msubsup></math>
 </Formula>
 
 With a single column, the bottom can be worked out at once.
@@ -164,7 +164,7 @@ With this price the line is called <Term id="lasso">lasso</Term>.
     { symbol: "w", sign: "|wⱼ|", text: "the absolute value of the weight of column j" },
   ]}
 >
-  <math display="block" style="font-size: min(1em, 5.4vw)"><mi data-symbol="C">C</mi><mo>=</mo><mrow data-symbol="rss"><munder><mo>∑</mo><mi>i</mi></munder><msup><mrow><mo>(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mover accent="true"><mi>y</mi><mo>^</mo></mover><mi>i</mi></msub><mo>)</mo></mrow><mn>2</mn></msup></mrow><mo>+</mo><mi data-symbol="alpha">α</mi><munder><mo>∑</mo><mi>j</mi></munder><mrow data-symbol="w"><mo stretchy="false">|</mo><msub><mi>w</mi><mi>j</mi></msub><mo stretchy="false">|</mo></mrow></math>
+  <math display="block" style="font-size: min(1em, 5vw)"><mi data-symbol="C">C</mi><mo>=</mo><mrow data-symbol="rss"><munder><mo>∑</mo><mi>i</mi></munder><msup><mrow><mo>(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mover accent="true"><mi>y</mi><mo>^</mo></mover><mi>i</mi></msub><mo>)</mo></mrow><mn>2</mn></msup></mrow><mo>+</mo><mi data-symbol="alpha">α</mi><munder><mo>∑</mo><mi>j</mi></munder><mrow data-symbol="w"><mo stretchy="false">|</mo><msub><mi>w</mi><mi>j</mi></msub><mo stretchy="false">|</mo></mrow></math>
 </Formula>
 
 With a single column, half the brake is taken away from the pull; if nothing is left, the weight is 0. This is called the <Term id="soglia-morbida">soft threshold</Term>.
