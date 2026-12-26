@@ -173,7 +173,7 @@ Italian and maths at home on Monday, in the medium school, is impossible. Englis
 
 But look at the question before it, where a timetable does exist. In 20,000 tries the genetic algorithm finds it 63 times out of 200. The other 137 times it stops at one, two or three clashes. From the outside, an unlucky draw and an impossible question look alike.
 
-A <Term id="metodo-completo">complete method</Term>, given all the time it needs, finds a solution or proves that there is none. Backtracking and constraints are complete, because they close the roads one by one without skipping any. Our solver starts again now and then, as in <LessonTitle id="problemi-con-vincoli" />, but its longest waits keep growing: sooner or later it gets to the end. The genetic algorithm is not.
+A <Term id="metodo-completo">complete method</Term>, given all the time it needs, finds a solution or proves that there is none. Backtracking and constraints are complete, because they close the roads one by one without skipping any. The genetic algorithm is not. Our solver starts again now and then, as in <LessonTitle id="problemi-con-vincoli" />, but its longest waits keep growing: sooner or later it gets to the end.
 
 Complete does not mean fast. Prolog proves that the small school cannot leave Italian and maths at home on Monday, in 1,612 steps. In the medium one it finds the timetable with maths at home on Friday after 17,383,616 steps. For the impossible question it closes every road after nearly 95 billion steps. A faster program, which takes the same steps, counted them.
 
