@@ -1,4 +1,5 @@
 import model from "./model.ts?raw";
+import "./tables.css";
 
 You have thirty days of data and fourteen measures for each day: temperatures, wind, sun, rain. Using them all looks like an advantage. With so few days, though, a line also finds links that are only chance, and on new days it can do worse. In this lesson we put a brake on it, in two ways: ridge and lasso.
 
@@ -8,7 +9,7 @@ In the lesson <LessonTitle id="regressione-lineare" /> the line had a single col
 
 Columns can also be made. Let us take ten days in Seoul without rain or snow, drawn at random. The first column is the mean temperature. The second is its square, the third its cube, and so on up to the ninth power. With more columns the line can bend more.
 
-The error is the typical distance between answer and truth, in thousands of bikes: it is the <Concept id="rmse">RMSE</Concept>.
+The error is the typical distance between answer and truth, in thousands of bikes: it is the <Concept id="rmse">RMSE</Concept>, on which a few huge misses weigh a lot.
 
 <Demo id="a-mano" title="One more column" manual>
 The large dots are the ten days the line learns from, the small ones the other 229. Add one column at a time and compare the two errors. At the bottom are all the weights, on a common scale that we shall come to shortly.
@@ -17,12 +18,12 @@ The large dots are the ten days the line learns from, the small ones the other 2
 <Exercise id="least" kind="goal" demo="a-mano" goal="least">
 Find how many columns give the lowest error on the new days.
 
-  <p slot="explain">Four: 4.13 thousand bikes. With nine, the line goes through all ten days, and on the new ones the error is 5,831 thousand. Look at the weights: the largest goes from 12.1 to 483,355. They are huge numbers, some positive and some negative, which cancel out only near the ten days seen.</p>
+  <p slot="explain">Four: 4.13 thousand bikes. With nine, the line goes through all ten days, and on the new ones the error is 5,831 thousand, almost six million bikes. Nearly all of it comes from the 36 days colder or hotter than the ten seen. The largest weight goes from 12.1 to 483,355. The weights become huge because the columns are alike: on these days the eighth and ninth powers have a correlation of 0.999. Some are positive and some negative, and they cancel out only near the days seen.</p>
 </Exercise>
 
-This is <Concept id="overfitting">overfitting</Concept>. The right number of columns depends on the days drawn: over 1,000 draws the lowest median error comes with three, 4.31. With nine it is 15,162.
+This is <Concept id="overfitting">overfitting</Concept>. The right number of columns depends on the days drawn: over 1,000 draws the lowest <Concept id="mediana">median</Concept> error comes with three, 4.31. With nine it is 15,162.
 
-One remedy is to remove columns. But if they are fourteen different measures, which ones do you remove? The other remedy is to keep them all and stop the weights from growing too much.
+One remedy is to remove columns: but which ones? The other is to keep them all and stop the weights from growing too much.
 
 ## A price on the weights
 
@@ -31,13 +32,13 @@ We start from a single weight, with the six days of the lesson <LessonTitle id="
 Now we make the weight pay: its square, multiplied by a number that you choose, the brake. The weight to look for is the one with the lowest total.
 
 <Demo id="prezzo" title="The bottom moves" manual>
-The dashed line is the residuals, the thin one the price, the thick one the total. The dot shows the total of the weight you have chosen.
+The dot shows the total of the weight you have chosen.
 </Demo>
 
 <Exercise id="bottom" kind="goal" demo="prezzo" goal="bottom">
 Leave the brake at 5.2 and take the weight to where the total is lowest.
 
-  <p slot="explain">It is w = 4: 116.4 of residuals plus 83.2 of price, 199.6 in all. Staying at 8 costs 366, as much as a weight of 0. The brake has halved the weight. On the six days the line is now further off, on purpose: we asked it not to trust so few data completely.</p>
+  <p slot="explain">It is w = 4: 116.4 of residuals plus 83.2 of price, 199.6 in all. Staying at 8 costs 366, as much as a weight of 0. On the six days the line is now further off, on purpose: we asked it not to trust so little data completely.</p>
 </Exercise>
 
 A line that learns like this is called <Term id="ridge">ridge</Term>. The brake is written α, the Greek letter alpha.
@@ -57,8 +58,6 @@ A line that learns like this is called <Term id="ridge">ridge</Term>. The brake 
 >
   <math display="block" style="font-size: min(1em, 5vw)"><mi data-symbol="C">C</mi><mo>=</mo><munder><mo data-symbol="i">∑</mo><mi>i</mi></munder><msup><mrow><mo>(</mo><msub data-symbol="y"><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub data-symbol="yhat"><mover accent="true"><mi>y</mi><mo>^</mo></mover><mi>i</mi></msub><mo>)</mo></mrow><mn>2</mn></msup><mo>+</mo><mi data-symbol="alpha">α</mi><munder><mo data-symbol="j">∑</mo><mi>j</mi></munder><msubsup data-symbol="w"><mi>w</mi><mi>j</mi><mn>2</mn></msubsup></math>
 </Formula>
-
-With a single column, the bottom can be worked out at once.
 
 <Formula
   name="Ridge weight with one column"
@@ -93,7 +92,7 @@ Put in the same column twice, with a sum of squares of 10 and a pull of 40. The 
 
 Subtracting them leaves 2 w₁ − 2 w₂ = 0, that is, two equal weights. Then 22 w₁ = 40, and both are about 1.82. There is only one solution.
 
-This always holds, even with more columns than rows. The residuals form a bowl that may have a flat bottom in some direction. The price is a bowl that rises in every direction: add them up, and the bottom is a single point.
+This always holds, even with more columns than rows: the bowl of the residuals may have a flat bottom in some direction, that of the price never does.
 
 </Deepen>
 
@@ -108,12 +107,12 @@ The dashed line at the top is the one without a brake, the solid one is the line
 <Exercise id="low" kind="goal" demo="manopola" goal="low">
 Bring the error on the new days below 4.5.
 
-  <p slot="explain">A brake of 2 gives 4.34, and the largest weight drops from 483,355 to 6.46. With 1 the error is 4.56, with 5 it is already 6.58. At 100 the line is almost flat and is off by 9.64: too much brake hurts on the days seen as well.</p>
+  <p slot="explain">A brake of 2 gives 4.34, and the largest weight drops from 483,355 to 6.46. With 1 the error is 4.56, with 5 it is already 6.58. At 100 the line is almost flat up to 20 degrees, then climbs too far, and is off by 9.64: too much brake hurts on the days seen as well. Here you chose by looking at the new days, which in real life you cannot do. Keeping one day aside at a time picks 1.</p>
 </Exercise>
 
 It is the trade of the lesson <LessonTitle id="bias-e-varianza" />: you accept a fixed error, the <Concept id="bias">bias</Concept>, to depend less on the days you happened to get.
 
-The brake works no miracles. In 1,000 draws we chose it by keeping one day aside at a time. The median error is 4.88, against 4.31 for three columns without a brake. But it was the new days that told us three was the right number. If you already know which columns are needed, use those.
+The brake works no miracles. In 1,000 draws we chose it by keeping one day aside at a time. The median error is 4.88, against 4.31 for three columns without a brake. But it was the new days that told us three was the right number. If the number of columns is chosen in the same way, the median error is 5.57, and each of the two wins about half the time.
 
 ## A common scale before the price
 
@@ -129,12 +128,12 @@ The weight 8 was for tens of degrees. In degrees, the same line was written 0.8.
 >
 Redo the six days with the temperature in degrees. The pull becomes 416 and the sum of the squares 520. You leave the brake at 5.2. What happens?
 
-  <p slot="explain">416 / (520 + 5.2) is about 0.792. The days and the line are the same, but the weight is a number ten times smaller and its square costs a hundred times less. To halve it you would need 520.</p>
+  <p slot="explain">416 / (520 + 5.2) is about 0.792. The days and the line are the same, but the weight is a number ten times smaller and its square costs a hundred times less.</p>
 </Exercise>
 
 The price sees only the number, not the unit. So before braking, every column is put on a <Concept id="scala-comune">common scale</Concept>: subtract the mean and divide by the <Concept id="deviazione-standard">standard deviation</Concept>, both worked out on the days you learn from. A weight then says how many thousand more bikes go with one more standard deviation.
 
-The intercept, instead, does not pay. It is the answer when every column is at its mean: the mean of the bikes. Braking it would push all the answers towards zero bikes.
+The intercept does not pay. It is the answer when every column is at its mean: the mean of the bikes. Braking it would push all the answers towards zero bikes.
 
 ## When a weight becomes zero
 
@@ -204,7 +203,7 @@ There are two columns, highest temperature and hours of rain, on thirty days dra
 <Exercise id="out" kind="goal" demo="cerchio" goal="out">
 Get rid of the rain column while keeping the temperature one.
 
-  <p slot="explain">You can do it with the absolute values and a limit of up to 4.5. The first loop to reach the square touches it on a corner, and there one weight is zero. From 5 on it touches it on a side, and the rain comes back in. The circle has no corners: to give zero, the loop would have to touch it exactly on the axis.</p>
+  <p slot="explain">You can do it with the absolute values and a limit of up to 4.5. The first loop to reach the square touches it on a corner, and there one weight is zero. From 5 to 12 it touches it on a side, and the rain comes back in. The circle has no corners: to give zero, the loop would have to touch it exactly on the axis.</p>
 </Exercise>
 
 ## The code
@@ -232,23 +231,23 @@ The second goes round. `x[j][i]` is column `j` of day `i`.
 />
 
 <Demo id="codice" title="One weight at a time">
-Five columns of the same thirty days, three rounds. At each step only one bar changes. The pull of a column changes from one round to the next, because in the meantime the other weights have changed.
+Five columns of the same thirty days, three rounds. The pull of a column changes from one round to the next, because in the meantime the other weights have changed.
 </Demo>
 
 <Exercise id="alone" kind="goal" demo="codice" goal="alone">
 Change `absolute` until, after the three rounds, only one weight is not zero.
 
-  <p slot="explain">For example 450: the highest temperature stays, with 0.65. With 400 the sun comes back too; with 500 nothing is left. Now set `absolute` to 0 and `squared` to 30: the weights get shorter, but all five stay.</p>
+  <p slot="explain">For example 450: the highest temperature stays, with 0.65. With 400 the sun comes back too; with 500 nothing is left. With `absolute` at 0 and `squared` at 30 all five stay, only shorter.</p>
 </Exercise>
 
 ## Fourteen columns, thirty days
 
-Now the question we began with. There are 352 days with 24 hours of service. We draw 30 of them to learn from; the other 322 are looked at only at the end. The columns: three temperatures, the dew point (the temperature at which the vapour in the air begins to condense), humidity, two measures of the wind, visibility, sun, millimetres of rain, hours of rain, snow, holiday, weekend.
+There are 352 days with 24 hours of service. We draw 30 of them to learn from; the other 322 are looked at only at the end. The columns: three temperatures, the dew point (the temperature at which the vapour in the air begins to condense), humidity, two measures of the wind, visibility, sun, millimetres of rain, hours of rain, snow, holiday, weekend.
 
-The brake is a <Concept id="iperparametro">hyperparameter</Concept>. It is chosen by <Concept id="validazione-incrociata">cross-validation</Concept> on the 30 days: five groups of six, and each in turn is set aside to give the mark.
+The brake is a <Concept id="iperparametro">hyperparameter</Concept>. It is chosen by <Concept id="validazione-incrociata">cross-validation</Concept> on the 30 days: five groups of six, and each in turn is set aside to judge.
 
 <Demo id="sentieri" title="Fourteen weights" manual>
-At the top each line is a weight: follow how it changes as the brake grows. At the bottom, the error on the days seen and on those set aside. The brake goes from 0 to 1000. Underneath is the table of the weights.
+At the top each line is a weight: follow how it changes as the brake grows. At the bottom, the error on the days seen and on those set aside.
 </Demo>
 
 <Exercise id="lasso" kind="goal" demo="sentieri" goal="lasso">
@@ -257,59 +256,16 @@ Choose the lasso, and find the brake with the lowest error on the days set aside
   <p slot="explain">It is 10, with 3.98; at 20 the error is almost the same, 4.03. That leaves 8 columns out of 14. With ridge the best is 5, with 4.13, and 13 weights are not zero. Only the holiday is missing: there is none among the thirty days, and that column teaches nothing.</p>
 </Exercise>
 
-Only now do we open the 322 days.
+Now we open the 322 days.
 
-| Error of each line | Columns | 30 seen | 322 new |
-| --- | --- | --- | --- |
-| Mean temperature only | 1 | 6.17 | 6.64 |
-| All of them, no brake | 13 | 2.75 | 5.96 |
-| Ridge, brake 5 | 13 | 3.21 | 5.09 |
-| Lasso, brake 10 | 8 | 3.04 | 5.38 |
-
-Both brakes help. But this is one draw only. We repeated it 1,000 times, choosing the brake afresh each time.
-
-| Error on the new days | Median | 8 times out of 10 between |
+| Error of each line | 30 seen | 322 new |
 | --- | --- | --- |
-| Mean temperature only | 6.68 | 6.53 and 7.01 |
-| All of them, no brake | 7.15 | 5.75 and 12.80 |
-| Ridge | 5.42 | 4.95 and 6.70 |
-| Lasso | 5.46 | 5.01 and 6.43 |
+| Mean temperature<br />1 column | 6.17 | 6.64 |
+| No brake<br />13 columns | 2.75 | 5.96 |
+| Ridge, brake 5<br />13 columns | 3.21 | 5.09 |
+| Lasso, brake 10<br />8 columns | 3.04 | 5.38 |
 
-Without a brake, using all the columns does worse than the temperature alone in about six draws out of ten. The two brakes beat the line without a brake in more than nine out of ten.
-
-With more days the advantage wears thin. With 250 days the medians are 4.69 without a brake, 4.66 with ridge and 4.69 with the lasso.
-
-The days here are drawn at random from a single year. To predict tomorrow, the judgement should be made on days that came later: we have not done that here.
-
-## Two columns almost the same
-
-The mean and the highest temperature say almost the same thing: their <Concept id="correlazione">correlation</Concept> is 0.99. How do they share the credit?
-
-Take the extreme case, the same column twice, with a total weight of 4. With the squares, splitting it into 2 and 2 costs 4 + 4 = 8, while 4 and 0 costs 16: ridge splits it equally. With the absolute values, 2 + 2 and 4 + 0 cost the same. The lasso has no preference: what decides is the order in which it goes through the columns.
-
-In real data what decides is small differences between the days drawn. Take the hours and the millimetres of rain alone, with the lasso and a brake of 50: in 1,000 draws of 30 days both stay 310 times, only the hours 409, only the millimetres 226, neither 55.
-
-You can also pay both prices together. This is the <Term id="elastic-net">elastic net</Term>: it sets weights to zero like the lasso, and tends to keep similar columns together like ridge. With 50 and 50, the two rain columns stay together 780 times.
-
-## What a zero does not say
-
-Now all fourteen columns, with the lasso, on twenty different draws.
-
-<Demo id="scelte" title="The lasso, twenty times" manual>
-Each row is a column of the data, each filled box a draw in which the lasso kept it. On the right is how many times. The brake grows along with the days, 50 for every 30, because with more days the sum of the residuals grows too.
-</Demo>
-
-With 30 days, twenty draws give twenty different sets of columns. No column is always there. With 200 days the sets go down to 10, and three columns stay every time. Beware, though: two draws of 200 out of 352 share about 114 days, and part of the likeness may come from there.
-
-So a zero says that with these days and this brake the column did not earn back its price. It does not say that the column does not matter. And a weight that is not zero is not the effect of that measure on the bikes: the brake has changed it, and it depends on which other columns have stayed.
-
-## Exercises
-
-<Exercise id="threshold" kind="number" answer={-1} tolerance={0.01}>
-A column has a sum of squares of 20 and a pull of −70. What is its weight with the lasso and a brake of 100?
-
-  <p slot="explain">Half the brake is 50. Of the pull without its sign, 70 − 50 = 20 is left, and 20 / 20 = 1. The sign is that of the pull: −1. With a pull of −40, below 50, the weight would be 0.</p>
-</Exercise>
+Both brakes help.
 
 <Exercise
   id="winner" kind="choice"
@@ -319,9 +275,56 @@ A column has a sum of squares of 20 and a pull of −70. What is its weight with
     { id: "no", text: "No: it takes other draws to tell", right: true },
   ]}
 >
-In the first table ridge is off by 5.09 and the lasso by 5.38. Is that enough to say that ridge is better for these bikes?
+In the table ridge is off by 5.09 and the lasso by 5.38. Is that enough to say that ridge is better for these bikes?
 
   <p slot="explain">In 1,000 draws ridge wins 573 times, a little over half. On the same draw the two are usually 0.21 apart; ridge itself, from one draw to another, moves by 0.49. Chance counts for more than the choice between the two.</p>
+</Exercise>
+
+We repeated the draw 1,000 times, choosing the brake afresh each time.
+
+| Error on the new days | Median | 8 times out of 10 between |
+| --- | --- | --- |
+| Mean temperature | 6.68 | 6.53 and 7.01 |
+| No brake | 7.15 | 5.75 and 12.80 |
+| Ridge | 5.42 | 4.95 and 6.70 |
+| Lasso | 5.46 | 5.01 and 6.43 |
+
+Without a brake, using all the columns does worse than the temperature alone in about six draws out of ten. The two brakes beat the line without a brake in more than nine out of ten.
+
+With more days the advantage wears thin. With 250 days, over 300 draws, the medians are 4.69 without a brake, 4.66 with ridge and 4.69 with the lasso.
+
+The days are drawn at random from a single year. To predict tomorrow you should judge on later days: not done here.
+
+## Two columns almost the same
+
+The mean and the highest temperature say almost the same thing: their <Concept id="correlazione">correlation</Concept> is 0.99 (1 means they move together perfectly). How do they share the credit?
+
+Take the extreme case, the same column twice, with a total weight of 4. With the squares, splitting it into 2 and 2 costs 4 + 4 = 8, while 4 and 0 costs 16: ridge splits it equally. With the absolute values, 2 + 2 and 4 + 0 cost the same: to the lasso it makes no difference, and the order of the columns decides.
+
+In real data the days drawn decide. With the two temperatures and a brake of 50 the lasso nearly always picks the same one: only the highest in 980 draws out of 1,000. With hours and millimetres of rain, which are less alike (0.82), the choice changes: both stay 310 times, only the hours 409, only the millimetres 226, neither 55.
+
+You can also pay both prices together. This is the <Term id="elastic-net">elastic net</Term>: it sets weights to zero like the lasso, and tends to keep similar columns together like ridge. With 50 and 50, the two rain columns stay together 780 times.
+
+## What a zero does not say
+
+Now all fourteen columns, with the lasso, on twenty different draws.
+
+<Demo id="scelte" title="The lasso, twenty times" manual>
+Each row is a column of the data, each filled box a draw in which the lasso kept it. The brake grows along with the days, 50 for every 30, because with more days the sum of the residuals grows too.
+</Demo>
+
+With 30 days, these twenty draws give twenty different sets of columns, and no column is always there. With 200 days the sets are 10, and three columns stay every time. Another twenty would differ a little: in 50 trials, from 18 to 20 sets with 30 days and from 8 to 15 with 200.
+
+Two draws of 200 share about 114 days, but the likeness comes mostly from having more days: with no day in common, two draws of 30 disagree on average on about 5 columns, two of 176 on about 3.
+
+So a zero says that with these days and this brake the column did not earn back its price. It does not say that the column does not matter. And a weight that is not zero is not the effect of that measure on the bikes: the brake has changed it, and it depends on which other columns have stayed.
+
+## Exercises
+
+<Exercise id="threshold" kind="number" answer={-1} tolerance={0.01}>
+A column has a sum of squares of 20 and a pull of −70. What is its weight with the lasso and a brake of 100?
+
+  <p slot="explain">Half the brake is 50. Of the pull without its sign, 70 − 50 = 20 is left, and 20 / 20 = 1. The sign is that of the pull: −1.</p>
 </Exercise>
 
 <Exercise
@@ -329,12 +332,12 @@ In the first table ridge is off by 5.09 and the lasso by 5.38. Is that enough to
   options={[
     { id: "useless", text: "The 28 measures at zero have no link with consumption", why: "If two measures are alike, the lasso may keep one and set the other to zero, though alone it would have worked." },
     { id: "cause", text: "The 12 measures kept are the causes of consumption", why: "The model uses what helps to predict. A measure may help because it goes along with the cause." },
-    { id: "enough", text: "With these data, 12 measures are enough for that error; other data might pick others", right: true },
+    { id: "enough", text: "With these data and this brake it used 12; other data might pick others", right: true },
   ]}
 >
 In a factory the lasso predicts energy consumption from 40 measures and keeps 12. What can be said?
 
-  <p slot="explain">The choice serves to predict with fewer measures. To know how solid it is, you repeat it on other samples and count how often each column stays, as in the last demo.</p>
+  <p slot="explain">To know how solid the choice is, you repeat it on other samples and count how often each column stays.</p>
 </Exercise>
 
 ## Costs and limits
@@ -343,31 +346,30 @@ In a factory the lasso predicts energy consumption from 40 measures and keeps 12
 
 | Item | Ridge and lasso |
 | --- | --- |
-| Assumptions | The effects of the columns add up, as in any line. On top of that, ridge bets on many small effects, the lasso on a few effects that matter |
+| Assumptions | The effects of the columns add up, as in any line. Ridge usually does better if all the columns count a little, the lasso if only a few do |
 | Goal | The lowest sum of squared residuals plus the brake on the weights |
-| Time | One round of coordinate descent reads the whole table: <Concept id="notazione-o">O</Concept>(rows × columns), here 30 × 14 = 420 numbers. With the lasso and a brake of 10 it takes 81 rounds for every weight to be within 0.01 of its final value. Ridge can also be worked out in one go: O(rows × columns² + columns³). Validation multiplies it all: 14 brakes for 5 groups are 70 lines |
+| Time | One round of coordinate descent reads the whole table: <Concept id="notazione-o">O</Concept>(rows × columns), here 30 × 14 = 420 numbers. With the lasso and a brake of 10 it takes 81 rounds for every weight to be within 0.01 of its final value. Ridge can also be worked out in one go: O(rows × columns² + columns³) |
 | Memory | The table, one residual per row, one weight per column. To answer, the weights that are not zero are enough, plus the mean and standard deviation of those columns: O(columns) |
-| Guarantees | There are no <Concept id="minimo-locale">local minima</Concept>. With ridge there is only one solution; with the lasso there may be many if two columns are the same, all with the same cost |
+| Guarantees | There are no <Concept id="minimo-locale">local minima</Concept>. With ridge there is only one solution; with the lasso there may be many if two columns are the same |
 | Hyperparameters | The brake α, to be chosen by validation. In the elastic net there are two |
 
 <Fragment slot="for">
 
 - They let you use many columns even with few rows.
 - The lasso leaves a short model: fewer measures to read and to collect.
-- A single number to choose, and it is quick to try.
 
 </Fragment>
 <Fragment slot="against">
 
-- The weights can no longer be read like those of a line without a brake: taken together they are shortened, by design.
+- The weights are shortened by design: they can no longer be read like those of a line without a brake.
 - They want a common scale and a validation. Getting either wrong changes the result without a warning.
 
 </Fragment>
 <Fragment slot="fails">
 
 - Columns in different units: the price hits the one with small numbers. Put everything on a common scale, inside each part of the validation.
-- Columns almost the same: the lasso keeps one today and another tomorrow. Use ridge or the elastic net, or merge them yourself.
-- The difference between two similar columns really matters: the brake wipes it out. With the highest and the mean temperature and a brake of 20, over 1,000 draws the median error is 5.94 without a brake, 6.67 with ridge and 6.25 with the lasso. Always leave zero among the values to try.
+- Columns almost the same: the lasso may keep one today and another tomorrow. Use ridge or the elastic net, or merge them yourself.
+- The difference between two similar columns really matters: the brake wipes it out. With the highest and the mean temperature and a brake of 20, over 1,000 draws the median error is 5.94 without a brake, 6.67 with ridge and 6.25 with the lasso. With the brake chosen by validation, zero included, the harm almost disappears: 6.00 and 6.07. `RidgeCV` as it comes does not accept zero: compare the line without a brake separately.
 - More columns than rows, with the lasso: it keeps at most as many as there are rows. If you need more, move to the elastic net.
 
 </Fragment>
@@ -379,19 +381,19 @@ In a factory the lasso predicts energy consumption from 40 measures and keeps 12
 
 <Library name="Ridge Regression: Biased Estimation for Nonorthogonal Problems" url="https://doi.org/10.1080/00401706.1970.10488634" kind="founding" task="Ridge, for columns that are alike. Arthur Hoerl and Robert Kennard, 1970.">
 
-Hoerl had already proposed it in 1962. The paper proves that there is always a brake with which the weights are, on average, closer to the true ones than with least squares. Which one it is, though, depends on the true weights, which you do not know.
+If the truth is a line plus random error, and no column is a combination of the others, the paper proves that some brake always brings the weights, taken together and on average, closer to the true ones than least squares does. Which one depends on the true weights and on the noise, which you do not know.
 
 </Library>
 
 <Library name="Regression Shrinkage and Selection via the Lasso" url="https://doi.org/10.1111/j.2517-6161.1996.tb02080.x" kind="founding" task="The lasso, with the drawing of the circle and the square. Robert Tibshirani, 1996.">
 
-The name stands for “least absolute shrinkage and selection operator”. The idea came from a 1993 method by Leo Breiman, which shortened the weights of least squares.
+The name stands for “least absolute shrinkage and selection operator”.
 
 </Library>
 
 <Library name="Regularization and Variable Selection via the Elastic Net" url="https://doi.org/10.1111/j.1467-9868.2005.00503.x" kind="founding" task="The two prices together. Hui Zou and Trevor Hastie, 2005.">
 
-It starts from the faults of the lasso that you have seen: among very similar columns it tends to keep one, without caring which.
+It starts from a fault of the lasso: among very similar columns it tends to keep one.
 
 </Library>
 
@@ -403,18 +405,18 @@ It starts from the faults of the lasso that you have seen: among very similar co
 
 <Library name="glmnet" url="https://cran.r-project.org/package=glmnet" kind="today" status="active" version="5.2" task="Ridge, lasso and elastic net in R, for a whole row of brakes.">
 
-It uses coordinate descent, and puts the columns on a common scale by itself. Here the brake is called `lambda`; `alpha` is the share of the price on the absolute values.
+It uses coordinate descent, and puts the columns on a common scale by itself. It too divides the sum of squares by 2 × rows. Here the brake is called `lambda`; `alpha` is the share of the price on the absolute values.
 
 </Library>
 
-First our six days, with both methods. Then another table, already inside the library: 442 people with diabetes, ten measures for each, and how far the disease had progressed a year later. We learn from 60 people.
+First our six days, with both methods. Then another table: 442 people with diabetes, ten measures for each, and how far the disease had progressed a year later. We learn from 60 people.
 
 ```python
 import numpy as np
 from sklearn.datasets import load_diabetes
-from sklearn.linear_model import Lasso, LassoCV, LinearRegression, Ridge, RidgeCV
+from sklearn.linear_model import Lasso, LinearRegression, Ridge
 from sklearn.metrics import root_mean_squared_error
-from sklearn.model_selection import train_test_split
+from sklearn.model_selection import GridSearchCV, train_test_split
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
@@ -425,19 +427,24 @@ print(Lasso(alpha=41.6 / (2 * 6)).fit(x, y).coef_)  # [4.]
 
 X, y = load_diabetes(return_X_y=True)
 X_seen, X_new, y_seen, y_new = train_test_split(X, y, train_size=60, random_state=0)
-strengths = np.logspace(-2, 3, 30)                  # from 0.01 to 1000
-for model in (LinearRegression(), RidgeCV(alphas=strengths), LassoCV()):
-    line = make_pipeline(StandardScaler(), model).fit(X_seen, y_seen)
-    error = root_mean_squared_error(y_new, line.predict(X_new))
-    print(type(model).__name__, round(error, 1), np.count_nonzero(model.coef_))
+strengths = np.logspace(-1, 3, 30)                  # from 0.1 to 1000
+for model, brakes in (
+    (LinearRegression(), {}),
+    (Ridge(), {"ridge__alpha": strengths}),
+    (Lasso(), {"lasso__alpha": strengths}),
+):
+    line = make_pipeline(StandardScaler(), model)   # each part learns its own scale
+    search = GridSearchCV(line, brakes, scoring="neg_mean_squared_error").fit(X_seen, y_seen)
+    error = root_mean_squared_error(y_new, search.predict(X_new))
+    print(type(model).__name__, round(error, 1), np.count_nonzero(search.best_estimator_[-1].coef_))
 # LinearRegression 57.4 10
-# RidgeCV 55.0 10
-# LassoCV 55.9 5
+# Ridge 55.3 10
+# Lasso 55.9 4
 ```
 
-The code does not run on this page. We ran it on 26 December 2026 with scikit-learn 1.10.0 and Python 3.13. The last number on each line is how many columns have a weight that is not zero. This is a single split of the people: over 200 splits, ridge does better than the line without a brake in 82 cases out of 100, the lasso in 71.
+The code does not run on this page. We ran it on 26 December 2026 with scikit-learn 1.10.0 and Python 3.13. The last number on each line is how many columns have a weight that is not zero. This is a single split of the people: over 200 splits, ridge does better than the line without a brake in 165, the lasso in 139. `RidgeCV` and `LassoCV` are shorter, but after `StandardScaler` they use a scale worked out on those set aside too.
 
-The lasso is used where the columns are very many. [A 2020 study](https://doi.org/10.1371/journal.pgen.1009141) applied it to the genetic data of the UK Biobank: 337,199 people and up to 805,426 DNA variants for each. To predict height it kept 47,673 of them.
+The lasso is used where there are very many columns. [A 2020 study](https://doi.org/10.1371/journal.pgen.1009141) applied it to the genetic data of the UK Biobank: 337,199 people, 60% of them used to learn, and up to 805,426 DNA variants for each. To predict height it kept 47,673 of them.
 
 The bike data are “Seoul Bike Sharing Demand”, under a CC BY 4.0 licence. We worked out the fourteen daily columns ourselves from the hourly rows.
 
@@ -445,8 +452,8 @@ The bike data are “Seoul Bike Sharing Demand”, under a CC BY 4.0 licence. We
 
 ## Where it comes from, where it leads
 
-The line with many columns learns in one go, but it trusts every day. A price on the weights takes away some of that trust, and validation says how much. Making a model pay for its complexity is called <Concept id="regolarizzazione">regularization</Concept>: ridge and lasso are two forms of it. In <LessonTitle id="massima-verosimiglianza" /> you will find another reading of the same brake, as an opinion about the weights that you held before seeing the data.
+The line with many columns trusts every day. A price on the weights takes away some of that trust, and validation says how much. Making a model pay for its complexity is called <Concept id="regolarizzazione">regularization</Concept>: ridge and lasso are two forms of it. In <LessonTitle id="massima-verosimiglianza" /> the same brake is read as an opinion about the weights, held before seeing the data.
 
 ### How the method evolves
 
-The price on the squares is not only for lines. You will meet it again in <LessonTitle id="regressione-logistica" />, where the answer is a choice, and the same price is put on the weights of neural networks. The next lesson, <LessonTitle id="albero-decisionale" />, leaves lines behind: a tree chooses for itself which columns to look at, one question at a time.
+The price on the squares is not only for lines. You will meet it again in <LessonTitle id="regressione-logistica" />, where the answer is a choice. There the formula uses α/2, so the same number does not brake in the same way. The same price is put on the weights of neural networks. The next lesson, <LessonTitle id="albero-decisionale" />, leaves lines behind: a tree chooses for itself which columns to look at, one question at a time.

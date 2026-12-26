@@ -3,7 +3,7 @@
 // or days: node tests/unit/counts-ridge-e-lasso.ts (about ten minutes). It writes the JSON beside it.
 import { writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { ALL, COLUMN, draw, DRY, first, judge, learn, lowest, only, POWERS, type Price, scaled, scalesOf, settle, SOFT, STRENGTHS, TEN, THIRTY, validate } from "../../src/contents/learn/lessons/ridge-e-lasso/samples.ts";
+import { ALL, COLUMN, draw, DRAWS as TWENTY, DRY, first, judge, kept, learn, lowest, only, POWERS, type Price, scaled, scalesOf, settle, SOFT, STRENGTHS, TEN, THIRTY, validate } from "../../src/contents/learn/lessons/ridge-e-lasso/samples.ts";
 
 const DRAWS = 1000;
 const sorted = (values: number[]) => [...values].sort((a, b) => a - b);
@@ -14,7 +14,7 @@ const seeds = (from: number, n: number) => Array.from({ length: n }, (_, i) => f
 const column = <T>(rows: T[][], j: number) => rows.map((row) => row[j]);
 
 function curve(from: number) {
-  const degrees: number[][][] = [], soft: number[][][] = [], chosen: number[] = [], strengths: number[] = [];
+  const degrees: number[][][] = [], soft: number[][][] = [], chosen: number[] = [], strengths: number[] = [], honest: number[] = [];
   for (const seed of seeds(from, DRAWS)) {
     const { seen, rest } = draw(DRY, TEN, seed), look = (fit: ReturnType<typeof learn>, n = POWERS) => [judge(fit, first(seen, n)), judge(fit, first(rest, n)), Math.max(...fit.w.map(Math.abs))];
     degrees.push(Array.from({ length: POWERS }, (_, k) => look(learn(first(seen, k + 1), "squares", 0), k + 1)));
@@ -22,9 +22,12 @@ function curve(from: number) {
     const k = lowest(validate(seen, "squares", SOFT, TEN));
     chosen.push(soft.at(-1)![k][1]);
     strengths.push(SOFT[k]);
+    // The number of columns chosen in the same way. (Up to eight: they already go through the nine days left.)
+    const errors = Array.from({ length: POWERS - 1 }, (_, k) => validate(first(seen, k + 1), "squares", [0], TEN)[0]);
+    honest.push(degrees.at(-1)![lowest(errors)][1]);
   }
   const medians = (rows: number[][][]) => rows[0].map((_, k) => [0, 1, 2].map((what) => at(rows.map((row) => row[k][what]), 0.5)));
-  return { degrees: medians(degrees), soft: medians(soft), chosen: spread(chosen), strength: at(strengths, 0.5) };
+  return { degrees: medians(degrees), soft: medians(soft), chosen: spread(chosen), strength: at(strengths, 0.5), honest: spread(honest), brakeWins: chosen.filter((error, i) => error < honest[i]).length };
 }
 
 function race(days: number, from: number, draws = DRAWS) {
@@ -60,23 +63,44 @@ function pairs(from: number, columns: readonly number[], strength: number, squar
   }
   return kept;
 }
-/** The same for the highest and the mean temperature, with the errors on the other days. */
+/** The same for the highest and the mean temperature, with the errors on the other days; the last two with the strength chosen by validation. */
 function twins(from: number, strength: number) {
-  const columns = [COLUMN.highest, COLUMN.mean], rows: number[][] = [];
+  const columns = [COLUMN.highest, COLUMN.mean], rows: number[][] = [], none = [0, 0];
   for (const seed of seeds(from, DRAWS)) {
     const { seen, rest } = draw(ALL, THIRTY, seed), a = only(seen, columns), b = only(rest, columns), fits = [learn(a, "squares", 0), learn(a, "squares", strength), learn(a, "absolutes", strength)];
-    rows.push([...fits.flatMap(({ w }) => w), ...fits.map((fit) => judge(fit, b))]);
+    const chosen = (["squares", "absolutes"] as Price[]).map((price, i) => {
+      const best = STRENGTHS[lowest(validate(a, price))];
+      if (!best) none[i]++;
+      return learn(a, price, best);
+    });
+    rows.push([...fits.flatMap(({ w }) => w), ...[...fits, ...chosen].map((fit) => judge(fit, b))]);
   }
-  return { spread: rows[0].map((_, j) => spread(column(rows, j))), onlyHighest: rows.filter((row) => row[4] && !row[5]).length, onlyMean: rows.filter((row) => !row[4] && row[5]).length, opposite: rows.filter((row) => row[0] * row[1] < 0).length };
+  return { spread: rows[0].map((_, j) => spread(column(rows, j))), onlyHighest: rows.filter((row) => row[4] && !row[5]).length, onlyMean: rows.filter((row) => !row[4] && row[5]).length, opposite: rows.filter((row) => row[0] * row[1] < 0).length, none };
 }
-const sets = (from: number, days: number, strength: number) => new Set(seeds(from, 20).map((seed) => learn(draw(ALL, days, seed).seen, "absolutes", strength).w.map((w) => Number(w !== 0)).join(""))).size;
+/** Fifty more batches of twenty draws: the different sets of columns, and how many columns are there every time. */
+function batches(days: number) {
+  const all = seeds(1, 50).map((batch) => kept(days, 1 + batch * TWENTY));
+  return { days, sets: sorted(all.map((rows) => new Set(rows.map((row) => row.join())).size)), always: sorted(all.map((rows) => rows[0].filter((_, j) => rows.every((row) => row[j])).length)) };
+}
+/** On how many columns two draws do not agree, on average: with no day in common, and drawn freely. */
+function unlike(days: number, draws = 600) {
+  const columns = (seen: typeof ALL) => learn(seen, "absolutes", (50 * days) / THIRTY).w.map((w) => w !== 0);
+  const differ = (a: boolean[], b: boolean[]) => a.filter((value, j) => value !== b[j]).length, sums = [0, 0];
+  for (const seed of seeds(1, draws)) {
+    const { seen, rest } = draw(ALL, days, seed), one = columns(seen);
+    sums[0] += differ(one, columns(draw(rest, days, seed).seen));
+    sums[1] += differ(one, columns(draw(ALL, days, seed + draws).seen));
+  }
+  const [apart, free] = sums.map((sum) => Number((sum / draws).toFixed(3)));
+  return { days, apart, free };
+}
 
 const all = [1, 1 + DRAWS].map((from) => ({
   curve: curve(from),
   thirty: race(THIRTY, from),
   rain: { lasso: pairs(from, [COLUMN.rain, COLUMN.hours], 50), elastic: pairs(from, [COLUMN.rain, COLUMN.hours], 50, 50) },
   twins: twins(from, 20),
-  sets: sets(from, THIRTY, 50),
+  temperatures: pairs(from, [COLUMN.highest, COLUMN.mean], 50),
 }));
 const more = [60, 100, 250].map((days) => race(days, 1, 300));
-writeFileSync(resolve(import.meta.dirname, "counts-ridge-e-lasso.json"), `${JSON.stringify({ all, more }, null, 1)}\n`);
+writeFileSync(resolve(import.meta.dirname, "counts-ridge-e-lasso.json"), `${JSON.stringify({ all, more, batches: [THIRTY, 200].map(batches), unlike: [THIRTY, 176].map((days) => unlike(days)) }, null, 1)}\n`);

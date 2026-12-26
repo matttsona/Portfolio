@@ -1,4 +1,5 @@
 import model from "./model.ts?raw";
+import "./tables.css";
 
 Hai trenta giorni di dati e quattordici misure per ogni giorno: temperature, vento, sole, pioggia. Usarle tutte sembra un vantaggio. Con così pochi giorni, però, una retta trova anche legami che sono solo un caso, e sui giorni nuovi può sbagliare di più. In questa lezione le mettiamo un freno, in due modi: ridge e lasso.
 
@@ -8,7 +9,7 @@ Nella lezione <LessonTitle id="regressione-lineare" /> la retta aveva una colonn
 
 Le colonne si possono anche fabbricare. Prendiamo dieci giorni di Seul senza pioggia né neve, estratti a caso. La prima colonna è la temperatura media. La seconda è il suo quadrato, la terza il suo cubo, e così via fino alla nona potenza. Con più colonne la linea si può piegare di più.
 
-L’errore è la distanza tipica fra risposta e verità, in migliaia di bici: è l’<Concept id="rmse">RMSE</Concept>.
+L’errore è la distanza tipica fra risposta e verità, in migliaia di bici: è l’<Concept id="rmse">RMSE</Concept>, su cui pochi sbagli enormi pesano molto.
 
 <Demo id="a-mano" title="Una colonna in più" manual>
 I punti grandi sono i dieci giorni su cui la linea impara, quelli piccoli gli altri 229. Aggiungi una colonna alla volta e confronta i due errori. In fondo ci sono tutti i pesi, su una scala comune di cui parliamo fra poco.
@@ -17,12 +18,12 @@ I punti grandi sono i dieci giorni su cui la linea impara, quelli piccoli gli al
 <Exercise id="least" kind="goal" demo="a-mano" goal="least">
 Trova quante colonne danno l’errore più basso sui giorni nuovi.
 
-  <p slot="explain">Quattro: 4,13 mila bici. Con nove la linea passa per tutti e dieci i giorni, e sui nuovi l’errore è 5831 mila. Guarda i pesi: il più grande passa da 12,1 a 483.355. Sono numeri enormi, alcuni positivi e altri negativi, che si compensano solo vicino ai dieci giorni visti.</p>
+  <p slot="explain">Quattro: 4,13 mila bici. Con nove la linea passa per tutti e dieci i giorni, e sui nuovi l’errore è 5831 mila, quasi sei milioni di bici. Viene quasi tutto dai 36 giorni più freddi o più caldi dei dieci visti. Il peso più grande passa da 12,1 a 483.355. I pesi diventano enormi perché le colonne si somigliano: su questi giorni l’ottava e la nona potenza hanno correlazione 0,999. Alcuni sono positivi e altri negativi, e si compensano solo vicino ai giorni visti.</p>
 </Exercise>
 
-È <Concept id="overfitting">overfitting</Concept>. Il numero giusto di colonne dipende dai giorni estratti: su 1000 estrazioni l’errore mediano più basso è con tre, 4,31. Con nove è 15.162.
+È <Concept id="overfitting">overfitting</Concept>. Il numero giusto di colonne dipende dai giorni estratti: su 1000 estrazioni l’errore <Concept id="mediana">mediano</Concept> più basso è con tre, 4,31. Con nove è 15.162.
 
-Un rimedio è togliere colonne. Ma se sono quattordici misure diverse, quali togli? L’altro rimedio è tenerle tutte e impedire ai pesi di crescere troppo.
+Un rimedio è togliere colonne: ma quali? L’altro è tenerle tutte e impedire ai pesi di crescere troppo.
 
 ## Un prezzo sui pesi
 
@@ -31,13 +32,13 @@ Partiamo da un peso solo, con i sei giorni della lezione <LessonTitle id="disces
 Ora facciamo pagare il peso: il suo quadrato, moltiplicato per un numero che scegli tu, il freno. Il peso da cercare è quello con il totale più basso.
 
 <Demo id="prezzo" title="Il fondo si sposta" manual>
-La linea tratteggiata sono i residui, quella sottile il prezzo, quella spessa il totale. Il punto mostra il totale del peso che hai scelto.
+Il punto mostra il totale del peso che hai scelto.
 </Demo>
 
 <Exercise id="bottom" kind="goal" demo="prezzo" goal="bottom">
 Lascia il freno a 5,2 e porta il peso dove il totale è più basso.
 
-  <p slot="explain">È w = 4: 116,4 di residui più 83,2 di prezzo, 199,6 in tutto. Restare a 8 costa 366, quanto un peso 0. Il freno ha dimezzato il peso. Sui sei giorni la retta ora sbaglia di più, ed è voluto: le abbiamo chiesto di non fidarsi del tutto di così pochi dati.</p>
+  <p slot="explain">È w = 4: 116,4 di residui più 83,2 di prezzo, 199,6 in tutto. Restare a 8 costa 366, quanto un peso 0. Sui sei giorni la retta ora sbaglia di più, ed è voluto: le abbiamo chiesto di non fidarsi del tutto di così pochi dati.</p>
 </Exercise>
 
 Una retta che impara così si chiama <Term id="ridge">ridge</Term>. Il freno si scrive α, la lettera greca alfa.
@@ -57,8 +58,6 @@ Una retta che impara così si chiama <Term id="ridge">ridge</Term>. Il freno si 
 >
   <math display="block" style="font-size: min(1em, 5vw)"><mi data-symbol="C">C</mi><mo>=</mo><munder><mo data-symbol="i">∑</mo><mi>i</mi></munder><msup><mrow><mo>(</mo><msub data-symbol="y"><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub data-symbol="yhat"><mover accent="true"><mi>y</mi><mo>^</mo></mover><mi>i</mi></msub><mo>)</mo></mrow><mn>2</mn></msup><mo>+</mo><mi data-symbol="alpha">α</mi><munder><mo data-symbol="j">∑</mo><mi>j</mi></munder><msubsup data-symbol="w"><mi>w</mi><mi>j</mi><mn>2</mn></msubsup></math>
 </Formula>
-
-Con una colonna sola il fondo si calcola subito.
 
 <Formula
   name="Peso di ridge con una colonna"
@@ -93,7 +92,7 @@ Vanno bene 4 e 0, 2 e 2, ma anche 1004 e −1000: le soluzioni sono infinite. Co
 
 Sottraendole resta 2 w₁ − 2 w₂ = 0, cioè due pesi uguali. Allora 22 w₁ = 40, e tutti e due valgono circa 1,82. La soluzione è una sola.
 
-Vale sempre, anche con più colonne che righe. I residui formano una conca che può avere il fondo piatto in qualche direzione. Il prezzo è una conca che sale in tutte le direzioni: sommandole, il fondo è un punto solo.
+Vale sempre, anche con più colonne che righe: la conca dei residui può avere il fondo piatto in qualche direzione, quella del prezzo mai.
 
 </Deepen>
 
@@ -108,12 +107,12 @@ Il tratteggio in alto è la linea senza freno, quella intera è la linea con il 
 <Exercise id="low" kind="goal" demo="manopola" goal="low">
 Porta l’errore sui giorni nuovi sotto 4,5.
 
-  <p slot="explain">Il freno 2 dà 4,34, e il peso più grande scende da 483.355 a 6,46. Con 1 l’errore è 4,56, con 5 è già 6,58. A 100 la linea è quasi piatta e sbaglia di 9,64: troppo freno fa male anche sui giorni visti.</p>
+  <p slot="explain">Il freno 2 dà 4,34, e il peso più grande scende da 483.355 a 6,46. Con 1 l’errore è 4,56, con 5 è già 6,58. A 100 la linea è quasi piatta fino a 20 gradi, poi sale troppo, e sbaglia di 9,64: troppo freno fa male anche sui giorni visti. Qui hai scelto guardando i giorni nuovi, e nella realtà non puoi. Tenendo da parte un giorno alla volta si sceglie 1.</p>
 </Exercise>
 
 È lo scambio della lezione <LessonTitle id="bias-e-varianza" />: si accetta un errore fisso, il <Concept id="bias">bias</Concept>, per dipendere meno dai giorni capitati.
 
-Il freno non fa miracoli. In 1000 estrazioni lo abbiamo scelto tenendo da parte un giorno alla volta. L’errore mediano è 4,88, contro i 4,31 di tre colonne senza freno. Che tre fosse il numero giusto, però, ce lo hanno detto i giorni nuovi. Se sai già quali colonne servono, usa quelle.
+Il freno non fa miracoli. In 1000 estrazioni lo abbiamo scelto tenendo da parte un giorno alla volta. L’errore mediano è 4,88, contro i 4,31 di tre colonne senza freno. Che tre fosse il numero giusto, però, ce lo hanno detto i giorni nuovi. Se il numero di colonne si sceglie nello stesso modo, l’errore mediano è 5,57, e ciascuno dei due vince circa metà delle volte.
 
 ## Una scala comune prima del prezzo
 
@@ -129,7 +128,7 @@ Il peso 8 valeva per decine di gradi. In gradi, la stessa retta si scriveva 0,8.
 >
 Rifai i sei giorni con la temperatura in gradi. La spinta diventa 416 e la somma dei quadrati 520. Lasci il freno a 5,2. Che cosa succede?
 
-  <p slot="explain">416 / (520 + 5,2) è circa 0,792. I giorni e la retta sono gli stessi, ma il peso è un numero dieci volte più piccolo e il suo quadrato costa cento volte meno. Per dimezzarlo servirebbe un freno di 520.</p>
+  <p slot="explain">416 / (520 + 5,2) è circa 0,792. I giorni e la retta sono gli stessi, ma il peso è un numero dieci volte più piccolo e il suo quadrato costa cento volte meno.</p>
 </Exercise>
 
 Il prezzo vede solo il numero, non l’unità. Prima di frenare, quindi, si porta ogni colonna su una <Concept id="scala-comune">scala comune</Concept>: si toglie la media e si divide per la <Concept id="deviazione-standard">deviazione standard</Concept>, calcolate sui giorni con cui si impara. Un peso allora dice quante migliaia di bici in più ci sono per una deviazione standard in più.
@@ -204,7 +203,7 @@ Le colonne sono due, temperatura massima e ore di pioggia, su trenta giorni estr
 <Exercise id="out" kind="goal" demo="cerchio" goal="out">
 Elimina la colonna della pioggia tenendo quella della temperatura.
 
-  <p slot="explain">Ci riesci con i valori assoluti e un limite fino a 4,5. Il primo anello che arriva al quadrato lo tocca su un angolo, e lì un peso è zero. Da 5 in poi lo tocca su un lato, e la pioggia rientra. Il cerchio non ha angoli: per dare zero l’anello dovrebbe toccarlo proprio sull’asse.</p>
+  <p slot="explain">Ci riesci con i valori assoluti e un limite fino a 4,5. Il primo anello che arriva al quadrato lo tocca su un angolo, e lì un peso è zero. Da 5 a 12 lo tocca su un lato, e la pioggia rientra. Il cerchio non ha angoli: per dare zero l’anello dovrebbe toccarlo proprio sull’asse.</p>
 </Exercise>
 
 ## Il codice
@@ -232,23 +231,23 @@ La seconda fa i giri. `x[j][i]` è la colonna `j` del giorno `i`.
 />
 
 <Demo id="codice" title="Un peso alla volta">
-Cinque colonne degli stessi trenta giorni, tre giri. A ogni passo cambia una barra sola. La spinta di una colonna cambia da un giro all’altro, perché nel frattempo sono cambiati gli altri pesi.
+Cinque colonne degli stessi trenta giorni, tre giri. La spinta di una colonna cambia da un giro all’altro, perché nel frattempo sono cambiati gli altri pesi.
 </Demo>
 
 <Exercise id="alone" kind="goal" demo="codice" goal="alone">
 Cambia `absolute` finché, dopo i tre giri, un peso solo è diverso da zero.
 
-  <p slot="explain">Per esempio 450: resta la temperatura massima, con 0,65. Con 400 torna anche il sole; con 500 non resta niente. Ora metti `absolute` a 0 e `squared` a 30: i pesi si accorciano, ma restano tutti e cinque.</p>
+  <p slot="explain">Per esempio 450: resta la temperatura massima, con 0,65. Con 400 torna anche il sole; con 500 non resta niente. Con `absolute` a 0 e `squared` a 30 restano tutti e cinque, più corti.</p>
 </Exercise>
 
 ## Quattordici colonne, trenta giorni
 
-Ora la domanda dell’inizio. I giorni con 24 ore di servizio sono 352. Ne estraiamo 30 per imparare; gli altri 322 si guardano solo alla fine. Le colonne: tre temperature, il punto di rugiada (la temperatura a cui il vapore dell’aria comincia a condensare), umidità, due misure del vento, visibilità, sole, millimetri di pioggia, ore di pioggia, neve, festa, fine settimana.
+I giorni con 24 ore di servizio sono 352. Ne estraiamo 30 per imparare; gli altri 322 si guardano solo alla fine. Le colonne: tre temperature, il punto di rugiada (la temperatura a cui il vapore dell’aria comincia a condensare), umidità, due misure del vento, visibilità, sole, millimetri di pioggia, ore di pioggia, neve, festa, fine settimana.
 
 Il freno è un <Concept id="iperparametro">iperparametro</Concept>. Si sceglie con la <Concept id="validazione-incrociata">validazione incrociata</Concept> sui 30 giorni: cinque gruppi da sei, e a turno uno resta da parte per il voto.
 
 <Demo id="sentieri" title="Quattordici pesi" manual>
-In alto ogni linea è un peso: segui come cambia quando il freno cresce. In basso l’errore sui giorni visti e su quelli messi da parte. Il freno va da 0 a 1000. Sotto c’è la tabella dei pesi.
+In alto ogni linea è un peso: segui come cambia quando il freno cresce. In basso l’errore sui giorni visti e su quelli messi da parte.
 </Demo>
 
 <Exercise id="lasso" kind="goal" demo="sentieri" goal="lasso">
@@ -259,57 +258,14 @@ Scegli il lasso, e trova il freno con l’errore più basso sui giorni messi da 
 
 Solo adesso apriamo i 322 giorni.
 
-| Errore di ogni retta | Colonne | 30 visti | 322 nuovi |
-| --- | --- | --- | --- |
-| Solo temperatura media | 1 | 6,17 | 6,64 |
-| Tutte, senza freno | 13 | 2,75 | 5,96 |
-| Ridge, freno 5 | 13 | 3,21 | 5,09 |
-| Lasso, freno 10 | 8 | 3,04 | 5,38 |
-
-Tutti e due i freni aiutano. Ma è un’estrazione sola. L’abbiamo ripetuta 1000 volte, scegliendo il freno da capo ogni volta.
-
-| Errore sui nuovi | Mediana | 8 volte su 10 fra |
+| Errore di ogni retta | 30 visti | 322 nuovi |
 | --- | --- | --- |
-| Solo temperatura media | 6,68 | 6,53 e 7,01 |
-| Tutte, senza freno | 7,15 | 5,75 e 12,80 |
-| Ridge | 5,42 | 4,95 e 6,70 |
-| Lasso | 5,46 | 5,01 e 6,43 |
+| Temperatura media<br />1 colonna | 6,17 | 6,64 |
+| Senza freno<br />13 colonne | 2,75 | 5,96 |
+| Ridge, freno 5<br />13 colonne | 3,21 | 5,09 |
+| Lasso, freno 10<br />8 colonne | 3,04 | 5,38 |
 
-Senza freno, usare tutte le colonne va peggio della sola temperatura in circa sei estrazioni su dieci. I due freni battono la retta senza freno in più di nove su dieci.
-
-Con più giorni il vantaggio si assottiglia. Con 250 giorni le mediane sono 4,69 senza freno, 4,66 con ridge e 4,69 con il lasso.
-
-I giorni qui sono estratti a caso da un anno solo. Per prevedere domani il giudizio andrebbe dato su giorni venuti dopo: qui non l’abbiamo fatto.
-
-## Due colonne quasi uguali
-
-La temperatura media e la massima dicono quasi la stessa cosa: la loro <Concept id="correlazione">correlazione</Concept> è 0,99. Come si dividono il merito?
-
-Prendi il caso estremo, la stessa colonna due volte, con un peso totale di 4. Con i quadrati, dividere in 2 e 2 costa 4 + 4 = 8, mentre 4 e 0 costa 16: ridge divide in parti uguali. Con i valori assoluti 2 + 2 e 4 + 0 costano lo stesso. Il lasso non ha una preferenza: decide l’ordine in cui passa le colonne.
-
-Nei dati veri a decidere sono piccole differenze fra i giorni estratti. Le ore e i millimetri di pioggia, da sole, con il lasso e freno 50: in 1000 estrazioni di 30 giorni restano tutte e due 310 volte, solo le ore 409, solo i millimetri 226, nessuna 55.
-
-Si possono anche pagare i due prezzi insieme. È l’<Term id="elastic-net">elastic net</Term>: azzera come il lasso, e tende a tenere insieme le colonne simili come ridge. Con 50 e 50 le due colonne della pioggia restano insieme 780 volte.
-
-## Che cosa non dice uno zero
-
-Ora tutte le quattordici colonne, con il lasso, su venti estrazioni diverse.
-
-<Demo id="scelte" title="Venti volte il lasso" manual>
-Ogni riga è una colonna dei dati, ogni casella piena un’estrazione in cui il lasso l’ha tenuta. A destra c’è quante volte. Il freno cresce insieme ai giorni, 50 ogni 30, perché con più giorni cresce anche la somma dei residui.
-</Demo>
-
-Con 30 giorni, venti estrazioni danno venti insiemi di colonne diversi. Nessuna colonna c’è sempre. Con 200 giorni gli insiemi scendono a 10, e tre colonne restano tutte le volte. Attento però: due estrazioni da 200 su 352 hanno in comune circa 114 giorni, e una parte della somiglianza può venire da lì.
-
-Uno zero, quindi, dice che con questi giorni e questo freno la colonna non ha ripagato il suo prezzo. Non dice che non conta. E un peso diverso da zero non è l’effetto di quella misura sulle bici: il freno l’ha cambiato, e dipende da quali altre colonne sono rimaste.
-
-## Esercizi
-
-<Exercise id="threshold" kind="number" answer={-1} tolerance={0.01}>
-Una colonna ha somma dei quadrati 20 e spinta −70. Quanto vale il suo peso con il lasso e freno 100?
-
-  <p slot="explain">Metà del freno è 50. Dalla spinta senza segno restano 70 − 50 = 20, e 20 / 20 = 1. Il segno è quello della spinta: −1. Con una spinta di −40, sotto 50, il peso sarebbe 0.</p>
-</Exercise>
+Tutti e due i freni aiutano.
 
 <Exercise
   id="winner" kind="choice"
@@ -319,9 +275,56 @@ Una colonna ha somma dei quadrati 20 e spinta −70. Quanto vale il suo peso con
     { id: "no", text: "No: servono altre estrazioni per dirlo", right: true },
   ]}
 >
-Nella prima tabella ridge sbaglia di 5,09 e il lasso di 5,38. Basta per dire che per queste bici ridge è meglio?
+Nella tabella ridge sbaglia di 5,09 e il lasso di 5,38. Basta per dire che per queste bici ridge è meglio?
 
   <p slot="explain">In 1000 estrazioni ridge vince 573 volte, poco più di metà. Sulla stessa estrazione i due distano di solito 0,21; lo stesso ridge, da un’estrazione all’altra, si sposta di 0,49. Il caso conta più della scelta fra i due.</p>
+</Exercise>
+
+Abbiamo ripetuto l’estrazione 1000 volte, scegliendo il freno da capo ogni volta.
+
+| Errore sui nuovi | Mediana | 8 volte su 10 fra |
+| --- | --- | --- |
+| Temperatura media | 6,68 | 6,53 e 7,01 |
+| Senza freno | 7,15 | 5,75 e 12,80 |
+| Ridge | 5,42 | 4,95 e 6,70 |
+| Lasso | 5,46 | 5,01 e 6,43 |
+
+Senza freno, usare tutte le colonne va peggio della sola temperatura in circa sei estrazioni su dieci. I due freni battono la retta senza freno in più di nove su dieci.
+
+Con più giorni il vantaggio si assottiglia. Con 250 giorni, su 300 estrazioni, le mediane sono 4,69 senza freno, 4,66 con ridge e 4,69 con il lasso.
+
+I giorni sono estratti a caso da un anno solo. Per prevedere domani si dovrebbe giudicare su giorni venuti dopo: qui non l’abbiamo fatto.
+
+## Due colonne quasi uguali
+
+La temperatura media e la massima dicono quasi la stessa cosa: la loro <Concept id="correlazione">correlazione</Concept> è 0,99 (1 vuol dire che si muovono insieme in modo perfetto). Come si dividono il merito?
+
+Prendi il caso estremo, la stessa colonna due volte, con un peso totale di 4. Con i quadrati, dividere in 2 e 2 costa 4 + 4 = 8, mentre 4 e 0 costa 16: ridge divide in parti uguali. Con i valori assoluti 2 + 2 e 4 + 0 costano lo stesso: al lasso è indifferente, e decide l’ordine in cui passa le colonne.
+
+Nei dati veri decidono i giorni estratti. Con le due temperature e freno 50 il lasso sceglie quasi sempre la stessa: solo la massima in 980 estrazioni su 1000. Con ore e millimetri di pioggia, che si somigliano meno (0,82), la scelta cambia: restano tutte e due 310 volte, solo le ore 409, solo i millimetri 226, nessuna 55.
+
+Si possono anche pagare i due prezzi insieme. È l’<Term id="elastic-net">elastic net</Term>: azzera come il lasso, e tende a tenere insieme le colonne simili come ridge. Con 50 e 50 le due colonne della pioggia restano insieme 780 volte.
+
+## Che cosa non dice uno zero
+
+Ora tutte le quattordici colonne, con il lasso, su venti estrazioni diverse.
+
+<Demo id="scelte" title="Venti volte il lasso" manual>
+Ogni riga è una colonna dei dati, ogni casella piena un’estrazione in cui il lasso l’ha tenuta. Il freno cresce insieme ai giorni, 50 ogni 30, perché con più giorni cresce anche la somma dei residui.
+</Demo>
+
+Con 30 giorni, queste venti estrazioni danno venti insiemi di colonne diversi, e nessuna colonna c’è sempre. Con 200 giorni gli insiemi sono 10, e tre colonne restano tutte le volte. Altre venti cambierebbero un po’: in 50 prove, da 18 a 20 insiemi con 30 giorni e da 8 a 15 con 200.
+
+Due estrazioni da 200 hanno in comune circa 114 giorni, ma la somiglianza viene soprattutto dall’avere più giorni: senza giorni in comune, due estrazioni da 30 danno in media scelte diverse su circa 5 colonne, due da 176 su circa 3.
+
+Uno zero, quindi, dice che con questi giorni e questo freno la colonna non ha ripagato il suo prezzo. Non dice che non conta. E un peso diverso da zero non è l’effetto di quella misura sulle bici: il freno l’ha cambiato, e dipende da quali altre colonne sono rimaste.
+
+## Esercizi
+
+<Exercise id="threshold" kind="number" answer={-1} tolerance={0.01}>
+Una colonna ha somma dei quadrati 20 e spinta −70. Quanto vale il suo peso con il lasso e freno 100?
+
+  <p slot="explain">Metà del freno è 50. Dalla spinta senza segno restano 70 − 50 = 20, e 20 / 20 = 1. Il segno è quello della spinta: −1.</p>
 </Exercise>
 
 <Exercise
@@ -329,12 +332,12 @@ Nella prima tabella ridge sbaglia di 5,09 e il lasso di 5,38. Basta per dire che
   options={[
     { id: "useless", text: "Le 28 misure a zero non hanno legami con i consumi", why: "Se due misure si somigliano, il lasso può tenerne una e azzerare l’altra, che da sola avrebbe funzionato." },
     { id: "cause", text: "Le 12 misure tenute sono le cause dei consumi", why: "Il modello usa ciò che aiuta a prevedere. Una misura può aiutare perché va insieme alla causa." },
-    { id: "enough", text: "Con questi dati, 12 misure bastano per quell’errore; altri dati potrebbero sceglierne altre", right: true },
+    { id: "enough", text: "Con questi dati e questo freno ne ha usate 12; altri dati potrebbero sceglierne altre", right: true },
   ]}
 >
 In una fabbrica il lasso prevede i consumi da 40 misure e ne tiene 12. Che cosa si può dire?
 
-  <p slot="explain">La scelta serve a prevedere con meno misure. Per sapere quanto è solida, si ripete su altri campioni e si contano le volte in cui ogni colonna resta, come nell’ultima demo.</p>
+  <p slot="explain">Per sapere quanto è solida la scelta, si ripete su altri campioni e si conta quante volte ogni colonna resta.</p>
 </Exercise>
 
 ## Costi e limiti
@@ -343,31 +346,30 @@ In una fabbrica il lasso prevede i consumi da 40 misure e ne tiene 12. Che cosa 
 
 | Voce | Ridge e lasso |
 | --- | --- |
-| Ipotesi | Gli effetti delle colonne si sommano, come in ogni retta. In più, ridge scommette su molti effetti piccoli, il lasso su pochi effetti che contano |
+| Ipotesi | Gli effetti delle colonne si sommano, come in ogni retta. Ridge di solito rende meglio se contano un po’ tutte le colonne, il lasso se ne contano poche |
 | Obiettivo | La somma dei quadrati dei residui più bassa, più il freno sui pesi |
-| Tempo | Un giro della discesa per coordinate legge tutta la tabella: <Concept id="notazione-o">O</Concept>(righe × colonne), qui 30 × 14 = 420 numeri. Con il lasso e freno 10 servono 81 giri perché ogni peso sia a meno di 0,01 da quello finale. Ridge si può calcolare anche in un colpo: O(righe × colonne² + colonne³). La validazione moltiplica tutto: 14 freni per 5 gruppi sono 70 rette |
+| Tempo | Un giro della discesa per coordinate legge tutta la tabella: <Concept id="notazione-o">O</Concept>(righe × colonne), qui 30 × 14 = 420 numeri. Con il lasso e freno 10 servono 81 giri perché ogni peso sia a meno di 0,01 da quello finale. Ridge si può calcolare anche in un colpo: O(righe × colonne² + colonne³) |
 | Memoria | La tabella, un residuo per riga, un peso per colonna. Per rispondere bastano i pesi diversi da zero, più media e deviazione standard di quelle colonne: O(colonne) |
-| Garanzie | Non ci sono <Concept id="minimo-locale">minimi locali</Concept>. Con ridge la soluzione è una sola; con il lasso possono essere molte se due colonne sono uguali, tutte con lo stesso costo |
+| Garanzie | Non ci sono <Concept id="minimo-locale">minimi locali</Concept>. Con ridge la soluzione è una sola; con il lasso possono essere molte se due colonne sono uguali |
 | Iperparametri | Il freno α, da scegliere con la validazione. Nell’elastic net sono due |
 
 <Fragment slot="for">
 
 - Permettono di usare molte colonne anche con poche righe.
 - Il lasso lascia un modello corto: meno misure da leggere e da raccogliere.
-- Un numero solo da scegliere, e si prova in fretta.
 
 </Fragment>
 <Fragment slot="against">
 
-- I pesi non si leggono più come quelli di una retta senza freno: nel complesso sono accorciati, per costruzione.
+- I pesi sono accorciati per costruzione: non si leggono più come quelli di una retta senza freno.
 - Vogliono una scala comune e una validazione. Sbagliare una delle due cambia il risultato senza avvisare.
 
 </Fragment>
 <Fragment slot="fails">
 
 - Colonne in unità diverse: il prezzo colpisce quella con i numeri piccoli. Metti tutto su una scala comune, dentro ogni parte della validazione.
-- Colonne quasi uguali: il lasso ne tiene una e domani un’altra. Usa ridge o l’elastic net, oppure uniscile tu.
-- La differenza fra due colonne simili conta davvero: il freno la cancella. Con temperatura massima e media e freno 20, in 1000 estrazioni l’errore mediano è 5,94 senza freno, 6,67 con ridge e 6,25 con il lasso. Fra i valori da provare lascia sempre anche lo zero.
+- Colonne quasi uguali: il lasso può tenerne una oggi e un’altra domani. Usa ridge o l’elastic net, oppure uniscile tu.
+- La differenza fra due colonne simili conta davvero: il freno la cancella. Con temperatura massima e media e freno 20, su 1000 estrazioni l’errore mediano è 5,94 senza freno, 6,67 con ridge e 6,25 con il lasso. Scegliendo il freno con la validazione, zero compreso, il danno quasi sparisce: 6,00 e 6,07. `RidgeCV` di suo non accetta lo zero: confronta a parte la retta senza freno.
 - Più colonne che righe, con il lasso: ne tiene al massimo quante sono le righe. Se te ne servono di più, passa all’elastic net.
 
 </Fragment>
@@ -379,19 +381,19 @@ In una fabbrica il lasso prevede i consumi da 40 misure e ne tiene 12. Che cosa 
 
 <Library name="Ridge Regression: Biased Estimation for Nonorthogonal Problems" url="https://doi.org/10.1080/00401706.1970.10488634" kind="founding" task="Ridge, per colonne che si somigliano. Arthur Hoerl e Robert Kennard, 1970.">
 
-Hoerl l’aveva proposta già nel 1962. L’articolo dimostra che esiste sempre un freno con cui i pesi, in media, sono più vicini a quelli veri che con i minimi quadrati. Quale sia, però, dipende dai pesi veri, che non conosci.
+Se la verità è una retta più un errore casuale, e nessuna colonna è combinazione delle altre, l’articolo dimostra che esiste sempre un freno con cui l’insieme dei pesi è, in media, più vicino a quelli veri che con i minimi quadrati. Quale sia dipende dai pesi veri e dal rumore, che non conosci.
 
 </Library>
 
 <Library name="Regression Shrinkage and Selection via the Lasso" url="https://doi.org/10.1111/j.2517-6161.1996.tb02080.x" kind="founding" task="Il lasso, con il disegno del cerchio e del quadrato. Robert Tibshirani, 1996.">
 
-Il nome sta per «<En>least absolute shrinkage and selection operator</En>». L’idea nacque da un metodo di Leo Breiman del 1993, che accorciava i pesi dei minimi quadrati.
+Il nome sta per «<En>least absolute shrinkage and selection operator</En>».
 
 </Library>
 
 <Library name="Regularization and Variable Selection via the Elastic Net" url="https://doi.org/10.1111/j.1467-9868.2005.00503.x" kind="founding" task="I due prezzi insieme. Hui Zou e Trevor Hastie, 2005.">
 
-Parte dai difetti del lasso che hai visto: fra colonne molto simili tende a tenerne una, senza badare a quale.
+Parte da un difetto del lasso: fra colonne molto simili tende a tenerne una.
 
 </Library>
 
@@ -403,18 +405,18 @@ Parte dai difetti del lasso che hai visto: fra colonne molto simili tende a tene
 
 <Library name="glmnet" url="https://cran.r-project.org/package=glmnet" kind="today" status="active" version="5.2" task="Ridge, lasso ed elastic net in R, per tutta una fila di freni.">
 
-Usa la discesa per coordinate, e porta da solo le colonne su una scala comune. Qui il freno si chiama `lambda`; `alpha` è la parte di prezzo sui valori assoluti.
+Usa la discesa per coordinate, e porta da solo le colonne su una scala comune. Anche lui divide la somma dei quadrati per 2 × righe. Qui il freno si chiama `lambda`; `alpha` è la parte di prezzo sui valori assoluti.
 
 </Library>
 
-Prima i nostri sei giorni, con tutti e due i metodi. Poi un’altra tabella, già dentro la libreria: 442 persone con il diabete, dieci misure per ognuna, e quanto è avanzata la malattia dopo un anno. Impariamo da 60 persone.
+Prima i nostri sei giorni, con tutti e due i metodi. Poi un’altra tabella: 442 persone con il diabete, dieci misure per ognuna, e quanto è avanzata la malattia dopo un anno. Impariamo da 60 persone.
 
 ```python
 import numpy as np
 from sklearn.datasets import load_diabetes
-from sklearn.linear_model import Lasso, LassoCV, LinearRegression, Ridge, RidgeCV
+from sklearn.linear_model import Lasso, LinearRegression, Ridge
 from sklearn.metrics import root_mean_squared_error
-from sklearn.model_selection import train_test_split
+from sklearn.model_selection import GridSearchCV, train_test_split
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
@@ -425,19 +427,24 @@ print(Lasso(alpha=41.6 / (2 * 6)).fit(x, y).coef_)  # [4.]
 
 X, y = load_diabetes(return_X_y=True)
 X_seen, X_new, y_seen, y_new = train_test_split(X, y, train_size=60, random_state=0)
-strengths = np.logspace(-2, 3, 30)                  # from 0.01 to 1000
-for model in (LinearRegression(), RidgeCV(alphas=strengths), LassoCV()):
-    line = make_pipeline(StandardScaler(), model).fit(X_seen, y_seen)
-    error = root_mean_squared_error(y_new, line.predict(X_new))
-    print(type(model).__name__, round(error, 1), np.count_nonzero(model.coef_))
+strengths = np.logspace(-1, 3, 30)                  # from 0.1 to 1000
+for model, brakes in (
+    (LinearRegression(), {}),
+    (Ridge(), {"ridge__alpha": strengths}),
+    (Lasso(), {"lasso__alpha": strengths}),
+):
+    line = make_pipeline(StandardScaler(), model)   # each part learns its own scale
+    search = GridSearchCV(line, brakes, scoring="neg_mean_squared_error").fit(X_seen, y_seen)
+    error = root_mean_squared_error(y_new, search.predict(X_new))
+    print(type(model).__name__, round(error, 1), np.count_nonzero(search.best_estimator_[-1].coef_))
 # LinearRegression 57.4 10
-# RidgeCV 55.0 10
-# LassoCV 55.9 5
+# Ridge 55.3 10
+# Lasso 55.9 4
 ```
 
-Il codice non gira in questa pagina. L’abbiamo eseguito il 26 dicembre 2026 con scikit-learn 1.10.0 e Python 3.13. L’ultimo numero di ogni riga è quante colonne hanno un peso diverso da zero. È una divisione sola delle persone: su 200 divisioni ridge fa meglio della retta senza freno in 82 casi su 100, il lasso in 71.
+Il codice non gira in questa pagina. L’abbiamo eseguito il 26 dicembre 2026 con scikit-learn 1.10.0 e Python 3.13. L’ultimo numero di ogni riga è quante colonne hanno un peso diverso da zero. È una divisione sola delle persone: su 200 divisioni ridge fa meglio della retta senza freno in 165, il lasso in 139. `RidgeCV` e `LassoCV` sono più brevi, ma dopo `StandardScaler` usano una scala calcolata anche su chi è messo da parte.
 
-Il lasso si usa dove le colonne sono moltissime. [Uno studio del 2020](https://doi.org/10.1371/journal.pgen.1009141) lo ha applicato ai dati genetici della UK Biobank: 337.199 persone e fino a 805.426 varianti del DNA per ognuna. Per prevedere l’altezza ne ha tenute 47.673.
+Il lasso si usa dove le colonne sono moltissime. [Uno studio del 2020](https://doi.org/10.1371/journal.pgen.1009141) lo ha applicato ai dati genetici della UK Biobank: 337.199 persone, il 60% usato per imparare, e fino a 805.426 varianti del DNA per ognuna. Per prevedere l’altezza ne ha tenute 47.673.
 
 I dati delle bici sono «<En>Seoul Bike Sharing Demand</En>», con licenza CC BY 4.0. Abbiamo ricavato noi le quattordici colonne giornaliere dalle righe orarie.
 
@@ -445,8 +452,8 @@ I dati delle bici sono «<En>Seoul Bike Sharing Demand</En>», con licenza CC BY
 
 ## Da dove viene, dove porta
 
-La retta con molte colonne impara in un colpo solo, ma si fida di ogni giorno. Un prezzo sui pesi le toglie un po’ di fiducia, e la validazione dice quanta. Far pagare la complessità di un modello si chiama <Concept id="regolarizzazione">regolarizzazione</Concept>: ridge e lasso ne sono due forme. In <LessonTitle id="massima-verosimiglianza" /> trovi un’altra lettura dello stesso freno, come un’opinione sui pesi che avevi prima di vedere i dati.
+La retta con molte colonne si fida di ogni giorno. Un prezzo sui pesi le toglie un po’ di fiducia, e la validazione dice quanta. Far pagare la complessità di un modello si chiama <Concept id="regolarizzazione">regolarizzazione</Concept>: ridge e lasso ne sono due forme. In <LessonTitle id="massima-verosimiglianza" /> lo stesso freno si legge come un’opinione sui pesi, avuta prima di vedere i dati.
 
 ### Come si evolve il metodo
 
-Il prezzo sui quadrati non serve solo alle rette. Lo ritrovi in <LessonTitle id="regressione-logistica" />, dove la risposta è una scelta, e lo stesso prezzo si mette sui pesi delle reti neurali. La prossima lezione, <LessonTitle id="albero-decisionale" />, lascia le rette: un albero sceglie da solo quali colonne guardare, una domanda alla volta.
+Il prezzo sui quadrati non serve solo alle rette. Lo ritrovi in <LessonTitle id="regressione-logistica" />, dove la risposta è una scelta. Lì la formula usa α/2, quindi lo stesso numero non frena allo stesso modo. Lo stesso prezzo si mette sui pesi delle reti neurali. La prossima lezione, <LessonTitle id="albero-decisionale" />, lascia le rette: un albero sceglie da solo quali colonne guardare, una domanda alla volta.

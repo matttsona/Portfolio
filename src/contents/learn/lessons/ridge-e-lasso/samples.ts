@@ -50,6 +50,8 @@ export const scaled = (x: number[][], scales: Scale[]): number[][] => x.map((col
 /**
  * The weights with the lowest sum of squares plus `squared` times their squares, exactly: Gram and Schmidt on the
  * columns, with a row more for each weight. At 0 it is least squares; a column that says nothing new gets 0.
+ * (When a column is an exact combination of the others, as in 5 of the draws from 1001 to 2000, least squares has many
+ * solutions: this is one of them, and another program may give another, with other errors on the new days.)
  */
 export function ridge(x: number[][], y: number[], squared: number): number[] {
   const size = x.length, left = [...y, ...x.map(() => 0)], base: number[][] = [], rows: number[][] = [];
@@ -211,4 +213,4 @@ export const FIVE_DAYS: Table = { x: scaled(five.x, scalesOf(five.x)), y: five.y
 
 /** Twenty draws, and which columns the lasso keeps in each. The brake grows with the days: 50 every thirty. */
 export const DRAWS = 20;
-export const kept = (days: number): boolean[][] => Array.from({ length: DRAWS }, (_, i) => learn(draw(ALL, days, i + 1).seen, "absolutes", (50 * days) / THIRTY).w.map((w) => w !== 0));
+export const kept = (days: number, from = 1): boolean[][] => Array.from({ length: DRAWS }, (_, i) => learn(draw(ALL, days, from + i).seen, "absolutes", (50 * days) / THIRTY).w.map((w) => w !== 0));

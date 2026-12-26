@@ -42,6 +42,7 @@ export default defineDemo({
         plot.points(fits[notch].w.filter(Boolean).map((y) => ({ x: notch, y })), { size: 6, packed: true });
         plot.text(NAMES[locale][COLUMN.highest], { x: 0.3, y: fits[0].w[COLUMN.highest] }, { align: "left", dy: -6 });
         plot.text(NAMES[locale][COLUMN.dew], { x: 0.3, y: fits[0].w[COLUMN.dew] }, { align: "left", dy: 13 });
+        plot.text(NAMES[locale][COLUMN.hours], { x: 5, y: fits[5].w[COLUMN.hours] }, { align: "left", dy: 16 });
       },
     }, context);
     const errors = createPlot(bottom, {
