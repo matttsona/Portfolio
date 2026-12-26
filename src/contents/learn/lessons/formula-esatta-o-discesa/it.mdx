@@ -8,16 +8,16 @@ La retta dei <Concept id="minimi-quadrati">minimi quadrati</Concept> si può tro
 Sono i sei giorni di Seul che conosci: per ognuno la temperatura e le bici noleggiate, in migliaia. La linea tratteggiata è la retta della formula. Quella continua fa un passo alla volta, partendo da zero.
 
 <Demo id="a-mano" title="Quanti passi per la stessa retta" manual>
-Muovi il cursore e guarda la previsione a 18 gradi, segnata da un cerchio. Contiamo insieme moltiplicazioni e divisioni.
+Muovi il cursore e guarda la previsione a 18 gradi, segnata da un cerchio. Le divisioni contano come moltiplicazioni.
 </Demo>
 
 <Exercise id="near" kind="goal" demo="a-mano" goal="near">
 Trova il minor numero di passi che porta la discesa a meno di 0,1 dalla formula, a 18 gradi.
 
-  <p slot="explain">Sono 7: la differenza è 0,067. Costano 7 × 26 = 182 moltiplicazioni, contro le 36 della formula. Con pochi dati e due pesi la formula vince facile.</p>
+  <p slot="explain">Sono 7: la differenza è 0,067. Costano 7 × 26 = 182 moltiplicazioni, contro le 36 della formula.</p>
 </Exercise>
 
-Ogni passo toglie una parte di quello che manca, e non arriva mai proprio in fondo. La formula ci arriva subito. Però guarda che cosa succede quando le colonne diventano cento, o centomila.
+Ogni passo toglie una parte di quello che manca, e non arriva mai proprio in fondo. Però guarda che cosa succede quando le colonne diventano cento, o centomila.
 
 ## La stessa pendenza, usata in due modi
 
@@ -27,10 +27,12 @@ I due modi partono dalla stessa cosa: la <Concept id="gradiente">pendenza dell�
 
 La discesa calcola questa pendenza nel punto in cui è, si sposta un po’ dalla parte opposta e ricomincia. La formula fa un’altra domanda: dove le pendenze sono tutte zero? È il fondo. Ogni pendenza uguale a zero è un’equazione, e insieme si chiamano <Term id="equazioni-normali">equazioni normali</Term>.
 
-Con i sei giorni si fanno a mano. Misuriamo la temperatura in decine di gradi sopra la media, che è 10: diventa −1,6, −0,6, −0,1, 0,3, 0,7, 1,3. La somma di questi numeri è 0, la somma dei quadrati 5,2. Le bici sommate fanno 108. Le bici moltiplicate per la colonna, e sommate, 41,6. Le equazioni sono due:
+Con i sei giorni si fanno a mano. Misuriamo la temperatura in decine di gradi sopra la media, che è 10: diventa −1,6, −0,6, −0,1, 0,3, 0,7, 1,3. La somma di questi numeri è 0, la somma dei quadrati 5,2. Le bici sommate fanno 108. Le bici moltiplicate per la colonna, e sommate, 41,6. I pesi sono due: l’intercetta e il peso della temperatura.
 
-- 6 × intercetta + 0 × pendenza = 108, quindi l’intercetta è 18;
-- 0 × intercetta + 5,2 × pendenza = 41,6, quindi la pendenza è 8.
+Il residuo è bici − intercetta − peso × colonna. Sommato sui sei giorni fa 108 − 6 × intercetta − 0 × peso. Deve essere zero. Per il secondo peso si moltiplica prima il residuo per la colonna. Le equazioni sono due:
+
+- 6 × intercetta + 0 × peso = 108, quindi l’intercetta è 18;
+- 0 × intercetta + 5,2 × peso = 41,6, quindi il peso della temperatura è 8.
 
 A 18 gradi la colonna vale 0,8, e la previsione è 18 + 8 × 0,8 = 24,4.
 
@@ -80,7 +82,7 @@ Contiamo moltiplicazioni e divisioni. Chiamiamo `n` le righe e `d` le colonne.
 - Un passo su un <Concept id="mini-batch">mini-batch</Concept> di 32 righe: 2 × 32 × `d`, più `d`. Il numero delle righe non compare.
 
 <Demo id="lavoro" title="Righe, colonne, lavoro" manual>
-Le barre vanno per potenze di dieci: ogni linea tratteggiata è mille volte la precedente. Il numero esatto è scritto a destra. La scelta «Memoria» ci servirà più avanti.
+Le barre vanno per potenze di dieci: ogni linea tratteggiata è mille volte la precedente. Il numero, arrotondato, è scritto a destra. La scelta «Memoria» ci servirà più avanti.
 </Demo>
 
 <Exercise id="hundred" kind="goal" demo="lavoro" goal="hundred">
@@ -112,53 +114,59 @@ Le colonne sono di due tipi. «Slegate»: non hanno niente in comune. «Somiglia
 
 Anche i traguardi sono due.
 
-- «Buono»: su righe nuove l’errore atteso, al quadrato, è al massimo l’1% più di quello della formula. Lo sappiamo calcolare perché i dati li abbiamo fatti noi. Con dati veri lo stimeresti su righe tenute da parte.
+- «Buono»: l’errore quadratico medio su moltissime righe nuove è al massimo l’1% più di quello della formula. Lo sappiamo calcolare perché i dati li abbiamo fatti noi. Con dati veri lo stimeresti su righe tenute da parte.
 - «Identico»: ogni peso è uguale a quello della formula, a meno di un milionesimo.
 
-La formula non ha niente da regolare. Le discese sì, e la cura è la stessa per tutte. Per ogni tabella e traguardo abbiamo provato molti <Concept id="tasso-di-apprendimento">tassi di apprendimento</Concept> su dieci sorteggi che nella gara non ci sono. Abbiamo tenuto quello che va meglio nel peggiore dei dieci. Per i mini-batch anche il numero di righe e quanto in fretta il tasso si riduce.
+Conta la prima volta che ci arriva. I mini-batch, che vanno a scossoni, dopo possono risalire un po’.
+
+La formula non ha niente da regolare. Le discese sì, e la regola è la stessa per tutte. Per ogni tabella e traguardo abbiamo provato molti <Concept id="tasso-di-apprendimento">tassi di apprendimento</Concept> su dieci sorteggi che nella gara non ci sono. Di ogni tasso abbiamo guardato il sorteggio andato peggio, e tenuto il tasso con il peggiore meno cattivo. Per i mini-batch anche il numero di righe e quanto in fretta il tasso si riduce.
 
 <Demo id="gara" title="Formula, discesa, mini-batch" manual>
-Il tempo è quello di questo dispositivo, un pezzetto alla volta per non bloccare la pagina. L’asse va per potenze di dieci. Una croce è una discesa che non è arrivata: dopo 3 secondi quella su tutte le righe, dopo 10 giri della tabella quella a mini-batch. Sotto trovi i passi, i prodotti e i tempi.
+Il tempo è quello di questo dispositivo. L’asse va per potenze di dieci. Una croce è una discesa che non è arrivata: dopo 3 secondi quella su tutte le righe, dopo aver letto la tabella 10 volte quella a mini-batch.
 </Demo>
 
 <Exercise id="four" kind="goal" demo="gara" goal="four">
 Scegli «Colonne» in alto e fai correre tutte e quattro le combinazioni degli altri due comandi. Chi è il più veloce con 500 colonne?
 
-  <p slot="explain">Sul nostro computer dipende. Con le colonne slegate vince la discesa; al traguardo buono i mini-batch le stanno alla pari. Con quelle somiglianti vincono i mini-batch se basta «Buono», e la formula se serve «Identico».</p>
+  <p slot="explain">Sul nostro computer dipende. Con le colonne slegate vince la discesa; al traguardo buono i mini-batch le stanno alla pari. Con quelle somiglianti vincono i mini-batch se basta «Buono», e la formula se serve «Identico». Lì la discesa può avere una croce: le servono circa 1500 passi, e dopo 3 secondi la fermiamo.</p>
 </Exercise>
 
-I tempi cambiano da un dispositivo all’altro, i passi no. Li abbiamo contati su 300 sorteggi. Nella tabella il lavoro è misurato in giri: un giro è un passo su tutte le righe. Le righe sono 2000, e il numero è la <Concept id="mediana">mediana</Concept>.
+I tempi cambiano da un dispositivo all’altro, i passi no. Li abbiamo contati su 300 sorteggi con 2000 righe, e il numero è la <Concept id="mediana">mediana</Concept>. Il lavoro è misurato in giri: un giro costa come un passo della discesa su tutte le righe. Quindi 26 vuol dire: come 26 passi della discesa.
+
+Le colonne slegate:
 
 | Colonne | 20 | 100 | 500 |
 | --- | --- | --- | --- |
 | Formula | 5,8 | 26 | 136 |
-| Slegate, buono: discesa | 3 | 4 | 15 |
-| Slegate, buono: mini-batch | 0,6 | 1,6 | 8,6 |
-| Slegate, identico: discesa | 8 | 15 | 55 |
-| Somiglianti, buono: discesa | 71 | 132 | 290 |
-| Somiglianti, buono: mini-batch | 1,2 | 8,3 | 54 |
-| Somiglianti, identico: discesa | 479 | 732 | 1503 |
+| Buono: discesa | 3 | 4 | 15 |
+| Buono: mini-batch | 0,6 | 1,6 | 8,6 |
+| Identico: discesa | 8 | 15 | 55 |
 
-Il lavoro della formula non dipende né dal tipo di colonne né dal traguardo. Quello delle discese sì.
+La discesa lavora meno, e il vantaggio cresce con le colonne. Fa eccezione il traguardo identico con 20 colonne: 8 giri contro 5,8.
 
-- Colonne slegate: la discesa lavora meno, e il vantaggio cresce con le colonne. Fa eccezione il traguardo identico con 20 colonne: 8 giri contro 5,8.
-- Colonne somiglianti, traguardo identico: vince la formula, di molto.
-- Colonne somiglianti, traguardo buono: la discesa su tutte le righe perde, quella a mini-batch lavora meno di tutti.
+Le colonne somiglianti:
 
-Al traguardo identico i mini-batch non sono mai arrivati, in 10 giri. Guardiamo le 20 colonne slegate. Con un tasso fisso, il caso delle poche righe viste per volta li tiene in movimento: il peso peggiore resta a circa 0,5. Con gli stessi passi su tutte le righe si arriva. Per calmarli il tasso si riduce, e la distanza scende a 0,003. Ma i passi, sempre più corti, non finiscono la strada: anche su tutte le righe resterebbe 0,002.
+| Colonne | 20 | 100 | 500 |
+| --- | --- | --- | --- |
+| Formula | 5,8 | 26 | 136 |
+| Buono: discesa | 71 | 132 | 290 |
+| Buono: mini-batch | 1,2 | 8,3 | 54 |
+| Identico: discesa | 479 | 732 | 1503 |
+
+La discesa costa molto di più. Al traguardo identico vince la formula. A quello buono vincono i mini-batch, perché conta il primo arrivo. Per arrivarci e non risalire più, anche con un tasso scelto apposta, servono circa 8 giri con 20 colonne: vincerebbe la formula. Con 100 ne servono 25: quasi pari.
+
+Al traguardo identico i mini-batch non sono mai arrivati, in 100 sorteggi, leggendo la tabella 10 volte. Ogni gruppo di poche righe ha i suoi errori casuali, e tira i pesi un po’ da un’altra parte. Con 20 colonne slegate, se il tasso resta fisso il peso peggiore è ancora a circa 0,5. Se si riduce, a 0,003. Con dieci volte i passi, a meno di 0,001.
 
 E se crescono le righe? Con 20 colonne slegate e il traguardo buono, ai mini-batch servono 832 righe su 1000, e 1944 su 100.000. La tabella è cento volte più lunga, e loro ne leggono poco più del doppio.
 
-Il traguardo identico, poi, chiede più di quello che i dati sanno. Con 2000 righe e 20 colonne slegate, i pesi della formula sono in media a 0,018 da quelli veri, con cui abbiamo fatto le risposte. Il sesto decimale descrive questo sorteggio, non il mondo.
-
-Da un sorteggio all’altro i giri della discesa cambiano poco: con 100 colonne somiglianti e traguardo identico vanno da 660 a 780. Però un rischio c’è. Con 500 colonne somiglianti, 23 volte su 300 il tasso scelto sugli altri sorteggi era troppo alto, e la discesa è scappata. La formula non ha un tasso da sbagliare.
+Da un sorteggio all’altro i giri della discesa cambiano poco: con 100 colonne somiglianti e traguardo identico vanno da 660 a 780. Però con 500 colonne somiglianti, circa una volta su dieci, il tasso scelto sugli altri sorteggi era troppo alto, e la discesa è scappata. La formula non ha un tasso da sbagliare.
 
 <Exercise
   id="winner" kind="choice"
   options={[
     { id: "formula", text: "La formula è più veloce della discesa", why: "Lo è su quei dati e con quel traguardo. Con colonne slegate, o accontentandosi prima, il risultato può rovesciarsi." },
     { id: "ask", text: "Prima di crederci, chiedi quante colonne, quanto si somigliano e dove si è fermata la discesa", right: true },
-    { id: "luck", text: "Un sorteggio solo non dice niente: con altri il risultato si rovescia", why: "Fare più sorteggi è giusto, ma qui i passi cambiano poco da uno all’altro. A cambiare il vincitore sono le colonne e il traguardo." },
+    { id: "descent", text: "La discesa è un metodo da non usare più", why: "In quel caso ha perso. Con altre colonne, o fermandosi prima, può vincere. E se la risposta non è una somma di colonne, la formula non c’è." },
   ]}
 >
 Un articolo mostra un grafico: con 500 colonne la formula finisce prima della discesa. Che cosa ne ricavi?
@@ -170,15 +178,15 @@ Un articolo mostra un grafico: con 500 colonne la formula finisce prima della di
 
 Perché le colonne somiglianti rallentano la discesa? Se due colonne dicono quasi la stessa cosa, puoi spostare peso dall’una all’altra e l’errore cambia pochissimo. La valle diventa stretta e lunga. I passi devono essere corti per non saltare da un fianco all’altro, e la strada sul fondo è lunga.
 
-Quanto è stretta lo dice il <Term id="numero-di-condizionamento">numero di condizionamento</Term>. I pesi sono una lista di numeri, quindi una <Concept id="vettore">freccia</Concept>. Prendi tutte le frecce lunghe 1, e di ognuna guarda quanto è lunga la lista delle previsioni che dà. Il numero di condizionamento è la lunghezza più grande divisa per la più piccola. Se è 1 la valle è rotonda.
+Prendi due colonne che differiscono di circa 0,01. Se alzi di 1 tutti e due i pesi, le previsioni cambiano molto. Se alzi uno e abbassi l’altro, quasi niente: circa 200 volte meno. Quel 200 è il <Term id="numero-di-condizionamento">numero di condizionamento</Term>: il cambiamento più grande diviso per il più piccolo, a parità di spostamento. Se è 1 la valle è rotonda.
 
-Anche la formula ha un problema con le colonne quasi uguali, ma un altro. Il computer tiene circa 16 cifre per ogni numero, come hai visto parlando di <Concept id="virgola-mobile">virgola mobile</Concept>. Togliendo un’equazione dall’altra si sottraggono due numeri quasi uguali, e le cifre buone se ne vanno.
+Anche la formula ha un problema con le colonne quasi uguali, ma un altro. Le somme contengono quadrati, e il computer ne tiene circa 16 cifre, come hai visto parlando di <Concept id="virgola-mobile">virgola mobile</Concept>. Se due colonne sono quasi uguali, quello che le distingue sta nelle ultime cifre, e l’arrotondamento lo cancella. Togliendo un’equazione dall’altra la parte uguale sparisce, e resta quasi solo l’errore.
 
 <Demo id="cifre" title="Due colonne che si somigliano" manual>
 La colonna 2 è la colonna 1 più una differenza casuale, della grandezza che scegli. Le risposte sono fatte con pesi noti e senza errori, quindi sappiamo quante cifre sono giuste. «× 1000» scrive la colonna 2 in un’unità mille volte più piccola. La discesa usa il tasso migliore per quella valle. I suoi passi sono calcolati, non fatti: possono essere miliardi. Ogni numero è la mediana di 101 sorteggi di 20 righe.
 </Demo>
 
-Ecco i numeri con la colonna 2 com’è. «Cond.» è il numero di condizionamento. Seguono le cifre giuste dalle somme e con gli angoli retti, e i passi che servono alla discesa per tre cifre.
+Ecco i numeri. «Cond.» è il numero di condizionamento. Seguono le cifre giuste dalle somme e con gli angoli retti, e i passi che servono alla discesa per tre cifre.
 
 | Differenza | Cond. | Somme | Angoli retti | Passi |
 | --- | --- | --- | --- | --- |
@@ -187,9 +195,9 @@ Ecco i numeri con la colonna 2 com’è. «Cond.» è il numero di condizionamen
 | 0,01 | 200 | 11 | 14 | 142.000 |
 | 0,0001 | 20.000 | 7 | 12 | 1,4 miliardi |
 
-Quando il condizionamento diventa dieci volte tanto, la formula perde due cifre e i passi diventano cento volte tanti. Contano i quadrati. Con differenza 0,0001, in una delle somme c’era 18,8, e dopo la sottrazione resta 0,00000019: otto cifre se ne sono andate prima di dividere.
+Quando il condizionamento diventa dieci volte tanto, la formula perde due cifre e i passi diventano cento volte tanti. Contano i quadrati. Con differenza 0,0001 una delle somme vale 18,8, e quello che distingue le due colonne vale 0,00000019. Comincia otto cifre più in là: delle 16 gliene restano circa 8.
 
-Il rimedio è non fare le somme dei quadrati. Si lavora sulle colonne: dalla seconda si toglie la parte che è già nella prima. Quello che resta forma con la prima un angolo retto, cioè il loro <Concept id="prodotto-scalare">prodotto scalare</Concept> è zero. Le equazioni si risolvono dopo, e la perdita è circa la metà. Il lavoro sulle righe raddoppia. Questa strada si chiama QR. Le librerie ne usano anche una terza, la SVD, che nelle nostre prove tiene altrettante cifre.
+Il rimedio è non fare le somme dei quadrati. Nelle colonne la differenza comincia solo quattro cifre più in là, ed è ancora quasi intera. Allora si lavora sulle colonne: dalla seconda si toglie la parte che è già nella prima. Quello che resta forma con la prima un angolo retto, cioè il loro <Concept id="prodotto-scalare">prodotto scalare</Concept> è zero. Le equazioni si risolvono dopo, e la perdita è circa la metà. Il lavoro sulle righe raddoppia. Questa strada si chiama QR. Un’altra, la SVD, nelle nostre prove tiene altrettante cifre.
 
 <Deepen title="Colonne ad angolo retto, nel codice">
 
@@ -197,9 +205,7 @@ Il rimedio è non fare le somme dei quadrati. Si lavora sulle colonne: dalla sec
 
 <CodePanel demo="cifre" title="Colonne ad angolo retto" source={model} region="angles" />
 
-`goBack` è la stessa funzione di prima: le equazioni che restano sono già a scala. La ricetta si chiama Gram-Schmidt modificato. Che regga bene agli arrotondamenti l’ha mostrato [Åke Björck](https://doi.org/10.1017/S0962492904000169) nel 1967.
-
-E se le risposte contengono errori, come nei dati veri? Le cifre della formula restano quelle. Gli angoli retti ne perdono in più, ma nelle nostre prove al massimo una.
+`goBack` è la stessa funzione di prima: le equazioni che restano sono già a scala. La ricetta si chiama Gram-Schmidt modificato. [Åke Björck](https://doi.org/10.1017/S0962492904000169) ha mostrato nel 1967 che regge bene agli arrotondamenti.
 
 </Deepen>
 
@@ -209,12 +215,12 @@ Trova una valle in cui la discesa fa milioni di passi e la formula tiene almeno 
   <p slot="explain">Differenza 1 e colonna 2 «× 1000». Il condizionamento è circa 2000, e i passi sono 14 milioni. Alla formula non importa: la valle è stretta solo per colpa dell’unità di misura, non perché le colonne si somiglino.</p>
 </Exercise>
 
-Questo difetto si toglie gratis, con la <Concept id="scala-comune">scala comune</Concept>. Nei 352 giorni di Seul, con gradi e sole come sono, il condizionamento è 46. Per avere tre cifre giuste in ogni peso la discesa fa 7339 passi. Portando le due colonne a media 0 e deviazione standard 1 il condizionamento è 1,9, e i passi sono 12. Con le colonne che si somigliano davvero, invece, la scala comune non basta.
+Questo difetto si toglie gratis, con la <Concept id="scala-comune">scala comune</Concept>. Nei 352 giorni di Seul, con gradi e sole come sono, il condizionamento è 46. Per avere tre cifre giuste in ogni peso la discesa fa 7339 passi, con tasso 0,002. Portando le due colonne a media 0 e deviazione standard 1 il condizionamento è 1,9, e i passi sono 12, con tasso 0,5. Con le colonne che si somigliano davvero, invece, la scala comune non basta.
 
 <Exercise id="digits" kind="number" answer={6}>
 Una tabella, già in scala comune, ha condizionamento 100.000, cioè 1 seguito da 5 zeri. Parti da 16 cifre. Quante ne restano, circa, ai pesi calcolati dalle somme?
 
-  <p slot="explain">Le somme perdono due cifre per ogni zero: 16 − 2 × 5 = 6. Con gli angoli retti se ne perde una per zero, e ne restano circa 11. È una stima: qualche decimale in più o in meno dipende dai dati.</p>
+  <p slot="explain">Le somme perdono due cifre per ogni zero: 16 − 2 × 5 = 6. Con gli angoli retti se ne perde una per zero, e ne restano circa 11.</p>
 </Exercise>
 
 ## Quando i dati non stanno in memoria
@@ -230,10 +236,10 @@ Gli angoli retti, come li abbiamo scritti qui, vogliono invece tutte le righe in
 <Exercise id="stream" kind="goal" demo="lavoro" goal="stream">
 Trova una tabella che non sta in 16 GB, ma le cui somme occupano meno di 1 MB.
 
-  <p slot="explain">Per esempio 100 milioni di righe e 100 colonne: la tabella è di 80 GB, le somme di 41 kB. Se cerchi solo una retta non servono più computer: basta leggere una volta tutte le righe.</p>
+  <p slot="explain">Per esempio 100 milioni di righe e 100 colonne: la tabella è di 80 GB, le somme di 41 kB.</p>
 </Exercise>
 
-Le somme non vanno bene se i dati cambiano nel tempo. Mescolano righe vecchie e nuove con lo stesso peso. Una discesa che continua a fare passi dimentica un po’ alla volta il passato, e segue il cambiamento.
+Le somme, così come sono, non seguono dati che cambiano: righe vecchie e nuove contano uguale. (Si possono ridurre un po’ a ogni riga nuova.) Una discesa segue il cambiamento, se il tasso non continua a ridursi.
 
 ## Quando la formula non c’è
 
@@ -245,18 +251,10 @@ La discesa quindi non è la versione povera della formula. È il metodo che cont
 
 ## Quale scegliere
 
-| Se | Comincia da |
-| --- | --- |
-| Una retta, fino a qualche centinaio di colonne, dati in memoria | La formula, come la fanno le librerie: QR o SVD |
-| Moltissime righe, poche colonne | Le somme, un pezzo alla volta, dopo la scala comune |
-| Migliaia di colonne o più, e ti basta un errore buono | Una discesa, meglio se si ricorda la strada |
-| Righe che continuano ad arrivare, e cambiano | Mini-batch |
-| Non è una retta | I passi |
-
 <Exercise
   id="which" kind="choice"
   options={[
-    { id: "qr", text: "Angoli retti: è la strada che perde meno cifre", why: "Vuole tutta la tabella in memoria, e un lavoro che cresce con il quadrato delle colonne." },
+    { id: "qr", text: "Angoli retti: è la strada che perde meno cifre", why: "Anche qui, dopo gli angoli retti, restano da tenere 20 miliardi di numeri. E perdere poche cifre non serve, se basta una previsione buona." },
     { id: "sums", text: "Le somme: le righe si leggono una volta sola", why: "Le righe non sono il problema. Le somme fra 200.000 colonne sono 20 miliardi di numeri: 160 GB." },
     { id: "batch", text: "Mini-batch, controllando l’errore su righe tenute da parte", right: true },
   ]}
@@ -266,9 +264,19 @@ Devi prevedere quanti secondi una persona resterà su una pagina. Le colonne son
   <p slot="explain">In memoria bastano i pesi, le pendenze e poche righe per volta. Le parole assenti sono zeri, e una libreria li salta. E l’ultima cifra dei pesi qui non serve a nessuno.</p>
 </Exercise>
 
+Qui sotto ci sono dei consigli: mettono insieme i conti di questa lezione e quello che fanno le librerie. Le nostre gare arrivano a 500 colonne.
+
+| Se | Comincia da |
+| --- | --- |
+| Una retta, fino a qualche centinaio di colonne, dati in memoria | La formula, come la fanno le librerie: QR o SVD |
+| Moltissime righe, poche colonne | Le somme, un pezzo alla volta, dopo aver tolto a ogni colonna la sua media (per trovarla serve una lettura in più) |
+| Migliaia di colonne o più, e ti basta un errore buono | Una discesa, meglio se si ricorda la strada |
+| Righe che continuano ad arrivare, e cambiano | Mini-batch, con il tasso fisso |
+| Non è una retta | I passi |
+
 ## Costi e limiti
 
-Gli elenchi parlano del confronto. I conti sono con 2000 righe e 500 colonne.
+I conti sono con 2000 righe e 500 colonne.
 
 <Sheet>
 
@@ -283,7 +291,6 @@ Gli elenchi parlano del confronto. I conti sono con 2000 righe e 500 colonne.
 
 - I passi e i prodotti si contano, e sono uguali su ogni computer.
 - Le tabelle sono sorteggiate: si conoscono i pesi veri, e si vede che cosa cambia da un sorteggio all’altro.
-- Due traguardi mostrano che «più veloce» da solo non vuol dire niente.
 
 </Fragment>
 <Fragment slot="against">
@@ -295,7 +302,7 @@ Gli elenchi parlano del confronto. I conti sono con 2000 righe e 500 colonne.
 </Fragment>
 <Fragment slot="fails">
 
-- Le colonne sono più delle righe: le equazioni hanno infinite soluzioni, e le somme portano a dividere per zero, o quasi. Usa la SVD, o la <Concept id="regolarizzazione">regolarizzazione</Concept>.
+- Le colonne sono più delle righe: le equazioni hanno infinite soluzioni, e le somme portano a dividere per zero, o quasi. Usa la SVD, o metti un prezzo sui pesi, come in <LessonTitle id="ridge-e-lasso" />.
 - Una colonna è la copia di un’altra: è lo stesso problema. Toglila.
 - Le colonne hanno unità molto diverse: la discesa sembra ferma, ma sta solo andando piano. Porta tutto in scala comune.
 - Fermi la discesa appena l’errore cambia poco: in una valle stretta può essere ancora lontana. Prova anche con molti più passi, e guarda se i pesi si spostano.
@@ -309,7 +316,7 @@ Gli elenchi parlano del confronto. I conti sono con 2000 righe e 500 colonne.
 
 <Library name="Numerical methods for solving linear least squares problems" url="https://doi.org/10.1007/BF01436075" kind="founding" task="I minimi quadrati senza passare dalle somme. Gene Golub, 1965.">
 
-In [una versione breve](https://www.dml.cz/handle/10338.dmlcz/102951) dello stesso anno spiega che le equazioni normali risentono molto degli arrotondamenti. Mette le colonne ad angolo retto con le trasformazioni di Alston Householder, del 1958. Il nostro codice usa un’altra ricetta, più corta, che porta allo stesso posto.
+In [una versione breve](https://www.dml.cz/handle/10338.dmlcz/102951) dello stesso anno spiega che le equazioni normali risentono molto degli arrotondamenti. Mette le colonne ad angolo retto con le trasformazioni di Alston Householder, del 1958.
 
 </Library>
 
@@ -321,13 +328,13 @@ Se il limite è il tempo e non i dati, arrivare in fondo con grande precisione �
 
 <Library name="NumPy, linalg.lstsq" url="https://numpy.org/doc/stable/reference/generated/numpy.linalg.lstsq.html" kind="today" status="active" version="2.5.5" task="La soluzione dei minimi quadrati, da una tabella e dalle risposte.">
 
-Se le soluzioni sono tante dà quella con i pesi più piccoli. Restituisce anche i numeri da cui si ricava il condizionamento.
+Se le soluzioni sono tante dà quella con i pesi più piccoli.
 
 </Library>
 
 <Library name="scikit-learn, LinearRegression e SGDRegressor" url="https://scikit-learn.org/stable/modules/linear_model.html" kind="today" status="active" version="1.10.0" task="La formula e la discesa, con gli stessi comandi.">
 
-`LinearRegression` con una tabella piena usa la SVD: il manuale dà un costo che cresce con il quadrato delle colonne. Con una tabella quasi tutta di zeri passa a un metodo a passi. [`SGDRegressor`](https://scikit-learn.org/stable/modules/sgd.html) guarda una riga alla volta. Il manuale lo consiglia sopra le 10.000 righe, e avverte che le colonne vanno messe in scala.
+`LinearRegression` con una tabella piena usa la SVD: se le righe sono più delle colonne, dice il manuale, il costo cresce con il quadrato delle colonne. [`SGDRegressor`](https://scikit-learn.org/stable/modules/sgd.html) guarda una riga alla volta. Il manuale lo consiglia sopra le 10.000 righe, e avverte che le colonne vanno messe in scala.
 
 </Library>
 
@@ -362,18 +369,18 @@ for piece in range(1, 101):                     # a thousand rows at a time, the
 # 100 pieces, worst weight off by 0.035
 ```
 
-Il codice non gira in questa pagina. L’abbiamo eseguito il 26 dicembre 2026 con NumPy 2.5.5, scikit-learn 1.10.0 e Python 3.13. Le somme danno 2,76 e 2,24: sbagliati, e su un altro computer possono venire diversi. `lstsq` trova quelli giusti. `LinearRegression` risponde 2,5 e 2,5: considera le due colonne una sola e divide il peso a metà. Eppure le sue previsioni sbagliano di meno di un milionesimo. I pesi, invece, non raccontano più come sono fatte le risposte.
+Il codice non gira in questa pagina. L’abbiamo eseguito il 26 dicembre 2026 con NumPy 2.5.5, scikit-learn 1.10.0 e Python 3.13. Le somme danno 2,76 e 2,24: sbagliati, e forse diversi su un altro computer. `lstsq` trova quelli giusti. `LinearRegression` risponde 2,5 e 2,5: considera le due colonne una sola e divide il peso a metà. Se non dici altro, ignora le direzioni che pesano meno di un milionesimo della più forte (`tol`). Con `tol=1e-9` dà 2 e 3. Le previsioni sbagliano comunque di meno di un milionesimo.
 
-Le librerie spostano il confine. Con 2000 righe e 500 colonne la nostra formula, in JavaScript, prende circa 200 millesimi di secondo. NumPy, su un processore solo, fa le stesse somme ed equazioni in 14, `lstsq` in 70, e un giro della discesa in 0,4. Quindi lì la formula costa circa come 35 giri, non come 136. Sono misure del nostro computer, un portatile che intanto faceva altro. I prodotti dicono come cresce il lavoro. I secondi vanno misurati.
+Nella seconda prova, dopo 100.000 righe il peso peggiore è a 0,035 da quello vero, e in memoria ce ne sono state solo mille alla volta.
+
+Le librerie spostano il confine. Con 2000 righe e 500 colonne la nostra formula, in JavaScript, prende circa 200 millesimi di secondo. NumPy, su un processore solo, fa le stesse somme ed equazioni in circa 15, e `lstsq` in circa 70. Quindi lì la formula costa molto meno di 136 giri: nelle nostre prove, su un processore solo, fra 35 e 50. Sono misure del nostro computer, un portatile che intanto faceva altro. I prodotti dicono come cresce il lavoro. I secondi vanno misurati.
 
 </InPractice>
 
 ## Da dove viene, dove porta
 
-<LessonTitle id="regressione-lineare" /> aveva una colonna e una formula corta. <LessonTitle id="discesa-del-gradiente" /> ci ha dato i passi. Qui hai visto che la scelta dipende dalle colonne, da quanto si somigliano e da dove ti basta arrivare. Per capire perché i conti si fanno in potenze di dieci c’è <LessonTitle id="quanto-costa-un-algoritmo" />.
+Hai visto che la scelta dipende dalle colonne, da quanto si somigliano e da dove ti basta arrivare. Per capire perché i conti si fanno in potenze di dieci c’è <LessonTitle id="quanto-costa-un-algoritmo" />.
 
 ### Come si evolve il metodo
 
-La nostra discesa a ogni passo dimentica quelli prima. I gradienti coniugati, [di Magnus Hestenes e Eduard Stiefel](https://nvlpubs.nist.gov/nistpubs/jres/049/jresv49n6p409_A1b.pdf), 1952, scelgono ogni direzione tenendo conto delle precedenti, e non hanno un tasso da regolare. Un loro passo costa poco più di uno dei nostri. Con le colonne somiglianti della gara arrivano al traguardo identico in 19, 49 e 106 passi, invece di 479, 732 e 1503. Con 500 colonne lavorano meno anche della formula. Una regola in più ha cambiato la classifica: la gara confronta questi programmi, non le idee.
-
-Se cambi la domanda, i passi restano: è quello che fa la <LessonTitle id="regressione-logistica" />.
+La nostra discesa a ogni passo dimentica quelli prima. I gradienti coniugati, [di Magnus Hestenes e Eduard Stiefel](https://nvlpubs.nist.gov/nistpubs/jres/049/jresv49n6p409_A1b.pdf), 1952, scelgono ogni direzione tenendo conto delle precedenti, e non hanno un tasso da regolare. Un loro passo costa poco più di uno dei nostri. Con le colonne somiglianti della gara arrivano al traguardo identico in 19, 49 e 106 passi, invece di 479, 732 e 1503 (la mediana di 100 sorteggi). Con 500 colonne lavorano meno anche della formula. Una regola in più ha cambiato la classifica: la gara confronta questi programmi, non le idee.

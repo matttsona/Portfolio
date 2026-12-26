@@ -9,7 +9,7 @@ import whole from "../../src/contents/learn/lessons/gradient-boosting/data/days.
 import days from "../../src/contents/learn/lessons/formula-esatta-o-discesa/data/days.json" with { type: "json" };
 import { addRow, atRightAngles, byFormula, eliminate, emptySums, goBack, remember, solve, step, turned } from "../../src/contents/learn/lessons/formula-esatta-o-discesa/model.ts";
 import { racing, type Run, WAYS } from "../../src/contents/learn/lessons/formula-esatta-o-discesa/race.ts";
-import { after, answerAt, arrival, ASKED, atWork, BATCH, bell, conditionOf, DAYS, descending, draw, DRAWS, type Kind, middle, NEAR, onNewRows, type Rule, settingsOf, SIX, sixRows, SIZES, stepsTo, sumsKept, twins, valley, workOfAngles, workOfFormula, workOfRemembering, workOfSolving, workOfStep, workOfSums } from "../../src/contents/learn/lessons/formula-esatta-o-discesa/samples.ts";
+import { after, answerAt, arrival, ASKED, atWork, BATCH, bell, conditionOf, DAYS, descending, digits, draw, DRAWS, type Kind, middle, NEAR, onNewRows, type Rule, settingsOf, SIX, sixRows, SIZES, stepsTo, sumsKept, twins, valley, workOfAngles, workOfFormula, workOfRemembering, workOfSolving, workOfStep, workOfSums } from "../../src/contents/learn/lessons/formula-esatta-o-discesa/samples.ts";
 import counts from "./counts-formula-esatta-o-discesa.json" with { type: "json" };
 
 const raw = (locale: string) => readFileSync(resolve(import.meta.dirname, `../../src/contents/learn/lessons/formula-esatta-o-discesa/${locale}.mdx`), "utf-8");
@@ -38,8 +38,8 @@ test("the six days: the two equations, and the steps to a tenth", () => {
   assert.ok(gap(6) >= NEAR && gap(7) < NEAR);
   assert.equal(gap(7).toFixed(3), "0.067");
   assert.deepEqual([workOfFormula(6, 2), workOfStep(6, 2)], [36, 26]);
-  said(["diventa −1,6, −0,6, −0,1, 0,3, 0,7, 1,3. La somma di questi numeri è 0, la somma dei quadrati 5,2. Le bici sommate fanno 108.", "41,6. Le equazioni sono due", "18 + 8 × 0,8 = 24,4", "Sono 7: la differenza è 0,067. Costano 7 × 26 = 182 moltiplicazioni, contro le 36"],
-    ["it becomes −1.6, −0.6, −0.1, 0.3, 0.7, 1.3. The sum of these numbers is 0, the sum of their squares 5.2. The bikes add up to 108.", "make 41.6. There are two equations", "18 + 8 × 0.8 = 24.4", "It is 7: the difference is 0.067. They cost 7 × 26 = 182 multiplications, against the 36"]);
+  said(["diventa −1,6, −0,6, −0,1, 0,3, 0,7, 1,3. La somma di questi numeri è 0, la somma dei quadrati 5,2. Le bici sommate fanno 108.", "41,6. I pesi sono due", "fa 108 − 6 × intercetta − 0 × peso", "18 + 8 × 0,8 = 24,4", "Sono 7: la differenza è 0,067. Costano 7 × 26 = 182 moltiplicazioni, contro le 36"],
+    ["it becomes −1.6, −0.6, −0.1, 0.3, 0.7, 1.3. The sum of these numbers is 0, the sum of their squares 5.2. The bikes add up to 108.", "make 41.6. There are two weights", "it makes 108 − 6 × intercept − 0 × weight", "18 + 8 × 0.8 = 24.4", "It is 7: the difference is 0.067. They cost 7 × 26 = 182 multiplications, against the 36"]);
 });
 
 test("the work: the laws against the products counted one by one", () => {
@@ -130,7 +130,7 @@ test("the days of Seoul: the same as in the other lesson, their weights, and the
   };
   assert.equal(stretch(DAYS.rows).toFixed(0), "46");
   assert.equal(stretch(turned(scaled)).toFixed(1), "1.9");
-  said(["Ecco 352 giorni veri", "il condizionamento è 46", "la discesa fa 7339 passi", "il condizionamento è 1,9, e i passi sono 12"], ["Here are 352 real days", "the condition number is 46", "the descent takes 7,339 steps", "the condition number is 1.9 and the steps are 12"]);
+  said(["Ecco 352 giorni veri", "il condizionamento è 46", "la discesa fa 7339 passi, con tasso 0,002", "il condizionamento è 1,9, e i passi sono 12, con tasso 0,5"], ["Here are 352 real days", "the condition number is 46", "the descent takes 7,339 steps, with a rate of 0.002", "the condition number is 1.9 and the steps are 12, with a rate of 0.5"]);
 });
 
 test("two columns that look alike: the digits, and the steps worked out against the steps taken", () => {
@@ -171,7 +171,7 @@ test("two columns that look alike: the digits, and the steps worked out against 
     return [before, sums.pairs[1][1]];
   });
   assert.deepEqual([middle(cells.map(([before]) => before)).toFixed(1), middle(cells.map(([, now]) => now)).toFixed(8)], ["18.8", "0.00000019"]);
-  said(["Il condizionamento è circa 2000, e i passi sono 14 milioni", "in una delle somme c'era 18,8, e dopo la sottrazione resta 0,00000019: otto cifre"], ["The condition number is about 2,000, and the steps are 14 million", "one of the sums held 18.8, and after the subtraction 0.00000019 is left: eight digits"]);
+  said(["Il condizionamento è circa 2000, e i passi sono 14 milioni", "una delle somme vale 18,8, e quello che distingue le due colonne vale 0,00000019"], ["The condition number is about 2,000, and the steps are 14 million", "one of the sums is 18.8, and what tells the two columns apart is 0.00000019"]);
   // goBack alone: a staircase of two.
   assert.deepEqual(goBack({ pairs: [[2, 1], [0, 4]], answers: [7, 12] }), [2, 3]);
 });
@@ -214,18 +214,16 @@ test("the race: the table of the texts, in passes, and what is said of it", () =
   const sizes = SIZES.columns, key = ([n, d]: readonly [number, number]) => `${n}x${d}`, short = (value: number) => (value < 9.95 ? Number(value.toFixed(1)) : Math.round(value));
   const line = (of: (shape: readonly [number, number]) => number) => sizes.map((shape) => short(of(shape)));
   const inPasses = (kind: Kind) => line((shape) => (race[kind][key(shape)].batches.middle * workOfStep(settingsOf(kind, shape, "rough").batches.size!, shape[1])) / workOfStep(...shape));
-  const lines = [
-    ["Formula", "Formula", line((shape) => workOfFormula(...shape) / workOfStep(...shape))],
-    ...(["loose", "alike"] as const).flatMap((kind) => {
-      const [it, en] = kind === "loose" ? ["Slegate", "Unrelated"] : ["Somiglianti", "Similar"];
-      return [
-        [`${it}, buono: discesa`, `${en}, good: descent`, line((shape) => race[kind][key(shape)].rough.middle)],
-        [`${it}, buono: mini-batch`, `${en}, good: mini-batches`, inPasses(kind)],
-        [`${it}, identico: discesa`, `${en}, identical: descent`, line((shape) => race[kind][key(shape)].exact.middle)],
-      ] as const;
-    }),
-  ] as [string, string, number[]][];
-  said(lines.map(([name, , values]) => `| ${name} | ${values.map((value) => String(value).replace(".", ",")).join(" | ")} |`), lines.map(([, name, values]) => `| ${name} | ${values.map((value) => (value > 999 ? value.toLocaleString("en") : value)).join(" | ")} |`));
+  for (const [kind, before] of [["loose", ["Le colonne slegate:", "The unrelated columns:"]], ["alike", ["Le colonne somiglianti:", "The similar columns:"]]] as const) {
+    const lines: [string, string, number[]][] = [
+      ["Formula", "Formula", line((shape) => workOfFormula(...shape) / workOfStep(...shape))],
+      ["Buono: discesa", "Good: descent", line((shape) => race[kind][key(shape)].rough.middle)],
+      ["Buono: mini-batch", "Good: mini-batches", inPasses(kind)],
+      ["Identico: discesa", "Identical: descent", line((shape) => race[kind][key(shape)].exact.middle)],
+    ];
+    said([`${before[0]} | Colonne | 20 | 100 | 500 | | --- | --- | --- | --- | ${lines.map(([name, , values]) => `| ${name} | ${values.map((value) => String(value).replace(".", ",")).join(" | ")} |`).join(" ")}`],
+      [`${before[1]} | Columns | 20 | 100 | 500 | | --- | --- | --- | --- | ${lines.map(([, name, values]) => `| ${name} | ${values.map((value) => (value > 999 ? value.toLocaleString("en") : value)).join(" | ")} |`).join(" ")}`]);
+  }
   // Another hundred draws, almost the same middle: no winner in the table would change.
   for (const kind of ["loose", "alike"] as const) for (const shape of sizes) for (const what of ["rough", "exact", "batches"] as const) {
     const { middle, sets } = race[kind][key(shape)][what];
@@ -235,34 +233,123 @@ test("the race: the table of the texts, in passes, and what is said of it", () =
   for (const kind of ["loose", "alike"] as const) for (const { left } of Object.values(race[kind])) assert.ok(left.least > 20 * counts.close);
   const few = [SIZES.rows[0], SIZES.rows[2]].map((shape) => race.loose[key(shape)].batches.middle * settingsOf("loose", shape, "rough").batches.size!);
   assert.deepEqual(few, [832, 1944]);
-  assert.equal(race.loose["2000x20"].off.toFixed(3), "0.018");
   const { least, most } = race.alike["2000x100"].exact, { missed } = race.alike["2000x500"].exact;
   assert.deepEqual([least, most, missed, race.alike["2000x500"].rough.missed], [660, 780, 23, 23]);
   assert.deepEqual(sizes.map((shape) => race.alike[key(shape)].memory.exact.middle), [19, 49, 106]);
   assert.ok(workOfRemembering(2000, 500, 106) < workOfFormula(2000, 500) && workOfRemembering(2000, 500, 1) - 1e6 < 1.01 * workOfStep(2000, 500));
-  said(["8 giri contro 5,8", "832 righe su 1000, e 1944 su 100.000", "in media a 0,018 da quelli veri", "vanno da 660 a 780", "23 volte su 300", "in 19, 49 e 106 passi, invece di 479, 732 e 1503"],
-    ["8 passes against 5.8", "832 rows out of 1,000, and 1,944 out of 100,000", "on average 0.018 away from the true ones", "they go from 660 to 780", "23 times out of 300", "in 19, 49 and 106 steps, instead of 479, 732 and 1,503"]);
+  said(["8 giri contro 5,8", "832 righe su 1000, e 1944 su 100.000", "vanno da 660 a 780", "circa una volta su dieci, il tasso", "le servono circa 1500 passi", "in 19, 49 e 106 passi, invece di 479, 732 e 1503"],
+    ["8 passes against 5.8", "832 rows out of 1,000, and 1,944 out of 100,000", "they go from 660 to 780", "about one time in ten, the rate", "it needs about 1,500 steps", "in 19, 49 and 106 steps, instead of 479, 732 and 1,503"]);
 });
 
-test("why the small batches do not arrive: the few rows, and the rate that shrinks", () => {
+test("why the small batches do not arrive: the few rows; and what a rate that shrinks can do", () => {
   const { size, rate, patience } = settingsOf("loose", [2000, 20], "exact").batches as Required<ReturnType<typeof settingsOf>["batches"]>, steps = (10 * 2000) / size, left: Record<string, number[]> = {};
-  for (let seed = 1; seed <= 51; seed++) {
+  for (let seed = 1; seed <= 31; seed++) {
     const table = draw("loose", 2000, 20, seed), best = byFormula(table.rows, table.y), sums = emptySums(20);
-    table.rows.forEach((row, i) => addRow(sums, row, table.y[i]));
-    for (const [name, slow] of [["fixed", Infinity], ["shrinking", patience]] as const) {
-      const far = (weights: readonly number[]) => Math.max(...weights.map((weight, j) => Math.abs(weight - best[j])));
+    const far = (weights: readonly number[]) => Math.max(...weights.map((weight, j) => Math.abs(weight - best[j])));
+    for (const [name, slow, most] of [["fixed", Infinity, steps], ["shrinking", patience, steps], ["ten times the steps", patience, 10 * steps]] as const) {
       let t = 0, few: number[] = [];
-      for (few of descending(table, { size, rate, patience: slow })) if (++t === steps) break;
-      (left[`${name}, few rows`] ??= []).push(far(few));
-      // The same steps on all the rows, done on the sums.
-      let all = best.map(() => 0);
-      for (let t = 0; t < steps; t++) all = all.map((weight, j) => weight - ((2 * rate) / (1 + t / slow) / 2000) * (sum(all.map((other, k) => other * sums.pairs[Math.min(j, k)][Math.max(j, k)])) - sums.answers[j]));
-      (left[`${name}, all rows`] ??= []).push(far(all));
+      for (few of descending(table, { size, rate, patience: slow })) if (++t === most) break;
+      (left[name] ??= []).push(far(few));
     }
+    // The same steps at the fixed rate, on all the rows (done on the sums): only the few rows are gone.
+    table.rows.forEach((row, i) => addRow(sums, row, table.y[i]));
+    let all = best.map(() => 0);
+    for (let t = 0; t < steps; t++) all = all.map((weight, j) => weight - ((2 * rate) / 2000) * (sum(all.map((other, k) => other * sums.pairs[Math.min(j, k)][Math.max(j, k)])) - sums.answers[j]));
+    assert.ok(far(all) < 1e-6);
   }
-  assert.ok(Math.max(...left["fixed, all rows"]) < 1e-6);
-  assert.deepEqual([left["fixed, few rows"], left["shrinking, few rows"], left["shrinking, all rows"]].map((all) => middle(all).toPrecision(1)), ["0.5", "0.003", "0.002"]);
-  said(["il peso peggiore resta a circa 0,5", "la distanza scende a 0,003", "anche su tutte le righe resterebbe 0,002"], ["the worst weight stays about 0.5 away", "the distance falls to 0.003", "even on all the rows 0.002 would be left"]);
+  assert.deepEqual(["fixed", "shrinking"].map((name) => middle(left[name]).toPrecision(1)), ["0.5", "0.003"]);
+  assert.ok(Math.max(...left["ten times the steps"]) < 0.001 && Math.min(...left["ten times the steps"]) > 100 * counts.close);
+  said(["in 100 sorteggi, leggendo la tabella 10 volte", "il peso peggiore è ancora a circa 0,5. Se si riduce, a 0,003. Con dieci volte i passi, a meno di 0,001."], ["in 100 draws, reading the table 10 times", "the worst weight is still about 0.5 away. If it shrinks, 0.003. With ten times the steps, under 0.001."]);
+});
+
+test("similar columns: to get to the good finish, and not climb back", () => {
+  const stay = counts.stay as Record<string, { how: Required<Parameters<typeof descending>[1]>; middle: number; first: number[] }>;
+  const passes = (columns: number, size: number, steps: number) => (steps * workOfStep(size, columns)) / workOfStep(2000, columns);
+  for (const columns of [20, 100]) for (const seed of [1, 2]) {
+    const { how, first } = stay[columns], table = draw("alike", 2000, columns, seed), has = arrival("rough", byFormula(table.rows, table.y), table), most = (60 * 2000) / how.size;
+    let t = 0, over = 0;
+    for (const weights of descending(table, how)) {
+      if (++t > most) break;
+      if (!has(weights)) over = t;
+    }
+    near(passes(columns, how.size, over + 1), first[seed - 1]);
+  }
+  assert.deepEqual([stay[20].middle, stay[100].middle].map(Math.round), [8, 25]);
+  assert.ok(stay[20].middle > workOfFormula(2000, 20) / workOfStep(2000, 20));
+  assert.ok(Math.abs(stay[100].middle / (workOfFormula(2000, 100) / workOfStep(2000, 100)) - 1) < 0.1);
+  said(["servono circa 8 giri con 20 colonne: vincerebbe la formula. Con 100 ne servono 25: quasi pari."], ["takes about 8 passes with 20 columns: the formula would win. With 100 it takes 25: almost level."]);
+});
+
+/** A number, exactly, as a whole number of 2^-1100. */
+function exactly(value: number): bigint {
+  let up = 0;
+  while (!Number.isInteger(value)) {
+    value *= 2;
+    up++;
+  }
+  return BigInt(value) << BigInt(1100 - up);
+}
+/** One divided by the other, to 60 digits and more, then to a computer's number. */
+const over = (a: bigint, b: bigint) => Number((a << 200n) / b) / 2 ** 200;
+
+test("where the digits go: into the rounded sums, not into the equations", () => {
+  const right = { "all rounded": [] as number[], "rounded sums, exact equations": [] as number[], "exact sums and equations": [] as number[] };
+  for (let seed = 1; seed <= DRAWS; seed++) {
+    const table = twins(0.01, 1, seed), sums = emptySums(2), whole = [0n, 0n, 0n, 0n, 0n];
+    table.rows.forEach((row, i) => {
+      addRow(sums, row, table.y[i]);
+      const [a, b, y] = [...row, table.y[i]].map(exactly);
+      [a * a, a * b, b * b, a * y, b * y].forEach((product, k) => (whole[k] += product));
+    });
+    const solved = ([aa, ab, bb, ay, by]: bigint[]) => [over(ay * bb - by * ab, aa * bb - ab * ab), over(aa * by - ab * ay, aa * bb - ab * ab)];
+    const rounded = [sums.pairs[0][0], sums.pairs[0][1], sums.pairs[1][1], ...sums.answers].map(exactly);
+    right["rounded sums, exact equations"].push(digits(solved(rounded), table.right));
+    right["exact sums and equations"].push(digits(solved(whole), table.right));
+    right["all rounded"].push(digits(solve(sums), table.right));
+  }
+  const [all, some, none] = Object.values(right).map(middle);
+  assert.ok(Math.abs(all - some) < 0.3 && none > all + 3, `${all} ${some} ${none}`);
+});
+
+test("what helps the sums: the mean taken away, not the common scale of the spread", () => {
+  const got: Record<string, number[]> = {};
+  for (let seed = 1; seed <= 51; seed++) {
+    const next = bell(seed), rows = Array.from({ length: 200 }, () => [1, Math.round(2005 + 8 * next()), next()]), y = rows.map((row) => 5 + 3 * row[1] + 2 * row[2]);
+    const means = [0, 1, 2].map((j) => (j ? mean(rows.map((row) => row[j])) : 0)), spreads = [0, 1, 2].map((j) => (j ? Math.sqrt(mean(rows.map((row) => (row[j] - means[j]) ** 2))) : 1));
+    for (const [name, less, by] of [["as they are", [0, 0, 0], [1, 1, 1]], ["divided", [0, 0, 0], spreads], ["mean away", means, [1, 1, 1]]] as const)
+      (got[name] ??= []).push(digits(byFormula(rows.map((row) => row.map((x, j) => (x - less[j]) / by[j])), y).map((weight, j) => weight / by[j]).slice(1), [3, 2]));
+  }
+  const [plain, divided, away] = Object.values(got).map(middle);
+  assert.ok(away > plain + 1.5 && away > divided + 1.5, `${plain} ${divided} ${away}`);
+  said(["dopo aver tolto a ogni colonna la sua media"], ["after taking its mean away from each column"]);
+});
+
+test("data that change: the sums as they are stay behind, and so does a rate that shrinks", () => {
+  const got: number[][] = [[], [], [], []];
+  for (let seed = 1; seed <= 11; seed++) {
+    const next = bell(seed), few = Array.from({ length: 5 }), before = few.map(next), today = few.map(next), whole = emptySums(5), fading = emptySums(5), fixed = few.map(() => 0), shrinking = few.map(() => 0), rows = 10_000;
+    for (let i = 0; i < rows; i++) {
+      const row = few.map(next), y = sum(row.map((x, j) => x * (before[j] + ((today[j] - before[j]) * i) / rows))) + next();
+      addRow(whole, row, y);
+      for (const line of [...fading.pairs, fading.answers]) for (let j = 0; j < 5; j++) line[j] *= 0.999;
+      addRow(fading, row, y);
+      step([row], [y], fixed, 0.005);
+      step([row], [y], shrinking, 0.05 / (1 + i / 30));
+    }
+    [solve(whole), solve(fading), fixed, shrinking].forEach((weights, k) => got[k].push(sum(weights.map((weight, j) => (weight - today[j]) ** 2))));
+  }
+  const [whole, fading, fixed, shrinking] = got.map(middle);
+  assert.ok(whole > 10 * fading && whole > 10 * fixed && shrinking > 5 * fixed, `${whole} ${fading} ${fixed} ${shrinking}`);
+  said(["Una discesa segue il cambiamento, se il tasso non continua a ridursi"], ["A descent follows the change, if its rate does not keep shrinking"]);
+});
+
+test("two columns a hundredth apart: both weights up, or one up and one down", () => {
+  const long = (all: number[]) => Math.hypot(...all), ratios = Array.from({ length: DRAWS }, (_, i) => {
+    const { rows } = twins(0.01, 1, i + 1);
+    return long(rows.map(([a, b]) => a + b)) / long(rows.map(([a, b]) => a - b));
+  });
+  assert.equal(middle(ratios).toPrecision(1), "2e+2");
+  said(["quasi niente: circa 200 volte meno"], ["hardly at all: about 200 times less"]);
 });
 
 test("a race run to its end gives nine runs, with their own work", () => {

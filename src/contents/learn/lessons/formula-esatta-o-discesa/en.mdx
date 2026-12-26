@@ -8,16 +8,16 @@ The <Concept id="minimi-quadrati">least-squares</Concept> line can be found in t
 These are the six days in Seoul you already know: for each, the temperature and the bikes rented, in thousands. The dashed line is the one from the formula. The solid one takes one step at a time, starting from zero.
 
 <Demo id="a-mano" title="How many steps to the same line" manual>
-Move the slider and watch the prediction at 18 degrees, marked by a circle. We count multiplications and divisions together.
+Move the slider and watch the prediction at 18 degrees, marked by a circle. Divisions count as multiplications.
 </Demo>
 
 <Exercise id="near" kind="goal" demo="a-mano" goal="near">
 Find the smallest number of steps that brings the descent within 0.1 of the formula, at 18 degrees.
 
-  <p slot="explain">It is 7: the difference is 0.067. They cost 7 × 26 = 182 multiplications, against the 36 of the formula. With little data and two weights the formula wins easily.</p>
+  <p slot="explain">It is 7: the difference is 0.067. They cost 7 × 26 = 182 multiplications, against the 36 of the formula.</p>
 </Exercise>
 
-Each step takes away part of what is missing, and never quite reaches the bottom. The formula is there at once. But see what happens when the columns become a hundred, or a hundred thousand.
+Each step takes away part of what is missing, and never quite reaches the bottom. But see what happens when the columns become a hundred, or a hundred thousand.
 
 ## The same slope, used in two ways
 
@@ -27,10 +27,12 @@ Both ways start from the same thing: the <Concept id="gradiente">slope of the er
 
 The descent works out this slope where it stands, moves a little the opposite way, and starts again. The formula asks another question: where are the slopes all zero? That is the bottom. Each slope set to zero is an equation, and together they are called the <Term id="equazioni-normali">normal equations</Term>.
 
-With the six days they can be done by hand. We measure the temperature in tens of degrees above the mean, which is 10: it becomes −1.6, −0.6, −0.1, 0.3, 0.7, 1.3. The sum of these numbers is 0, the sum of their squares 5.2. The bikes add up to 108. The bikes multiplied by the column, and added up, make 41.6. There are two equations:
+With the six days they can be done by hand. We measure the temperature in tens of degrees above the mean, which is 10: it becomes −1.6, −0.6, −0.1, 0.3, 0.7, 1.3. The sum of these numbers is 0, the sum of their squares 5.2. The bikes add up to 108. The bikes multiplied by the column, and added up, make 41.6. There are two weights: the intercept and the weight of the temperature.
 
-- 6 × intercept + 0 × slope = 108, so the intercept is 18;
-- 0 × intercept + 5.2 × slope = 41.6, so the slope is 8.
+The residual is bikes − intercept − weight × column. Added up over the six days it makes 108 − 6 × intercept − 0 × weight. It must be zero. For the second weight, the residual is first multiplied by the column. There are two equations:
+
+- 6 × intercept + 0 × weight = 108, so the intercept is 18;
+- 0 × intercept + 5.2 × weight = 41.6, so the weight of the temperature is 8.
 
 At 18 degrees the column is 0.8, and the prediction is 18 + 8 × 0.8 = 24.4.
 
@@ -54,7 +56,7 @@ When the numbers are not so convenient, the unknowns are removed one at a time. 
 Each row is an equation. The first three numbers multiply the weights; the last, after the thick line, is about the bikes. The grey cells are equal to their twin on the other side of the diagonal, so they are worked out only once.
 </Demo>
 
-These are two different jobs. First the rows are read and the sums fill up. Then, on the sums, the equations are solved.
+There are two jobs. First the rows are read and the sums fill up. Then, on the sums, the equations are solved.
 
 <CodePanel demo="equazioni" title="A row goes into the sums" source={model} region="add" />
 
@@ -80,7 +82,7 @@ Let us count multiplications and divisions. Call the rows `n` and the columns `d
 - One step on a <Concept id="mini-batch">mini-batch</Concept> of 32 rows: 2 × 32 × `d`, plus `d`. The number of rows does not appear.
 
 <Demo id="lavoro" title="Rows, columns, work" manual>
-The bars go by powers of ten: each dashed line is a thousand times the one before. The exact number is written on the right. The “Memory” choice will be useful later.
+The bars go by powers of ten: each dashed line is a thousand times the one before. The number, rounded, is written on the right. The “Memory” choice will be useful later.
 </Demo>
 
 <Exercise id="hundred" kind="goal" demo="lavoro" goal="hundred">
@@ -110,55 +112,61 @@ The tables are made up, so that we can draw many of them. Every column has mean 
 
 The columns are of two kinds. “Unrelated”: they have nothing in common. “Similar”: each follows the one before, with <Concept id="correlazione">correlation</Concept> 0.8, like the temperature at 8 o’clock and the one at 9.
 
-There are two finishing lines as well.
+There are two finishing lines.
 
-- “Good”: on new rows the expected squared error is at most 1% more than that of the formula. We can work it out because we made the data. With real data you would estimate it on rows kept aside.
+- “Good”: the mean squared error on a great many new rows is at most 1% more than that of the formula. We can work it out because we made the data. With real data you estimate it on rows kept aside.
 - “Identical”: each weight equals that of the formula, to within a millionth.
 
-The formula has nothing to adjust. The descents do, and all get the same care. For each table and finishing line we tried many <Concept id="tasso-di-apprendimento">learning rates</Concept> on ten draws that are not in the race. We kept the one that does best in the worst of the ten. For the mini-batches we also chose the number of rows and how quickly the rate shrinks.
+What counts is the first time it gets there. The mini-batches move in jolts, and may climb back a little afterwards.
+
+The formula has nothing to adjust. The descents do, and the rule is the same for all. For each table and finishing line we tried many <Concept id="tasso-di-apprendimento">learning rates</Concept> on ten draws that are not in the race. For each rate we looked at its worst draw, and kept the rate whose worst was least bad. For the mini-batches we also chose the number of rows and how quickly the rate shrinks.
 
 <Demo id="gara" title="Formula, descent, mini-batches" manual>
-The time is that of this device, a little at a time so as not to freeze the page. The axis goes by powers of ten. A cross is a descent that has not arrived: after 3 seconds for the one on all the rows, after 10 passes over the table for the one with mini-batches. Below you find the steps, the products and the times.
+The time is that of this device. The axis goes by powers of ten. A cross is a descent that has not arrived: after 3 seconds for the one on all the rows, after reading the table 10 times for the one with mini-batches.
 </Demo>
 
 <Exercise id="four" kind="goal" demo="gara" goal="four">
 Choose “Columns” at the top and run all four combinations of the other two controls. Which is fastest with 500 columns?
 
-  <p slot="explain">On our computer it depends. With unrelated columns the descent wins; at the good finish the mini-batches are level with it. With similar ones the mini-batches win if “Good” is enough, and the formula if you need “Identical”.</p>
+  <p slot="explain">On our computer it depends. With unrelated columns the descent wins; at the good finish the mini-batches are level with it. With similar ones the mini-batches win if “Good” is enough, and the formula if you need “Identical”. There the descent may get a cross: it needs about 1,500 steps, and after 3 seconds we stop it.</p>
 </Exercise>
 
-Times change from one device to another, steps do not. We counted them on 300 draws. In the table the work is measured in passes: a pass is one step on all the rows. There are 2,000 rows, and the number is the <Concept id="mediana">median</Concept>.
+Times change from one device to another, steps do not. We counted them on 300 draws with 2,000 rows, and the number is the <Concept id="mediana">median</Concept>. The work is measured in passes: a pass costs as much as one step of the descent on all the rows. So 26 means: as much as 26 steps of the descent.
+
+The unrelated columns:
 
 | Columns | 20 | 100 | 500 |
 | --- | --- | --- | --- |
 | Formula | 5.8 | 26 | 136 |
-| Unrelated, good: descent | 3 | 4 | 15 |
-| Unrelated, good: mini-batches | 0.6 | 1.6 | 8.6 |
-| Unrelated, identical: descent | 8 | 15 | 55 |
-| Similar, good: descent | 71 | 132 | 290 |
-| Similar, good: mini-batches | 1.2 | 8.3 | 54 |
-| Similar, identical: descent | 479 | 732 | 1,503 |
+| Good: descent | 3 | 4 | 15 |
+| Good: mini-batches | 0.6 | 1.6 | 8.6 |
+| Identical: descent | 8 | 15 | 55 |
 
-The work of the formula depends neither on the kind of columns nor on the finishing line. That of the descents does.
+The descent works less, and the advantage grows with the columns. The exception is the identical finish with 20 columns: 8 passes against 5.8.
 
-- Unrelated columns: the descent works less, and the advantage grows with the columns. The exception is the identical finish with 20 columns: 8 passes against 5.8.
-- Similar columns, identical finish: the formula wins, by a long way.
-- Similar columns, good finish: the descent on all the rows loses, the one with mini-batches works least of all.
+The similar columns:
 
-At the identical finish the mini-batches never arrived, in 10 passes. Take the 20 unrelated columns. With a fixed rate, the chance in the few rows seen at a time keeps them moving: the worst weight stays about 0.5 away. The same steps on all the rows arrive. To calm them the rate shrinks, and the distance falls to 0.003. But the steps, ever shorter, do not finish the way: even on all the rows 0.002 would be left.
+| Columns | 20 | 100 | 500 |
+| --- | --- | --- | --- |
+| Formula | 5.8 | 26 | 136 |
+| Good: descent | 71 | 132 | 290 |
+| Good: mini-batches | 1.2 | 8.3 | 54 |
+| Identical: descent | 479 | 732 | 1,503 |
 
-And if the rows grow? With 20 unrelated columns and the good finish, the mini-batches need 832 rows out of 1,000, and 1,944 out of 100,000. The table is a hundred times longer, and they read little more than twice as much of it.
+The descent costs much more. At the identical finish the formula wins. At the good one the mini-batches win, because the first arrival counts. To get there and not climb back, even with a rate chosen for that, takes about 8 passes with 20 columns: the formula would win. With 100 it takes 25: almost level.
 
-Besides, the identical finish asks for more than the data know. With 2,000 rows and 20 unrelated columns, the weights of the formula are on average 0.018 away from the true ones, with which we made the answers. The sixth decimal describes this draw, not the world.
+At the identical finish the mini-batches never arrived, in 100 draws, reading the table 10 times. Each group of a few rows has its own random errors, and pulls the weights a little another way. With 20 unrelated columns, if the rate stays fixed the worst weight is still about 0.5 away. If it shrinks, 0.003. With ten times the steps, under 0.001.
 
-From one draw to another the passes of the descent change little: with 100 similar columns and the identical finish they go from 660 to 780. But there is a risk. With 500 similar columns, 23 times out of 300 the rate chosen on the other draws was too large, and the descent ran away. The formula has no rate to get wrong.
+And if the rows grow? With 20 unrelated columns and the good finish, the mini-batches need 832 rows out of 1,000, and 1,944 out of 100,000. The table is a hundred times longer, what they read little more than twice.
+
+From one draw to another the passes of the descent change little: with 100 similar columns and the identical finish they go from 660 to 780. But with 500 similar columns, about one time in ten, the rate chosen on the other draws was too large, and the descent ran away. The formula has no rate to get wrong.
 
 <Exercise
   id="winner" kind="choice"
   options={[
-    { id: "formula", text: "The formula is faster than the descent", why: "It is on those data and with that finishing line. With unrelated columns, or if you settle for less, the result can turn round." },
+    { id: "formula", text: "The formula is faster than the descent", why: "It is on those data and with that finishing line. With unrelated columns, or if you settle for less, the result can be reversed." },
     { id: "ask", text: "Before believing it, ask how many columns, how similar they are and where the descent stopped", right: true },
-    { id: "luck", text: "A single draw says nothing: with others the result turns round", why: "More draws are a good idea, but here the steps change little from one to the next. What changes the winner is the columns and the finishing line." },
+    { id: "descent", text: "The descent is a method not to use any more", why: "It lost in that case. With other columns, or stopping sooner, it can win. And if the answer is not a sum of columns, there is no formula." },
   ]}
 >
 An article shows a chart: with 500 columns the formula finishes before the descent. What do you make of it?
@@ -170,15 +178,15 @@ An article shows a chart: with 500 columns the formula finishes before the desce
 
 Why do similar columns slow the descent down? If two columns say almost the same thing, you can move weight from one to the other and the error hardly changes. The valley becomes narrow and long. The steps have to be short so as not to jump from one side to the other, and the way along the bottom is long.
 
-The <Term id="numero-di-condizionamento">condition number</Term> says how narrow it is. The weights are a list of numbers, so an <Concept id="vettore">arrow</Concept>. Take all the arrows of length 1, and for each see how long the list of the predictions it gives is. The condition number is the greatest length divided by the smallest. If it is 1 the valley is round.
+Take two columns that differ by about 0.01. If you raise both weights by 1, the predictions change a lot. If you raise one and lower the other, hardly at all: about 200 times less. That 200 is the <Term id="numero-di-condizionamento">condition number</Term>: the greatest change divided by the smallest, for the same movement. If it is 1 the valley is round.
 
-The formula too has trouble with nearly equal columns, but of another kind. The computer keeps about 16 digits for each number, as you saw with <Concept id="virgola-mobile">floating point</Concept>. Taking one equation away from another subtracts two nearly equal numbers, and the good digits go.
+The formula too has trouble with nearly equal columns, but of another kind. The sums hold squares, and the computer keeps about 16 digits of them, as you saw with <Concept id="virgola-mobile">floating point</Concept>. If two columns are nearly equal, what tells them apart is in the last digits, and rounding wipes it out. When one equation is taken from another the equal part goes, and little but the error is left.
 
 <Demo id="cifre" title="Two columns that look alike" manual>
 Column 2 is column 1 plus a random difference, of the size you choose. The answers are made with known weights and no errors, so we know how many digits are right. “× 1000” writes column 2 in a unit a thousand times smaller. The descent uses the best rate for that valley. Its steps are worked out, not taken: they can be billions. Each number is the median of 101 draws of 20 rows.
 </Demo>
 
-Here are the numbers with column 2 as it is. “Cond.” is the condition number. Then come the right digits from the sums and with right angles, and the steps the descent needs for three digits.
+Here are the numbers. “Cond.” is the condition number. Then come the right digits from the sums and with right angles, and the steps the descent needs for three digits.
 
 | Difference | Cond. | Sums | Right angles | Steps |
 | --- | --- | --- | --- | --- |
@@ -187,9 +195,9 @@ Here are the numbers with column 2 as it is. “Cond.” is the condition number
 | 0.01 | 200 | 11 | 14 | 142,000 |
 | 0.0001 | 20,000 | 7 | 12 | 1.4 billion |
 
-When the condition number becomes ten times as large, the formula loses two digits and the steps become a hundred times as many. It is the squares that count. With difference 0.0001, one of the sums held 18.8, and after the subtraction 0.00000019 is left: eight digits have gone before any division.
+When the condition number becomes ten times as large, the formula loses two digits and the steps become a hundred times as many. It is the squares that count. With difference 0.0001 one of the sums is 18.8, and what tells the two columns apart is 0.00000019. It starts eight digits further on: of the 16 it is left with about 8.
 
-The remedy is not to make the sums of squares. You work on the columns: from the second you take away the part that is already in the first. What is left makes a right angle with the first, that is, their <Concept id="prodotto-scalare">dot product</Concept> is zero. The equations are solved afterwards, and the loss is about half. The work on the rows doubles. This way is called QR. Libraries also use a third one, the SVD, which in our trials keeps just as many digits.
+The remedy is not to make the sums of squares. In the columns the difference starts only four digits further on, and is still almost whole. So you work on the columns: from the second you take away the part that is already in the first. What is left makes a right angle with the first, that is, their <Concept id="prodotto-scalare">dot product</Concept> is zero. The equations are solved afterwards, and the loss is about half. The work on the rows doubles. This way is called QR. Another, the SVD, keeps just as many digits in our trials.
 
 <Deepen title="Columns at right angles, in the code">
 
@@ -197,9 +205,7 @@ The remedy is not to make the sums of squares. You work on the columns: from the
 
 <CodePanel demo="cifre" title="Columns at right angles" source={model} region="angles" />
 
-`goBack` is the same function as before: the equations that are left are already a staircase. The recipe is called modified Gram-Schmidt. That it stands up well to rounding was shown by [Åke Björck](https://doi.org/10.1017/S0962492904000169) in 1967.
-
-And if the answers contain errors, as in real data? The digits of the formula stay the same. The right angles lose more of them, but in our trials one at most.
+`goBack` is the same function as before: the equations that are left are already a staircase. The recipe is called modified Gram-Schmidt. In 1967 [Åke Björck](https://doi.org/10.1017/S0962492904000169) showed that it stands up well to rounding.
 
 </Deepen>
 
@@ -209,12 +215,12 @@ Find a valley where the descent takes millions of steps and the formula keeps at
   <p slot="explain">Difference 1 and column 2 “× 1000”. The condition number is about 2,000, and the steps are 14 million. The formula does not mind: the valley is narrow only because of the unit of measurement, not because the columns are alike.</p>
 </Exercise>
 
-This defect can be removed for free, with a <Concept id="scala-comune">common scale</Concept>. In the 352 days in Seoul, with degrees and sun as they are, the condition number is 46. To get three right digits in every weight the descent takes 7,339 steps. If the two columns are brought to mean 0 and standard deviation 1, the condition number is 1.9 and the steps are 12. With columns that really are alike, though, a common scale is not enough.
+This defect can be removed for free, with a <Concept id="scala-comune">common scale</Concept>. In the 352 days in Seoul, with degrees and sun as they are, the condition number is 46. To get three right digits in every weight the descent takes 7,339 steps, with a rate of 0.002. If the two columns are brought to mean 0 and standard deviation 1, the condition number is 1.9 and the steps are 12, with a rate of 0.5. With columns that really are alike, though, a common scale is not enough.
 
 <Exercise id="digits" kind="number" answer={6}>
 A table, already on a common scale, has condition number 100,000, that is, 1 followed by 5 zeros. You start with 16 digits. About how many are left to the weights worked out from the sums?
 
-  <p slot="explain">The sums lose two digits for each zero: 16 − 2 × 5 = 6. With right angles one is lost for each zero, and about 11 are left. It is an estimate: a few tenths more or less depend on the data.</p>
+  <p slot="explain">The sums lose two digits for each zero: 16 − 2 × 5 = 6. With right angles one is lost for each zero, and about 11 are left.</p>
 </Exercise>
 
 ## When the data do not fit in memory
@@ -230,33 +236,25 @@ The right angles, as we have written them here, need all the rows together inste
 <Exercise id="stream" kind="goal" demo="lavoro" goal="stream">
 Find a table that does not fit in 16 GB, but whose sums take less than 1 MB.
 
-  <p slot="explain">For example 100 million rows and 100 columns: the table is 80 GB, the sums 41 kB. If all you want is a line you do not need more computers: reading all the rows once is enough.</p>
+  <p slot="explain">For example 100 million rows and 100 columns: the table is 80 GB, the sums 41 kB.</p>
 </Exercise>
 
-The sums are no good if the data change over time. They mix old and new rows with the same weight. A descent that keeps taking steps forgets the past a little at a time, and follows the change.
+The sums as they are do not follow data that change: old and new rows count the same. (They can be shrunk a little at each new row.) A descent follows the change, if its rate does not keep shrinking.
 
 ## When there is no formula
 
 So far the answer was a sum of columns times their weights, and the error was a square. In that case the slope is a sum of weights, and setting it to zero gives equations that are solved by taking away.
 
-It takes little to lose this luck. In <LessonTitle id="regressione-logistica" /> the sum goes through the <Concept id="sigmoide">sigmoid</Concept>. The slopes set to zero are still equations, but the weights are inside a curve: taking one equation from another no longer isolates them. In a neural network there are many curves, one inside another. There, steps are what is left.
+This luck runs out quickly. In <LessonTitle id="regressione-logistica" /> the sum goes through the <Concept id="sigmoide">sigmoid</Concept>. The slopes set to zero are still equations, but the weights are inside a curve: taking one equation from another no longer isolates them. In a neural network there are many curves, one inside another. There, steps are what is left.
 
-So the descent is not the poor version of the formula. It is the method that goes on working when you change the question.
+So the descent is not a poor man’s version of the formula. It is the method that goes on working when you change the question.
 
 ## Which one to choose
-
-| If | Start from |
-| --- | --- |
-| A line, up to a few hundred columns, data in memory | The formula, as libraries do it: QR or SVD |
-| A great many rows, few columns | The sums, a piece at a time, after a common scale |
-| Thousands of columns or more, and a good error is enough | A descent, better if it remembers its way |
-| Rows that keep arriving, and change | Mini-batches |
-| It is not a line | Steps |
 
 <Exercise
   id="which" kind="choice"
   options={[
-    { id: "qr", text: "Right angles: the way that loses fewest digits", why: "It needs the whole table in memory, and work that grows with the square of the columns." },
+    { id: "qr", text: "Right angles: the way that loses fewest digits", why: "Here too, after the right angles, there are 20 billion numbers to keep. And losing few digits is no use, if a good prediction is enough." },
     { id: "sums", text: "The sums: the rows are read only once", why: "The rows are not the problem. The sums between 200,000 columns are 20 billion numbers: 160 GB." },
     { id: "batch", text: "Mini-batches, checking the error on rows kept aside", right: true },
   ]}
@@ -266,9 +264,19 @@ You have to predict how many seconds a person will stay on a page. There are 200
   <p slot="explain">In memory you only need the weights, the slopes and a few rows at a time. The words that are missing are zeros, and a library skips them. And here nobody needs the last digit of the weights.</p>
 </Exercise>
 
+Below is advice: it puts together the counts of this lesson and what libraries do. Our races stop at 500 columns.
+
+| If | Start from |
+| --- | --- |
+| A line, up to a few hundred columns, data in memory | The formula, as libraries do it: QR or SVD |
+| A great many rows, few columns | The sums, a piece at a time, after taking its mean away from each column (finding it takes one more reading) |
+| Thousands of columns or more, and a good error is enough | A descent, better if it remembers its way |
+| Rows that keep arriving, and change | Mini-batches, with a fixed rate |
+| It is not a line | Steps |
+
 ## Costs and limits
 
-The lists are about the comparison. The counts are for 2,000 rows and 500 columns.
+The counts are for 2,000 rows and 500 columns.
 
 <Sheet>
 
@@ -283,19 +291,18 @@ The lists are about the comparison. The counts are for 2,000 rows and 500 column
 
 - Steps and products can be counted, and they are the same on every computer.
 - The tables are drawn at random: the true weights are known, and you see what changes from one draw to another.
-- Two finishing lines show that “faster” on its own means nothing.
 
 </Fragment>
 <Fragment slot="against">
 
 - The times are those of our own short programs, on a single processor. A library does the sums much faster: the products are the same, the time is not.
-- Two kinds of columns are few. In real data likenesses come in every shape.
+- Two kinds of columns are few. In real data similarities come in every shape.
 - The rate of the descents is chosen on tables of the same kind. In real life you have to look for it, and that work is not counted here.
 
 </Fragment>
 <Fragment slot="fails">
 
-- There are more columns than rows: the equations have infinitely many solutions, and the sums lead to dividing by zero, or nearly. Use the SVD, or <Concept id="regolarizzazione">regularization</Concept>.
+- There are more columns than rows: the equations have infinitely many solutions, and the sums lead to dividing by zero, or nearly. Use the SVD, or put a price on the weights, as in <LessonTitle id="ridge-e-lasso" />.
 - One column is a copy of another: it is the same problem. Remove it.
 - The columns have very different units: the descent seems to have stopped, but it is only going slowly. Bring everything to a common scale.
 - You stop the descent as soon as the error changes little: in a narrow valley it can still be far away. Try many more steps too, and see whether the weights move.
@@ -309,7 +316,7 @@ The lists are about the comparison. The counts are for 2,000 rows and 500 column
 
 <Library name="Numerical methods for solving linear least squares problems" url="https://doi.org/10.1007/BF01436075" kind="founding" task="Least squares without going through the sums. Gene Golub, 1965.">
 
-In [a short version](https://www.dml.cz/handle/10338.dmlcz/102951) of the same year he explains that the normal equations are strongly affected by rounding. He puts the columns at right angles with the transformations of Alston Householder, from 1958. Our code uses another, shorter recipe that leads to the same place.
+In [a short version](https://www.dml.cz/handle/10338.dmlcz/102951) of the same year he explains that the normal equations are strongly affected by rounding. He puts the columns at right angles with the transformations of Alston Householder, from 1958.
 
 </Library>
 
@@ -321,13 +328,13 @@ If the limit is time and not data, reaching the bottom with great accuracy is wa
 
 <Library name="NumPy, linalg.lstsq" url="https://numpy.org/doc/stable/reference/generated/numpy.linalg.lstsq.html" kind="today" status="active" version="2.5.5" task="The least-squares solution, from a table and the answers.">
 
-If there are many solutions it gives the one with the smallest weights. It also returns the numbers from which the condition number is worked out.
+If there are many solutions it gives the one with the smallest weights.
 
 </Library>
 
 <Library name="scikit-learn, LinearRegression and SGDRegressor" url="https://scikit-learn.org/stable/modules/linear_model.html" kind="today" status="active" version="1.10.0" task="The formula and the descent, with the same commands.">
 
-`LinearRegression` on a full table uses the SVD: the manual gives a cost that grows with the square of the columns. On a table made almost only of zeros it switches to a method in steps. [`SGDRegressor`](https://scikit-learn.org/stable/modules/sgd.html) looks at one row at a time. The manual recommends it above 10,000 rows, and warns that the columns must be scaled.
+`LinearRegression` on a full table uses the SVD: if there are more rows than columns, says the manual, the cost grows with the square of the columns. [`SGDRegressor`](https://scikit-learn.org/stable/modules/sgd.html) looks at one row at a time. The manual recommends it above 10,000 rows, and warns that the columns must be scaled.
 
 </Library>
 
@@ -362,18 +369,18 @@ for piece in range(1, 101):                     # a thousand rows at a time, the
 # 100 pieces, worst weight off by 0.035
 ```
 
-The code does not run on this page. We ran it on 26 December 2026 with NumPy 2.5.5, scikit-learn 1.10.0 and Python 3.13. The sums give 2.76 and 2.24, which are wrong, and may come out different on another computer. `lstsq` finds the right ones. `LinearRegression` answers 2.5 and 2.5: it takes the two columns for one and splits the weight in half. Yet its predictions are off by less than a millionth. The weights, however, no longer tell how the answers are made.
+The code does not run on this page. We ran it on 26 December 2026 with NumPy 2.5.5, scikit-learn 1.10.0 and Python 3.13. The sums give 2.76 and 2.24, wrong, and perhaps different on another computer. `lstsq` finds the right ones. `LinearRegression` answers 2.5 and 2.5: it takes the two columns for one and splits the weight in half. By default it ignores directions weaker than a millionth of the strongest (`tol`). With `tol=1e-9` it gives 2 and 3. Either way the predictions are off by less than a millionth.
 
-Libraries move the border. With 2,000 rows and 500 columns our formula, in JavaScript, takes about 200 thousandths of a second. NumPy, on a single processor, does the same sums and equations in 14, `lstsq` in 70, and one pass of the descent in 0.4. So there the formula costs about as much as 35 passes, not 136. These are measurements from our computer, a laptop that was also doing other things. Products tell how the work grows. Seconds have to be measured.
+In the second trial, after 100,000 rows the worst weight is 0.035 away from the true one, and only a thousand rows at a time were in memory.
+
+Libraries move the border. With 2,000 rows and 500 columns our formula, in JavaScript, takes about 200 thousandths of a second. NumPy, on a single processor, does the same sums and equations in about 15, and `lstsq` in about 70. So there the formula costs far less than 136 passes: in our trials, on a single processor, between 35 and 50. We measured on our computer, a laptop that was also doing other things. Products tell how the work grows. Seconds have to be measured.
 
 </InPractice>
 
 ## Where it comes from, where it leads
 
-<LessonTitle id="regressione-lineare" /> had one column and a short formula. <LessonTitle id="discesa-del-gradiente" /> gave us the steps. Here you have seen that the choice depends on the columns, on how alike they are and on how far you need to go. To see why these counts go by powers of ten there is <LessonTitle id="quanto-costa-un-algoritmo" />.
+You have seen that the choice depends on the columns, on how alike they are and on how far you need to go. To see why these counts go by powers of ten there is <LessonTitle id="quanto-costa-un-algoritmo" />.
 
 ### How the method evolves
 
-Our descent forgets at each step the ones before. Conjugate gradients, [by Magnus Hestenes and Eduard Stiefel](https://nvlpubs.nist.gov/nistpubs/jres/049/jresv49n6p409_A1b.pdf), 1952, choose each direction taking the earlier ones into account, and have no rate to adjust. One of their steps costs little more than one of ours. With the similar columns of the race they get to the identical finish in 19, 49 and 106 steps, instead of 479, 732 and 1,503. With 500 columns they work less than the formula too. One more rule has changed the ranking: the race compares these programs, not the ideas.
-
-If you change the question, the steps remain: that is what <LessonTitle id="regressione-logistica" /> does.
+Our descent forgets at each step the ones before. Conjugate gradients, [by Magnus Hestenes and Eduard Stiefel](https://nvlpubs.nist.gov/nistpubs/jres/049/jresv49n6p409_A1b.pdf), 1952, choose each direction taking the earlier ones into account, and have no rate to adjust. One of their steps costs little more than one of ours. With the similar columns of the race they get to the identical finish in 19, 49 and 106 steps, instead of 479, 732 and 1,503 (the median of 100 draws). With 500 columns they work less than the formula too. One more rule has changed the ranking: the race compares these programs, not the ideas.

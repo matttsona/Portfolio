@@ -23,8 +23,8 @@ terms:
       it: Numero di condizionamento
       en: Condition number
     definition:
-      it: "Di quante volte una tabella allunga di più nella direzione in cui allunga di più che in quella in cui allunga di meno. Alto vuol dire colonne quasi uguali, o su scale molto diverse."
-      en: "How many times more a table stretches in the direction it stretches most than in the one it stretches least. High means columns that are nearly the same, or on very different scales."
+      it: "Il cambiamento più grande delle previsioni diviso per il più piccolo, a parità di spostamento dei pesi. Alto vuol dire colonne quasi uguali, o su scale molto diverse."
+      en: "The greatest change in the predictions divided by the smallest, for the same movement of the weights. High means columns that are nearly the same, or on very different scales."
 needs:
   - regressione-lineare
   - discesa-del-gradiente
