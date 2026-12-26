@@ -51,7 +51,7 @@ At 18 degrees the column is 0.8, and the prediction is 18 + 8 × 0.8 = 24.4.
 When the numbers are not so convenient, the unknowns are removed one at a time. Here are 352 real days in Seoul, with two measurements: the mean temperature and the sun. Three weights, three equations.
 
 <Demo id="equazioni" title="The formula at work">
-Each row is an equation. The first three numbers multiply the weights; the last, after the thick line, is about the bikes. The grey cells are equal to their twin on the other side of the diagonal, so they are worked out only once. Go forward one step at a time.
+Each row is an equation. The first three numbers multiply the weights; the last, after the thick line, is about the bikes. The grey cells are equal to their twin on the other side of the diagonal, so they are worked out only once.
 </Demo>
 
 These are two different jobs. First the rows are read and the sums fill up. Then, on the sums, the equations are solved.
@@ -145,7 +145,7 @@ The work of the formula depends neither on the kind of columns nor on the finish
 - Similar columns, identical finish: the formula wins, by a long way.
 - Similar columns, good finish: the descent on all the rows loses, the one with mini-batches works least of all.
 
-At the identical finish the mini-batches never arrived, in 10 passes. With 20 unrelated columns the descent on all the rows needs only 8. A mini-batch sees few rows at a time, and the chance in those rows keeps it moving around the bottom.
+At the identical finish the mini-batches never arrived, in 10 passes. Take the 20 unrelated columns. With a fixed rate, the chance in the few rows seen at a time keeps them moving: the worst weight stays about 0.5 away. The same steps on all the rows arrive. To calm them the rate shrinks, and the distance falls to 0.003. But the steps, ever shorter, do not finish the way: even on all the rows 0.002 would be left.
 
 And if the rows grow? With 20 unrelated columns and the good finish, the mini-batches need 832 rows out of 1,000, and 1,944 out of 100,000. The table is a hundred times longer, and they read little more than twice as much of it.
 
@@ -170,7 +170,7 @@ An article shows a chart: with 500 columns the formula finishes before the desce
 
 Why do similar columns slow the descent down? If two columns say almost the same thing, you can move weight from one to the other and the error hardly changes. The valley becomes narrow and long. The steps have to be short so as not to jump from one side to the other, and the way along the bottom is long.
 
-How narrow it is, is told by the <Term id="numero-di-condizionamento">condition number</Term>. The weights are a list of numbers, so an <Concept id="vettore">arrow</Concept>. Take all the arrows of length 1, and for each see how long the list of the predictions it gives is. The condition number is the greatest length divided by the smallest. If it is 1 the valley is round.
+The <Term id="numero-di-condizionamento">condition number</Term> says how narrow it is. The weights are a list of numbers, so an <Concept id="vettore">arrow</Concept>. Take all the arrows of length 1, and for each see how long the list of the predictions it gives is. The condition number is the greatest length divided by the smallest. If it is 1 the valley is round.
 
 The formula too has trouble with nearly equal columns, but of another kind. The computer keeps about 16 digits for each number, as you saw with <Concept id="virgola-mobile">floating point</Concept>. Taking one equation away from another subtracts two nearly equal numbers, and the good digits go.
 
@@ -223,7 +223,7 @@ Go back to the demo “Rows, columns, work” and choose “Memory”. One numbe
 
 A descent keeps the weights, the slopes and the rows of the moment. That is why it can read the table from the disk a piece at a time, and can learn from rows that arrive while it works.
 
-It is less well known that the formula can do so too. The sums do not grow with the rows: it is enough to add each row and then throw it away. What stops it is the columns. With 100,000 columns the sums are 5 billion numbers, 40 GB.
+The formula can do so too. The sums do not grow with the rows: it is enough to add each row and then throw it away. What stops it is the columns. With 100,000 columns the sums are 5 billion numbers, 40 GB.
 
 The right angles, as we have written them here, need all the rows together instead.
 
@@ -233,7 +233,7 @@ Find a table that does not fit in 16 GB, but whose sums take less than 1 MB.
   <p slot="explain">For example 100 million rows and 100 columns: the table is 80 GB, the sums 41 kB. If all you want is a line you do not need more computers: reading all the rows once is enough.</p>
 </Exercise>
 
-There is one case in which the sums are no good: the data change over time. They mix old and new rows with the same weight. A descent that keeps taking steps forgets the past a little at a time, and follows the change.
+The sums are no good if the data change over time. They mix old and new rows with the same weight. A descent that keeps taking steps forgets the past a little at a time, and follows the change.
 
 ## When there is no formula
 
@@ -362,7 +362,7 @@ for piece in range(1, 101):                     # a thousand rows at a time, the
 # 100 pieces, worst weight off by 0.035
 ```
 
-The code does not run on this page. We ran it on 26 December 2026 with NumPy 2.5.5, scikit-learn 1.10.0 and Python 3.13. The sums give 2.76 and 2.24, which are wrong, and may come out different on another computer. `lstsq` finds the right ones. `LinearRegression` answers 2.5 and 2.5: it takes the two columns for one and splits the weight in half. It is not a mistake. Its predictions are off by less than a millionth. The weights, however, no longer tell how the answers are made.
+The code does not run on this page. We ran it on 26 December 2026 with NumPy 2.5.5, scikit-learn 1.10.0 and Python 3.13. The sums give 2.76 and 2.24, which are wrong, and may come out different on another computer. `lstsq` finds the right ones. `LinearRegression` answers 2.5 and 2.5: it takes the two columns for one and splits the weight in half. Yet its predictions are off by less than a millionth. The weights, however, no longer tell how the answers are made.
 
 Libraries move the border. With 2,000 rows and 500 columns our formula, in JavaScript, takes about 200 thousandths of a second. NumPy, on a single processor, does the same sums and equations in 14, `lstsq` in 70, and one pass of the descent in 0.4. So there the formula costs about as much as 35 passes, not 136. These are measurements from our computer, a laptop that was also doing other things. Products tell how the work grows. Seconds have to be measured.
 

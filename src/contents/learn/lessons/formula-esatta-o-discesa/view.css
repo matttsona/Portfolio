@@ -170,19 +170,25 @@
     gap: 0.25rem;
     margin-block: 0.25rem 0.5rem;
   }
-  .demo[data-demo] .stage[data-demo-stage] .knobs :is(.demo-choice, .demo-slider) {
+  .demo[data-demo] .stage[data-demo-stage] .knobs .demo-choice {
+    position: relative;
+    margin: 0;
+    padding-left: 6rem;
+  }
+  .demo[data-demo] .stage[data-demo-stage] .knobs .demo-slider {
     display: grid;
-    grid-template-columns: 5.5rem minmax(0, 1fr);
+    grid-template-columns: 5.5rem minmax(0, 1fr) auto;
     align-items: center;
     gap: 0 0.5rem;
     margin: 0;
-  }
-  .demo[data-demo] .stage[data-demo-stage] .knobs .demo-slider {
-    grid-template-columns: 5.5rem minmax(0, 1fr) auto;
     min-height: 44px;
   }
+  /* Out of the flow: WebKit keeps a legend on a line of its own, whatever the grid. */
   .demo[data-demo] .stage[data-demo-stage] .knobs legend {
-    float: left;
+    position: absolute;
+    inset: 0 auto 0 0;
+    display: flex;
+    align-items: center;
     margin: 0;
   }
   .demo[data-demo] .stage[data-demo-stage] .knobs .demo-choice > div {
@@ -214,7 +220,7 @@
     padding: 0 0.125rem;
   }
   .demo[data-demo] .stage[data-demo-stage] .knobs .demo-choice {
-    grid-template-columns: 4.5rem minmax(0, 1fr);
+    padding-left: 5rem;
   }
   .demo[data-demo] .stage[data-demo-stage] .knobs .demo-slider {
     grid-template-columns: 4.5rem minmax(0, 1fr) auto;

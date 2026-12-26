@@ -244,6 +244,27 @@ test("the race: the table of the texts, in passes, and what is said of it", () =
     ["8 passes against 5.8", "832 rows out of 1,000, and 1,944 out of 100,000", "on average 0.018 away from the true ones", "they go from 660 to 780", "23 times out of 300", "in 19, 49 and 106 steps, instead of 479, 732 and 1,503"]);
 });
 
+test("why the small batches do not arrive: the few rows, and the rate that shrinks", () => {
+  const { size, rate, patience } = settingsOf("loose", [2000, 20], "exact").batches as Required<ReturnType<typeof settingsOf>["batches"]>, steps = (10 * 2000) / size, left: Record<string, number[]> = {};
+  for (let seed = 1; seed <= 51; seed++) {
+    const table = draw("loose", 2000, 20, seed), best = byFormula(table.rows, table.y), sums = emptySums(20);
+    table.rows.forEach((row, i) => addRow(sums, row, table.y[i]));
+    for (const [name, slow] of [["fixed", Infinity], ["shrinking", patience]] as const) {
+      const far = (weights: readonly number[]) => Math.max(...weights.map((weight, j) => Math.abs(weight - best[j])));
+      let t = 0, few: number[] = [];
+      for (few of descending(table, { size, rate, patience: slow })) if (++t === steps) break;
+      (left[`${name}, few rows`] ??= []).push(far(few));
+      // The same steps on all the rows, done on the sums.
+      let all = best.map(() => 0);
+      for (let t = 0; t < steps; t++) all = all.map((weight, j) => weight - ((2 * rate) / (1 + t / slow) / 2000) * (sum(all.map((other, k) => other * sums.pairs[Math.min(j, k)][Math.max(j, k)])) - sums.answers[j]));
+      (left[`${name}, all rows`] ??= []).push(far(all));
+    }
+  }
+  assert.ok(Math.max(...left["fixed, all rows"]) < 1e-6);
+  assert.deepEqual([left["fixed, few rows"], left["shrinking, few rows"], left["shrinking, all rows"]].map((all) => middle(all).toPrecision(1)), ["0.5", "0.003", "0.002"]);
+  said(["il peso peggiore resta a circa 0,5", "la distanza scende a 0,003", "anche su tutte le righe resterebbe 0,002"], ["the worst weight stays about 0.5 away", "the distance falls to 0.003", "even on all the rows 0.002 would be left"]);
+});
+
 test("a race run to its end gives nine runs, with their own work", () => {
   let time = 0;
   const runs: Run[] = [];

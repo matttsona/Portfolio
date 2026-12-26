@@ -53,7 +53,7 @@ export default defineDemo({
     const { store, t, locale, signal } = context, canvas = createCanvas();
     const here = () => store.get().runs.filter(({ race }) => race === nameOf(store.get()));
     const plot = createPlot(canvas, {
-      x: { min: -0.45, max: 2.45, step: 0 }, y: { min: LOW, max: HIGH, step: 0 }, height: () => tall(context, 330, 200, 300), padding: { left: 56, right: 4, top: 30, bottom: 26 },
+      x: { min: -0.45, max: 2.45, step: 0 }, y: { min: LOW, max: HIGH, step: 0 }, height: () => tall(context, 400, 170, 270), padding: { left: 56, right: 4, top: 30, bottom: 26 },
       paint(plot) {
         plot.axes();
         for (let power = LOW; power <= HIGH; power++) {
@@ -63,11 +63,13 @@ export default defineDemo({
         const { grows } = store.get(), isRows = grows === "rows";
         plot.text(t(isRows ? "across" : "over"), { x: -0.48, y: LOW }, { align: "right", dy: 20 });
         SIZES[grows as Race["grows"]].forEach(([n, d], size) => plot.text(big(isRows ? n : d, locale), { x: size, y: LOW }, { dy: 20 }));
-        const runs = here();
-        WAYS.forEach((way, i) => {
-          const x = -0.3 + i * 0.98;
-          plot.points([{ x, y: HIGH + 0.62 }], { shape: SHAPES[way], size: 10 });
-          plot.text(t(way), { x: x + 0.08, y: HIGH + 0.62 }, { align: "left", dy: 4 });
+        const runs = here(), px = 2.9 / (canvas.clientWidth - 60), gap = Math.max(5, Math.min(32, (canvas.clientWidth - 220) / 3));
+        // The names, one after the other from the left edge: 6.2 px a letter.
+        let at = -0.45 - 48 * px;
+        WAYS.forEach((way) => {
+          plot.points([{ x: at, y: HIGH + 0.62 }], { shape: SHAPES[way], size: 10 });
+          plot.text(t(way), { x: at + 8 * px, y: HIGH + 0.62 }, { align: "left", dy: 4 });
+          at += (18 + 6.2 * t(way).length + gap) * px;
           const all = [0, 1, 2].flatMap((size) => {
             const now = summary(runs, size, way);
             return now ? [{ x: size, y: placeOn(now.ms), arrived: now.arrived }] : [];

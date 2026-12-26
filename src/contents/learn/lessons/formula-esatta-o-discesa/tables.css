@@ -11,7 +11,7 @@
 }
 @media (max-width: 374.98px) {
   html:has([data-demo^="formula-esatta-o-discesa/"]) .chapter .body table:not(.sheet *, .demo *) {
-    font-size: 0.8125rem;
+    font-size: 0.75rem;
   }
   html:has([data-demo^="formula-esatta-o-discesa/"]) .chapter .body :is(th, td):not(.sheet *, .demo *) {
     padding: 0.25rem 0.1875rem;
