@@ -181,6 +181,10 @@ test("both languages, nothing cut at 320 px, and no accessibility faults", async
     const tables = page.locator(`.body[data-locale="${lang}"] table:not(.sheet *, .demo *)`);
     await expect(tables).toHaveCount(3);
     expect(await tables.evaluateAll((all) => all.map((table) => Math.max(0, table.scrollWidth - table.clientWidth, Math.ceil(table.getBoundingClientRect().right) - innerWidth))), lang).toEqual([0, 0, 0]);
+    // The formulas: whole too, without scrolling.
+    const formulas = page.locator(`.body[data-locale="${lang}"] math[display="block"]`);
+    await expect(formulas).toHaveCount(2);
+    expect(await formulas.evaluateAll((all) => all.map((math) => Math.max(0, ...[...math.querySelectorAll("*")].map((part) => Math.ceil(part.getBoundingClientRect().right))) <= innerWidth - 16)), lang).toEqual([true, true]);
     await page.evaluate(() => scrollTo(0, 0));
     const { violations } = await new AxeBuilder({ page }).include(`.body[data-locale="${lang}"]`).analyze();
     expect(violations.map(({ id, nodes }) => `${id}: ${nodes[0].html}`), lang).toEqual([]);
