@@ -52,6 +52,9 @@ intro:
         ridge-e-lasso:
           it: "Molte colonne e un prezzo sui pesi: la retta impara meno dal caso, e può lasciarne fuori alcune."
           en: "Many columns and a price on the weights: the line learns less from chance, and can leave some of them out."
+        formula-esatta-o-discesa:
+          it: "Non è un metodo nuovo: sono i primi due, la formula e i passi, messi alla prova sugli stessi dati."
+          en: "It is not a new method: it is the first two, the formula and the steps, tried on the same data."
     - title: { it: "Quanto o quale, una domanda alla volta", en: "How much or which, one question at a time" }
       text:
         it: "Gli alberi fanno domande in fila, come in un indovinello. Possono rispondere con un numero o con una scelta."
@@ -125,6 +128,7 @@ lessons:
   - regressione-lineare
   - discesa-del-gradiente
   - ridge-e-lasso
+  - formula-esatta-o-discesa
   - albero-decisionale
   - foresta-casuale
   - gradient-boosting
