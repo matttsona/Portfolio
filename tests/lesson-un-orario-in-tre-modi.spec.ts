@@ -1,4 +1,4 @@
-import { test, expect, type Locator, type Page } from "@playwright/test";
+import { test, expect, type ElementHandle, type Locator, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
 // The lesson "Lo stesso orario in tre modi": what the reader does in it. Its numbers: tests/unit/lesson-un-orario-in-tre-modi.test.ts.
@@ -24,6 +24,18 @@ const say = (demo: Locator) => demo.locator("[data-demo-say]");
 const step = (demo: Locator, name: string) => demo.locator(`[data-step="${name}"]`);
 const pick = (demo: Locator, text: string) => demo.locator(".demo-choice label", { hasText: new RegExp(`^${text}$`) }).click();
 const press = (demo: Locator, name: string) => demo.getByRole("button", { name, exact: true }).click();
+/** Clicks what starts a search, and stops it at once, inside the page: from out here it could be over before the second click. */
+const startAndStop = async (demo: Locator, start: Locator) => demo.evaluate((el, start) => new Promise<void>((done) => {
+  const stop = [...el.querySelectorAll("button")].find(({ textContent }) => textContent === "Ferma")!;
+  const seen = new MutationObserver(() => {
+    if (stop.getAttribute("aria-disabled") === "true") return;
+    seen.disconnect();
+    stop.click();
+    done();
+  });
+  seen.observe(stop, { attributeFilter: ["aria-disabled"] });
+  start.click();
+}), (await start.elementHandle()) as ElementHandle<HTMLElement>);
 const exercise = (page: Page, id: string) => page.locator(`.body[data-locale="it"] [data-exercise="${id}"]`);
 async function ready(page: Page, name: string, lang: Lang = "it"): Promise<Locator> {
   const demo = page.locator(`.body[data-locale="${lang}"] [data-demo$="/${name}"]`);
@@ -105,14 +117,16 @@ test("the race: a draw by itself, five more, and the stop", async ({ page }) => 
     await press(demo, "Altri 5");
     await expect(say(demo)).toHaveText(/^Sorteggio 6\. .*Genetico: /, { timeout: 120_000 });
   });
-  await pick(demo, "Grande");
-  await expect(say(demo)).toHaveText(/^Sorteggio 1, Prolog: [\d.]+ passi\.$/);
-  await press(demo, "Ferma");
+  await startAndStop(demo, demo.locator(".demo-choice label", { hasText: "Grande" }));
   await expect(say(demo)).toHaveText("Fermo. Premi «Un altro» per ripartire.");
   await expect(demo.getByRole("button", { name: "Un altro" })).toHaveAttribute("aria-disabled", "false");
   // The draws of the medium school are still there.
   await pick(demo, "Media");
   await expect(say(demo)).toHaveText(/^Sorteggio 6\./);
+  // With the memory it is another race: the same draw, and other attempts.
+  await pick(demo, "Con memoria");
+  await press(demo, "Un altro");
+  await expect(say(demo)).toHaveText(/^Sorteggio 1\. .* Vincoli: trovato, 48 tentativi\. Genetico: trovato, 1683 prove\.$/, { timeout: 60_000 });
 });
 
 test("the four questions: it exists, it does not, unknown", async ({ page }) => {
@@ -139,12 +153,12 @@ test("the four questions: it exists, it does not, unknown", async ({ page }) => 
   });
   // Stopped is not an answer, and it goes on from there.
   const room = demo.locator("tbody").nth(3).getByRole("button");
-  await room.nth(1).click();
-  await expect(say(demo)).toHaveText(/^Vincoli, [\d.]+ tentativi…$/);
-  await press(demo, "Ferma");
+  await startAndStop(demo, room.nth(1));
   await expect(room.nth(1)).toHaveText("non so");
-  await room.nth(1).click();
-  await expect(say(demo)).toHaveText(/^Vincoli, \d\d\.\d{3} tentativi: fermato senza risposta\./, { timeout: 120_000 });
+  for (const done of ["20.000", "40.000"]) {
+    await room.nth(1).click();
+    await expect(say(demo)).toHaveText(`Vincoli, ${done} tentativi: fermato senza risposta. Tocca ancora per farlo continuare.`, wait);
+  }
 });
 
 test("the wish: left out, as a rule, in the cost", async ({ page }) => {
@@ -165,8 +179,13 @@ test("the wish: left out, as a rule, in the cost", async ({ page }) => {
 
 test("a teacher at home: how many hours change, in three ways", async ({ page }) => {
   const demo = await ready(page, "malato");
-  await expect(say(demo)).toHaveText("Ore cambiate: 21 su 45. Il minimo possibile è 9.");
-  await expect(demo.locator("td[data-fresh]")).toHaveCount(21);
+  await expect(say(demo)).toHaveText("Ore cambiate: 16 su 45. Il minimo possibile è 2.");
+  await expect(demo.locator("td[data-fresh]")).toHaveCount(16);
+  await pick(demo, "Prima il vecchio");
+  await expect(say(demo)).toHaveText("Ore cambiate: 2 su 45. Il minimo possibile è 2.");
+  await press(demo, "italiano, a casa lunedì");
+  await expect(say(demo)).toHaveText("Dopo 1000 tentativi ha rinunciato al vecchio orario. Ore cambiate: 21 su 45. Il minimo possibile è 9.");
+  await pick(demo, "Da capo");
   await press(demo, "scienze, a casa martedì");
   await expect(say(demo)).toHaveText("Ore cambiate: 19 su 45. Il minimo possibile è 0.");
   await goal(page, "still", async () => {
@@ -175,7 +194,7 @@ test("a teacher at home: how many hours change, in three ways", async ({ page })
   });
   await press(demo, "italiano, a casa mercoledì");
   await pick(demo, "Evolvi");
-  await expect(say(demo)).toHaveText(/^Dopo 20\.000 prove restano scontri: \d+\. Questo orario non si può usare\.$/);
+  await expect(say(demo)).toHaveText(/^Scontri rimasti: \d+\. Non si può usare\. Uno giusto esiste, e cambia 8 ore\.$/);
   await press(demo, "italiano, a casa lunedì");
   await expect(say(demo)).toHaveText("Ore cambiate: 11 su 45. Il minimo possibile è 9.");
 });
@@ -206,12 +225,19 @@ test("on a phone the drawing, the controls and the sentence fit in the screen to
     expect(tall, name).toBeLessThanOrEqual(612);
   };
   for (const name of DEMOS) await fits(await ready(page, name), name);
-  // With their second slider.
+  // With their second slider, and with their longest sentences.
   for (const [name, way] of [["desideri", "Nel costo"], ["malato", "Evolvi"]]) {
     const demo = await ready(page, name);
     await pick(demo, way);
     await expect(say(demo)).not.toHaveText("Sto cercando.");
     await fits(demo, `${name}, ${way}`);
+  }
+  const sick = await ready(page, "malato");
+  for (const [request, way, said] of [["italiano, a casa mercoledì", "Evolvi", /^Scontri rimasti/], ["italiano, a casa lunedì", "Prima il vecchio", /^Dopo 1000 tentativi/]] as const) {
+    await press(sick, request);
+    await pick(sick, way);
+    await expect(say(sick)).toHaveText(said);
+    await fits(sick, `malato, ${way}, ${request}`);
   }
 });
 

@@ -1,6 +1,7 @@
 // The timetable said in the two ways this lesson adds: as goals for Prolog, and as strings with a mark for the genetic
 // algorithm. (As boxes and values it is in the kit, from "Problemi con vincoli".) The demos run these functions and the
 // text shows them, region by region. Pure (tests/unit/lesson-un-orario-in-tre-modi.test.ts).
+import type { Domains } from "../../../../scripts/learn/kit/constraints/solver.ts";
 import type { Request, School } from "../../../../scripts/learn/kit/constraints/timetable.ts";
 import { cutCross, type Problem, type Random, shuffled, upTo } from "../../../../scripts/learn/kit/genetic.ts";
 
@@ -77,6 +78,19 @@ export function people(school: School, cost: (genes: number[]) => number, random
       return genes.with(i, genes[j]).with(j, genes[i]);
     },
   };
+}
+// #endregion
+
+// #region hardest
+export function hardest(domains: Domains, failed: readonly number[]) {
+  let box = -1, least = Infinity;
+  for (const [i, values] of domains.entries()) {
+    const mark = values.length / (1 + failed[i]);
+    if (values.length === 1 || mark >= least) continue;
+    box = i;
+    least = mark;
+  }
+  return box;
 }
 // #endregion
 

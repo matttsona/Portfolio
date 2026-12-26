@@ -63,7 +63,6 @@ export default defineDemo({
       const most = (way === "genetic" ? 0 : (before?.work ?? 0)) + MORE[way];
       let shown = 0;
       open.set(key, search);
-      write(key, { end: "busy", work: way === "genetic" ? 0 : (before?.work ?? 0), draw });
       now = {
         key,
         stop: inSlices(search, {
@@ -79,6 +78,7 @@ export default defineDemo({
           },
         }),
       };
+      write(key, { end: "busy", work: way === "genetic" ? 0 : (before?.work ?? 0), draw });
     }
     const buttons = NAMES.flatMap((name) => {
       const body = table.createTBody();

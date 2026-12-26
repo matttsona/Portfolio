@@ -90,13 +90,14 @@ export function patience(start: number): number {
 /**
  * The attempts one at a time. After `first` of them without an answer it starts again with the values in another order;
  * `patience` says for how long. It ends with a solution, or when every road is closed: then there is none.
+ * `by` is the search done at each start.
  */
-export function* insisting(problem: Problem, first = 100, seed = 1): Generator<Step> {
+export function* insisting(problem: Problem, first = 100, seed = 1, by: (problem: Problem) => Generator<Step> = search): Generator<Step> {
   const next = random(seed);
   let domains = problem.domains;
   for (let start = 1; ; start++) {
     let left = first * patience(start);
-    for (const step of search({ ...problem, domains })) {
+    for (const step of by({ ...problem, domains })) {
       yield step;
       if (step.solved) return;
       if (--left === 0) break;

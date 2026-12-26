@@ -1,12 +1,12 @@
 // The three schools, and the three ways at work on them: each one is a search that goes on a little at a time, so that a
 // demo can show it, count it and stop it. Pure (tests/unit/lesson-un-orario-in-tre-modi.test.ts).
-import { daySets, gapsIn, insist, insisting, type Request, type School, timetable, weekOf } from "../../../../scripts/learn/kit/constraints/timetable.ts";
-import { type Problem, run } from "../../../../scripts/learn/kit/constraints/solver.ts";
+import { type Answer, daySets, gapsIn, insist, insisting, type Request, type School, timetable, weekOf } from "../../../../scripts/learn/kit/constraints/timetable.ts";
+import { type Domains, type Problem, remove, run, type Step } from "../../../../scripts/learn/kit/constraints/solver.ts";
 import { bestOf, draws, evolve, type Problem as Living, type Random, shuffled } from "../../../../scripts/learn/kit/genetic.ts";
 import { solve } from "../../../../scripts/learn/kit/prolog/engine.ts";
 import { readProgram, readQuestion } from "../../../../scripts/learn/kit/prolog/parse.ts";
 import file from "./data/scuole.json" with { type: "json" };
-import { clashes, collide, factsOf, goalsOf, keep, lessonsOf, type Names, people, SIZE } from "./model.ts";
+import { clashes, collide, factsOf, goalsOf, hardest, keep, lessonsOf, type Names, people, SIZE } from "./model.ts";
 
 export const SCHOOLS = { small: file.small as School, medium: file.medium as School, large: file.large as School };
 export type SchoolName = keyof typeof SCHOOLS;
@@ -38,6 +38,8 @@ export interface Progress {
   best?: number;
   /** found: here it is. none: every road is closed, there is none. */
   end?: "found" | "none";
+  /** The old timetable was no help: this one was made from scratch. */
+  gaveUp?: boolean;
 }
 /** Names for the programs that are only run. */
 export const PLAIN: Names = { hour: "ora", days: ["lun", "mar", "mer", "gio", "ven"], subjects: ["Ita", "Mat", "Sci", "Tec", "Ing"], day: "G" };
@@ -74,13 +76,36 @@ export function* byProlog(school: School, requests: readonly Request[], random?:
 
 /** The values of every box in an order drawn at random. */
 export const mixed = (problem: Problem, random: Random): Problem => ({ ...problem, domains: problem.domains.map((values) => shuffled(values.length, random).map((i) => values[i])) });
-/** The solver of "Problemi con vincoli". With a seed, the values are in another order. */
-export const byConstraints = (school: School, requests: readonly Request[], seed?: number) => solving(school, timetable(school, requests), seed);
+/**
+ * The search of "Problemi con vincoli" with another choice of the box: the one that has been left empty often comes first.
+ * `failed` says how many times each one was, and outlives the search: whoever starts again passes it on.
+ */
+function* recalling(problem: Problem, domains: Domains, failed: number[], path: readonly number[] = []): Generator<Step> {
+  const box = hardest(domains, failed);
+  if (box < 0) return yield { path, left: domains, solved: true };
+  for (const value of domains[box]) {
+    let empty = -1;
+    const left = remove(problem, domains.with(box, [value]), [box], true, (_, now) => (empty = now.findIndex((values) => !values.length))), now = [...path, box];
+    if (!left) failed[empty]++;
+    yield { path: now, left, solved: false };
+    if (left) yield* recalling(problem, left, failed, now);
+  }
+}
+/** A search that remembers, to be started again and again. */
+function remembering(boxes: number): (problem: Problem) => Generator<Step> {
+  const failed = Array<number>(boxes).fill(0);
+  return function* (problem) {
+    const left = remove(problem, problem.domains, problem.domains.map((_, box) => box));
+    if (left) yield* recalling(problem, left, failed);
+  };
+}
+/** The solver of "Problemi con vincoli". With a seed, the values are in another order; `recalls`: it remembers where it went wrong. */
+export const byConstraints = (school: School, requests: readonly Request[], seed?: number, recalls = false) => solving(school, timetable(school, requests), seed, recalls);
 /** (The first boxes of the problem are the hours of the school.) */
-function* solving(school: School, problem: Problem, seed?: number): Generator<Progress> {
+function* solving(school: School, problem: Problem, seed?: number, recalls = false): Generator<Progress> {
   const hours = school.classes * school.days * school.hours;
   let work = 0, genes = Array<number>(hours).fill(-1);
-  for (const { path, left, solved } of insisting(seed === undefined ? problem : mixed(problem, draws(seed)), undefined, seed)) {
+  for (const { path, left, solved } of insisting(seed === undefined ? problem : mixed(problem, draws(seed)), undefined, seed, recalls ? remembering(problem.domains.length) : undefined)) {
     if (!solved) work++;
     // (After a dead end, the hours stay as they were before it.)
     if (left) genes = Array.from({ length: hours }, (_, box) => (left[box].length === 1 ? left[box][0] : -1));
@@ -106,8 +131,8 @@ export function* byGenetic(school: School, requests: readonly Request[], seed: n
     if (step.end) return;
   }
 }
-export function searchBy(way: Way, school: School, requests: readonly Request[], seed: number): Generator<Progress> {
-  return way === "prolog" ? byProlog(school, requests, draws(seed)) : way === "constraints" ? byConstraints(school, requests, seed) : byGenetic(school, requests, seed);
+export function searchBy(way: Way, school: School, requests: readonly Request[], seed: number, recalls = false): Generator<Progress> {
+  return way === "prolog" ? byProlog(school, requests, draws(seed)) : way === "constraints" ? byConstraints(school, requests, seed, recalls) : byGenetic(school, requests, seed);
 }
 /** The search as the demo shows it, step by step: of Prolog's steps, only those that place a lesson. */
 export function* walk(way: Way, seed: number): Generator<Progress> {
@@ -216,8 +241,8 @@ export const OLD = FIRST.slice(0, HOURS);
 export const changedFrom = (genes: readonly number[]) => genes.slice(0, HOURS).flatMap((subject, i) => (subject === OLD[i] ? [] : [i]));
 /** From scratch, with one more request. */
 export const again = (request: Request) => insist(timetable(SCHOOLS.medium, [request]));
-/** The same solver, which tries first of all what was there before. After 1000 attempts it gives that up. */
-export function mended(request: Request) {
+/** The same solver, which tries first of all what was there before. After 1000 attempts it gives that up, and says so. */
+export function mended(request: Request): Answer & { gaveUp: boolean } {
   const { days, subjects } = SCHOOLS.medium, problem = timetable(SCHOOLS.medium, [request]);
   // (The days of a subject are numbered among those still possible: for the teacher at home, the nearest to the old ones.)
   const old = FIRST.map((value, box) => {
@@ -228,14 +253,14 @@ export function mended(request: Request) {
     return now.reduce((best, set, i) => (shared(set) > shared(now[best]) ? i : best), 0);
   });
   const kept = run({ ...problem, domains: keep(problem.domains, old) }, undefined, 1000);
-  return kept.over ? kept : again(request);
+  return kept.over ? { ...kept, gaveUp: false } : { ...again(request), gaveUp: true };
 }
 export type Repair = "again" | "mended" | "evolved";
 /** The three repairs as searches, like the others. */
 export function* repairing(how: Repair, request: Request, seed: number): Generator<Progress> {
   if (how === "evolved") return yield* evolved(request, seed);
-  const { solution, attempts } = (how === "again" ? again : mended)(request);
-  yield { work: attempts, genes: solution!.slice(0, HOURS), end: "found" };
+  const { solution, attempts, gaveUp } = how === "again" ? { ...again(request), gaveUp: false } : mended(request);
+  yield { work: attempts, genes: solution!.slice(0, HOURS), end: "found", gaveUp };
 }
 /** What a clash costs, in hours changed, when the old timetable evolves. */
 export const WEIGHT = 8;

@@ -30,10 +30,10 @@ sources:
     url: https://doi.org/10.1145/41625.41635
     kind: paper
     checked: 2026-12-25
-  - title: "Genetic algorithms and highly constrained problems: the time-table case (Colorni, Dorigo, Maniezzo, 1990), bibliographic record"
-    url: https://doi.org/10.1007/BFb0029731
+  - title: "Boosting systematic search by weighting constraints (Boussemart, Hemery, Lecoutre, Sais, ECAI 2004), record and abstract"
+    url: https://openalex.org/W137179583
     kind: paper
-    checked: 2026-12-25
+    checked: 2026-12-26
   - title: "SWI-Prolog manual: library(clpfd), constraint logic programming over finite domains"
     url: https://www.swi-prolog.org/pldoc/man?section=clpfd
     kind: docs
@@ -54,6 +54,14 @@ sources:
     url: https://www.apereo.org/news/2020/unitime-2019-competition-winners
     kind: docs
     checked: 2026-12-25
+  - title: "A parallelized matheuristic for the International Timetabling Competition 2019 (Mikkelsen, Holm, 2022)"
+    url: https://doi.org/10.1007/s10951-022-00728-8
+    kind: paper
+    checked: 2026-12-26
+  - title: "A fix-and-optimize matheuristic for university timetabling (Lindahl, Sørensen, Stidsen, 2018)"
+    url: https://doi.org/10.1007/s10732-018-9371-3
+    kind: paper
+    checked: 2026-12-26
   - title: "Educational Timetabling: Problems, Benchmarks, and State-of-the-Art Results (Ceschia, Di Gaspero, Schaerf, 2022)"
     url: https://arxiv.org/abs/2201.07525
     kind: paper

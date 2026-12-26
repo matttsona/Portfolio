@@ -14,9 +14,9 @@ interface State {
   day: number;
   how: string;
   seed: number;
-  result: { key: string; genes: number[] } | null;
+  result: { key: string; genes: number[]; gaveUp?: boolean } | null;
 }
-const INITIAL: State = { subject: 0, day: 0, how: "again", seed: 1, result: null };
+const INITIAL: State = { subject: 1, day: 3, how: "again", seed: 1, result: null };
 /** (Only evolution depends on the draw.) */
 const keyOf = ({ subject, day, how, seed }: State) => `${subject} ${day} ${how} ${how === "evolved" ? seed : ""}`;
 
@@ -25,11 +25,11 @@ export default defineDemo({
   text: {
     it: {
       table: "In alto chi resta a casa, sotto l’orario delle tre classi", off: "{subject}, a casa {day}", home: "casa", how: "Come rifarlo", again: "Da capo", mended: "Prima il vecchio", evolved: "Evolvi", seed: "Sorteggio", wait: "Sto cercando.",
-      say: "Ore cambiate: {n} su 45. Il minimo possibile è {least}.", bad: "Dopo 20.000 prove restano scontri: {clashes}. Questo orario non si può usare.",
+      say: "Ore cambiate: {n} su 45. Il minimo possibile è {least}.", gaveUp: "Dopo 1000 tentativi ha rinunciato al vecchio orario.", bad: "Scontri rimasti: {clashes}. Non si può usare. Uno giusto esiste, e cambia {least} ore.",
     },
     en: {
       table: "At the top who stays at home, the timetable of the three classes below", off: "{subject}, off on {day}", home: "off", how: "How to redo it", again: "From scratch", mended: "Old first", evolved: "Evolve", seed: "Draw", wait: "Searching.",
-      say: "Hours changed: {n} out of 45. The least possible is {least}.", bad: "After 20,000 tries clashes are left: {clashes}. This timetable cannot be used.",
+      say: "Hours changed: {n} out of 45. The least possible is {least}.", gaveUp: "After 1,000 attempts it gave up the old timetable.", bad: "Clashes left: {clashes}. It cannot be used. A correct one exists, and changes {least} hours.",
     },
   },
   mount(root, context) {
@@ -44,7 +44,7 @@ export default defineDemo({
       known: () => store.get().result?.key,
       begin() {
         const now = store.get(), key = keyOf(now);
-        return inSlices(repairing(now.how as Repair, { subject: now.subject, day: now.day }, now.seed), { most: MOST, done: ({ last }) => store.set({ result: { key, genes: last.genes } }) });
+        return inSlices(repairing(now.how as Repair, { subject: now.subject, day: now.day }, now.seed), { most: MOST, done: ({ last }) => store.set({ result: { key, genes: last.genes, gaveUp: last.gaveUp } }) });
       },
     });
     return () => {
@@ -61,7 +61,9 @@ export default defineDemo({
     const state = store.get(), { subject, day, result } = state;
     if (result?.key !== keyOf(state)) return t("wait");
     const clashes = faultsIn(SCHOOL, result.genes, [{ subject, day }]).length;
-    return clashes ? t("bad", { clashes }) : t("say", { n: changedFrom(result.genes).length, least: file.least[subject][day] });
+    // (The least is never 0 or 1 where clashes are left: with 0 the old timetable will do, and no request here has 1.)
+    const least = file.least[subject][day], said = clashes ? t("bad", { clashes, least }) : t("say", { n: changedFrom(result.genes).length, least });
+    return result.gaveUp ? `${t("gaveUp")} ${said}` : said;
   },
   goals: { still: (state) => state.result?.key === keyOf(state) && !changedFrom(state.result.genes).length },
 });

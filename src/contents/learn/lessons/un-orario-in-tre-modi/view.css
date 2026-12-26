@@ -136,6 +136,12 @@
 .demo[data-demo] .stage[data-demo-stage] .demo-choice label {
   white-space: nowrap;
 }
+/* Two choices, side by side where there is room. */
+.demo .week-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 2rem;
+}
 /* One rule, three writings. */
 .demo[data-demo] .stage[data-demo-stage] .rule-choice div {
   flex-wrap: wrap;

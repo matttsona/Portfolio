@@ -1,0 +1,15 @@
+/* This lesson's tables, whole on a phone. (Not in view.css, which comes with the demos: the text is there before them.)
+   Not the one of the costs and limits, which has a shape of its own on a phone (Sheet.astro). */
+@media (max-width: 767.98px) {
+  html:has([data-demo^="un-orario-in-tre-modi/"]) .chapter .body :is(th, td):not(.sheet *) {
+    padding: 0.375rem;
+  }
+}
+@media (max-width: 374.98px) {
+  html:has([data-demo^="un-orario-in-tre-modi/"]) .chapter .body table:not(.sheet *) {
+    font-size: 0.875rem;
+  }
+  html:has([data-demo^="un-orario-in-tre-modi/"]) .chapter .body :is(th, td):not(.sheet *) {
+    padding: 0.25rem;
+  }
+}
