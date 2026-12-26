@@ -1,0 +1,7 @@
+name:
+  it: Lasso
+  en: Lasso
+reminder:
+  it: "Una retta, anche con molte colonne, che paga i suoi pesi presi senza segno. Alcuni pesi vanno proprio a zero, e quelle colonne non contano più."
+  en: "A line, with many columns too, that pays for its weights with the sign left out. Some weights go all the way to zero, and those columns no longer count."
+home: ridge-e-lasso

@@ -49,6 +49,9 @@ intro:
         discesa-del-gradiente:
           it: "Non è un modello: è il modo di trovarne i numeri un passo alla volta. Lo usano anche le reti neurali."
           en: "It is not a model: it is the way to find a model’s numbers one step at a time. Neural networks use it too."
+        ridge-e-lasso:
+          it: "Molte colonne e un prezzo sui pesi: la retta impara meno dal caso, e può lasciarne fuori alcune."
+          en: "Many columns and a price on the weights: the line learns less from chance, and can leave some of them out."
         formula-esatta-o-discesa:
           it: "Non è un metodo nuovo: sono i primi due, la formula e i passi, messi alla prova sugli stessi dati."
           en: "It is not a new method: it is the first two, the formula and the steps, tried on the same data."
@@ -124,6 +127,7 @@ topics: # the parts of the course in the index: each from its first lesson; with
 lessons:
   - regressione-lineare
   - discesa-del-gradiente
+  - ridge-e-lasso
   - formula-esatta-o-discesa
   - albero-decisionale
   - foresta-casuale
