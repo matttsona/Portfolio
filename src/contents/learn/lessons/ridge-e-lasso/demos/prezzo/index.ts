@@ -34,9 +34,9 @@ export default defineDemo({
           plot.text(`${t("total")}\u00a0\u00a0`, { x: high, y: total(high) }, { align: "right", dy: 4 });
         }
         plot.text(t("error"), { x: 8, y: errorAt(8) }, { dy: strength() ? 15 : -9 });
-        // (Above the drawing: an arrow with the number, not a dot off its curve.)
+        // (Above the drawing: an arrow with the number, right of the curves, not a dot off its own.)
         if (total(now) <= MOST) plot.points([{ x: now, y: total(now) }], { size: 12 });
-        else plot.text(`↑\u00a0${number(total(now))}`, { x: now, y: MOST }, { dy: 14, align: now > 9 ? "right" : "center" });
+        else plot.text(`↑\u00a0${number(Math.round(total(now)))}`, { x: 10, y: 350 }, { align: "right", dy: 4 });
       },
     }, context);
     const choice = createChoice(context, "strength", { label: t("strength"), options: ["0", "2.6", "5.2", "10.4"].map((value) => ({ value, text: number(Number(value)) })) });

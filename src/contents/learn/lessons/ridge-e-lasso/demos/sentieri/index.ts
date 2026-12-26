@@ -56,7 +56,7 @@ export default defineDemo({
         plot.points([{ x: notch, y: seen[notch] }], { shape: "ring", size: 9 });
         plot.points([{ x: notch, y: aside[notch] }], { size: 10 });
         plot.text(t("seen"), { x: 2, y: seen[2] }, { dy: 16 });
-        plot.text(t("aside"), { x: 2.5, y: aside[2] }, { dy: -9 });
+        plot.text(t("aside"), { x: 0.6, y: aside[2] }, { align: "left", dy: -9 });
         for (const x of [0, 4, 7, 10, LAST]) plot.text(number(STRENGTHS[x]), { x, y: 0 }, { dy: 16, align: x === LAST ? "right" : "center" });
       },
     }, context);

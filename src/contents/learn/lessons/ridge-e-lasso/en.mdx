@@ -434,9 +434,11 @@ for model, brakes in (
     (Lasso(), {"lasso__alpha": strengths}),
 ):
     line = make_pipeline(StandardScaler(), model)   # each part learns its own scale
-    search = GridSearchCV(line, brakes, scoring="neg_mean_squared_error").fit(X_seen, y_seen)
+    search = GridSearchCV(line, brakes, scoring="neg_mean_squared_error")
+    search.fit(X_seen, y_seen)
     error = root_mean_squared_error(y_new, search.predict(X_new))
-    print(type(model).__name__, round(error, 1), np.count_nonzero(search.best_estimator_[-1].coef_))
+    used = np.count_nonzero(search.best_estimator_[-1].coef_)
+    print(type(model).__name__, round(error, 1), used)
 # LinearRegression 57.4 10
 # Ridge 55.3 10
 # Lasso 55.9 4
