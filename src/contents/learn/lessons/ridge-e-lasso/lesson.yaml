@@ -1,0 +1,26 @@
+title:
+  it: "Frenare un modello: ridge e lasso"
+  en: "Holding a model back: ridge and lasso"
+short:
+  it: Ridge e lasso
+  en: Ridge and lasso
+summary:
+  it: Far pagare i pesi di una retta con molte colonne, perché impari meno dal caso. Con un prezzo restano tutti piccoli, con l’altro alcuni vanno a zero.
+  en: Putting a price on the weights of a line with many columns, so that it learns less from chance. With one price they all stay small, with the other some go to zero.
+status: draft
+version: 1
+minutes: 40
+explains:
+  - ridge
+  - lasso
+needs:
+  - regressione-lineare
+  - discesa-del-gradiente
+  - valutare-un-modello
+evolvesFrom: regressione-lineare
+sources:
+  - title: "Seoul Bike Sharing Demand, CC BY 4.0 (Veerappampalayam Easwaramoorthy, UCI Machine Learning Repository, 2020)"
+    url: https://doi.org/10.24432/C5F62R
+    kind: dataset
+    checked: 2026-12-26
+checked: 2026-12-26
