@@ -9,7 +9,7 @@ import whole from "../../src/contents/learn/lessons/gradient-boosting/data/days.
 import days from "../../src/contents/learn/lessons/formula-esatta-o-discesa/data/days.json" with { type: "json" };
 import { addRow, atRightAngles, byFormula, eliminate, emptySums, goBack, remember, solve, step, turned } from "../../src/contents/learn/lessons/formula-esatta-o-discesa/model.ts";
 import { racing, type Run, WAYS } from "../../src/contents/learn/lessons/formula-esatta-o-discesa/race.ts";
-import { after, answerAt, arrival, ASKED, atWork, BATCH, bell, conditionOf, DAYS, descending, draw, DRAWS, type Kind, middle, NEAR, onNewRows, type Rule, settingsOf, SIX, sixRows, SIZES, stepsTo, sumsKept, twins, valley, workOfAngles, workOfFormula, workOfSolving, workOfStep, workOfSums } from "../../src/contents/learn/lessons/formula-esatta-o-discesa/samples.ts";
+import { after, answerAt, arrival, ASKED, atWork, BATCH, bell, conditionOf, DAYS, descending, draw, DRAWS, type Kind, middle, NEAR, onNewRows, type Rule, settingsOf, SIX, sixRows, SIZES, stepsTo, sumsKept, twins, valley, workOfAngles, workOfFormula, workOfRemembering, workOfSolving, workOfStep, workOfSums } from "../../src/contents/learn/lessons/formula-esatta-o-discesa/samples.ts";
 import counts from "./counts-formula-esatta-o-discesa.json" with { type: "json" };
 
 const raw = (locale: string) => readFileSync(resolve(import.meta.dirname, `../../src/contents/learn/lessons/formula-esatta-o-discesa/${locale}.mdx`), "utf-8");
@@ -190,11 +190,10 @@ test("the tables of the race: mean 0, deviation 1, each like the one before, and
   }
 });
 
-const LABELS = { it: { loose: "slegate", alike: "somiglianti", rough: "buono", exact: "identico" }, en: { loose: "unrelated", alike: "similar", rough: "good", exact: "identical" } } as const;
-type Counted = { middle: number; least: number; most: number; sets: number[]; first: number[] };
+type Counted = { middle: number; least: number; most: number; missed: number; sets: number[]; first: number[] };
 const race = counts.race as unknown as Record<Kind, Record<string, { rough: Counted; exact: Counted; batches: Counted; left: { least: number; middle: number }; memory: { rough: Counted; exact: Counted }; excess: number; off: number }>>;
 
-test("the race: some draws of the counts done again on the rows, and the table of the texts", () => {
+test("the race: some draws of the counts done again on the rows", () => {
   for (const kind of ["loose", "alike"] as const) for (const shape of [SIZES.rows[0], SIZES.columns[0]]) {
     const known = race[kind][shape.join("x")];
     for (const seed of [1, 2]) {
@@ -209,6 +208,40 @@ test("the race: some draws of the counts done again on the rows, and the table o
       assert.equal(count("rough", "batches"), known.batches.first[seed - 1]);
     }
   }
+});
+
+test("the race: the table of the texts, in passes, and what is said of it", () => {
+  const sizes = SIZES.columns, key = ([n, d]: readonly [number, number]) => `${n}x${d}`, short = (value: number) => (value < 9.95 ? Number(value.toFixed(1)) : Math.round(value));
+  const line = (of: (shape: readonly [number, number]) => number) => sizes.map((shape) => short(of(shape)));
+  const inPasses = (kind: Kind) => line((shape) => (race[kind][key(shape)].batches.middle * workOfStep(settingsOf(kind, shape, "rough").batches.size!, shape[1])) / workOfStep(...shape));
+  const lines = [
+    ["Formula", "Formula", line((shape) => workOfFormula(...shape) / workOfStep(...shape))],
+    ...(["loose", "alike"] as const).flatMap((kind) => {
+      const [it, en] = kind === "loose" ? ["Slegate", "Unrelated"] : ["Somiglianti", "Similar"];
+      return [
+        [`${it}, buono: discesa`, `${en}, good: descent`, line((shape) => race[kind][key(shape)].rough.middle)],
+        [`${it}, buono: mini-batch`, `${en}, good: mini-batches`, inPasses(kind)],
+        [`${it}, identico: discesa`, `${en}, identical: descent`, line((shape) => race[kind][key(shape)].exact.middle)],
+      ] as const;
+    }),
+  ] as [string, string, number[]][];
+  said(lines.map(([name, , values]) => `| ${name} | ${values.map((value) => String(value).replace(".", ",")).join(" | ")} |`), lines.map(([, name, values]) => `| ${name} | ${values.map((value) => (value > 999 ? value.toLocaleString("en") : value)).join(" | ")} |`));
+  // Another hundred draws, almost the same middle: no winner in the table would change.
+  for (const kind of ["loose", "alike"] as const) for (const shape of sizes) for (const what of ["rough", "exact", "batches"] as const) {
+    const { middle, sets } = race[kind][key(shape)][what];
+    assert.ok(sets.every((one) => Math.abs(one / middle - 1) < 0.05), `${kind} ${key(shape)} ${what}`);
+  }
+  // Never to the last digit, in small batches: the nearest of a hundred draws, in each of the twelve.
+  for (const kind of ["loose", "alike"] as const) for (const { left } of Object.values(race[kind])) assert.ok(left.least > 20 * counts.close);
+  const few = [SIZES.rows[0], SIZES.rows[2]].map((shape) => race.loose[key(shape)].batches.middle * settingsOf("loose", shape, "rough").batches.size!);
+  assert.deepEqual(few, [832, 1944]);
+  assert.equal(race.loose["2000x20"].off.toFixed(3), "0.018");
+  const { least, most } = race.alike["2000x100"].exact, { missed } = race.alike["2000x500"].exact;
+  assert.deepEqual([least, most, missed, race.alike["2000x500"].rough.missed], [660, 780, 23, 23]);
+  assert.deepEqual(sizes.map((shape) => race.alike[key(shape)].memory.exact.middle), [19, 49, 106]);
+  assert.ok(workOfRemembering(2000, 500, 106) < workOfFormula(2000, 500) && workOfRemembering(2000, 500, 1) - 1e6 < 1.01 * workOfStep(2000, 500));
+  said(["8 giri contro 5,8", "832 righe su 1000, e 1944 su 100.000", "in media a 0,018 da quelli veri", "vanno da 660 a 780", "23 volte su 300", "in 19, 49 e 106 passi, invece di 479, 732 e 1503"],
+    ["8 passes against 5.8", "832 rows out of 1,000, and 1,944 out of 100,000", "on average 0.018 away from the true ones", "they go from 660 to 780", "23 times out of 300", "in 19, 49 and 106 steps, instead of 479, 732 and 1,503"]);
 });
 
 test("a race run to its end gives nine runs, with their own work", () => {

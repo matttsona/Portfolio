@@ -1,7 +1,7 @@
 import model from "./model.ts?raw";
 import "./tables.css";
 
-La retta dei minimi quadrati si può trovare in due modi. In <LessonTitle id="regressione-lineare" /> l’ha data una formula, in un colpo solo. In <LessonTitle id="discesa-del-gradiente" /> ci siamo arrivati a passi. Il punto di arrivo è lo stesso. Allora perché tenerli tutti e due? Qui li mettiamo sugli stessi dati, contiamo il lavoro, e poi facciamo crescere i dati.
+La retta dei <Concept id="minimi-quadrati">minimi quadrati</Concept> si può trovare in due modi. In <LessonTitle id="regressione-lineare" /> l’ha data una formula, in un colpo solo. In <LessonTitle id="discesa-del-gradiente" /> ci siamo arrivati a passi. Il punto di arrivo è lo stesso. Allora perché tenerli tutti e due? Qui li mettiamo sugli stessi dati, contiamo il lavoro, e poi facciamo crescere i dati.
 
 ## Prova a mano
 
@@ -21,7 +21,7 @@ Ogni passo toglie una parte di quello che manca, e non arriva mai proprio in fon
 
 ## La stessa pendenza, usata in due modi
 
-I due modi partono dalla stessa cosa: la <Concept id="gradiente">pendenza dell’errore</Concept> rispetto a ogni peso. I pesi sono i numeri da trovare, uno per colonna. Un’intercetta è il peso di una colonna fatta tutta di 1. Per ogni peso la pendenza è
+I due modi partono dalla stessa cosa: la <Concept id="gradiente">pendenza dell’errore</Concept> rispetto a ogni peso. I pesi sono i numeri da trovare, uno per colonna. L’<Concept id="intercetta">intercetta</Concept> è il peso di una colonna fatta tutta di 1. Per ogni peso la pendenza è
 
 > −2 × somma di (<Concept id="residuo">residuo</Concept> × colonna)
 
@@ -106,7 +106,7 @@ Quindi la domanda giusta è: bastano meno di `d` / 4 passi? Il conto di un passo
 
 ## La gara
 
-Le tabelle sono inventate, così possiamo sorteggiarne molte. Ogni colonna ha media 0 e deviazione standard 1. La risposta è la somma delle colonne, ognuna con il suo peso, più un errore casuale.
+Le tabelle sono inventate, così possiamo sorteggiarne molte. Ogni colonna ha media 0 e <Concept id="deviazione-standard">deviazione standard</Concept> 1. La risposta è la somma delle colonne, ognuna con il suo peso, più un errore casuale.
 
 Le colonne sono di due tipi. «Slegate»: non hanno niente in comune. «Somiglianti»: ognuna segue la precedente, con <Concept id="correlazione">correlazione</Concept> 0,8, come la temperatura delle 8 e quella delle 9.
 
@@ -124,14 +124,34 @@ Il tempo è quello di questo dispositivo, un pezzetto alla volta per non bloccar
 <Exercise id="four" kind="goal" demo="gara" goal="four">
 Scegli «Colonne» in alto e fai correre tutte e quattro le combinazioni degli altri due comandi. Chi è il più veloce con 500 colonne?
 
-  <p slot="explain">@four@</p>
+  <p slot="explain">Sul nostro computer dipende. Con le colonne slegate vince la discesa; al traguardo buono i mini-batch le stanno alla pari. Con quelle somiglianti vincono i mini-batch se basta «Buono», e la formula se serve «Identico».</p>
 </Exercise>
 
 I tempi cambiano da un dispositivo all’altro, i passi no. Li abbiamo contati su 300 sorteggi. Nella tabella il lavoro è misurato in giri: un giro è un passo su tutte le righe. Le righe sono 2000, e il numero è la <Concept id="mediana">mediana</Concept>.
 
-@table@
+| Colonne | 20 | 100 | 500 |
+| --- | --- | --- | --- |
+| Formula | 5,8 | 26 | 136 |
+| Slegate, buono: discesa | 3 | 4 | 15 |
+| Slegate, buono: mini-batch | 0,6 | 1,6 | 8,6 |
+| Slegate, identico: discesa | 8 | 15 | 55 |
+| Somiglianti, buono: discesa | 71 | 132 | 290 |
+| Somiglianti, buono: mini-batch | 1,2 | 8,3 | 54 |
+| Somiglianti, identico: discesa | 479 | 732 | 1503 |
 
-@prose@
+Il lavoro della formula non dipende né dal tipo di colonne né dal traguardo. Quello delle discese sì.
+
+- Colonne slegate: la discesa lavora meno, e il vantaggio cresce con le colonne. Fa eccezione il traguardo identico con 20 colonne: 8 giri contro 5,8.
+- Colonne somiglianti, traguardo identico: vince la formula, di molto.
+- Colonne somiglianti, traguardo buono: la discesa su tutte le righe perde, quella a mini-batch lavora meno di tutti.
+
+Al traguardo identico i mini-batch non sono mai arrivati, in 10 giri. Con 20 colonne slegate alla discesa su tutte le righe ne bastano 8. Un mini-batch vede poche righe per volta, e il caso di quelle righe lo tiene in movimento intorno al fondo.
+
+E se crescono le righe? Con 20 colonne slegate e il traguardo buono, ai mini-batch servono 832 righe su 1000, e 1944 su 100.000. La tabella è cento volte più lunga, e loro ne leggono poco più del doppio.
+
+Il traguardo identico, poi, chiede più di quello che i dati sanno. Con 2000 righe e 20 colonne slegate, i pesi della formula sono in media a 0,018 da quelli veri, con cui abbiamo fatto le risposte. Il sesto decimale descrive questo sorteggio, non il mondo.
+
+Da un sorteggio all’altro i giri della discesa cambiano poco: con 100 colonne somiglianti e traguardo identico vanno da 660 a 780. Però un rischio c’è. Con 500 colonne somiglianti, 23 volte su 300 il tasso scelto sugli altri sorteggi era troppo alto, e la discesa è scappata. La formula non ha un tasso da sbagliare.
 
 <Exercise
   id="winner" kind="choice"
@@ -150,7 +170,7 @@ Un articolo mostra un grafico: con 500 colonne la formula finisce prima della di
 
 Perché le colonne somiglianti rallentano la discesa? Se due colonne dicono quasi la stessa cosa, puoi spostare peso dall’una all’altra e l’errore cambia pochissimo. La valle diventa stretta e lunga. I passi devono essere corti per non saltare da un fianco all’altro, e la strada sul fondo è lunga.
 
-Quanto è stretta lo dice il <Term id="numero-di-condizionamento">numero di condizionamento</Term>. Prendi pesi grandi 1 in tutte le direzioni possibili, e guarda quanto sono grandi le risposte che danno. Il numero è la risposta più grande divisa per la più piccola. Se è 1 la valle è rotonda.
+Quanto è stretta lo dice il <Term id="numero-di-condizionamento">numero di condizionamento</Term>. I pesi sono una lista di numeri, quindi una <Concept id="vettore">freccia</Concept>. Prendi tutte le frecce lunghe 1, e di ognuna guarda quanto è lunga la lista delle previsioni che dà. Il numero di condizionamento è la lunghezza più grande divisa per la più piccola. Se è 1 la valle è rotonda.
 
 Anche la formula ha un problema con le colonne quasi uguali, ma un altro. Il computer tiene circa 16 cifre per ogni numero, come hai visto parlando di <Concept id="virgola-mobile">virgola mobile</Concept>. Togliendo un’equazione dall’altra si sottraggono due numeri quasi uguali, e le cifre buone se ne vanno.
 
@@ -177,7 +197,7 @@ Il rimedio è non fare le somme dei quadrati. Si lavora sulle colonne: dalla sec
 
 <CodePanel demo="cifre" title="Colonne ad angolo retto" source={model} region="angles" />
 
-`goBack` è la stessa funzione di prima: le equazioni che restano sono già a scala.
+`goBack` è la stessa funzione di prima: le equazioni che restano sono già a scala. La ricetta si chiama Gram-Schmidt modificato. Che regga bene agli arrotondamenti l’ha mostrato [Åke Björck](https://doi.org/10.1017/S0962492904000169) nel 1967.
 
 E se le risposte contengono errori, come nei dati veri? Le cifre della formula restano quelle. Gli angoli retti ne perdono in più, ma nelle nostre prove al massimo una.
 
@@ -342,9 +362,9 @@ for piece in range(1, 101):                     # a thousand rows at a time, the
 # 100 pieces, worst weight off by 0.035
 ```
 
-Il codice non gira in questa pagina. L’abbiamo eseguito il 26 dicembre 2026 con NumPy 2.5.5, scikit-learn 1.10.0 e Python 3.13. Le somme danno 2,76 e 2,24: sbagliati. `lstsq` trova quelli giusti. `LinearRegression` risponde 2,5 e 2,5: considera le due colonne una sola e divide il peso a metà. Non è un errore. Le sue previsioni sbagliano di meno di un milionesimo. I pesi, invece, non raccontano più come sono fatte le risposte.
+Il codice non gira in questa pagina. L’abbiamo eseguito il 26 dicembre 2026 con NumPy 2.5.5, scikit-learn 1.10.0 e Python 3.13. Le somme danno 2,76 e 2,24: sbagliati, e su un altro computer possono venire diversi. `lstsq` trova quelli giusti. `LinearRegression` risponde 2,5 e 2,5: considera le due colonne una sola e divide il peso a metà. Non è un errore. Le sue previsioni sbagliano di meno di un milionesimo. I pesi, invece, non raccontano più come sono fatte le risposte.
 
-@times@
+Le librerie spostano il confine. Con 2000 righe e 500 colonne la nostra formula, in JavaScript, prende circa 200 millesimi di secondo. NumPy, su un processore solo, fa le stesse somme ed equazioni in 14, `lstsq` in 70, e un giro della discesa in 0,4. Quindi lì la formula costa circa come 35 giri, non come 136. Sono misure del nostro computer, un portatile che intanto faceva altro. I prodotti dicono come cresce il lavoro. I secondi vanno misurati.
 
 </InPractice>
 
@@ -354,6 +374,6 @@ Il codice non gira in questa pagina. L’abbiamo eseguito il 26 dicembre 2026 co
 
 ### Come si evolve il metodo
 
-@cg@
+La nostra discesa a ogni passo dimentica quelli prima. I gradienti coniugati, [di Magnus Hestenes e Eduard Stiefel](https://nvlpubs.nist.gov/nistpubs/jres/049/jresv49n6p409_A1b.pdf), 1952, scelgono ogni direzione tenendo conto delle precedenti, e non hanno un tasso da regolare. Un loro passo costa poco più di uno dei nostri. Con le colonne somiglianti della gara arrivano al traguardo identico in 19, 49 e 106 passi, invece di 479, 732 e 1503. Con 500 colonne lavorano meno anche della formula. Una regola in più ha cambiato la classifica: la gara confronta questi programmi, non le idee.
 
 Se cambi la domanda, i passi restano: è quello che fa la <LessonTitle id="regressione-logistica" />.

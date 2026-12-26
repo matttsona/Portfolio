@@ -14,6 +14,6 @@ export default {
     "100000x20": { descent: { rough: 0.133, exact: 0.133 }, batches: { rough: { size: 16, rate: 0.075, patience: 100 }, exact: { size: 1, rate: 0.0178, patience: 300 } } },
     "2000x20": { descent: { rough: 0.126, exact: 0.126 }, batches: { rough: { size: 4, rate: 0.075, patience: 100 }, exact: { size: 1, rate: 0.0178, patience: 300 } } },
     "2000x100": { descent: { rough: 0.1, exact: 0.1 }, batches: { rough: { size: 2, rate: 0.0178, patience: 300 }, exact: { size: 8, rate: 0.0316, patience: 300 } } },
-    "2000x500": { descent: { rough: 0.1, exact: 0.1 }, batches: { rough: { size: 2, rate: 0.0178, patience: 300 }, exact: { size: 8, rate: 0.0316, patience: 300 } } },
+    "2000x500": { descent: { rough: 0.0944, exact: 0.0944 }, batches: { rough: { size: 8, rate: 0.0133, patience: 900 }, exact: { size: 1, rate: 0.001, patience: Infinity } } },
   },
 };

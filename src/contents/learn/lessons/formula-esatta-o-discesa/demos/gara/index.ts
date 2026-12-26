@@ -3,7 +3,7 @@ import { createChoice } from "@/scripts/learn/kit/controls";
 import { defineDemo } from "@/scripts/learn/kit/demo";
 import { formatNumber } from "@/scripts/learn/kit/format";
 import { createPlot, type Shape } from "@/scripts/learn/kit/plot";
-import { type Race, racing, type Run, type Way, WAYS } from "../../race";
+import { GONE, type Race, racing, type Run, type Way, WAYS } from "../../race";
 import { middle, SIZES } from "../../samples";
 import { big, box, createButton, createCanvas, element, inSlices, many, tall, timeOf } from "../../view";
 
@@ -38,7 +38,7 @@ export default defineDemo({
       sizerows: "{n} righe", sizecolumns: "{n} colonne", shape: "{rows} righe, {columns} colonne",
       busy: "Sorteggio {draw}, {size}: {way}.", idle: "Fermo. Premi «Un altro» per ripartire.",
       draws: "{size}, a metà di {draws} sorteggi. {list}.", draw: "{size}, un sorteggio. {list}.", done: "{way} {time}", late: "{way} non arrivata in {time}", across: "righe", over: "colonne",
-      note: "La croce: non è arrivata. Le manca al massimo {left} su un peso, nella tabella più grande.",
+      note: "La croce: non è arrivata. Nella tabella più grande, il peso peggiore è ancora a {left} da quello della formula.", gone: "La croce: è scappata. Il tasso andava bene sugli altri sorteggi, ma per questo è troppo alto, e i pesi crescono senza fine.",
     },
     en: {
       grows: "Growing", rows: "Rows", columns: "Columns", kind: "Columns", loose: "Unrelated", alike: "Similar", rule: "Finish", rough: "Good", exact: "Identical", one: "One more", stop: "Stop",
@@ -46,7 +46,7 @@ export default defineDemo({
       sizerows: "{n} rows", sizecolumns: "{n} columns", shape: "{rows} rows, {columns} columns",
       busy: "Draw {draw}, {size}: {way}.", idle: "Stopped. Press “One more” to start again.",
       draws: "{size}, middle of {draws} draws. {list}.", draw: "{size}, one draw. {list}.", done: "{way} {time}", late: "{way} not there after {time}", across: "rows", over: "columns",
-      note: "The cross: it has not arrived. At most {left} is missing on a weight, in the largest table.",
+      note: "The cross: it has not arrived. In the largest table, the worst weight is still {left} away from that of the formula.", gone: "The cross: it ran away. The rate was right on the other draws, but for this one it is too large, and the weights grow without end.",
     },
   },
   mount(root, context) {
@@ -139,7 +139,7 @@ export default defineDemo({
         }
       }
       const lost = WAYS.map((way) => summary(runs, 2, way)).find((all) => all && !all.arrived);
-      note.textContent = lost ? t("note", { left: formatNumber(lost.left, locale) }) : "";
+      note.textContent = !lost ? "" : lost.left < GONE / 2 ? t("note", { left: formatNumber(lost.left, locale) }) : t("gone");
       // The first draw of a race comes by itself. (After this change, not inside it.)
       if (!now && !still && (busy || !runs.length)) window.setTimeout(() => signal.aborted || start());
       one.setAttribute("aria-disabled", String(!!now));

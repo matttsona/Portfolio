@@ -172,6 +172,8 @@ test("on a phone the drawing, the controls and the sentence fit in the screen to
     expect(tall, name).toBeLessThanOrEqual(612);
   };
   for (const name of DEMOS) await fits(await ready(page, name), name);
+  const tables = page.locator('.body[data-locale="it"] table:not(.demo *)');
+  expect(await tables.evaluateAll((all) => all.map((table) => table.scrollWidth - table.clientWidth))).toEqual([0, 0, 0, 0]);
   // With their longest sentences.
   const work = await ready(page, "lavoro");
   await pick(work, "Memoria");
@@ -203,7 +205,7 @@ test("both languages, nothing cut at 320 px, and no accessibility faults", async
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     // The tables of the text are whole too: nobody has to guess that they scroll.
     const tables = page.locator(`.body[data-locale="${lang}"] table:not(.demo *)`);
-    expect(await tables.evaluateAll((all) => all.map((table) => table.scrollWidth - table.clientWidth)), lang).toEqual([0, 0, 0]);
+    expect(await tables.evaluateAll((all) => all.map((table) => table.scrollWidth - table.clientWidth)), lang).toEqual([0, 0, 0, 0]);
     await page.evaluate(() => scrollTo(0, 0));
     const { violations } = await new AxeBuilder({ page }).include(`.body[data-locale="${lang}"]`).analyze();
     expect(violations.map(({ id, nodes }) => `${id}: ${nodes[0].html}`), lang).toEqual([]);

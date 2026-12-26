@@ -2,6 +2,9 @@
    Not the one of the costs and limits, which has a shape of its own on a phone (Sheet.astro),
    nor those inside the demos. */
 @media (max-width: 767.98px) {
+  html:has([data-demo^="formula-esatta-o-discesa/"]) .chapter .body table:not(.sheet *, .demo *) {
+    font-size: 0.875rem;
+  }
   html:has([data-demo^="formula-esatta-o-discesa/"]) .chapter .body :is(th, td):not(.sheet *, .demo *) {
     padding: 0.375rem;
   }

@@ -29,8 +29,48 @@ needs:
   - regressione-lineare
   - discesa-del-gradiente
 sources:
-  - title: "Numerical methods for solving linear least squares problems (Golub, 1965)"
+  - title: "Numerical methods for solving linear least squares problems (Golub, Numerische Mathematik, 1965), record"
     url: https://doi.org/10.1007/BF01436075
     kind: paper
+    checked: 2026-12-26
+  - title: "Numerical methods for solving linear least squares problems (Golub, Aplikace matematiky, 1965), the short version, whole"
+    url: https://www.dml.cz/handle/10338.dmlcz/102951
+    kind: paper
+    checked: 2026-12-26
+  - title: "The calculation of linear least squares problems (Björck, Acta Numerica, 2004), first pages"
+    url: https://doi.org/10.1017/S0962492904000169
+    kind: paper
+    checked: 2026-12-26
+  - title: "Methods of Conjugate Gradients for Solving Linear Systems (Hestenes, Stiefel, 1952), first pages"
+    url: https://nvlpubs.nist.gov/nistpubs/jres/049/jresv49n6p409_A1b.pdf
+    kind: paper
+    checked: 2026-12-26
+  - title: "The Tradeoffs of Large Scale Learning (Bottou, Bousquet, NIPS 2007)"
+    url: https://papers.nips.cc/paper_files/paper/2007/hash/0d3180d672e08b4c5312dcdafdf6ef36-Abstract.html
+    kind: paper
+    checked: 2026-12-26
+  - title: "NumPy 2.5: linalg.lstsq"
+    url: https://numpy.org/doc/stable/reference/generated/numpy.linalg.lstsq.html
+    kind: docs
+    checked: 2026-12-26
+  - title: "SciPy 1.18: linalg.lstsq"
+    url: https://docs.scipy.org/doc/scipy/reference/generated/scipy.linalg.lstsq.html
+    kind: docs
+    checked: 2026-12-26
+  - title: "scikit-learn 1.10: LinearRegression"
+    url: https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LinearRegression.html
+    kind: docs
+    checked: 2026-12-26
+  - title: "scikit-learn 1.10 user guide: linear models, complexity of ordinary least squares"
+    url: https://scikit-learn.org/stable/modules/linear_model.html
+    kind: docs
+    checked: 2026-12-26
+  - title: "scikit-learn 1.10 user guide: stochastic gradient descent"
+    url: https://scikit-learn.org/stable/modules/sgd.html
+    kind: docs
+    checked: 2026-12-26
+  - title: "Seoul Bike Sharing Demand (UCI Machine Learning Repository)"
+    url: https://doi.org/10.24432/C5F62R
+    kind: dataset
     checked: 2026-12-26
 checked: 2026-12-26

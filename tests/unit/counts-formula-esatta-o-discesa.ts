@@ -86,12 +86,20 @@ function tune(kind: Kind, size: readonly [number, number]) {
     return least;
   };
   const full = Object.fromEntries(RULES.map((rule) => [rule, choose(grid(-2, 0, 40).reverse(), (rate, race, most) => fullSteps(race, rule, rate, Math.min(most, 20_000)))])) as Record<Rule, { setting: number; worst: number }>;
-  // (A setting that needs more than 40 rounds is given up; if they all do, fewer settings are tried on ten times as many.)
+  // (A setting that needs more than 40 rounds is given up; if they all are, fewer settings are tried on ten times as many.)
   const every = BATCHES.flatMap((batch) => PATIENCE.flatMap((patience) => grid(-3.5, -0.5, 8).map((rate) => ({ size: batch, rate, patience })))), costOf = (how: { size: number }, steps: number) => steps * (2 * how.size * columns + columns);
   const few = [1, 4, 16, 64].flatMap((batch) => [300, 3000, 30_000, Infinity].flatMap((patience) => grid(-3.5, -1, 4).map((rate) => ({ size: batch, rate, patience }))));
   const within = (settings: typeof every, rounds: number) => choose(settings, (how, race, most) => costOf(how, batchSteps(race, how, Math.min(most / costOf(how, 1), (rounds * rows) / how.size))));
   let rough = within(every, 40);
-  if (rough.worst === Infinity) rough = within(few, 400);
+  if (rough.worst === Infinity) {
+    // (Then those around the best of them, as long as one is better.)
+    rough = within(few, 400);
+    for (let before = Infinity; rough.worst < before;) {
+      before = rough.worst;
+      const { size: batch, rate, patience } = rough.setting;
+      rough = within([batch, batch / 2, batch * 2].flatMap((size) => [patience, patience / 3, patience * 3].flatMap((patience) => [1, 0.75, 1.33, 0.56, 1.78].map((times) => ({ size: Math.max(1, size), rate: Number((rate * times).toPrecision(3)), patience: Math.round(patience) })))), 400);
+    }
+  }
   // To the millionth they never get: what is chosen is the one that has come nearest after ten rounds.
   const some = [1, 8, 32, 128].flatMap((batch) => [3, 10, 30, 100, 300, 1000, 10_000, Infinity].flatMap((patience) => grid(-4, -0.5, 4).map((rate) => ({ size: batch, rate, patience }))));
   const near = choose(some, (how, race) => leftAfter(race, how, 10));

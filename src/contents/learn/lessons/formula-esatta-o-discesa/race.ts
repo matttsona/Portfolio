@@ -21,6 +21,8 @@ export interface Run {
 }
 /** ms the descent on all the rows may take; and the rounds of the small batches, that never come to the last digit. */
 export const MOST = 3000, ROUNDS = 10;
+/** A weight this large is never coming back: the largest true ones are under 5. */
+export const GONE = 1e6;
 /** A time under LONG ms is measured again, on as many runs as fill ENOUGH ms: the first run is slower, and the clock of a browser is coarse. */
 const LONG = 100, ENOUGH = 30;
 
@@ -65,7 +67,8 @@ export function* racing(clock: { now(): number }, { grows, kind, rule }: Race, s
       for (const now of descending(table, how)) {
         steps++;
         weights = now;
-        if ((arrived = hasArrived(now)) || steps >= end) break;
+        // (Too large a rate for this draw, and the weights run away.)
+        if ((arrived = hasArrived(now)) || steps >= end || !(Math.abs(now[0]) < GONE)) break;
         if (steps % breath === 0) {
           if (clock.now() - from >= MOST) break;
           yield { size, way };
