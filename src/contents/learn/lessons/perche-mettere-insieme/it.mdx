@@ -1,0 +1,477 @@
+import model from "./model.ts?raw";
+import "./tables.css";
+
+Tre modelli prevedono quante bici si noleggeranno in un giorno: 22 mila, 26 mila, 21 mila. Non sai a chi credere, e fai la media. Spesso va meglio che con quasi tutti loro, a volte meglio che con tutti. Da dove viene questo guadagno? E quando non c’è?
+
+## Prova a mano
+
+Il giorno è vero: Seul, 11 luglio 2018, con i numeri arrotondati alle migliaia. I tre modelli hanno imparato da altri 200 giorni, con sette colonne fra cui temperatura, umidità, sole e pioggia.
+
+- La retta di <LessonTitle id="regressione-lineare" />, con una <Concept id="pendenza">pendenza</Concept> per ogni colonna.
+- I vicini: si cercano i giorni già visti più simili, e si risponde con la media delle loro bici.
+- L’albero di <LessonTitle id="albero-decisionale" />, che in fondo a ogni ramo risponde con una media di bici.
+
+Le bici vere furono 24 mila. Di ogni risposta guardiamo l’errore al quadrato: la distanza dalla verità, moltiplicata per sé stessa. Poi il <Term id="disaccordo">disaccordo</Term>: quanto le risposte sono lontane fra loro. È la media dei quadrati delle distanze dalla loro media.
+
+<Demo id="a-mano" title="Tre risposte e la loro media" manual>
+Ogni riga è una risposta, e il trattino fino alla verità è il suo errore. Il quadrato è la media. Sposta le tre risposte.
+</Demo>
+
+<Exercise id="beaten" kind="goal" demo="a-mano" goal="beaten">
+Trova tre risposte in cui un modello, da solo, fa meglio della media.
+
+  <p slot="explain">Basta che uno ci prenda e gli altri no. Con 24, 26 e 21 la media è 23,67, e la retta è esatta. La media sbaglia comunque meno dei tre presi insieme: 0,11 contro 4,33.</p>
+</Exercise>
+
+<Exercise id="agreed" kind="goal" demo="a-mano" goal="agreed">
+Ora togli tutto il guadagno: la media deve sbagliare, e proprio quanto i tre modelli.
+
+  <p slot="explain">Servono tre risposte uguali e sbagliate, per esempio 22, 22 e 22. Il disaccordo è 0, e non c’è niente da guadagnare: tre copie dello stesso modello sono un modello solo.</p>
+</Exercise>
+
+I tre numeri sotto la demo sono sempre legati allo stesso modo.
+
+<Formula
+  name="Errore della media"
+  words="L’errore al quadrato della media è la media degli errori al quadrato, meno il disaccordo."
+  legend={[
+    { symbol: "error", sign: "(x̄ − t)²", text: "l’errore al quadrato della media: x̄ è la media, t la verità" },
+    { symbol: "alone", sign: "(xᵢ − t)²", text: "l’errore al quadrato del modello i, che risponde xᵢ" },
+    { symbol: "apart", sign: "(xᵢ − x̄)²", text: "la distanza del modello i dalla media, al quadrato" },
+    { symbol: "B", sign: "1/B ∑ᵢ", text: "la media sui B modelli" },
+  ]}
+>
+  <math display="block" style="font-size: min(1em, 3.9vw)"><msup data-symbol="error"><mrow><mo>(</mo><mover accent="true"><mi>x</mi><mo>¯</mo></mover><mo>−</mo><mi>t</mi><mo>)</mo></mrow><mn>2</mn></msup><mo>=</mo><mrow data-symbol="B"><mfrac><mn>1</mn><mi>B</mi></mfrac><munder><mo>∑</mo><mi>i</mi></munder></mrow><msup data-symbol="alone"><mrow><mo>(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mi>t</mi><mo>)</mo></mrow><mn>2</mn></msup><mo>−</mo><mrow data-symbol="B"><mfrac><mn>1</mn><mi>B</mi></mfrac><munder><mo>∑</mo><mi>i</mi></munder></mrow><msup data-symbol="apart"><mrow><mo>(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mover accent="true"><mi>x</mi><mo>¯</mo></mover><mo>)</mo></mrow><mn>2</mn></msup></math>
+</Formula>
+
+L’11 luglio: 5,67 − 4,67 = 1.
+
+Il disaccordo è una media di quadrati, quindi non è mai negativo. Perciò la media non sbaglia mai più di quanto sbagliano, in media, i suoi modelli. Vale per qualunque modello e in ogni singolo giorno. Vale anche se qualcuno conta di più, purché i pesi non siano negativi e sommino a 1. Riguarda però l’errore al quadrato: per altri modi di contare gli sbagli il conto cambia.
+
+<Deepen title="Perché il conto torna sempre">
+
+La distanza di una risposta dalla verità ha due pezzi: d, la distanza dalla media, ed e, la distanza della media dalla verità. Il quadrato di d + e è
+
+> d² + 2 d e + e²
+
+Ora facciamo la media sui modelli. Il primo pezzo diventa il disaccordo. L’ultimo è uguale per tutti: è l’errore della media. Quello di mezzo sparisce, perché le distanze dalla media si annullano sempre. L’11 luglio sono −1, 3 e −2: la somma è 0.
+
+Resta: media degli errori = disaccordo + errore della media.
+
+</Deepen>
+
+## Meglio dei modelli in media, non del migliore
+
+Un giorno solo prova poco. I giorni di Seul con 24 ore di servizio sono 352. Ne estraiamo 200 per imparare; gli altri 152 si guardano solo alla fine. Vicini e albero hanno una manopola ciascuno: quanti vicini, quante domande in fila. La scegliamo per tutti e due con la <Concept id="validazione-incrociata">validazione incrociata</Concept> sui 200. Escono 3 vicini e 8 domande.
+
+L’errore qui sotto è l’<Concept id="rmse">RMSE</Concept>, in migliaia di bici: la radice della media degli errori al quadrato.
+
+| Modello | Errore sui 152 nuovi |
+| --- | --- |
+| Retta | 4,19 |
+| Vicini | 3,05 |
+| Albero | 3,64 |
+| Media dei tre | 2,78 |
+
+Qui la media batte tutti e tre. Eppure, giorno per giorno, è la più vicina di tutti solo 42 volte su 152. In 98 giorni batte almeno due modelli su tre. Però nel suo giorno peggiore sbaglia di 8,3 mila bici; la retta arriva a 11,4, i vicini a 10,7, l’albero a 14,2. E ogni mattina non sai quale dei tre sarà il più vicino.
+
+È capitato? Abbiamo ripetuto l’estrazione 1000 volte. La media batte il migliore dei tre in 968. È un risultato di questi modelli, che sono bravi in modo simile e diversi fra loro. Non è una regola.
+
+<Exercise
+  id="side" kind="choice"
+  options={[
+    { id: "all", text: "Sbaglia meno di tutti e tre, perché gli errori si compensano", why: "Per compensarsi gli errori devono avere segni opposti. Qui tutti hanno detto troppe bici." },
+    { id: "worst", text: "Sbaglia di 4, come la maggioranza", why: "La media sta fra la risposta più bassa e la più alta. Il primo modello la tira verso di sé." },
+    { id: "three", text: "Sbaglia di 3: più del primo, meno degli altri due", right: true },
+  ]}
+>
+Un giorno tre modelli dicono troppe bici: 1 mila in più il primo, 4 mila gli altri due. Che cosa fa la media?
+
+  <p slot="explain">(1 + 4 + 4) / 3 = 3. Quando sbagliano tutti dalla stessa parte la media sta in mezzo, e non può battere il migliore. Succede in 68 dei nostri 152 giorni.</p>
+</Exercise>
+
+## Errori dalla stessa parte
+
+Guardiamo due modelli alla volta. Per ogni giorno nuovo segniamo i due errori con il segno: sopra zero hanno detto troppe bici, sotto troppo poche.
+
+Per misurare quanto gli errori si somigliano usiamo la <Concept id="correlazione">correlazione</Concept>. Vale 1 se vanno sempre insieme, 0 se non c’è legame, e scende sotto zero se vanno al contrario. Qui la chiamiamo somiglianza.
+
+<Demo id="errori" title="Due errori per ogni giorno" manual>
+Ogni punto è uno dei 152 giorni. Nei due angoli ombreggiati gli errori hanno segni opposti, e la media li compensa. Negli altri due restano. La foresta e il boosting sono quelli delle ultime due lezioni, con le manopole scelte sugli stessi 200 giorni.
+</Demo>
+
+<Exercise
+  id="strong" kind="choice"
+  options={[
+    { id: "lowest", text: "Sì: ha l’errore più basso di tutte", why: "È basso perché i due sono bravi già da soli. Il guadagno si misura contro di loro, non contro le altre coppie." },
+    { id: "alike", text: "Sì: una somiglianza di 0,88 vuol dire che si aiutano", why: "Vuol dire il contrario: dove sbaglia uno sbaglia anche l’altro, e c’è poco da compensare." },
+    { id: "no", text: "No: il boosting da solo fa già 2,30", right: true },
+  ]}
+>
+Nella demo, la media di foresta e boosting sbaglia di 2,34: meno di ogni altra coppia. È quella che guadagna di più a stare insieme?
+
+  <p slot="explain">Sbagliano dalla stessa parte in 135 giorni su 152, e la media non batte il boosting. Vicini e albero, più deboli, si somigliano 0,33: insieme passano da 3,05, il migliore dei due, a 2,72.</p>
+</Exercise>
+
+## Quanto resta con molti modelli
+
+E se i modelli sono cento? Prendiamo un caso semplice. Sono B modelli ugualmente bravi, con lo stesso errore medio al quadrato V. In media gli errori di ciascuno fanno zero. Due qualsiasi si somigliano allo stesso modo, ρ (la lettera greca «ro»).
+
+<Formula
+  name="Errore di una media di molti modelli"
+  words="Resta tutta la parte di errore che i modelli hanno in comune. L’altra parte si divide per il numero di modelli."
+  legend={[
+    { symbol: "error", sign: "M", text: "l’errore al quadrato della media" },
+    { symbol: "alike", sign: "ρ", text: "la somiglianza fra gli errori di due modelli" },
+    { symbol: "V", sign: "V", text: "l’errore al quadrato di un modello solo" },
+    { symbol: "models", sign: "B", text: "quanti modelli" },
+  ]}
+>
+  <math display="block"><mi data-symbol="error">M</mi><mo>=</mo><mi data-symbol="alike">ρ</mi><mi data-symbol="V">V</mi><mo>+</mo><mfrac><mrow><mo>(</mo><mn>1</mn><mo>−</mo><mi data-symbol="alike">ρ</mi><mo>)</mo><mi data-symbol="V">V</mi></mrow><mi data-symbol="models">B</mi></mfrac></math>
+</Formula>
+
+<Demo id="somiglianza" title="Il pavimento" manual>
+Un modello solo ha errore al quadrato 4. La linea dice quanto resta con più modelli. La zona ombreggiata è la parte comune: aggiungere modelli non la tocca.
+</Demo>
+
+<Exercise id="low" kind="goal" demo="somiglianza" goal="low">
+Porta l’errore al quadrato della media sotto 1, con 10 modelli al massimo.
+
+  <p slot="explain">Serve una somiglianza di 0,15 o meno: con 0,15 e 10 modelli resta 0,94. Con 0,25 il pavimento è già 1, e non basterebbero mille modelli. Oltre un certo punto rende di più cercare modelli diversi che modelli in più.</p>
+</Exercise>
+
+<Exercise id="floor" kind="number" answer={5.4} tolerance={0.01}>
+Cento alberi hanno ciascuno errore al quadrato 9, e i loro errori si somigliano 0,6. A quale numero si avvicina l’errore al quadrato della media, se gli alberi diventano sempre di più?
+
+  <p slot="explain">0,6 × 9 = 5,4. Con cento alberi siamo già a 5,4 + 3,6 / 100 = 5,436.</p>
+</Exercise>
+
+<Deepen title="Da dove viene la formula">
+
+L’errore della media è la somma dei B errori, divisa per B. Al quadrato, è una somma di B × B prodotti, divisa per B².
+
+- B prodotti sono un errore per sé stesso. In media valgono V.
+- Gli altri B × (B − 1) sono fra due modelli diversi. In media valgono ρV: è la definizione di correlazione, quando gli errori in media fanno zero e sono grandi uguali.
+
+> M = (B V + B (B − 1) ρ V) / B² = ρ V + (1 − ρ) V / B
+
+Se invece tutti sbagliano in media dalla stessa parte, quella parte comune resta intera, qualunque sia B. Lo stesso conto vale per la <Concept id="varianza">varianza</Concept>, cioè quanto le risposte cambiano con altri dati. Di solito è lì che lo trovi scritto.
+
+</Deepen>
+
+## Dieci coppie, molte estrazioni
+
+Mettiamo alla prova la formula. Con due modelli ugualmente bravi dice che la media toglie tanto più errore quanto meno si somigliano. Le dieci coppie dei nostri cinque modelli sono su 300 estrazioni. Aggiungiamo due copie dello stesso modello, su 1000: ognuna ha imparato da una sua estrazione <Concept id="bootstrap">bootstrap</Concept> dei 200 giorni.
+
+<Demo id="coppie" title="Somiglianza e guadagno" manual>
+Ogni segno è la mediana di una coppia. Il tratteggio è la formula con due modelli. La barra copre 8 estrazioni su 10 della coppia scelta. L’errore medio dei due è la radice della media dei loro errori al quadrato.
+</Demo>
+
+<Exercise id="loses" kind="goal" demo="coppie" goal="loses">
+Trova una coppia in cui la media fa peggio del migliore dei due, di oltre il 10%.
+
+  <p slot="explain">Sono quattro: retta o albero, insieme alla foresta o al boosting. Retta e boosting si somigliano poco, 0,42, e contro l’errore medio guadagnano il 17,5%. Però il boosting da solo sbaglia 2,47 e la retta 4,38: farli contare uguale gli fa perdere il 18,7%.</p>
+</Exercise>
+
+Contro l’errore medio le coppie stanno sul tratteggio o poco sopra. Contro il migliore no, perché lì conta una seconda cosa: quanto i due sono bravi in modo diverso. La media conviene quando i modelli sono diversi negli errori e vicini nella bravura.
+
+<Deepen title="Quando la media di due batte il migliore">
+
+Chiama m₁ ed m₂ gli errori medi al quadrato, con m₁ il più basso, e c la media dei prodotti fra i due errori. La media dei due modelli ha errore (m₁ + m₂ + 2c) / 4. È meno di m₁ quando
+
+> m₂ + 2c < 3 m₁
+
+Con c = 0, errori senza legame, il secondo può sbagliare fino a tre volte il primo, al quadrato. Più c cresce, meno può essere peggiore.
+
+</Deepen>
+
+## In parallelo o in fila
+
+Finora i modelli erano di tipo diverso. Nelle ultime due lezioni erano tutti alberi, messi insieme in due modi. In parallelo, con il <Concept id="bagging">bagging</Concept>: ognuno impara da una sua estrazione, poi si fa la media. In fila, con il <Concept id="gradient-boosting">boosting</Concept>: ognuno corregge quello che resta.
+
+Si legge spesso che il primo modo riduce la varianza e il secondo il <Concept id="bias">bias</Concept>. Misuriamolo sul giorno inventato di <LessonTitle id="bias-e-varianza" />: 48 temperature con un errore casuale, e la verità nota. L’errore al quadrato rispetto alla verità è bias² più varianza.
+
+<Demo id="due-modi" title="Cinquanta modelli in due modi">
+Il cerchio vuoto è il bias², il punto pieno la varianza, calcolati su cento giorni con misure diverse. I due tratteggi sono un modello solo, che ha visto tutte le misure. Il ceppo è un albero con una domanda. In fila si parte dalla media, e di ogni correzione si aggiunge una quota di 0,3.
+</Demo>
+
+Su 2000 giorni i numeri sono più fermi. In ogni casella, bias² + varianza.
+
+| Modello | Da solo | 50 in parallelo | 50 in fila |
+| --- | --- | --- | --- |
+| Retta | 12,52 + 0,16 | 12,52 + 0,18 | 12,52 + 0,16 |
+| Ceppo | 5,73 + 1,20 | 5,63 + 0,58 | 0,06 + 1,07 |
+| Albero intero | 0,00 + 4,02 | 0,02 + 1,92 | 0,00 + 4,02 |
+
+In parallelo la frase regge: il bias quasi non si muove, e la varianza dei due alberi si dimezza. In fila regge a metà. Il bias del ceppo sparisce, ma la varianza cresce lungo la strada: 0,18 dopo il primo ceppo, 1,07 dopo cinquanta. Finisce un po’ sotto quella di un ceppo solo grazie alla quota. Sommando ogni correzione per intero arriverebbe a 2,00.
+
+L’albero intero in fila non ha più niente da correggere: tocca già ogni misura.
+
+<Exercise
+  id="lines" kind="choice"
+  options={[
+    { id: "same", text: "Le cinquanta rette sono identiche, quindi il disaccordo è zero", why: "Ognuna ha visto un’estrazione diversa. La varianza di una di queste rette è 0,89, più di quella della retta sola." },
+    { id: "back", text: "La loro media torna quasi alla retta imparata da tutte le misure", right: true },
+    { id: "few", text: "Cinquanta sono poche: con mille il bias scenderebbe", why: "Ogni retta ha lo stesso bias, perché nessuna si può curvare. Un errore comune a tutte resta nella media." },
+  ]}
+>
+Cinquanta rette in parallelo sbagliano quanto una retta sola. Perché?
+
+  <p slot="explain">Il disaccordo c’è, ma serve solo a recuperare ciò che ogni retta ha perso vedendo meno misure diverse. Il bias, 12,52, è di tutte. Il bagging aiuta i modelli che cambiano molto quando cambiano i dati.</p>
+</Exercise>
+
+Sulle bici succede lo stesso. Con 50 copie in parallelo, su 1000 estrazioni, l’errore mediano dell’albero passa da 3,64 a 2,72, quello dei vicini da 3,50 a 3,35, quello della retta da 4,37 a 4,38.
+
+## Quando i modelli votano
+
+Se la risposta è una scelta, sì o no, non c’è una media da fare: si vota. La formula del disaccordo vale per gli errori al quadrato, non per i voti contati giusti o sbagliati.
+
+<Demo id="voti" title="Chi ha ragione, e dove" manual>
+Tre modelli rispondono a cinque domande. Tocca una casella per renderla giusta o sbagliata. L’ultima riga è il voto: è giusto se almeno due hanno ragione.
+</Demo>
+
+<Exercise id="worse" kind="goal" demo="voti" goal="worse">
+Ogni modello deve avere almeno 3 risposte giuste su 5, e il voto deve fare peggio di ciascuno.
+
+  <p slot="explain">Falli andare d’accordo su due domande, e dai a ognuno la terza risposta giusta su una domanda sua. Ognuno ne ha 3, il voto 2: nelle altre tre domande chi ha ragione è solo. All’inizio era il contrario, 4 per il voto, perché le risposte giuste si coprivano a vicenda.</p>
+</Exercise>
+
+Avere modelli bravi più di metà delle volte, quindi, non basta. Conta dove sbagliano, come in <LessonTitle id="foresta-casuale" />.
+
+Spesso un modello non dice solo sì o no: dà una <Concept id="probabilita">probabilità</Concept>. Allora la media si può fare di nuovo.
+
+<Exercise
+  id="proba" kind="choice"
+  options={[
+    { id: "both-no", text: "Pioggia no in tutti e due i modi: due modelli su tre dicono no", why: "Questo è il voto. La media è 1,75 / 3, cioè circa 0,58: sopra 0,5." },
+    { id: "differ", text: "Il voto dice no, la media dice sì", right: true },
+    { id: "both-yes", text: "Pioggia sì in tutti e due i modi: 0,9 è molto alta", why: "Nel voto 0,9 conta uno, come 0,51. Gli altri due sono sotto 0,5." },
+  ]}
+>
+Per la pioggia di domani tre modelli danno 0,9, 0,4 e 0,45. È sì sopra 0,5. Che cosa dicono il voto e la media delle probabilità?
+
+  <p slot="explain">Il voto guarda solo da che parte sta ciascuno, la media anche quanto ne è convinto. È utile se le probabilità sono oneste, cioè hanno una buona <Concept id="calibrazione">calibrazione</Concept>. Un modello troppo sicuro di sé trascina gli altri.</p>
+</Exercise>
+
+Se la probabilità si giudica con un errore al quadrato, come nel <Concept id="punteggio-di-brier">punteggio di Brier</Concept>, la formula del disaccordo torna a valere.
+
+## Quanto conta ciascuno
+
+Se un modello è più bravo, perché non farlo contare di più? Il peso di ogni modello si può imparare dai dati. Ma da quali risposte?
+
+<Demo id="pesi" title="Quanto albero e quanta retta" manual>
+Tre curve per ogni miscela di albero e retta: i 200 giorni già visti, gli stessi giorni quando erano messi da parte nella validazione, e i 152 nuovi. Il cerchietto è il punto più basso di ogni curva.
+</Demo>
+
+<Exercise id="chosen" kind="goal" demo="pesi" goal="chosen">
+Scegli il peso dell’albero come dovresti nella realtà: senza guardare i giorni nuovi, e senza fidarti di risposte date su giorni già studiati.
+
+  <p slot="explain">È 0,55, il fondo della curva dei giorni messi da parte. Sui nuovi dà 3,13, e il meglio possibile era 3,12. I giorni già visti direbbero tutto albero: lì sbaglia di 1,21, perché li ha quasi imparati a memoria. Quando erano messi da parte sbagliava di 4,12.</p>
+</Exercise>
+
+Imparare come combinare i modelli dalle risposte date su casi messi da parte si chiama <Term id="stacking">stacking</Term>. Impararlo dai giorni già visti è una <Concept id="fuga-di-dati">fuga di dati</Concept>: premia chi ricorda, non chi prevede.
+
+Ora con retta, vicini e albero, su 1000 estrazioni. I pesi non sono negativi e sommano a 1; ne proviamo 231 combinazioni.
+
+| Errore sui nuovi | Mediana | 8 volte su 10 fra |
+| --- | --- | --- |
+| Il migliore in validazione | 3,56 | 3,21 e 3,98 |
+| Media a pesi uguali | 3,05 | 2,78 e 3,34 |
+| Pesi dai giorni messi da parte | 2,98 | 2,71 e 3,30 |
+| Pesi dai giorni già visti | 3,26 | 2,89 e 3,78 |
+
+<Exercise
+  id="weights" kind="choice"
+  options={[
+    { id: "always", text: "I pesi imparati vincono sempre", why: "Le mediane non raccontano ogni estrazione: in 224 su 1000 i pesi imparati non fanno meglio di quelli uguali." },
+    { id: "small", text: "C’è un vantaggio regolare ma piccolo", right: true },
+    { id: "none", text: "È solo caso: 2,98 e 3,05 sono lo stesso numero", why: "Sulle stesse estrazioni i pesi imparati vincono 776 volte su 1000. Con una moneta sarebbero circa 500." },
+  ]}
+>
+Che cosa dicono 2,98 e 3,05, le mediane dei pesi imparati bene e di quelli uguali?
+
+  <p slot="explain">Sulla stessa estrazione i due distano di solito 0,08. La media a pesi uguali, da un’estrazione all’altra, si sposta di 0,21: conta più quali giorni ti sono capitati.</p>
+</Exercise>
+
+Anche nelle previsioni economiche i pesi uguali sono difficili da battere. [Una rassegna del 2022](https://arxiv.org/abs/2205.04216) racconta questo rompicapo in cinquant’anni di studi. Una spiegazione è che i pesi imparati hanno il loro errore: vengono da pochi dati.
+
+Qui però i tre modelli erano simili in bravura. Con foresta e boosting nel gruppo i pesi uguali perdono. Su 300 estrazioni il migliore in validazione ha errore mediano 2,49, la media uguale di cinque 2,62, i pesi imparati 2,42. La media uguale batte il migliore 58 volte, i pesi imparati 244. Il guadagno tipico è 0,07, e servono cinque modelli invece di uno.
+
+## Il codice
+
+La media pesata: ogni risposta per il suo peso, divisa per la somma dei pesi. `+=` vuol dire «aggiungi».
+
+<CodePanel demo="codice" title="Le risposte" source={model} region="numbers"
+  params={[
+    { name: "answers", min: -100, max: 100, least: 3, most: 3, label: "Risposte", hint: "In answers servono tre numeri fra −100 e 100, separati da virgole." },
+    { name: "weights", min: 0, max: 10, least: 3, most: 3, label: "Pesi", hint: "In weights servono tre numeri fra 0 e 10, non tutti zero." },
+    { name: "truth", min: -100, max: 100, label: "Verità", hint: "In truth serve un numero fra −100 e 100." },
+  ]}
+/>
+
+<CodePanel demo="codice" title="La media pesata" source={model} region="together" />
+
+I due pezzi dell’errore usano la stessa funzione. `alone` è la media degli errori al quadrato, `apart` il disaccordo, e `** 2` vuol dire «al quadrato».
+
+<CodePanel demo="codice" title="Le due parti dell’errore" source={model} region="parts" symbols={{ alone: "alone", apart: "apart", error: "error" }} />
+
+<Demo id="codice" title="L’errore in due parti" manual>
+Le risposte dell’inizio. Cambia i numeri nel codice.
+</Demo>
+
+<Exercise id="single" kind="goal" demo="codice" goal="single">
+Cambia i pesi in modo che conti un modello solo.
+
+  <p slot="explain">Per esempio `[0, 1, 0]`. Il disaccordo diventa 0 e l’errore è quello del secondo modello: scegliere un modello è una media con un peso solo diverso da zero.</p>
+</Exercise>
+
+Questa è la ricerca del peso nella demo dell’albero e della retta. In `first` e `second` vanno le risposte sui giorni messi da parte.
+
+<CodePanel demo="pesi" title="Il peso migliore fra due modelli" source={model} region="share" />
+
+## Esercizi
+
+<Exercise id="planes" kind="number" answer={42} tolerance={0.5}>
+Nel 1969 John Bates e Clive Granger misero insieme due previsioni dei passeggeri aerei, mese per mese, per il 1953. L’errore medio al quadrato era 196 per la prima e 188 per la seconda. Per la media delle due, 150. Quanto valeva, in media, il disaccordo?
+
+  <p slot="explain">La media dei due errori è (196 + 188) / 2 = 192. Il disaccordo è quello che manca per arrivare a 150: 42. I numeri vengono da [un articolo che rifà quel conto](https://arxiv.org/abs/2601.09999).</p>
+</Exercise>
+
+<Exercise
+  id="which" kind="choice"
+  options={[
+    { id: "twin", text: "Un secondo boosting con altre manopole: errore 2,5, somiglianza 0,95", why: "È bravo quanto il primo, ma sbaglia negli stessi giorni. Fra due modelli uguali in bravura, a 0,95 la formula dà un guadagno dell’1,3%." },
+    { id: "other", text: "Una rete neurale: errore 2,6, somiglianza 0,6", right: true },
+    { id: "weak", text: "Una retta: errore 4,4, somiglianza 0,4", why: "È la più diversa, ma sbaglia troppo: con pesi uguali la media fa 2,93, peggio del tuo boosting da solo." },
+  ]}
+>
+Hai un boosting con errore 2,5 e puoi aggiungere un modello solo, a pesi uguali. Quale scegli?
+
+  <p slot="explain">È un po’ peggiore, ma sbaglia in giorni diversi: insieme fanno circa 2,28. Conta l’equilibrio fra essere bravi ed essere diversi. (Numeri inventati, con errori che in media fanno zero.)</p>
+</Exercise>
+
+## Costi e limiti
+
+<Sheet>
+
+| Voce | Mettere insieme più modelli |
+| --- | --- |
+| Ipotesi | Gli errori non vanno tutti dalla stessa parte. Con pesi uguali, anche che i modelli siano bravi in modo simile |
+| Obiettivo | Un errore al quadrato più basso di quello dei singoli modelli |
+| Tempo | Si sommano i tempi di tutti, per imparare e per rispondere: <Concept id="notazione-o">O</Concept>(modelli × tempo di uno), se costano uguale. Per lo stacking con cinque gruppi ogni modello impara 6 volte: 5 con un gruppo da parte, una su tutto. Con cinque modelli sono 30 |
+| Memoria | Tutti i modelli insieme, più un peso per ciascuno |
+| Garanzie | Con l’errore al quadrato, e pesi non negativi che sommano a 1, mai peggio della media pesata degli errori. Nessuna rispetto al migliore |
+| Iperparametri | Quali modelli, quanti, pesi uguali o imparati. In più, le manopole di ogni modello |
+
+<Fragment slot="for">
+
+- Basta la media di modelli che hai già: non serve un metodo nuovo.
+- Protegge da una scelta sfortunata. Non devi indovinare quale modello sarà il migliore.
+
+</Fragment>
+<Fragment slot="against">
+
+- Tieni in funzione più modelli: più tempo, più memoria, più cose che si rompono.
+- Una risposta è più difficile da spiegare: l’albero si leggeva, la media di un albero, una retta e tre vicini no.
+
+</Fragment>
+<Fragment slot="fails">
+
+- I modelli si somigliano: il disaccordo è piccolo e il guadagno anche. Cambia tipo di modello o colonne, non aggiungere copie.
+- Uno è molto più bravo: a pesi uguali gli altri lo peggiorano. Impara i pesi su casi messi da parte, oppure tieni solo lui.
+- Tutti hanno visto gli stessi dati sbagliati: l’errore è comune e la media lo conserva. Correggi i dati.
+- Il guadagno è più piccolo di quanto l’errore si sposta fra due estrazioni: potresti non vederlo mai. Misuralo su più estrazioni e tieni il modello semplice.
+
+</Fragment>
+</Sheet>
+
+## In pratica
+
+<InPractice checked="2026-12-26">
+
+<Library name="Neural Network Ensembles, Cross Validation, and Active Learning" url="https://proceedings.neurips.cc/paper/1994/hash/b8c37e33defde51cf91e1e03e51657da-Abstract.html" kind="founding" task="La formula del disaccordo. Anders Krogh e Jesper Vedelsby, 1994.">
+
+Gli autori ne traggono che un gruppo serve solo se i suoi membri sono in disaccordo su qualche caso: da un milione di reti identiche non si impara più che da una.
+
+</Library>
+
+<Library name="Bagging Predictors" url="https://doi.org/10.1007/BF00058655" kind="founding" task="Copie in parallelo, ognuna su una sua estrazione. Leo Breiman, 1996.">
+
+Dice anche quando serve: con metodi instabili, che cambiano molto se cambiano i dati. Quelli stabili li può peggiorare un po’.
+
+</Library>
+
+<Library name="Stacked Generalization" url="https://doi.org/10.1016/S0893-6080(05)80023-1" kind="founding" task="Lo stacking. David Wolpert, 1992.">
+
+Un secondo modello impara dalle risposte che i primi danno sui casi che non hanno visto.
+
+</Library>
+
+<Library name="scikit-learn" url="https://scikit-learn.org/stable/modules/ensemble.html" kind="today" status="active" version="1.10.0" task="VotingRegressor fa la media, StackingRegressor impara come combinare.">
+
+`VotingClassifier` di suo conta i voti; con `voting="soft"` fa la media delle probabilità. `StackingRegressor` divide da solo i dati in cinque gruppi, e combina le risposte con una <Concept id="ridge">ridge</Concept>: i pesi possono anche essere negativi.
+
+</Library>
+
+<Library name="AutoGluon" url="https://auto.gluon.ai/stable/tutorials/tabular/tabular-essentials.html" kind="today" status="active" version="1.6.4" task="Prova molti modelli su una tabella e li mette insieme da solo.">
+
+Con `presets="best"` costruisce anche più piani di modelli, e controlla se lo stacking va in <Concept id="overfitting">overfitting</Concept>.
+
+</Library>
+
+Prima l’11 luglio, poi un’altra tabella: 442 persone con il diabete, dieci misure per ognuna, e quanto è avanzata la malattia dopo un anno.
+
+```python
+import numpy as np
+from sklearn.datasets import load_diabetes
+from sklearn.ensemble import RandomForestRegressor, StackingRegressor, VotingRegressor
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import root_mean_squared_error
+from sklearn.model_selection import train_test_split
+from sklearn.neighbors import KNeighborsRegressor
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+given, truth = np.array([22, 26, 21]), 24
+average = given.mean()
+alone, apart = np.mean((given - truth) ** 2), np.mean((given - average) ** 2)
+print(round(alone, 2), round(apart, 2), round(alone - apart, 2), (average - truth) ** 2)
+# 5.67 4.67 1.0 1.0
+
+X, y = load_diabetes(return_X_y=True)
+X_seen, X_new, y_seen, y_new = train_test_split(X, y, test_size=0.3, random_state=0)
+models = [
+    ("line", LinearRegression()),
+    ("neighbours", make_pipeline(StandardScaler(), KNeighborsRegressor(10))),
+    ("forest", RandomForestRegressor(random_state=0)),
+]
+together = [("average", VotingRegressor(models)), ("stacking", StackingRegressor(models))]
+for name, model in models + together:
+    given = model.fit(X_seen, y_seen).predict(X_new)
+    print(name, round(root_mean_squared_error(y_new, given), 1))
+# line 55.7
+# neighbours 59.4
+# forest 59.4
+# average 56.3
+# stacking 56.2
+```
+
+Il codice non gira in questa pagina. L’abbiamo eseguito il 26 dicembre 2026 con scikit-learn 1.10.0 e Python 3.13. Qui mettere insieme non serve: su 200 divisioni delle persone la media batte la retta 94 volte e lo stacking 102, come una moneta. Le manopole sono fisse, non scelte con la validazione.
+
+Durante l’epidemia di Covid-19 un centro raccoglieva ogni settimana le previsioni dei decessi negli Stati Uniti fatte da molti gruppi, e le univa in una sola. [Lo studio che le ha giudicate](https://doi.org/10.1073/pnas.2113561119) trova che quella comune era la più precisa nel complesso, pur essendo la migliore in un singolo caso meno spesso di ogni altra. Era l’unica a stare nella metà alta della classifica in più di tre casi su quattro. All’inizio era una media a pesi uguali, poi una <Concept id="mediana">mediana</Concept>.
+
+I dati delle bici sono «<En>Seoul Bike Sharing Demand</En>», con licenza CC BY 4.0. Abbiamo ricavato noi le colonne giornaliere dalle righe orarie.
+
+</InPractice>
+
+## Da dove viene, dove porta
+
+La media funziona perché i modelli non sbagliano tutti insieme. Il disaccordo dice quanto si guadagna rispetto a loro in media. Per battere il migliore serve anche che siano bravi in modo simile, o che i pesi siano imparati bene.
+
+È un altro volto di <LessonTitle id="nessun-metodo-vince-sempre" />: se non sai quale modello andrà meglio, la media ti evita di puntare tutto su uno.
+
+### Come si evolve il metodo
+
+Foresta e boosting fabbricano da soli i modelli da mettere insieme, tutti alberi. Lo stacking parte da modelli qualsiasi. Il passo seguente è far decidere i pesi caso per caso: alcune reti neurali hanno parti diverse, e un’altra parte sceglie quali ascoltare per ogni domanda.
+
+La prossima lezione, <LessonTitle id="naive-bayes" />, torna a un modello solo. Qui la risposta era quasi sempre un numero; lì è una scelta, spam o buono, e si impara contando le parole.

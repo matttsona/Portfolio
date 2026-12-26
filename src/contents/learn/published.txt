@@ -43,3 +43,4 @@
 /learn/ai/ai-simbolica/ricerca-locale
 /learn/ai/ai-simbolica/un-orario-in-tre-modi
 /learn/ai/machine-learning/ridge-e-lasso
+/learn/ai/machine-learning/perche-mettere-insieme

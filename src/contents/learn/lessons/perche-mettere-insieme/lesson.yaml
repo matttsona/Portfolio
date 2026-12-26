@@ -39,10 +39,6 @@ sources:
     url: https://doi.org/10.1007/BF00058655
     kind: paper
     checked: 2026-12-26
-  - title: "Ensemble Methods in Machine Learning (Dietterich, 2000)"
-    url: https://doi.org/10.1007/3-540-45014-9_1
-    kind: paper
-    checked: 2026-12-26
   - title: "Forecast combinations: an over 50-year review (Wang, Hyndman, Li, Kang, 2022)"
     url: https://arxiv.org/abs/2205.04216
     kind: paper
@@ -50,6 +46,14 @@ sources:
   - title: "Evaluation of individual and ensemble probabilistic forecasts of COVID-19 mortality in the United States (Cramer and others, 2022)"
     url: https://doi.org/10.1073/pnas.2113561119
     kind: paper
+    checked: 2026-12-26
+  - title: "Corrected Forecast Combinations, for the numbers of Bates and Granger (Liu, Vasnev, 2026)"
+    url: https://arxiv.org/abs/2601.09999
+    kind: paper
+    checked: 2026-12-26
+  - title: "AutoGluon Tabular, Essential Functionality"
+    url: https://auto.gluon.ai/stable/tutorials/tabular/tabular-essentials.html
+    kind: docs
     checked: 2026-12-26
   - title: "Ensembles, scikit-learn 1.10.0 User Guide"
     url: https://scikit-learn.org/stable/modules/ensemble.html
