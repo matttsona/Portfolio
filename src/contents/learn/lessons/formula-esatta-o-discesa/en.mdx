@@ -183,7 +183,7 @@ Take two columns that differ by about 0.01. If you raise both weights by 1, the 
 The formula too has trouble with nearly equal columns, but of another kind. The sums hold squares, and the computer keeps about 16 digits of them, as you saw with <Concept id="virgola-mobile">floating point</Concept>. If two columns are nearly equal, what tells them apart is in the last digits, and rounding wipes it out. When one equation is taken from another the equal part goes, and little but the error is left.
 
 <Demo id="cifre" title="Two columns that look alike" manual>
-Column 2 is column 1 plus a random difference, of the size you choose. The answers are made with known weights and no errors, so we know how many digits are right. “× 1000” writes column 2 in a unit a thousand times smaller. The descent uses the best rate for that valley. Its steps are worked out, not taken: they can be billions. Each number is the median of 101 draws of 20 rows.
+Column 2 is column 1 plus a random difference, of the size you choose. The answers are made with known weights and no errors, so we know how many digits are right. “× 1000” writes column 2 in a unit a thousand times smaller. The descent uses the best rate for that valley. Its steps are worked out, not taken: they can be billions. Each number is the median of 101 draws of 20 rows.
 </Demo>
 
 Here are the numbers. “Cond.” is the condition number. Then come the right digits from the sums and with right angles, and the steps the descent needs for three digits.
@@ -212,7 +212,7 @@ The remedy is not to make the sums of squares. In the columns the difference sta
 <Exercise id="narrow" kind="goal" demo="cifre" goal="narrow">
 Find a valley where the descent takes millions of steps and the formula keeps at least 14 digits.
 
-  <p slot="explain">Difference 1 and column 2 “× 1000”. The condition number is about 2,000, and the steps are 14 million. The formula does not mind: the valley is narrow only because of the unit of measurement, not because the columns are alike.</p>
+  <p slot="explain">Difference 1 and column 2 “× 1000”. The condition number is about 2,000, and the steps are 14 million. The formula does not mind: the valley is narrow only because of the unit of measurement, not because the columns are alike.</p>
 </Exercise>
 
 This defect can be removed for free, with a <Concept id="scala-comune">common scale</Concept>. In the 352 days in Seoul, with degrees and sun as they are, the condition number is 46. To get three right digits in every weight the descent takes 7,339 steps, with a rate of 0.002. If the two columns are brought to mean 0 and standard deviation 1, the condition number is 1.9 and the steps are 12, with a rate of 0.5. With columns that really are alike, though, a common scale is not enough.

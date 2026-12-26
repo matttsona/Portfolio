@@ -183,7 +183,7 @@ Prendi due colonne che differiscono di circa 0,01. Se alzi di 1 tutti e due i pe
 Anche la formula ha un problema con le colonne quasi uguali, ma un altro. Le somme contengono quadrati, e il computer ne tiene circa 16 cifre, come hai visto parlando di <Concept id="virgola-mobile">virgola mobile</Concept>. Se due colonne sono quasi uguali, quello che le distingue sta nelle ultime cifre, e l’arrotondamento lo cancella. Togliendo un’equazione dall’altra la parte uguale sparisce, e resta quasi solo l’errore.
 
 <Demo id="cifre" title="Due colonne che si somigliano" manual>
-La colonna 2 è la colonna 1 più una differenza casuale, della grandezza che scegli. Le risposte sono fatte con pesi noti e senza errori, quindi sappiamo quante cifre sono giuste. «× 1000» scrive la colonna 2 in un’unità mille volte più piccola. La discesa usa il tasso migliore per quella valle. I suoi passi sono calcolati, non fatti: possono essere miliardi. Ogni numero è la mediana di 101 sorteggi di 20 righe.
+La colonna 2 è la colonna 1 più una differenza casuale, della grandezza che scegli. Le risposte sono fatte con pesi noti e senza errori, quindi sappiamo quante cifre sono giuste. «× 1000» scrive la colonna 2 in un’unità mille volte più piccola. La discesa usa il tasso migliore per quella valle. I suoi passi sono calcolati, non fatti: possono essere miliardi. Ogni numero è la mediana di 101 sorteggi di 20 righe.
 </Demo>
 
 Ecco i numeri. «Cond.» è il numero di condizionamento. Seguono le cifre giuste dalle somme e con gli angoli retti, e i passi che servono alla discesa per tre cifre.
@@ -212,7 +212,7 @@ Il rimedio è non fare le somme dei quadrati. Nelle colonne la differenza cominc
 <Exercise id="narrow" kind="goal" demo="cifre" goal="narrow">
 Trova una valle in cui la discesa fa milioni di passi e la formula tiene almeno 14 cifre.
 
-  <p slot="explain">Differenza 1 e colonna 2 «× 1000». Il condizionamento è circa 2000, e i passi sono 14 milioni. Alla formula non importa: la valle è stretta solo per colpa dell’unità di misura, non perché le colonne si somiglino.</p>
+  <p slot="explain">Differenza 1 e colonna 2 «× 1000». Il condizionamento è circa 2000, e i passi sono 14 milioni. Alla formula non importa: la valle è stretta solo per colpa dell’unità di misura, non perché le colonne si somiglino.</p>
 </Exercise>
 
 Questo difetto si toglie gratis, con la <Concept id="scala-comune">scala comune</Concept>. Nei 352 giorni di Seul, con gradi e sole come sono, il condizionamento è 46. Per avere tre cifre giuste in ogni peso la discesa fa 7339 passi, con tasso 0,002. Portando le due colonne a media 0 e deviazione standard 1 il condizionamento è 1,9, e i passi sono 12, con tasso 0,5. Con le colonne che si somigliano davvero, invece, la scala comune non basta.
