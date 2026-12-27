@@ -1,7 +1,7 @@
 import model from "./model.ts?raw";
 import "./tables.css";
 
-Hai due gruppi di punti e una riga dritta che li separa senza sbagliare. Ne esistono infinite altre che fanno lo stesso. Quale conviene usare per i casi nuovi? Questa lezione risponde: quella che passa più lontana da tutti.
+Hai due gruppi di punti e una riga dritta che li separa senza sbagliare. Ne esistono infinite altre che fanno lo stesso. Quale conviene usare per i casi nuovi? Questa lezione ne sceglie una: quella che passa più lontana da tutti.
 
 ## Prova a mano
 
@@ -102,7 +102,7 @@ Il bordo è dove il punteggio vale 1: d × ‖w‖ = 1, cioè d = 1 / ‖w‖. D
 
 Con dati veri i gruppi quasi sempre si mescolano. Prendiamo 100 pinguini di tutte le specie, 46 maschi e 54 femmine, e chiediamo il sesso a partire dalla massa e dallo spessore del becco. Nessuna riga li divide senza sbagli.
 
-Allora la strada accetta qualcuno dentro, o addirittura dal lato sbagliato, ma lo fa pagare. Chi è sul proprio bordo o oltre non paga niente. Gli altri pagano quanto manca al loro punteggio per arrivare al bordo.
+Allora la strada accetta qualcuno dentro, o addirittura dal lato sbagliato, ma lo fa pagare. Chi è sul proprio bordo o oltre non paga niente. Gli altri pagano quanto manca al loro punteggio per arrivare al bordo. A reggere la strada, adesso, sono tutti quelli che pagano, più chi sta proprio sul bordo.
 
 <Formula
   name="Costo della SVM"
@@ -169,7 +169,7 @@ Linea intera: la SVM con la sua strada. Tratteggio: la logistica. X è il quadra
 <Exercise id="pulled" kind="goal" demo="lontano" goal="pulled">
 Sposta X finché uno dei due confini sbaglia uno degli otto punti.
 
-  <p slot="explain">Succede da −4 in giù, e a sbagliare è la logistica. In questo esempio la SVM resiste meglio, ma non è immune: a −8 anche il suo confine è girato e la strada è larga 8,60. Per tutte e due un punto molto lontano dal lato sbagliato costa molto. Con X da 2 a 8, invece, la SVM resta identica e la logistica si muove appena.</p>
+  <p slot="explain">Succede da −4 in giù, e a sbagliare è la logistica. In questo esempio la SVM resiste meglio, ma non è immune: a −8 anche il suo confine è girato e la strada è larga 8,60. Per tutte e due un punto molto lontano dal lato sbagliato costa molto. Con X da 2 in su, invece, la SVM resta identica. La logistica si muove ancora, ma da 4 in su appena.</p>
 </Exercise>
 
 ## Come impara
@@ -224,9 +224,9 @@ Anche il punteggio di un punto nuovo si può scrivere così, senza passare da w.
 
 E per trovare le forze? Si cerca il valore più alto di questa quantità:
 
-> somma delle forze − ½ × somma, su tutte le coppie, di forzaᵢ × forzaⱼ × yᵢ × yⱼ × (xᵢ · xⱼ)
+> somma delle forze − ½ × somma, su tutte le coppie i e j, di forzaᵢ × forzaⱼ × yᵢ × yⱼ × (xᵢ · xⱼ)
 
-con ogni forza fra 0 e C, e le forze dei due gruppi in pareggio. Guarda che cosa serve dei punti: soltanto i prodotti scalari fra coppie. Le misure, da sole, non compaiono più.
+con ogni forza fra 0 e C, e le forze dei due gruppi in pareggio. Ogni coppia conta nei due ordini, e ogni punto fa coppia anche con sé stesso. Guarda che cosa serve dei punti: soltanto i prodotti scalari fra coppie. Le misure, da sole, non compaiono più.
 
 </Deepen>
 
@@ -258,7 +258,7 @@ Altre 1000 estrazioni danno le stesse mediane. La differenza sta altrove. La log
 
 ### La scala
 
-Il prezzo cade sui pesi, e i pesi dipendono dalle unità. Scriviamo la massa in chili e il becco in centimetri, senza <Concept id="scala-comune">scala comune</Concept>. Con C = 0,1 gli sbagli mediani passano da 25 a 77. Se C si sceglie di nuovo con la validazione, tornano a 26, ma il valore scelto è di solito 10 invece di 0,2. Un C consigliato da altri, quindi, vale solo con la loro scala.
+Il prezzo cade sui pesi, e i pesi dipendono dalle unità. Scriviamo la massa in chili e il becco in centimetri, senza <Concept id="scala-comune">scala comune</Concept>. Con C = 0,1 gli sbagli mediani passano da 25 a 77. Se C si sceglie di nuovo con la validazione, tornano a 26, ma il valore scelto è di solito 10, invece di 0,2 o 0,5. Un C consigliato da altri, quindi, vale solo con la loro scala.
 
 ### La risposta è un lato
 

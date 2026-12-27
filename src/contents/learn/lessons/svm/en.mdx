@@ -1,7 +1,7 @@
 import model from "./model.ts?raw";
 import "./tables.css";
 
-You have two groups of points and a straight line that separates them without a mistake. There are infinitely many others that do the same. Which one is best for new cases? This lesson’s answer: the one that passes furthest from everybody.
+You have two groups of points and a straight line that separates them without a mistake. There are infinitely many others that do the same. Which one is best for new cases? This lesson picks one: the one that passes furthest from everybody.
 
 ## Try it by hand
 
@@ -102,7 +102,7 @@ The edge is where the score is 1: d × ‖w‖ = 1, that is, d = 1 / ‖w‖. Th
 
 With real data the groups nearly always mix. Take 100 penguins of all the species, 46 males and 54 females, and ask for their sex from the mass and the depth of the bill. No line divides them without mistakes.
 
-The street then lets some in, or even onto the wrong side, but makes them pay. Whoever is on their own edge or beyond pays nothing. The others pay what their score lacks to reach the edge.
+The street then lets some in, or even onto the wrong side, but makes them pay. Whoever is on their own edge or beyond pays nothing. The others pay what their score lacks to reach the edge. The street is now held up by everyone who pays, plus those exactly on the edge.
 
 <Formula
   name="Cost of the SVM"
@@ -169,7 +169,7 @@ Solid line: the SVM with its street. Dashed: the logistic. X is the square.
 <Exercise id="pulled" kind="goal" demo="lontano" goal="pulled">
 Move X until one of the two borders gets one of the eight points wrong.
 
-  <p slot="explain">It happens from −4 down, and the one that gets it wrong is the logistic. In this example the SVM holds out better, but it is not immune: at −8 its border has turned too, and the street is 8.60 wide. For both, a point very far on the wrong side costs a lot. With X from 2 to 8, instead, the SVM stays identical and the logistic barely moves.</p>
+  <p slot="explain">It happens from −4 down, and the one that gets it wrong is the logistic. In this example the SVM holds out better, but it is not immune: at −8 its border has turned too, and the street is 8.60 wide. For both, a point very far on the wrong side costs a lot. With X from 2 up, instead, the SVM stays identical. The logistic still moves, but from 4 up only barely.</p>
 </Exercise>
 
 ## How it learns
@@ -224,9 +224,9 @@ The score of a new point can be written this way too, without going through w. F
 
 And how are the forces found? We look for the highest value of this quantity:
 
-> sum of the forces − ½ × sum, over all the pairs, of forceᵢ × forceⱼ × yᵢ × yⱼ × (xᵢ · xⱼ)
+> sum of the forces − ½ × sum, over all the pairs i and j, of forceᵢ × forceⱼ × yᵢ × yⱼ × (xᵢ · xⱼ)
 
-with every force between 0 and C, and the forces of the two groups in balance. Look at what it needs from the points: only the dot products between pairs. The measures, on their own, no longer appear.
+with every force between 0 and C, and the forces of the two groups in balance. Each pair counts in both orders, and each point also pairs with itself. Look at what it needs from the points: only the dot products between pairs. The measures, on their own, no longer appear.
 
 </Deepen>
 
@@ -258,7 +258,7 @@ Another 1000 draws give the same medians. The difference lies elsewhere. The log
 
 ### The scale
 
-The price falls on the weights, and the weights depend on the units. Let us write the mass in kilograms and the bill in centimetres, without <Concept id="scala-comune">feature scaling</Concept>. With C = 0.1 the median mistakes go from 25 to 77. If C is chosen again by validation, they come back to 26, but the value chosen is usually 10 instead of 0.2. So a C recommended by others only holds with their scale.
+The price falls on the weights, and the weights depend on the units. Let us write the mass in kilograms and the bill in centimetres, without <Concept id="scala-comune">feature scaling</Concept>. With C = 0.1 the median mistakes go from 25 to 77. If C is chosen again by validation, they come back to 26, but the value chosen is usually 10, instead of 0.2 or 0.5. So a C recommended by others only holds with their scale.
 
 ### The answer is a side
 

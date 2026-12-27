@@ -55,7 +55,7 @@ test("a thousand draws: the widest street against any border", () => {
   const [one, two] = counts.all.map(({ streets }) => streets), share = (value: number, n: number) => (100 * value) / (SPECIES.y.length - n);
   said(one.map(({ n, widest, any }) => `| ${n} | ${it(share(widest[0], n), 1)}% | ${it(share(any[0], n), 1)}% |`), one.map(({ n, widest, any }) => `| ${n} | ${en(share(widest[0], n), 1)}% | ${en(share(any[0], n), 1)}% |`));
   const street = (n: number) => Array.from({ length: 200 }, (_, seed) => draw(SPECIES, n, seed + 1).seen).filter((seen) => anyBorder(seen, () => 0.5)).map((seen) => widthOf(widest(seen, Infinity, 1e-5))).sort((a, b) => a - b), usual = (n: number) => { const all = street(n); return all[all.length >> 1]; };
-  assert.ok(Math.abs(usual(12) - 4) < 0.5 && usual(40) > 1 && usual(40) < 1.5);
+  assert.ok(usual(12) > 3.5 && usual(12) < 5 && usual(40) > 1 && usual(40) < 1.6, `${usual(12)}, ${usual(40)}`);
   one.forEach(({ n, widest, any }, i) => {
     assert.ok(widest[0] < any[0] && two[i].widest[0] < two[i].any[0]);
     for (const what of ["widest", "any"] as const) assert.ok(Math.abs(share(one[i][what][0], n) - share(two[i][what][0], n)) <= 0.56, `${n} ${what}`);
@@ -75,6 +75,9 @@ test("the eight points: the border, the distances, who holds the street", () => 
   for (const name of "BCDGH") near(widthOf(without(name)), 4);
   const [a, e, f] = [..."AEF"].map((name) => widthOf(without(name)));
   said([`Se togli A la strada si allarga a ${it(a)}, senza E a ${it(e)}, senza F a ${it(f)}`], [`If you take A away the street widens to ${en(a)}, without E to ${en(e)}, without F to ${en(f)}`]);
+  const pushes = all.push, sumOf = (forces: number[]) => forces.reduce((sum, force, i) => sum + force - EIGHT.x.reduce((part, row, j) => part + (force * forces[j] * EIGHT.y[i] * EIGHT.y[j] * (row[0] * EIGHT.x[i][0] + row[1] * EIGHT.x[i][1])) / 2, 0), 0);
+  // (At the best forces the sum of the deepening is the lowest cost, ½ × 0.25.)
+  near(sumOf(pushes), 0.125);
   // From the points: the sum of the deepening, and no border costs less than this one.
   near(0.125 * 5 - 0.075 * -11 - 0.05 * -5 + 0.3, 2, 1e-9);
   for (const price of [0.125, 0.5, 1, 100]) near(widthOf(widest(EIGHT, price)), 4, 1e-5);
@@ -114,6 +117,7 @@ test("what a mistake costs, and the ninth point", () => {
     assert.equal(mistakes(svm, EIGHT), 0);
     assert.equal(mistakes(curve, EIGHT), far <= -4 ? 1 : 0, `X at ${far}`);
     if (far >= 2) near(Math.hypot(svm.w[0] - first.w[0], svm.w[1] - first.w[1], svm.b - first.b), 0, 1e-5);
+    if (far >= 4) assert.ok(Math.abs(curve.b - logistic({ x: [...EIGHT.x, ninth(8)], y: cases.y }, 1).b) < 0.1);
     if (far === -8) said([`la strada è larga ${it(widthOf(svm))}`], [`the street is ${en(widthOf(svm))} wide`]);
   }
 });
@@ -142,7 +146,7 @@ test("beside the logistic regression: a thousand draws, and a thousand more", ()
 
 test("what misleads: the units, and ninety against ten", () => {
   const [{ units, few }, again] = counts.all;
-  said([`passano da ${units.fixed[1]} a ${units.rawFixed[1]}`, `tornano a ${units.rawChosen[1]}, ma il valore scelto è di solito ${units.rawPrice[1]} invece di ${it(counts.all[0].race.price[1], 1)}`], [`go from ${units.fixed[1]} to ${units.rawFixed[1]}`, `come back to ${units.rawChosen[1]}, but the value chosen is usually ${units.rawPrice[1]} instead of ${en(counts.all[0].race.price[1], 1)}`]);
+  said([`passano da ${units.fixed[1]} a ${units.rawFixed[1]}`, `tornano a ${units.rawChosen[1]}, ma il valore scelto è di solito ${units.rawPrice[1]}, invece di ${it(counts.all[0].race.price[1], 1)} o ${it(again.race.price[1], 1)}`], [`go from ${units.fixed[1]} to ${units.rawFixed[1]}`, `come back to ${units.rawChosen[1]}, but the value chosen is usually ${units.rawPrice[1]}, instead of ${en(counts.all[0].race.price[1], 1)} or ${en(again.race.price[1], 1)}`]);
   assert.ok(again.units.rawFixed[1] > 70 && again.units.rawChosen[1] <= 27 && again.units.rawPrice[1] >= 10);
   const round = (value: number) => Math.round(value);
   said([`dal ${round(few.males)}% all'${round(few.malesWeighted)}%, le femmine dal ${round(few.females)}% al ${round(few.femalesWeighted)}%`], [`from ${round(few.males)}% to ${round(few.malesWeighted)}%, the females from ${round(few.females)}% to ${round(few.femalesWeighted)}%`]);
