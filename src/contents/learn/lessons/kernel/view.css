@@ -1,0 +1,67 @@
+/* The lesson's own parts, inside the stage of its demos (view.ts). */
+.demo .stage canvas {
+  display: block;
+  width: 100%;
+  margin-block: 0.5rem;
+}
+/* The same points down here and up there, side by side. */
+.demo[data-demo] .stage[data-demo-stage] .pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  max-width: 44rem;
+}
+.demo[data-demo] .stage[data-demo-stage] .pair p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+/* The columns one by one, and how alike three points are. */
+.demo[data-demo] .stage[data-demo-stage] :is(.two-ways, .alike) {
+  display: table;
+  width: 100%;
+  max-width: 30rem;
+  margin: 0 0 0.5rem;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.demo[data-demo] .stage[data-demo-stage] :is(.two-ways, .alike) :is(th, td) {
+  padding: 0.375rem;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+}
+.demo[data-demo] .stage[data-demo-stage] :is(.two-ways, .alike) th {
+  color: var(--muted);
+  font-weight: 400;
+}
+.demo[data-demo] .stage[data-demo-stage] :is(.two-ways, .alike) tbody th {
+  color: var(--foreground);
+  text-align: left;
+  white-space: nowrap;
+}
+.demo[data-demo] .stage[data-demo-stage] .two-ways .later :is(th, td) {
+  color: var(--muted);
+}
+.demo[data-demo] .stage[data-demo-stage] .two-ways .now td:last-child {
+  background: var(--foreground);
+  color: var(--background);
+}
+.demo[data-demo] .stage[data-demo-stage] .alike td span {
+  display: block;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+@media (max-width: 767.98px) {
+  .demo[data-demo] .stage[data-demo-stage] .pair {
+    gap: 0.375rem;
+  }
+  .demo[data-demo] .stage[data-demo-stage] .demo-choice div {
+    width: 100%;
+  }
+  .demo[data-demo] .stage[data-demo-stage] .demo-choice label {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding-inline: 0.375rem;
+  }
+}

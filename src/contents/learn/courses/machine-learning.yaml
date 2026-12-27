@@ -89,6 +89,9 @@ intro:
         svm:
           it: "Una riga fra due gruppi, il più lontano possibile da tutti e due. La decidono i casi vicini al confine."
           en: "A line between two groups, as far as possible from both. The cases near the border decide it."
+        kernel:
+          it: "Il confine può curvare: si guarda quanto i casi si somigliano, invece delle loro misure."
+          en: "The border can bend: it looks at how alike the cases are, instead of at their measures."
         quattro-classificatori:
           it: "Non è un metodo nuovo: sono quattro, messi alla prova sugli stessi messaggi."
           en: "It is not a new method: it is four of them, tried on the same messages."
@@ -143,6 +146,7 @@ lessons:
   - regressione-logistica
   - knn
   - svm
+  - kernel
   - quattro-classificatori
   - k-means
   - clustering-gerarchico

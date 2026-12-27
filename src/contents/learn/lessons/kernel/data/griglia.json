@@ -1,0 +1,8 @@
+{
+  "source": "https://github.com/allisonhorst/palmerpenguins/blob/main/inst/extdata/penguins.csv",
+  "licence": "CC0 1.0",
+  "made": "the mistakes of the SVM with the bell on the lesson's draw of 100 penguins (samples.ts): a row for each gamma, a column for each C; on the 100 seen, on those kept aside in turn, on the 233 new ones. Worked out by tests/unit/lesson-kernel.test.ts, which checks them",
+  "seen": [[46, 39, 39, 36], [46, 40, 39, 30], [30, 40, 22, 11], [30, 20, 11, 11], [32, 12, 9, 8], [29, 10, 8, 3], [46, 8, 3, 0], [46, 3, 0, 0], [46, 0, 0, 0]],
+  "aside": [[46, 40, 38, 40], [46, 41, 40, 34], [42, 39, 31, 18], [39, 26, 15, 14], [38, 16, 16, 15], [36, 16, 16, 18], [43, 23, 17, 19], [44, 28, 23, 23], [46, 29, 27, 27]],
+  "new": [[122, 97, 99, 95], [122, 97, 96, 74], [85, 95, 69, 49], [85, 64, 45, 50], [84, 40, 46, 52], [75, 41, 47, 53], [122, 47, 48, 48], [122, 54, 52, 53], [122, 74, 74, 74]]
+}

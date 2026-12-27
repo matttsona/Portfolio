@@ -1,0 +1,86 @@
+title:
+  it: Il trucco del kernel
+  en: The kernel trick
+short:
+  it: Kernel
+  en: Kernel
+summary:
+  it: Una riga dritta non separa un anello dal suo centro. Con più colonne ci riesce, e basta un conto breve per non doverle mai costruire.
+  en: A straight line cannot separate a ring from its centre. With more columns it can, and a short calculation spares you from ever building them.
+status: draft
+version: 1
+minutes: 40
+explains:
+  - kernel
+terms:
+  trucco-del-kernel:
+    name:
+      it: Trucco del kernel
+      en: Kernel trick
+    definition:
+      it: "Dove un metodo usa solo prodotti scalari fra casi, metterci un kernel: è come lavorare con molte più colonne, senza calcolarle."
+      en: "Where a method uses only dot products between cases, put a kernel there: it is like working with many more columns, without working them out."
+  kernel-a-campana:
+    name:
+      it: Kernel a campana (RBF)
+      en: Bell kernel (RBF)
+    definition:
+      it: "Una somiglianza che vale 1 per due casi uguali e scende verso 0 quando si allontanano. Equivale a infinite colonne."
+      en: "A likeness that is 1 for two equal cases and falls towards 0 as they move apart. It equals infinitely many columns."
+  gamma:
+    name:
+      it: Gamma
+      en: Gamma
+    definition:
+      it: "Il numero che dice quanto in fretta scende la campana. Grande: ogni caso conta solo per chi gli sta vicinissimo."
+      en: "The number that says how quickly the bell falls. Large: each case counts only for whoever is very close to it."
+  tabella-delle-somiglianze:
+    name:
+      it: Tabella delle somiglianze
+      en: Table of likenesses
+    definition:
+      it: "Il kernel di ogni caso con ogni altro. Ha tante righe e tante colonne quanti sono i casi. Nei libri si chiama matrice di Gram."
+      en: "The kernel of every case with every other. It has as many rows and as many columns as there are cases. In books it is called the Gram matrix."
+needs:
+  - svm
+  - vettori-e-matrici
+  - misture-gaussiane
+evolvesFrom: svm
+sources:
+  - title: "Theoretical foundation of potential functions method in pattern recognition (Aizerman, Braverman, Rozonoer, 1964, in Russian)"
+    url: https://www.mathnet.ru/eng/at11677
+    kind: paper
+    checked: 2026-12-27
+  - title: "A training algorithm for optimal margin classifiers (Boser, Guyon, Vapnik, 1992)"
+    url: https://doi.org/10.1145/130385.130401
+    kind: paper
+    checked: 2026-12-27
+  - title: "Support-vector networks (Cortes, Vapnik, 1995)"
+    url: https://doi.org/10.1007/BF00994018
+    kind: paper
+    checked: 2026-12-27
+  - title: "Kernel methods in machine learning (Hofmann, Schölkopf, Smola, 2008)"
+    url: https://arxiv.org/abs/math/0701907
+    kind: paper
+    checked: 2026-12-27
+  - title: "Random Features for Large-Scale Kernel Machines (Rahimi, Recht, 2007)"
+    url: https://papers.nips.cc/paper_files/paper/2007/hash/013a006f03dbc5392effeb8f18fda755-Abstract.html
+    kind: paper
+    checked: 2026-12-27
+  - title: "Using the Nyström Method to Speed Up Kernel Machines (Williams, Seeger, 2000)"
+    url: https://papers.nips.cc/paper_files/paper/2000/hash/19de10adbaa1b2ee13f77f679fa1483a-Abstract.html
+    kind: paper
+    checked: 2026-12-27
+  - title: "A Practical Guide to Support Vector Classification (Hsu, Chang, Lin)"
+    url: https://www.csie.ntu.edu.tw/~cjlin/papers/guide/guide.pdf
+    kind: docs
+    checked: 2026-12-27
+  - title: "Kernel Approximation, scikit-learn 1.10.0 User Guide"
+    url: https://scikit-learn.org/stable/modules/kernel_approximation.html
+    kind: docs
+    checked: 2026-12-27
+  - title: "palmerpenguins, CC0 1.0 (Horst, Hill, Gorman)"
+    url: https://allisonhorst.github.io/palmerpenguins/
+    kind: dataset
+    checked: 2026-12-27
+checked: 2026-12-27
