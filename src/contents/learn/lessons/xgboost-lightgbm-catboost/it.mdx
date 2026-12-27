@@ -33,14 +33,14 @@ Quanto si perde? L’abbiamo misurato con il nostro programma su due tabelle ver
 
 | Intervalli | Affitti, $ | Centrale, MW |
 | --- | --- | --- |
-| Tutti i tagli | ?? | ?? |
-| 255 | ?? | ?? |
-| 32 | ?? | ?? |
-| 8 | ?? | ?? |
+| Tutti i tagli | 387 | 3,14 |
+| 255 | 388 | 3,19 |
+| 32 | 396 | 3,61 |
+| 8 | 421 | 4,35 |
 
 È l’<Concept id="rmse">RMSE</Concept> su righe mai viste, in media su 40 sorteggi. Ogni volta il 60% delle righe serve a imparare, il 20% a fermarsi in tempo, il 20% a giudicare. Tutto il resto è fisso: quota 0,1, alberi con 32 foglie al massimo, pazienza di 50 alberi. Nessuno ha cercato le impostazioni migliori.
 
-Con 255 intervalli si perde poco o niente. Con 8 si perde molto. Per questo le librerie ne usano circa 255: così il numero dell’intervallo sta in un byte.
+Con 255 intervalli si perde poco: 1 o 2 dollari, e il 2% sulla centrale. Con 8 si perde molto. In cambio, negli affitti i tagli possibili scendono da 22.737 a 1204. Un albero del nostro programma passa da circa 12 millesimi di secondo a poco più di 2. Le librerie si fermano a circa 255 anche perché così il numero dell’intervallo sta in un byte.
 
 L’idea non è di nessuna delle tre. Gli autori di LightGBM, nel 2017, la citano da lavori precedenti. Oggi la usano tutte.
 
@@ -85,7 +85,7 @@ Il prezzo cambia anche i tagli: il guadagno si calcola con le risposte frenate, 
 
 `score` è di quanto una foglia fa scendere l’errore, prezzo compreso. Il guadagno di un taglio è il punteggio dei due figli meno quello del padre.
 
-Serve? Sulle nostre tabelle poco. ??PREZZO?? Le foglie erano già piccole passi alla volta: la quota frena anche lei.
+Serve? Sulle nostre tabelle poco. Sugli affitti, con prezzo 0, 1 o 100, l’errore medio resta fra 388 e 389 $. Sulla centrale è 3,21 con prezzo 0, 3,19 con 1 e 3,27 con 100. Anche gli autori lo presentano come un miglioramento piccolo: il loro vanto è la velocità.
 
 ## Quando un valore manca
 
@@ -104,7 +104,7 @@ Prezzo 0. A sinistra 4 case con somma dei residui −12, a destra 4 con somma +1
   <p slot="explain">A destra il punteggio è 144 / 4 + 22² / 6 = 116,7. A sinistra sarebbe 2² / 6 + 144 / 4 = 36,7.</p>
 </Exercise>
 
-??MANCANTI??
+Quanto aiuta qui? Non si vede. Abbiamo provato a scrivere al posto dei vuoti un numero più piccolo di tutti, oppure la <Concept id="mediana">mediana</Concept> della colonna. L’errore medio passa da 388,4 a 388,7 $ in tutti e due i casi, e da un sorteggio all’altro cambia molto di più. Il vantaggio è un altro: non devi scegliere tu.
 
 ## LightGBM: meno lavoro per albero
 
@@ -146,12 +146,14 @@ Le prime due idee, misurate cambiando solo quella:
 
 | | Affitti, $ | Centrale, MW |
 | --- | --- | --- |
-| Per livelli, tutte le righe | ?? | ?? |
-| Per foglia | ?? | ?? |
-| 30% delle righe, scelte così | ?? | ?? |
-| 30% delle righe, a caso | ?? | ?? |
+| Per livelli, tutte le righe | 388 | 3,19 |
+| Per foglia | 388 | 3,13 |
+| 30% delle righe, scelte così | 391 | 3,39 |
+| 30% delle righe, a caso | 393 | 3,43 |
 
-??LIGHT??
+Sugli affitti la crescita per foglia non sposta niente: va meglio in 19 sorteggi su 40. Sulla centrale guadagna il 2%, ma lo fa 39 volte su 40.
+
+Con meno righe si perde qualcosa. Sceglierle dai residui è un po’ meglio che a caso, in 28 sorteggi su 40 e in 30 su 40. Con meno di 10.000 righe, però, è un prezzo pagato per niente: nel nostro programma un albero non costa meno, perché ordinare i residui prende il tempo risparmiato. L’idea è per tabelle molto più grandi.
 
 ## CatBoost: le categorie
 
@@ -196,17 +198,25 @@ Con le città rimescolate e «Tutte», l’errore sulle case viste scende lo ste
 
 Sulla tabella intera, cambiando solo il modo di scrivere i nomi:
 
-??TABELLA CATEGORIE??
+| La città | Case viste, $ | Case nuove, $ |
+| --- | --- | --- |
+| Non c’è | 371 | 449 |
+| Solo le righe prima | 318 | 388 |
+| Tutte le righe | 218 | 402 |
+| Tutte meno la propria | 289 | 387 |
+| Così anche gli altri nomi | 69 | 703 |
 
-Togliere solo la propria riga sembra un buon rimedio, ed è il peggiore. ??LOO??
+Con tutte le righe l’errore sulle case viste sembra ottimo, e su quelle nuove è peggiore. Togliere solo la propria riga sembra un buon rimedio. Con la città funziona: quasi metà delle città ha una casa sola, e a quella resta la media. Ma appena lo si fa anche con lo stato e il sito dell’annuncio è un disastro: l’errore è quello di chi risponde sempre la media.
+
+Il motivo si vede con tre case dello stesso stato, a 10, 20 e 30. Senza la propria, i numeri sono (20 + 30 + 14) / 3 = 21,3, poi 18, poi 14,7. Più una casa è cara, più il suo numero è basso. La risposta è ancora lì, scritta al contrario.
 
 ### La stessa domanda per tutto il livello
 
-CatBoost fa a tutte le foglie di un livello la stessa domanda: è un <Term id="albero-simmetrico">albero simmetrico</Term>. Impara meno a ogni albero, perché una domanda deve andare bene per tutte. Però per rispondere bastano poche domande sempre uguali, e il computer le fa molto in fretta. ??SAME??
+CatBoost fa a tutte le foglie di un livello la stessa domanda: è un <Term id="albero-simmetrico">albero simmetrico</Term>. Impara meno a ogni albero, perché una domanda deve andare bene per tutte. Però per rispondere bastano poche domande sempre uguali, e il computer le fa molto in fretta. Lo dicono gli autori; noi non l’abbiamo misurato. L’errore invece sì: sugli affitti 383 $ contro 388, sulla centrale 3,17 MW contro 3,19. Non perde, ma gli servono circa il doppio degli alberi.
 
 ## Che cosa si sono prese a vicenda
 
-I nomi non sono le idee. Dal 2017 le tre librerie si sono copiate, e oggi la differenza è soprattutto in che cosa fanno se non dici niente. L’abbiamo letto nei manuali delle versioni che corrono qui sotto.
+I nomi non sono le idee. Con gli anni ogni libreria ha aggiunto quelle delle altre. Oggi la differenza è soprattutto in che cosa fanno se non dici niente. Ecco le impostazioni di partenza, dai manuali delle versioni che corrono qui sotto.
 
 | | XGBoost 3.5 | LightGBM 4.7 | CatBoost 1.2 |
 | --- | --- | --- | --- |
@@ -217,7 +227,7 @@ I nomi non sono le idee. Dal 2017 le tre librerie si sono copiate, e oggi la dif
 | Valore che manca | lato migliore | lato migliore | come il più piccolo |
 | Categorie | un sì o no per valore | gruppi di valori | numeri, in ordine |
 
-XGBoost ha anche la crescita per foglia, i gruppi di valori e la scelta delle righe dai residui, che sono idee arrivate con LightGBM. CatBoost sa crescere per livelli e per foglia. LightGBM ha il prezzo, ma parte da 0, e la scelta delle righe dai residui c’è ma è spenta. Quasi tutte le idee, insomma, si possono accendere quasi ovunque.
+XGBoost sa anche crescere per foglia, unire le categorie in gruppi e scegliere le righe dai residui. CatBoost sa crescere per livelli e per foglia. LightGBM ha il prezzo, ma parte da 0. E la sua scelta delle righe dai residui c’è, ma è spenta. Quindi «usiamo LightGBM» non dice ancora quali idee stai usando.
 
 ??GARA??
 

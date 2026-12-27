@@ -33,14 +33,14 @@ How much is lost? We measured it with our program on two real tables. The first 
 
 | Intervals | Rents, $ | Plant, MW |
 | --- | --- | --- |
-| All the cuts | ?? | ?? |
-| 255 | ?? | ?? |
-| 32 | ?? | ?? |
-| 8 | ?? | ?? |
+| All the cuts | 387 | 3.14 |
+| 255 | 388 | 3.19 |
+| 32 | 396 | 3.61 |
+| 8 | 421 | 4.35 |
 
 It is the <Concept id="rmse">RMSE</Concept> on rows never seen, averaged over 40 draws. Each time 60% of the rows are for learning, 20% for stopping in time, 20% for judging. Everything else is fixed: share 0.1, trees with 32 leaves at most, a patience of 50 trees. Nobody looked for the best settings.
 
-With 255 intervals little or nothing is lost. With 8 a lot is. That is why the libraries use about 255: the number of the interval then fits in one byte.
+With 255 intervals little is lost: 1 or 2 dollars, and 2% on the plant. With 8 a lot is. In exchange, on the rents the possible cuts go from 22,737 down to 1,204. A tree of our program goes from about 12 thousandths of a second to little more than 2. The libraries stop at about 255 also because the number of the interval then fits in one byte.
 
 The idea belongs to none of the three. The authors of LightGBM, in 2017, cite it from earlier work. Today they all use it.
 
@@ -85,7 +85,7 @@ The price changes the cuts too: the gain is worked out with the answers held bac
 
 `score` is how much a leaf brings the error down, price included. The gain of a cut is the score of the two children minus that of the parent.
 
-??PRICE??
+Is it worth it? On our tables, little. On the rents, with a price of 0, 1 or 100, the mean error stays between $388 and $389. On the plant it is 3.21 with price 0, 3.19 with 1 and 3.27 with 100. The authors too present it as a small improvement: what they are proud of is speed.
 
 ## When a value is missing
 
@@ -104,7 +104,7 @@ Price 0. On the left 4 flats with a sum of residuals of −12, on the right 4 wi
   <p slot="explain">On the right the score is 144 / 4 + 22² / 6 = 116.7. On the left it would be 2² / 6 + 144 / 4 = 36.7.</p>
 </Exercise>
 
-??MISSING??
+How much does it help here? It cannot be seen. In place of the gaps we tried writing a number smaller than all the others, or the <Concept id="mediana">median</Concept> of the column. The mean error goes from $388.4 to $388.7 in both cases, and from one draw to another it changes much more. The advantage is a different one: you do not have to choose.
 
 ## LightGBM: less work for each tree
 
@@ -146,12 +146,14 @@ The first two ideas, measured by changing only that one:
 
 | | Rents, $ | Plant, MW |
 | --- | --- | --- |
-| By levels, all the rows | ?? | ?? |
-| Leaf-wise | ?? | ?? |
-| 30% of the rows, chosen this way | ?? | ?? |
-| 30% of the rows, at random | ?? | ?? |
+| By levels, all the rows | 388 | 3.19 |
+| Leaf-wise | 388 | 3.13 |
+| 30% of the rows, chosen this way | 391 | 3.39 |
+| 30% of the rows, at random | 393 | 3.43 |
 
-??LIGHT??
+On the rents leaf-wise growth moves nothing: it does better in 19 draws out of 40. On the plant it gains 2%, but it does so 39 times out of 40.
+
+With fewer rows something is lost. Choosing them by their residuals is a little better than at random, in 28 draws out of 40 and in 30 out of 40. With fewer than 10,000 rows, though, it is a price paid for nothing: in our program a tree does not cost less, because sorting the residuals takes the time saved. The idea is for much larger tables.
 
 ## CatBoost: categories
 
@@ -196,17 +198,25 @@ With the cities shuffled and “All”, the error on the flats seen still falls 
 
 On the whole table, changing only the way of writing the names:
 
-??CATEGORIES??
+| The city | Flats seen, $ | New flats, $ |
+| --- | --- | --- |
+| Not there | 371 | 449 |
+| Only the rows before | 318 | 388 |
+| All the rows | 218 | 402 |
+| All but its own | 289 | 387 |
+| The other names this way too | 69 | 703 |
 
-Leaving out only the row’s own answer looks like a good remedy, and it is the worst. ??LOO??
+With all the rows the error on the flats seen looks excellent, and on the new ones it is worse. Leaving out only the row itself looks like a good remedy. With the city it works: almost half of the cities have a single flat, and that one is left with the mean. But as soon as it is done with the state and the website of the advert too, it is a disaster: the error is that of someone who always answers the mean.
+
+Three flats in the same state, at 10, 20 and 30, show the reason. Without their own, the numbers are (20 + 30 + 14) / 3 = 21.3, then 18, then 14.7. The dearer the flat, the lower its number. The answer is still there, written backwards.
 
 ### The same question for the whole level
 
-CatBoost asks all the leaves of a level the same question: it is a <Term id="albero-simmetrico">symmetric tree</Term>. It learns less with each tree, because one question has to suit them all. But to answer, a few questions that are always the same are enough, and the computer asks them very fast. ??SAME??
+CatBoost asks all the leaves of a level the same question: it is a <Term id="albero-simmetrico">symmetric tree</Term>. It learns less with each tree, because one question has to suit them all. But to answer, a few questions that are always the same are enough, and the computer asks them very fast. The authors say so; we have not measured it. The error we have: on the rents $383 against 388, on the plant 3.17 MW against 3.19. It does not lose, but it needs about twice as many trees.
 
 ## What they took from each other
 
-The names are not the ideas. Since 2017 the three libraries have copied each other, and today the difference is mostly in what they do if you say nothing. We read it in the manuals of the versions that race further down.
+The names are not the ideas. Over the years each library has added those of the others. Today the difference is mostly in what they do if you say nothing. Here are the default settings, from the manuals of the versions that race further down.
 
 | | XGBoost 3.5 | LightGBM 4.7 | CatBoost 1.2 |
 | --- | --- | --- | --- |
@@ -217,7 +227,7 @@ The names are not the ideas. Since 2017 the three libraries have copied each oth
 | Missing value | best side | best side | as the smallest |
 | Categories | a yes or no for each value | groups of values | numbers, in order |
 
-XGBoost also has leaf-wise growth, groups of values and the choice of rows by their residuals, ideas that came with LightGBM. CatBoost can grow by levels and leaf-wise. LightGBM has the price, but starts from 0, and its choice of rows by residuals is there but switched off. Almost every idea, in short, can be switched on almost everywhere.
+XGBoost can also grow leaf-wise, join categories into groups and choose the rows by their residuals. CatBoost can grow by levels and leaf-wise. LightGBM has the price, but starts from 0. And its choice of rows by residuals is there, but switched off. So “let’s use LightGBM” does not yet say which ideas you are using.
 
 ??RACE??
 <Demo id="gara" title="Twenty draws, five programs" manual>
