@@ -92,6 +92,9 @@ intro:
         svm:
           it: "Una riga fra due gruppi, il più lontano possibile da tutti e due. La decidono i casi vicini al confine."
           en: "A line between two groups, as far as possible from both. The cases near the border decide it."
+        kernel:
+          it: "Il confine può curvare: si guarda quanto i casi si somigliano, invece delle loro misure."
+          en: "The border can bend: it looks at how alike the cases are, instead of at their measures."
         quattro-classificatori:
           it: "Non è un metodo nuovo: sono quattro, messi alla prova sugli stessi messaggi."
           en: "It is not a new method: it is four of them, tried on the same messages."
@@ -116,8 +119,8 @@ intro:
           it: "Non è un metodo nuovo: sono quattro, messi alla prova sugli stessi punti."
           en: "It is not a new method: it is four of them, tried on the same points."
   later:
-    it: "Arriveranno anche i confini curvi, i modi di ridurre molte colonne a poche e altri confronti sugli stessi dati."
-    en: "Curved borders, ways to reduce many columns to a few and more comparisons on the same data are on their way too."
+    it: "Arriveranno anche i modi di ridurre molte colonne a poche e altri confronti sugli stessi dati."
+    en: "Ways to reduce many columns to a few and more comparisons on the same data are on their way too."
   start:
     it: "Dalla prima lezione, in ordine. Prima conviene aver letto nei Fondamenti «Che cos’è un modello» e «Valutare un modello»: qui si danno per noti."
     en: "From the first lesson, in order. It is best to have read “What a model is” and “Evaluating a model” in the Foundations first: here they are taken as known."
@@ -147,6 +150,7 @@ lessons:
   - regressione-logistica
   - knn
   - svm
+  - kernel
   - quattro-classificatori
   - k-means
   - clustering-gerarchico
