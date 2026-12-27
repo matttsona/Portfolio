@@ -210,8 +210,8 @@ test("the names as numbers: what the leak shows and what it costs", () => {
     assert.ok(Math.max(...many) > 1000, name);
   }
   assert.ok(flatsOf.filter((count) => count < 10).length / flatsOf.length > 0.85);
-  assert.equal(fresh("rent", "photo names from the others").toFixed(0), "704");
-  said(["dice solo «sì», «no» o «miniatura»: 704 $"], ["it only says “yes”, “no” or “thumbnail”: $704"]);
+  assert.equal(fresh("rent", "photo names from the others").toFixed(0), "695");
+  said(["dice solo «sì», «no» o «miniatura»: 695 $"], ["it only says “yes”, “no” or “thumbnail”: $695"]);
   assert.deepEqual([[20, 30], [10, 30], [10, 20]].map((others) => (sum([...others, COMING.mean]) / 3).toFixed(1)), ["21.3", "18.0", "14.7"]);
 });
 

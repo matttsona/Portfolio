@@ -68,6 +68,10 @@ sources:
     url: https://xgboost.readthedocs.io/en/stable/parameter.html
     kind: docs
     checked: 2026-12-26
+  - title: "XGBoost 3.3: release notes, categories on by default"
+    url: https://xgboost.readthedocs.io/en/stable/changes/v3.3.0.html
+    kind: docs
+    checked: 2026-12-27
   - title: "XGBoost 3.5: categorical data"
     url: https://xgboost.readthedocs.io/en/stable/tutorials/categorical.html
     kind: docs
