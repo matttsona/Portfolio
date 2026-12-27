@@ -18,17 +18,21 @@ export default defineDemo({
     en: { a: "x₁", b: "x₂", down: "Down here", up: "Up there", upA: "x₁²", upB: "x₂²", say: "Down here ({a}, {b}), up there ({upA}, {upB}). The two squares together make {sum}: {side}.", inside: "below 2.25, inside", outside: "above 2.25, outside" },
   },
   mount(root, context) {
-    const { store, t, number, signal } = context, pairOf = element("div", "pair"), height = (width: number) => Math.min(width, tall(context, 260, 120, 320));
+    const { store, t, number, signal } = context, pairOf = element("div", "pair"), height = (width: number) => Math.min(innerWidth < 768 ? 1.3 * width : width, tall(context, 260, 120, 320));
     const [down, up] = (["down", "up"] as const).map((name) => {
       const figure = element("div"), canvas = drawing();
       figure.append(element("p", "", t(name)), canvas);
       pairOf.append(figure);
       return canvas;
     });
-    const wide = () => (REACH * (down.clientWidth - PAD.left - PAD.right)) / Math.max(1, down.clientHeight - PAD.top - PAD.bottom);
+    // (The circle stays a circle: the same scale both ways.)
+    const reach = () => {
+      const across = down.clientWidth - PAD.left - PAD.right, high = Math.max(1, down.clientHeight - PAD.top - PAD.bottom), least = Math.min(across, high);
+      return { x: (REACH * across) / least, y: (REACH * high) / least };
+    };
     const plots = [
       createPlot(down, {
-        x: () => ({ min: -wide(), max: wide(), step: 2, label: t("a") }), y: { min: -REACH, max: REACH, step: 2, label: t("b") }, padding: PAD, height,
+        x: () => ({ min: -reach().x, max: reach().x, step: 2, label: t("a") }), y: () => ({ min: -reach().y, max: reach().y, step: 2, label: t("b") }), padding: PAD, height,
         paint(plot) {
           const { a, b } = store.get();
           plot.axes();

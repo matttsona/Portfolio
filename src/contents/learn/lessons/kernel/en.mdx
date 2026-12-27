@@ -1,0 +1,445 @@
+import model from "./model.ts?raw";
+import "./tables.css";
+
+A straight border does not separate a ring from its centre. Can it, if we look at the same points in another way? And what does it cost us? In this lesson the border bends, with a calculation that stays short.
+
+## Try it by hand
+
+Twelve made-up plants get different amounts of water every week. With too little they wither, and with too much. The ones in the middle grow.
+
+With the water alone a single cut is not enough: with “grew” on one side and “withered” on the other, at least 3 plants are wrong. So we add a column, the square of the water. Now each plant has two numbers and stands on a plane, along a curve.
+
+<Demo id="a-mano" title="Twelve plants and one more column" manual>
+Full circles: grew. Hollow: withered. Below the line the answer is “grew”. At the bottom the same plants, with the water alone: the dotted band is the same answer.
+</Demo>
+
+<Exercise id="apart" kind="goal" demo="a-mano" goal="apart">
+Move the line until it gets no plant wrong.
+
+  <p slot="explain">For example with slope 7.5 and height −10. The line is straight, but it cuts the curve twice: at 1.73 and at 5.77 litres. On the water alone the cuts become two, and between them is “grew”.</p>
+</Exercise>
+
+The line has stayed straight. What has changed is the place where the plants stand. From now on we call “down here” the measures we start from and “up there” the columns we make out of them.
+
+## A ring
+
+Now forty made-up points, with two measures: x₁ and x₂. Fourteen are at the centre, twenty-six in a ring all around. The best straight line gets 12 of them wrong.
+
+Up there we put x₁² and x₂². A circle around the centre is made of the points where x₁² + x₂² is always the same number. With the squares as columns, that rule draws a straight line.
+
+<Demo id="anello" title="The same points, twice" manual>
+Full circles: the centre. Hollow: the ring. The little square is a point of your own: drag it down here, or use the sliders.
+</Demo>
+
+<Exercise id="land" kind="goal" demo="anello" goal="land">
+Take the little square to the point (4, 1) up there.
+
+  <p slot="explain">It takes x₁ equal to 2 or −2, and x₂ equal to 1 or −1. Four places down here end up in the same place up there, because the square loses the sign. For a circle that is fine. For a border that tells right from left, x₁ and x₂ are needed too.</p>
+</Exercise>
+
+Here we knew which columns to add. Usually nobody knows, so you put them all in: the measures, their squares and the products of two different measures. This is “degree 2”: each column multiplies two measures at most. With x₁ and x₂ there are 6: 1, x₁, x₂, x₁², x₂² and x₁x₂. The first is 1 for everybody.
+
+<Exercise id="columns" kind="number" answer={10} tolerance={0}>
+A case has three measures. How many columns does degree 2 need, counting the one that is always 1 too?
+
+  <p slot="explain">One column that is always 1, three measures, three squares and three products: x₁x₂, x₁x₃ and x₂x₃. In all 1 + 3 + 3 + 3 = 10.</p>
+</Exercise>
+
+With more measures and a higher degree the number explodes.
+
+| Measures | Columns, degree 2 | Columns, degree 5 |
+| --- | --- | --- |
+| 2 | 6 | 21 |
+| 10 | 66 | 3,003 |
+| 100 | 5,151 | 96,560,646 |
+
+With a hundred measures and degree 5, each case becomes a list of almost a hundred million numbers. That is the price we do not want to pay.
+
+## The calculation done down here
+
+In the lesson <LessonTitle id="svm" /> the widest street could be found by asking the points for one thing only: the <Concept id="prodotto-scalare">dot products</Concept> between pairs. That holds up there too. So we do not need the columns, only the dot product of each pair.
+
+Take two cases, x = (1, 2) and z = (3, 1), and the six columns of degree 2. Three of them we multiply by √2, about 1.41. The columns carry the same information, on another scale.
+
+<CodePanel demo="due-strade" title="The six columns" source={model} region="columns" />
+
+`p[0]` is the first measure of the case, `p[1]` the second. Then comes the dot product up there, one column at a time.
+
+<CodePanel
+  demo="due-strade" title="Up there" source={model} region="above"
+  params={[
+    { name: "x", least: 2, most: 2, min: -5, max: 5, label: "Case x", hint: "x needs two numbers between −5 and 5, separated by a comma." },
+    { name: "z", least: 2, most: 2, min: -5, max: 5, label: "Case z", hint: "z needs two numbers between −5 and 5, separated by a comma." },
+  ]}
+/>
+
+And this is the calculation down here, with the measures alone:
+
+<CodePanel demo="due-strade" title="Down here" source={model} region="below" />
+
+<Demo id="due-strade" title="Two calculations side by side">
+Each step multiplies a column of x by the same column of z, and adds the result to the sum.
+</Demo>
+
+Down here: 1 × 3 + 2 × 1 = 5, plus 1 makes 6, squared 36. Up there it is the same, after six products. It is not an approximation: it holds for all the numbers you try.
+
+<Formula
+  name="Polynomial kernel"
+  words="Take the dot product of the measures, add 1 and raise it to the degree."
+  legend={[
+    { symbol: "k", sign: "k(x, z)", text: "the dot product that x and z have up there" },
+    { symbol: "dot", sign: "x · z", text: "the dot product of the measures, down here" },
+    { symbol: "d", sign: "d", text: "the degree: how many measures are multiplied, at most, in one column" },
+  ]}
+>
+  <math display="block"><mrow data-symbol="k"><mi>k</mi><mo>(</mo><mi>x</mi><mo>,</mo><mi>z</mi><mo>)</mo></mrow><mo>=</mo><msup><mrow><mo>(</mo><mrow data-symbol="dot"><mi>x</mi><mo>·</mo><mi>z</mi></mrow><mo>+</mo><mn>1</mn><mo>)</mo></mrow><mi data-symbol="d">d</mi></msup></math>
+</Formula>
+
+With a hundred measures and degree 5, up there it takes 96,560,646 products for each pair. Down here 104 are enough: a hundred for the dot product and four for the fifth power.
+
+Such a function is called a <Term id="kernel">kernel</Term>: it takes two cases and gives the dot product they would have up there. Putting it in place of the dot products, in a method that asks for nothing else, is the <Term id="trucco-del-kernel">kernel trick</Term>.
+
+<Exercise id="zero" kind="goal" demo="due-strade" goal="zero">
+Change `x` or `z` in the code until the dot product up there is 0.
+
+  <p slot="explain">It takes x · z = −1, so that x · z + 1 makes 0. For example x = (1, 2) and z = (1, −1). Up there the two arrows are at right angles. Down here they are not: their dot product is −1.</p>
+</Exercise>
+
+<Deepen title="Why the two calculations give the same number">
+
+With two measures, (x · z + 1)² is (x₁z₁ + x₂z₂ + 1)². Let us multiply the bracket by itself. Six pieces come out:
+
+> 1 + 2x₁z₁ + 2x₂z₂ + x₁²z₁² + x₂²z₂² + 2x₁x₂z₁z₂
+
+Each piece is something of x times the same thing of z. The second, for example, is (√2 x₁) × (√2 z₁). They are our six columns, and this is where √2 comes from. With x = (1, 2) and z = (3, 1):
+
+> 1 + 6 + 4 + 9 + 4 + 12 = 36
+
+</Deepen>
+
+## A bell
+
+A kernel can be read as a likeness between two cases. So let us start from there: 1 if two cases are equal, less and less as they move apart. It is the <Term id="kernel-a-campana">bell kernel</Term>, which libraries call RBF.
+
+<Formula
+  name="Bell kernel"
+  words="The likeness is e to the power of minus gamma times the squared distance. Further apart, less alike."
+  legend={[
+    { symbol: "k", sign: "k(x, z)", text: "the likeness between x and z, from 0 to 1" },
+    { symbol: "e", sign: "e", text: "a fixed number, about 2.718" },
+    { symbol: "g", sign: "γ", text: "gamma: how quickly the bell falls. You choose it" },
+    { symbol: "far", sign: "‖x − z‖²", text: "the distance between the two cases, squared" },
+  ]}
+>
+  <math display="block"><mrow data-symbol="k"><mi>k</mi><mo>(</mo><mi>x</mi><mo>,</mo><mi>z</mi><mo>)</mo></mrow><mo>=</mo><msup><mi data-symbol="e">e</mi><mrow><mo form="prefix">−</mo><mi data-symbol="g">γ</mi><msup data-symbol="far"><mrow><mo stretchy="false">‖</mo><mi>x</mi><mo>−</mo><mi>z</mi><mo stretchy="false">‖</mo></mrow><mn>2</mn></msup></mrow></msup></math>
+</Formula>
+
+With <Term id="gamma">gamma</Term> equal to 1, two cases at distance 1 have a likeness of 0.37. At distance 2 it is 0.02. With gamma 0.1, at distance 2 the likeness is still 0.67.
+
+<Exercise id="width" kind="number" answer={1} tolerance={0.01}>
+With γ = 1 the likeness at distance 2 is 0.02. With γ = 4, at what distance is it the same?
+
+  <p slot="explain">What counts is γ times the squared distance. Before it was 1 × 2² = 4. With γ = 4 the squared distance has to be 1, so the distance is 1. A γ four times as large gives a bell half as wide.</p>
+</Exercise>
+
+This likeness too is a dot product between two lists of columns. But the lists never end. We can build their beginning and see what is missing.
+
+<Demo id="serie" title="A bell made of columns" manual>
+Dashed: the likeness to the point 2, for γ = 0.5. Solid: the dot product made with the first columns only.
+</Demo>
+
+With 5 columns the largest gap is 0.496. With 13 it falls below 0.01, and with more it gets as near to zero as you like. The kernel gives the result of them all at once, with a distance and a power of e.
+
+<Deepen title="Where the endless columns come from">
+
+Let us take a single measure. The square (x − z)² is x² + z² − 2xz, so the bell splits into three factors:
+
+> e^(−γx²) × e^(−γz²) × e^(2γxz)
+
+The first two depend on one case only. For the third there is a sum that does not end, valid for every number u:
+
+> e^u = 1 + u + u²/2 + u³/6 + …
+
+Under the fractions there are 1, 1, 1 × 2, 1 × 2 × 3, and so on: the number under uᵏ is written k!. With u = 2γxz, each piece is a power of x times the same power of z. So column k of a case x is:
+
+> e^(−γx²) × xᵏ × √((2γ)ᵏ / k!)
+
+With more measures the products between measures appear too, of every degree.
+
+</Deepen>
+
+## Not every likeness will do
+
+Let us try a simpler one, “near”: 1 if two points are less than 1 apart, otherwise 0. It seems reasonable. Is it a kernel?
+
+If it were, each point would have its own arrow up there. Arrows can be mixed: one part of A, plus one part of B, minus one part of C. The mixture is still an arrow, and the square of its length cannot fall below zero.
+
+To work it out the likenesses are enough. For each pair: part of the first × part of the second × likeness. Then add everything up.
+
+<Demo id="condizione" title="Three points and a mixture" manual>
+A, B and C stand at 0, at 0.8 and at 1.6. In each cell: in small type the likeness, in large type the same multiplied by the two parts.
+</Demo>
+
+<Exercise id="below" kind="goal" demo="condizione" goal="below">
+Look for a mixture with the square of its length below zero.
+
+  <p slot="explain">With “near”, for example, the parts 1, −1 and 1 give −1. An arrow like that does not exist, so “near” is not a kernel. In words: A equals B, B equals C, and yet A and C are not alike at all. With the bell and with (x · z + 1)² it never goes below zero.</p>
+</Exercise>
+
+The exact condition is just this: for any group of cases and any mixture, never below zero. If it holds, the arrows exist somewhere, even when nobody knows how to write them down. If it does not hold, the cost of the SVM can have false bottoms, and the guarantee of the last lesson falls.
+
+## A sum of bells
+
+In the SVM each point has a force: how much it holds the street up. It is zero for whoever does not hold it. The score of a new case can be worked out without the weights, by comparing it with those that do. In place of the dot product we put the kernel.
+
+<Formula
+  name="Score with a kernel"
+  words="For each point that holds the street up: force times group times likeness to the new case. Add everything up, then add b."
+  legend={[
+    { symbol: "s", sign: "s", text: "the score of the new case x" },
+    { symbol: "f", sign: "fᵢ", text: "the force of point i, from 0 to C" },
+    { symbol: "y", sign: "yᵢ", text: "the group of point i: 1 or −1" },
+    { symbol: "k", sign: "k(xᵢ, x)", text: "the likeness between point i and the new case" },
+    { symbol: "b", sign: "b", text: "the fixed number, as in the straight SVM" },
+  ]}
+>
+  <math display="block"><mi data-symbol="s">s</mi><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msub data-symbol="f"><mi>f</mi><mi>i</mi></msub><msub data-symbol="y"><mi>y</mi><mi>i</mi></msub><mrow data-symbol="k"><mi>k</mi><mo>(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>,</mo><mi>x</mi><mo>)</mo></mrow><mo>+</mo><mi data-symbol="b">b</mi></math>
+</Formula>
+
+<CodePanel demo="somma" title="The bell" source={model} region="bell" symbols={{ gamma: "g" }} />
+
+<CodePanel demo="somma" title="The score" source={model} region="score" symbols={{ force: "f", side: "y", b: "b", bell: "k", sum: "s" }} />
+
+`Math.exp` works out the power of e, and `** 2` is the square. `points` are the points that hold the street up.
+
+Back to the plants, with one more. The thirteenth got 4.2 litres, the right water, but caterpillars ate it. The price C is 10.
+
+<Demo id="somma" title="Thirteen plants, a sum of bells" manual>
+Dashed: the bells, upwards for the plants that grew and downwards for the withered ones. Solid: their sum plus b. Where it is above zero the answer is “grew”. Bells taller than the drawing are cut off.
+</Demo>
+
+<Exercise id="clean" kind="goal" demo="somma" goal="zero">
+Find the smallest γ with which no plant is wrong.
+
+  <p slot="explain">It is 10. To agree with the plant of the caterpillars the border digs a hole for it: at 4.2 litres it answers “withered”, at 4 and at 4.5 “grew”. With γ = 100 the bells are so narrow that it answers “withered” at 2.75 litres too, even though the plants at 2.5 and at 3 grew. Between 0.03 and 3, instead, there is just one mistake and a single stretch.</p>
+</Exercise>
+
+## Two knobs
+
+Now real data: a hundred penguins drawn at random. From the mass and the length of the bill we want the sex. With a straight line it goes badly: with C = 1 it gets 99 of the 233 penguins left out wrong.
+
+The reason is the species, three of them and of different sizes. One line for all 333 penguins gets 132 wrong, among those kept aside in turn. One line for each species, learnt separately, gets 35 wrong in all.
+
+Let us try the bell, without telling it the species. There are two knobs: γ and C. Each pair goes through the same five-part <Concept id="validazione-incrociata">cross-validation</Concept> as the straight SVM.
+
+<Demo id="manopole" title="A hundred penguins, two knobs" manual>
+Full circles: males. Hollow: females. Dots: where it answers “male”. Below, the mistakes for each γ: dashed on those seen, solid on those kept aside.
+</Demo>
+
+<Exercise id="chosen" kind="goal" demo="manopole" goal="chosen">
+Find the pair with the fewest mistakes on the penguins kept aside.
+
+  <p slot="explain">It is γ = 0.3 with C = 100: 14 mistakes out of 100. On the 233 new penguins it makes 50. With γ = 100 and C = 10 the mistakes on those seen are 0, but on the new ones 74: it has learnt by heart, that is, <Concept id="overfitting">overfitting</Concept>. With γ = 0.01 and C = 1 there are 39 on those seen and 97 on the new ones: the border is almost straight. The two knobs have to be chosen together: with C = 0.1 the best γ is 3, with C = 100 it is 0.3.</p>
+</Exercise>
+
+A single draw is not enough. We made 1000. Each time the straight methods choose afresh among 13 prices, the bell among 36 pairs. With mass and length of the bill the bell wins every time: the <Concept id="mediana">median</Concept> is 42 mistakes out of 233, against 92 for the straight SVM and 88 for the logistic.
+
+Now let us change one measure: the depth of the bill instead of its length.
+
+| Median mistakes out of 233 | Mass and length | Mass and depth |
+| --- | --- | --- |
+| SVM, straight border | 92 | 25 |
+| <Concept id="regressione-logistica">Logistic regression</Concept> | 88 | 25 |
+| SVM, bell | 42 | 26 |
+
+<Exercise
+  id="winner" kind="choice"
+  options={[
+    { id: "always", text: "It pays always to start from the bell: at worst it does equally well", why: "At worst it does a little worse: here 26.5 mistakes on average against 25.3. And it has one more knob to choose." },
+    { id: "never", text: "The bell is a worse method", why: "With the length of the bill it makes less than half the mistakes of the straight SVM, in all the 1000 draws." },
+    { id: "depends", text: "With these two measures the curved border is no use", right: true },
+  ]}
+>
+With the depth, the bell makes fewer mistakes than the straight SVM in 286 draws and more in 479. The others are ties. What can be concluded?
+
+  <p slot="explain">On the same draw the two methods are 2.3 mistakes apart on average. From one draw to another the bell moves by 4.5. Look at the table diagonally too: a straight line with the right column, 25, beats a bell with the wrong one, 42.</p>
+</Exercise>
+
+With another 1000 draws the medians move by one mistake at most.
+
+## The price
+
+The trick avoids the columns, but it asks for the likeness of every case to every other. It is the <Term id="tabella-delle-somiglianze">table of likenesses</Term>, with as many rows and as many columns as there are cases.
+
+<Exercise id="table" kind="number" answer={9} tolerance={0}>
+The cases go from 1000 to 3000. How many times larger does the table become?
+
+  <p slot="explain">3000 × 3000 makes 9,000,000 cells, 1000 × 1000 makes 1,000,000. Nine times as many.</p>
+</Exercise>
+
+There is a second price, after learning. The straight SVM answered with a few weights. Here nobody has written the weights down: you have to keep the points that hold the street up, and compare each new case with all of them.
+
+We measured the times on made-up cases, with ten measures. The answer depends on the distance from the centre, and one in ten is written wrong on purpose. The knobs are fixed, γ = 0.1 and C = 1. We count the mistakes against the right answer.
+
+| Cases seen | Seconds to learn | Seconds for 10,000 answers | Cases to keep |
+| --- | --- | --- | --- |
+| 2,000 | 0.05 | 0.5 | 996 |
+| 8,000 | 0.8 | 1.9 | 3,590 |
+| 32,000 | 10.9 | 6.3 | 13,960 |
+
+They are medians of five draws, with `SVC`, on a computer that was doing other things too: it is the order of magnitude that counts. With four times as many cases, the time to learn grows 17 times, then 13. With 32,000 cases the whole table would have more than a billion cells. `SVC` keeps only a part of it in memory and works the rest out again when needed.
+
+With too many cases you go back to columns, but only a few. The Nyström method draws some cases at random and makes the columns from the likenesses to those. Another method makes the columns from waves drawn at random. Then a straight border is enough, and is learnt quickly.
+
+On the same 32,000 cases, 100 Nyström columns and a straight line learn in 0.5 seconds and get 2.5% of the new cases wrong. The whole bell gets 3.5% wrong, 300 waves 4.5%. That the approximation does better is not a rule: the knobs were fixed, not chosen for each. Without new columns, the straight border gets about half of them wrong.
+
+<Deepen title="The trick is not only for the SVM">
+
+It takes a method that asks the cases only for dot products. <Concept id="ridge">Ridge</Concept> can be written that way.
+
+In the lesson <LessonTitle id="ridge-e-lasso" />, with the brake at 5.2, the six days in Seoul gave the weight 4. Let us give each day a force: how far off the line is for that day, divided by the brake. If you add up force × temperature for the six days, the weight 4 comes back.
+
+So the prediction too is a sum of force × dot product with the new day. Put a kernel in its place and the prediction line bends. It is called kernel ridge.
+
+There is one difference. In the SVM many points have zero force and can be forgotten. Here only those exactly on the line do: usually all are kept.
+
+</Deepen>
+
+## Exercises
+
+<Exercise
+  id="memory" kind="choice"
+  options={[
+    { id: "lower", text: "Lower γ", right: true },
+    { id: "raise", text: "Raise γ", why: "The bells become narrower still: each case seen would count only for whoever is right on top of it." },
+    { id: "price", text: "Raise C", why: "C raises the price of the mistakes on the cases seen, and those are already zero." },
+  ]}
+>
+An SVM with the bell gets none of the cases seen wrong, but 30% of those kept aside. Which is the first sensible thing to try?
+
+  <p slot="explain">It has learnt by heart. With wider bells the cases near each other come to agree. Lowering C is a sensible try too: they are searched together, with validation.</p>
+</Exercise>
+
+<Exercise
+  id="many" kind="choice"
+  options={[
+    { id: "svc", text: "SVC with the bell, on all the cases", why: "The table would have 250 billion cells. The scikit-learn guide already warns about a few tens of thousands of cases." },
+    { id: "line", text: "A straight SVM on the five measures", why: "One group inside the other cannot be divided with a straight border." },
+    { id: "few", text: "Some new columns, then a straight SVM", right: true },
+  ]}
+>
+You have 500,000 cases with five measures. One group is inside the other, like the centre inside the ring. Where do you start?
+
+  <p slot="explain">With five measures degree 2 has 21 columns: they can really be built. Otherwise there are the Nyström ones. The trick helps when there are too many columns, not when there are too many cases.</p>
+</Exercise>
+
+## Costs and limits
+
+<Sheet>
+
+| Item | SVM with a kernel |
+| --- | --- |
+| Assumptions | Cases that are alike according to the kernel usually have the same answer. With the bell, the measures are on a <Concept id="scala-comune">common scale</Concept> |
+| Goal | That of the SVM, up there: the widest street, with the price C for whoever is not beyond their own edge |
+| Time | To learn, `SVC` states between <Concept id="notazione-o">O</Concept>(measures × cases²) and O(measures × cases³). To answer: O(measures × cases kept) |
+| Memory | The whole table is O(cases²): 32,000 × 32,000 = 1,024,000,000 numbers. To answer, the cases kept: O(measures × cases kept) |
+| Guarantees | With a valid kernel, no <Concept id="minimo-locale">local minimum</Concept>. No guarantee of few mistakes on new cases |
+| Hyperparameters | The kernel, its knobs (γ, or the degree) and C. They are chosen together |
+
+<Fragment slot="for">
+
+- The border can bend without you choosing the columns.
+- It works even with cases that are not lists of numbers, if a kernel can compare them.
+
+</Fragment>
+<Fragment slot="against">
+
+- Many tries: 36 pairs in five parts are 180 SVMs to learn.
+- The border is hard to read: there is no weight for each measure.
+
+</Fragment>
+<Fragment slot="fails">
+
+- γ too large: it learns by heart. Use validation.
+- Measures in different units: the one with the largest numbers decides alone who is near. Use the common scale.
+- Tens of thousands of cases: the table grows with the square. Use a few approximate columns and a straight border.
+- The wrong measures: the kernel recombines what is there. With the penguins, changing the measure paid more.
+
+</Fragment>
+</Sheet>
+
+## In practice
+
+<InPractice checked="2026-12-27">
+
+<Library name="Theoretical foundation of potential functions method in pattern recognition" url="https://www.mathnet.ru/eng/at11677" kind="founding" task="The calculation done down here in place of the columns. Mark Aizerman, Emmanuil Braverman and Lev Rozonoer, 1964, in Russian.">
+
+It already has a function that falls with distance, like the bell, read as a dot product in a space with infinitely many columns. It does not have the widest street yet.
+
+</Library>
+
+<Library name="A training algorithm for optimal margin classifiers" url="https://doi.org/10.1145/130385.130401" kind="founding" task="The widest street, with curved borders too. Bernhard Boser, Isabelle Guyon and Vladimir Vapnik, 1992." />
+
+<Library name="Using the Nyström Method to Speed Up Kernel Machines" url="https://papers.nips.cc/paper_files/paper/2000/hash/19de10adbaa1b2ee13f77f679fa1483a-Abstract.html" kind="founding" task="The table approximated with a few cases drawn at random. Christopher Williams and Matthias Seeger, 2000." />
+
+<Library name="Random Features for Large-Scale Kernel Machines" url="https://papers.nips.cc/paper_files/paper/2007/hash/013a006f03dbc5392effeb8f18fda755-Abstract.html" kind="founding" task="A few columns made from random waves. Ali Rahimi and Benjamin Recht, 2007." />
+
+<Library name="scikit-learn" url="https://scikit-learn.org/stable/modules/svm.html" kind="today" status="active" version="1.10.0" task="SVC, Nystroem, RBFSampler and KernelRidge, in Python.">
+
+`SVC` uses the bell unless you choose otherwise. Its starting γ is 1 / (measures × variance of the data). The `poly` kernel, by default, does not add the 1: ours needs `gamma=1` and `coef0=1`.
+
+</Library>
+
+<Library name="LIBSVM" url="https://www.csie.ntu.edu.tw/~cjlin/libsvm/" kind="today" status="active" version="3.37" task="The program SVC comes from.">
+
+The [authors’ guide](https://www.csie.ntu.edu.tw/~cjlin/papers/guide/guide.pdf) advises starting from the bell, with the measures on the same scale, and searching for C and γ together with validation. With a great many measures the straight border may be enough.
+
+</Library>
+
+First our 36. Then the 569 breast lumps of the last lesson, with thirty measures: straight border or bell?
+
+```python
+import numpy as np
+from sklearn.datasets import load_breast_cancer
+from sklearn.metrics.pairwise import polynomial_kernel
+from sklearn.model_selection import GridSearchCV, train_test_split
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.svm import SVC
+
+print(polynomial_kernel([[1, 2]], [[3, 1]], degree=2, gamma=1, coef0=1))  # [[36.]]
+
+X, y = load_breast_cancer(return_X_y=True)
+X_seen, X_new, y_seen, y_new = train_test_split(
+    X, y, train_size=200, stratify=y, random_state=0)
+prices = np.logspace(-2, 3, 6)                      # from 0.01 to 1000
+gammas = np.logspace(-4, 0, 5)                      # from 0.0001 to 1
+for knobs in (
+    {"svc__kernel": ["linear"], "svc__C": prices},
+    {"svc__kernel": ["rbf"], "svc__C": prices, "svc__gamma": gammas},
+):
+    model = make_pipeline(StandardScaler(), SVC())  # each part learns its own scale
+    search = GridSearchCV(model, knobs).fit(X_seen, y_seen)
+    wrong = (search.predict(X_new) != y_new).sum()
+    print(knobs["svc__kernel"][0], wrong, "wrong out of", len(y_new))
+# linear 9 wrong out of 369
+# rbf 10 wrong out of 369
+```
+
+The code does not run in this page. We ran it on 27 December 2026 with scikit-learn 1.10.0, NumPy 2.5.5 and Python 3.13. It is a single split: over 200 splits the median is 12 mistakes for both. The straight border wins 106 times, the bell 71. With these thirty measures there is no need to bend.
+
+A real use comes from genetics. [A work from 2014](https://doi.org/10.1371/journal.pcbi.1003711) looks in DNA for the stretches that regulate genes. Its kernel compares two sequences of letters by counting the short patterns they have in common, even with some different letters in between. Here the cases are not lists of measures.
+
+The penguins are those of “palmerpenguins”, with a CC0 licence. We left out those whose sex is missing: 333 remain.
+
+</InPractice>
+
+## Where it comes from, where it leads
+
+The straight <Concept id="svm">SVM</Concept> and the one with a kernel look for the same street, in two different places. With the bell it is a little like <Concept id="knn">KNN</Concept>: the cases seen nearest to the new one decide. Here, though, each case has a force that was learnt, and some have none.
+
+### How the method evolves
+
+Functions of this kind were already studied in mathematics: a work by James Mercer dates from 1909. In 1964 Aizerman, Braverman and Rozonoer used them to learn from cases. In 1992 the trick met the widest street. Since about 2000 people have looked for ways to pay less for the table.
+
+With a kernel you choose the likeness. Neural networks, instead, learn the columns from the data. To compare several methods on the same cases there is the lesson <LessonTitle id="quattro-classificatori" />.

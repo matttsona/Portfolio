@@ -3,9 +3,9 @@ import { createSlider } from "@/scripts/learn/kit/controls";
 import { defineDemo } from "@/scripts/learn/kit/demo";
 import { createPlot } from "@/scripts/learn/kit/plot";
 import { CENTRE, firstColumns, gapOf, HALF, SPAN } from "../../samples";
-import { drawing, tall } from "../../view";
+import { drawing, tall, within } from "../../view";
 
-export const MOST = 16;
+const MOST = 16;
 
 export default defineDemo({
   initial: { columns: 1 },
@@ -21,18 +21,8 @@ export default defineDemo({
         const { columns } = store.get();
         plot.axes();
         plot.line(SPAN.map((x) => ({ x, y: Math.exp(-HALF * (x - CENTRE) ** 2) })), { dashed: true });
-        // (Below 0 with few columns: only what is inside the drawing.)
-        let run: { x: number; y: number }[] = [];
-        const end = () => {
-          if (run.length > 1) plot.line(run);
-          run = [];
-        };
-        for (const x of SPAN) {
-          const y = firstColumns(x, columns);
-          if (y >= 0 && y <= 1.1) run.push({ x, y });
-          else end();
-        }
-        end();
+        // (Below 0 with few columns.)
+        within(plot, SPAN.map((x) => ({ x, y: firstColumns(x, columns) })), 0, 1.1);
       },
     }, context);
     const slider = createSlider(context, "columns", { label: t("columns"), min: 1, max: MOST, show: (value) => number(value, 0) });
@@ -43,5 +33,4 @@ export default defineDemo({
     };
   },
   say: ({ store, t, number }) => t(store.get().columns === 1 ? "one" : "say", { n: store.get().columns, gap: number(gapOf(store.get().columns), 3) }),
-  goals: { close: ({ columns }) => gapOf(columns) < 0.01 },
 });

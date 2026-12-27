@@ -7,7 +7,7 @@ short:
 summary:
   it: Una riga dritta non separa un anello dal suo centro. Con più colonne ci riesce, e basta un conto breve per non doverle mai costruire.
   en: A straight line cannot separate a ring from its centre. With more columns it can, and a short calculation spares you from ever building them.
-status: draft
+status: published
 version: 1
 minutes: 40
 explains:
@@ -44,7 +44,7 @@ terms:
 needs:
   - svm
   - vettori-e-matrici
-  - misture-gaussiane
+  - valutare-un-modello
 evolvesFrom: svm
 sources:
   - title: "Theoretical foundation of potential functions method in pattern recognition (Aizerman, Braverman, Rozonoer, 1964, in Russian)"
@@ -79,8 +79,21 @@ sources:
     url: https://scikit-learn.org/stable/modules/kernel_approximation.html
     kind: docs
     checked: 2026-12-27
+  - title: "Enhanced Regulatory Sequence Prediction Using Gapped k-mer Features (Ghandi and others, 2014)"
+    url: https://doi.org/10.1371/journal.pcbi.1003711
+    kind: paper
+    checked: 2026-12-27
+  - title: "Support Vector Machines, scikit-learn 1.10.0 User Guide"
+    url: https://scikit-learn.org/stable/modules/svm.html
+    kind: docs
+    checked: 2026-12-27
   - title: "palmerpenguins, CC0 1.0 (Horst, Hill, Gorman)"
     url: https://allisonhorst.github.io/palmerpenguins/
     kind: dataset
     checked: 2026-12-27
 checked: 2026-12-27
+made:
+  updated: 2026-12-27
+  model: Claude Opus 5.6
+  ran: 2026-12-27
+  with: [scikit-learn 1.10.0, NumPy 2.5.5, Python 3.13]

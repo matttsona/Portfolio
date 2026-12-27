@@ -46,3 +46,4 @@
 /learn/ai/machine-learning/perche-mettere-insieme
 /learn/ai/machine-learning/formula-esatta-o-discesa
 /learn/ai/machine-learning/svm
+/learn/ai/machine-learning/kernel

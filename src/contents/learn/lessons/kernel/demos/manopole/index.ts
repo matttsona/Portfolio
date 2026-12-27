@@ -28,7 +28,7 @@ export default defineDemo({
   mount(root, context) {
     const { store, t, number } = context;
     const plane = createPlane(context, {
-      reach: 2.8, labels: { x: t("bill"), y: t("mass") }, height: () => tall(context, 440, 170, 320),
+      reach: 2.8, labels: { x: t("bill"), y: t("mass") }, height: () => tall(context, 440, 160, 320),
       paint({ plot, shade }) {
         const curve = curveOf(store.get());
         shade((x, y) => scoreAt(curve, [x, y]) > 0);
@@ -37,7 +37,7 @@ export default defineDemo({
     });
     const canvas = drawing();
     const plot = createPlot(canvas, {
-      x: { min: 0, max: LAST, step: 0 }, y: { min: 0, max: 50, step: 25, label: t("mistakes") }, padding: { top: 22, right: 12, bottom: 20, left: 30 }, height: () => (innerWidth < 768 ? 92 : 124),
+      x: { min: 0, max: LAST, step: 0 }, y: { min: 0, max: 50, step: 25, label: t("mistakes") }, padding: { top: 22, right: 12, bottom: 20, left: 30 }, height: () => (innerWidth < 768 ? 84 : 124),
       paint(plot) {
         const { notch, price } = store.get(), line = (table: number[][]) => GAMMAS.map((_, x) => ({ x, y: at(table, { notch: x, price }) }));
         plot.axes();

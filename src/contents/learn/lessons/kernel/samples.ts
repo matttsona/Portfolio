@@ -12,8 +12,6 @@ export type Kernel = (a: readonly number[], b: readonly number[]) => number;
 export const dot: Kernel = (a, b) => a.reduce((sum, value, i) => sum + value * b[i], 0);
 /** The bell: 1 for two equal points, less and less further away. */
 export const bellOf = (gamma: number): Kernel => (a, b) => Math.exp(-gamma * a.reduce((sum, value, i) => sum + (value - b[i]) ** 2, 0));
-/** All the products up to a degree. */
-export const powerOf = (degree: number): Kernel => (a, b) => (dot(a, b) + 1) ** degree;
 
 /** A border learnt from the points: it keeps those that hold the street up. */
 export interface Curve {

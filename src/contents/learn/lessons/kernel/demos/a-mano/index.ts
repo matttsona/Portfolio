@@ -1,12 +1,12 @@
 // Plants by the water they get: no single cut separates those that grew. With the square as a second column a straight
-// line does it, and down on the axis it cuts twice.
+// line does it, and among the plants on their line, drawn below the curve, it cuts twice.
 import { createSlider } from "@/scripts/learn/kit/controls";
 import { defineDemo } from "@/scripts/learn/kit/demo";
 import { createPlot } from "@/scripts/learn/kit/plot";
 import { cuts, GREW, MOST_WATER, WATER, wrongPlants } from "../../samples";
 import { drawing, groups, tall } from "../../view";
 
-const TOP = 52, across = Array.from({ length: 76 }, (_, i) => i / 10);
+const TOP = 52, DOWN = -9, across = Array.from({ length: 76 }, (_, i) => i / 10);
 
 export default defineDemo({
   initial: { slope: 0, height: 15 },
@@ -23,22 +23,22 @@ export default defineDemo({
   mount(root, context) {
     const { store, t, number } = context, canvas = drawing();
     const plot = createPlot(canvas, {
-      x: { min: 0, max: MOST_WATER, step: 1, label: t("water") }, y: { min: 0, max: TOP, step: 10, label: t("square") }, padding: { top: 24, right: 12, bottom: 46, left: 28 }, height: () => tall(context, 260),
+      x: { min: 0, max: MOST_WATER, step: 1, label: t("water") }, y: { min: 2 * DOWN, max: TOP, step: 20, label: t("square") }, padding: { top: 24, right: 12, bottom: 46, left: 28 }, height: () => tall(context, 260),
       paint(plot) {
         const { slope, height } = store.get(), at = (x: number) => ({ x, y: slope * x + height }), found = cuts(slope, height);
         plot.axes();
-        // Down on the axis, the stretches that are under the line.
+        // Among the plants on their line, the stretches where the answer is "it grows".
         const ends = [0, ...found, MOST_WATER];
         for (let i = 0; i + 1 < ends.length; i++) {
           const middle = (ends[i] + ends[i + 1]) / 2;
-          if (middle ** 2 < at(middle).y) plot.region({ x0: ends[i], x1: ends[i + 1], y0: 0, y1: 3.4 }, { level: 0.3 });
+          if (middle ** 2 < at(middle).y) plot.region({ x0: ends[i], x1: ends[i + 1], y0: DOWN - 4, y1: DOWN + 4 }, { level: 0.3 });
         }
-        for (const x of found) plot.line([{ x, y: 0 }, at(x)], { dashed: true, thin: true });
+        for (const x of found) plot.line([{ x, y: DOWN - 4 }, at(x)], { dashed: true, thin: true });
         plot.line(across.map((x) => ({ x, y: x ** 2 })).filter(({ y }) => y <= TOP), { thin: true });
         // (The line, only where it is inside the drawing.)
         const inside = [0, MOST_WATER, ...(slope ? [-height / slope, (TOP - height) / slope] : [])].filter((x) => x >= 0 && x <= MOST_WATER && at(x).y > -1e-9 && at(x).y < TOP + 1e-9).sort((a, b) => a - b);
         if (inside.length > 1) plot.line([at(inside[0]), at(inside.at(-1)!)]);
-        groups(plot, WATER.map((x) => ({ x, y: 0 })), GREW, 7);
+        groups(plot, WATER.map((x) => ({ x, y: DOWN })), GREW, 9);
         groups(plot, WATER.map((x) => ({ x, y: x ** 2 })), GREW, 10);
       },
     }, context);

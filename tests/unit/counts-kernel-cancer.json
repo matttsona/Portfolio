@@ -1,0 +1,24 @@
+{
+ "with": [
+  "scikit-learn 1.10.0",
+  "NumPy 2.5.5",
+  "Python 3.13.8"
+ ],
+ "rows": 569,
+ "columns": 30,
+ "splits": 200,
+ "first": [
+  9,
+  10
+ ],
+ "medians": [
+  12.0,
+  12.0
+ ],
+ "means": [
+  11.995,
+  12.52
+ ],
+ "straightWins": 106,
+ "bellWins": 71
+}

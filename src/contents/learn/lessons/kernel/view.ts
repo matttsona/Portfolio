@@ -17,6 +17,17 @@ export function drawing(): HTMLCanvasElement {
   canvas.setAttribute("aria-hidden", "true");
   return canvas;
 }
+/** A curve, only where its height is inside the drawing. */
+export function within(plot: Plot, points: readonly Point[], low: number, high: number, mark?: Parameters<Plot["line"]>[1]): void {
+  let run: Point[] = [];
+  for (const point of [...points, { x: 0, y: NaN }]) {
+    if (point.y >= low && point.y <= high) run.push(point);
+    else {
+      if (run.length > 1) plot.line(run, mark);
+      run = [];
+    }
+  }
+}
 /** The first group full, the other hollow. */
 export function groups(plot: Plot, points: readonly Point[], y: readonly number[], size = 10): void {
   plot.points(points.filter((_, i) => y[i] < 0), { shape: "ring", size, packed: true });

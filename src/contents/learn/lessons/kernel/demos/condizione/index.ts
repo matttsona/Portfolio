@@ -12,8 +12,8 @@ const partsOf = ({ a, b, c }: Readonly<State>) => [a, b, c], wayOf = ({ way }: R
 export default defineDemo({
   initial: { way: "near", a: 1, b: 1, c: 1 } as State,
   text: {
-    it: { way: "Somiglianza", near: "vicini", bell: "campana", square: "(x · z + 1)²", part: "Quanto {name}", say: "Lunghezza al quadrato: {sum}. {verdict}", fine: "Può esistere.", never: "Sotto zero: non può esistere." },
-    en: { way: "Likeness", near: "near", bell: "bell", square: "(x · z + 1)²", part: "How much {name}", say: "Length squared: {sum}. {verdict}", fine: "It can exist.", never: "Below zero: it cannot exist." },
+    it: { way: "Somiglianza", near: "vicini", bell: "campana", square: "(x · z + 1)²", part: "Parte di {name}", say: "Lunghezza al quadrato: {sum}. {verdict}", fine: "Può esistere.", never: "Sotto zero: non può esistere." },
+    en: { way: "Likeness", near: "near", bell: "bell", square: "(x · z + 1)²", part: "Part of {name}", say: "Length squared: {sum}. {verdict}", fine: "It can exist.", never: "Below zero: it cannot exist." },
   },
   mount(root, context) {
     const { store, t, number } = context, table = element("table", "alike"), names = element("tr"), head = element("thead"), body = element("tbody");
