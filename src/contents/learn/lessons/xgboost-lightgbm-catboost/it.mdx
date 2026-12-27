@@ -145,7 +145,7 @@ Una casa con un residuo piccolo è già prevista bene, e insegna poco. LightGBM 
 <Exercise id="weight" kind="number" answer={8}>
 Ci sono 1000 case. Si tengono le 200 con il residuo più grande e 100 delle altre 800. Quanto deve contare ognuna delle 100?
 
-  <p slot="explain">800 / 100 = 8: ognuna sta anche per le sette lasciate fuori.</p>
+  <p slot="explain">800 / 100 = 8: ognuna sta anche per le sette lasciate fuori. È il suo `weight`.</p>
 </Exercise>
 
 ### Unire le colonne
@@ -224,7 +224,7 @@ Il motivo si vede con tre case dello stesso stato, a 10, 20 e 30. Senza la propr
 
 ### La stessa domanda per tutto il livello
 
-CatBoost fa a tutte le foglie di un livello la stessa domanda: è un <Term id="albero-simmetrico">albero simmetrico</Term>. Impara meno a ogni albero, perché una domanda deve andare bene per tutte. Però per rispondere bastano poche domande sempre uguali, e il computer le fa molto in fretta. Lo dicono gli autori; noi non l’abbiamo misurato. L’errore invece sì: sugli affitti 383 $ contro 388, sulla centrale 3,17 MW contro 3,19. Non perde, ma gli servono circa il doppio degli alberi.
+CatBoost fa a tutte le foglie di un livello la stessa domanda: è un <Term id="albero-simmetrico">albero simmetrico</Term>. Impara meno a ogni albero, perché una domanda deve andare bene per tutte. Però per rispondere bastano poche domande sempre uguali, e il computer le fa molto in fretta. Lo dicono gli autori; noi non l’abbiamo misurato. L’errore invece sì: sugli affitti 383 $ contro 388, sulla centrale 3,17 MW contro 3,19. Però gli servono circa il doppio degli alberi.
 
 ## Che cosa si sono prese a vicenda
 
@@ -243,7 +243,7 @@ XGBoost sa anche crescere per foglia, unire le categorie in gruppi e scegliere l
 
 ## La gara
 
-Ora corrono le librerie vere, più `HistGradientBoosting` di scikit-learn e il nostro programma. I sorteggi sono venti, e in ognuno tutti hanno le stesse righe. Due domande.
+Ora corrono le librerie vere, più `HistGradientBoosting` di scikit-learn e il nostro programma. I sorteggi sono venti, e le domande sono due.
 
 - «Di partenza»: come va ognuno se non tocchi niente?
 - «Scelte»: come va se cerchi le impostazioni, con dieci tentativi a testa? Il primo tiene quelle di partenza. Gli altri nove cambiano quota, foglie, prezzo e parte delle colonne, con gli stessi valori per tutti. Ogni tentativo aggiunge alberi finché per 50 di fila non migliora, o fino a 3000. Vale quello con l’errore più basso sul 20% messo da parte.
@@ -289,7 +289,7 @@ Qui cambia una cosa sola per volta.
 | LightGBM, la città come numero | 367 |
 | Le quattro librerie, senza la città | 430–438 |
 
-Fra le quattro librerie, di partenza, ballano 12 $. Dentro la stessa libreria, cambiando solo la città, fino a 25. LightGBM per prudenza dà poco peso alle città con pochi annunci: è `cat_smooth`, che parte da 10. Portarlo a 1 lo fa passare da ultimo a primo delle quattro.
+Fra le quattro librerie, di partenza, ballano 12 $. Dentro la stessa libreria, cambiando solo la città, fino a 25. LightGBM dà poco peso alle città con pochi annunci: è `cat_smooth`, che parte da 10. Portarlo a 1 lo fa passare da ultimo a primo delle quattro.
 
 E con i dieci tentativi? Passa primo XGBoost, da 373 a 356 $. Batte scikit-learn 18 volte su 20: di partenza succedeva il contrario. Più di metà del guadagno c’è già al primo tentativo, cioè con più alberi. Anche qui il tetto conta: XGBoost è arrivato a 3000 in 28 tentativi su 200. Gli altri si spostano di 2 $ al massimo. LightGBM resta a 380, ma fra le impostazioni che abbiamo cercato non c’era `cat_smooth`.
 
@@ -348,6 +348,7 @@ I conti sono sugli affitti: 5778 righe per imparare, 10 colonne, alberi con 32 f
 <Fragment slot="for">
 
 - Ogni idea è misurata da sola, con lo stesso programma, su 40 sorteggi e due tabelle.
+- Nella gara le righe, l’arresto e il numero di tentativi sono uguali per tutti.
 
 </Fragment>
 <Fragment slot="against">

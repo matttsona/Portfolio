@@ -126,6 +126,9 @@ test("the race: the draws one by one, and a draw won by another", async ({ page 
 });
 
 test("the other exercises, wrong and right", async ({ page }) => {
+  test.slow();
+  // (A demo takes its height when it opens: a click on what is below it could miss.)
+  for (const name of DEMOS) await ready(page, name);
   for (const [id, bad, good] of [["subtract", "210", "30"], ["deep", "3", "7"], ["weight", "4", "8"], ["seventh", "11,5", "12"]]) {
     for (const [answer, verdict] of [[bad, "wrong"], [good, "right"]] as const) {
       await exercise(page, id).locator("input[data-answer]").fill(answer);

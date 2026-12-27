@@ -12,7 +12,7 @@ To find the best question, every cut between two flats is tried. For each we loo
 The shortcut is to join neighbouring flats into <Term id="intervalli">intervals</Term>, and to cut only between one interval and the next.
 
 <Demo id="a-mano" title="Fewer cuts to try" manual>
-Choose how many intervals to split the flats into. The vertical dashes are the cuts to try, the solid line is the best one.
+Choose how many intervals to split the flats into. The vertical dashes are the cuts to try, the solid line is the best.
 </Demo>
 
 <Exercise id="fewest" kind="goal" demo="a-mano" goal="fewest">
@@ -145,7 +145,7 @@ A flat with a small residual is already predicted well, and teaches little. Ligh
 <Exercise id="weight" kind="number" answer={8}>
 There are 1000 flats. The 200 with the largest residuals are kept, and 100 of the other 800. How much must each of the 100 count?
 
-  <p slot="explain">800 / 100 = 8: each also stands for the seven left out.</p>
+  <p slot="explain">800 / 100 = 8: each also stands for the seven left out. It is its `weight`.</p>
 </Exercise>
 
 ### Joining columns
@@ -224,7 +224,7 @@ Three flats in the same state, at 10, 20 and 30, show the reason. Without their 
 
 ### The same question for the whole level
 
-CatBoost asks all the leaves of a level the same question: it is a <Term id="albero-simmetrico">symmetric tree</Term>. It learns less with each tree, because one question has to suit them all. But to answer, a few questions that are always the same are enough, and the computer asks them very fast. The authors say so; we have not measured it. The error we have: on the rents $383 against 388, on the plant 3.17 MW against 3.19. It does not lose, but it needs about twice as many trees.
+CatBoost asks all the leaves of a level the same question: it is a <Term id="albero-simmetrico">symmetric tree</Term>. It learns less with each tree, because one question has to suit them all. But to answer, a few questions that are always the same are enough, and the computer asks them very fast. The authors say so; we have not measured it. The error we have: on the rents $383 against 388, on the plant 3.17 MW against 3.19. But it needs about twice as many trees.
 
 ## What they took from each other
 
@@ -243,7 +243,7 @@ XGBoost can also grow leaf-wise, join categories into groups and choose the rows
 
 ## The race
 
-Now the real libraries run, plus `HistGradientBoosting` from scikit-learn and our program. There are twenty draws, and in each one all have the same rows. Two questions.
+Now the real libraries run, plus `HistGradientBoosting` from scikit-learn and our program. There are twenty draws, and two questions.
 
 - “Default”: how does each do if you touch nothing?
 - “Chosen”: how does it do if you look for the settings, with ten attempts each? The first keeps the default ones. The other nine change share, leaves, price and part of the columns, with the same values for all. Each attempt adds trees until 50 in a row bring no improvement, or up to 3000. The one with the lowest error on the 20% set aside counts.
@@ -289,7 +289,7 @@ Here one thing changes at a time.
 | LightGBM, the city as a number | 367 |
 | The four libraries, without the city | 430–438 |
 
-Among the four libraries, by default, there are $12. Inside the same library, changing only the city, up to 25. LightGBM, to be careful, gives little weight to cities with few adverts: it is `cat_smooth`, which starts from 10. Bringing it to 1 takes it from last to first of the four.
+Among the four libraries, by default, there are $12. Inside the same library, changing only the city, up to 25. LightGBM gives little weight to cities with few adverts: it is `cat_smooth`, which starts from 10. Bringing it to 1 takes it from last to first of the four.
 
 And with the ten attempts? XGBoost moves to first, from $373 to 356. It beats scikit-learn 18 times out of 20: by default the opposite happened. More than half of the improvement is already there at the first attempt, that is with more trees. Here too the cap counts: XGBoost reached 3000 in 28 attempts out of 200. The others move by $2 at most. LightGBM stays at 380, but `cat_smooth` was not among the settings we searched.
 
@@ -348,6 +348,7 @@ The counts are on the rents: 5,778 rows to learn from, 10 columns, trees with 32
 <Fragment slot="for">
 
 - Each idea is measured alone, with the same program, on 40 draws and two tables.
+- In the race the rows, the stop and the number of attempts are equal for all.
 
 </Fragment>
 <Fragment slot="against">
