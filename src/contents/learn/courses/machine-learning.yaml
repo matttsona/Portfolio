@@ -86,6 +86,9 @@ intro:
         knn:
           it: "Guarda i casi più simili già visti e risponde come loro."
           en: "It looks at the most similar cases already seen and answers as they do."
+        svm:
+          it: "Una riga fra due gruppi, il più lontano possibile da tutti e due. La decidono i casi vicini al confine."
+          en: "A line between two groups, as far as possible from both. The cases near the border decide it."
         quattro-classificatori:
           it: "Non è un metodo nuovo: sono quattro, messi alla prova sugli stessi messaggi."
           en: "It is not a new method: it is four of them, tried on the same messages."
@@ -110,8 +113,8 @@ intro:
           it: "Non è un metodo nuovo: sono quattro, messi alla prova sugli stessi punti."
           en: "It is not a new method: it is four of them, tried on the same points."
   later:
-    it: "Arriveranno anche le macchine a vettori di supporto (SVM), i modi di ridurre molte colonne a poche e altri confronti sugli stessi dati."
-    en: "Support vector machines (SVM), ways to reduce many columns to a few and more comparisons on the same data are on their way too."
+    it: "Arriveranno anche i confini curvi, i modi di ridurre molte colonne a poche e altri confronti sugli stessi dati."
+    en: "Curved borders, ways to reduce many columns to a few and more comparisons on the same data are on their way too."
   start:
     it: "Dalla prima lezione, in ordine. Prima conviene aver letto nei Fondamenti «Che cos’è un modello» e «Valutare un modello»: qui si danno per noti."
     en: "From the first lesson, in order. It is best to have read “What a model is” and “Evaluating a model” in the Foundations first: here they are taken as known."
@@ -139,6 +142,7 @@ lessons:
   - naive-bayes
   - regressione-logistica
   - knn
+  - svm
   - quattro-classificatori
   - k-means
   - clustering-gerarchico

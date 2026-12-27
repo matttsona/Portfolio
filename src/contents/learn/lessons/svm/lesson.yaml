@@ -1,0 +1,82 @@
+title:
+  it: "Il margine più largo: SVM"
+  en: "The widest margin: SVM"
+short:
+  it: SVM
+  en: SVM
+summary:
+  it: Fra le tante righe che separano due gruppi, quella che passa più lontana da tutti. La reggono pochi casi, quelli vicini al confine.
+  en: Among the many lines that separate two groups, the one that passes furthest from everybody. A few cases hold it up, those near the border.
+status: draft
+version: 1
+minutes: 40
+explains:
+  - svm
+  - margine
+  - vettori-di-supporto
+terms:
+  confine:
+    name:
+      it: Confine
+      en: Border
+    definition:
+      it: "La riga che divide i punti a cui il modello risponde in un modo da quelli a cui risponde nell’altro."
+      en: "The line that divides the points the model answers one way from those it answers the other way."
+  punteggio:
+    name:
+      it: Punteggio
+      en: Score
+    definition:
+      it: "I pesi moltiplicati per le misure e sommati, più un numero fisso. Il segno dice il lato del confine, 0 vuol dire sul confine."
+      en: "The weights multiplied by the measures and added up, plus a fixed number. The sign says the side of the border, 0 means on the border."
+  smo:
+    name:
+      it: SMO
+      en: SMO
+    definition:
+      it: "Un modo di imparare una SVM correggendo due punti alla volta: quanto ognuno dei due regge la strada. Sta per «sequential minimal optimization»."
+      en: "A way to learn an SVM by correcting two points at a time: how much each of the two holds the street up. It stands for “sequential minimal optimization”."
+needs:
+  - regressione-logistica
+  - vettori-e-matrici
+  - ridge-e-lasso
+evolvesFrom: regressione-logistica
+sources:
+  - title: "A training algorithm for optimal margin classifiers (Boser, Guyon, Vapnik, 1992)"
+    url: https://doi.org/10.1145/130385.130401
+    kind: paper
+    checked: 2026-12-27
+  - title: "Support-vector networks (Cortes, Vapnik, 1995)"
+    url: https://doi.org/10.1007/BF00994018
+    kind: paper
+    checked: 2026-12-27
+  - title: "Using Analytic QP and Sparseness to Speed Training of Support Vector Machines (Platt, 1998)"
+    url: https://papers.nips.cc/paper_files/paper/1998/hash/7e1d842d0f7ee600116ffc6b2d87d83f-Abstract.html
+    kind: paper
+    checked: 2026-12-27
+  - title: "LIBSVM: A Library for Support Vector Machines (Chang, Lin, 2011)"
+    url: https://doi.org/10.1145/1961189.1961199
+    kind: paper
+    checked: 2026-12-27
+  - title: "LIBLINEAR: A Library for Large Linear Classification (Fan and others, 2008)"
+    url: https://www.jmlr.org/papers/v9/fan08a.html
+    kind: paper
+    checked: 2026-12-27
+  - title: "Support Vector Machines, scikit-learn 1.10.0 User Guide"
+    url: https://scikit-learn.org/stable/modules/svm.html
+    kind: docs
+    checked: 2026-12-27
+  - title: "A comparison of automatic cell identification methods for single-cell RNA sequencing data (Abdelaal and others, 2019)"
+    url: https://doi.org/10.1186/s13059-019-1795-z
+    kind: paper
+    checked: 2026-12-27
+  - title: "palmerpenguins, CC0 1.0 (Horst, Hill, Gorman)"
+    url: https://allisonhorst.github.io/palmerpenguins/
+    kind: dataset
+    checked: 2026-12-27
+checked: 2026-12-27
+made:
+  updated: 2026-12-27
+  model: Claude Opus 5.6
+  ran: 2026-12-27
+  with: [scikit-learn 1.10.0, NumPy 2.5.5, Python 3.13]
