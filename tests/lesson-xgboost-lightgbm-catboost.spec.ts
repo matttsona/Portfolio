@@ -132,7 +132,7 @@ test("the other exercises, wrong and right", async ({ page }) => {
       await check(exercise(page, id), verdict);
     }
   }
-  for (const [id, bad, good] of [["side", "left", "right"], ["leak", "city", "own"], ["which", "WRONG", "RIGHT"]]) {
+  for (const [id, bad, good] of [["side", "left", "right"], ["leak", "city", "own"], ["which", "library", "write"]]) {
     for (const [option, verdict] of [[bad, "wrong"], [good, "right"]] as const) {
       await exercise(page, id).locator(`label:has(input[value="${option}"])`).click();
       await check(exercise(page, id), verdict);
@@ -152,7 +152,7 @@ test("on a phone the drawing, the controls and the sentence fit in the screen to
   };
   for (const name of DEMOS) await fits(await ready(page, name), name);
   const tables = page.locator('.body[data-locale="it"] table:not(.demo *)');
-  expect(await tables.evaluateAll((all) => all.map((table) => table.scrollWidth - table.clientWidth))).toEqual([0, 0, 0, 0, 0]);
+  expect(await tables.evaluateAll((all) => all.map((table) => table.scrollWidth - table.clientWidth))).toEqual(Array(9).fill(0));
   // With their longest sentences.
   const grown = await ready(page, "crescita");
   await pick(grown, "Foglia");
@@ -180,7 +180,7 @@ test("both languages, nothing cut at 320 px, and no accessibility faults", async
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     // The tables of the text are whole too: nobody has to guess that they scroll.
     const tables = page.locator(`.body[data-locale="${lang}"] table:not(.demo *)`);
-    expect(await tables.evaluateAll((all) => all.map((table) => table.scrollWidth - table.clientWidth)), lang).toEqual([0, 0, 0, 0, 0]);
+    expect(await tables.evaluateAll((all) => all.map((table) => table.scrollWidth - table.clientWidth)), lang).toEqual(Array(9).fill(0));
     await page.evaluate(() => scrollTo(0, 0));
     const { violations } = await new AxeBuilder({ page }).include(`.body[data-locale="${lang}"]`).analyze();
     expect(violations.map(({ id, nodes }) => `${id}: ${nodes[0].html}`), lang).toEqual([]);

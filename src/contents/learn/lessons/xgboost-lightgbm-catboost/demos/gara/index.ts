@@ -5,7 +5,7 @@ import { createPlot } from "@/scripts/learn/kit/plot";
 import { beats, DRAWS, errorsOf, middle, type Mode, ranked, type Table, WAYS, wins } from "../../race";
 import { box, createCanvas, createTable, tall } from "../../view";
 
-const RANGE = { rent: { min: 330, max: 430, step: 25 }, plant: { min: 2.9, max: 4.1, step: 0.2 } };
+const RANGE = { rent: { min: 330, max: 430, step: 25 }, plant: { min: 2.8, max: 3.9, step: 0.2 } };
 
 export default defineDemo({
   initial: { table: "rent", mode: "default", draw: 0 },

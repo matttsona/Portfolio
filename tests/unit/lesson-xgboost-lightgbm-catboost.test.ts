@@ -15,6 +15,7 @@ import { codesOf, COMING, FLATS, grouped, GROUPS, grown, LEAK, leaking, LEAVES, 
 import saved from "./counts-xgboost-lightgbm-catboost.json" with { type: "json" };
 import { DRAWS, IDEAS, ideasOf, measure, type Name, partsOf, type Result, tableOf } from "./counts-xgboost-lightgbm-catboost.ts";
 import times from "./race-xgboost-lightgbm-catboost/times-ideas.json" with { type: "json" };
+import tookSaved from "./race-xgboost-lightgbm-catboost/times.json" with { type: "json" };
 import { attempts, chosen, forPage, results } from "./race-xgboost-lightgbm-catboost/page.ts";
 
 const raw = (locale: string) => readFileSync(resolve(import.meta.dirname, `../../src/contents/learn/lessons/xgboost-lightgbm-catboost/${locale}.mdx`), "utf-8");
@@ -209,7 +210,76 @@ test("the two sets of twenty draws say the same", () => {
   }
 });
 
-// RACE
+const took = tookSaved as { results: Record<string, number[]> };
+const DEALT = Array.from({ length: 20 }, (_, draw) => draw), KINDS = ["rent", "plant"] as const;
+/** Errors of the twenty draws in race.json: of a way as it comes, with the stop only (the first attempt), of the attempt chosen, or with one thing changed. */
+const racing = {
+  default: (table: Raced, way: Way) => DEALT.map((draw) => results[`${table} / default / ${way} / ${draw}`].fresh),
+  stop: (table: Raced, way: Way) => DEALT.map((draw) => attempts(table, way, draw)[0].fresh),
+  tuned: (table: Raced, way: Way) => DEALT.map((draw) => chosen(attempts(table, way, draw)).fresh),
+  other: (table: Raced, name: string) => DEALT.map((draw) => results[`${table} / other / ${name} / ${draw}`].fresh),
+};
+const LIBRARIES = WAYS.filter((way) => way !== "ours");
+
+test("the race: the page has what race.py saved, whole", () => {
+  assert.deepEqual(race, forPage());
+  assert.equal(Object.keys(results).length, 20 * (6 + 9 + 6 + 1) + 20 * 2 * 10 * 5);
+});
+
+test("the race on the rents: who, by how much, in how many draws", () => {
+  const errors = errorsOf("rent", "default"), first = ranked(errors), libraries = first.filter(({ way }) => way !== "ours");
+  assert.deepEqual([first[0].way, first[1].way, libraries.at(-1)!.way, beats(errors, "sklearn", "xgboost"), wins(errors, "sklearn")], ["sklearn", "xgboost", "lightgbm", 18, 16]);
+  assert.deepEqual(DEALT.filter((draw) => ranked(errors, draw)[0].way !== "sklearn").map((draw) => draw + 1), [1, 4, 6, 15]);
+  for (const way of WAYS) assert.ok(Math.max(...errors[way]) - Math.min(...errors[way]) > 50, way);
+  assert.equal(Math.round(libraries.at(-1)!.error) - Math.round(libraries[0].error), 12);
+  const dollars = (all: number[]) => (write: typeof it) => write(middle(all)), changed = (name: string) => dollars(racing.other("rent", name));
+  row(["XGBoost, un sì o no per città", "XGBoost, a yes or no for each city"], dollars(racing.default("rent", "xgboost")));
+  row(["XGBoost, gruppi di città", "XGBoost, groups of cities"], changed("xgboost, names in groups"));
+  row(["LightGBM, gruppi di città", "LightGBM, groups of cities"], dollars(racing.default("rent", "lightgbm")));
+  row(["LightGBM, si fida delle città piccole", "LightGBM, trusting small cities"], changed("lightgbm, trusting small cities"));
+  row(["LightGBM, la città come numero", "LightGBM, the city as a number"], changed("lightgbm, city as a number"));
+  const none = LIBRARIES.map((way) => Math.round(middle(racing.other("rent", `${way}, no city`))));
+  assert.deepEqual([Math.min(...none), Math.max(...none)], [430, 438]);
+  assert.ok(middle(racing.other("rent", "lightgbm, trusting small cities")) < first[0].error);
+});
+
+test("the race on the plant: the three columns", () => {
+  const names: Record<Way, [string, string]> = { xgboost: ["XGBoost", "XGBoost"], lightgbm: ["LightGBM", "LightGBM"], catboost: ["CatBoost", "CatBoost"], sklearn: ["scikit-learn", "scikit-learn"], ours: ["Il nostro", "Ours"] };
+  for (const way of WAYS) row(names[way], ...(["default", "stop", "tuned"] as const).map((mode) => (write: typeof it) => write(middle(racing[mode]("plant", way)), 2)));
+});
+
+test("the race with settings chosen: who moves, the cap, the two sets of ten draws", () => {
+  const chosenOf = (table: Raced) => ranked(errorsOf(table, "tuned")), rent = errorsOf("rent", "tuned"), plant = errorsOf("plant", "tuned");
+  assert.deepEqual([chosenOf("rent")[0].way, beats(rent, "xgboost", "sklearn"), chosenOf("plant")[0].way, wins(plant, "catboost")], ["xgboost", 18, "catboost", 15]);
+  assert.equal((chosenOf("plant")[1].error - chosenOf("plant")[0].error).toFixed(2), "0.04");
+  const spread = (mode: "default" | "stop") => { const all = WAYS.map((way) => middle(racing[mode]("plant", way))); return Math.max(...all) - Math.min(...all); };
+  assert.ok(spread("default") > 0.28 && spread("default") < 0.3);
+  assert.equal(spread("stop").toFixed(2), "0.06");
+  const [before, stop, after] = (["default", "stop", "tuned"] as const).map((mode) => middle(racing[mode]("rent", "xgboost")));
+  assert.deepEqual([before, after].map(Math.round), [373, 356]);
+  assert.ok((before - stop) / (before - after) > 0.5);
+  for (const way of WAYS) if (way !== "xgboost") assert.ok(Math.abs(middle(racing.tuned("rent", way)) - middle(racing.default("rent", way))) < 2, way);
+  assert.equal(Math.round(middle(racing.tuned("rent", "lightgbm"))), 380);
+  assert.ok(Math.abs(middle(racing.stop("rent", "lightgbm")) - middle(racing.default("rent", "lightgbm"))) < 0.5);
+  // Not stopped yet at 3000 trees: the lowest error is in the last fifty.
+  const capped = (table: Raced, way: Way) => DEALT.flatMap((draw) => attempts(table, way, draw)).filter(({ trees }) => trees >= 2950).length;
+  assert.deepEqual([capped("plant", "catboost"), capped("rent", "xgboost")], [92, 28]);
+  for (const table of KINDS) for (const mode of ["default", "tuned"] as const) {
+    const errors = errorsOf(table, mode), half = (from: number) => ranked(Object.fromEntries(WAYS.map((way) => [way, errors[way].slice(from, from + 10)])) as Record<Way, number[]>)[0].way;
+    assert.deepEqual([half(0), half(10)], [ranked(errors)[0].way, ranked(errors)[0].way], `${table} ${mode}`);
+  }
+  said(["fra il primo e l'ultimo ci sono quasi 0,3 MW", "ne restano 0,06", "15 sorteggi su 20, ma per poco: 0,04 MW", "in 92 tentativi su 200", "in 28 tentativi su 200", "vanno da 367 $ (scikit-learn) a 386 (il nostro)", "| 430–438 |", "ballano 12 $"],
+    ["almost 0.3 MW between the first and the last", "0.06 are left", "15 draws out of 20, but by little: 0.04 MW", "in 92 attempts out of 200", "in 28 attempts out of 200", "from $367 (scikit-learn) to 386 (ours)", "| 430–438 |", "there are $12"]);
+});
+
+test("the times of the text are those saved", () => {
+  const second = (table: Raced, way: Way) => (write: typeof it) => write(middle(took.results[`${table} ${way}`]), 2);
+  for (const [way, names] of Object.entries({ lightgbm: ["LightGBM", "LightGBM"], xgboost: ["XGBoost", "XGBoost"], sklearn: ["scikit-learn", "scikit-learn"], ours: ["Il nostro", "Ours"], catboost: ["CatBoost", "CatBoost"] })) row(names as [string, string], second("rent", way as Way), second("plant", way as Way));
+  const [first, ...later] = took.results["rent xgboost"];
+  assert.deepEqual([first.toFixed(1), Math.max(...later).toFixed(2)], ["1.8", "0.13"]);
+  // A tenth of the thousand trees of CatBoost, against the hundred of scikit-learn.
+  assert.ok(Math.abs(middle(took.results["plant catboost"]) / 10 / middle(took.results["plant sklearn"]) - 1) < 0.1);
+});
 
 test("the two texts have the same parts and the same Python", () => {
   const parts = (locale: string, sign: RegExp) => [...raw(locale).matchAll(sign)].map((found) => found[1]);

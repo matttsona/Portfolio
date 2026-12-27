@@ -18,12 +18,12 @@ Choose how many intervals to split the flats into. The vertical dashes are the c
 <Exercise id="fewest" kind="goal" demo="a-mano" goal="fewest">
 Find the smallest number of intervals that gives the same cut as all 11.
 
-  <p slot="explain">It is 6: the cut at 98 m² falls between two intervals, and the gain is still 153.6. With 4 that cut is gone, and the best stops at 113.8. With 3 it goes a little better, 121.5: what counts is where the borders fall, not only how many they are.</p>
+  <p slot="explain">It is 6: the cut at 98 m² falls between two intervals, and the gain is still 153.6. With 4 that cut is gone, and the best stops at 113.8. With 3 it reaches 121.5: where the borders fall counts too.</p>
 </Exercise>
 
 ## Counting by intervals
 
-There is a second saving. To work out the gain of a cut the flats are not needed. Two numbers for each interval are enough: how many flats it holds, and the sum of their residuals. The rows are read once, the intervals are filled, and from then on we work only on those.
+There is a second saving. To work out the gain of a cut the flats are not needed. Two numbers for each interval are enough: how many flats it holds, and the sum of their residuals. The rows are read only once, to fill the intervals.
 
 <CodePanel demo="a-mano" title="Filling the intervals" source={model} region="fill" />
 
@@ -40,7 +40,7 @@ How much is lost? We measured it with our program on two real tables. The first 
 
 It is the <Concept id="rmse">RMSE</Concept> on rows never seen, averaged over 40 draws. Each time 60% of the rows are for learning, 20% for stopping in time, 20% for judging. Everything else is fixed: share 0.1, trees with 32 leaves at most, a patience of 50 trees. Nobody looked for the best settings.
 
-With 255 intervals little is lost: 1 or 2 dollars, and 2% on the plant. With 8 a lot is. In exchange, on the rents the possible cuts go from 22,737 down to 1,204. On our laptop, a tree of our program goes from about 12 thousandths of a second to little more than 2. And up to 256 intervals the number of each fits in one byte: less memory is needed.
+With 255 intervals little is lost: 1 or 2 dollars, and 2% on the plant. In exchange, on the rents the possible cuts go from 22,737 down to 1,204. On our laptop, a tree of our program goes from about 12 thousandths of a second to little more than 2.
 
 The idea belongs to none of the three. The authors of LightGBM, in 2017, cite it from earlier work. Today they all use it.
 
@@ -85,7 +85,7 @@ The price changes the cuts too: the gain is worked out with the answers held bac
 
 `score` is how much a leaf brings the error down, price included. The gain of a cut is the score of the two children minus that of the parent.
 
-Is it worth it? On our tables, little. On the rents, with a price of 0, 1 or 100, the mean error stays between $388 and $389. On the plant it is 3.21 with price 0, 3.19 with 1 and 3.27 with 100. The authors too present it as a small improvement: what they are proud of is speed.
+Is it worth it? On our tables, little. On the rents, with a price of 0, 1 or 100, the mean error stays between $388 and $389. On the plant it is 3.21 with price 0, 3.19 with 1 and 3.27 with 100.
 
 ## When a value is missing
 
@@ -104,7 +104,7 @@ Price 0. On the left 4 flats with a sum of residuals of −12, on the right 4 wi
   <p slot="explain">On the right the score is 144 / 4 + 22² / 6 = 116.7. On the left it would be 2² / 6 + 144 / 4 = 36.7.</p>
 </Exercise>
 
-How much does it help here? It cannot be seen. In place of the gaps we tried writing a number smaller than all the others, or the <Concept id="mediana">median</Concept> of the column. The mean error goes from $388.4 to $388.7 in both cases, and from one draw to another it changes much more. The advantage is a different one: you do not have to choose.
+Here no difference can be seen. In place of the gaps we tried writing a number smaller than all the others, or the <Concept id="mediana">median</Concept> of the column. The mean error goes from $388.4 to $388.7 in both cases, and from one draw to another it changes much more. The advantage is a different one: you do not have to choose.
 
 <Deepen title="The gain with two slopes">
 
@@ -112,7 +112,7 @@ XGBoost does not count the cases. For each it adds up two numbers. The first slo
 
 In <LessonTitle id="gradient-boosting" /> three spam messages had p = 0.75. Each has residual 0.25 and second slope 0.1875. With no price the leaf answered 0.75 / 0.5625 = 1.333. With price 1 it answers 0.75 / 1.5625 = 0.48.
 
-The gain of the paper is that of the code below divided by 2, minus a second price, γ (“gamma”), for each extra leaf. A cut that gains less than γ is not made. If you say nothing, γ is 0. The two slopes are not an invention of XGBoost: the authors take them from a work of 2000.
+The gain of the paper is that of the code below divided by 2, minus a second price, γ (“gamma”), for each extra leaf. A cut that gains less than γ is not made.
 
 <CodePanel demo="a-mano" title="The best cut, with the price and the missing values" source={model} region="cut" />
 
@@ -145,7 +145,7 @@ A flat with a small residual is already predicted well, and teaches little. Ligh
 <Exercise id="weight" kind="number" answer={8}>
 There are 1000 flats. The 200 with the largest residuals are kept, and 100 of the other 800. How much must each of the 100 count?
 
-  <p slot="explain">800 / 100 = 8: each also stands for the seven left out. It is the number that goes into `weight`.</p>
+  <p slot="explain">800 / 100 = 8: each also stands for the seven left out.</p>
 </Exercise>
 
 ### Joining columns
@@ -165,7 +165,7 @@ The first two ideas, measured by changing only that one:
 
 On the rents leaf-wise growth moves nothing: it does better in 19 draws out of 40. On the plant it gains 2%, but it does so 39 times out of 40.
 
-With fewer rows something is lost. Choosing them by their residuals is a little better than at random, in 28 draws out of 40 and in 30 out of 40. With fewer than 10,000 rows, though, it is a price paid for nothing: in our program a tree does not cost less, because sorting the residuals takes the time saved. The idea is for much larger tables.
+With fewer rows something is lost. Choosing them by their residuals is a little better than at random, in 28 draws out of 40 and in 30 out of 40. With fewer than 10,000 rows, though, it is a price paid for nothing: in our program a tree does not cost less, because sorting the residuals takes the time saved.
 
 ## CatBoost: categories
 
@@ -228,7 +228,7 @@ CatBoost asks all the leaves of a level the same question: it is a <Term id="alb
 
 ## What they took from each other
 
-The names are not the ideas. Over the years each library has added those of the others. Today the difference is mostly in what they do if you say nothing. Here are the default settings, from the manuals of the versions that race further down.
+Over the years each library has added those of the others. Today the difference is mostly in what they do if you say nothing. Here are the default settings, from the manuals of the versions that race further down.
 
 | Default | XGBoost 3.5 | LightGBM 4.7 | CatBoost 1.2 |
 | --- | --- | --- | --- |
@@ -239,12 +239,98 @@ The names are not the ideas. Over the years each library has added those of the 
 | Missing value | best side | best side | as the smallest |
 | Categories | a yes or no for each value | groups of values | numbers, in order |
 
-XGBoost can also grow leaf-wise, join categories into groups and choose the rows by their residuals. CatBoost can grow by levels and leaf-wise. LightGBM has the price, but starts from 0. And its choice of rows by residuals is there, but switched off. So “let’s use LightGBM” does not yet say which ideas you are using.
+XGBoost can also grow leaf-wise, join categories into groups and choose the rows by their residuals. CatBoost can grow by levels and leaf-wise. In LightGBM the choice of rows by residuals is there, but switched off. So “let’s use LightGBM” does not yet say which ideas you are using.
 
-??RACE??
+## The race
+
+Now the real libraries run, plus `HistGradientBoosting` from scikit-learn and our program. There are twenty draws, and in each one all have the same rows. Two questions.
+
+- “Default”: how does each do if you touch nothing?
+- “Chosen”: how does it do if you look for the settings, with ten attempts each? The first keeps the default ones. The other nine change share, leaves, price and part of the columns, with the same values for all. Each attempt adds trees until 50 in a row bring no improvement, or up to 3000. The one with the lowest error on the 20% set aside counts.
+
+Three things are not equal. By default CatBoost makes 1000 trees, the others 100. scikit-learn accepts at most 255 categories in a column, so we wrote the city as a number for it, by fifths: each fifth of the rows takes the means from the other four. And our program always uses all the columns.
+
 <Demo id="gara" title="Twenty draws, five programs" manual>
-Each circle is a draw, the line marks the middle one.
+Each circle is a draw, the line marks the median. Choose a draw to follow it.
 </Demo>
+
+<Exercise id="upset" kind="goal" demo="gara" goal="upset">
+Find a draw won by someone who is not first by median.
+
+  <p slot="explain">On the rents, by default, there are four: 1, 4, 6 and 15. With only one of those you would have chosen another program.</p>
+</Exercise>
+
+On the rents, by default, the medians go from $367 (scikit-learn) to 386 (ours). The same program, from one draw to another, changes by $50 and more. Yet scikit-learn beats XGBoost 18 times out of 20, because the hard draws are hard for everyone. That is why we make a <Concept id="confronto-appaiato">paired comparison</Concept>. But the draws pick from the same flats: they are not twenty separate trials.
+
+### On the plant the trees count
+
+| Plant, MW | Default | More trees | Ten attempts |
+| --- | --- | --- | --- |
+| CatBoost | 3.37 | 3.24 | 3.19 |
+| Ours | 3.63 | 3.25 | 3.23 |
+| scikit-learn | 3.50 | 3.26 | 3.24 |
+| XGBoost | 3.35 | 3.30 | 3.24 |
+| LightGBM | 3.49 | 3.27 | 3.26 |
+
+“More trees” is the first attempt: default settings, but with the stop at 50 instead of a fixed number. By default there are almost 0.3 MW between the first and the last. Letting the trees grow, 0.06 are left. So most of the distance did not come from the ideas, but from how many trees are made. (If the number of trees changes, CatBoost changes its share too.)
+
+With the ten attempts CatBoost is first in 15 draws out of 20, but by little: 0.04 MW. And perhaps it can go lower still: in 92 attempts out of 200 it reached 3000 trees without stopping.
+
+### On the rents it counts how the city is written
+
+Here one thing changes at a time.
+
+| Rents, default | Error, $ |
+| --- | --- |
+| XGBoost, a yes or no for each city | 373 |
+| XGBoost, groups of cities | 398 |
+| LightGBM, groups of cities | 379 |
+| LightGBM, trusting small cities | 364 |
+| LightGBM, the city as a number | 367 |
+| The four libraries, without the city | 430–438 |
+
+Among the four libraries, by default, there are $12. Inside the same library, changing only the city, up to 25. LightGBM, to be careful, gives little weight to cities with few adverts: it is `cat_smooth`, which starts from 10. Bringing it to 1 takes it from last to first of the four.
+
+And with the ten attempts? XGBoost moves to first, from $373 to 356. It beats scikit-learn 18 times out of 20: by default the opposite happened. More than half of the improvement is already there at the first attempt, that is with more trees. Here too the cap counts: XGBoost reached 3000 in 28 attempts out of 200. The others move by $2 at most. LightGBM stays at 380, but `cat_smooth` was not among the settings we searched.
+
+In four rankings there are three winners: scikit-learn, CatBoost and, twice, XGBoost. They are the same in the first ten draws and in the last ten. Who wins depends on the table and on the settings.
+
+### How much time
+
+Here are the seconds to learn, with the default settings. It is the median of five draws, one after the other, on our laptop (Intel i7-13620H, four calculations in parallel), on 27 December 2026.
+
+| Seconds | Rents | Plant |
+| --- | --- | --- |
+| LightGBM | 0.06 | 0.04 |
+| XGBoost | 0.13 | 0.06 |
+| scikit-learn | 0.14 | 0.11 |
+| Ours | 0.31 | 0.23 |
+| CatBoost | 14.78 | 1.17 |
+
+But CatBoost makes 1000 trees, the others 100. On the plant, tree for tree, it costs as much as scikit-learn. On the rents, where there are names, much more. The first time XGBoost took 1.8 seconds, then always 0.13 at most.
+
+## Which one to use
+
+| If… | Try | We know it from |
+| --- | --- | --- |
+| You have only numbers, and a few thousand rows | The one you know, with many trees and early stopping | Measured here |
+| You have a column with thousands of names | Two or three ways of writing it, before changing library | Measured here |
+| You have millions of rows | LightGBM, or XGBoost with intervals | Advice: we have not measured it |
+
+The first two hold for two tables: a third could say something else.
+
+<Exercise
+  id="which" kind="choice"
+  options={[
+    { id: "library", text: "I move to XGBoost", why: "It may do better, but growth, price and categories would change together: you would not know what worked." },
+    { id: "trees", text: "I double the trees", why: "On the rents it was no use to LightGBM: with the stop instead of 100 trees the error stays the same." },
+    { id: "write", text: "I change the way of writing the doctors", right: true },
+  ]}
+>
+You use LightGBM. A column gives the doctor: 3000 names, almost all with two or three visits. The error seems high to you. What is the first thing to try, given the race?
+
+  <p slot="explain">Lower `cat_smooth`, or give the doctor as a number, written by fifths.</p>
+</Exercise>
 
 ## Costs and limits
 
@@ -262,21 +348,19 @@ The counts are on the rents: 5,778 rows to learn from, 10 columns, trees with 32
 <Fragment slot="for">
 
 - Each idea is measured alone, with the same program, on 40 draws and two tables.
-- In the race the rows, the stopping rule and the attempts are the same for all.
 
 </Fragment>
 <Fragment slot="against">
 
 - Two tables, both under 10,000 rows. With millions of rows other things count, starting with time.
-- Ten attempts are few, and four settings are not all of them. Someone who knows a library well would do better.
-- Our versions of the ideas are simple. CatBoost uses several orders and combines categories with one another; our program does not.
+- Ten attempts are few, and four settings are not all of them.
+- Our versions of the ideas are simple: CatBoost, for example, also combines categories with one another.
 
 </Fragment>
 <Fragment slot="fails">
 
 - A category has a great many values, almost all rare: with the default settings a library can ignore them. Try another way of writing them before changing library.
 - You prepare the numbers of the categories yourself, with all the rows: the error on the flats seen becomes beautiful, the real one gets worse.
-- The new case lies outside the values seen: like every tree, these too answer with what they have already seen.
 
 </Fragment>
 </Sheet>
@@ -319,7 +403,7 @@ The columns of names are listed in `cat_features`, the price is `l2_leaf_reg`.
 
 <Library name="scikit-learn, HistGradientBoostingRegressor" url="https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.HistGradientBoostingRegressor.html" kind="today" status="active" version="1.10.0" task="Intervals and leaf-wise growth, with nothing else to install.">
 
-It accepts at most 255 categories in a column. For more there is `TargetEncoder`, which does target encoding by groups.
+It accepts at most 255 categories in a column. For more there is `TargetEncoder`, which does target encoding by fifths.
 
 </Library>
 
@@ -357,7 +441,7 @@ for name, model in {"XGBoost": a, "CatBoost": c, "LightGBM": b, "LightGBM, cat_s
 # LightGBM, cat_smooth=1  error 2.99
 ```
 
-The code does not run in this page: we ran it on 27 December 2026 with XGBoost 3.5.0, LightGBM 4.7.0, CatBoost 1.2.10, NumPy 2.5.5, pandas 3.1.2 and Python 3.13. With other versions the numbers may change. LightGBM starts last. With a single setting changed it catches up with the others.
+The code does not run in this page: we ran it on 27 December 2026 with XGBoost 3.5.0, LightGBM 4.7.0, CatBoost 1.2.10, NumPy 2.5.5, pandas 3.1.2 and Python 3.13. With other versions the numbers may change. LightGBM, with a single setting changed, goes from last to first.
 
 </InPractice>
 
@@ -367,4 +451,4 @@ Underneath there is always <LessonTitle id="gradient-boosting" />: residuals, sh
 
 ### How the method evolves
 
-CatBoost had a more ambitious idea: to use the order for the residuals too, because each residual comes from trees that have already seen that row. It is called <En>ordered boosting</En>. In today’s manual, on an ordinary processor, it is off: it is switched on with `boosting_type="Ordered"`. The manual says that it usually helps with few data, and that it may be slower.
+CatBoost had a more ambitious idea: to use the order for the residuals too, because each residual comes from trees that have already seen that row. It is called <En>ordered boosting</En>. In today’s manual, on an ordinary processor, it is off: it is switched on with `boosting_type="Ordered"`.
