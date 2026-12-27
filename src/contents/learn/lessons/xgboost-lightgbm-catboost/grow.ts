@@ -89,11 +89,13 @@ interface Asked {
   k: number;
   cut: Cut;
 }
+/** Two columns can ask the same thing with other words. The first wins: not the one that a last digit favours. */
+const beats = (gain: number, best?: Asked) => gain > (best ? best.cut.gain * (1 + 1e-9) : 1e-9);
 function bestOf(columns: Bins[], price: number): Asked | undefined {
   let best: Asked | undefined;
   columns.forEach((bins, k) => {
     const cut = bestCut(bins, price);
-    if (cut.gain > (best?.cut.gain ?? 1e-9)) best = { k, cut };
+    if (beats(cut.gain, best)) best = { k, cut };
   });
   return best;
 }
@@ -114,9 +116,10 @@ function bestTogether(leaves: Bins[][], price: number): Asked | undefined {
         }
       }
     }
-    gains.forEach((all, side) => all.forEach((gain, from) => {
-      if (gain > (best?.cut.gain ?? 1e-9)) best = { k, cut: { from, missing: side ? "right" : "left", gain } };
-    }));
+    for (let from = 1; from <= last; from++) for (const side of [0, 1]) {
+      const gain = gains[side][from];
+      if (beats(gain, best)) best = { k, cut: { from, missing: side ? "right" : "left", gain } };
+    }
   });
   return best;
 }
