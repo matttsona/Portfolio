@@ -1,5 +1,6 @@
 // The points and the penguins of the lesson, and the borders its demos and its texts compare: the widest street, worked
 // out exactly, the logistic regression, a knob chosen by validation. Pure (tests/unit/lesson-svm.test.ts).
+import { hold, type Price } from "../../../../scripts/learn/kit/street.ts";
 import file from "./data/penguins.json" with { type: "json" };
 
 /** By rows: x[i] are the measures of case i, y[i] its group, 1 or -1. */
@@ -21,8 +22,6 @@ export const widthOf = ({ w }: Border) => 2 / lengthOf(w);
 export const mistakes = (border: Border, { x, y }: Cases) => x.filter((row, i) => y[i] * scoreOf(border, row) <= 0).length;
 /** What each case pays: nothing beyond the edge of its own side. */
 export const hinge = (margin: number) => Math.max(0, 1 - margin);
-/** The price of being inside the street: one for all, or one for each case. */
-export type Price = number | readonly number[];
 export const costOf = (border: Border, { x, y }: Cases, price: Price) => dot(border.w, border.w) / 2 + x.reduce((sum, row, i) => sum + (typeof price === "number" ? price : price[i]) * hinge(y[i] * scoreOf(border, row)), 0);
 
 export interface Street extends Border {
@@ -37,32 +36,9 @@ export interface Street extends Border {
  * groups that a straight line can separate.
  */
 export function widest({ x, y }: Cases, price: Price = Infinity, tolerance = 1e-8): Street {
-  const n = y.length, C = typeof price === "number" ? Array<number>(n).fill(price) : price, alike = x.map((a) => x.map((b) => dot(a, b))), push = Array<number>(n).fill(0), slope = Array<number>(n).fill(-1);
-  const up = (i: number) => (y[i] > 0 ? push[i] < C[i] : push[i] > 0), down = (i: number) => (y[i] > 0 ? push[i] > 0 : push[i] < C[i]);
-  let high = 0, low = 0, moves = 0;
-  for (; moves < 1_000_000; moves++) {
-    let i = -1, j = -1, best = 0;
-    high = -Infinity;
-    low = Infinity;
-    for (let k = 0; k < n; k++) if (up(k) && -y[k] * slope[k] > high) [high, i] = [-y[k] * slope[k], k];
-    for (let k = 0; k < n; k++) {
-      if (!down(k)) continue;
-      const here = -y[k] * slope[k], gap = high - here;
-      low = Math.min(low, here);
-      const gain = gap > 0 ? gap ** 2 / Math.max(1e-12, alike[i][i] + alike[k][k] - 2 * alike[i][k]) : 0;
-      if (gain > best) [best, j] = [gain, k];
-    }
-    if (high - low < tolerance || j < 0) break;
-    const room = (k: number, way: number) => (way > 0 ? C[k] - push[k] : push[k]);
-    const move = Math.min((high + y[j] * slope[j]) / Math.max(1e-12, alike[i][i] + alike[j][j] - 2 * alike[i][j]), room(i, y[i]), room(j, -y[j]));
-    // (Exactly 0 or C at the ends: these are what tells who holds the street.)
-    const set = (k: number, way: number) => (push[k] = move === room(k, way) ? (way > 0 ? C[k] : 0) : push[k] + way * move);
-    set(i, y[i]);
-    set(j, -y[j]);
-    for (let k = 0; k < n; k++) slope[k] += y[k] * move * (alike[i][k] - alike[j][k]);
-  }
+  const { b, push, moves } = hold(x.map((a) => x.map((b) => dot(a, b))), y, price, tolerance);
   const w = x[0].map((_, c) => x.reduce((sum, row, i) => sum + push[i] * y[i] * row[c], 0));
-  return { w, b: (high + low) / 2, push, moves };
+  return { w, b, push, moves };
 }
 
 /** The logistic regression with the brake `alpha` on the squares of the weights, as its lesson writes the cost: by Newton's steps. */
