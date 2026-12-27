@@ -1,0 +1,24 @@
+{
+ "with": [
+  "scikit-learn 1.10.0",
+  "NumPy 2.5.5",
+  "Python 3.13.8"
+ ],
+ "rows": 569,
+ "columns": 30,
+ "splits": 200,
+ "first": [
+  9,
+  8
+ ],
+ "medians": [
+  11.0,
+  11.0
+ ],
+ "means": [
+  11.9,
+  11.285
+ ],
+ "svmWins": 68,
+ "logisticWins": 95
+}

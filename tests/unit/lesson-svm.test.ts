@@ -10,6 +10,8 @@ import {
 } from "../../src/contents/learn/lessons/svm/samples.ts";
 // The counts that take too long for a test, made by the script beside them (counts-svm.ts).
 import counts from "./counts-svm.json" with { type: "json" };
+// And the 200 splits of the breast lumps, made with scikit-learn (counts-svm-cancer.py).
+import cancer from "./counts-svm-cancer.json" with { type: "json" };
 
 /** A lesson's text as the reader finds it: the marks out, the signs plain. */
 const textOf = (locale: string) => readFileSync(resolve(import.meta.dirname, `../../src/contents/learn/lessons/svm/${locale}.mdx`), "utf-8")
@@ -37,18 +39,21 @@ test("by hand: the widest street of the twenty, and what the sliders reach", () 
   near(wide(street), widthOf(street), 1e-6);
   said([`La strada più larga possibile misura ${it(widthOf(street))} mm`], [`The widest street possible measures ${en(widthOf(street))} mm`]);
   const found: [number, number][] = [];
-  let others = 0;
+  let others = 0, clean = 0, bad = 0;
   for (let i = 0; i <= 48; i++) for (let j = 0; j <= 30; j++) {
     const height = 38 + i / 4, slope = (j - 10) / 20, width = wide(at(height, slope));
     assert.ok(width <= widthOf(street) + 1e-9);
     if (width >= 3.3) found.push([height, slope]);
+    if (width > 0) clean++;
+    if (width > 0 && mistakes(at(height, slope), TWENTY.rest) >= 27) bad++;
     if (width > 0 && width < 2 && mistakes(at(height, slope), TWENTY.rest) <= 10) others++;
   }
   assert.deepEqual(found, [[44, 0.1], [44, 0.15], [44, 0.2]]);
   assert.ok(others > 0);
+  assert.deepEqual([clean, bad, Math.round(clean / bad)], [186, 27, 7]);
   assert.equal(mistakes(at(44.25, 0.45), TWENTY.seen), 0);
   assert.deepEqual([[44.25, 0.45], ...found].map(([h, s]) => mistakes(at(h, s), TWENTY.rest)), [27, 9, 8, 7]);
-  said(["altezza 44 e pendenza fra 0,1 e 0,2", "sui 194 nuovi erano 27. Ora sono da 7 a 9"], ["height 44 and slope between 0.1 and 0.2", "there were 27 on the 194 new ones. Now there are 7 to 9"]);
+  said(["altezza 44 e pendenza fra 0,1 e 0,2", "sui 194 nuovi erano 27. Ora sono da 7 a 9", "solo una su sette va così male"], ["height 44 and slope between 0.1 and 0.2", "there were 27 on the 194 new ones. Now there are 7 to 9", "only one in seven does this badly"]);
 });
 
 test("a thousand draws: the widest street against any border", () => {
@@ -78,6 +83,14 @@ test("the eight points: the border, the distances, who holds the street", () => 
   const pushes = all.push, sumOf = (forces: number[]) => forces.reduce((sum, force, i) => sum + force - EIGHT.x.reduce((part, row, j) => part + (force * forces[j] * EIGHT.y[i] * EIGHT.y[j] * (row[0] * EIGHT.x[i][0] + row[1] * EIGHT.x[i][1])) / 2, 0), 0);
   // (At the best forces the sum of the deepening is the lowest cost, ½ × 0.25.)
   near(sumOf(pushes), 0.125);
+  // A point on the edge can have no force at all: D, without E, G and H.
+  const some = pick(EIGHT, [0, 1, 2, 3, 5]), street = widest(some);
+  near(scoreOf(street, some.x[3]), 1, 1e-6);
+  assert.equal(names(street.push, "ABCDF"), "AF");
+  // The best weights are unique, b not always: with C = 0.01 it can go from -0.08 to 0.10.
+  const { w } = widest(EIGHT, 0.01), cost = (b: number) => costOf({ w, b }, EIGHT, 0.01);
+  near(cost(-0.08), cost(0.1), 1e-9);
+  assert.ok(cost(-0.1) > cost(0) + 1e-5 && cost(0.12) > cost(0) + 1e-5);
   // From the points: the sum of the deepening, and no border costs less than this one.
   near(0.125 * 5 - 0.075 * -11 - 0.05 * -5 + 0.3, 2, 1e-9);
   for (const price of [0.125, 0.5, 1, 100]) near(widthOf(widest(EIGHT, price)), 4, 1e-5);
@@ -100,8 +113,8 @@ test("the knob: a hundred penguins", () => {
   for (let k = 1; k < streets.length; k++) assert.ok(widthOf(streets[k]) <= widthOf(streets[k - 1]) + 1e-6, "a higher price, a narrower street");
   const from = aside.slice(PRICES.indexOf(0.1));
   assert.equal(Math.max(...from) - Math.min(...from), 2);
-  said([`È C = 1: 8 sbagli, strada larga ${it(widthOf(streets[best]))}, retta da ${holders(streets[best].push)} pinguini. Con 0,01 la strada è larga ${it(widthOf(streets[0]))}: dentro ci sono quasi tutti e gli sbagli salgono a 42`, "erano 112 su 233"],
-    [`It is C = 1: 8 mistakes, a street ${en(widthOf(streets[best]))} wide, held up by ${holders(streets[best].push)} penguins. With 0.01 the street is ${en(widthOf(streets[0]))} wide: nearly all of them are inside and the mistakes go up to 42`, "were 112 out of 233"]);
+  said([`È C = 1: 8 sbagli, strada larga ${it(widthOf(streets[best]))}, e la reggono ${holders(streets[best].push)} pinguini. Con 0,01 la strada è larga ${it(widthOf(streets[0]))}: dentro ci sono quasi tutti e gli sbagli salgono a 42`, "erano 112 su 233"],
+    [`It is C = 1: 8 mistakes, a street ${en(widthOf(streets[best]))} wide, and ${holders(streets[best].push)} penguins hold it up. With 0.01 the street is ${en(widthOf(streets[0]))} wide: nearly all of them are inside and the mistakes go up to 42`, "were 112 out of 233"]);
   assert.ok(seen.x.filter((row) => Math.abs(scoreOf(streets[0], row)) < 1).length > 85);
   // No line separates the hundred: with any price someone is on the wrong side.
   assert.ok(mistakes(widest(seen, 1e4, 1e-3), seen) > 0);
@@ -124,16 +137,24 @@ test("what a mistake costs, and the ninth point", () => {
 
 test("the descent: close to the exact border, and jumping with a fixed step", () => {
   const run = (price: number, pace = calm) => [...descend(EIGHT.x, EIGHT.y, price, rate, pace, STEPS)], end = run(C).at(-1)!;
-  said([`Al passo 200 la strada è larga ${it(widthOf(end))}`, `Per esempio 0,05: la strada arriva a ${it(widthOf(run(0.05).at(-1)!))}`, `Con 0,1 si ferma a ${it(widthOf(run(0.1).at(-1)!))}`], [`At step 200 the street is ${en(widthOf(end))} wide`, `For example 0.05: the street reaches ${en(widthOf(run(0.05).at(-1)!))}`, `With 0.1 it stops at ${en(widthOf(run(0.1).at(-1)!))}`]);
+  const reached = (price: number) => widthOf(run(price).at(-1)!), exact = (price: number) => widthOf(widest(EIGHT, price));
+  for (const price of [0.125, 1, 10]) near(exact(price), 4, 1e-5);
+  near(exact(0.1), 5, 1e-5);
+  said([`Al passo 200 la strada è larga ${it(widthOf(end))}`, `Per esempio 0,05: la demo arriva a ${it(reached(0.05))}, e la strada esatta è larga ${it(exact(0.05))}`, `Con 0,1 la demo arriva a ${it(reached(0.1))}, e quella esatta è 5`, `con 10 la demo si ferma a ${it(reached(10))}`],
+    [`At step 200 the street is ${en(widthOf(end))} wide`, `For example 0.05: the demo reaches ${en(reached(0.05))}, and the exact street is ${en(exact(0.05))} wide`, `With 0.1 the demo reaches ${en(reached(0.1))}, and the exact one is 5`, `with 10 the demo stops at ${en(reached(10))}`]);
   // Above the lowest cost, 0.125, after a thousand steps: the fixed step stays ten times as far.
   const above = (pace: number) => [...descend(EIGHT.x, EIGHT.y, C, rate, pace, 1000)].slice(-50).reduce((sum, border) => sum + (costOf(border, EIGHT, 1) - 0.125) / 50, 0);
   assert.ok(above(calm) < 0.001 && above(0) > 10 * above(calm));
+  // With nobody exactly on the edge a fixed step stops too: C = 0.01.
+  const best = widest(EIGHT, 0.01), still = [...descend(EIGHT.x, EIGHT.y, 0.01, rate, 0, 5000)].at(-1)!;
+  assert.ok(EIGHT.x.every((point, i) => Math.abs(EIGHT.y[i] * scoreOf(best, point) - 1) > 0.05));
+  near(costOf(still, EIGHT, 0.01), costOf(best, EIGHT, 0.01), 1e-9);
 });
 
 test("beside the logistic regression: a thousand draws, and a thousand more", () => {
   const [one, two] = counts.all.map(({ race }) => race);
-  said([`| SVM | ${one.svm[1]} | ${one.svm[0]} e ${one.svm[2]} |`, `| Logistica | ${one.logistic[1]} | ${one.logistic[0]} e ${one.logistic[2]} |`, `in ${one.svmWins} estrazioni, la logistica in ${one.logisticWins}`, `sono ${it(one.means[0], 1)} contro ${it(one.means[1], 1)}`, `distano in media ${it(one.apart, 1)} pinguini`, `si sposta di ${it(one.draw, 1)}`, `di solito ${one.hold[1]} su 100, ma si va da ${one.hold[0]} a ${one.hold[2]}`],
-    [`| SVM | ${one.svm[1]} | ${one.svm[0]} and ${one.svm[2]} |`, `| Logistic | ${one.logistic[1]} | ${one.logistic[0]} and ${one.logistic[2]} |`, `in ${one.svmWins} draws, the logistic in ${one.logisticWins}`, `it is ${en(one.means[0], 1)} against ${en(one.means[1], 1)}`, `are ${en(one.apart, 1)} penguins apart on average`, `moves by ${en(one.draw, 1)}`, `usually ${one.hold[1]} out of 100, but it ranges from ${one.hold[0]} to ${one.hold[2]}`]);
+  said([`| SVM | ${one.svm[1]} | ${one.svm[0]} e ${one.svm[2]} |`, `| Logistica | ${one.logistic[1]} | ${one.logistic[0]} e ${one.logistic[2]} |`, `in ${one.svmWins} estrazioni, la logistica in ${one.logisticWins}`, `sono ${it(one.means[0], 1)} contro ${it(one.means[1], 1)}`, `distano in media ${it(one.apart, 1)} pinguini`, `si sposta di ${it(one.draw, 1)}`, `di solito sono circa ${one.hold[1]} su 100, e 8 volte su 10 sono fra ${one.hold[0]} e ${one.hold[2]}`],
+    [`| SVM | ${one.svm[1]} | ${one.svm[0]} and ${one.svm[2]} |`, `| Logistic | ${one.logistic[1]} | ${one.logistic[0]} and ${one.logistic[2]} |`, `in ${one.svmWins} draws, the logistic in ${one.logisticWins}`, `it is ${en(one.means[0], 1)} against ${en(one.means[1], 1)}`, `are ${en(one.apart, 1)} penguins apart on average`, `moves by ${en(one.draw, 1)}`, `usually they are about ${one.hold[1]} out of 100, and 8 times out of 10 they are between ${one.hold[0]} and ${one.hold[2]}`]);
   assert.deepEqual([two.svm[1], two.logistic[1]], [one.svm[1], one.logistic[1]]);
   for (const { apart, draw: moves, means } of [one, two]) assert.ok(apart < 0.6 * moves && Math.abs(means[0] - means[1]) < 0.2);
   // The test's own draws are the script's.
@@ -146,7 +167,7 @@ test("beside the logistic regression: a thousand draws, and a thousand more", ()
 
 test("what misleads: the units, and ninety against ten", () => {
   const [{ units, few }, again] = counts.all;
-  said([`passano da ${units.fixed[1]} a ${units.rawFixed[1]}`, `tornano a ${units.rawChosen[1]}, ma il valore scelto è di solito ${units.rawPrice[1]}, invece di ${it(counts.all[0].race.price[1], 1)} o ${it(again.race.price[1], 1)}`], [`go from ${units.fixed[1]} to ${units.rawFixed[1]}`, `come back to ${units.rawChosen[1]}, but the value chosen is usually ${units.rawPrice[1]}, instead of ${en(counts.all[0].race.price[1], 1)} or ${en(again.race.price[1], 1)}`]);
+  said([`passano da ${units.fixed[1]} a ${units.rawFixed[1]}`, `tornano a ${units.rawChosen[1]}, ma il valore scelto, in mediana, è ${units.rawPrice[1]} invece di ${it(counts.all[0].race.price[1], 1)}`], [`go from ${units.fixed[1]} to ${units.rawFixed[1]}`, `come back to ${units.rawChosen[1]}, but the median value chosen is ${units.rawPrice[1]} instead of ${en(counts.all[0].race.price[1], 1)}`]);
   assert.ok(again.units.rawFixed[1] > 70 && again.units.rawChosen[1] <= 27 && again.units.rawPrice[1] >= 10);
   const round = (value: number) => Math.round(value);
   said([`dal ${round(few.males)}% all'${round(few.malesWeighted)}%, le femmine dal ${round(few.females)}% al ${round(few.femalesWeighted)}%`], [`from ${round(few.males)}% to ${round(few.malesWeighted)}%, the females from ${round(few.females)}% to ${round(few.femalesWeighted)}%`]);
@@ -159,4 +180,13 @@ test("what misleads: the units, and ninety against ten", () => {
   assert.deepEqual([1, 5, 6].map((times) => [found(times, 1), found(times, -1)]), [[85, 74], [134, 68], [141, 68]]);
   for (let times = 1; times <= 12; times++) assert.equal(Math.min(found(times, 1) / 158, found(times, -1) / 75) >= 0.85, times >= 6);
   said(["Basta moltiplicare per 6: 141 maschi su 158 e 68 femmine su 75. Senza correzione i maschi riconosciuti erano 85", "con 6 femmine in meno"], ["Multiplying by 6 is enough: 141 males out of 158 and 68 females out of 75. Without the correction 85 males were recognised", "with 6 fewer females"]);
+});
+
+test("in practice: one split of the breast lumps, and two hundred", () => {
+  assert.deepEqual([cancer.rows, cancer.columns, cancer.medians[0]], [569, 30, cancer.medians[1]]);
+  const [svm, curve] = cancer.first, code = [`# SVC ${svm} wrong out of 369`, `# LogisticRegression ${curve} wrong out of 369`];
+  said([...code, "569 noduli del seno, trenta misure", `su ${cancer.splits} divisioni la mediana è ${cancer.medians[0]} sbagli per tutti e due, la SVM vince ${cancer.svmWins} volte e la logistica ${cancer.logisticWins}`],
+    [...code, "569 breast lumps, thirty measures", `over ${cancer.splits} splits the median is ${cancer.medians[0]} mistakes for both, the SVM wins ${cancer.svmWins} times and the logistic ${cancer.logisticWins}`]);
+  // Made with the libraries the text names.
+  for (const name of cancer.with) assert.ok(TEXT.it.includes(name.replace(/^(Python \d+\.\d+).*/, "$1")), name);
 });

@@ -16,7 +16,7 @@ Un millimetro è lungo uguale nelle due direzioni. L’altezza dice a quanti mm 
 <Exercise id="wide" kind="goal" demo="a-mano" goal="wide">
 Muovi il confine finché la strada è larga almeno 3,3 mm. Poi mostra gli altri 194 pinguini.
 
-  <p slot="explain">Ci riesci con altezza 44 e pendenza fra 0,1 e 0,2. La strada più larga possibile misura 3,58 mm. All’inizio non c’erano sbagli sui 20, eppure sui 194 nuovi erano 27. Ora sono da 7 a 9. Su questi pinguini la strada larga ha aiutato; altre righe strette fanno quasi altrettanto bene.</p>
+  <p slot="explain">Ci riesci con altezza 44 e pendenza fra 0,1 e 0,2. La strada più larga possibile misura 3,58 mm. All’inizio non c’erano sbagli sui 20, eppure sui 194 nuovi erano 27. Ora sono da 7 a 9. Su questi pinguini la strada larga ha aiutato; qualche altra riga, più stretta, fa quasi altrettanto bene. La riga di partenza era fra le peggiori: delle righe senza sbagli sui 20, solo una su sette va così male.</p>
 </Exercise>
 
 Una sola estrazione può essere fortunata. Ne abbiamo fatte 1000, e ogni volta abbiamo messo la strada più larga accanto a un confine preso a caso fra quelli senza sbagli.
@@ -27,7 +27,7 @@ Una sola estrazione può essere fortunata. Ne abbiamo fatte 1000, e ogni volta a
 | 20 | 7,5% | 8,9% |
 | 40 | 6,5% | 6,8% |
 
-Contano solo le estrazioni in cui una riga può separare i due gruppi: 938 con 12 pinguini, 514 con 40. La strada più larga va meglio in media, non ogni volta: con 12 pinguini vince 572 volte su 938 e pareggia 63. Con altre 1000 estrazioni i numeri si spostano al massimo di circa mezzo punto. Con 40 pinguini il vantaggio quasi sparisce: di solito la strada si è ristretta da circa 4 mm a poco più di 1, e i confini possibili si somigliano.
+Contano solo le estrazioni in cui una riga può separare i due gruppi: 938 con 12 pinguini, 514 con 40. La strada più larga va meglio in media, non ogni volta: con 12 pinguini vince 572 volte su 938 e pareggia 63. Con 40 pinguini il vantaggio quasi sparisce: di solito la strada si è ristretta da circa 4 mm a poco più di 1, e i confini possibili si somigliano.
 
 ## Quanto è lontano un punto
 
@@ -102,7 +102,7 @@ Il bordo è dove il punteggio vale 1: d × ‖w‖ = 1, cioè d = 1 / ‖w‖. D
 
 Con dati veri i gruppi quasi sempre si mescolano. Prendiamo 100 pinguini di tutte le specie, 46 maschi e 54 femmine, e chiediamo il sesso a partire dalla massa e dallo spessore del becco. Nessuna riga li divide senza sbagli.
 
-Allora la strada accetta qualcuno dentro, o addirittura dal lato sbagliato, ma lo fa pagare. Chi è sul proprio bordo o oltre non paga niente. Gli altri pagano quanto manca al loro punteggio per arrivare al bordo. A reggere la strada, adesso, sono tutti quelli che pagano, più chi sta proprio sul bordo.
+Allora la strada accetta qualcuno dentro, o addirittura dal lato sbagliato, ma lo fa pagare. Chi è sul proprio bordo o oltre non paga niente. Gli altri pagano quanto manca al loro punteggio per arrivare al bordo. A reggere la strada, adesso, sono tutti quelli che pagano e, di solito, chi sta proprio sul bordo.
 
 <Formula
   name="Costo della SVM"
@@ -139,13 +139,13 @@ Alzi C, cioè fai pagare di più chi sta dentro la strada. Che cosa ti aspetti?
 </Exercise>
 
 <Demo id="manopola" title="Il prezzo di stare dentro" manual>
-Pieni i maschi, vuoti le femmine. Sotto, gli sbagli per ogni C: tratteggio per i pinguini visti, linea intera per quelli messi da parte a turno.
+Cerchi pieni: maschi. Cerchi vuoti: femmine. Sotto, gli sbagli per ogni C: tratteggio per i pinguini visti, linea intera per quelli messi da parte a turno.
 </Demo>
 
 <Exercise id="chosen" kind="goal" demo="manopola" goal="chosen">
 Trova il C con meno sbagli su chi è messo da parte. Se più di uno è a pari merito, scegli quello con la strada più larga.
 
-  <p slot="explain">È C = 1: 8 sbagli, strada larga 0,65, retta da 33 pinguini. Con 0,01 la strada è larga 4,33: dentro ci sono quasi tutti e gli sbagli salgono a 42. Da 0,1 in su, invece, fra un valore e l’altro ballano al massimo due pinguini. Qui il danno vero viene da un C troppo piccolo.</p>
+  <p slot="explain">È C = 1: 8 sbagli, strada larga 0,65, e la reggono 33 pinguini. Con 0,01 la strada è larga 4,33: dentro ci sono quasi tutti e gli sbagli salgono a 42. Da 0,1 in su, invece, fra un valore e l’altro ballano al massimo due pinguini. Qui il danno vero viene da un C troppo piccolo.</p>
 </Exercise>
 
 È la <Concept id="validazione-incrociata">validazione incrociata</Concept> in cinque parti, la stessa che sceglieva il freno nella lezione <LessonTitle id="ridge-e-lasso" />. Anche il pezzo ½ ‖w‖² è quel freno: un prezzo sui quadrati dei pesi. C però sta dall’altra parte della somma, e quindi fa il contrario. Con il freno α scritto come nella regressione logistica, C = 1 / α.
@@ -174,7 +174,7 @@ Sposta X finché uno dei due confini sbaglia uno degli otto punti.
 
 ## Come impara
 
-Il costo ha un solo fondo, e ci si può arrivare scendendo, come nella lezione <LessonTitle id="discesa-del-gradiente" />. A ogni passo i pesi si accorciano un po’. Poi ogni punto che sta pagando li spinge verso di sé, se è del gruppo 1, o lontano da sé, se è del gruppo −1. Chi non paga non spinge.
+Il costo non ha fondi falsi in cui restare bloccati. Quindi si può imparare scendendo, come nella lezione <LessonTitle id="discesa-del-gradiente" />. A ogni passo i pesi si accorciano un po’. Poi ogni punto che sta pagando li spinge verso di sé, se è del gruppo 1, o lontano da sé, se è del gruppo −1. Chi non paga non spinge.
 
 <CodePanel demo="codice" title="Il punteggio" source={model} region="score" symbols={{ w: "n", b: "s", point: "s" }} />
 
@@ -185,7 +185,7 @@ Nella seconda funzione `side` dice il gruppo di ogni punto, 1 o −1.
 - `pushing` conta chi ha spinto.
 - `pace` è la lunghezza del passo. Si accorcia andando avanti: più `calm` è grande, prima si accorcia.
 
-Il passo si deve accorciare perché la pendenza cambia di colpo quando un punto attraversa il bordo. Con un passo fisso il confine continua a saltare avanti e indietro.
+Il passo si deve accorciare perché la pendenza cambia di colpo quando un punto attraversa il bordo. Con un passo fisso, se qualche punto sta proprio sul bordo, il confine continua a saltare avanti e indietro.
 
 <CodePanel
   demo="codice" title="La discesa" source={model} region="descend" symbols={{ C: "C", side: "y", w: "n" }}
@@ -205,10 +205,10 @@ Al passo 200 la strada è larga 3,97. Quella esatta è 4.
 <Exercise id="soft" kind="goal" demo="codice" goal="wider">
 Cambia `C` finché, dopo i 200 passi, la strada è più larga di 6.
 
-  <p slot="explain">Per esempio 0,05: la strada arriva a 6,63. Il prezzo è così basso che conviene lasciare dei punti dentro. Con 0,1 si ferma a 5,39. Con 0,125 o più, invece, la soluzione esatta è sempre quella larga 4.</p>
+  <p slot="explain">Per esempio 0,05: la demo arriva a 6,63, e la strada esatta è larga 6,40. Il prezzo è così basso che conviene lasciare dei punti dentro. Con 0,1 la demo arriva a 5,39, e quella esatta è 5. Da 0,125 in su la strada esatta è sempre larga 4. In 200 passi però non sempre ci si arriva: con 10 la demo si ferma a 1,96.</p>
 </Exercise>
 
-Le librerie fanno in un altro modo. Danno a ogni punto una forza, da 0 a C, che dice quanto regge la strada. LIBSVM ne corregge due alla volta, con un conto esatto, finché nessuna coppia migliora più. Il metodo si chiama <Term id="smo">SMO</Term>. Su questi otto punti trova w = (0,3; 0,4).
+Molte librerie fanno in un altro modo. LIBSVM, per esempio, dà a ogni punto una forza, da 0 a C, che dice quanto regge la strada. Ne corregge due alla volta, con un conto esatto, finché nessuna coppia migliora più. Il metodo si chiama <Term id="smo">SMO</Term>. Su questi otto punti trova w = (0,3; 0,4).
 
 <Deepen title="Lo stesso problema, visto dai punti">
 
@@ -242,23 +242,23 @@ Torniamo al sesso dei pinguini. Ne estraiamo 100 per imparare e contiamo gli sba
 <Exercise
   id="winner" kind="choice"
   options={[
-    { id: "svm", text: "La SVM: ha vinto più volte", why: "È vero che ha vinto più volte, ma con uno scarto medio di un decimo di pinguino. Per chi deve usarla non cambia nulla." },
-    { id: "logistic", text: "La logistica: il suo intervallo parte più in basso", why: "Un pinguino di differenza a un estremo non basta. La mediana è la stessa." },
-    { id: "neither", text: "Nessuno dei due: qui decide altro", right: true },
+    { id: "svm", text: "Sì, la SVM: ha vinto più volte", why: "Ha vinto più volte, ma in media sbaglia un decimo di pinguino in meno, su 233. In pratica non si nota." },
+    { id: "logistic", text: "Sì, la logistica: il suo intervallo parte più in basso", why: "Un pinguino di differenza a un estremo non basta. La mediana è la stessa." },
+    { id: "neither", text: "No: conta di più l’estrazione", right: true },
   ]}
 >
-La SVM fa meno sbagli in 421 estrazioni, la logistica in 362, le altre sono pari. In media sono 25,3 contro 25,4. Quale sceglieresti per avere meno sbagli?
+La SVM fa meno sbagli in 421 estrazioni, la logistica in 362, le altre sono pari. In media sono 25,3 contro 25,4. Guardando solo gli sbagli, c’è un motivo pratico per sceglierne uno?
 
-  <p slot="explain">Sulla stessa estrazione i due distano in media 1,7 pinguini. La stessa SVM, da un’estrazione all’altra, si sposta di 3,6. Conta più il caso della scelta fra i due.</p>
+  <p slot="explain">Sulla stessa estrazione i due distano in media 1,7 pinguini. La stessa SVM, da un’estrazione all’altra, si sposta di 3,6: più di quanto cambi passando all’altro metodo.</p>
 </Exercise>
 
-Altre 1000 estrazioni danno le stesse mediane. La differenza sta altrove. La logistica dà una probabilità. La SVM dice quali casi reggono il confine: di solito 45 su 100, ma si va da 27 a 71, a seconda dell’estrazione e del C scelto.
+La differenza sta altrove. La logistica dà una probabilità. La SVM dice quali casi reggono il confine: di solito sono circa 45 su 100, e 8 volte su 10 sono fra 27 e 71, a seconda dell’estrazione e del C scelto.
 
 ## Che cosa trae in inganno
 
 ### La scala
 
-Il prezzo cade sui pesi, e i pesi dipendono dalle unità. Scriviamo la massa in chili e il becco in centimetri, senza <Concept id="scala-comune">scala comune</Concept>. Con C = 0,1 gli sbagli mediani passano da 25 a 77. Se C si sceglie di nuovo con la validazione, tornano a 26, ma il valore scelto è di solito 10, invece di 0,2 o 0,5. Un C consigliato da altri, quindi, vale solo con la loro scala.
+Il prezzo cade sui pesi, e i pesi dipendono dalle unità. Scriviamo la massa in chili e il becco in centimetri, senza <Concept id="scala-comune">scala comune</Concept>. Con C = 0,1 gli sbagli mediani passano da 25 a 77. Se C si sceglie di nuovo con la validazione, tornano a 26, ma il valore scelto, in mediana, è 10 invece di 0,2. Un C consigliato da altri, quindi, vale solo con la loro scala.
 
 ### La risposta è un lato
 
@@ -269,7 +269,7 @@ Il punteggio dice da che parte sta un caso e quanto è lontano. Non dice quanto 
 Impariamo da 90 femmine e 10 maschi. Lasciare qualche maschio dal lato sbagliato costa poco, perché sono pochi. Si può alzare il prezzo solo per loro.
 
 <Demo id="disuguali" title="Dieci contro novanta" manual>
-Pieni i maschi, vuoti le femmine. Il cursore moltiplica il prezzo dei maschi; quello delle femmine resta 1.
+Cerchi pieni: maschi. Cerchi vuoti: femmine. Il cursore moltiplica il prezzo dei maschi; quello delle femmine resta 1.
 </Demo>
 
 <Exercise id="both" kind="goal" demo="disuguali" goal="both">
@@ -280,7 +280,7 @@ Riconosci almeno l’85% dei maschi nuovi e almeno l’85% delle femmine nuove.
 
 ### Più di due gruppi
 
-Una riga divide in due. Con tre specie servono più righe: una per ogni specie contro tutte le altre, oppure una per ogni coppia di specie, e poi si vota.
+Una riga divide in due. Con tre specie servono più righe: una per ogni specie contro tutte le altre, e vince il punteggio più alto; oppure una per ogni coppia di specie, e poi si vota.
 
 ## Esercizi
 
@@ -311,14 +311,14 @@ Una SVM controlla pezzi di fabbrica. Due pezzi nuovi hanno punteggio 3 e 1,5, e 
 | --- | --- |
 | Ipotesi | Una riga (con più misure, un piano) divide i gruppi abbastanza bene, e le misure sono su una scala comune |
 | Obiettivo | Metà del quadrato della lunghezza dei pesi, più C per quello che paga chi non è oltre il proprio bordo: il totale più basso |
-| Tempo | Un passo della nostra discesa legge tutta la tabella: <Concept id="notazione-o">O</Concept>(righe × colonne). `SVC` di scikit-learn dichiara fra O(colonne × righe²) e O(colonne × righe³). `LinearSVC` cresce quasi in proporzione alle righe |
+| Tempo | Un passo della nostra discesa legge tutta la tabella: <Concept id="notazione-o">O</Concept>(righe × colonne). `SVC` di scikit-learn dichiara fra O(colonne × righe²) e O(colonne × righe³). `LinearSVC` cresce quasi in proporzione alle righe. Per rispondere: O(colonne) |
 | Memoria | Per rispondere bastano i pesi e b: O(colonne), qui 3 numeri. Il confronto di tutte le coppie, mentre si impara, sarebbe O(righe²): 100 × 100 = 10.000 numeri |
-| Garanzie | Il costo non ha <Concept id="minimo-locale">minimi locali</Concept>, e i pesi migliori sono unici. Nessuna garanzia che la strada larga sbagli meno sui tuoi casi nuovi |
+| Garanzie | Il costo non ha <Concept id="minimo-locale">minimi locali</Concept>, e i pesi migliori sono unici. Il numero b a volte no: con C molto piccolo più valori possono costare uguale. Nessuna garanzia che la strada larga sbagli meno sui tuoi casi nuovi |
 | Iperparametri | C, da scegliere con la validazione. Con gruppi di dimensioni diverse, un prezzo per gruppo |
 
 <Fragment slot="for">
 
-- Il confine dipende solo dai casi vicini o dal lato sbagliato: spostare un caso lontano dal lato giusto non lo cambia.
+- Un caso oltre il proprio bordo si può spostare senza cambiare il confine, finché resta oltre.
 - Un solo numero da scegliere. Con i nostri pinguini va bene una larga fascia di valori.
 
 </Fragment>
@@ -350,7 +350,7 @@ L’idea della strada più larga, per gruppi separabili, è più vecchia: l’ar
 
 <Library name="Support-vector networks" url="https://doi.org/10.1007/BF00994018" kind="founding" task="Il prezzo C per i gruppi mescolati. Corinna Cortes e Vladimir Vapnik, 1995.">
 
-Per gruppi separabili dà anche un limite: in media, la quota di sbagli su casi nuovi non supera il numero medio di vettori di supporto diviso per i casi visti.
+Per gruppi separabili riporta anche un limite: in media, la quota di sbagli su casi nuovi non supera il numero medio di vettori di supporto diviso per i casi visti.
 
 </Library>
 
@@ -362,7 +362,7 @@ I tre non fanno proprio la stessa cosa. `SVC(kernel="linear")` ha il nostro cost
 
 </Library>
 
-<Library name="LIBSVM" url="https://www.csie.ntu.edu.tw/~cjlin/libsvm/" kind="today" status="active" version="3.37" task="Il programma dietro SVC. LIBLINEAR, nata nello stesso gruppo per confini dritti e molte righe, sta dietro LinearSVC." />
+<Library name="LIBSVM" url="https://www.csie.ntu.edu.tw/~cjlin/libsvm/" kind="today" status="active" version="3.37" task="Il programma da cui viene SVC: scikit-learn ne tiene una copia vecchia e modificata. LIBLINEAR, nata nello stesso gruppo per confini dritti e molte righe, sta dietro LinearSVC." />
 
 Prima gli otto punti. Poi 569 noduli del seno, trenta misure per ognuno: benigno o maligno? Impariamo da 200.
 
@@ -411,4 +411,4 @@ La <Concept id="regressione-logistica">regressione logistica</Concept> ascolta t
 
 ### Come si evolve il metodo
 
-Tutto quello che la SVM chiede ai punti sono prodotti scalari fra coppie. Nel 1992 gli autori notarono che si possono sostituire con un’altra misura di somiglianza, e che così il confine può curvare senza cambiare metodo. La lezione <LessonTitle id="quattro-classificatori" /> fa vedere come si confrontano più metodi sugli stessi dati.
+Tutto quello che la SVM chiede ai punti sono prodotti scalari fra coppie. L’idea di sostituirli con un’altra misura di somiglianza era già in lavori del 1964. Nel 1992 Boser, Guyon e Vapnik la unirono alla strada più larga: così il confine può curvare senza cambiare metodo. La lezione <LessonTitle id="quattro-classificatori" /> fa vedere come si confrontano più metodi sugli stessi dati.
