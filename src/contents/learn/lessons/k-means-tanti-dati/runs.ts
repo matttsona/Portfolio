@@ -115,20 +115,22 @@ export interface Parts {
   revive?: "cost" | "size" | false;
   /** At the end, each centre goes to the mean of the points it took in the last pass. */
   close?: boolean;
+  /** The handfuls in the order of the file. */
+  inOrder?: boolean;
 }
 const middle = (values: number[]) => {
   const all = [...values].sort((a, b) => a - b), half = all.length >> 1;
   return all.length % 2 ? all[half] : (all[half - 1] + all[half]) / 2;
 };
 /** e-means, with every part of it to be left out one at a time. */
-export function* fading(points: readonly Point[], start: readonly Point[], passes: number, random: () => number, { slow = true, revive = "cost", close = true, ...given }: Parts = {}): Generator<Stop & { moved: number[] }> {
+export function* fading(points: readonly Point[], start: readonly Point[], passes: number, random: () => number, { slow = true, revive = "cost", close = true, inOrder = false, ...given }: Parts = {}): Generator<Stop & { moved: number[] }> {
   const n = points.length, k = start.length, own = recipe(n, k, passes), size = given.size ?? own.size, first = given.step ?? stepFor(n, k, passes, size);
   const centres = copy(start), weight = centres.map(() => 1e-10), each = Math.ceil(n / size), steps = Math.max(1, Math.round(passes * each));
   // What it would cost to take each centre away; the long side of its group (Oja's rule), as a direction and a length.
   const cost = centres.map(() => 0), long = centres.map((c) => c.map(() => 0)), side = centres.map((c) => unit(c.map(() => random() - 0.5)));
   const sums = centres.map((c) => c.map(() => 0)), counts = centres.map(() => 0);
   let read = 0, t = 0;
-  for (const places of handfuls(n, size, random)) {
+  for (const places of handfuls(n, size, inOrder ? null : random)) {
     const handful = places.map((i) => points[i]), step = slow === "mean" ? 1 / (t + 1) : slow ? slowing(first, t, steps) : first, last = steps - t <= each;
     if (revive) follow(handful, centres, step, cost, long, side);
     if (last) for (const p of handful) {

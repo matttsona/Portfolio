@@ -1,0 +1,42 @@
+title:
+  it: "K-means su tanti dati: mini-batch ed e-means"
+  en: "K-means on lots of data: mini-batch and e-means"
+short:
+  it: K-means su tanti dati
+  en: K-means on lots of data
+summary:
+  it: "K-means rilegge tutti i punti a ogni giro. Che cosa succede se i centri si muovono dopo una manciata, e quando conviene."
+  en: "K-means reads all the points again at every round. What happens if the centres move after a handful, and when it pays."
+status: draft
+version: 1
+minutes: 35
+terms:
+  k-means-a-mini-batch:
+    name:
+      it: K-means a mini-batch
+      en: Mini-batch k-means
+    definition:
+      it: "K-means che sposta i centri dopo ogni manciata di punti, senza aspettare di averli letti tutti. Ogni centro resta la media dei punti che ha ricevuto."
+      en: "K-means that moves the centres after every handful of points, without waiting to have read them all. Each centre stays the mean of the points it has received."
+  media-mobile-esponenziale:
+    name:
+      it: Media mobile esponenziale
+      en: Exponential moving average
+    definition:
+      it: "Una media in cui i numeri vecchi contano sempre meno: a ogni arrivo il peso di tutti i precedenti si riduce della stessa parte."
+      en: "A mean in which old numbers count less and less: at every arrival the weight of all the ones before shrinks by the same share."
+  e-means:
+    name:
+      it: E-means
+      en: E-means
+    definition:
+      it: "K-means a mini-batch con due cambiamenti: i centri dimenticano a poco a poco i punti vecchi, e un centro poco utile va a dividere un gruppo largo."
+      en: "Mini-batch k-means with two changes: the centres forget the old points little by little, and a centre of little use goes to split a wide group."
+needs:
+  - k-means
+sources:
+  - title: "Web-Scale K-Means Clustering (Sculley, WWW 2010)"
+    url: https://doi.org/10.1145/1772690.1772862
+    kind: paper
+    checked: 2026-12-27
+checked: 2026-12-27
