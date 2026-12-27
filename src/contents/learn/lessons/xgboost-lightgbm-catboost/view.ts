@@ -47,6 +47,9 @@ export function createTable(label: string, head: string[], words = false): { ele
 /** A whole number with its thousands marked as in the text: 1410 in Italian, 1,410 in English. */
 export const big = (value: number, locale: Locale) => new Intl.NumberFormat(locale, { maximumFractionDigits: 0, useGrouping: locale === "en" ? "always" : "min2" }).format(value).replace("-", "−");
 
+/** With all its decimals, so that the numbers of a column can be compared: 3,50 and not 3,5. */
+export const fixed = (value: number, digits: number, locale: Locale) => value.toLocaleString(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits });
+
 /** ms of work in one go, so that the page stays alive. */
 const SLICE = 20;
 /** Takes a job on, a slice at a time, until its end; `each` hears all that a slice yielded. Returns what stops it. */

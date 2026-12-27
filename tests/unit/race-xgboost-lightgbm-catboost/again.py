@@ -177,7 +177,7 @@ def learn(columns, y, parts, share=0.1, patience=50, most=255, price=1.0, leaves
 
 IDEAS = {
     "base": {}, "8 intervals": {"most": 8}, "price 10": {"price": 10.0}, "leaf by leaf": {"growth": "leaf"}, "same question": {"growth": "same"},
-    "large residuals": {"sample": (0.2, 0.1)}, "city from all": {"city": "all"}, "city from the others": {"city": "others"}, "names from the others": {"city": "others", "every": True},
+    "large residuals": {"sample": (0.2, 0.1)}, "city from all": {"city": "all"}, "city from the others": {"city": "others"}, "names from the others": {"city": "others", "every": True}, "photo names from the others": {"photo": "others"},
 }
 
 
@@ -196,7 +196,8 @@ def main(draws):
                     continue
                 settings = dict(settings)
                 city, every = settings.pop("city", "before"), settings.pop("every", False)
-                columns = [as_numbers(rows[:, k].astype(int), y, parts[0], city if every or label == "city" else "before") if label in file.get("names", {}) else rows[:, k] for k, label in enumerate(file["columns"][:-1])]
+                photo = settings.pop("photo", "before")
+                columns = [as_numbers(rows[:, k].astype(int), y, parts[0], city if every or label == "city" else photo if label == "photo" else "before") if label in file.get("names", {}) else rows[:, k] for k, label in enumerate(file["columns"][:-1])]
                 mine, saved = learn(columns, y, parts, **settings), SAVED[key]
                 apart = max(abs(a - b) / b for a, b in zip(mine[1:], saved[1:]))
                 worst = max(worst, apart)

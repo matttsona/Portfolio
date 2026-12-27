@@ -18,7 +18,7 @@ Choose how many intervals to split the flats into. The vertical dashes are the c
 <Exercise id="fewest" kind="goal" demo="a-mano" goal="fewest">
 Find the smallest number of intervals that gives the same cut as all 11.
 
-  <p slot="explain">It is 6: the cut at 98 m² falls between two intervals, and the gain is still 153.6. With 4 that cut is gone, and the best stops at 113.8. With 3 it reaches 121.5: where the borders fall counts too.</p>
+  <p slot="explain">It is 6: the cut at 98 m² falls between two intervals, and the gain is still 153.6. With 4 that cut is gone, and the best stops at 113.8.</p>
 </Exercise>
 
 ## Counting by intervals
@@ -42,20 +42,20 @@ It is the <Concept id="rmse">RMSE</Concept> on rows never seen, averaged over 40
 
 With 255 intervals little is lost: 1 or 2 dollars, and 2% on the plant. In exchange, on the rents the possible cuts go from 22,737 down to 1,204. On our laptop, a tree of our program goes from about 12 thousandths of a second to little more than 2.
 
-The idea belongs to none of the three. The authors of LightGBM, in 2017, cite it from earlier work. Today they all use it.
+The idea belongs to none of the three, and today they all use it.
 
 <Exercise id="subtract" kind="number" answer={30}>
 A node has been split into two children. In one interval the node had a sum of residuals of 120. The left child, in the same interval, has 90. How much does the right one have?
 
-  <p slot="explain">120 − 90 = 30. Every flat of the node goes left or right, so the sums are shared out. It is enough to read the rows of the smaller child: the other comes by subtraction. LightGBM always does this.</p>
+  <p slot="explain">120 − 90 = 30. It is enough to read the rows of the smaller child: the other comes by subtraction. LightGBM does this.</p>
 </Exercise>
 
 ## XGBoost: a price on the answers
 
 In the best cut two flats are left on their own. Their residuals add up to 16, so the <Concept id="foglia">leaf</Concept> answers 8. But two flats are few: maybe they were two odd adverts. In <LessonTitle id="ridge-e-lasso" /> a price was put on large weights. XGBoost, from 2016, puts the same price on the answers of the leaves.
 
-<Demo id="prezzo" title="Whoever has few cases is held back more" manual>
-The two lines are the answers of the two leaves. Raise the price and see which one comes near zero first.
+<Demo id="prezzo" title="The fewer the cases, the stronger the brake" manual>
+The two lines are the answers of the two leaves. Raise the price and see which one is halved first.
 </Demo>
 
 <Formula
@@ -71,7 +71,7 @@ The two lines are the answers of the two leaves. Raise the price and see which o
   <math display="block"><mi data-symbol="answer">w</mi><mo>=</mo><mfrac><mi data-symbol="sum">G</mi><mrow><mi data-symbol="count">n</mi><mo>+</mo><mi data-symbol="lambda">λ</mi></mrow></mfrac></math>
 </Formula>
 
-It is like adding to every leaf a few made-up cases with residual zero. In a leaf with a thousand cases nobody notices.
+It is like adding to every leaf a few made-up cases with residual zero.
 
 <Exercise id="half" kind="goal" demo="prezzo" goal="half">
 Find the price that halves the answer of the leaf with ten flats.
@@ -79,13 +79,11 @@ Find the price that halves the answer of the leaf with ten flats.
   <p slot="explain">It is 10, as many as the flats of the leaf: −16 / 20 = −0.8. At the same price the leaf with two flats goes from 8 down to 1.33, a sixth.</p>
 </Exercise>
 
-The price changes the cuts too: the gain is worked out with the answers held back, and a cut that isolates two flats is worth less.
+The price changes the cuts too: the gain is worked out with the answers held back, and a cut that isolates two flats is worth less. Already with price 2 the best one moves from 98 to 58.5 m².
 
 <CodePanel demo="prezzo" title="Answer and score" source={model} region="answer" symbols={{ sum: "sum", count: "count", price: "lambda" }} />
 
 `score` is how much a leaf brings the error down, price included. The gain of a cut is the score of the two children minus that of the parent.
-
-Is it worth it? On our tables, little. On the rents, with a price of 0, 1 or 100, the mean error stays between $388 and $389. On the plant it is 3.21 with price 0, 3.19 with 1 and 3.27 with 100.
 
 ## When a value is missing
 
@@ -104,13 +102,11 @@ Price 0. On the left 4 flats with a sum of residuals of −12, on the right 4 wi
   <p slot="explain">On the right the score is 144 / 4 + 22² / 6 = 116.7. On the left it would be 2² / 6 + 144 / 4 = 36.7.</p>
 </Exercise>
 
-Here no difference can be seen. In place of the gaps we tried writing a number smaller than all the others, or the <Concept id="mediana">median</Concept> of the column. The mean error goes from $388.4 to $388.7 in both cases, and from one draw to another it changes much more. The advantage is a different one: you do not have to choose.
+Do the price and the best side help? On our tables, little. With price 0, 1 or 100 the mean error stays between $388 and $389 on the rents, between 3.19 and 3.27 MW on the plant. And writing in place of the gaps a number smaller than all the others, or the <Concept id="mediana">median</Concept> of the column, gives $388.7 instead of 388.4. The advantage of the best side is that you do not have to choose.
 
 <Deepen title="The gain with two slopes">
 
 XGBoost does not count the cases. For each it adds up two numbers. The first slope says which way the error goes down: with half the square it is the residual, with the opposite sign. The second says how fast the first one changes: with half the square it is always 1, and the sum is the number of cases. If the answer is yes or no it is p × (1 − p), with p the probability: a case already almost certain counts little.
-
-In <LessonTitle id="gradient-boosting" /> three spam messages had p = 0.75. Each has residual 0.25 and second slope 0.1875. With no price the leaf answered 0.75 / 0.5625 = 1.333. With price 1 it answers 0.75 / 1.5625 = 0.48.
 
 The gain of the paper is that of the code below divided by 2, minus a second price, γ (“gamma”), for each extra leaf. A cut that gains less than γ is not made.
 
@@ -120,17 +116,17 @@ The gain of the paper is that of the code below divided by 2, minus a second pri
 
 ## LightGBM: less work for each tree
 
-LightGBM, from 2017, was made to be faster. Its ideas are three.
+LightGBM, from 2017, was made to be faster. It puts three ideas together; the first already existed.
 
 ### Growing from the best leaf
 
 Our program grows by levels: it splits all the leaves, then all the new ones. LightGBM each time splits only the leaf that gains most. It is <Term id="crescita-per-foglia">leaf-wise growth</Term>.
 
 <Demo id="crescita" title="Three ways to grow a tree">
-A tree on 2000 real adverts. In the boxes is the number of the question, under the leaves how many flats they have. “City ≥ 1884” means that the city has become a number: you will soon see how.
+A tree on 2,000 real adverts. In the boxes is the number of the question, under the leaves how many flats they have. In “state ≥ 1,760” and “city ≥ 2,479” the names have become numbers: you will soon see how.
 </Demo>
 
-With four questions leaf-wise growth is already at $527, growth by levels at 537. With seven they are level. The third way, “Same”, belongs to CatBoost and comes later.
+On the same 2,000 flats, with four questions leaf-wise growth is already at $527, growth by levels at 537. With seven they are equal. The third way, “Same”, belongs to CatBoost and comes later.
 
 <Exercise id="deep" kind="number" answer={7} unit="questions">
 A tree with 8 leaves, grown by levels, asks each case at most 3 questions in a row. Grown leaf-wise, how many at most?
@@ -143,14 +139,14 @@ A tree with 8 leaves, grown by levels, asks each case at most 3 questions in a r
 A flat with a small residual is already predicted well, and teaches little. LightGBM can keep all those with a large residual, and draw only some of the others. The draw changes the proportions, so the ones drawn count for more.
 
 <Exercise id="weight" kind="number" answer={8}>
-There are 1000 flats. The 200 with the largest residuals are kept, and 100 of the other 800. How much must each of the 100 count?
+There are 1,000 flats. The 200 with the largest residuals are kept, and 100 of the other 800. How much must each of the 100 count?
 
   <p slot="explain">800 / 100 = 8: each also stands for the seven left out. It is its `weight`.</p>
 </Exercise>
 
 ### Joining columns
 
-A category often becomes many yes or no columns, one for each value: it is <Concept id="one-hot">one-hot</Concept> encoding. In each row there is a single yes. LightGBM notices that these columns are never on together, and reads them as one column with many values. Fewer columns, fewer intervals to fill, the same possible cuts.
+A category often becomes many yes or no columns, one for each value: it is <Concept id="one-hot">one-hot</Concept> encoding. In each row there is a single yes, so LightGBM can read them as one column with many values. Fewer intervals to fill, the same possible cuts.
 
 ### How much changes
 
@@ -165,11 +161,11 @@ The first two ideas, measured by changing only that one:
 
 On the rents leaf-wise growth moves nothing: it does better in 19 draws out of 40. On the plant it gains 2%, but it does so 39 times out of 40.
 
-With fewer rows something is lost. Choosing them by their residuals is a little better than at random, in 28 draws out of 40 and in 30 out of 40. With fewer than 10,000 rows, though, it is a price paid for nothing: in our program a tree does not cost less, because sorting the residuals takes the time saved.
+Choosing the rows by their residuals is a little better than at random, in 28 draws out of 40 and in 30 out of 40. The idea is there to save time.
 
 ## CatBoost: categories
 
-A city is not a number. With 1,757 cities, 1,757 columns would be needed. The alternative is to write, in place of the city, the mean rent of its flats: it is <Term id="codifica-con-la-risposta">target encoding</Term>. For cities with few flats, one made-up case with the mean of all is added to the sum.
+A city is not a number. With 1,757 cities, 1,757 columns would be needed. The alternative is to write, in place of the city, the mean rent of its flats: it is <Term id="codifica-con-la-risposta">target encoding</Term>. One made-up case with the mean of all is added to every city: it weighs a lot only where the flats are few.
 
 But there is a trap here. Look at the cities with a single flat.
 
@@ -183,30 +179,19 @@ CatBoost, from 2017, puts the rows in a random order, and for each uses only tho
 
 <CodePanel demo="ordine" title="Only the rows before" source={model} region="before" />
 
-<Exercise id="seventh" kind="number" answer={12}>
-A seventh flat arrives, in Dallas, and its rent is to be predicted. Which number does the city take?
+<Exercise id="seventh" kind="number" answer={13}>
+The seventh flat, in Dallas, costs 18. Then an eighth arrives, also in Dallas, and its rent is to be predicted. Which number does the city take?
 
-  <p slot="explain">The flats of Dallas already seen are four: (11 + 14 + 9 + 12 + 14) / 5 = 12. For a new flat all of them can be used: its answer is not there.</p>
+  <p slot="explain">The flats of Dallas already seen are five: (11 + 14 + 9 + 12 + 18 + 14) / 6 = 13. For a new flat all of them can be used: its answer is not there.</p>
 </Exercise>
 
-How much does the leak weigh? Here the program really learns, in your browser: 1200 flats to learn from, 400 never seen. With “Shuffled” the names of the cities are dealt again at random among the flats, and say nothing any more.
+How much does the leak weigh? Here the program really learns, in your browser: 1,200 flats to learn from, 400 never seen. With “Shuffled” the names of the cities are dealt again at random among the flats, and say nothing any more.
 
 <Demo id="fuga" title="The leak in numbers" manual>
 The dashes are the error on the flats seen, the solid line the one on the new flats. Try the four combinations: the results stay in the table.
 </Demo>
 
-<Exercise
-  id="leak" kind="choice"
-  options={[
-    { id: "city", text: "Because the city really matters", why: "The names are shuffled: the city says nothing." },
-    { id: "own", text: "Because the number of each city contains the rent of the flat itself", right: true },
-    { id: "trees", text: "Because there are too many trees", why: "With “Only before” there are just as many trees, and the error on the flats seen falls less." },
-  ]}
->
-With the cities shuffled and “All”, the error on the flats seen still falls below that of “Only before”. Why?
-
-  <p slot="explain">A flat alone in its city carries its own rent with it. On the new flats the trick does not work, and there the error is higher.</p>
-</Exercise>
+With the cities shuffled and “All”, the error on the flats seen falls all the same: each flat alone in its city carries its own rent with it. On the new flats it is higher.
 
 On the whole table, changing only the way of writing the names:
 
@@ -216,39 +201,39 @@ On the whole table, changing only the way of writing the names:
 | Only the rows before | 318 | 388 |
 | All the rows | 218 | 402 |
 | All but its own | 289 | 387 |
-| The other names this way too | 69 | 703 |
+| All but its own, for all the names | 69 | 703 |
 
-With all the rows the error on the flats seen looks excellent, and on the new ones it is worse. Leaving out only the row itself looks like a good remedy. With the city it works: almost half of the cities have a single flat, and that one is left with the mean. But as soon as it is done with the state and the website of the advert too, it is a disaster: the error is that of someone who always answers the mean.
+With all the rows the error on the flats seen looks excellent, and on the new ones it is worse. Leaving out only the row itself looks like a good remedy. With the city it works: the names are many, and almost all have few adverts. But as soon as it is done with the state, the website and the photo too, it is a disaster: the error is almost that of someone who always answers the mean. Those columns have few names, some with more than a thousand adverts. The photo alone is enough, and it only says “yes”, “no” or “thumbnail”: $704.
 
-Three flats in the same state, at 10, 20 and 30, show the reason. Without their own, the numbers are (20 + 30 + 14) / 3 = 21.3, then 18, then 14.7. The dearer the flat, the lower its number. The answer is still there, written backwards.
+Three flats that all have “yes” under “photo”, at 10, 20 and 30, show the reason. Without their own, the numbers are (20 + 30 + 14) / 3 = 21.3, then 18, then 14.7. The dearer the flat, the lower its number. The answer is still there, written backwards.
 
 ### The same question for the whole level
 
-CatBoost asks all the leaves of a level the same question: it is a <Term id="albero-simmetrico">symmetric tree</Term>. It learns less with each tree, because one question has to suit them all. But to answer, a few questions that are always the same are enough, and the computer asks them very fast. The authors say so; we have not measured it. The error we have: on the rents $383 against 388, on the plant 3.17 MW against 3.19. But it needs about twice as many trees.
+CatBoost asks all the leaves of a level the same question: it is a <Term id="albero-simmetrico">symmetric tree</Term>. It learns less with each tree, because one question has to suit them all. But to answer, a few questions that are always the same are enough, and the computer asks them very fast: so its authors say, we have not measured it. The error we have: on the rents $383 against 388, on the plant 3.17 MW against 3.19. But it needs about twice as many trees.
 
 ## What they took from each other
 
-Over the years each library has added the ideas of the others. Today the difference is mostly in what they do if you say nothing. Here are the default settings, from the manuals of the versions that race further down.
+Over the years each library has added the ideas of the others. Today many of the differences are in what they do if you say nothing. Here are the default settings, from the manuals of the versions that race further down.
 
 | Default | XGBoost 3.5 | LightGBM 4.7 | CatBoost 1.2 |
 | --- | --- | --- | --- |
-| Trees, share | 100, 0.3 | 100, 0.1 | 1000, it chooses it |
+| Trees, share | 100, 0.3 | 100, 0.1 | 1,000, chosen by the library |
 | Intervals | 256 | 255 | 254 |
 | Growth | by levels | leaf-wise | symmetric |
 | Price | 1 | 0 | 3 |
 | Missing value | best side | best side | as the smallest |
 | Categories | a yes or no for each value | groups of values | numbers, in order |
 
-XGBoost can also grow leaf-wise, join categories into groups and choose the rows by their residuals. CatBoost can grow by levels and leaf-wise. In LightGBM the choice of rows by residuals is there, but switched off. So “let’s use LightGBM” does not yet say which ideas you are using.
+XGBoost can also grow leaf-wise, join categories into groups and choose the rows by their residuals. CatBoost can grow by levels and leaf-wise. In LightGBM the choice of rows by residuals is there, but switched off.
 
 ## The race
 
 Now the real libraries run, plus `HistGradientBoosting` from scikit-learn and our program. There are twenty draws, and two questions.
 
 - “Default”: how does each do if you touch nothing?
-- “Chosen”: how does it do if you look for the settings, with ten attempts each? The first keeps the default ones. The other nine change share, leaves, price and part of the columns, with the same values for all. Each attempt adds trees until 50 in a row bring no improvement, or up to 3000. The one with the lowest error on the 20% set aside counts.
+- “Chosen”: how does it do if you look for the settings, with ten attempts each? The first keeps the default ones. The other nine change share, leaves, price and part of the columns (drawn at random, each library in its own way), with the same values for all. Each attempt adds trees until 50 in a row bring no improvement, or up to a cap of 3,000. The one with the lowest error on the 20% set aside counts.
 
-Three things are not equal. By default CatBoost makes 1000 trees, the others 100. scikit-learn accepts at most 255 categories in a column, so we wrote the city as a number for it, by fifths: each fifth of the rows takes the means from the other four. And our program always uses all the columns.
+Three things are not equal. By default CatBoost makes 1,000 trees, the others 100. scikit-learn accepts at most 255 categories in a column, so we wrote the city as a number for it, by fifths: each fifth of the rows takes the means from the other four. And our program always uses all the columns.
 
 <Demo id="gara" title="Twenty draws, five programs" manual>
 Each circle is a draw, the line marks the median. Choose a draw to follow it.
@@ -257,12 +242,12 @@ Each circle is a draw, the line marks the median. Choose a draw to follow it.
 <Exercise id="upset" kind="goal" demo="gara" goal="upset">
 Find a draw won by someone who is not first by median.
 
-  <p slot="explain">On the rents, by default, there are four: 1, 4, 6 and 15. With only one of those you would have chosen another program.</p>
+  <p slot="explain">On the rents, by default, there are four: 1, 4, 6 and 15.</p>
 </Exercise>
 
-On the rents, by default, the medians go from $367 (scikit-learn) to 386 (ours). The same program, from one draw to another, changes by $50 and more. Yet scikit-learn beats XGBoost 18 times out of 20, because the hard draws are hard for everyone. That is why we make a <Concept id="confronto-appaiato">paired comparison</Concept>. But the draws pick from the same flats: they are not twenty separate trials.
+On the rents, by default, the medians go from $367 (scikit-learn, with the city written by us) to 386 (ours). The same program, from one draw to another, changes by $50 and more. Yet scikit-learn beats XGBoost 18 times out of 20, because the hard draws are hard for everyone. That is why we make a <Concept id="confronto-appaiato">paired comparison</Concept>. But the draws pick from the same flats: they are not twenty separate trials.
 
-### On the plant the trees count
+### On the plant, the number of trees matters
 
 | Plant, MW | Default | More trees | Ten attempts |
 | --- | --- | --- | --- |
@@ -272,32 +257,35 @@ On the rents, by default, the medians go from $367 (scikit-learn) to 386 (ours).
 | XGBoost | 3.35 | 3.30 | 3.24 |
 | LightGBM | 3.49 | 3.27 | 3.26 |
 
-“More trees” is the first attempt: default settings, but with the stop at 50 instead of a fixed number. By default there are almost 0.3 MW between the first and the last. Letting the trees grow, 0.06 are left. So most of the distance did not come from the ideas, but from how many trees are made. (If the number of trees changes, CatBoost changes its share too.)
+“More trees” is the first attempt: default settings, but with the stop at 50 instead of a fixed number. By default there are almost 0.3 MW between the first and the last. Letting the trees grow, 0.06 are left. So most of the distance did not come from the ideas, but from how many trees are made and with which share. XGBoost was first because it starts from 0.3: in 100 trees it goes further. With the same share LightGBM, scikit-learn and ours come within 0.04 MW of it.
 
-With the ten attempts CatBoost is first in 15 draws out of 20, but by little: 0.04 MW. And perhaps it can go lower still: in 92 attempts out of 200 it reached 3000 trees without stopping.
+With the ten attempts CatBoost is first in 15 draws out of 20, but by little: 0.04 MW. And perhaps it can go lower still: in 92 attempts out of 200 it reached 3,000 trees without stopping.
 
-### On the rents it counts how the city is written
+### On the rents, what matters is how the city is written
 
-Here one thing changes at a time.
+Here, inside the same library, only the way the names are written changes.
 
 | Rents, default | Error, $ |
 | --- | --- |
-| XGBoost, a yes or no for each city | 373 |
-| XGBoost, groups of cities | 398 |
-| LightGBM, groups of cities | 379 |
-| LightGBM, trusting small cities | 364 |
+| XGBoost, a yes or no for each name | 373 |
+| XGBoost, groups of names | 398 |
+| XGBoost, the city as a number | 381 |
+| LightGBM, groups of names | 379 |
+| LightGBM, trusting rare names | 364 |
 | LightGBM, the city as a number | 367 |
 | The four libraries, without the city | 430–438 |
 
-Among the four libraries, by default, there are $12. Inside the same library, changing only the city, up to 25. LightGBM gives little weight to cities with few adverts: it is `cat_smooth`, which starts from 10. Bringing it to 1 takes it from last to first of the four.
+Among the four libraries, by default, the gap is $12. Inside the same library, changing only how the names are written, up to 25. The first place of scikit-learn, too, comes with the encoding written by us: with the same one LightGBM has the same median, and XGBoost gets worse.
 
-And with the ten attempts? XGBoost moves to first, from $373 to 356. It beats scikit-learn 18 times out of 20: by default the opposite happened. More than half of the improvement is already there at the first attempt, that is with more trees. Here too the cap counts: XGBoost reached 3000 in 28 attempts out of 200. The others move by $2 at most. LightGBM stays at 380, but `cat_smooth` was not among the settings we searched.
+LightGBM, in its groups, leaves out the cities with fewer than 10 adverts: it is `cat_smooth`, which starts from 10. Bringing it to 1 lets many more in, and takes it from last to first of the four.
 
-In four rankings there are three winners: scikit-learn, CatBoost and, twice, XGBoost. They are the same in the first ten draws and in the last ten. Who wins depends on the table and on the settings.
+And with the ten attempts? XGBoost moves to first, from $373 to 356. It beats scikit-learn 19 times out of 20; by default it lost 18 times. Here too the cap counts: XGBoost reached 3,000 in 28 attempts out of 200. The others move by $2 at most. LightGBM stays at 380, but `cat_smooth` was not among the settings we searched.
+
+In four rankings there are three winners, and they are the same in the first ten draws and in the last ten. Who wins depends on the table and on the settings.
 
 ### How much time
 
-Here are the seconds to learn, with the default settings. It is the median of five draws, one after the other, on our laptop (Intel i7-13620H, four calculations in parallel), on 27 December 2026.
+To learn, with the default settings: median of five draws on our laptop (Intel i7-13620H, four calculations in parallel), on 27 December 2026.
 
 | Seconds | Rents | Plant |
 | --- | --- | --- |
@@ -307,7 +295,7 @@ Here are the seconds to learn, with the default settings. It is the median of fi
 | Ours | 0.31 | 0.23 |
 | CatBoost | 14.78 | 1.17 |
 
-But CatBoost makes 1000 trees, the others 100. On the plant, tree for tree, it costs as much as scikit-learn. On the rents, where there are names, much more. The first time XGBoost took 1.8 seconds, then always 0.13 at most.
+But CatBoost makes 1,000 trees, the others 100.
 
 ## Which one to use
 
@@ -317,8 +305,6 @@ But CatBoost makes 1000 trees, the others 100. On the plant, tree for tree, it c
 | You have a column with thousands of names | Two or three ways of writing it, before changing library | Measured here |
 | You have millions of rows | LightGBM, or XGBoost with intervals | Advice: we have not measured it |
 
-The first two hold for two tables: a third could say something else.
-
 <Exercise
   id="which" kind="choice"
   options={[
@@ -327,9 +313,9 @@ The first two hold for two tables: a third could say something else.
     { id: "write", text: "I change the way of writing the doctors", right: true },
   ]}
 >
-You use LightGBM. A column gives the doctor: 3000 names, almost all with two or three visits. The error seems high to you. What is the first thing to try, given the race?
+You use LightGBM. A column gives the doctor: 3,000 names, almost all with six or seven visits among the rows it learns from. The error seems high to you. What is the first thing to try, given the race?
 
-  <p slot="explain">Lower `cat_smooth`, or give the doctor as a number, written by fifths.</p>
+  <p slot="explain">Lower `cat_smooth`, or give the doctor as a number, written by fifths. With 3,000 made-up doctors the error went from 4.5 down to 2.3 and to 2.5.</p>
 </Exercise>
 
 ## Costs and limits
@@ -343,7 +329,7 @@ The counts are on the rents: 5,778 rows to learn from, 10 columns, trees with 32
 | By levels, with the intervals | <Concept id="notazione-o">O(rows × columns)</Concept> a level to fill them: here 57,780 additions, for 5 levels. Then O(intervals × columns) a node to choose. In memory one byte a cell: 58 kB |
 | Leaf-wise (LightGBM) | The same work, leaf by leaf. If only the smaller child is filled, at most half of the rows are read at each level |
 | Symmetric trees (CatBoost) | As by levels. To answer, 5 comparisons are enough, always the same, and a table with 32 answers |
-| Ordered encoding (CatBoost) | O(rows) for each order and each column of names. In memory a sum and a count for each name: for the city 1,757 and 1,757 |
+| Ordered encoding (CatBoost) | O(rows) for each order and each column of names. In memory two numbers for each name |
 
 <Fragment slot="for">
 
@@ -353,15 +339,14 @@ The counts are on the rents: 5,778 rows to learn from, 10 columns, trees with 32
 </Fragment>
 <Fragment slot="against">
 
-- Two tables, both under 10,000 rows. With millions of rows other things count, starting with time.
+- Two tables, both under 10,000 rows: a third could say something else.
 - Ten attempts are few, and four settings are not all of them.
-- Our versions of the ideas are simple: CatBoost, for example, also combines categories with one another.
 
 </Fragment>
 <Fragment slot="fails">
 
 - A category has a great many values, almost all rare: with the default settings a library can ignore them. Try another way of writing them before changing library.
-- You prepare the numbers of the categories yourself, with all the rows: the error on the flats seen becomes beautiful, the real one gets worse.
+- You prepare the numbers of the categories yourself, with all the rows: the error on the flats seen looks wonderful, the real one gets worse.
 
 </Fragment>
 </Sheet>
@@ -376,8 +361,6 @@ The counts are on the rents: 5,778 rows to learn from, 10 columns, trees with 32
 
 <Library name="LightGBM: A Highly Efficient Gradient Boosting Decision Tree" url="https://proceedings.neurips.cc/paper_files/paper/2017/file/6449f44a102fde848669bdd9eb6b76fa-Paper.pdf" kind="founding" task="Fewer rows, chosen by their residuals, and columns joined. Guolin Ke and others, 2017.">
 
-The authors report training up to over 20 times faster than that of traditional programs, with almost the same accuracy.
-
 </Library>
 
 <Library name="CatBoost: unbiased boosting with categorical features" url="https://arxiv.org/abs/1706.09516" kind="founding" task="The leak in the categories, and the order that avoids it. Liudmila Prokhorenkova and others, 2017.">
@@ -386,13 +369,13 @@ The authors report training up to over 20 times faster than that of traditional 
 
 <Library name="XGBoost" url="https://xgboost.readthedocs.io/en/stable/parameter.html" kind="today" status="active" version="3.5.0" task="The settings, one by one.">
 
-The price is `reg_lambda`. Categories are switched on with `enable_categorical=True`. Since version 3.5 each value becomes a yes or no: `max_cat_to_onehot=4` goes back to the groups of before.
+The price is `reg_lambda`. Categories are on by default since version 3.3 (`enable_categorical`), if the column is of type `category`. Since 3.5 each value becomes a yes or no: `max_cat_to_onehot=4` goes back to the groups of before.
 
 </Library>
 
 <Library name="LightGBM" url="https://lightgbm.readthedocs.io/en/latest/Parameters.html" kind="today" status="active" version="4.7.0" task="The settings, one by one.">
 
-The size of the trees is `num_leaves`. With rare categories look at `cat_smooth`, which starts from 10.
+The size of the trees is `num_leaves`. With rare categories look at `cat_smooth`.
 
 </Library>
 
@@ -442,7 +425,7 @@ for name, model in {"XGBoost": a, "CatBoost": c, "LightGBM": b, "LightGBM, cat_s
 # LightGBM, cat_smooth=1  error 2.99
 ```
 
-The code does not run in this page: we ran it on 27 December 2026 with XGBoost 3.5.0, LightGBM 4.7.0, CatBoost 1.2.10, NumPy 2.5.5, pandas 3.1.2 and Python 3.13. With other versions the numbers may change. LightGBM, with a single setting changed, goes from last to first.
+The code does not run in this page: we ran it on 27 December 2026 with XGBoost 3.5.0, LightGBM 4.7.0, CatBoost 1.2.10, NumPy 2.5.5, pandas 3.1.2 and Python 3.13. With other versions the numbers may change.
 
 </InPractice>
 
@@ -452,4 +435,6 @@ Underneath there is always <LessonTitle id="gradient-boosting" />: residuals, sh
 
 ### How the method evolves
 
-CatBoost had a more ambitious idea: to use the order for the residuals too, because each residual comes from trees that have already seen that row. It is called <En>ordered boosting</En>. In today’s manual, on an ordinary processor, it is off: it is switched on with `boosting_type="Ordered"`.
+CatBoost had a more ambitious idea: to use the order for the residuals too, because each residual comes from trees that have already seen that row. It is called <En>ordered boosting</En>, and on an ordinary processor you must ask for it: `boosting_type="Ordered"`.
+
+The next lesson, <LessonTitle id="naive-bayes" />, leaves the trees. Here the answer was a number; there it is a choice, spam or good, and it learns by counting words.

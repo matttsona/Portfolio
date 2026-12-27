@@ -189,6 +189,11 @@ OTHERS = {
     "xgboost, city as a number": ("rent", "xgboost", "city"),
     "lightgbm, city as a number": ("rent", "lightgbm", "city"),
     **{f"{way}, no city": ("rent", way, "none") for way in WAYS},
+    "xgboost, share 0.1": ("plant", "xgboost", {"learning_rate": 0.1}),
+    "lightgbm, share 0.3": ("plant", "lightgbm", {"learning_rate": 0.3}),
+    "sklearn, share 0.3": ("plant", "sklearn", {"learning_rate": 0.3}),
+    "ours, share 0.3": ("plant", "ours", {"share": 0.3, "levels": 5, "price": 1}),
+    "catboost, share 0.3, 100 trees": ("plant", "catboost", {"learning_rate": 0.3, "iterations": 100}),
 }
 
 
@@ -219,6 +224,8 @@ def do(name, kind, way, draw, attempt):
             return run(base, as_numbers(x, y, a, ["city"]), y, a, None, t, [one for one in names if one != "city"])
         if change == "none":
             return run(base, x.drop(columns="city"), y, a, None, t, [one for one in names if one != "city"])
+        if base == "ours":
+            return ours(name, x, y, a, None, t, names, change)
         return run(base, x, y, a, None, t, names, **change)
     setting = drawn(draw)[attempt - 1] if attempt else None
     v = v if kind == "tuned" else None

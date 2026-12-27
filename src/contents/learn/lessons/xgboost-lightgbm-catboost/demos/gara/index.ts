@@ -3,7 +3,7 @@ import { createChoice, createSlider } from "@/scripts/learn/kit/controls";
 import { defineDemo } from "@/scripts/learn/kit/demo";
 import { createPlot } from "@/scripts/learn/kit/plot";
 import { beats, DRAWS, errorsOf, middle, type Mode, ranked, type Table, WAYS, wins } from "../../race";
-import { box, createCanvas, createTable, tall } from "../../view";
+import { box, createCanvas, createTable, fixed, tall } from "../../view";
 
 const RANGE = { rent: { min: 330, max: 430, step: 25 }, plant: { min: 2.8, max: 4, step: 0.4 } };
 
@@ -13,7 +13,7 @@ export default defineDemo({
     it: {
       table: "Dati", rent: "Affitti", plant: "Centrale", mode: "Impostazioni", default: "Di partenza", tuned: "Scelte", draw: "Sorteggio", every: "tutti",
       xgboost: "XGBoost", lightgbm: "LightGBM", catboost: "CatBoost", sklearn: "scikit-learn", ours: "il nostro", errorrent: "errore ($)", errorplant: "errore (MW)",
-      say: "Tutti i sorteggi. A metà classifica: {first} {a}, poi {second} {b}. Nei sorteggi {first} batte {second} {times} volte su {all}.",
+      say: "Tutti i sorteggi. Mediane: {first} {a}, poi {second} {b}. Nei sorteggi {first} batte {second} {times} volte su {all}.",
       one: "Sorteggio {draw}: {list}.", title: "I {all} sorteggi", library: "Programma", middle: "Mediana", spread: "Dal – al", wins: "Primo",
     },
     en: {
@@ -24,7 +24,7 @@ export default defineDemo({
     },
   },
   mount(root, context) {
-    const { store, t, number } = context, canvas = createCanvas();
+    const { store, t, locale } = context, canvas = createCanvas();
     const here = () => errorsOf(store.get().table as Table, store.get().mode as Mode), digits = () => (store.get().table === "rent" ? 0 : 2);
     const plot = createPlot(canvas, {
       x: () => ({ ...RANGE[store.get().table as Table], label: t(store.get().table === "rent" ? "errorrent" : "errorplant") }), y: { min: -4.5, max: 0.5, step: 0 }, height: () => tall(context, 360, 170, 260), padding: { left: 92, right: 12, top: 6, bottom: 42 },
@@ -53,14 +53,14 @@ export default defineDemo({
     root.append(box("count-choices", ...choices.map(({ element }) => element)), slider.element, canvas);
     context.more.append(table.element);
     return () => {
-      const errors = here(), short = (value: number) => number(value, digits());
+      const errors = here(), short = (value: number) => fixed(value, digits(), locale);
       for (const control of [...choices, slider]) control.update();
       plot.redraw();
       table.update(WAYS.map((way) => [t(way), short(middle(errors[way])), `${short(Math.min(...errors[way]))} – ${short(Math.max(...errors[way]))}`, String(wins(errors, way))]));
     };
   },
-  say({ store, t, number }) {
-    const { table, mode, draw } = store.get(), errors = errorsOf(table as Table, mode as Mode), short = (value: number) => number(value, table === "rent" ? 0 : 2);
+  say({ store, t, locale }) {
+    const { table, mode, draw } = store.get(), errors = errorsOf(table as Table, mode as Mode), short = (value: number) => fixed(value, table === "rent" ? 0 : 2, locale);
     if (draw) return t("one", { draw, list: ranked(errors, draw - 1).map(({ way, error }) => `${t(way)} ${short(error)}`).join(", ") });
     const [first, second] = ranked(errors);
     return t("say", { first: t(first.way), a: short(first.error), second: t(second.way), b: short(second.error), times: beats(errors, first.way, second.way), all: DRAWS });

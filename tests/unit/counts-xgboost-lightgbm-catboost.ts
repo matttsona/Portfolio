@@ -16,6 +16,8 @@ export interface Idea {
   city?: Writing | "none";
   /** The other names too (state, site, photo) in the way of the city; "before" in BASE. */
   every?: true;
+  /** The photo alone, a name with three values, in this way. */
+  photo?: Writing;
   /** The cities dealt again at random among the flats: names that say nothing. */
   dealt?: true;
   /** What stands for a missing number: in BASE nothing, and each question chooses its side. */
@@ -39,6 +41,7 @@ export const IDEAS: Record<string, Idea> = {
   "city from all": { city: "all" },
   "city from the others": { city: "others" },
   "names from the others": { city: "others", every: true },
+  "photo names from the others": { photo: "others" },
   "dealt cities, before": { dealt: true },
   "dealt cities, all": { dealt: true, city: "all" },
 };
@@ -57,7 +60,7 @@ export function partsOf(n: number, draw: number): Parts {
 }
 /** Trees, then RMSE seen, aside, fresh. */
 export type Result = [number, number, number, number];
-export function measure({ columns, rows, names = {} }: Table, draw: number, { settings, city = "before", every, dealt, missing }: Idea): Result {
+export function measure({ columns, rows, names = {} }: Table, draw: number, { settings, city = "before", every, photo = "before", dealt, missing }: Idea): Result {
   const last = columns.length - 1, y = Float64Array.from(rows, (row) => row[last]!), parts = partsOf(rows.length, draw), numbers: ArrayLike<number>[] = [];
   columns.slice(0, last).forEach((name, k) => {
     let column = Float64Array.from(rows, (row) => row[k] ?? NaN);
@@ -65,7 +68,7 @@ export function measure({ columns, rows, names = {} }: Table, draw: number, { se
       if (city === "none") return;
       if (dealt) column = Float64Array.from(shuffled(column, generator(100 + draw)));
     }
-    if (name in names) return numbers.push(written(column, y, parts.training, name === "city" || every ? (city as Writing) : "before", generator(1)));
+    if (name in names) return numbers.push(written(column, y, parts.training, name === "city" || every ? (city as Writing) : name === "photo" ? photo : "before", generator(1)));
     if (missing) {
       const there = Array.from(parts.training, (row) => column[row]).filter((value) => !Number.isNaN(value)).sort((a, b) => a - b);
       const instead = missing === "smallest" ? -1 : there[there.length >> 1];

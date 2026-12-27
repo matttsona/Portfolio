@@ -18,7 +18,7 @@ Scegli in quanti intervalli dividere le case. I tratteggi verticali sono i tagli
 <Exercise id="fewest" kind="goal" demo="a-mano" goal="fewest">
 Trova il minor numero di intervalli che dà lo stesso taglio di tutti gli 11.
 
-  <p slot="explain">Sono 6: il taglio a 98 m² è fra due intervalli, e il guadagno resta 153,6. Con 4 il taglio non c’è più, e il migliore si ferma a 113,8. Con 3 arriva a 121,5: conta anche dove cadono i confini.</p>
+  <p slot="explain">Sono 6: il taglio a 98 m² è fra due intervalli, e il guadagno resta 153,6. Con 4 il taglio non c’è più, e il migliore si ferma a 113,8.</p>
 </Exercise>
 
 ## Contare per intervalli
@@ -42,12 +42,12 @@ Quanto si perde? L’abbiamo misurato con il nostro programma su due tabelle ver
 
 Con 255 intervalli si perde poco: 1 o 2 dollari, e il 2% sulla centrale. In cambio, negli affitti i tagli possibili scendono da 22.737 a 1204. Sul nostro portatile, un albero del nostro programma passa da circa 12 millesimi di secondo a poco più di 2.
 
-L’idea non è di nessuna delle tre. Gli autori di LightGBM, nel 2017, la citano da lavori precedenti. Oggi la usano tutte.
+L’idea non è di nessuna delle tre, e oggi la usano tutte.
 
 <Exercise id="subtract" kind="number" answer={30}>
 Un nodo si è diviso in due figli. In un intervallo il nodo aveva una somma dei residui di 120. Il figlio di sinistra, nello stesso intervallo, ha 90. Quanto ha quello di destra?
 
-  <p slot="explain">120 − 90 = 30. Ogni casa del nodo va a sinistra o a destra, quindi le somme si dividono. Basta leggere le righe del figlio più piccolo: l’altro si ha per sottrazione. LightGBM lo fa sempre.</p>
+  <p slot="explain">120 − 90 = 30. Basta leggere le righe del figlio più piccolo: l’altro si ha per sottrazione. LightGBM fa così.</p>
 </Exercise>
 
 ## XGBoost: un prezzo sulle risposte
@@ -55,7 +55,7 @@ Un nodo si è diviso in due figli. In un intervallo il nodo aveva una somma dei 
 Nel taglio migliore due case restano da sole. I loro residui sommano 16, quindi la <Concept id="foglia">foglia</Concept> risponde 8. Ma due case sono poche: magari erano due annunci strani. In <LessonTitle id="ridge-e-lasso" /> si metteva un prezzo sui pesi grandi. XGBoost, del 2016, mette lo stesso prezzo sulle risposte delle foglie.
 
 <Demo id="prezzo" title="Chi ha pochi casi viene frenato di più" manual>
-Le due linee sono le risposte delle due foglie. Alza il prezzo e guarda quale si avvicina prima a zero.
+Le due linee sono le risposte delle due foglie. Alza il prezzo e guarda quale si dimezza per prima.
 </Demo>
 
 <Formula
@@ -71,7 +71,7 @@ Le due linee sono le risposte delle due foglie. Alza il prezzo e guarda quale si
   <math display="block"><mi data-symbol="answer">w</mi><mo>=</mo><mfrac><mi data-symbol="sum">G</mi><mrow><mi data-symbol="count">n</mi><mo>+</mo><mi data-symbol="lambda">λ</mi></mrow></mfrac></math>
 </Formula>
 
-È come aggiungere a ogni foglia qualche caso finto con residuo zero. In una foglia con mille casi non si nota.
+È come aggiungere a ogni foglia qualche caso finto con residuo zero.
 
 <Exercise id="half" kind="goal" demo="prezzo" goal="half">
 Trova il prezzo che dimezza la risposta della foglia con dieci case.
@@ -79,13 +79,11 @@ Trova il prezzo che dimezza la risposta della foglia con dieci case.
   <p slot="explain">È 10, quanto le case della foglia: −16 / 20 = −0,8. Allo stesso prezzo la foglia con due case scende da 8 a 1,33, un sesto.</p>
 </Exercise>
 
-Il prezzo cambia anche i tagli: il guadagno si calcola con le risposte frenate, e un taglio che isola due case vale meno.
+Il prezzo cambia anche i tagli: il guadagno si calcola con le risposte frenate, e un taglio che isola due case vale meno. Già con prezzo 2 il migliore si sposta da 98 a 58,5 m².
 
 <CodePanel demo="prezzo" title="Risposta e punteggio" source={model} region="answer" symbols={{ sum: "sum", count: "count", price: "lambda" }} />
 
 `score` è di quanto una foglia fa scendere l’errore, prezzo compreso. Il guadagno di un taglio è il punteggio dei due figli meno quello del padre.
-
-Serve? Sulle nostre tabelle poco. Sugli affitti, con prezzo 0, 1 o 100, l’errore medio resta fra 388 e 389 $. Sulla centrale è 3,21 con prezzo 0, 3,19 con 1 e 3,27 con 100.
 
 ## Quando un valore manca
 
@@ -104,13 +102,11 @@ Prezzo 0. A sinistra 4 case con somma dei residui −12, a destra 4 con somma +1
   <p slot="explain">A destra il punteggio è 144 / 4 + 22² / 6 = 116,7. A sinistra sarebbe 2² / 6 + 144 / 4 = 36,7.</p>
 </Exercise>
 
-Qui non si vede differenza. Abbiamo provato a scrivere al posto dei vuoti un numero più piccolo di tutti, oppure la <Concept id="mediana">mediana</Concept> della colonna. L’errore medio passa da 388,4 a 388,7 $ in tutti e due i casi, e da un sorteggio all’altro cambia molto di più. Il vantaggio è un altro: non devi scegliere tu.
+Il prezzo e il lato migliore servono? Sulle nostre tabelle poco. Con prezzo 0, 1 o 100 l’errore medio resta fra 388 e 389 $ sugli affitti, fra 3,19 e 3,27 MW sulla centrale. E scrivere al posto dei vuoti un numero più piccolo di tutti, o la <Concept id="mediana">mediana</Concept> della colonna, dà 388,7 $ invece di 388,4. Il vantaggio del lato migliore è che non devi scegliere tu.
 
 <Deepen title="Il guadagno con due pendenze">
 
 XGBoost non conta i casi. Per ognuno somma due numeri. La prima pendenza dice da che parte scende l’errore: con metà del quadrato è il residuo, con il segno opposto. La seconda dice quanto in fretta cambia la prima: con metà del quadrato vale sempre 1, e la somma è il numero dei casi. Se la risposta è sì o no vale p × (1 − p), con p la probabilità: un caso già quasi certo conta poco.
-
-In <LessonTitle id="gradient-boosting" /> tre messaggi di spam avevano p = 0,75. Ognuno ha residuo 0,25 e seconda pendenza 0,1875. Senza prezzo la foglia rispondeva 0,75 / 0,5625 = 1,333. Con prezzo 1 risponde 0,75 / 1,5625 = 0,48.
 
 Il guadagno dell’articolo è quello del codice qui sotto diviso per 2, meno un secondo prezzo, γ («gamma»), per ogni foglia in più. Un taglio che guadagna meno di γ non si fa.
 
@@ -120,17 +116,17 @@ Il guadagno dell’articolo è quello del codice qui sotto diviso per 2, meno un
 
 ## LightGBM: meno lavoro per albero
 
-LightGBM, del 2017, nasce per andare più veloce. Le sue idee sono tre.
+LightGBM, del 2017, nasce per andare più veloce. Mette insieme tre idee; la prima esisteva già.
 
 ### Crescere dalla foglia migliore
 
 Il nostro programma cresce per livelli: divide tutte le foglie, poi tutte le nuove. LightGBM divide ogni volta solo la foglia che guadagna di più. È la <Term id="crescita-per-foglia">crescita per foglia</Term>.
 
 <Demo id="crescita" title="Tre modi di far crescere un albero">
-Un albero su 2000 annunci veri. Nei riquadri c’è il numero della domanda, sotto le foglie quante case hanno. «Città ≥ 1884» vuol dire che la città è diventata un numero: fra poco vedrai come.
+Un albero su 2000 annunci veri. Nei riquadri c’è il numero della domanda, sotto le foglie quante case hanno. In «stato ≥ 1760» e «città ≥ 2479» i nomi sono diventati numeri: fra poco vedrai come.
 </Demo>
 
-Con quattro domande la crescita per foglia è già a 527 $, quella per livelli a 537. Con sette sono pari. Il terzo modo, «Uguale», è di CatBoost e lo vediamo dopo.
+Sulle stesse 2000 case, con quattro domande la crescita per foglia è già a 527 $, quella per livelli a 537. Con sette sono pari. Il terzo modo, «Uguale», è di CatBoost e lo vediamo dopo.
 
 <Exercise id="deep" kind="number" answer={7} unit="domande">
 Un albero con 8 foglie, cresciuto per livelli, fa a ogni caso al massimo 3 domande in fila. Cresciuto per foglia, quante al massimo?
@@ -150,7 +146,7 @@ Ci sono 1000 case. Si tengono le 200 con il residuo più grande e 100 delle altr
 
 ### Unire le colonne
 
-Una categoria diventa spesso tante colonne di sì e no, una per valore: è la codifica <Concept id="one-hot">one-hot</Concept>. In ogni riga un solo sì. LightGBM si accorge che queste colonne non sono mai accese insieme, e le legge come una colonna sola con tanti valori. Meno colonne, meno intervalli da riempire, stessi tagli possibili.
+Una categoria diventa spesso tante colonne di sì e no, una per valore: è la codifica <Concept id="one-hot">one-hot</Concept>. In ogni riga c’è un solo sì, quindi LightGBM può leggerle come una colonna sola con tanti valori. Meno intervalli da riempire, stessi tagli possibili.
 
 ### Quanto cambia
 
@@ -165,11 +161,11 @@ Le prime due idee, misurate cambiando solo quella:
 
 Sugli affitti la crescita per foglia non sposta niente: va meglio in 19 sorteggi su 40. Sulla centrale guadagna il 2%, ma lo fa 39 volte su 40.
 
-Con meno righe si perde qualcosa. Sceglierle dai residui è un po’ meglio che a caso, in 28 sorteggi su 40 e in 30 su 40. Con meno di 10.000 righe, però, è un prezzo pagato per niente: nel nostro programma un albero non costa meno, perché ordinare i residui prende il tempo risparmiato.
+Scegliere le righe dai residui è un po’ meglio che a caso, in 28 sorteggi su 40 e in 30 su 40. L’idea serve a risparmiare tempo.
 
 ## CatBoost: le categorie
 
-Una città non è un numero. Con 1757 città servirebbero 1757 colonne. L’alternativa è scrivere al posto della città l’affitto medio delle sue case: è la <Term id="codifica-con-la-risposta">codifica con la risposta</Term>. Per le città con poche case si aggiunge alla somma un caso finto con la media di tutti.
+Una città non è un numero. Con 1757 città servirebbero 1757 colonne. L’alternativa è scrivere al posto della città l’affitto medio delle sue case: è la <Term id="codifica-con-la-risposta">codifica con la risposta</Term>. A ogni città si aggiunge un caso finto con la media di tutti: pesa molto solo dove le case sono poche.
 
 Qui però c’è un tranello. Guarda le città con una casa sola.
 
@@ -183,10 +179,10 @@ CatBoost, del 2017, mette le righe in un ordine a caso, e per ognuna usa solo qu
 
 <CodePanel demo="ordine" title="Solo le righe prima" source={model} region="before" />
 
-<Exercise id="seventh" kind="number" answer={12}>
-Arriva una settima casa, a Dallas, e il suo affitto va previsto. Quale numero prende la città?
+<Exercise id="seventh" kind="number" answer={13}>
+La settima casa, a Dallas, costa 18. Poi ne arriva un’ottava, anche lei a Dallas, e il suo affitto va previsto. Quale numero prende la città?
 
-  <p slot="explain">Le case di Dallas già viste sono quattro: (11 + 14 + 9 + 12 + 14) / 5 = 12. Per una casa nuova si possono usare tutte: la sua risposta non c’è.</p>
+  <p slot="explain">Le case di Dallas già viste sono cinque: (11 + 14 + 9 + 12 + 18 + 14) / 6 = 13. Per una casa nuova si possono usare tutte: la sua risposta non c’è.</p>
 </Exercise>
 
 Quanto pesa la fuga? Qui il programma impara davvero, nel tuo browser: 1200 case per imparare, 400 mai viste. Con «Rimescolate» i nomi delle città sono redistribuiti a caso fra le case, e non dicono più niente.
@@ -195,18 +191,7 @@ Quanto pesa la fuga? Qui il programma impara davvero, nel tuo browser: 1200 case
 Il tratteggio è l’errore sulle case viste, la linea continua quello sulle case nuove. Prova le quattro combinazioni: i risultati restano nella tabella.
 </Demo>
 
-<Exercise
-  id="leak" kind="choice"
-  options={[
-    { id: "city", text: "Perché la città conta davvero", why: "I nomi sono rimescolati: la città non dice niente." },
-    { id: "own", text: "Perché il numero di ogni città contiene l’affitto della casa stessa", right: true },
-    { id: "trees", text: "Perché gli alberi sono troppi", why: "Con «Solo prima» gli alberi sono altrettanti, e l’errore sulle case viste scende meno." },
-  ]}
->
-Con le città rimescolate e «Tutte», l’errore sulle case viste scende lo stesso sotto quello di «Solo prima». Perché?
-
-  <p slot="explain">Una casa sola nella sua città si porta dietro il proprio affitto. Sulle case nuove il trucco non funziona, e lì l’errore è più alto.</p>
-</Exercise>
+Con le città rimescolate e «Tutte» l’errore sulle case viste scende lo stesso: ogni casa sola nella sua città si porta dietro il proprio affitto. Sulle case nuove è più alto.
 
 Sulla tabella intera, cambiando solo il modo di scrivere i nomi:
 
@@ -216,19 +201,19 @@ Sulla tabella intera, cambiando solo il modo di scrivere i nomi:
 | Solo le righe prima | 318 | 388 |
 | Tutte le righe | 218 | 402 |
 | Tutte meno la propria | 289 | 387 |
-| Così anche gli altri nomi | 69 | 703 |
+| Tutte meno la propria, per tutti i nomi | 69 | 703 |
 
-Con tutte le righe l’errore sulle case viste sembra ottimo, e su quelle nuove è peggiore. Togliere solo la propria riga sembra un buon rimedio. Con la città funziona: quasi metà delle città ha una casa sola, e a quella resta la media. Ma appena lo si fa anche con lo stato e il sito dell’annuncio è un disastro: l’errore è quello di chi risponde sempre la media.
+Con tutte le righe l’errore sulle case viste sembra ottimo, e su quelle nuove è peggiore. Togliere solo la propria riga sembra un buon rimedio. Con la città funziona: i nomi sono tanti, e quasi tutti hanno pochi annunci. Ma appena lo si fa anche con lo stato, il sito e la foto è un disastro: l’errore è quasi quello di chi risponde sempre la media. Quelle colonne hanno pochi nomi, alcuni con più di mille annunci. Basta la foto, che dice solo «sì», «no» o «miniatura»: 704 $.
 
-Il motivo si vede con tre case dello stesso stato, a 10, 20 e 30. Senza la propria, i numeri sono (20 + 30 + 14) / 3 = 21,3, poi 18, poi 14,7. Più una casa è cara, più il suo numero è basso. La risposta è ancora lì, scritta al contrario.
+Il motivo si vede con tre case che alla voce «foto» hanno tutte «sì», a 10, 20 e 30. Senza la propria, i numeri sono (20 + 30 + 14) / 3 = 21,3, poi 18, poi 14,7. Più una casa è cara, più il suo numero è basso. La risposta è ancora lì, scritta al contrario.
 
 ### La stessa domanda per tutto il livello
 
-CatBoost fa a tutte le foglie di un livello la stessa domanda: è un <Term id="albero-simmetrico">albero simmetrico</Term>. Impara meno a ogni albero, perché una domanda deve andare bene per tutte. Però per rispondere bastano poche domande sempre uguali, e il computer le fa molto in fretta. Lo dicono gli autori; noi non l’abbiamo misurato. L’errore invece sì: sugli affitti 383 $ contro 388, sulla centrale 3,17 MW contro 3,19. Però gli servono circa il doppio degli alberi.
+CatBoost fa a tutte le foglie di un livello la stessa domanda: è un <Term id="albero-simmetrico">albero simmetrico</Term>. Impara meno a ogni albero, perché una domanda deve andare bene per tutte. Però per rispondere bastano poche domande sempre uguali, e il computer le fa molto in fretta: così dicono gli autori, noi non l’abbiamo misurato. L’errore sì: sugli affitti 383 $ contro 388, sulla centrale 3,17 MW contro 3,19. Però gli servono circa il doppio degli alberi.
 
 ## Che cosa si sono prese a vicenda
 
-Con gli anni ogni libreria ha aggiunto le idee delle altre. Oggi la differenza è soprattutto in che cosa fanno se non dici niente. Ecco le impostazioni di partenza, dai manuali delle versioni che corrono qui sotto.
+Con gli anni ogni libreria ha aggiunto le idee delle altre. Oggi molte differenze stanno in che cosa fanno se non dici niente. Ecco le impostazioni di partenza, dai manuali delle versioni che corrono qui sotto.
 
 | Di partenza | XGBoost 3.5 | LightGBM 4.7 | CatBoost 1.2 |
 | --- | --- | --- | --- |
@@ -239,14 +224,14 @@ Con gli anni ogni libreria ha aggiunto le idee delle altre. Oggi la differenza �
 | Valore che manca | lato migliore | lato migliore | come il più piccolo |
 | Categorie | un sì o no per valore | gruppi di valori | numeri, in ordine |
 
-XGBoost sa anche crescere per foglia, unire le categorie in gruppi e scegliere le righe dai residui. CatBoost sa crescere per livelli e per foglia. In LightGBM la scelta delle righe dai residui c’è, ma è spenta. Quindi «usiamo LightGBM» non dice ancora quali idee stai usando.
+XGBoost sa anche crescere per foglia, unire le categorie in gruppi e scegliere le righe dai residui. CatBoost sa crescere per livelli e per foglia. In LightGBM la scelta delle righe dai residui c’è, ma è spenta.
 
 ## La gara
 
 Ora corrono le librerie vere, più `HistGradientBoosting` di scikit-learn e il nostro programma. I sorteggi sono venti, e le domande sono due.
 
 - «Di partenza»: come va ognuno se non tocchi niente?
-- «Scelte»: come va se cerchi le impostazioni, con dieci tentativi a testa? Il primo tiene quelle di partenza. Gli altri nove cambiano quota, foglie, prezzo e parte delle colonne, con gli stessi valori per tutti. Ogni tentativo aggiunge alberi finché per 50 di fila non migliora, o fino a 3000. Vale quello con l’errore più basso sul 20% messo da parte.
+- «Scelte»: come va se cerchi le impostazioni, con dieci tentativi a testa? Il primo tiene quelle di partenza. Gli altri nove cambiano quota, foglie, prezzo e parte delle colonne (sorteggiate, ogni libreria a modo suo), con gli stessi valori per tutti. Ogni tentativo aggiunge alberi finché per 50 di fila non migliora, o fino a un tetto di 3000. Vale quello con l’errore più basso sul 20% messo da parte.
 
 Tre cose non sono uguali. Di partenza CatBoost fa 1000 alberi, gli altri 100. scikit-learn accetta al massimo 255 categorie per colonna, quindi la città gliel’abbiamo scritta noi come numero, a quinti: ogni quinto delle righe prende le medie dagli altri quattro. E il nostro programma usa sempre tutte le colonne.
 
@@ -257,10 +242,10 @@ Ogni cerchietto è un sorteggio, la linea segna la mediana. Scegli un sorteggio 
 <Exercise id="upset" kind="goal" demo="gara" goal="upset">
 Trova un sorteggio vinto da qualcuno che non è primo per mediana.
 
-  <p slot="explain">Sugli affitti, di partenza, sono quattro: 1, 4, 6 e 15. Con uno solo di quelli avresti scelto un altro programma.</p>
+  <p slot="explain">Sugli affitti, di partenza, sono quattro: 1, 4, 6 e 15.</p>
 </Exercise>
 
-Sugli affitti, di partenza, le mediane vanno da 367 $ (scikit-learn) a 386 (il nostro). Lo stesso programma, da un sorteggio all’altro, cambia di 50 $ e più. Eppure scikit-learn batte XGBoost 18 volte su 20, perché i sorteggi difficili lo sono per tutti. Per questo si fa un <Concept id="confronto-appaiato">confronto appaiato</Concept>. I sorteggi però pescano dalle stesse case: non sono venti prove separate.
+Sugli affitti, di partenza, le mediane vanno da 367 $ (scikit-learn, con la città scritta da noi) a 386 (il nostro). Lo stesso programma, da un sorteggio all’altro, cambia di 50 $ e più. Eppure scikit-learn batte XGBoost 18 volte su 20, perché i sorteggi difficili lo sono per tutti. Per questo si fa un <Concept id="confronto-appaiato">confronto appaiato</Concept>. I sorteggi però pescano dalle stesse case: non sono venti prove separate.
 
 ### Sulla centrale contano gli alberi
 
@@ -272,32 +257,35 @@ Sugli affitti, di partenza, le mediane vanno da 367 $ (scikit-learn) a 386 (il n
 | XGBoost | 3,35 | 3,30 | 3,24 |
 | LightGBM | 3,49 | 3,27 | 3,26 |
 
-«Più alberi» è il primo tentativo: impostazioni di partenza, ma con lo stop a 50 invece di un numero fisso. Di partenza, fra il primo e l’ultimo ci sono quasi 0,3 MW. Lasciando crescere gli alberi ne restano 0,06. Quindi gran parte della distanza non veniva dalle idee, ma da quanti alberi si fanno. (CatBoost, se cambia il numero degli alberi, cambia anche la quota.)
+«Più alberi» è il primo tentativo: impostazioni di partenza, ma con lo stop a 50 invece di un numero fisso. Di partenza, fra il primo e l’ultimo ci sono quasi 0,3 MW. Lasciando crescere gli alberi ne restano 0,06. Quindi gran parte della distanza non veniva dalle idee, ma da quanti alberi si fanno e con quale quota. XGBoost era primo perché parte da 0,3: in 100 alberi fa più strada. Con la stessa quota LightGBM, scikit-learn e il nostro gli arrivano a 0,04 MW al massimo.
 
 Con i dieci tentativi CatBoost è primo in 15 sorteggi su 20, ma per poco: 0,04 MW. E forse può scendere ancora: in 92 tentativi su 200 è arrivato a 3000 alberi senza fermarsi.
 
 ### Sugli affitti conta come si scrive la città
 
-Qui cambia una cosa sola per volta.
+Qui, nella stessa libreria, cambia solo come si scrivono i nomi.
 
 | Affitti, di partenza | Errore, $ |
 | --- | --- |
-| XGBoost, un sì o no per città | 373 |
-| XGBoost, gruppi di città | 398 |
-| LightGBM, gruppi di città | 379 |
-| LightGBM, si fida delle città piccole | 364 |
+| XGBoost, un sì o no per nome | 373 |
+| XGBoost, gruppi di nomi | 398 |
+| XGBoost, la città come numero | 381 |
+| LightGBM, gruppi di nomi | 379 |
+| LightGBM, si fida dei nomi rari | 364 |
 | LightGBM, la città come numero | 367 |
 | Le quattro librerie, senza la città | 430–438 |
 
-Fra le quattro librerie, di partenza, ballano 12 $. Dentro la stessa libreria, cambiando solo la città, fino a 25. LightGBM dà poco peso alle città con pochi annunci: è `cat_smooth`, che parte da 10. Portarlo a 1 lo fa passare da ultimo a primo delle quattro.
+Fra le quattro librerie, di partenza, ballano 12 $. Dentro la stessa libreria, cambiando solo come si scrivono i nomi, fino a 25. Anche il primo posto di scikit-learn viene con la codifica scritta da noi: con la stessa, LightGBM ha la stessa mediana, e XGBoost peggiora.
 
-E con i dieci tentativi? Passa primo XGBoost, da 373 a 356 $. Batte scikit-learn 18 volte su 20: di partenza succedeva il contrario. Più di metà del guadagno c’è già al primo tentativo, cioè con più alberi. Anche qui il tetto conta: XGBoost è arrivato a 3000 in 28 tentativi su 200. Gli altri si spostano di 2 $ al massimo. LightGBM resta a 380, ma fra le impostazioni che abbiamo cercato non c’era `cat_smooth`.
+LightGBM, nei suoi gruppi, lascia fuori le città con meno di 10 annunci: è `cat_smooth`, che parte da 10. Portarlo a 1 ne fa entrare molte di più, e lo fa passare da ultimo a primo delle quattro.
 
-In quattro classifiche i primi sono tre: scikit-learn, CatBoost e due volte XGBoost. Sono gli stessi nei primi dieci sorteggi e negli ultimi dieci. Chi è primo dipende dalla tabella e dalle impostazioni.
+E con i dieci tentativi? Passa primo XGBoost, da 373 a 356 $. Batte scikit-learn 19 volte su 20; di partenza perdeva 18 volte. Anche qui il tetto conta: XGBoost è arrivato a 3000 in 28 tentativi su 200. Gli altri si spostano di 2 $ al massimo. LightGBM resta a 380, ma fra le impostazioni che abbiamo cercato non c’era `cat_smooth`.
+
+In quattro classifiche i primi sono tre, e sono gli stessi nei primi dieci sorteggi e negli ultimi dieci. Chi è primo dipende dalla tabella e dalle impostazioni.
 
 ### Quanto tempo
 
-Ecco i secondi per imparare, con le impostazioni di partenza. È la mediana di cinque sorteggi, uno dopo l’altro, sul nostro portatile (Intel i7-13620H, quattro calcoli in parallelo), il 27 dicembre 2026.
+Per imparare, con le impostazioni di partenza: mediana di cinque sorteggi sul nostro portatile (Intel i7-13620H, quattro calcoli in parallelo), il 27 dicembre 2026.
 
 | Secondi | Affitti | Centrale |
 | --- | --- | --- |
@@ -307,7 +295,7 @@ Ecco i secondi per imparare, con le impostazioni di partenza. È la mediana di c
 | Il nostro | 0,31 | 0,23 |
 | CatBoost | 14,78 | 1,17 |
 
-CatBoost però fa 1000 alberi, gli altri 100. Sulla centrale, albero per albero, costa quanto scikit-learn. Sugli affitti, dove ci sono i nomi, molto di più. La prima volta XGBoost ha impiegato 1,8 secondi, poi sempre 0,13 al massimo.
+CatBoost però fa 1000 alberi, gli altri 100.
 
 ## Quale usare
 
@@ -317,8 +305,6 @@ CatBoost però fa 1000 alberi, gli altri 100. Sulla centrale, albero per albero,
 | Hai una colonna con migliaia di nomi | Due o tre modi di scriverla, prima di cambiare libreria | Misurato qui |
 | Hai milioni di righe | LightGBM, o XGBoost con gli intervalli | Consiglio: noi non l’abbiamo misurato |
 
-Le prime due valgono per due tabelle: una terza potrebbe dire altro.
-
 <Exercise
   id="which" kind="choice"
   options={[
@@ -327,9 +313,9 @@ Le prime due valgono per due tabelle: una terza potrebbe dire altro.
     { id: "write", text: "Cambio il modo di scrivere i medici", right: true },
   ]}
 >
-Usi LightGBM. Una colonna dice il medico: 3000 nomi, quasi tutti con due o tre visite. L’errore ti sembra alto. Qual è la prima cosa da provare, vista la gara?
+Usi LightGBM. Una colonna dice il medico: 3000 nomi, quasi tutti con sei o sette visite fra le righe da cui impara. L’errore ti sembra alto. Qual è la prima cosa da provare, vista la gara?
 
-  <p slot="explain">Abbassare `cat_smooth`, o dare il medico come numero, scritto a quinti.</p>
+  <p slot="explain">Abbassare `cat_smooth`, o dare il medico come numero, scritto a quinti. Con 3000 medici inventati l’errore è sceso da 4,5 a 2,3 e a 2,5.</p>
 </Exercise>
 
 ## Costi e limiti
@@ -343,7 +329,7 @@ I conti sono sugli affitti: 5778 righe per imparare, 10 colonne, alberi con 32 f
 | Per livelli, con gli intervalli | <Concept id="notazione-o">O(righe × colonne)</Concept> a livello per riempire: qui 57.780 somme, per 5 livelli. Poi O(intervalli × colonne) a nodo per scegliere. In memoria un byte per casella: 58 kB |
 | Per foglia (LightGBM) | Lo stesso lavoro, foglia per foglia. Se si riempie solo il figlio più piccolo, a livello si legge al massimo metà delle righe |
 | Alberi simmetrici (CatBoost) | Come per livelli. Per rispondere bastano 5 confronti, sempre gli stessi, e una tabella con 32 risposte |
-| Codifica ordinata (CatBoost) | O(righe) per ogni ordine e per ogni colonna di nomi. In memoria una somma e un conteggio per nome: per la città 1757 e 1757 |
+| Codifica ordinata (CatBoost) | O(righe) per ogni ordine e per ogni colonna di nomi. In memoria due numeri per ogni nome |
 
 <Fragment slot="for">
 
@@ -353,9 +339,8 @@ I conti sono sugli affitti: 5778 righe per imparare, 10 colonne, alberi con 32 f
 </Fragment>
 <Fragment slot="against">
 
-- Due tabelle, tutte e due sotto le 10.000 righe. Su milioni di righe contano altre cose, a cominciare dal tempo.
+- Due tabelle, tutte e due sotto le 10.000 righe: una terza potrebbe dire altro.
 - Dieci tentativi sono pochi, e quattro impostazioni non sono tutte.
-- Le nostre versioni delle idee sono semplici: CatBoost, per esempio, combina anche le categorie fra loro.
 
 </Fragment>
 <Fragment slot="fails">
@@ -376,8 +361,6 @@ I conti sono sugli affitti: 5778 righe per imparare, 10 colonne, alberi con 32 f
 
 <Library name="LightGBM: A Highly Efficient Gradient Boosting Decision Tree" url="https://proceedings.neurips.cc/paper_files/paper/2017/file/6449f44a102fde848669bdd9eb6b76fa-Paper.pdf" kind="founding" task="Meno righe, scelte dai residui, e colonne unite. Guolin Ke e altri, 2017.">
 
-Gli autori riportano addestramenti fino a più di 20 volte più veloci di quelli dei programmi tradizionali, con quasi la stessa precisione.
-
 </Library>
 
 <Library name="CatBoost: unbiased boosting with categorical features" url="https://arxiv.org/abs/1706.09516" kind="founding" task="La fuga nelle categorie, e l’ordine per evitarla. Liudmila Prokhorenkova e altri, 2017.">
@@ -386,13 +369,13 @@ Gli autori riportano addestramenti fino a più di 20 volte più veloci di quelli
 
 <Library name="XGBoost" url="https://xgboost.readthedocs.io/en/stable/parameter.html" kind="today" status="active" version="3.5.0" task="Le impostazioni, una per una.">
 
-Il prezzo è `reg_lambda`. Le categorie si accendono con `enable_categorical=True`. Dalla versione 3.5 ogni valore diventa un sì o no: `max_cat_to_onehot=4` riporta ai gruppi di prima.
+Il prezzo è `reg_lambda`. Le categorie sono accese da sole dalla versione 3.3 (`enable_categorical`), se la colonna è di tipo `category`. Dalla 3.5 ogni valore diventa un sì o no: `max_cat_to_onehot=4` riporta ai gruppi di prima.
 
 </Library>
 
 <Library name="LightGBM" url="https://lightgbm.readthedocs.io/en/latest/Parameters.html" kind="today" status="active" version="4.7.0" task="Le impostazioni, una per una.">
 
-La grandezza degli alberi è `num_leaves`. Con categorie rare guarda `cat_smooth`, che parte da 10.
+La grandezza degli alberi è `num_leaves`. Con categorie rare guarda `cat_smooth`.
 
 </Library>
 
@@ -442,7 +425,7 @@ for name, model in {"XGBoost": a, "CatBoost": c, "LightGBM": b, "LightGBM, cat_s
 # LightGBM, cat_smooth=1  error 2.99
 ```
 
-Il codice non gira in questa pagina: l’abbiamo eseguito il 27 dicembre 2026 con XGBoost 3.5.0, LightGBM 4.7.0, CatBoost 1.2.10, NumPy 2.5.5, pandas 3.1.2 e Python 3.13. Con altre versioni i numeri possono cambiare. LightGBM, con una sola impostazione cambiata, passa da ultimo a primo.
+Il codice non gira in questa pagina: l’abbiamo eseguito il 27 dicembre 2026 con XGBoost 3.5.0, LightGBM 4.7.0, CatBoost 1.2.10, NumPy 2.5.5, pandas 3.1.2 e Python 3.13. Con altre versioni i numeri possono cambiare.
 
 </InPractice>
 
@@ -452,4 +435,6 @@ Sotto c’è sempre <LessonTitle id="gradient-boosting" />: residui, quota, <Con
 
 ### Come si evolve il metodo
 
-CatBoost aveva un’idea più ambiziosa: usare l’ordine anche per i residui, perché ogni residuo nasce da alberi che hanno già visto quella riga. Si chiama «<En>ordered boosting</En>». Nel manuale di oggi, sul processore normale, è spenta: si accende con `boosting_type="Ordered"`.
+CatBoost aveva un’idea più ambiziosa: usare l’ordine anche per i residui, perché ogni residuo nasce da alberi che hanno già visto quella riga. Si chiama «<En>ordered boosting</En>», e sul processore normale va accesa a mano: `boosting_type="Ordered"`.
+
+La prossima lezione, <LessonTitle id="naive-bayes" />, lascia gli alberi. Qui la risposta era un numero; lì è una scelta, spam o buono, e si impara contando le parole.

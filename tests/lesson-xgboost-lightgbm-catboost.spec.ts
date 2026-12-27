@@ -122,20 +122,21 @@ test("the race: the draws one by one, and a draw won by another", async ({ page 
   await pick(demo, "Centrale");
   await pick(demo, "Scelte");
   await draw.fill("0");
-  await expect(say(demo)).toHaveText(/^Tutti i sorteggi\. /);
+  await expect(say(demo)).toHaveText("Tutti i sorteggi. Mediane: CatBoost 3,19, poi il nostro 3,23. Nei sorteggi CatBoost batte il nostro 17 volte su 20.");
+  await expect(demo.locator(".count-table tbody tr").nth(4)).toHaveText(/3,23.*2,88 – 3,53/);
 });
 
 test("the other exercises, wrong and right", async ({ page }) => {
   test.slow();
   // (A demo takes its height when it opens: a click on what is below it could miss.)
   for (const name of DEMOS) await ready(page, name);
-  for (const [id, bad, good] of [["subtract", "210", "30"], ["deep", "3", "7"], ["weight", "4", "8"], ["seventh", "11,5", "12"]]) {
+  for (const [id, bad, good] of [["subtract", "210", "30"], ["deep", "3", "7"], ["weight", "4", "8"], ["seventh", "12", "13"]]) {
     for (const [answer, verdict] of [[bad, "wrong"], [good, "right"]] as const) {
       await exercise(page, id).locator("input[data-answer]").fill(answer);
       await check(exercise(page, id), verdict);
     }
   }
-  for (const [id, bad, good] of [["side", "left", "right"], ["leak", "city", "own"], ["which", "library", "write"]]) {
+  for (const [id, bad, good] of [["side", "left", "right"], ["which", "library", "write"]]) {
     for (const [option, verdict] of [[bad, "wrong"], [good, "right"]] as const) {
       await exercise(page, id).locator(`label:has(input[value="${option}"])`).click();
       await check(exercise(page, id), verdict);
