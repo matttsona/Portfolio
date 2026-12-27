@@ -1,0 +1,414 @@
+import model from "./model.ts?raw";
+import "./tables.css";
+
+You have two groups of points and a straight line that separates them without a mistake. There are infinitely many others that do the same. Which one is best for new cases? This lesson picks one: the one that passes furthest from everybody.
+
+## Try it by hand
+
+Here are twenty real penguins, drawn at random: 5 Chinstraps (full circles) and 15 Adelies (hollow circles). For each one you know the length of the flipper and of the bill. Above the line you answer “Chinstrap”, below it “Adelie”.
+
+The line is the <Term id="confine">border</Term>. The free space around it, up to the nearest penguin, we call the street: the border runs down the middle.
+
+<Demo id="a-mano" title="A line between two species" manual>
+A millimetre is equally long in both directions. The height says at how many mm of bill the border passes when the flipper is 195 mm.
+</Demo>
+
+<Exercise id="wide" kind="goal" demo="a-mano" goal="wide">
+Move the border until the street is at least 3.3 mm wide. Then show the other 194 penguins.
+
+  <p slot="explain">You get there with height 44 and slope between 0.1 and 0.2. The widest street possible measures 3.58 mm. At the start there were no mistakes on the 20, and yet there were 27 on the 194 new ones. Now there are 7 to 9. On these penguins the wide street helped; a few other, narrower lines do almost as well. The starting line was among the worst: of the lines with no mistakes on the 20, only one in seven does this badly.</p>
+</Exercise>
+
+A single draw can be a lucky one. We made 1000, and each time we put the widest street beside a border picked at random among those with no mistakes.
+
+| Penguins seen | Mistakes on new ones, widest street | Mistakes on new ones, random border |
+| --- | --- | --- |
+| 12 | 9.1% | 11.7% |
+| 20 | 7.5% | 8.9% |
+| 40 | 6.5% | 6.8% |
+
+Only the draws in which a line can separate the two groups count: 938 with 12 penguins, 514 with 40. The widest street does better on average, not every time: with 12 penguins it wins 572 times out of 938 and ties 63. With 40 penguins the advantage almost disappears: the street has usually narrowed from about 4 mm to a little over 1, and the possible borders are alike.
+
+## How far away a point is
+
+To find the widest street we need a way to work it out. The border is written as in the lesson <LessonTitle id="regressione-logistica" />: a weight for each measure, plus a fixed number. The result is the <Term id="punteggio">score</Term>.
+
+> score = w₁ × x₁ + w₂ × x₂ + b
+
+The two weights together are the vector w, and the sum of the products is the <Concept id="prodotto-scalare">dot product</Concept> w · x. On the border the score is 0. On one side it is positive, on the other negative.
+
+Take w = (0.3, 0.4) and b = 0.3. The point (3, 2) has score 0.9 + 0.8 + 0.3 = 2. It is not a distance yet: if you double all three numbers the border stays where it is, but the score doubles. We have to divide by the length of w, that is, its <Concept id="norma">norm</Concept>.
+
+<Formula
+  name="Distance from the border"
+  words="The distance of a point from the border is its score divided by the length of the weights."
+  legend={[
+    { symbol: "d", sign: "d", text: "the distance, with the sign of the side the point is on" },
+    { symbol: "s", sign: "w · x + b", text: "the score of the point x" },
+    { symbol: "n", sign: "‖w‖", text: "the length of w: the root of w₁² + w₂²" },
+  ]}
+>
+  <math display="block"><mi data-symbol="d">d</mi><mo>=</mo><mfrac><mrow data-symbol="s"><mi>w</mi><mo>·</mo><mi>x</mi><mo>+</mo><mi>b</mi></mrow><mrow data-symbol="n"><mo stretchy="false">‖</mo><mi>w</mi><mo stretchy="false">‖</mo></mrow></mfrac></math>
+</Formula>
+
+Here the length is the root of 0.09 + 0.16, that is, 0.5. The point (3, 2) is 2 / 0.5 = 4 away.
+
+<Exercise id="distance" kind="number" answer={2} tolerance={0.01}>
+With the same border, how far away is the point (1, 1)?
+
+  <p slot="explain">The score is 0.3 + 0.4 + 0.3 = 1. Divided by 0.5 it makes 2.</p>
+</Exercise>
+
+Since all the numbers can be multiplied without moving the border, we agree on a scale: the nearest point of each group has score 1 on one side and −1 on the other. Those are the two edges of the street. From an edge to the border there is 1 / ‖w‖, and there are two edges.
+
+<Formula
+  name="Width of the street"
+  words="The width of the street is two divided by the length of the weights. Small weights, wide street."
+  legend={[
+    { symbol: "m", sign: "m", text: "the width of the street, from one edge to the other" },
+    { symbol: "n", sign: "‖w‖", text: "the length of the weights" },
+  ]}
+>
+  <math display="block"><mi data-symbol="m">m</mi><mo>=</mo><mfrac><mn>2</mn><mrow data-symbol="n"><mo stretchy="false">‖</mo><mi>w</mi><mo stretchy="false">‖</mo></mrow></mfrac></math>
+</Formula>
+
+So looking for the widest street means looking for the shortest weights that leave every point on its own edge or beyond it. The width is called the <Term id="margine">margin</Term>. Take care when you read elsewhere: some texts use the word for half of it, from the border to one edge.
+
+Now eight made-up points, handy for calculations. Their widest street is the one from before: w = (0.3, 0.4), b = 0.3, width 2 / 0.5 = 4.
+
+<Demo id="sostegni" title="Who holds the street up" manual>
+Each button takes a point away or puts it back. A ring marks the points that hold the street up.
+</Demo>
+
+<Exercise id="still" kind="goal" demo="sostegni" goal="still">
+Take away all the points that can be taken away without moving the street.
+
+  <p slot="explain">They are B, C, D, G and H. A, E and F are left, and they stand on the edges. If you take A away the street widens to 6.40, without E to 4.16, without F to 4.47.</p>
+</Exercise>
+
+The points that hold the street up are called <Term id="vettori-di-supporto">support vectors</Term>: “vectors” because each point is a list of numbers. The method takes its name from them, the <Term id="svm">support vector machine</Term>, SVM for short.
+
+<Deepen title="Why the width is 2 divided by ‖w‖">
+
+Start from a point p on the border and walk in the direction of w, which is at right angles to the border. A step of length 1 in that direction is w / ‖w‖.
+
+After a stretch of length d you are at p + d × w / ‖w‖. The score was 0 and has grown by d × (w · w) / ‖w‖. But w · w is ‖w‖², so the score is now d × ‖w‖.
+
+The edge is where the score is 1: d × ‖w‖ = 1, that is, d = 1 / ‖w‖. The other side is the same. In all, 2 / ‖w‖.
+
+</Deepen>
+
+## When no line separates
+
+With real data the groups nearly always mix. Take 100 penguins of all the species, 46 males and 54 females, and ask for their sex from the mass and the depth of the bill. No line divides them without mistakes.
+
+The street then lets some in, or even onto the wrong side, but makes them pay. Whoever is on their own edge or beyond pays nothing. The others pay what their score lacks to reach the edge. The street is now held up by everyone who pays and, usually, those exactly on the edge.
+
+<Formula
+  name="Cost of the SVM"
+  words="The cost is half the square of the length of the weights, plus C times the sum of what each point pays."
+  legend={[
+    { symbol: "J", sign: "J", text: "the cost to make small" },
+    { symbol: "n", sign: "½ ‖w‖²", text: "pushes towards short weights, that is, towards a wide street" },
+    { symbol: "C", sign: "C", text: "the price of being inside the street: you choose it" },
+    { symbol: "y", sign: "yᵢ", text: "the group of point i: 1 or −1" },
+    { symbol: "s", sign: "sᵢ", text: "the score of point i, that is w · xᵢ + b. Multiplied by yᵢ it is positive if the point is on the right side" },
+    { symbol: "max", sign: "max", text: "the larger of the two numbers: nobody pays less than zero" },
+  ]}
+>
+  <math display="block" style="font-size: min(1em, 5vw)"><mtable><mtr><mtd style="text-align: left"><mi data-symbol="J">J</mi><mo>=</mo><mrow data-symbol="n"><mfrac><mn>1</mn><mn>2</mn></mfrac><msup><mrow><mo stretchy="false">‖</mo><mi>w</mi><mo stretchy="false">‖</mo></mrow><mn>2</mn></msup></mrow></mtd></mtr><mtr><mtd style="text-align: left"><mo form="infix">+</mo><mi data-symbol="C">C</mi><munder><mo>∑</mo><mi>i</mi></munder><mi data-symbol="max" mathvariant="normal">max</mi><mo>(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>−</mo><msub data-symbol="y"><mi>y</mi><mi>i</mi></msub><msub data-symbol="s"><mi>s</mi><mi>i</mi></msub><mo>)</mo></mtd></mtr></mtable></math>
+</Formula>
+
+<Exercise id="price" kind="number" answer={1.5} tolerance={0.01}>
+C is 0.5. A point of group −1 has score 2. How much does it add to the cost?
+
+  <p slot="explain">It is on the wrong side: −1 × 2 = −2. It pays 1 − (−2) = 3, and multiplied by 0.5 that makes 1.5.</p>
+</Exercise>
+
+<Exercise
+  id="knob" kind="choice"
+  options={[
+    { id: "wider", text: "The street widens", why: "The wider the street, the more points stay inside. If being inside costs a lot, the opposite pays." },
+    { id: "narrower", text: "The street narrows", right: true },
+    { id: "same", text: "The position changes, not the width", why: "The price is weighed against ½ ‖w‖², which depends precisely on the width." },
+  ]}
+>
+You raise C, that is, you make whoever is inside the street pay more. What do you expect?
+
+  <p slot="explain">With a high price it pays to leave few inside, even if the weights get longer. It is easy to remember it the wrong way round, because elsewhere a larger number holds back more.</p>
+</Exercise>
+
+<Demo id="manopola" title="The price of being inside" manual>
+Full circles: males. Hollow circles: females. Below, the mistakes for each C: dashed for the penguins seen, solid for those kept aside in turn.
+</Demo>
+
+<Exercise id="chosen" kind="goal" demo="manopola" goal="chosen">
+Find the C with the fewest mistakes on those kept aside. If more than one ties, choose the one with the widest street.
+
+  <p slot="explain">It is C = 1: 8 mistakes, a street 0.65 wide, and 33 penguins hold it up. With 0.01 the street is 4.33 wide: nearly all of them are inside and the mistakes go up to 42. From 0.1 up, instead, one value and another differ by two penguins at most. Here the real damage comes from a C that is too small.</p>
+</Exercise>
+
+It is five-part <Concept id="validazione-incrociata">cross-validation</Concept>, the same that chose the brake in the lesson <LessonTitle id="ridge-e-lasso" />. The piece ½ ‖w‖² is that brake too: a price on the squares of the weights. C, however, stands on the other side of the sum, and so it does the opposite. With the brake α written as in logistic regression, C = 1 / α.
+
+## What a mistake costs
+
+The SVM and logistic regression both look for a line, with the same price on the weights. What changes is how much each point pays. Let us look at it from its own group’s side: a positive score if it is on the right side, a negative one if it is on the wrong side.
+
+<Demo id="errore" title="Two ways of charging" manual>
+Solid line: SVM. Dashed: logistic. The band is half the street, from the border to the edge.
+</Demo>
+
+Beyond the edge the SVM charges exactly zero. The logistic always charges something, even if very little: with score 4 it is 0.02. This is why the SVM can forget the far points and the logistic cannot. On the wrong side, instead, the two lines climb almost straight, in the same way.
+
+Let us try with the eight points and a ninth, X, of the full group. The slider says how far X is from the starting border: with negative numbers it is on the wrong side. C and α are 1.
+
+<Demo id="lontano" title="A point that moves away" manual>
+Solid line: the SVM with its street. Dashed: the logistic. X is the square.
+</Demo>
+
+<Exercise id="pulled" kind="goal" demo="lontano" goal="pulled">
+Move X until one of the two borders gets one of the eight points wrong.
+
+  <p slot="explain">It happens from −4 down, and the one that gets it wrong is the logistic. In this example the SVM holds out better, but it is not immune: at −8 its border has turned too, and the street is 8.60 wide. For both, a point very far on the wrong side costs a lot. With X from 2 up, instead, the SVM stays identical. The logistic still moves, but from 4 up only barely.</p>
+</Exercise>
+
+## How it learns
+
+The cost has no false bottoms to get stuck in. So you can learn by going down, as in the lesson <LessonTitle id="discesa-del-gradiente" />. At each step the weights get a little shorter. Then every point that is paying pushes them towards itself, if it is of group 1, or away from itself, if it is of group −1. Whoever does not pay does not push.
+
+<CodePanel demo="codice" title="The score" source={model} region="score" symbols={{ w: "n", b: "s", point: "s" }} />
+
+In the second function `side` gives the group of each point, 1 or −1.
+
+- `slope` is the slope of the cost: two numbers for the weights, one for `b`.
+- `continue` skips to the next point: whoever has at least 1 does not pay.
+- `pushing` counts who has pushed.
+- `pace` is the length of the step. It gets shorter along the way: the larger `calm` is, the sooner it shortens.
+
+The step has to shorten because the slope changes suddenly when a point crosses the edge. With a fixed step, if some point stands right on the edge, the border goes on jumping back and forth.
+
+<CodePanel
+  demo="codice" title="The descent" source={model} region="descend" symbols={{ C: "C", side: "y", w: "n" }}
+  params={[
+    { name: "C", min: 0.01, max: 10, label: "Price of being inside", hint: "C needs a number between 0.01 and 10." },
+    { name: "rate", min: 0.001, max: 0.1, label: "First step", hint: "rate needs a number between 0.001 and 0.1." },
+    { name: "calm", min: 0, max: 1, label: "How much it shortens", hint: "calm needs a number between 0 and 1." },
+  ]}
+/>
+
+<Demo id="codice" title="Two hundred steps">
+A ring marks the points that are paying, and will therefore push at the next step.
+</Demo>
+
+At step 200 the street is 3.97 wide. The exact one is 4.
+
+<Exercise id="soft" kind="goal" demo="codice" goal="wider">
+Change `C` until, after the 200 steps, the street is wider than 6.
+
+  <p slot="explain">For example 0.05: the demo reaches 6.63, and the exact street is 6.40 wide. The price is so low that it pays to leave some points inside. With 0.1 the demo reaches 5.39, and the exact one is 5. From 0.125 up the exact street is always 4 wide. In 200 steps, though, you do not always get there: with 10 the demo stops at 1.96.</p>
+</Exercise>
+
+Many libraries go another way. LIBSVM, for example, gives each point a force, from 0 to C, that says how much it holds the street up. It corrects two at a time, with an exact calculation, until no pair improves any more. The method is called <Term id="smo">SMO</Term>. On these eight points it finds w = (0.3, 0.4).
+
+<Deepen title="The same problem, seen from the points">
+
+With the eight points the forces are: A 0.125, E 0.075, F 0.05, and zero for the others. In books they are written αᵢ, but they are not the brake α. The forces of the two groups balance: 0.125 = 0.075 + 0.05.
+
+The weights can be rebuilt from the points, with the sign of the group:
+
+> w = 0.125 × (1, 1) − 0.075 × (−3, −1) − 0.05 × (1, −4) = (0.3, 0.4)
+
+The score of a new point can be written this way too, without going through w. For (3, 2) we need the dot products with A, E and F, which are 5, −11 and −5:
+
+> 0.125 × 5 − 0.075 × (−11) − 0.05 × (−5) + 0.3 = 2
+
+And how are the forces found? We look for the highest value of this quantity:
+
+> sum of the forces − ½ × sum, over all the pairs i and j, of forceᵢ × forceⱼ × yᵢ × yⱼ × (xᵢ · xⱼ)
+
+with every force between 0 and C, and the forces of the two groups in balance. Each pair counts in both orders, and each point also pairs with itself. Look at what it needs from the points: only the dot products between pairs. The measures, on their own, no longer appear.
+
+</Deepen>
+
+## Beside logistic regression
+
+Back to the sex of the penguins. We draw 100 to learn from and count the mistakes on the other 233. Both methods have the same feature scaling, the same thirteen values to try (with α = 1 / C) and the same validation, done afresh in every draw. There are 1000 draws.
+
+| Mistakes on 233 new ones | Median | 8 times out of 10 between |
+| --- | --- | --- |
+| SVM | 25 | 22 and 30 |
+| Logistic | 25 | 21 and 30 |
+
+<Exercise
+  id="winner" kind="choice"
+  options={[
+    { id: "svm", text: "Yes, the SVM: it won more often", why: "It did win more often, but on average it makes a tenth of a penguin fewer mistakes, out of 233. In practice nobody would notice." },
+    { id: "logistic", text: "Yes, the logistic: its range starts lower", why: "One penguin of difference at one end is not enough. The median is the same." },
+    { id: "neither", text: "No: the draw matters more", right: true },
+  ]}
+>
+The SVM makes fewer mistakes in 421 draws, the logistic in 362, the others are ties. On average it is 25.3 against 25.4. Looking only at the mistakes, is there a practical reason to choose one?
+
+  <p slot="explain">On the same draw the two are 1.7 penguins apart on average. The same SVM, from one draw to another, moves by 3.6: more than it changes by going over to the other method.</p>
+</Exercise>
+
+The difference lies elsewhere. The logistic gives a probability. The SVM says which cases hold the border up: usually they are about 45 out of 100, and 8 times out of 10 they are between 27 and 71, depending on the draw and on the C chosen.
+
+## What misleads
+
+### The scale
+
+The price falls on the weights, and the weights depend on the units. Let us write the mass in kilograms and the bill in centimetres, without <Concept id="scala-comune">feature scaling</Concept>. With C = 0.1 the median mistakes go from 25 to 77. If C is chosen again by validation, they come back to 26, but the median value chosen is 10 instead of 0.2. So a C recommended by others only holds with their scale.
+
+### The answer is a side
+
+The score says which side a case is on and how far away it is. It does not say how likely the answer is. If you need a probability, it has to be learnt afterwards, on cases kept aside: it is the subject of the lesson <LessonTitle id="calibrazione" />.
+
+### Groups of very different size
+
+We learn from 90 females and 10 males. Leaving some males on the wrong side costs little, because there are few of them. The price can be raised for them alone.
+
+<Demo id="disuguali" title="Ten against ninety" manual>
+Full circles: males. Hollow circles: females. The slider multiplies the price of the males; that of the females stays 1.
+</Demo>
+
+<Exercise id="both" kind="goal" demo="disuguali" goal="both">
+Recognise at least 85% of the new males and at least 85% of the new females.
+
+  <p slot="explain">Multiplying by 6 is enough: 141 males out of 158 and 68 females out of 75. Without the correction 85 males were recognised. The gain is paid for with 6 fewer females. Over 1000 draws, with a price 9 times as high, the males recognised go on average from 49% to 87%, the females from 99% to 90%.</p>
+</Exercise>
+
+### More than two groups
+
+A line divides in two. With three species you need more lines: one for each species against all the others, and the highest score wins; or one for each pair of species, followed by a vote.
+
+## Exercises
+
+<Exercise id="pairs" kind="number" answer={15} tolerance={0}>
+You have 6 groups and use a line for each pair. How many lines do you learn?
+
+  <p slot="explain">Each group pairs with the 5 others: 6 × 5 = 30. That counts every pair twice, so 15.</p>
+</Exercise>
+
+<Exercise
+  id="meaning" kind="choice"
+  options={[
+    { id: "twice", text: "The first is twice as likely to be faulty", why: "The score is a distance from the border, multiplied by ‖w‖. It is not a probability." },
+    { id: "far", text: "Both are on the “faulty” side, and the first is twice as far from the border", right: true },
+    { id: "support", text: "The first is one of the points that hold the street up", why: "A new part took no part in the learning: it cannot hold anything up." },
+  ]}
+>
+An SVM checks factory parts. Two new parts have scores 3 and 1.5, and the positive side is “faulty”. What can be said?
+
+  <p slot="explain">The distance is the score divided by ‖w‖, which is the same for both: the ratio stays 2.</p>
+</Exercise>
+
+## Costs and limits
+
+<Sheet>
+
+| Item | SVM with a straight border |
+| --- | --- |
+| Assumptions | A line (with more measures, a plane) divides the groups well enough, and the measures are on a common scale |
+| Goal | Half the square of the length of the weights, plus C times what is paid by whoever is not beyond their own edge: the lowest total |
+| Time | One step of our descent reads the whole table: <Concept id="notazione-o">O</Concept>(rows × columns). scikit-learn’s `SVC` states between O(columns × rows²) and O(columns × rows³). `LinearSVC` grows almost in proportion to the rows. To answer: O(columns) |
+| Memory | To answer, the weights and b are enough: O(columns), here 3 numbers. Comparing all the pairs, while learning, would be O(rows²): 100 × 100 = 10,000 numbers |
+| Guarantees | The cost has no <Concept id="minimo-locale">local minima</Concept>, and the best weights are unique. The number b sometimes is not: with a very small C several values can cost the same. No guarantee that the wide street makes fewer mistakes on your new cases |
+| Hyperparameters | C, to be chosen by validation. With groups of different size, a price for each group |
+
+<Fragment slot="for">
+
+- A case beyond its own edge can be moved without changing the border, as long as it stays beyond.
+- A single number to choose. With our penguins a wide range of values works.
+
+</Fragment>
+<Fragment slot="against">
+
+- It does not give a probability.
+- The tools that compare pairs of cases become slow with tens of thousands of rows.
+
+</Fragment>
+<Fragment slot="fails">
+
+- Measures in different units: the price hits the one with small numbers. Use feature scaling, worked out only on the cases you learn from.
+- C too small: the street swallows nearly everybody. In our 100 penguins, with C = 0.01, the mistakes on the new ones were 112 out of 233. Try very different values, from 0.01 to 100.
+- One group much smaller: the border sacrifices it. Raise the price of its cases, and count the mistakes group by group.
+- Groups divided by a curve: no line will do, and C cannot make up for it. Add measures that straighten the border, or use a method that can bend, like <Concept id="knn">KNN</Concept>.
+
+</Fragment>
+</Sheet>
+
+## In practice
+
+<InPractice checked="2026-12-27">
+
+<Library name="A training algorithm for optimal margin classifiers" url="https://doi.org/10.1145/130385.130401" kind="founding" task="The widest street, learnt only from the points near the border. Bernhard Boser, Isabelle Guyon and Vladimir Vapnik, 1992.">
+
+The idea of the widest street, for separable groups, is older: the 1995 article traces it back to 1965.
+
+</Library>
+
+<Library name="Support-vector networks" url="https://doi.org/10.1007/BF00994018" kind="founding" task="The price C for groups that mix. Corinna Cortes and Vladimir Vapnik, 1995.">
+
+For separable groups it also reports a limit: on average, the share of mistakes on new cases is not above the mean number of support vectors divided by the cases seen.
+
+</Library>
+
+<Library name="Using Analytic QP and Sparseness to Speed Training of Support Vector Machines" url="https://papers.nips.cc/paper_files/paper/1998/hash/7e1d842d0f7ee600116ffc6b2d87d83f-Abstract.html" kind="founding" task="SMO: two forces at a time. John Platt, 1998." />
+
+<Library name="scikit-learn" url="https://scikit-learn.org/stable/modules/svm.html" kind="today" status="active" version="1.10.0" task="SVC, LinearSVC and SGDClassifier, in Python.">
+
+The three do not do quite the same thing. `SVC(kernel="linear")` has our cost. `LinearSVC` by default squares what each point pays, and charges for b too. `SGDClassifier` uses the mean of the costs and a brake `alpha`: with n cases, our C is 1 / (n × `alpha`).
+
+</Library>
+
+<Library name="LIBSVM" url="https://www.csie.ntu.edu.tw/~cjlin/libsvm/" kind="today" status="active" version="3.37" task="The program SVC comes from: scikit-learn keeps an old, modified copy of it. LIBLINEAR, born in the same group for straight borders and many rows, is behind LinearSVC." />
+
+First the eight points. Then 569 breast lumps, thirty measures for each: benign or malignant? We learn from 200.
+
+```python
+import numpy as np
+from sklearn.datasets import load_breast_cancer
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import GridSearchCV, train_test_split
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.svm import SVC
+
+x = np.array([[1, 1], [4, 4], [2, 5], [5, 1], [-3, -1], [1, -4], [-5, -3], [-5, 0]])
+y = np.array([1, 1, 1, 1, -1, -1, -1, -1])
+line = SVC(kernel="linear", C=1).fit(x, y)
+print(line.coef_.round(3), line.intercept_.round(3))  # [[0.3 0.4]] [0.3]
+print(line.support_)                                  # [4 5 0]: E, F and A
+
+X, y = load_breast_cancer(return_X_y=True)
+X_seen, X_new, y_seen, y_new = train_test_split(
+    X, y, train_size=200, stratify=y, random_state=0)
+strengths = np.logspace(-3, 2, 16)                    # from 0.001 to 100
+for model, name, values in (
+    (SVC(kernel="linear"), "svc__C", strengths),
+    (LogisticRegression(max_iter=5000), "logisticregression__alpha", 1 / strengths),
+):
+    line = make_pipeline(StandardScaler(), model)     # each part learns its own scale
+    search = GridSearchCV(line, {name: values}).fit(X_seen, y_seen)
+    wrong = (search.predict(X_new) != y_new).sum()
+    print(type(model).__name__, wrong, "wrong out of", len(y_new))
+# SVC 9 wrong out of 369
+# LogisticRegression 8 wrong out of 369
+```
+
+The code does not run in this page. We ran it on 27 December 2026 with scikit-learn 1.10.0, NumPy 2.5.5 and Python 3.13. It is a single split: over 200 splits the median is 11 mistakes for both, the SVM wins 68 times and the logistic 95.
+
+A real use comes from biology. [A comparison from 2019](https://doi.org/10.1186/s13059-019-1795-z) tried 22 methods for recognising the type of a cell from its active genes, on 27 data sets. Overall the best was an SVM with a straight border.
+
+The penguins are those of “palmerpenguins”, with a CC0 licence. We left out those whose sex is missing: 333 remain.
+
+</InPractice>
+
+## Where it comes from, where it leads
+
+<Concept id="regressione-logistica">Logistic regression</Concept> listens to all the cases and answers with a probability. The SVM listens only to those near the border, or on the wrong side, and answers with a side. The two lines often look alike.
+
+### How the method evolves
+
+All the SVM asks of the points are dot products between pairs. The idea of replacing them with another measure of similarity was already in work from 1964. In 1992 Boser, Guyon and Vapnik joined it to the widest street: the border can then bend without changing method. The lesson <LessonTitle id="quattro-classificatori" /> shows how to compare several methods on the same data.

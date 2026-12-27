@@ -1,0 +1,7 @@
+name:
+  it: Margine di una SVM
+  en: Margin of an SVM
+reminder:
+  it: "La larghezza dello spazio fra i due bordi, uno per gruppo, con il confine in mezzo. Alcuni testi chiamano così solo la metà."
+  en: "The width of the space between the two edges, one for each group, with the border in the middle. Some texts use the word for half of it."
+home: svm
