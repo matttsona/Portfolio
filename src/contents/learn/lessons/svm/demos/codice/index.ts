@@ -13,8 +13,8 @@ export default defineDemo({
   initial: { C, rate, calm } as State,
   accepts: ({ C, rate, calm }) => C > 0 && rate > 0 && calm >= 0,
   text: {
-    it: { x: "x₁", y: "x₂", say: "Passo {step}: hanno spinto {pushing} punti su 8. w = ({w1}; {w2}), b = {b}, strada larga {width}." },
-    en: { x: "x₁", y: "x₂", say: "Step {step}: {pushing} points out of 8 pushed. w = ({w1}, {w2}), b = {b}, street {width} wide." },
+    it: { x: "x₁", y: "x₂", say: "Hanno spinto {pushing} punti su 8. w = ({w1}; {w2}), b = {b}, strada larga {width}." },
+    en: { x: "x₁", y: "x₂", say: "{pushing} points out of 8 pushed. w = ({w1}, {w2}), b = {b}, street {width} wide." },
   },
   steps: { run, interval: 90 },
   mount(root, context) {
@@ -32,8 +32,8 @@ export default defineDemo({
     return () => plane.plot.redraw();
   },
   say({ stepper, t, number }) {
-    const { step, pushing, w, b } = stepper.current;
-    return t("say", { step, pushing, w1: number(w[0], 2), w2: number(w[1], 2), b: number(b, 2), width: number(widthOf({ w, b }), 2) });
+    const { pushing, w, b } = stepper.current;
+    return t("say", { pushing, w1: number(w[0], 2), w2: number(w[1], 2), b: number(b, 2), width: number(widthOf({ w, b }), 2) });
   },
   goals: { wider: (state) => widthOf([...run(state)].at(-1)!) > 6 },
 });

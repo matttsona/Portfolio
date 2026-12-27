@@ -16,7 +16,7 @@ Un millimetro è lungo uguale nelle due direzioni. L’altezza è il punto in cu
 <Exercise id="wide" kind="goal" demo="a-mano" goal="wide">
 Muovi il confine finché la strada è larga almeno 3,3 mm. Poi mostra gli altri 194 pinguini.
 
-  <p slot="explain">Ci riesci con altezza 44 e pendenza 0,15 o 0,2. La strada più larga possibile misura 3,58 mm. All’inizio non c’erano sbagli sui 20, eppure sui 194 nuovi erano 25. Ora sono 7 o 8. Su questi pinguini la strada larga ha aiutato; altre righe strette fanno quasi altrettanto bene.</p>
+  <p slot="explain">Ci riesci con altezza 44 e pendenza fra 0,1 e 0,2. La strada più larga possibile misura 3,58 mm. All’inizio non c’erano sbagli sui 20, eppure sui 194 nuovi erano 27. Ora sono da 7 a 9. Su questi pinguini la strada larga ha aiutato; altre righe strette fanno quasi altrettanto bene.</p>
 </Exercise>
 
 Una sola estrazione può essere fortunata. Ne abbiamo fatte 1000, e ogni volta abbiamo messo la strada più larga accanto a un confine preso a caso fra quelli senza sbagli.
@@ -27,7 +27,7 @@ Una sola estrazione può essere fortunata. Ne abbiamo fatte 1000, e ogni volta a
 | 20 | 7,5% | 8,9% |
 | 40 | 6,5% | 6,8% |
 
-Contano solo le estrazioni in cui una riga può separare i due gruppi: 938 con 12 pinguini, 514 con 40. La strada più larga va meglio in media, non ogni volta: con 12 pinguini vince 572 volte su 938 e pareggia 63. Con altre 1000 estrazioni i numeri si spostano di mezzo punto al massimo. Con 40 pinguini il vantaggio quasi sparisce: lo spazio libero è così stretto che i confini possibili si somigliano tutti.
+Contano solo le estrazioni in cui una riga può separare i due gruppi: 938 con 12 pinguini, 514 con 40. La strada più larga va meglio in media, non ogni volta: con 12 pinguini vince 572 volte su 938 e pareggia 63. Con altre 1000 estrazioni i numeri si spostano al massimo di circa mezzo punto. Con 40 pinguini il vantaggio quasi sparisce: lo spazio libero è così stretto che i confini possibili si somigliano tutti.
 
 ## Quanto è lontano un punto
 
@@ -200,12 +200,12 @@ Il passo si deve accorciare perché la pendenza cambia di colpo quando un punto 
 Un anello segna i punti che pagano, e che quindi spingeranno al passo dopo.
 </Demo>
 
-Al passo 200 la strada è larga 3,86. Quella esatta è 4: ci si arriva vicino in fretta, poi si procede piano.
+Al passo 200 la strada è larga 3,97. Quella esatta è 4.
 
 <Exercise id="soft" kind="goal" demo="codice" goal="wider">
 Cambia `C` finché, dopo i 200 passi, la strada è più larga di 6.
 
-  <p slot="explain">Per esempio 0,05: la strada arriva a 6,57. Il prezzo è così basso che conviene lasciare dei punti dentro. Con 0,1 si ferma a 5,38. Con 0,125 o più, invece, la soluzione esatta è sempre quella larga 4.</p>
+  <p slot="explain">Per esempio 0,05: la strada arriva a 6,63. Il prezzo è così basso che conviene lasciare dei punti dentro. Con 0,1 si ferma a 5,39. Con 0,125 o più, invece, la soluzione esatta è sempre quella larga 4.</p>
 </Exercise>
 
 Le librerie fanno in un altro modo. Danno a ogni punto una forza, da 0 a C, che dice quanto regge la strada. LIBSVM ne corregge due alla volta, con un conto esatto, finché nessuna coppia migliora più. Il metodo si chiama <Term id="smo">SMO</Term>. Su questi otto punti trova w = (0,3; 0,4).

@@ -59,14 +59,14 @@ export function groups(plot: Plot, { x, y }: Cases, size = 10, quiet = false): v
 }
 
 /** A plane with a border, its street shaded, and the cases. */
-export function createStreet(context: Context, { reach, height, labels, border, paint }: { reach: number; height(): number; labels: { x: string; y: string }; border(): Border | null; paint(plane: Plane, window: Window): void }): Plane {
+export function createStreet(context: Context, { reach, height, labels, border, edges = 1, paint }: { reach: number; edges?: number; height(): number; labels: { x: string; y: string }; border(): Border | null; paint(plane: Plane, window: Window): void }): Plane {
   return createPlane(context, {
     reach, height, labels,
     paint(plane) {
       const now = border(), window = { x0: -plane.side(), x1: plane.side(), y0: -reach, y1: reach };
       if (now) {
         plane.shade((x, y) => Math.abs(scoreOf(now, [x, y])) < 1);
-        rule(plane.plot, now, window);
+        rule(plane.plot, now, window, { edges });
       }
       paint(plane, window);
     },

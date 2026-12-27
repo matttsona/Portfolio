@@ -47,6 +47,10 @@ export default defineDemo({
             const x0 = window.x0 + k * wide, y = -scoreOf(border, [x0 + wide / 2, 0]), y0 = Math.max(LOW, y - half), y1 = Math.min(HIGH, y + half);
             if (y1 > y0) plot.region({ x0, x1: x0 + wide, y0, y1 });
           }
+          for (const level of [-half, half]) {
+            const edge = lineAt(border, level, window);
+            if (edge) plot.line(edge, { dashed: true, thin: true });
+          }
         }
         const inside = ({ x, y }: typeof TWENTY.rest) => {
           const rows = x.map((_, i) => i).filter((i) => x[i][0] > window.x0 && x[i][0] < window.x1 && x[i][1] > LOW && x[i][1] < HIGH);

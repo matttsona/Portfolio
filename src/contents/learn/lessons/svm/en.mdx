@@ -16,7 +16,7 @@ A millimetre is equally long in both directions. The height is where the border 
 <Exercise id="wide" kind="goal" demo="a-mano" goal="wide">
 Move the border until the street is at least 3.3 mm wide. Then show the other 194 penguins.
 
-  <p slot="explain">You get there with height 44 and slope 0.15 or 0.2. The widest street possible measures 3.58 mm. At the start there were no mistakes on the 20, and yet there were 25 on the 194 new ones. Now there are 7 or 8. On these penguins the wide street helped; some other, narrower lines do almost as well.</p>
+  <p slot="explain">You get there with height 44 and slope between 0.1 and 0.2. The widest street possible measures 3.58 mm. At the start there were no mistakes on the 20, and yet there were 27 on the 194 new ones. Now there are 7 to 9. On these penguins the wide street helped; some other, narrower lines do almost as well.</p>
 </Exercise>
 
 A single draw can be a lucky one. We made 1000, and each time we put the widest street beside a border picked at random among those with no mistakes.
@@ -27,7 +27,7 @@ A single draw can be a lucky one. We made 1000, and each time we put the widest 
 | 20 | 7.5% | 8.9% |
 | 40 | 6.5% | 6.8% |
 
-Only the draws in which a line can separate the two groups count: 938 with 12 penguins, 514 with 40. The widest street does better on average, not every time: with 12 penguins it wins 572 times out of 938 and ties 63. With another 1000 draws the numbers move by half a point at most. With 40 penguins the advantage almost disappears: the free space is so narrow that the possible borders all look alike.
+Only the draws in which a line can separate the two groups count: 938 with 12 penguins, 514 with 40. The widest street does better on average, not every time: with 12 penguins it wins 572 times out of 938 and ties 63. With another 1000 draws the numbers move by about half a point at most. With 40 penguins the advantage almost disappears: the free space is so narrow that the possible borders all look alike.
 
 ## How far away a point is
 
@@ -200,12 +200,12 @@ The step has to shorten because the slope changes suddenly when a point crosses 
 A ring marks the points that are paying, and will therefore push at the next step.
 </Demo>
 
-At step 200 the street is 3.86 wide. The exact one is 4: it gets close quickly, then goes on slowly.
+At step 200 the street is 3.97 wide. The exact one is 4.
 
 <Exercise id="soft" kind="goal" demo="codice" goal="wider">
 Change `C` until, after the 200 steps, the street is wider than 6.
 
-  <p slot="explain">For example 0.05: the street reaches 6.57. The price is so low that it pays to leave some points inside. With 0.1 it stops at 5.38. With 0.125 or more, instead, the exact solution is always the one 4 wide.</p>
+  <p slot="explain">For example 0.05: the street reaches 6.63. The price is so low that it pays to leave some points inside. With 0.1 it stops at 5.39. With 0.125 or more, instead, the exact solution is always the one 4 wide.</p>
 </Exercise>
 
 Libraries go another way. They give each point a force, from 0 to C, that says how much it holds the street up. LIBSVM corrects two at a time, with an exact calculation, until no pair improves any more. The method is called <Term id="smo">SMO</Term>. On these eight points it finds w = (0.3, 0.4).

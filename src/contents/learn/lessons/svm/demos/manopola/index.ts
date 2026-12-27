@@ -18,12 +18,12 @@ export default defineDemo({
   mount(root, context) {
     const { store, t, number } = context;
     const plane = createStreet(context, {
-      reach: 2.8, labels: { x: t("mass"), y: t("depth") }, height: () => tall(context, 330, 190, 320), border: () => streets[store.get().notch],
+      reach: 2.8, labels: { x: t("mass"), y: t("depth") }, height: () => tall(context, 402, 180, 320), border: () => streets[store.get().notch],
       paint: ({ plot }) => groups(plot, seen, 8),
     });
     const canvas = drawing();
     const plot = createPlot(canvas, {
-      x: { min: 0, max: LAST, step: 0 }, y: { min: 0, max: MOST, step: 15, label: t("mistakes") }, padding: { top: 22, right: 12, bottom: 20, left: 30 }, height: () => (innerWidth < 768 ? 104 : 124),
+      x: { min: 0, max: LAST, step: 0 }, y: { min: 0, max: MOST, step: 15, label: t("mistakes") }, padding: { top: 22, right: 12, bottom: 20, left: 30 }, height: () => (innerWidth < 768 ? 96 : 124),
       paint(plot) {
         const { notch } = store.get(), line = (values: number[]) => values.map((y, x) => ({ x, y }));
         plot.axes();

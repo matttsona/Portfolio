@@ -19,7 +19,7 @@ export default defineDemo({
   mount(root, context) {
     const { store, t, number } = context;
     const plane = createStreet(context, {
-      reach: 2.9, labels: { x: t("mass"), y: t("depth") }, height: () => tall(context, 230), border: () => results[store.get().times - 1].border,
+      reach: 3.5, labels: { x: t("mass"), y: t("depth") }, height: () => tall(context, 230), border: () => results[store.get().times - 1].border,
       paint: ({ plot }) => groups(plot, seen, 8),
     });
     const slider = createSlider(context, "times", { label: t("times"), min: 1, max: MOST, show: (value) => `× ${number(value, 0)}` });

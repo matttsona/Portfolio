@@ -38,7 +38,7 @@ export default defineDemo({
         groups(plot, now.cases, 11);
         now.names.forEach((name, i) => {
           if (hold.includes(name)) plot.highlight(pair(now.cases.x[i]), 10);
-          plot.text(name, pair(now.cases.x[i]), { dy: -14 });
+          plot.text(name, pair(now.cases.x[i]), { dy: hold.includes(name) ? -17 : -12 });
         });
       },
     });

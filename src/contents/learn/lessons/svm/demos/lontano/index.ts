@@ -28,7 +28,7 @@ export default defineDemo({
   mount(root, context) {
     const { store, t, number } = context;
     const plane = createStreet(context, {
-      reach: REACH, labels: { x: t("x"), y: t("y") }, height: () => tall(context, 220), border: () => at(store.get().far).svm,
+      reach: REACH, edges: 0, labels: { x: t("x"), y: t("y") }, height: () => tall(context, 220), border: () => at(store.get().far).svm,
       paint({ plot }, window) {
         const { far } = store.get();
         rule(plot, at(far).curve, window, { edges: 0, dashed: true });
