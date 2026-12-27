@@ -1,13 +1,13 @@
 import model from "./model.ts?raw";
 import "./tables.css";
 
-Nella lezione <LessonTitle id="gradient-boosting" /> gli alberi piccoli stanno in fila, e ognuno corregge i precedenti. XGBoost, LightGBM e CatBoost sono tre librerie che fanno questo. Allora che cosa le distingue? Qualche idea ciascuna. Qui le proviamo una alla volta, con un programma nostro. Poi facciamo correre le librerie vere sugli stessi dati.
+Nella lezione <LessonTitle id="gradient-boosting" /> gli alberi piccoli stanno in fila, e ognuno corregge i precedenti. XGBoost, LightGBM e CatBoost sono tre <Concept id="libreria">librerie</Concept> che fanno questo. Allora che cosa le distingue? Qualche idea ciascuna. Qui le proviamo una alla volta, con un programma nostro. Poi facciamo correre le librerie vere sugli stessi dati.
 
 ## Prova a mano
 
 Ecco dodici case in affitto a Dallas, da annunci veri del 2019. Metri quadrati e affitto sono arrotondati, e l’affitto è in centinaia di dollari al mese. La media è 12, e il <Concept id="residuo">residuo</Concept> di una casa è il suo affitto meno 12. Il prossimo albero deve imparare i residui.
 
-Per trovare la domanda migliore si prova ogni taglio fra due case. Di ognuno si guarda il <Concept id="guadagno">guadagno</Concept>: qui, di quanto scende la somma dei quadrati. Con dodici case i tagli sono 11. Con un milione di righe e cento colonne possono diventare decine di milioni, per ogni nodo di ogni albero.
+Per trovare la domanda migliore si prova ogni taglio fra due case. Di ognuno si guarda il <Concept id="guadagno">guadagno</Concept>: qui, di quanto scende la somma dei quadrati. Con dodici case i tagli sono 11. Con un milione di righe e cento colonne possono diventare decine di milioni, per ogni <Concept id="nodo">nodo</Concept> di ogni albero.
 
 La scorciatoia è unire le case vicine in <Term id="intervalli">intervalli</Term>, e tagliare solo fra un intervallo e l’altro.
 
@@ -52,7 +52,7 @@ Un nodo si è diviso in due figli. In un intervallo il nodo aveva una somma dei 
 
 ## XGBoost: un prezzo sulle risposte
 
-Nel taglio migliore due case restano da sole. I loro residui sommano 16, quindi la foglia risponde 8. Ma due case sono poche: magari erano due annunci strani. In <LessonTitle id="ridge-e-lasso" /> si metteva un prezzo sui pesi grandi. XGBoost, del 2016, mette lo stesso prezzo sulle risposte delle foglie.
+Nel taglio migliore due case restano da sole. I loro residui sommano 16, quindi la <Concept id="foglia">foglia</Concept> risponde 8. Ma due case sono poche: magari erano due annunci strani. In <LessonTitle id="ridge-e-lasso" /> si metteva un prezzo sui pesi grandi. XGBoost, del 2016, mette lo stesso prezzo sulle risposte delle foglie.
 
 <Demo id="prezzo" title="Chi ha pochi casi viene frenato di più" manual>
 Le due linee sono le risposte delle due foglie. Alza il prezzo e guarda quale si avvicina prima a zero.
@@ -364,7 +364,7 @@ Il codice non gira in questa pagina: l’abbiamo eseguito il 27 dicembre 2026 co
 
 ## Da dove viene, dove porta
 
-Sotto c’è sempre <LessonTitle id="gradient-boosting" />: residui, quota, arresto anticipato. Il prezzo viene da <LessonTitle id="ridge-e-lasso" />, la fuga nelle categorie l’avevi incontrata in <LessonTitle id="preparare-i-dati" />.
+Sotto c’è sempre <LessonTitle id="gradient-boosting" />: residui, quota, <Concept id="arresto-anticipato">arresto anticipato</Concept>. Il prezzo viene da <LessonTitle id="ridge-e-lasso" />, la fuga nelle categorie l’avevi incontrata in <LessonTitle id="preparare-i-dati" />.
 
 ### Come si evolve il metodo
 

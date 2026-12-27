@@ -111,13 +111,13 @@ test("the leak: the four trials, here in the browser", async ({ page }) => {
   await expect(cells).toHaveText(["325", "409", "221", "428", "347", "427", "315", "445"]);
 });
 
-test("the race: the draws one by one, and a draw against the ranking", async ({ page }) => {
+test("the race: the draws one by one, and a draw won by another", async ({ page }) => {
   const demo = await ready(page, "gara"), draw = slider(demo, "Sorteggio");
   await expect(say(demo)).toHaveText(/^Tutti i sorteggi\. /);
   await expect(demo.locator(".count-table tbody tr")).toHaveCount(5);
-  await goal(page, "flip", async () => {
-    await draw.fill("FLIP");
-    await expect(say(demo)).toHaveText(/^Sorteggio FLIP: /);
+  await goal(page, "upset", async () => {
+    await draw.fill("4");
+    await expect(say(demo)).toHaveText(/^Sorteggio 4: CatBoost 379, /);
   });
   await pick(demo, "Centrale");
   await pick(demo, "Scelte");

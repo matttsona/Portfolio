@@ -66,11 +66,10 @@ export default defineDemo({
     return t("say", { first: t(first.way), a: short(first.error), second: t(second.way), b: short(second.error), times: beats(errors, first.way, second.way), all: DRAWS });
   },
   goals: {
-    /** A draw in which the one with the lowest median is not among the first two. */
-    flip: ({ table, mode, draw }) => {
-      if (!draw) return false;
+    /** A draw won by another than the one with the lowest median. */
+    upset: ({ table, mode, draw }) => {
       const errors = errorsOf(table as Table, mode as Mode);
-      return ranked(errors, draw - 1).findIndex(({ way }) => way === ranked(errors)[0].way) > 1;
+      return draw > 0 && ranked(errors, draw - 1)[0].way !== ranked(errors)[0].way;
     },
   },
 });

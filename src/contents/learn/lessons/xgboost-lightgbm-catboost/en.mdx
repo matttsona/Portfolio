@@ -1,13 +1,13 @@
 import model from "./model.ts?raw";
 import "./tables.css";
 
-In the lesson <LessonTitle id="gradient-boosting" /> small trees stand in a row, and each corrects the ones before. XGBoost, LightGBM and CatBoost are three libraries that do this. So what sets them apart? A few ideas each. Here we try them one at a time, with a program of our own. Then we race the real libraries on the same data.
+In the lesson <LessonTitle id="gradient-boosting" /> small trees stand in a row, and each corrects the ones before. XGBoost, LightGBM and CatBoost are three <Concept id="libreria">libraries</Concept> that do this. So what sets them apart? A few ideas each. Here we try them one at a time, with a program of our own. Then we race the real libraries on the same data.
 
 ## Try it by hand
 
 Here are twelve flats to rent in Dallas, from real adverts of 2019. Square metres and rents are rounded, and the rent is in hundreds of dollars a month. The mean is 12, and the <Concept id="residuo">residual</Concept> of a flat is its rent minus 12. The next tree has to learn the residuals.
 
-To find the best question, every cut between two flats is tried. For each we look at the <Concept id="guadagno">gain</Concept>: here, how much the sum of squares falls. With twelve flats there are 11 cuts. With a million rows and a hundred columns there can be tens of millions, for each node of each tree.
+To find the best question, every cut between two flats is tried. For each we look at the <Concept id="guadagno">gain</Concept>: here, how much the sum of squares falls. With twelve flats there are 11 cuts. With a million rows and a hundred columns there can be tens of millions, for each <Concept id="nodo">node</Concept> of each tree.
 
 The shortcut is to join neighbouring flats into <Term id="intervalli">intervals</Term>, and to cut only between one interval and the next.
 
@@ -52,7 +52,7 @@ A node has been split into two children. In one interval the node had a sum of r
 
 ## XGBoost: a price on the answers
 
-In the best cut two flats are left on their own. Their residuals add up to 16, so the leaf answers 8. But two flats are few: maybe they were two odd adverts. In <LessonTitle id="ridge-e-lasso" /> a price was put on large weights. XGBoost, from 2016, puts the same price on the answers of the leaves.
+In the best cut two flats are left on their own. Their residuals add up to 16, so the <Concept id="foglia">leaf</Concept> answers 8. But two flats are few: maybe they were two odd adverts. In <LessonTitle id="ridge-e-lasso" /> a price was put on large weights. XGBoost, from 2016, puts the same price on the answers of the leaves.
 
 <Demo id="prezzo" title="Whoever has few cases is held back more" manual>
 The two lines are the answers of the two leaves. Raise the price and see which one comes near zero first.
@@ -363,7 +363,7 @@ The code does not run in this page: we ran it on 27 December 2026 with Python 3.
 
 ## Where it comes from, where it leads
 
-Underneath there is always <LessonTitle id="gradient-boosting" />: residuals, share, early stopping. The price comes from <LessonTitle id="ridge-e-lasso" />, and you had met the leak in the categories in <LessonTitle id="preparare-i-dati" />.
+Underneath there is always <LessonTitle id="gradient-boosting" />: residuals, share, <Concept id="arresto-anticipato">early stopping</Concept>. The price comes from <LessonTitle id="ridge-e-lasso" />, and you had met the leak in the categories in <LessonTitle id="preparare-i-dati" />.
 
 ### How the method evolves
 
