@@ -256,7 +256,7 @@ Adesso cambiamo una misura: la profondità del becco al posto della lunghezza.
   id="winner" kind="choice"
   options={[
     { id: "always", text: "Conviene partire sempre dalla campana: al peggio fa uguale", why: "Al peggio fa un po’ peggio: qui 26,5 sbagli in media contro 25,3. E ha una manopola in più da scegliere." },
-    { id: "never", text: "La campana è un metodo peggiore", why: "Con la lunghezza del becco sbaglia meno della metà della SVM dritta, in tutte le 1000 estrazioni." },
+    { id: "never", text: "La campana è un metodo peggiore", why: "Con la lunghezza del becco ha battuto la SVM dritta in tutte le 1000 estrazioni." },
     { id: "depends", text: "Con queste due misure il confine curvo non serve", right: true },
   ]}
 >
@@ -361,7 +361,7 @@ Hai 500.000 casi con cinque misure. Un gruppo sta dentro l’altro, come il cent
 <Fragment slot="fails">
 
 - γ troppo grande: impara a memoria. Usa la validazione.
-- Misure in unità diverse: quella con i numeri più grandi decide da sola chi è vicino. Usa la scala comune.
+- Misure in unità diverse: quella con i numeri più grandi decide quasi da sola chi è vicino. Usa la scala comune.
 - Decine di migliaia di casi: la tabella cresce con il quadrato. Usa poche colonne approssimate e un confine dritto.
 - Misure sbagliate: il kernel ricombina quello che c’è. Con i pinguini ha reso di più cambiare misura.
 

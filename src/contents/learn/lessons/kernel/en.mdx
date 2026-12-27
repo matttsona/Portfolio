@@ -256,7 +256,7 @@ Now we change one measure: the depth of the bill instead of its length.
   id="winner" kind="choice"
   options={[
     { id: "always", text: "It pays always to start from the bell: at worst it does equally well", why: "At worst it does a little worse: here 26.5 mistakes on average against 25.3. And it has one more knob to choose." },
-    { id: "never", text: "The bell is a worse method", why: "With the length of the bill it makes less than half the mistakes of the straight SVM, in all the 1000 draws." },
+    { id: "never", text: "The bell is a worse method", why: "With the length of the bill it beat the straight SVM in all the 1000 draws." },
     { id: "depends", text: "With these two measures the curved border is no use", right: true },
   ]}
 >
@@ -361,7 +361,7 @@ You have 500,000 cases with five measures, and one group inside the other, like 
 <Fragment slot="fails">
 
 - γ too large: it learns by heart. Use validation.
-- Measures in different units: the one with the largest numbers decides alone who is near. Use the common scale.
+- Measures in different units: the one with the largest numbers decides who is near almost alone. Use the common scale.
 - Tens of thousands of cases: the table grows with the square. Use a few approximate columns and a straight border.
 - The wrong measures: the kernel recombines what is there. With the penguins, changing the measure paid more.
 
