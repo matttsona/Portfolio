@@ -302,7 +302,7 @@ You have a hundred million sales, written in the file one shop after another. Yo
 
 | Method | Time and memory |
 | --- | --- |
-| K-means | Every reading measures all the distances: <Concept id="notazione-o">O(points × centres × measures)</Concept>. For the city, 20,000 × 20 × 2 = 800,000 squares. With twice the points, twice as much. It reads all the points again at every round: better to have them in memory |
+| K-means | Every reading measures all the distances: <Concept id="notazione-o">O(points × centres × measures)</Concept> each time. For the city, 20,000 × 20 × 2 = 800,000 squares. With twice the points, twice as much. It reads all the points again at every round: better to have them in memory |
 | Mini-batch k-means | A reading costs the same, but in one reading the centres move 313 times. In memory a handful, the centres and one count per centre are enough: O(centres × measures). Here 20 × 3 = 60 numbers |
 | E-means | As above. To move the useless centres it also keeps the cost and the direction of each group: still O(centres × measures) |
 | K-means on a sample | Like k-means, but on the points of the sample. All the others are read once, at the end, if you need to know their group |

@@ -302,7 +302,7 @@ Hai cento milioni di vendite, scritte nel file un negozio dopo l’altro. Vuoi r
 
 | Metodo | Tempo e memoria |
 | --- | --- |
-| K-means | Ogni lettura misura tutte le distanze: <Concept id="notazione-o">O(punti × centri × misure)</Concept>. Per la città, 20.000 × 20 × 2 = 800.000 quadrati. Con il doppio dei punti, il doppio. Rilegge tutti i punti a ogni giro: meglio averli in memoria |
+| K-means | Ogni lettura misura tutte le distanze: <Concept id="notazione-o">O(punti × centri × misure)</Concept> ogni volta. Per la città, 20.000 × 20 × 2 = 800.000 quadrati. Con il doppio dei punti, il doppio. Rilegge tutti i punti a ogni giro: meglio averli in memoria |
 | K-means a mini-batch | Una lettura costa lo stesso, ma in una lettura i centri si muovono 313 volte. In memoria bastano una manciata, i centri e un conto per centro: O(centri × misure). Qui 20 × 3 = 60 numeri |
 | E-means | Come sopra. Per spostare i centri inutili tiene anche il costo e la direzione di ogni gruppo: resta O(centri × misure) |
 | K-means su un campione | Come k-means, ma sui punti del campione. Tutti gli altri si leggono una volta, alla fine, se serve sapere il loro gruppo |
