@@ -1,0 +1,89 @@
+title:
+  it: "PCA: tante colonne in pochi numeri"
+  en: "PCA: many columns in a few numbers"
+short:
+  it: PCA
+  en: PCA
+summary:
+  it: Quando le colonne di una tabella si ripetono, bastano pochi numeri nuovi per raccontarle quasi tutte. La PCA li trova, e dice quanto si perde.
+  en: When the columns of a table repeat each other, a few new numbers are enough to describe almost everything in them. PCA finds them, and says how much is lost.
+status: published
+version: 1
+minutes: 40
+explains:
+  - pca
+  - covarianza
+terms:
+  componente-principale:
+    name:
+      it: Componente principale
+      en: Principal component
+    definition:
+      it: "Una delle direzioni trovate dalla PCA: un peso per ogni colonna. La prima ha le ombre più larghe, ogni altra le più larghe ad angolo retto con le precedenti."
+      en: "One of the directions PCA finds: a weight for each column. The first has the widest shadows, each of the others the widest at a right angle to those before."
+  autovettore:
+    name:
+      it: Autovettore
+      en: Eigenvector
+    definition:
+      it: "Una freccia che una tabella allunga o accorcia senza girarla. Il numero di volte è il suo autovalore."
+      en: "An arrow that a table stretches or shrinks without turning it. The number of times is its eigenvalue."
+needs:
+  - vettori-e-matrici
+  - regressione-lineare
+  - valutare-un-modello
+sources:
+  - title: "On lines and planes of closest fit to systems of points in space (Pearson, 1901)"
+    url: https://doi.org/10.1080/14786440109462720
+    kind: paper
+    checked: 2026-12-27
+  - title: "Analysis of a complex of statistical variables into principal components (Hotelling, 1933): the record alone"
+    url: https://doi.org/10.1037/h0071325
+    kind: paper
+    checked: 2026-12-27
+  - title: "Principal component analysis: a review and recent developments (Jolliffe, Cadima, 2016)"
+    url: https://doi.org/10.1098/rsta.2015.0202
+    kind: paper
+    checked: 2026-12-27
+  - title: "Nonlinear Component Analysis as a Kernel Eigenvalue Problem (Schölkopf, Smola, Müller, 1998): the abstract"
+    url: https://doi.org/10.1162/089976698300017467
+    kind: paper
+    checked: 2026-12-27
+  - title: "Finding structure with randomness (Halko, Martinsson, Tropp, 2011): the abstract"
+    url: https://arxiv.org/abs/0909.4061
+    kind: paper
+    checked: 2026-12-27
+  - title: "Reducing the dimensionality of data with neural networks (Hinton, Salakhutdinov, 2006): the abstract"
+    url: https://doi.org/10.1126/science.1127647
+    kind: paper
+    checked: 2026-12-27
+  - title: "Genes mirror geography within Europe (Novembre and others, 2008)"
+    url: https://doi.org/10.1038/nature07331
+    kind: paper
+    checked: 2026-12-27
+  - title: "Principal Component Analyses (PCA)-based findings in population genetic studies are highly biased and must be reevaluated (Elhaik, 2022)"
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9424212/
+    kind: paper
+    checked: 2026-12-27
+  - title: "PCA, scikit-learn 1.10.0"
+    url: https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.PCA.html
+    kind: docs
+    checked: 2026-12-27
+  - title: "WMO Climatological Standard Normals 1991-2020, CC0 1.0 (NOAA NCEI, Accession 0253808)"
+    url: https://www.nodc.noaa.gov/archive/arc0216/0253808/6.6/
+    kind: dataset
+    checked: 2026-12-27
+  - title: "palmerpenguins, CC0 1.0 (Horst, Hill, Gorman)"
+    url: https://allisonhorst.github.io/palmerpenguins/
+    kind: dataset
+    checked: 2026-12-27
+  - title: "Optical Recognition of Handwritten Digits, CC BY 4.0 (Alpaydin, Kaynak, UCI)"
+    url: https://doi.org/10.24432/C50P49
+    kind: dataset
+    checked: 2026-12-27
+checked: 2026-12-27
+made:
+  updated: 2026-12-27
+  model: Claude Opus 5.6
+  ran: 2026-12-27
+  with: [scikit-learn 1.10.0, NumPy 2.5.5, Python 3.13]

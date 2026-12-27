@@ -1,0 +1,7 @@
+name:
+  it: PCA
+  en: PCA
+reminder:
+  it: "Riscrivere molte colonne con pochi numeri nuovi: le ombre dei casi sulle direzioni in cui sono più sparsi. Dice anche quanta varianza si perde."
+  en: "Rewriting many columns as a few new numbers: the shadows of the cases on the directions where they are most scattered. It also says how much variance is lost."
+home: pca
