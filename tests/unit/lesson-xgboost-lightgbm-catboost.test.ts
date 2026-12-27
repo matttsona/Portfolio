@@ -14,6 +14,7 @@ import { beats, errorsOf, middle, ranked, type Table as Raced, WAYS, type Way, w
 import { codesOf, COMING, FLATS, grouped, GROUPS, grown, LEAK, leaking, LEAVES, MEAN, PARTS, RESIDUALS, TWELVE } from "../../src/contents/learn/lessons/xgboost-lightgbm-catboost/samples.ts";
 import saved from "./counts-xgboost-lightgbm-catboost.json" with { type: "json" };
 import { DRAWS, IDEAS, ideasOf, measure, type Name, partsOf, type Result, tableOf } from "./counts-xgboost-lightgbm-catboost.ts";
+import times from "./race-xgboost-lightgbm-catboost/times-ideas.json" with { type: "json" };
 import { attempts, chosen, forPage, results } from "./race-xgboost-lightgbm-catboost/page.ts";
 
 const raw = (locale: string) => readFileSync(resolve(import.meta.dirname, `../../src/contents/learn/lessons/xgboost-lightgbm-catboost/${locale}.mdx`), "utf-8");
@@ -127,11 +128,85 @@ const all = saved as unknown as Record<string, Result>, of = (name: Name, idea: 
 /** Mean RMSE on the rows never seen; and its distance from BASE, draw by draw. */
 const fresh = (name: Name, idea: string) => mean(of(name, idea).map((result) => result[3])), gaps = (name: Name, idea: string) => of(name, idea).map((result, i) => result[3] - of(name, "base")[i][3]);
 
+const better = (all: number[]) => all.filter((gap) => gap < 0).length;
+const seen = (idea: string) => mean(of("rent", idea).map((result) => result[1]));
+/** A row with the mean error of an idea on the two tables. */
+const both = (names: [string, string], idea: string) => row(names, (write) => write(fresh("rent", idea)), (write) => write(fresh("plant", idea), 2));
+
 test("the counts saved are whole, and a part done again gives the same", () => {
   assert.equal(Object.keys(all).length, DRAWS * (ideasOf("rent").length + ideasOf("plant").length));
   for (const [name, idea] of [["rent", "names from the others"], ["rent", "large residuals"], ["plant", "8 intervals"]] as const) assert.deepEqual(measure(tableOf(name), 1, IDEAS[idea]), all[`${name} / ${idea} / 1`]);
   const { training, aside, fresh } = partsOf(9630, 7);
   assert.equal(new Set([...Array.from(training), ...Array.from(aside), ...Array.from(fresh)]).size, 9630);
+});
+
+test("intervals: the table, the cuts there are", () => {
+  both(["Tutti i tagli", "All the cuts"], "all cuts");
+  both(["255", "255"], "base");
+  both(["32", "32"], "32 intervals");
+  both(["8", "8"], "8 intervals");
+  assert.equal((100 * (fresh("plant", "base") / fresh("plant", "all cuts") - 1)).toFixed(0), "2");
+  const { columns, rows, names } = tableOf("rent"), { training } = partsOf(rows.length, 1), y = rows.map((line) => line.at(-1)!);
+  const data = { y, columns: columns.slice(0, -1).map((name, k) => (name in names! ? written(rows.map((line) => line[k]!), y, training, "before", generator(1)) : rows.map((line) => line[k] ?? NaN))) };
+  const cuts = (most: number) => sum(prepare(data, training, most).edges.map((edges) => edges.length));
+  assert.deepEqual([training.length, cuts(Infinity), cuts(255)], [5778, 22737, 1204]);
+  said(["da 22.737 a 1204", "qui 57.780 somme"], ["from 22,737 down to 1,204", "here 57,780 additions"]);
+  // One tree, in ms, on the computer of the lesson: times.ts.
+  const ms = (idea: string) => times[`rent / ${idea}` as keyof typeof times];
+  assert.ok(ms("all cuts").every((one) => one > 11 && one < 13.5) && ms("255 intervals").every((one) => one >= 2 && one < 2.6));
+  assert.ok(middle(ms("30% of the rows")) >= middle(ms("255 intervals")));
+});
+
+test("the price: little on both tables", () => {
+  const rent = ["price 0", "base", "price 100"].map((idea) => fresh("rent", idea)), plant = ["price 0", "base", "price 100"].map((idea) => fresh("plant", idea).toFixed(2));
+  assert.ok(rent.every((error) => error > 388 && error < 389), String(rent));
+  assert.deepEqual(plant, ["3.21", "3.19", "3.27"]);
+  // The two slopes: three spam messages at 0.75.
+  const slope = 3 * 0.75 * 0.25;
+  assert.deepEqual([slope, Number(answerOf(0.75, slope, 0).toFixed(3)), answerOf(0.75, slope, 1)], [0.5625, 1.333, 0.48]);
+});
+
+test("a missing value: three ways, one error", () => {
+  assert.deepEqual(["base", "missing as smallest", "missing as middle"].map((idea) => fresh("rent", idea).toFixed(1)), ["388.4", "388.7", "388.7"]);
+});
+
+test("less work: the leaf that gains most, fewer rows", () => {
+  both(["Per livelli, tutte le righe", "By levels, all the rows"], "base");
+  both(["Per foglia", "Leaf-wise"], "leaf by leaf");
+  both(["30% delle righe, scelte così", "30% of the rows, chosen this way"], "large residuals");
+  both(["30% delle righe, a caso", "30% of the rows, at random"], "rows by chance");
+  assert.deepEqual([better(gaps("rent", "leaf by leaf")), better(gaps("plant", "leaf by leaf"))], [19, 39]);
+  assert.equal((100 * (1 - fresh("plant", "leaf by leaf") / fresh("plant", "base"))).toFixed(0), "2");
+  const chosenRows = (["rent", "plant"] as const).map((name) => of(name, "large residuals").filter((result, i) => result[3] < of(name, "rows by chance")[i][3]).length);
+  assert.deepEqual(chosenRows, [28, 30]);
+});
+
+test("the names as numbers: what the leak shows and what it costs", () => {
+  for (const [names, idea] of [[["Non c’è", "Not there"], "no city"], [["Solo le righe prima", "Only the rows before"], "base"], [["Tutte le righe", "All the rows"], "city from all"], [["Tutte meno la propria", "All but its own"], "city from the others"], [["Così anche gli altri nomi", "The other names this way too"], "names from the others"]] as [[string, string], string][])
+    row(names.map((name) => name.replaceAll("’", "'")) as [string, string], (write) => write(seen(idea)), (write) => write(fresh("rent", idea)));
+  // As bad as the mean for everybody.
+  const rents = tableOf("rent").rows.map((line) => line.at(-1)!), always = mean(Array.from({ length: DRAWS }, (_, i) => {
+    const { training, fresh } = partsOf(rents.length, i + 1), one = mean(Array.from(training, (r) => rents[r]));
+    return Math.sqrt(mean(Array.from(fresh, (r) => (rents[r] - one) ** 2)));
+  }));
+  assert.ok(Math.abs(always / fresh("rent", "names from the others") - 1) < 0.03, String(always));
+  const { rows, names } = tableOf("rent"), flatsOf = names!.city.map(() => 0);
+  for (const line of rows) flatsOf[line[9]!]++;
+  assert.equal(flatsOf.filter((count) => count === 1).length, 822);
+  assert.deepEqual([[20, 30], [10, 30], [10, 20]].map((others) => (sum([...others, COMING.mean]) / 3).toFixed(1)), ["21.3", "18.0", "14.7"]);
+});
+
+test("one question for a whole level: no worse, with twice the trees", () => {
+  assert.deepEqual([fresh("rent", "same question").toFixed(0), fresh("rent", "base").toFixed(0), fresh("plant", "same question").toFixed(2), fresh("plant", "base").toFixed(2)], ["383", "388", "3.17", "3.19"]);
+  for (const name of ["rent", "plant"] as const) assert.equal((middle(of(name, "same question").map(([trees]) => trees)) / middle(of(name, "base").map(([trees]) => trees))).toFixed(0), "2");
+  said(["383 $ contro 388, sulla centrale 3,17 MW contro 3,19"], ["$383 against 388, on the plant 3.17 MW against 3.19"]);
+});
+
+test("the two sets of twenty draws say the same", () => {
+  for (const [name, idea] of [["rent", "8 intervals"], ["rent", "32 intervals"], ["rent", "same question"], ["rent", "city from all"], ["rent", "large residuals"], ["plant", "all cuts"], ["plant", "leaf by leaf"], ["plant", "large residuals"], ["plant", "price 100"]] as const) {
+    const [first, second] = [gaps(name, idea).slice(0, 20), gaps(name, idea).slice(20)].map(mean);
+    assert.ok(first * second > 0 && Math.abs(first - second) < 0.5 * Math.max(Math.abs(first), Math.abs(second)), `${name} ${idea} ${first} ${second}`);
+  }
 });
 
 // RACE

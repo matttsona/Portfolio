@@ -106,6 +106,18 @@ Prezzo 0. A sinistra 4 case con somma dei residui −12, a destra 4 con somma +1
 
 Quanto aiuta qui? Non si vede. Abbiamo provato a scrivere al posto dei vuoti un numero più piccolo di tutti, oppure la <Concept id="mediana">mediana</Concept> della colonna. L’errore medio passa da 388,4 a 388,7 $ in tutti e due i casi, e da un sorteggio all’altro cambia molto di più. Il vantaggio è un altro: non devi scegliere tu.
 
+<Deepen title="Il guadagno con due pendenze">
+
+XGBoost non conta i casi. Per ognuno somma due numeri. La prima pendenza dice da che parte scende l’errore: con metà del quadrato è il residuo, con il segno opposto. La seconda dice quanto in fretta cambia la prima: con metà del quadrato vale sempre 1, e la somma è il numero dei casi. Se la risposta è sì o no vale p × (1 − p), con p la probabilità: un caso già quasi certo conta poco.
+
+In <LessonTitle id="gradient-boosting" /> tre messaggi di spam avevano p = 0,75. Ognuno ha residuo 0,25 e seconda pendenza 0,1875. Senza prezzo la foglia rispondeva 0,75 / 0,5625 = 1,333. Con prezzo 1 risponde 0,75 / 1,5625 = 0,48.
+
+Il guadagno dell’articolo è quello del codice qui sotto diviso per 2, meno un secondo prezzo, γ («gamma»), per ogni foglia in più. Un taglio che guadagna meno di γ non si fa. Se non dici niente, γ è 0. Le due pendenze non sono un’invenzione di XGBoost: gli autori le prendono da un lavoro del 2000.
+
+<CodePanel demo="a-mano" title="Il taglio migliore, con il prezzo e i valori mancanti" source={model} region="cut" />
+
+</Deepen>
+
 ## LightGBM: meno lavoro per albero
 
 LightGBM, del 2017, nasce per andare più veloce. Le sue idee sono tre.
@@ -234,3 +246,126 @@ XGBoost sa anche crescere per foglia, unire le categorie in gruppi e scegliere l
 <Demo id="gara" title="Venti sorteggi, cinque programmi" manual>
 Ogni cerchietto è un sorteggio, la linea segna quello di mezzo.
 </Demo>
+
+## Costi e limiti
+
+I conti sono sugli affitti: 5778 righe per imparare, 10 colonne, alberi con 32 foglie.
+
+<Sheet>
+
+| Metodo | Tempo e memoria |
+| --- | --- |
+| Per livelli, con gli intervalli | <Concept id="notazione-o">O(righe × colonne)</Concept> a livello per riempire: qui 57.780 somme, per 5 livelli. Poi O(intervalli × colonne) a nodo per scegliere. In memoria un byte per casella: 58 kB |
+| Per foglia (LightGBM) | Lo stesso lavoro, foglia per foglia. Se si riempie solo il figlio più piccolo, a livello si legge al massimo metà delle righe |
+| Alberi simmetrici (CatBoost) | Come per livelli. Per rispondere bastano 5 confronti, sempre gli stessi, e una tabella con 32 risposte |
+| Codifica ordinata (CatBoost) | O(righe) per ogni ordine e per ogni colonna di nomi. In memoria una somma e un conteggio per nome: per la città 1757 e 1757 |
+
+<Fragment slot="for">
+
+- Ogni idea è misurata da sola, con lo stesso programma, su 40 sorteggi e due tabelle.
+- Nella gara le righe, la regola per fermarsi e i tentativi sono gli stessi per tutti.
+
+</Fragment>
+<Fragment slot="against">
+
+- Due tabelle, tutte e due sotto le 10.000 righe. Su milioni di righe contano altre cose, a cominciare dal tempo.
+- Dieci tentativi sono pochi, e quattro impostazioni non sono tutte. Chi conosce bene una libreria farebbe meglio.
+- Le nostre versioni delle idee sono semplici. CatBoost usa più ordini e combina le categorie fra loro; il nostro programma no.
+
+</Fragment>
+<Fragment slot="fails">
+
+- Una categoria ha moltissimi valori, quasi tutti rari: con le impostazioni di partenza una libreria può ignorarli. Prova un altro modo di scriverli prima di cambiare libreria.
+- Prepari tu i numeri delle categorie, con tutte le righe: l’errore sulle case viste diventa bellissimo, quello vero peggiora.
+- Il caso nuovo sta fuori dai valori visti: come ogni albero, anche questi rispondono con quello che hanno già visto.
+
+</Fragment>
+</Sheet>
+
+## In pratica
+
+<InPractice checked="2026-12-27">
+
+<Library name="XGBoost: A Scalable Tree Boosting System" url="https://arxiv.org/abs/1603.02754" kind="founding" task="Il prezzo sulle foglie, il lato dei valori mancanti, e molta cura per la velocità. Tianqi Chen e Carlos Guestrin, 2016.">
+
+</Library>
+
+<Library name="LightGBM: A Highly Efficient Gradient Boosting Decision Tree" url="https://proceedings.neurips.cc/paper_files/paper/2017/file/6449f44a102fde848669bdd9eb6b76fa-Paper.pdf" kind="founding" task="Meno righe, scelte dai residui, e colonne unite. Guolin Ke e altri, 2017.">
+
+Gli autori riportano addestramenti fino a più di 20 volte più veloci di quelli dei programmi tradizionali, con quasi la stessa precisione.
+
+</Library>
+
+<Library name="CatBoost: unbiased boosting with categorical features" url="https://arxiv.org/abs/1706.09516" kind="founding" task="La fuga nelle categorie, e l’ordine per evitarla. Liudmila Prokhorenkova e altri, 2017.">
+
+</Library>
+
+<Library name="XGBoost" url="https://xgboost.readthedocs.io/en/stable/parameter.html" kind="today" status="active" version="3.5.0" task="Le impostazioni, una per una.">
+
+Il prezzo è `reg_lambda`. Le categorie si accendono con `enable_categorical=True`. Dalla versione 3.5 ogni valore diventa un sì o no: `max_cat_to_onehot=4` riporta ai gruppi di prima.
+
+</Library>
+
+<Library name="LightGBM" url="https://lightgbm.readthedocs.io/en/latest/Parameters.html" kind="today" status="active" version="4.7.0" task="Le impostazioni, una per una.">
+
+La grandezza degli alberi è `num_leaves`. Con categorie rare guarda `cat_smooth`, che parte da 10.
+
+</Library>
+
+<Library name="CatBoost" url="https://catboost.ai/docs/en/references/training-parameters/common" kind="today" status="active" version="1.2.10" task="Le impostazioni, una per una.">
+
+Le colonne di nomi si elencano in `cat_features`, il prezzo è `l2_leaf_reg`.
+
+</Library>
+
+<Library name="scikit-learn, HistGradientBoostingRegressor" url="https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.HistGradientBoostingRegressor.html" kind="today" status="active" version="1.10.0" task="Intervalli e crescita per foglia, senza installare altro.">
+
+Accetta al massimo 255 categorie per colonna. Per averne di più c’è `TargetEncoder`, che fa la codifica con la risposta a gruppi.
+
+</Library>
+
+La stessa idea si chiama in modi diversi. Qui i dati sono inventati: 500 città, circa sette case ciascuna per imparare, e una superficie su cinque che manca.
+
+```python
+import numpy as np
+import pandas as pd
+from catboost import CatBoostRegressor
+from lightgbm import LGBMRegressor, early_stopping
+from xgboost import XGBRegressor
+
+rng = np.random.default_rng(0)
+worth = rng.normal(0, 4, 500)                          # 500 cities, each with its own level
+city, size = rng.integers(0, 500, 6000), rng.uniform(30, 150, 6000)
+y = 0.1 * size + worth[city] + rng.normal(0, 2, 6000)
+size[rng.random(6000) < 0.2] = np.nan                  # one size in five is missing
+X = pd.DataFrame({"size": size, "city": pd.Categorical(city)})
+learn, stop, new = slice(0, 3600), slice(3600, 4800), slice(4800, 6000)
+
+same = dict(learning_rate=0.1, n_estimators=2000)
+a = XGBRegressor(**same, max_depth=6, reg_lambda=1, enable_categorical=True, early_stopping_rounds=50)
+a.fit(X[learn], y[learn], eval_set=[(X[stop], y[stop])], verbose=False)
+b, b1 = [LGBMRegressor(**same, num_leaves=31, reg_lambda=1, cat_smooth=k, verbose=-1) for k in (10, 1)]
+for model in (b, b1):                                  # 10 is where it starts from
+    model.fit(X[learn], y[learn], eval_X=X[stop], eval_y=y[stop], callbacks=[early_stopping(50, verbose=False)])
+c = CatBoostRegressor(**same, depth=6, l2_leaf_reg=1, cat_features=["city"], verbose=0, allow_writing_files=False)
+c.fit(X[learn], y[learn], eval_set=(X[stop], y[stop]), early_stopping_rounds=50)
+
+for name, model in {"XGBoost": a, "CatBoost": c, "LightGBM": b, "LightGBM, cat_smooth=1": b1}.items():
+    print(f"{name:24}error {np.sqrt(np.mean((model.predict(X[new]) - y[new]) ** 2)):.2f}")
+# XGBoost                 error 3.05
+# CatBoost                error 3.26
+# LightGBM                error 4.46
+# LightGBM, cat_smooth=1  error 2.99
+```
+
+Il codice non gira in questa pagina: l’abbiamo eseguito il 27 dicembre 2026 con Python 3.13 e le versioni scritte qui sopra. Con altre versioni i numeri possono cambiare. LightGBM parte ultimo. Con una sola impostazione cambiata raggiunge gli altri.
+
+</InPractice>
+
+## Da dove viene, dove porta
+
+Sotto c’è sempre <LessonTitle id="gradient-boosting" />: residui, quota, arresto anticipato. Il prezzo viene da <LessonTitle id="ridge-e-lasso" />, la fuga nelle categorie l’avevi incontrata in <LessonTitle id="preparare-i-dati" />.
+
+### Come si evolve il metodo
+
+CatBoost aveva un’idea più ambiziosa: usare l’ordine anche per i residui, perché ogni residuo nasce da alberi che hanno già visto quella riga. Si chiama «<En>ordered boosting</En>». Nel manuale di oggi, sul processore normale, è spenta: si accende con `boosting_type="Ordered"`. Il manuale dice che di solito serve con pochi dati, e che può essere più lenta.
