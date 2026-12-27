@@ -25,7 +25,7 @@ La riga è ancora dritta: si sono spostate le piante. D’ora in poi chiamiamo �
 
 Ora quaranta punti inventati, con due misure: x₁ e x₂. Quattordici stanno al centro, ventisei in un anello tutto intorno. La riga dritta migliore ne sbaglia 12.
 
-Lassù mettiamo x₁² e x₂². Un cerchio intorno al centro è fatto dai punti in cui x₁² + x₂² vale sempre lo stesso numero. Con i quadrati come colonne, quella regola disegna una riga dritta.
+Lassù mettiamo x₁² e x₂². Un cerchio intorno al centro è fatto dai punti in cui x₁² + x₂² vale sempre lo stesso numero. Se le due colonne insieme fanno 2,25, quando una cresce l’altra cala di altrettanto: i punti stanno su una riga dritta che scende.
 
 <Demo id="anello" title="Gli stessi punti, due volte" manual>
 Cerchi pieni: il centro. Vuoti: l’anello. Il quadratino è un punto tuo: trascinalo quaggiù, o usa i cursori.
@@ -59,7 +59,7 @@ Con cento misure e il grado 5, ogni caso diventa una lista di quasi cento milion
 
 Nella lezione <LessonTitle id="svm" /> la strada più larga si poteva trovare chiedendo ai punti una cosa sola: i <Concept id="prodotto-scalare">prodotti scalari</Concept> fra coppie. Vale anche lassù. Quindi non ci servono le colonne: ci basta sapere, per ogni coppia, quanto fa il loro prodotto scalare.
 
-Prendiamo due casi, x = (1; 2) e z = (3; 1), e le sei colonne del grado 2. Tre di loro le moltiplichiamo per √2, circa 1,41. Le colonne portano la stessa informazione, su un’altra scala.
+Prendiamo due casi, x = (1; 2) e z = (3; 1), e le sei colonne del grado 2. Tre di loro le moltiplichiamo per √2, circa 1,41. Le colonne portano la stessa informazione, su un’altra scala. Il perché è nell’approfondimento più sotto.
 
 <CodePanel demo="due-strade" title="Le sei colonne" source={model} region="columns" />
 
@@ -119,11 +119,11 @@ Ogni pezzo è una cosa di x per la stessa cosa di z. Il secondo, per esempio, è
 
 ## Una campana
 
-Un kernel si può leggere come una somiglianza fra due casi. Allora proviamo a partire da lì: 1 se due casi sono uguali, sempre meno quando si allontanano. È il <Term id="kernel-a-campana">kernel a campana</Term>, che nelle librerie si chiama RBF.
+Un kernel si può leggere come una somiglianza fra due casi. Allora proviamo a partire da lì: 1 se due casi sono uguali, sempre meno quando si allontanano. È il <Term id="kernel-a-campana">kernel a campana</Term>, che nelle librerie si chiama RBF. La parola somiglianza va presa larga: (x · z + 1)² non sta fra 0 e 1, e cresce anche quando le frecce si allungano.
 
 <Formula
   name="Kernel a campana"
-  words="La somiglianza è e elevato a meno gamma per la distanza al quadrato. Più lontani, meno simili."
+  words="La somiglianza è il numero e, elevato a meno gamma per la distanza al quadrato. Più lontani, meno simili."
   legend={[
     { symbol: "k", sign: "k(x, z)", text: "la somiglianza fra x e z, da 0 a 1" },
     { symbol: "e", sign: "e", text: "un numero fisso, circa 2,718" },
@@ -174,7 +174,7 @@ Prendiamone una più semplice, «vicini»: 1 se due punti distano meno di 1, alt
 
 Se lo fosse, ogni punto avrebbe lassù la sua freccia. Le frecce si possono mescolare: una parte di A, più una parte di B, meno una parte di C. Il miscuglio è ancora una freccia, e il quadrato della sua lunghezza non può scendere sotto zero.
 
-Per calcolarlo bastano le somiglianze. Per ogni coppia si fa: parte del primo × parte del secondo × somiglianza. Poi si somma tutto.
+Per calcolarlo bastano le somiglianze. Per ogni coppia, nei due ordini e anche di un punto con sé stesso, si fa: parte del primo × parte del secondo × somiglianza. Poi si somma tutto.
 
 <Demo id="condizione" title="Tre punti e un miscuglio" manual>
 A, B e C stanno a 0, a 0,8 e a 1,6. In ogni casella: in piccolo la somiglianza, in grande la stessa moltiplicata per le due parti.
@@ -183,10 +183,10 @@ A, B e C stanno a 0, a 0,8 e a 1,6. In ogni casella: in piccolo la somiglianza, 
 <Exercise id="below" kind="goal" demo="condizione" goal="below">
 Cerca un miscuglio con il quadrato della lunghezza sotto zero.
 
-  <p slot="explain">Con «vicini», per esempio, le parti 1, −1 e 1 danno −1. Una freccia così non esiste, quindi «vicini» non è un kernel. A parole: con somiglianza 1, lassù A e B sarebbero la stessa freccia, e B e C anche. Allora pure A e C, che invece hanno somiglianza 0. Con la campana e con (x · z + 1)² sotto zero non si va mai.</p>
+  <p slot="explain">Con «vicini», per esempio, le parti 1, −1 e 1 danno −1. Una freccia così non esiste, quindi «vicini» non è un kernel. Ogni punto con sé stesso ha somiglianza 1: lassù le frecce sarebbero lunghe 1. Due frecce lunghe 1 con prodotto scalare 1 sono la stessa freccia. Quindi A e B coincidono, e B e C anche. Allora pure A e C, che invece hanno somiglianza 0. Con la campana e con (x · z + 1)² sotto zero non si va mai.</p>
 </Exercise>
 
-La condizione esatta è proprio questa: per qualsiasi gruppo di casi e qualsiasi miscuglio, mai sotto zero. Se vale, le frecce esistono da qualche parte, anche quando nessuno sa scriverle. Se non vale, il costo della SVM può avere falsi fondi, e la garanzia della lezione scorsa cade.
+La condizione esatta è questa: scambiando i due casi la somiglianza non cambia, e per qualsiasi gruppo di casi e qualsiasi miscuglio non si va mai sotto zero. Se vale, le frecce esistono da qualche parte, anche quando nessuno sa scriverle. Se non vale, la ricerca delle forze può fermarsi in un punto che non è il migliore: la garanzia della lezione scorsa non c’è più.
 
 ## Una somma di campane
 
@@ -219,16 +219,16 @@ Tratteggiate: le campane, in su per le piante cresciute e in giù per le secche.
 </Demo>
 
 <Exercise id="clean" kind="goal" demo="somma" goal="zero">
-Trova il γ più piccolo con cui nessuna pianta è sbagliata.
+Fra i valori del cursore, trova il γ più piccolo con cui nessuna pianta è sbagliata.
 
-  <p slot="explain">È 10. Per dare ragione alla pianta dei bruchi il confine le scava una buca: a 4,2 litri risponde «secca», a 4 e a 4,5 «cresciuta». Con γ = 100 le campane sono così strette che risponde «secca» anche a 2,75 litri, benché le piante a 2,5 e a 3 siano cresciute. Fra 0,03 e 3, invece, c’è uno sbaglio solo e un tratto unico.</p>
+  <p slot="explain">È 10. Per dare ragione alla pianta dei bruchi il confine le scava una buca: a 4,2 litri risponde «secca», a 4 e a 4,5 «cresciuta». Con γ = 100 le campane sono così strette che fra una pianta e l’altra resta solo b, qui poco sotto zero: a 2,75 litri risponde «secca», benché le piante a 2,5 e a 3 siano cresciute. Fra 0,03 e 3, invece, c’è uno sbaglio solo e un tratto unico.</p>
 </Exercise>
 
 ## Due manopole
 
 Ora dati veri: cento pinguini tirati a sorte. Da massa e lunghezza del becco vogliamo il sesso. Con una riga dritta va male: con C = 1 sbaglia 99 dei 233 pinguini rimasti fuori.
 
-Il motivo sono le specie, tre e di taglie diverse. Una riga sola per tutti i 333 pinguini ne sbaglia 132, di quelli messi da parte a turno. Una riga per ogni specie, imparata a parte, ne sbaglia 35 in tutto.
+Il motivo sono le specie, tre e di taglie diverse. Una riga sola, provata a turno su tutti i 333 pinguini, ne sbaglia 132. Una riga per ogni specie, imparata a parte, ne sbaglia 35 in tutto.
 
 Proviamo con la campana, senza dirle la specie. Le manopole sono due: γ e C. Con ogni coppia si fa la stessa <Concept id="validazione-incrociata">validazione incrociata</Concept> in cinque parti della SVM dritta.
 
@@ -239,7 +239,7 @@ Cerchi pieni: maschi. Vuoti: femmine. Retino: dove risponde «maschio». Sotto, 
 <Exercise id="chosen" kind="goal" demo="manopole" goal="chosen">
 Trova la coppia con meno sbagli sui pinguini messi da parte.
 
-  <p slot="explain">È γ = 0,3 con C = 100: 14 sbagli su 100. Sui 233 pinguini nuovi ne fa 50. Con γ = 100 e C = 10 gli sbagli sui visti sono 0, ma sui nuovi 74: ha imparato a memoria, cioè <Concept id="overfitting">overfitting</Concept>. Con γ = 0,01 e C = 1 sono 39 sui visti e 97 sui nuovi: il confine è quasi dritto. Le due manopole vanno scelte insieme: con C = 0,1 il γ migliore è 3, con C = 100 è 0,3.</p>
+  <p slot="explain">È γ = 0,3 con C = 100: 14 sbagli su 100. Sui 233 pinguini nuovi ne fa 50. Con γ = 100 e C = 10 gli sbagli sui visti sono 0, ma sui nuovi 74: ha imparato a memoria, cioè <Concept id="overfitting">overfitting</Concept>. Lontano dai casi visti resta solo b, qui sopra zero: per questo il retino riempie il piano. Con γ = 0,01 e C = 1 sono 39 sui visti e 97 sui nuovi: il confine è quasi dritto. Le due manopole vanno scelte insieme: con C = 0,1 il γ migliore è 3, con C = 100 è 0,3.</p>
 </Exercise>
 
 Una sola estrazione non basta. Ne abbiamo fatte 1000. Ogni volta i metodi dritti scelgono da capo fra 13 prezzi, la campana fra 36 coppie. Con massa e lunghezza del becco la campana batte la SVM dritta tutte le volte. La <Concept id="mediana">mediana</Concept> è 42 sbagli su 233, contro 92. Quella della logistica è 88.
@@ -255,7 +255,7 @@ Adesso cambiamo una misura: la profondità del becco al posto della lunghezza.
 <Exercise
   id="winner" kind="choice"
   options={[
-    { id: "always", text: "Conviene partire sempre dalla campana: al peggio fa uguale", why: "Al peggio fa un po’ peggio: qui 26,5 sbagli in media contro 25,3. E ha una manopola in più da scegliere." },
+    { id: "always", text: "Conviene partire sempre dalla campana: al peggio fa uguale", why: "Qui in media fa un po’ peggio, 26,5 sbagli contro 25,3, e in qualche estrazione molto peggio. E ha una manopola in più da scegliere." },
     { id: "never", text: "La campana è un metodo peggiore", why: "Con la lunghezza del becco ha battuto la SVM dritta in tutte le 1000 estrazioni." },
     { id: "depends", text: "Con queste due misure il confine curvo non serve", right: true },
   ]}
@@ -264,8 +264,6 @@ Con la profondità la campana fa meno sbagli della SVM dritta in 286 estrazioni 
 
   <p slot="explain">Sulla stessa estrazione i due metodi distano in media 2,3 sbagli. Da un’estrazione all’altra la campana si sposta di 4,5. Guarda anche la tabella in diagonale: una riga dritta con la colonna giusta, 25, batte una campana con quella sbagliata, 42.</p>
 </Exercise>
-
-Con altre 1000 estrazioni le mediane si spostano al più di uno sbaglio.
 
 ## Il prezzo
 
@@ -287,17 +285,17 @@ Abbiamo misurato i tempi su casi inventati, con dieci misure. La risposta dipend
 | 8.000 | 0,8 | 1,9 | 3.590 |
 | 32.000 | 10,9 | 6,3 | 13.960 |
 
-Sono mediane di cinque estrazioni, con `SVC`, su un computer che faceva anche altro: conta l’ordine di grandezza. Con casi quattro volte tanti, il tempo per imparare cresce di 17 volte, poi di 13. Con 32.000 casi la tabella intera avrebbe più di un miliardo di caselle. `SVC` ne tiene in memoria solo una parte e rifà il resto quando serve.
+Sono mediane di cinque estrazioni, con `SVC`, su un computer che faceva anche altro: conta l’ordine di grandezza. Con casi quattro volte tanti, il tempo per imparare cresce di 17 volte, poi di 13.
 
-Con troppi casi si torna a costruire colonne, ma poche. Il metodo di Nyström tira a sorte alcuni casi e ricava le colonne dalle somiglianze con quelli. Un altro metodo ricava le colonne da onde tirate a sorte. Poi basta un confine dritto, che si impara in fretta.
+Con troppi casi si torna a costruire colonne, ma poche. Il metodo di Nyström tira a sorte alcuni casi e ricava le colonne dalle somiglianze con quelli. Un altro metodo tira a sorte delle direzioni: ogni colonna è un’onda, un coseno che sale e scende, lungo una di loro. Poi basta un confine dritto, che si impara in fretta.
 
-Sugli stessi 32.000 casi, 100 colonne di Nyström e una riga dritta imparano in 0,5 secondi e sbagliano il 2,5% dei casi nuovi. La campana intera sbaglia il 3,5%, 300 onde il 4,5%. Che l’approssimazione faccia meglio non è una regola: le manopole erano fisse, non scelte per ognuno. Senza colonne nuove, il confine dritto ne sbaglia circa la metà.
+Sugli stessi 32.000 casi, 100 colonne di Nyström e una riga dritta imparano in 0,5 secondi e sbagliano il 2,5% dei casi nuovi. La campana intera sbaglia il 3,5%, 300 onde il 4,5%. Che l’approssimazione faccia meglio non è una regola: con C = 0,1 la campana intera scende al 2,0%, Nyström al 2,3%. Senza colonne nuove, il confine dritto ne sbaglia circa la metà.
 
 <Deepen title="Il trucco non è solo della SVM">
 
 Serve un metodo che chieda ai casi solo prodotti scalari. La <Concept id="ridge">ridge</Concept> si può scrivere così.
 
-Nella lezione <LessonTitle id="ridge-e-lasso" />, con il freno a 5,2, i sei giorni di Seul davano il peso 4. Diamo a ogni giorno una forza: quanto la riga gli sbaglia, diviso per il freno. Se sommi forza × temperatura per i sei giorni, torna il peso 4.
+Nella lezione <LessonTitle id="ridge-e-lasso" />, con il freno a 5,2, i sei giorni di Seul davano il peso 4. Diamo a ogni giorno una forza: il valore vero meno quello della riga, diviso per il freno. Il primo giorno: (−12 + 6,4) / 5,2 = −1,08. Se sommi forza × temperatura per i sei giorni, torna il peso 4.
 
 Quindi anche la previsione è una somma di forza × prodotto scalare con il giorno nuovo. Metti un kernel al suo posto e la linea di previsione curva. Si chiama <En>kernel ridge</En>.
 
@@ -312,7 +310,7 @@ C’è una differenza. Nella SVM molti punti hanno forza zero e si possono dimen
   options={[
     { id: "lower", text: "Abbasso γ", right: true },
     { id: "raise", text: "Alzo γ", why: "Le campane diventano ancora più strette: ogni caso visto conterebbe solo per chi gli sta addosso." },
-    { id: "price", text: "Alzo C", why: "C alza il prezzo degli sbagli sui casi visti, e quelli sono già zero." },
+    { id: "price", text: "Alzo C", why: "C alza il prezzo di stare dentro la strada: semmai il confine seguirebbe i casi visti ancora più da vicino." },
   ]}
 >
 Una SVM con la campana non sbaglia nessun caso visto, ma sbaglia il 30% di quelli messi da parte. Qual è la prima prova sensata?
@@ -363,7 +361,6 @@ Hai 500.000 casi con cinque misure. Un gruppo sta dentro l’altro, come il cent
 - γ troppo grande: impara a memoria. Usa la validazione.
 - Misure in unità diverse: quella con i numeri più grandi decide quasi da sola chi è vicino. Usa la scala comune.
 - Decine di migliaia di casi: la tabella cresce con il quadrato. Usa poche colonne approssimate e un confine dritto.
-- Misure sbagliate: il kernel ricombina quello che c’è. Con i pinguini ha reso di più cambiare misura.
 
 </Fragment>
 </Sheet>
@@ -386,7 +383,7 @@ C’è già una funzione che scende con la distanza, come la campana, letta come
 
 <Library name="scikit-learn" url="https://scikit-learn.org/stable/modules/svm.html" kind="today" status="active" version="1.10.0" task="SVC, Nystroem, RBFSampler e KernelRidge, in Python.">
 
-`SVC` usa la campana se non scegli altro. Il suo γ di partenza è 1 / (misure × varianza dei dati). Il kernel `poly`, di suo, non aggiunge l’1: per il nostro servono `gamma=1` e `coef0=1`.
+`SVC` usa la campana se non scegli altro. Il suo γ di partenza è 1 / (misure × varianza dei dati). Il kernel `poly`, di suo, non aggiunge l’1: per il nostro servono `degree=2`, `gamma=1` e `coef0=1`.
 
 </Library>
 

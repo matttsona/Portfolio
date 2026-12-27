@@ -25,7 +25,7 @@ The line is still straight: it is the plants that have moved. From now on we cal
 
 Now forty made-up points, with two measures: x₁ and x₂. Fourteen are at the centre, twenty-six in a ring all around. The best straight line gets 12 of them wrong.
 
-Up there we put x₁² and x₂². A circle around the centre is made of the points where x₁² + x₂² is always the same number. With the squares as columns, that rule draws a straight line.
+Up there we put x₁² and x₂². A circle around the centre is made of the points where x₁² + x₂² is always the same number. If the two columns together make 2.25, when one grows the other drops by as much: the points lie on a straight line going down.
 
 <Demo id="anello" title="The same points, twice" manual>
 Full circles: the centre. Hollow: the ring. The little square is a point of your own: drag it down here, or use the sliders.
@@ -59,7 +59,7 @@ With a hundred measures and degree 5, each case becomes a list of almost a hundr
 
 In the lesson <LessonTitle id="svm" /> the widest street could be found by asking the points for one thing only: the <Concept id="prodotto-scalare">dot products</Concept> between pairs. That holds up there too. So we do not need the columns, only the dot product of each pair.
 
-Take two cases, x = (1, 2) and z = (3, 1), and the six columns of degree 2. Three of them we multiply by √2, about 1.41. The columns carry the same information, on another scale.
+Take two cases, x = (1, 2) and z = (3, 1), and the six columns of degree 2. Three of them we multiply by √2, about 1.41. The columns carry the same information, on another scale. The reason is in the “Go deeper” further down.
 
 <CodePanel demo="due-strade" title="The six columns" source={model} region="columns" />
 
@@ -119,11 +119,11 @@ Each piece is something of x times the same thing of z. The second, for example,
 
 ## A bell
 
-A kernel can be read as a likeness between two cases. So let us start from there: 1 if two cases are equal, less and less as they move apart. It is the <Term id="kernel-a-campana">bell kernel</Term>, which libraries call RBF.
+A kernel can be read as a likeness between two cases. So let us start from there: 1 if two cases are equal, less and less as they move apart. It is the <Term id="kernel-a-campana">bell kernel</Term>, which libraries call RBF. Take the word likeness loosely: (x · z + 1)² is not between 0 and 1, and it also grows when the arrows get longer.
 
 <Formula
   name="Bell kernel"
-  words="The likeness is e to the power of minus gamma times the squared distance. Further apart, less alike."
+  words="The likeness is the number e, raised to minus gamma times the squared distance. Further apart, less alike."
   legend={[
     { symbol: "k", sign: "k(x, z)", text: "the likeness between x and z, from 0 to 1" },
     { symbol: "e", sign: "e", text: "a fixed number, about 2.718" },
@@ -174,7 +174,7 @@ Take a simpler one, “near”: 1 if two points are less than 1 apart, otherwise
 
 If it were, each point would have its own arrow up there. Arrows can be mixed: one part of A, plus one part of B, minus one part of C. The mixture is still an arrow, and the square of its length cannot fall below zero.
 
-To work it out the likenesses are enough. For each pair: part of the first × part of the second × likeness. Then add everything up.
+To work it out the likenesses are enough. For each pair, in both orders and also a point with itself: part of the first × part of the second × likeness. Then add everything up.
 
 <Demo id="condizione" title="Three points and a mixture" manual>
 A, B and C stand at 0, at 0.8 and at 1.6. In each cell: in small type the likeness, in large type the same multiplied by the two parts.
@@ -183,10 +183,10 @@ A, B and C stand at 0, at 0.8 and at 1.6. In each cell: in small type the likene
 <Exercise id="below" kind="goal" demo="condizione" goal="below">
 Look for a mixture with the square of its length below zero.
 
-  <p slot="explain">With “near”, for example, the parts 1, −1 and 1 give −1. An arrow like that does not exist, so “near” is not a kernel. In words: with likeness 1, up there A and B would be the same arrow, and B and C too. Then so would A and C, which instead have likeness 0. With the bell and with (x · z + 1)² it never goes below zero.</p>
+  <p slot="explain">With “near”, for example, the parts 1, −1 and 1 give −1. An arrow like that does not exist, so “near” is not a kernel. Each point has likeness 1 to itself: up there the arrows would have length 1. Two arrows of length 1 with dot product 1 are the same arrow. So A and B coincide, and B and C too. Then so would A and C, which instead have likeness 0. With the bell and with (x · z + 1)² it never goes below zero.</p>
 </Exercise>
 
-The exact condition is just this: for any group of cases and any mixture, never below zero. If it holds, the arrows exist somewhere, even when nobody knows how to write them down. If it does not hold, the cost of the SVM can have false bottoms, and the guarantee of the last lesson falls.
+The exact condition is this: swapping the two cases does not change the likeness, and for any group of cases and any mixture it never goes below zero. If it holds, the arrows exist somewhere, even when nobody knows how to write them down. If it does not hold, the search for the forces can stop at a point that is not the best: the guarantee of the last lesson is gone.
 
 ## A sum of bells
 
@@ -219,16 +219,16 @@ Dashed: the bells, upwards for the plants that grew and downwards for the wither
 </Demo>
 
 <Exercise id="clean" kind="goal" demo="somma" goal="zero">
-Find the smallest γ with which no plant is wrong.
+Among the values of the slider, find the smallest γ with which no plant is wrong.
 
-  <p slot="explain">It is 10. To agree with the plant of the caterpillars the border digs a hole for it: at 4.2 litres it answers “withered”, at 4 and at 4.5 “grew”. With γ = 100 the bells are so narrow that it answers “withered” at 2.75 litres too, even though the plants at 2.5 and at 3 grew. Between 0.03 and 3, instead, there is just one mistake and a single stretch.</p>
+  <p slot="explain">It is 10. To agree with the plant of the caterpillars the border digs a hole for it: at 4.2 litres it answers “withered”, at 4 and at 4.5 “grew”. With γ = 100 the bells are so narrow that between one plant and the next only b is left, here just below zero: at 2.75 litres it answers “withered”, even though the plants at 2.5 and at 3 grew. Between 0.03 and 3, instead, there is just one mistake and a single stretch.</p>
 </Exercise>
 
 ## Two knobs
 
 Now real data: a hundred penguins drawn at random. From the mass and the length of the bill we want the sex. With a straight line it goes badly: with C = 1 it gets 99 of the 233 penguins left out wrong.
 
-The reason is the species, three of them and of different sizes. One line for all 333 penguins gets 132 wrong, among those kept aside in turn. One line for each species, learnt separately, gets 35 wrong in all.
+The reason is the species, three of them and of different sizes. One line, tested in turn on all 333 penguins, gets 132 wrong. One line for each species, learnt separately, gets 35 wrong in all.
 
 Now the bell, without telling it the species. It has two knobs, γ and C. Each pair goes through the same five-part <Concept id="validazione-incrociata">cross-validation</Concept> as the straight SVM.
 
@@ -239,10 +239,10 @@ Full circles: males. Hollow: females. Dots: where it answers “male”. Below, 
 <Exercise id="chosen" kind="goal" demo="manopole" goal="chosen">
 Find the pair with the fewest mistakes on the penguins kept aside.
 
-  <p slot="explain">It is γ = 0.3 with C = 100: 14 mistakes out of 100. On the 233 new penguins it makes 50. With γ = 100 and C = 10 the mistakes on those seen are 0, but on the new ones 74: it has learnt by heart, that is, <Concept id="overfitting">overfitting</Concept>. With γ = 0.01 and C = 1 there are 39 on those seen and 97 on the new ones: the border is almost straight. The two knobs have to be chosen together: with C = 0.1 the best γ is 3, with C = 100 it is 0.3.</p>
+  <p slot="explain">It is γ = 0.3 with C = 100: 14 mistakes out of 100. On the 233 new penguins it makes 50. With γ = 100 and C = 10 the mistakes on those seen are 0, but on the new ones 74: it has learnt by heart, that is, <Concept id="overfitting">overfitting</Concept>. Far from the cases seen only b is left, here above zero: that is why the dots fill the plane. With γ = 0.01 and C = 1 there are 39 on those seen and 97 on the new ones: the border is almost straight. The two knobs have to be chosen together: with C = 0.1 the best γ is 3, with C = 100 it is 0.3.</p>
 </Exercise>
 
-A single draw is not enough. We made 1000. Each time the straight methods choose afresh among 13 prices, the bell among 36 pairs. With mass and length of the bill the bell beats the straight SVM every time. The <Concept id="mediana">median</Concept> is 42 mistakes out of 233, against 92. For the logistic it is 88.
+A single draw is not enough. We made 1000. Each time the straight methods choose afresh among 13 prices, the bell among 36 pairs. With mass and length of the bill the bell beats the straight SVM every time. The <Concept id="mediana">median</Concept> is 42 mistakes out of 233, against 92. For logistic regression it is 88.
 
 Now we change one measure: the depth of the bill instead of its length.
 
@@ -255,7 +255,7 @@ Now we change one measure: the depth of the bill instead of its length.
 <Exercise
   id="winner" kind="choice"
   options={[
-    { id: "always", text: "It pays always to start from the bell: at worst it does equally well", why: "At worst it does a little worse: here 26.5 mistakes on average against 25.3. And it has one more knob to choose." },
+    { id: "always", text: "It always pays to start from the bell: at worst it does equally well", why: "Here it does a little worse on average, 26.5 mistakes against 25.3, and in a few draws much worse. And it has one more knob to choose." },
     { id: "never", text: "The bell is a worse method", why: "With the length of the bill it beat the straight SVM in all the 1000 draws." },
     { id: "depends", text: "With these two measures the curved border is no use", right: true },
   ]}
@@ -264,8 +264,6 @@ With the depth, the bell makes fewer mistakes than the straight SVM in 286 draws
 
   <p slot="explain">On the same draw the two methods are 2.3 mistakes apart on average. From one draw to another the bell moves by 4.5. Look at the table diagonally too: a straight line with the right column, 25, beats a bell with the wrong one, 42.</p>
 </Exercise>
-
-With another 1000 draws the medians move by one mistake at most.
 
 ## The price
 
@@ -287,17 +285,17 @@ We measured the times on made-up cases, with ten measures. The answer depends on
 | 8,000 | 0.8 | 1.9 | 3,590 |
 | 32,000 | 10.9 | 6.3 | 13,960 |
 
-They are medians of five draws, with `SVC`, on a computer that was doing other things too: it is the order of magnitude that counts. With four times as many cases, the time to learn grows 17 times, then 13. With 32,000 cases the whole table would have more than a billion cells. `SVC` keeps only a part of it in memory and works the rest out again when needed.
+They are medians of five draws, with `SVC`, on a computer that was doing other things too: it is the order of magnitude that counts. With four times as many cases, the time to learn grows 17 times, then 13.
 
-With too many cases you go back to columns, but only a few. The Nyström method draws some cases at random and makes the columns from the likenesses to those. Another method makes the columns from waves drawn at random. Then a straight border is enough, and quick to learn.
+With too many cases you go back to columns, but only a few. The Nyström method draws some cases at random and makes the columns from the likenesses to those. Another method draws directions at random: each column is a wave, a cosine that rises and falls, along one of them. Then a straight border is enough, and quick to learn.
 
-On the same 32,000 cases, 100 Nyström columns and a straight line learn in 0.5 seconds and get 2.5% of the new cases wrong. The whole bell gets 3.5% wrong, 300 waves 4.5%. That the approximation does better is not a rule: the knobs were fixed, not chosen for each. Without new columns, the straight border gets about half of them wrong.
+On the same 32,000 cases, 100 Nyström columns and a straight line learn in 0.5 seconds and get 2.5% of the new cases wrong. The whole bell gets 3.5% wrong, 300 waves 4.5%. That the approximation does better is not a rule: with C = 0.1 the whole bell goes down to 2.0%, Nyström to 2.3%. Without new columns, the straight border gets about half of them wrong.
 
 <Deepen title="The trick is not only for the SVM">
 
 It takes a method that asks the cases only for dot products. <Concept id="ridge">Ridge</Concept> can be written that way.
 
-In the lesson <LessonTitle id="ridge-e-lasso" />, with the brake at 5.2, the six days in Seoul gave the weight 4. Give each day a force: how far off the line is for that day, divided by the brake. Add up force × temperature for the six days, and the weight 4 comes back.
+In the lesson <LessonTitle id="ridge-e-lasso" />, with the brake at 5.2, the six days in Seoul gave the weight 4. Give each day a force: the true value minus that of the line, divided by the brake. The first day: (−12 + 6.4) / 5.2 = −1.08. Add up force × temperature for the six days, and the weight 4 comes back.
 
 So the prediction too is a sum of force × dot product with the new day. Put a kernel in its place and the prediction line bends. It is called kernel ridge.
 
@@ -312,7 +310,7 @@ There is one difference. In the SVM many points have zero force and can be forgo
   options={[
     { id: "lower", text: "Lower γ", right: true },
     { id: "raise", text: "Raise γ", why: "The bells become narrower still: each case seen would count only for whoever is right on top of it." },
-    { id: "price", text: "Raise C", why: "C raises the price of the mistakes on the cases seen, and those are already zero." },
+    { id: "price", text: "Raise C", why: "C raises the price of being inside the street: if anything, the border would follow the cases seen even more closely." },
   ]}
 >
 An SVM with the bell gets none of the cases seen wrong, but 30% of those kept aside. Which is the first sensible thing to try?
@@ -363,7 +361,6 @@ You have 500,000 cases with five measures, and one group inside the other, like 
 - γ too large: it learns by heart. Use validation.
 - Measures in different units: the one with the largest numbers decides who is near almost alone. Use the common scale.
 - Tens of thousands of cases: the table grows with the square. Use a few approximate columns and a straight border.
-- The wrong measures: the kernel recombines what is there. With the penguins, changing the measure paid more.
 
 </Fragment>
 </Sheet>
@@ -386,7 +383,7 @@ It already has a function that falls with distance, like the bell, read as a dot
 
 <Library name="scikit-learn" url="https://scikit-learn.org/stable/modules/svm.html" kind="today" status="active" version="1.10.0" task="SVC, Nystroem, RBFSampler and KernelRidge, in Python.">
 
-`SVC` uses the bell unless you choose otherwise. Its starting γ is 1 / (measures × variance of the data). The `poly` kernel, by default, does not add the 1: ours needs `gamma=1` and `coef0=1`.
+`SVC` uses the bell unless you choose otherwise. Its starting γ is 1 / (measures × variance of the data). The `poly` kernel, by default, does not add the 1: ours needs `degree=2`, `gamma=1` and `coef0=1`.
 
 </Library>
 
@@ -428,7 +425,7 @@ for knobs in (
 
 The code does not run in this page. We ran it on 27 December 2026 with scikit-learn 1.10.0, NumPy 2.5.5 and Python 3.13. That is one split: over 200 the median is 12 mistakes for both. The straight border wins 106 times, the bell 71. With these thirty measures there is no need to bend.
 
-A real use comes from genetics. [A work from 2014](https://doi.org/10.1371/journal.pcbi.1003711) looks in DNA for the stretches that regulate genes. Its kernel compares two sequences of letters by counting the short patterns they have in common, even with some different letters in between. Here the cases are not lists of measures.
+A real use comes from genetics. [A paper from 2014](https://doi.org/10.1371/journal.pcbi.1003711) looks in DNA for the stretches that regulate genes. Its kernel compares two sequences of letters by counting the short patterns they have in common, even with some different letters in between. Here the cases are not lists of measures.
 
 The penguins are those of “palmerpenguins”, with a CC0 licence. We left out those whose sex is missing: 333 remain.
 
@@ -440,6 +437,6 @@ The straight <Concept id="svm">SVM</Concept> and the one with a kernel look for 
 
 ### How the method evolves
 
-Functions of this kind were already studied in mathematics: a work by James Mercer dates from 1909. In 1964 Aizerman, Braverman and Rozonoer used them to learn from cases. In 1992 the trick met the widest street. In 2000 and in 2007 came the two ways of saving on the table that we measured.
+Functions of this kind were already studied in mathematics: a paper by James Mercer dates from 1909. In 1964 Aizerman, Braverman and Rozonoer used them to learn from cases. In 1992 the trick met the widest street. In 2000 and in 2007 came the two ways of saving on the table that we measured.
 
 With a kernel you choose the likeness. Neural networks, instead, learn the columns from the data. To compare several methods on the same cases there is the lesson <LessonTitle id="quattro-classificatori" />.

@@ -18,7 +18,7 @@ export default defineDemo({
     en: { a: "x₁", b: "x₂", down: "Down here", up: "Up there", upA: "x₁²", upB: "x₂²", say: "Down here ({a}, {b}), up there ({upA}, {upB}). The two squares together make {sum}: {side}.", inside: "below 2.25, inside", outside: "above 2.25, outside" },
   },
   mount(root, context) {
-    const { store, t, number, signal } = context, pairOf = element("div", "pair"), height = (width: number) => Math.min(innerWidth < 768 ? 1.3 * width : width, tall(context, 260, 120, 320));
+    const { store, t, number, signal } = context, pairOf = element("div", "pair"), height = (width: number) => Math.min(innerWidth < 360 ? 1.6 * width : innerWidth < 768 ? 1.3 * width : width, tall(context, 260, 120, 320));
     const [down, up] = (["down", "up"] as const).map((name) => {
       const figure = element("div"), canvas = drawing();
       figure.append(element("p", "", t(name)), canvas);

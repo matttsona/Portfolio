@@ -9,6 +9,7 @@ import { above, bell, below, columns, score, x, z } from "../../src/contents/lea
 import {
   bellOf, columnsUpTo, cuts, dot, firstColumns, FOLDS, GAMMAS, gapOf, GREW, HUNDRED, learn, lengthSquared, LIKENESS, LIMIT, mistakes, pick, PLANTS, PRICES, rescale, RING, scoreAt, SEX, validate, WATER, wrongPlants,
 } from "../../src/contents/learn/lessons/kernel/samples.ts";
+import { hold } from "../../src/scripts/learn/kit/street.ts";
 import { SIX } from "../../src/contents/learn/lessons/ridge-e-lasso/samples.ts";
 import penguins from "../../src/contents/learn/lessons/svm/data/penguins.json" with { type: "json" };
 // What takes too long for a test: the thousand draws (counts-kernel.ts), and with scikit-learn the 200 splits of the
@@ -96,6 +97,17 @@ test("three likenesses, one of them no kernel", () => {
   near(lengthSquared(LIKENESS.near, [1, -1, 1]), -1);
   const steps = [-2, -1.5, -1, -0.5, 0, 0.5, 1, 1.5, 2];
   for (const a of steps) for (const b of steps) for (const c of steps) for (const way of [LIKENESS.bell, LIKENESS.square]) assert.ok(lengthSquared(way, [a, b, c]) >= -1e-9);
+  // Without the condition the search for the forces stops at -20, with nothing lower close by, and -40 is there.
+  const at = [0.2, 0.4, 0.6, 1, 1.2], y = [-1, -1, 1, -1, 1], table = at.map((a) => at.map((b) => LIKENESS.near(a, b)));
+  const cost = (forces: number[]) => sum(forces.map((f, i) => sum(forces.map((g, j) => (f * g * y[i] * y[j] * table[i][j]) / 2)) - f)), balance = (forces: number[]) => sum(forces.map((f, i) => f * y[i]));
+  const { push } = hold(table, y, 10);
+  assert.deepEqual([push, cost(push), cost([0, 10, 10, 10, 10]), balance([0, 10, 10, 10, 10])], [[10, 0, 10, 0, 0], -20, -40, 0]);
+  // (Close by: every balanced step of up to a tenth, from 0 to C.)
+  const steps5 = [-0.1, -0.05, 0, 0.05, 0.1], moved = steps5.flatMap((a) => steps5.flatMap((b) => steps5.flatMap((c) => steps5.map((d) => [a, b, c, d]))));
+  for (const [a, b, c, d] of moved) {
+    const forces = [push[0] + a, push[1] + b, push[2] + c, push[3] + d, push[4] + a + b - c + d];
+    if (forces.every((f) => f >= 0 && f <= 10)) assert.ok(Math.abs(balance(forces)) < 1e-9 && cost(forces) >= -20 - 1e-9);
+  }
   assert.equal(LIKENESS.near(0, 0.8) + LIKENESS.near(0.8, 1.6) + LIKENESS.near(0, 1.6), 2);
 });
 
@@ -110,6 +122,11 @@ test("thirteen plants: from one sensible stretch to a hole for the caterpillars"
   const [ten, hundred] = [10, 100].map((gamma) => curves[GAMMAS.indexOf(gamma)]);
   assert.deepEqual([4, 4.2, 4.5].map((at) => scoreAt(ten, [at]) > 0), [true, false, true]);
   assert.ok(scoreAt(hundred, [2.75]) < 0 && scoreAt(hundred, [2.5]) > 0 && scoreAt(hundred, [3]) > 0);
+  // Between the plants, far from them all, only b is left: just below zero.
+  near(scoreAt(hundred, [2.75]), hundred.b, 0.005);
+  assert.ok(hundred.b < 0 && hundred.b > -0.1);
+  // Off the notches of the slider the smallest one is lower: the text asks among its values.
+  assert.deepEqual([4.2, 4.3].map((gamma) => mistakes(learn(PLANTS, bellOf(gamma), 10, 1e-8), PLANTS)), [1, 0]);
   // The function in the text is the same sum.
   const force = ten.pull.map(Math.abs), side = ten.pull.map(Math.sign), points = ten.points.map(([at]) => at);
   for (const at of [0, 2.3, 4.2, 7]) near(score(at, points, force, side, ten.b, 10), scoreAt(ten, [at]));
@@ -133,6 +150,10 @@ test("a hundred penguins: the grid that comes worked out, and what the text says
   said(["È γ = 0,3 con C = 100: 14 sbagli su 100. Sui 233 pinguini nuovi ne fa 50", "gli sbagli sui visti sono 0, ma sui nuovi 74", "sono 39 sui visti e 97 sui nuovi", "con C = 0,1 il γ migliore è 3, con C = 100 è 0,3"],
     ["It is γ = 0.3 with C = 100: 14 mistakes out of 100. On the 233 new penguins it makes 50", "the mistakes on those seen are 0, but on the new ones 74", "there are 39 on those seen and 97 on the new ones", "with C = 0.1 the best γ is 3, with C = 100 it is 0.3"]);
   assert.equal(mistakes(learn(seen, dot, 1), rest), 99);
+  // With gamma 100, far from the hundred only b is left: above zero, "male".
+  const narrow = learn(seen, bellOf(100), 10);
+  assert.ok(narrow.b > 0);
+  near(scoreAt(narrow, [-2.7, 2.7]), narrow.b, 1e-6);
 });
 
 test("why the straight line fails: the species", () => {
@@ -142,7 +163,7 @@ test("why the straight line fails: the species", () => {
     return mistakes(learn(seen, dot, 1), rest);
   }));
   const one = aside(all), each = sum([..."ACG"].map((name) => aside(all.filter((i) => penguins.species[i] === name))));
-  said(["sbaglia 99 dei 233", `333 pinguini ne sbaglia ${one},`, `ne sbaglia ${each} in tutto`], ["it gets 99 of the 233", `333 penguins gets ${one} wrong`, `gets ${each} wrong in all`]);
+  said(["sbaglia 99 dei 233", `333 pinguini, ne sbaglia ${one}.`, `ne sbaglia ${each} in tutto`], ["it gets 99 of the 233", `333 penguins, gets ${one} wrong`, `gets ${each} wrong in all`]);
 });
 
 test("a thousand draws, and a thousand others", () => {
@@ -151,8 +172,9 @@ test("a thousand draws, and a thousand others", () => {
   said(["| SVM, confine dritto", "| Regressione logistica", "| SVM, campana"].map((name, i) => name + rows[i]), ["| SVM, straight border", "| Logistic regression", "| SVM, bell"].map((name, i) => name + rows[i]));
   assert.deepEqual([bill.bellWins, second.bill.bellWins], [1000, 1000]);
   const lost = 1000 - depth.bellWins - depth.ties, [straight, , curved] = depth.means;
-  said([`dritta in ${depth.bellWins} estrazioni e di più in ${lost}`, `qui ${it(curved, 1)} sbagli in media contro ${it(straight, 1)}`, `distano in media ${it(depth.apart, 1)} sbagli`, `si sposta di ${it(depth.draw, 1)}`],
-    [`straight SVM in ${depth.bellWins} draws and more in ${lost}`, `here ${en(curved, 1)} mistakes on average against ${en(straight, 1)}`, `are ${en(depth.apart, 1)} mistakes apart`, `moves by ${en(depth.draw, 1)}`]);
+  said([`dritta in ${depth.bellWins} estrazioni e di più in ${lost}`, `Qui in media fa un po' peggio, ${it(curved, 1)} sbagli contro ${it(straight, 1)}, e in qualche estrazione molto peggio`, `distano in media ${it(depth.apart, 1)} sbagli`, `si sposta di ${it(depth.draw, 1)}`],
+    [`straight SVM in ${depth.bellWins} draws and more in ${lost}`, `Here it does a little worse on average, ${en(curved, 1)} mistakes against ${en(straight, 1)}, and in a few draws much worse`, `are ${en(depth.apart, 1)} mistakes apart`, `moves by ${en(depth.draw, 1)}`]);
+  assert.ok(depth.worst >= 20 && depth.fiveMore > 50 && depth.fiveMore < 200);
   for (const what of ["bill", "depth"] as const) middle(first[what]).forEach((value, i) => assert.ok(Math.abs(value - middle(second[what])[i]) <= 1));
   // (Less than half, on average and in the median.)
   assert.ok(bill.bell[1] < bill.straight[1] / 2 && bill.means[2] < bill.means[0] / 2);
@@ -168,6 +190,9 @@ test("the price: the times as they were saved, and the size of the table", () =>
   said([`cresce di ${grown[0]} volte, poi di ${grown[1]}`], [`grows ${grown[0]} times, then ${grown[1]}`]);
   const { bell, nystroem, waves, straight } = of(32000);
   said([`imparano in ${it(nystroem[0], 1)} secondi e sbagliano il ${it(nystroem[2], 1)}%`, `sbaglia il ${it(bell[2], 1)}%, 300 onde il ${it(waves[2], 1)}%`, "32.000 × 32.000 = 1.024.000.000"], [`learn in ${en(nystroem[0], 1)} seconds and get ${en(nystroem[2], 1)}%`, `gets ${en(bell[2], 1)}% wrong, 300 waves ${en(waves[2], 1)}%`, "32,000 × 32,000 = 1,024,000,000"]);
+  const { softer } = times;
+  assert.deepEqual([softer.C, softer.size], [0.1, 32000]);
+  said([`con C = 0,1 la campana intera scende al ${it(softer.bell, 1)}%, Nyström al ${it(softer.nystroem, 1)}%`], [`with C = 0.1 the whole bell goes down to ${en(softer.bell, 1)}%, Nyström to ${en(softer.nystroem, 1)}%`]);
   near(straight[2], 50, 3);
   assert.equal(32_000 ** 2, 1_024_000_000);
   assert.deepEqual([500_000 ** 2, 3000 ** 2 / 1000 ** 2, 36 * FOLDS], [250e9, 9, 180]);
@@ -177,6 +202,8 @@ test("ridge, from the days", () => {
   const force = SIX.x.map((day, i) => (SIX.y[i] - 4 * day) / 5.2);
   near(sum(force.map((f, i) => f * SIX.x[i])), 4);
   assert.ok(force.every((f) => Math.abs(f) > 1e-6));
+  assert.deepEqual([SIX.x[0], SIX.y[0]], [-1.6, -12]);
+  said([`(-12 + 6,4) / 5,2 = ${it(force[0], 2).replace("−", "-")}`], [`(-12 + 6.4) / 5.2 = ${en(force[0], 2)}`]);
 });
 
 test("the program in the text, over 200 splits", () => {

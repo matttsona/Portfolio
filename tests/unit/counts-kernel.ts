@@ -41,6 +41,8 @@ if (!isMainThread) {
       ...Object.fromEntries(key.map((name) => [name, spread(of(name))])) as Record<(typeof key)[number], number[]>, means: key.map((name) => middle(of(name))),
       /** How often the bell makes fewer mistakes than the straight SVM, and as many. */
       bellWins: rows.filter(({ bell, straight }) => bell < straight).length, ties: rows.filter(({ bell, straight }) => bell === straight).length,
+      /** How many more mistakes the bell makes than the straight SVM: at worst, and in how many draws five or more. */
+      worst: Math.max(...rows.map(({ bell, straight }) => bell - straight)), fiveMore: rows.filter(({ bell, straight }) => bell - straight >= 5).length,
       /** Between the two on the same draw, and between two draws of the same one. */
       apart: middle(rows.map(({ bell, straight }) => Math.abs(bell - straight))), draw: middle(rows.slice(1).map(({ bell }, i) => Math.abs(bell - rows[i].bell))),
       gamma: spread(of("gamma")), price: spread(of("price")), hold: spread(of("hold")),

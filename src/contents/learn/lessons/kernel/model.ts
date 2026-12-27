@@ -26,8 +26,8 @@ export function* above(x: number[], z: number[]) {
 
 // #region below
 export function below(x: number[], z: number[]) {
-  const near = x[0] * z[0] + x[1] * z[1] + 1;
-  return near * near;
+  const inner = x[0] * z[0] + x[1] * z[1] + 1;
+  return inner * inner;
 }
 // #endregion
 
