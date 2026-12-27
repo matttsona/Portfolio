@@ -22,10 +22,11 @@ export function createCanvas(): HTMLCanvasElement {
 /** How tall a drawing may be, with `rest` px of other things to be seen with it. */
 export const tall = ({ room }: Pick<DemoContext<object, unknown>, "room">, rest: number, least: number, most: number) => Math.max(least, Math.min(most, Math.floor(room() - rest)));
 
-/** A table with a name for each row: its head, and rows that can change. */
-export function createTable(label: string, head: string[]): { element: HTMLTableElement; update(rows: string[][], now?: (row: number, cell: number) => boolean): void } {
+/** A table with a name for each row: its head, and rows that can change. `words`: its second column is not numbers. */
+export function createTable(label: string, head: string[], words = false): { element: HTMLTableElement; update(rows: string[][], now?: (row: number, cell: number) => boolean): void } {
   const table = element("table", "count-table"), body = table.createTBody();
   table.setAttribute("aria-label", label);
+  table.toggleAttribute("data-words", words);
   table.createTHead().insertRow().append(...head.map((text) => (text ? Object.assign(element("th", "", text), { scope: "col" }) : element("td"))));
   return {
     element: table,

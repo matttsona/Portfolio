@@ -188,6 +188,7 @@ OTHERS = {
     "lightgbm, trusting small cities": ("rent", "lightgbm", {"cat_smooth": 1}),
     "xgboost, city as a number": ("rent", "xgboost", "city"),
     "lightgbm, city as a number": ("rent", "lightgbm", "city"),
+    **{f"{way}, no city": ("rent", way, "none") for way in WAYS},
 }
 
 
@@ -216,6 +217,8 @@ def do(name, kind, way, draw, attempt):
         _, base, change = OTHERS[way]
         if change == "city":
             return run(base, as_numbers(x, y, a, ["city"]), y, a, None, t, [one for one in names if one != "city"])
+        if change == "none":
+            return run(base, x.drop(columns="city"), y, a, None, t, [one for one in names if one != "city"])
         return run(base, x, y, a, None, t, names, **change)
     setting = drawn(draw)[attempt - 1] if attempt else None
     v = v if kind == "tuned" else None

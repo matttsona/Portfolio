@@ -1,5 +1,6 @@
 {
-  "source": "Combined Cycle Power Plant, UCI Machine Learning Repository, 2014, https://doi.org/10.24432/C5002N",
+  "source": "https://doi.org/10.24432/C5002N",
+  "title": "Combined Cycle Power Plant (Pınar Tüfekci, Heysem Kaya), UCI Machine Learning Repository, 2014",
   "licence": "CC BY 4.0",
   "changes": "Without copies of the same row.",
   "sha256": "ccd490981db2a2f079963b3d9f0aea30d9d338900a0285428dfc6385396f4651",

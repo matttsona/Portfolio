@@ -65,7 +65,8 @@ def rent(path):
         "rent": table.price.astype(int),
     })
     about = {
-        "source": "Apartment for Rent Classified, UCI Machine Learning Repository, 2019, https://doi.org/10.24432/C5X623",
+        "source": "https://doi.org/10.24432/C5X623",
+        "title": "Apartment for Rent Classified, UCI Machine Learning Repository, 2019",
         "licence": "CC BY 4.0",
         "changes": "Flats paid by the month, with a known city, up to 5000 dollars, without copies; in random order; square feet turned into square metres; only these columns.",
         "sha256": mark,
@@ -87,7 +88,8 @@ def plant(path):
     print("hours", len(table), "different", len(table.drop_duplicates()))
     table = table.drop_duplicates()
     write(HERE / "plant.json", {
-        "source": "Combined Cycle Power Plant, UCI Machine Learning Repository, 2014, https://doi.org/10.24432/C5002N",
+        "source": "https://doi.org/10.24432/C5002N",
+        "title": "Combined Cycle Power Plant (Pınar Tüfekci, Heysem Kaya), UCI Machine Learning Repository, 2014",
         "licence": "CC BY 4.0",
         "changes": "Without copies of the same row.",
         "sha256": mark,

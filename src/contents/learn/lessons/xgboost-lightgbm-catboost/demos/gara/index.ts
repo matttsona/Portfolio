@@ -27,7 +27,7 @@ export default defineDemo({
     const { store, t, number } = context, canvas = createCanvas();
     const here = () => errorsOf(store.get().table as Table, store.get().mode as Mode), digits = () => (store.get().table === "rent" ? 0 : 2);
     const plot = createPlot(canvas, {
-      x: () => ({ ...RANGE[store.get().table as Table], label: t(store.get().table === "rent" ? "errorrent" : "errorplant") }), y: { min: -4.5, max: 0.5, step: 0 }, height: () => tall(context, 390, 170, 260), padding: { left: 92, right: 12, top: 6, bottom: 42 },
+      x: () => ({ ...RANGE[store.get().table as Table], label: t(store.get().table === "rent" ? "errorrent" : "errorplant") }), y: { min: -4.5, max: 0.5, step: 0 }, height: () => tall(context, 360, 170, 260), padding: { left: 92, right: 12, top: 6, bottom: 42 },
       paint(plot) {
         const errors = here(), { draw } = store.get();
         plot.axes();

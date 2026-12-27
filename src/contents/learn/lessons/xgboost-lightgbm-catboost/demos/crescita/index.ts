@@ -31,14 +31,14 @@ export default defineDemo({
   initial: { growth: "level" },
   text: {
     it: {
-      growth: "Crescita", level: "Per livelli", leaf: "Per foglia", same: "Tutti uguale", m2: "m²", bedrooms: "camere", bathrooms: "bagni", state: "stato", city: "città",
+      growth: "Crescita", level: "Livelli", leaf: "Foglia", same: "Uguale", m2: "m²", bedrooms: "camere", bathrooms: "bagni", state: "stato", city: "città",
       start: "Una foglia sola, con {n} case. Se risponde la media, l’errore è {error} $.", is: "{column} ≥ {from}",
       say: "Domanda {now}: «{question}?», alla foglia con {n} case. Le foglie sono {leaves}, l’errore scende da {before} a {error} $.",
       together: "Domanda {now}: «{question}?», a tutto il livello. Le foglie sono {leaves}, l’errore scende da {before} a {error} $.",
       table: "Le domande, in ordine", number: "Domanda", what: "Che cosa chiede", error: "Errore, $",
     },
     en: {
-      growth: "Growth", level: "By levels", leaf: "By leaf", same: "All the same", m2: "m²", bedrooms: "bedrooms", bathrooms: "bathrooms", state: "state", city: "city",
+      growth: "Growth", level: "Levels", leaf: "Leaf", same: "Same", m2: "m²", bedrooms: "bedrooms", bathrooms: "bathrooms", state: "state", city: "city",
       start: "A single leaf, with {n} flats. If it answers the mean, the error is ${error}.", is: "{column} ≥ {from}",
       say: "Question {now}: “{question}?”, to the leaf with {n} flats. The leaves are {leaves}, the error goes from {before} down to ${error}.",
       together: "Question {now}: “{question}?”, to the whole level. The leaves are {leaves}, the error goes from {before} down to ${error}.",
@@ -67,13 +67,13 @@ export default defineDemo({
             plot.text(String(tree.born.get(node.left!)), at, { dy: 4 });
           } else {
             plot.points([at], { size: 9 });
-            plot.text(big(node.rows.length, locale), at, { dy: 20 });
+            plot.text(String(node.rows.length), at, { dy: 20 });
           }
         }
       },
     }, context);
     const choice = createChoice(context, "growth", { label: t("growth"), options: (["level", "leaf", "same"] as const).map((value) => ({ value, text: t(value) })) });
-    const table = createTable(t("table"), [t("number"), t("what"), t("error")]);
+    const table = createTable(t("table"), [t("number"), t("what"), t("error")], true);
     root.append(box("count-choices", choice.element), canvas);
     context.more.append(table.element);
     return () => {

@@ -29,7 +29,7 @@ export default defineDemo({
   mount(root, context) {
     const { store, stepper, t, number } = context;
     const choice = createChoice(context, "how", { label: t("how"), options: (["all", "before"] as const).map((value) => ({ value, text: t(value) })) });
-    const table = createTable(t("table"), [t("number"), t("city"), t("rent"), t("code")]);
+    const table = createTable(t("table"), [t("number"), t("city"), t("rent"), t("code")], true);
     root.append(box("count-choices", choice.element), table.element);
     return () => {
       const { how } = store.get(), { row: now } = stepper.current, codes = codesOf(how as "all" | "before");

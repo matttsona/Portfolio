@@ -18,13 +18,17 @@ export type Table = (typeof TABLES)[number];
 export const attempts = (table: Table, way: Way, draw: number): Raced[] => Array.from({ length: ATTEMPTS }, (_, attempt) => results[`${table} / tuned / ${way} / ${draw} / ${attempt}`]);
 export const chosen = (all: Raced[]): Raced => all.reduce((best, one) => (one.aside! < best.aside! ? one : best));
 const draws = Array.from({ length: DRAWS }, (_, draw) => draw);
-export const forPage = () => Object.fromEntries(TABLES.map((table) => {
+const ABOUT = {
+  source: "https://doi.org/10.24432/C5X623", licence: "CC BY 4.0",
+  made: "RMSE of five programs on twenty draws of two tables, the rents ($) and the hours of a power plant (MW; https://doi.org/10.24432/C5002N, CC BY 4.0), by tests/unit/race-xgboost-lightgbm-catboost/race.py",
+};
+export const forPage = () => ({ ...ABOUT, ...Object.fromEntries(TABLES.map((table) => {
   const digits = table === "rent" ? 1 : 3, short = (value: number) => Number(value.toFixed(digits)), each = (one: (way: Way) => number[]) => Object.fromEntries(WAYS.map((way) => [way, one(way)]));
   return [table, {
     default: each((way) => draws.map((draw) => short(results[`${table} / default / ${way} / ${draw}`].fresh))),
     tuned: each((way) => draws.map((draw) => short(chosen(attempts(table, way, draw)).fresh))),
   }];
-}));
+})) });
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const text = JSON.stringify(forPage(), null, 1).replace(/\n\s+(?=[\d\]])/g, " ");
   writeFileSync(resolve(import.meta.dirname, "../../../src/contents/learn/lessons/xgboost-lightgbm-catboost/data/race.json"), `${text}\n`);

@@ -118,7 +118,7 @@ Our program grows by levels: it splits all the leaves, then all the new ones. Li
 A tree on 2000 real adverts. In the boxes is the number of the question, under the leaves how many flats they have. “City ≥ 1884” means that the city has become a number: you will soon see how.
 </Demo>
 
-With four questions leaf-wise growth is already at $526, growth by levels at 537. With seven they are level. The third way, “All the same”, belongs to CatBoost and comes later.
+With four questions leaf-wise growth is already at $527, growth by levels at 537. With seven they are level. The third way, “Same”, belongs to CatBoost and comes later.
 
 <Exercise id="deep" kind="number" answer={7} unit="questions">
 A tree with 8 leaves, grown by levels, asks each case at most 3 questions in a row. Grown leaf-wise, how many at most?
@@ -197,3 +197,29 @@ With the cities shuffled and “All”, the error on the flats seen still falls 
 On the whole table, changing only the way of writing the names:
 
 ??CATEGORIES??
+
+Leaving out only the row’s own answer looks like a good remedy, and it is the worst. ??LOO??
+
+### The same question for the whole level
+
+CatBoost asks all the leaves of a level the same question: it is a <Term id="albero-simmetrico">symmetric tree</Term>. It learns less with each tree, because one question has to suit them all. But to answer, a few questions that are always the same are enough, and the computer asks them very fast. ??SAME??
+
+## What they took from each other
+
+The names are not the ideas. Since 2017 the three libraries have copied each other, and today the difference is mostly in what they do if you say nothing. We read it in the manuals of the versions that race further down.
+
+| | XGBoost 3.5 | LightGBM 4.7 | CatBoost 1.2 |
+| --- | --- | --- | --- |
+| Trees, share | 100, 0.3 | 100, 0.1 | 1000, it chooses it |
+| Intervals | 256 | 255 | 254 |
+| Growth | by levels | leaf-wise | symmetric |
+| Price | 1 | 0 | 3 |
+| Missing value | best side | best side | as the smallest |
+| Categories | a yes or no for each value | groups of values | numbers, in order |
+
+XGBoost also has leaf-wise growth, groups of values and the choice of rows by their residuals, ideas that came with LightGBM. CatBoost can grow by levels and leaf-wise. LightGBM has the price, but starts from 0, and its choice of rows by residuals is there but switched off. Almost every idea, in short, can be switched on almost everywhere.
+
+??RACE??
+<Demo id="gara" title="Twenty draws, five programs" manual>
+Each circle is a draw, the line marks the middle one.
+</Demo>

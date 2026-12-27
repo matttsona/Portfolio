@@ -75,10 +75,10 @@ test("a tree grown in three ways", async ({ page }) => {
   for (let i = 0; i < 4; i++) await step(demo, "next").click();
   await expect(say(demo)).toContainText("l’errore scende da 545 a 537 $.");
   await expect(rows).toHaveCount(4);
-  await pick(demo, "Per foglia");
+  await pick(demo, "Foglia");
   for (let i = 0; i < 4; i++) await step(demo, "next").click();
-  await expect(say(demo)).toContainText("l’errore scende da 545 a 526 $.");
-  await pick(demo, "Tutti uguale");
+  await expect(say(demo)).toContainText("l’errore scende da 545 a 527 $.");
+  await pick(demo, "Uguale");
   for (let i = 0; i < 3; i++) await step(demo, "next").click();
   await expect(step(demo, "next")).toHaveAttribute("aria-disabled", "true");
   await expect(say(demo)).toContainText("a tutto il livello. Le foglie sono 8, l’errore scende da 547 a 525 $.");
@@ -108,7 +108,7 @@ test("the leak: the four trials, here in the browser", async ({ page }) => {
   await learned();
   await pick(demo, "Tutte");
   await learned();
-  await expect(cells).toHaveText(LEARNED);
+  await expect(cells).toHaveText(["325", "409", "221", "428", "347", "427", "315", "445"]);
 });
 
 test("the race: the draws one by one, and a draw against the ranking", async ({ page }) => {
@@ -155,7 +155,7 @@ test("on a phone the drawing, the controls and the sentence fit in the screen to
   expect(await tables.evaluateAll((all) => all.map((table) => table.scrollWidth - table.clientWidth))).toEqual([0, 0, 0, 0, 0]);
   // With their longest sentences.
   const grown = await ready(page, "crescita");
-  await pick(grown, "Per foglia");
+  await pick(grown, "Foglia");
   for (let i = 0; i < 7; i++) await step(grown, "next").click();
   await fits(grown, "crescita, Per foglia");
   const race = await ready(page, "gara");

@@ -1,5 +1,6 @@
 {
-  "source": "Apartment for Rent Classified, UCI Machine Learning Repository, 2019, https://doi.org/10.24432/C5X623",
+  "source": "https://doi.org/10.24432/C5X623",
+  "title": "Apartment for Rent Classified, UCI Machine Learning Repository, 2019",
   "licence": "CC BY 4.0",
   "changes": "Flats paid by the month, with a known city, up to 5000 dollars, without copies; in random order; square feet turned into square metres; only these columns.",
   "sha256": "522df3a6170cdd83adf6ba1fe5a0c9143fbdb23bc36d671fbd870916727202fd",

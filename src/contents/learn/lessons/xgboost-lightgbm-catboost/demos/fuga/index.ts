@@ -34,13 +34,13 @@ export default defineDemo({
   mount(root, context) {
     const { store, t, locale, signal } = context, canvas = createCanvas();
     const plot = createPlot(canvas, {
-      x: { min: 0, max: LEAK.trees, step: 50, label: t("trees") }, y: { min: 200, max: 700, step: 100, label: t("error") }, height: () => tall(context, 330, 180, 280),
+      x: { min: 0, max: LEAK.trees, step: 50, label: t("trees") }, y: { min: 100, max: 700, step: 100, label: t("error") }, height: () => tall(context, 300, 180, 280),
       paint(plot) {
         const path = learned.get(keyOf(store.get())) ?? [];
         plot.axes();
         for (const [part, dashed] of [["seen", true], ["fresh", false]] as const) {
           plot.line(path.map((now) => ({ x: now.trees, y: now[part] })), { dashed });
-          if (path.length > LEAK.trees) plot.text(t(part), { x: LEAK.trees, y: path.at(-1)![part] }, { align: "right", dy: part === "seen" ? 18 : -10 });
+          if (path.length > LEAK.trees) plot.text(t(part), { x: LEAK.trees, y: path.at(-1)![part] }, { align: "right", dy: -10 });
         }
       },
     }, context);
