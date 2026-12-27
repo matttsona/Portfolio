@@ -43,7 +43,7 @@ Un deposito ha visto 99 consegne e sta al km 20. La centesima cade al km 70. Dov
 
 ## Una manciata alla volta
 
-Ora una città inventata da noi, con un sorteggio dal seme fisso: 20.000 consegne in 20 quartieri, da servire con 20 depositi. Il totale è quello di k-means: per ogni consegna il quadrato della distanza dal deposito più vicino, in km, e poi la somma.
+Ora una città inventata da noi, con un sorteggio dal <Concept id="seme">seme</Concept> fisso: 20.000 consegne in 20 quartieri, da servire con 20 depositi. Il totale è quello di k-means: per ogni consegna il quadrato della distanza dal deposito più vicino, in km, e poi la somma.
 
 Un giro di k-means misura ogni consegna da ogni deposito: 20.000 × 20 = 400.000 distanze. Solo alla fine i depositi si muovono. Il <Term id="k-means-a-mini-batch">k-means a mini-batch</Term> non aspetta.
 
@@ -139,7 +139,7 @@ E-means fa questo da solo, ogni cinque manciate. Di ogni centro tiene due numeri
 I centri quasi inutili vanno a dividere i gruppi più lunghi. Gli autori lo chiamano <En>revival</En>, «rianimazione».
 
 <Exercise id="cost" kind="number" answer={17}>
-Un centro ha tre punti. I quadrati delle distanze da lui sono 4, 1 e 2; quelli dal secondo centro più vicino sono 9, 10 e 5. Di quanto sale il totale, se lo togli?
+Un centro ha tre punti. I quadrati delle distanze da lui sono 4, 1 e 2; quelli dal secondo centro più vicino sono 9, 10 e 5. Di quanto sale il totale, se lo togli e gli altri restano fermi?
 
   <p slot="explain">(9 − 4) + (10 − 1) + (5 − 2) = 5 + 9 + 3 = 17.</p>
 </Exercise>
@@ -156,7 +156,7 @@ Mettiamoli in gara, contando il lavoro. Una «lettura» sono 20.000 consegne con
 In basso il lavoro: ogni tacca vale dieci volte la precedente. In alto, quanto il totale è sopra il più basso trovato in quella città. La prima corsa parte da sola.
 </Demo>
 
-Abbiamo fatto correre 200 città. Ecco di quanto il totale è sopra il più basso, a metà delle 200.
+Abbiamo fatto correre 200 città. Ecco di quanto il totale è sopra il più basso, «a metà»: 100 città stanno sotto quel numero, 100 sopra. È la <Concept id="mediana">mediana</Concept>.
 
 | Letture | K-means | Mini-batch | E-means |
 | --- | --- | --- | --- |
@@ -167,7 +167,7 @@ Abbiamo fatto correre 200 città. Ecco di quanto il totale è sopra il più bass
 
 K-means si ferma da solo: a metà delle città, dopo 32 letture. Gli altri due li abbiamo fermati a 10. E-means è ripartito da capo per ogni riga, perché vuole sapere le letture dall’inizio.
 
-Il mini-batch arriva presto, poi quasi non si muove più. K-means parte tardi e alla fine lo raggiunge: con altre 200 città i due si scambiano di posto. E-means resta davanti sempre.
+Il mini-batch arriva presto, poi quasi non si muove più. K-means parte tardi e alla fine lo raggiunge: con altre 200 città i due si scambiano di posto. E-means resta davanti. Ogni città però fa storia a sé: in otto su dieci k-means finisce fra il 5% e il 40%.
 
 Una parte del distacco però l’abbiamo preparata noi. I quartieri sono quasi tutti staccati, e un deposito nel posto sbagliato costa carissimo. K-means si può anche aiutare. Scikit-learn prova più punti per ogni centro di partenza e tiene il migliore: così il 17% diventa il 6%. Con cinque partenze, tenendo la migliore, il 5%, ma dopo 174 letture.
 
@@ -206,7 +206,7 @@ Qui k-means, se lo lasci finire, arriva in basso. Però gli servono 80 letture. 
 <Exercise id="sun" kind="goal" demo="quadro" goal="sun">
 Cerca una tavolozza in cui il sole resti rosso. Prova k-means con 3 letture, e cambia il sorteggio.
 
-  <p slot="explain">Con il sorteggio 7 il sole resta rosso, eppure il totale è del 19,4% sopra il più basso: una delle tavolozze peggiori. Il sole sono circa 20 punti su 19.840. Un colore speso per loro abbassa il totale meno di un colore in più per il cielo. Il totale non sa che cosa è importante per te.</p>
+  <p slot="explain">Con il sorteggio 7 il sole resta rosso, eppure il totale è del 19,4% sopra il più basso: una delle tavolozze peggiori. Il sole sono circa 20 punti su 19.840. Nella tavolozza con il totale più basso, il colore meno utile toglie circa 160 mila al totale. Un colore in più per il sole ne toglierebbe circa 55 mila. Il totale non sa che cosa è importante per te.</p>
 </Exercise>
 
 <Exercise id="round" kind="number" answer={413623904}>
@@ -230,7 +230,7 @@ Nella città conta spostare i depositi, nel quadro dimenticare. La nostra spiega
 
 C’è anche un ritocco finale: ogni centro va nella media dei punti presi nell’ultima lettura. Da noi cambia poco. Sul quadro, con una lettura sola, era meglio senza.
 
-E gli autori? Le loro prove sono su tabelle molto più grandi, fino a cento milioni di righe con centinaia di colonne, che descrivono immagini e testi. Scrivono che e-means scende sotto k-means fermato a 25 giri con 0,7–1,6 letture. Questo non l’abbiamo provato. L’articolo non è ancora passato dalla revisione di altri ricercatori.
+E gli autori? Le loro prove sono su tabelle molto più grandi, fino a cento milioni di righe e a 1024 colonne, che descrivono immagini e testi. Scrivono che e-means scende sotto k-means fermato a 25 giri con 0,7–1,6 letture. Questo non l’abbiamo provato. L’articolo non è ancora passato dalla revisione di altri ricercatori.
 
 ## Dove inciampano
 
@@ -259,7 +259,7 @@ Il mini-batch qui parte da un campione di 690 consegne su 20.060. Quante ce ne s
   <p slot="explain">690 × 20 / 20.060 = 0,69. Meno di una: in molti campioni il villaggio non c’è, e nessun deposito parte da lì.</p>
 </Exercise>
 
-La prima versione di e-means decideva chi spostare solo da quanti punti aveva un centro. Così toglieva i depositi proprio ai villaggi: con una regola simile, da noi, dopo 3 letture ne restano serviti 10 su 600. L’ha fatto notare un altro ricercatore, Weiss, una settimana dopo. La seconda versione guarda quanto costa togliere il centro, come hai fatto tu.
+La prima versione di e-means decideva chi spostare solo da quanti punti aveva un centro. Così toglieva i depositi proprio ai villaggi: con una regola simile, da noi, dopo 3 letture ne restano serviti 10 su 600. L’ha fatto notare un altro articolo, di Weiss, una settimana dopo. La seconda versione guarda quanto costa togliere il centro, come hai fatto tu.
 
 ## Quale usare
 

@@ -22,7 +22,7 @@ export default defineDemo({
   mount(root, context) {
     const { stepper, store, t } = context;
     const { canvas, plot } = createMap(context, {
-      low: -1, high: 11, height: () => tall(context, 300, 190, 400),
+      low: -1, high: 11, height: () => tall(context, 320, 190, 400),
       paint(plot) {
         const { centres, handful } = stepper.current, points = rowsOf(store.get().order), apart = Math.floor(points.length / SHOWN);
         plot.points(points.filter((_, i) => i % apart === 0).map(on), { size: 1.5, packed: true, quiet: true });

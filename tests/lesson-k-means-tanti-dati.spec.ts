@@ -79,7 +79,8 @@ test("a handful at a time, to the end of one reading", async ({ page }) => {
   for (let i = 0; i < 10; i++) await step(demo, "next").click();
   await expect(say(demo)).toHaveText("Manciata 313: 20.000 consegne lette, 400.000 distanze. Totale 4414.");
   await slide(demo, 1);
-  await expect(say(demo)).toContainText("Totale 20.528.");
+  // (Another draw, seen at the same step.)
+  await expect(say(demo)).toHaveText("Manciata 313: 20.000 consegne lette, 400.000 distanze. Totale 5155.");
   await answer(page, "work", "640", "12800");
   await choice(page, "stay", "altre dieci volte", "resta lì");
 });
@@ -181,8 +182,8 @@ test("both languages, nothing cut at 320 px, and no accessibility faults", async
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     // The tables of the text: whole, the last column too.
     const tables = page.locator(`.body[data-locale="${lang}"] table:not(.sheet *, .demo *)`);
-    await expect(tables).toHaveCount(2);
-    expect(await tables.evaluateAll((all) => all.map((table) => Math.max(0, table.scrollWidth - table.clientWidth, Math.ceil(table.getBoundingClientRect().right) - innerWidth))), lang).toEqual([0, 0]);
+    await expect(tables).toHaveCount(6);
+    expect(await tables.evaluateAll((all) => all.map((table) => Math.max(0, table.scrollWidth - table.clientWidth, Math.ceil(table.getBoundingClientRect().right) - innerWidth))), lang).toEqual([0, 0, 0, 0, 0, 0]);
     await page.evaluate(() => scrollTo(0, 0));
     const { violations } = await new AxeBuilder({ page }).include(`.body[data-locale="${lang}"]`).analyze();
     expect(violations.map(({ id, nodes }) => `${id}: ${nodes[0].html}`), lang).toEqual([]);

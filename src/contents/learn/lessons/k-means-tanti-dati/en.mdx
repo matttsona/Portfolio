@@ -43,7 +43,7 @@ A depot has seen 99 deliveries and stands at km 20. The hundredth falls at km 70
 
 ## A handful at a time
 
-Now a city made up by us, with a draw from a fixed seed: 20,000 deliveries in 20 quarters, to be served by 20 depots. The total is that of k-means: for each delivery the square of the distance from the nearest depot, in km, all added up.
+Now a city made up by us, with a draw from a fixed <Concept id="seme">seed</Concept>: 20,000 deliveries in 20 quarters, to be served by 20 depots. The total is that of k-means: for each delivery the square of the distance from the nearest depot, in km, all added up.
 
 A round of k-means measures every delivery from every depot: 20,000 × 20 = 400,000 distances. Only at the end do the depots move. <Term id="k-means-a-mini-batch">Mini-batch k-means</Term> does not wait.
 
@@ -139,7 +139,7 @@ E-means does this by itself, every five handfuls. For each centre it keeps two n
 The centres that are nearly useless go to split the longest groups. The authors call it revival.
 
 <Exercise id="cost" kind="number" answer={17}>
-A centre has three points. The squares of their distances from it are 4, 1 and 2; those from the second nearest centre are 9, 10 and 5. By how much does the total go up, if you remove it?
+A centre has three points. The squares of their distances from it are 4, 1 and 2; those from the second nearest centre are 9, 10 and 5. By how much does the total go up, if you remove it and the others stand still?
 
   <p slot="explain">(9 − 4) + (10 − 1) + (5 − 2) = 5 + 9 + 3 = 17.</p>
 </Exercise>
@@ -156,7 +156,7 @@ Let us race them, counting the work. One “reading” is 20,000 deliveries comp
 Along the bottom the work: each mark is worth ten times the one before. Upwards, how far the total is above the lowest found in that city. The first run starts by itself.
 </Demo>
 
-We ran 200 cities. Here is how far the total is above the lowest, in the middle of the 200.
+We ran 200 cities. Here is how far the total is above the lowest, “in the middle”: 100 cities are below that number, 100 above. It is the <Concept id="mediana">median</Concept>.
 
 | Readings | K-means | Mini-batch | E-means |
 | --- | --- | --- | --- |
@@ -167,7 +167,7 @@ We ran 200 cities. Here is how far the total is above the lowest, in the middle 
 
 K-means stops by itself: in the middle of the cities, after 32 readings. The other two we stopped at 10. E-means started again from scratch for every row, because it wants to know the readings from the start.
 
-The mini-batch gets there early, then hardly moves any more. K-means leaves late and in the end catches up: with another 200 cities the two swap places. E-means stays ahead every time.
+The mini-batch gets there early, then hardly moves any more. K-means leaves late and in the end catches up: with another 200 cities the two swap places. E-means stays ahead. Every city is a story of its own, though: in eight out of ten k-means ends between 5% and 40%.
 
 Part of the gap, though, we prepared ourselves. The quarters are nearly all apart, and a depot in the wrong place is very expensive. K-means can also be helped. Scikit-learn tries several points for each starting centre and keeps the best: that turns the 17% into 6%. With five starts, keeping the best, 5%, but after 174 readings.
 
@@ -206,7 +206,7 @@ Here k-means, if you let it finish, gets low. But it needs 80 readings. E-means 
 <Exercise id="sun" kind="goal" demo="quadro" goal="sun">
 Look for a palette in which the sun stays red. Try k-means with 3 readings, and change the draw.
 
-  <p slot="explain">With draw 7 the sun stays red, and yet the total is 19.4% above the lowest: one of the worst palettes. The sun is about 20 dots out of 19,840. A colour spent on them lowers the total less than one more colour for the sky. The total does not know what matters to you.</p>
+  <p slot="explain">With draw 7 the sun stays red, and yet the total is 19.4% above the lowest: one of the worst palettes. The sun is about 20 dots out of 19,840. In the palette with the lowest total, the least useful colour takes about 160 thousand off the total. One more colour for the sun would take off about 55 thousand. The total does not know what matters to you.</p>
 </Exercise>
 
 <Exercise id="round" kind="number" answer={413623904}>
@@ -230,7 +230,7 @@ In the city what counts is moving the depots, in the painting forgetting. Our ex
 
 There is also a final touch: each centre goes to the mean of the points it took in the last reading. For us it changes little. On the painting, with a single reading, it was better without.
 
-And the authors? Their tests are on much larger tables, up to a hundred million rows with hundreds of columns, which describe images and texts. They write that e-means goes below k-means stopped at 25 rounds with 0.7–1.6 readings. This we have not tried. The article has not yet been reviewed by other researchers.
+And the authors? Their tests are on much larger tables, up to a hundred million rows and to 1,024 columns, which describe images and texts. They write that e-means goes below k-means stopped at 25 rounds with 0.7–1.6 readings. This we have not tried. The article has not yet been reviewed by other researchers.
 
 ## Where they stumble
 
@@ -259,7 +259,7 @@ Here the mini-batch starts from a sample of 690 deliveries out of 20,060. How ma
   <p slot="explain">690 × 20 / 20,060 = 0.69. Less than one: in many samples the village is not there, and no depot starts from it.</p>
 </Exercise>
 
-The first version of e-means decided which centres to move only from how many points each had. So it took the depots away from the villages themselves: with a similar rule, for us, after 3 readings 10 out of 600 are still served. Another researcher, Weiss, pointed it out a week later. The second version looks at what it costs to remove the centre, as you did.
+The first version of e-means decided which centres to move only from how many points each had. So it took the depots away from the villages themselves: with a similar rule, for us, after 3 readings 10 out of 600 are still served. Another article, by Weiss, pointed it out a week later. The second version looks at what it costs to remove the centre, as you did.
 
 ## Which one to use
 

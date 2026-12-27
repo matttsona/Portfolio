@@ -26,7 +26,8 @@ export function createCanvas(): HTMLCanvasElement {
   canvas.setAttribute("aria-hidden", "true");
   return canvas;
 }
-type Room = Pick<DemoContext<object, unknown>, "room">;
+type Context = Omit<DemoContext<object, unknown>, "store" | "stepper" | "t">;
+type Room = Pick<Context, "room">;
 /** How tall a drawing may be, with `rest` px of other things to be seen with it. */
 export const tall = ({ room }: Room, rest: number, least: number, most: number) => Math.max(least, Math.min(most, Math.floor(room() - rest)));
 
@@ -36,7 +37,7 @@ export const big = (value: number, locale: Locale, digits = 0) =>
 
 export const on = ([x, y]: Point) => ({ x, y });
 /** A map with the same kilometre across and up, whole on the narrowest screen: from `low` to `high` km, and what is left to the sides. */
-export function createMap(context: DemoContext<object, unknown>, { low, high, height, paint }: { low: number; high: number; height(): number; paint(plot: Plot): void }): { canvas: HTMLCanvasElement; plot: Plot } {
+export function createMap(context: Context, { low, high, height, paint }: { low: number; high: number; height(): number; paint(plot: Plot): void }): { canvas: HTMLCanvasElement; plot: Plot } {
   const canvas = createCanvas(), pad = 6;
   const across = () => {
     const more = (((canvas.clientWidth - 2 * pad) / Math.max(1, canvas.clientHeight - 2 * pad)) * (high - low) - (high - low)) / 2;

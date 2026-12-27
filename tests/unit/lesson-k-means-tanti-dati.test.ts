@@ -114,6 +114,12 @@ test("the painting: its data, and the sun", () => {
   assert.deepEqual(tries.flatMap(({ red }, i) => (red ? [i + 1] : [])), [7]);
   assert.ok(tries.filter(({ above }) => above > tries[6].above).length <= 1);
   said([`del ${it(tries[6].above, 1)}% sopra il più basso`], [`${en(tries[6].above, 1)}% above the lowest`]);
+  // A palette as low as the lowest we know, from a draw of e-means: its least useful colour is worth more than one for the sun.
+  const best = upTo(kMeans(pixels, upTo(eMeansFor(pixels, randomStart(pixels, COLOURS, 7), 7, 3))!.centres))!.centres;
+  near(judge(pixels, best).total / LOWEST, 1, 0.001);
+  const least = Math.min(...best.map((_, g) => costOf(g, best, pixels))), forSun = judge(pixels, best).total - judge(pixels, [...best, SUN]).total;
+  assert.deepEqual([Math.round(least / 10_000), Math.round(forSun / 5000)], [16, 11]);
+  said(["circa 160 mila", "circa 55 mila"], ["about 160 thousand", "about 55 thousand"]);
   assert.equal(25_851_494 * COLOURS, 413_623_904);
   assert.equal(5773 * 4478, 25_851_494);
 });
@@ -133,7 +139,7 @@ test("the counts are of this code: some of their draws, again", () => {
 });
 
 test("the race on two hundred cities", () => {
-  const { city: rows, wins } = counts, cell = (name: string, format: typeof it) => cent(mid(rows, name), format);
+  const { wins } = counts, rows: Record<string, number[]>[] = counts.city, cell = (name: string, format: typeof it) => cent(mid(rows, name), format);
   for (const [text, format, late, end] of [[TEXT.it, it, "non è partito", "Alla fine"], [TEXT.en, en, "not started", "At the end"]] as const) {
     const lines = [
       `| ${format(0.1, 1)} | ${late} | ${cell("batch some 0.1", format)} | ${cell("e 0.1", format)} |`,
@@ -147,6 +153,7 @@ test("the race on two hundred cities", () => {
   // K-means at its end and the mini-batch swap places with other cities; e-means is always ahead.
   const [a, b] = [mids(rows, "k-means plus end"), mids(rows, "batch some 10")];
   assert.deepEqual(a.map((value, s) => value < b[s]), [false, true, true]);
+  assert.deepEqual([0, 2].map((q) => Math.round(rows[0]["k-means plus end"][q])), [5, 40]);
   assert.ok(wins.city["batch some 10 < k-means plus end"].every((n) => n > 80 && n < 120));
   for (const passes of [0.1, 1, 3, 10]) assert.ok(mids(rows, `e ${passes}`).every((value, s) => value < rows[s][`batch some ${passes}`][1] && value < a[s]));
   // Handfuls of 64 are among the best sizes tried.
