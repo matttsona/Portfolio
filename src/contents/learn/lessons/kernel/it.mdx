@@ -183,7 +183,7 @@ A, B e C stanno a 0, a 0,8 e a 1,6. In ogni casella: in piccolo la somiglianza, 
 <Exercise id="below" kind="goal" demo="condizione" goal="below">
 Cerca un miscuglio con il quadrato della lunghezza sotto zero.
 
-  <p slot="explain">Con «vicini», per esempio, le parti 1, −1 e 1 danno −1. Una freccia così non esiste, quindi «vicini» non è un kernel. A parole: A è uguale a B, B è uguale a C, eppure A e C non si somigliano per niente. Con la campana e con (x · z + 1)² sotto zero non si va mai.</p>
+  <p slot="explain">Con «vicini», per esempio, le parti 1, −1 e 1 danno −1. Una freccia così non esiste, quindi «vicini» non è un kernel. A parole: con somiglianza 1, lassù A e B sarebbero la stessa freccia, e B e C anche. Allora pure A e C, che invece hanno somiglianza 0. Con la campana e con (x · z + 1)² sotto zero non si va mai.</p>
 </Exercise>
 
 La condizione esatta è proprio questa: per qualsiasi gruppo di casi e qualsiasi miscuglio, mai sotto zero. Se vale, le frecce esistono da qualche parte, anche quando nessuno sa scriverle. Se non vale, il costo della SVM può avere falsi fondi, e la garanzia della lezione scorsa cade.
@@ -203,7 +203,7 @@ Nella SVM ogni punto ha una forza: quanto regge la strada. È zero per chi non l
     { symbol: "b", sign: "b", text: "il numero fisso, come nella SVM dritta" },
   ]}
 >
-  <math display="block"><mi data-symbol="s">s</mi><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msub data-symbol="f"><mi>f</mi><mi>i</mi></msub><msub data-symbol="y"><mi>y</mi><mi>i</mi></msub><mrow data-symbol="k"><mi>k</mi><mo>(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>,</mo><mi>x</mi><mo>)</mo></mrow><mo>+</mo><mi data-symbol="b">b</mi></math>
+  <math display="block" style="font-size: min(1em, 5vw)"><mi data-symbol="s">s</mi><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msub data-symbol="f"><mi>f</mi><mi>i</mi></msub><msub data-symbol="y"><mi>y</mi><mi>i</mi></msub><mrow data-symbol="k"><mi>k</mi><mo>(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>,</mo><mi>x</mi><mo>)</mo></mrow><mo>+</mo><mi data-symbol="b">b</mi></math>
 </Formula>
 
 <CodePanel demo="somma" title="La campana" source={model} region="bell" symbols={{ gamma: "g" }} />
@@ -242,7 +242,7 @@ Trova la coppia con meno sbagli sui pinguini messi da parte.
   <p slot="explain">È γ = 0,3 con C = 100: 14 sbagli su 100. Sui 233 pinguini nuovi ne fa 50. Con γ = 100 e C = 10 gli sbagli sui visti sono 0, ma sui nuovi 74: ha imparato a memoria, cioè <Concept id="overfitting">overfitting</Concept>. Con γ = 0,01 e C = 1 sono 39 sui visti e 97 sui nuovi: il confine è quasi dritto. Le due manopole vanno scelte insieme: con C = 0,1 il γ migliore è 3, con C = 100 è 0,3.</p>
 </Exercise>
 
-Una sola estrazione non basta. Ne abbiamo fatte 1000. Ogni volta i metodi dritti scelgono da capo fra 13 prezzi, la campana fra 36 coppie. Con massa e lunghezza del becco la campana vince tutte le volte: la <Concept id="mediana">mediana</Concept> è 42 sbagli su 233, contro 92 della SVM dritta e 88 della logistica.
+Una sola estrazione non basta. Ne abbiamo fatte 1000. Ogni volta i metodi dritti scelgono da capo fra 13 prezzi, la campana fra 36 coppie. Con massa e lunghezza del becco la campana batte la SVM dritta tutte le volte. La <Concept id="mediana">mediana</Concept> è 42 sbagli su 233, contro 92. Quella della logistica è 88.
 
 Adesso cambiamo una misura: la profondità del becco al posto della lunghezza.
 
@@ -436,10 +436,10 @@ I pinguini sono quelli di «<En>palmerpenguins</En>», con licenza CC0. Abbiamo 
 
 ## Da dove viene, dove porta
 
-La <Concept id="svm">SVM</Concept> dritta e quella con un kernel cercano la stessa strada, in due posti diversi. Con la campana somiglia un po’ al <Concept id="knn">KNN</Concept>: decidono i casi visti più vicini a quello nuovo. Qui però ogni caso ha una forza imparata, e alcuni non ne hanno nessuna.
+La <Concept id="svm">SVM</Concept> dritta e quella con un kernel cercano la stessa strada, in due posti diversi. Con la campana somiglia un po’ al <Concept id="knn">KNN</Concept>: pesano di più i casi visti vicini a quello nuovo. Qui però ogni caso ha una forza imparata, e alcuni non ne hanno nessuna.
 
 ### Come si evolve il metodo
 
-Funzioni di questo tipo si studiavano già in matematica: un lavoro di James Mercer è del 1909. Nel 1964 Aizerman, Braverman e Rozonoer le usarono per imparare dai casi. Nel 1992 il trucco incontrò la strada più larga. Dal 2000 circa si cercano modi per pagare meno la tabella.
+Funzioni di questo tipo si studiavano già in matematica: un lavoro di James Mercer è del 1909. Nel 1964 Aizerman, Braverman e Rozonoer le usarono per imparare dai casi. Nel 1992 il trucco incontrò la strada più larga. Nel 2000 e nel 2007 arrivarono i due modi di risparmiare sulla tabella che abbiamo misurato.
 
 Con un kernel la somiglianza la scegli tu. Le reti neurali, invece, imparano le colonne dai dati. Per confrontare più metodi sugli stessi casi c’è la lezione <LessonTitle id="quattro-classificatori" />.

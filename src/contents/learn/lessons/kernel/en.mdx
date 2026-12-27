@@ -183,7 +183,7 @@ A, B and C stand at 0, at 0.8 and at 1.6. In each cell: in small type the likene
 <Exercise id="below" kind="goal" demo="condizione" goal="below">
 Look for a mixture with the square of its length below zero.
 
-  <p slot="explain">With “near”, for example, the parts 1, −1 and 1 give −1. An arrow like that does not exist, so “near” is not a kernel. In words: A equals B, B equals C, and yet A and C are not alike at all. With the bell and with (x · z + 1)² it never goes below zero.</p>
+  <p slot="explain">With “near”, for example, the parts 1, −1 and 1 give −1. An arrow like that does not exist, so “near” is not a kernel. In words: with likeness 1, up there A and B would be the same arrow, and B and C too. Then so would A and C, which instead have likeness 0. With the bell and with (x · z + 1)² it never goes below zero.</p>
 </Exercise>
 
 The exact condition is just this: for any group of cases and any mixture, never below zero. If it holds, the arrows exist somewhere, even when nobody knows how to write them down. If it does not hold, the cost of the SVM can have false bottoms, and the guarantee of the last lesson falls.
@@ -203,7 +203,7 @@ In the SVM each point has a force: how much it holds the street up. It is zero f
     { symbol: "b", sign: "b", text: "the fixed number, as in the straight SVM" },
   ]}
 >
-  <math display="block"><mi data-symbol="s">s</mi><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msub data-symbol="f"><mi>f</mi><mi>i</mi></msub><msub data-symbol="y"><mi>y</mi><mi>i</mi></msub><mrow data-symbol="k"><mi>k</mi><mo>(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>,</mo><mi>x</mi><mo>)</mo></mrow><mo>+</mo><mi data-symbol="b">b</mi></math>
+  <math display="block" style="font-size: min(1em, 5vw)"><mi data-symbol="s">s</mi><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msub data-symbol="f"><mi>f</mi><mi>i</mi></msub><msub data-symbol="y"><mi>y</mi><mi>i</mi></msub><mrow data-symbol="k"><mi>k</mi><mo>(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>,</mo><mi>x</mi><mo>)</mo></mrow><mo>+</mo><mi data-symbol="b">b</mi></math>
 </Formula>
 
 <CodePanel demo="somma" title="The bell" source={model} region="bell" symbols={{ gamma: "g" }} />
@@ -242,7 +242,7 @@ Find the pair with the fewest mistakes on the penguins kept aside.
   <p slot="explain">It is γ = 0.3 with C = 100: 14 mistakes out of 100. On the 233 new penguins it makes 50. With γ = 100 and C = 10 the mistakes on those seen are 0, but on the new ones 74: it has learnt by heart, that is, <Concept id="overfitting">overfitting</Concept>. With γ = 0.01 and C = 1 there are 39 on those seen and 97 on the new ones: the border is almost straight. The two knobs have to be chosen together: with C = 0.1 the best γ is 3, with C = 100 it is 0.3.</p>
 </Exercise>
 
-A single draw is not enough. We made 1000. Each time the straight methods choose afresh among 13 prices, the bell among 36 pairs. With mass and length of the bill the bell wins every time: the <Concept id="mediana">median</Concept> is 42 mistakes out of 233, against 92 for the straight SVM and 88 for the logistic.
+A single draw is not enough. We made 1000. Each time the straight methods choose afresh among 13 prices, the bell among 36 pairs. With mass and length of the bill the bell beats the straight SVM every time. The <Concept id="mediana">median</Concept> is 42 mistakes out of 233, against 92. For the logistic it is 88.
 
 Now let us change one measure: the depth of the bill instead of its length.
 
@@ -436,10 +436,10 @@ The penguins are those of “palmerpenguins”, with a CC0 licence. We left out 
 
 ## Where it comes from, where it leads
 
-The straight <Concept id="svm">SVM</Concept> and the one with a kernel look for the same street, in two different places. With the bell it is a little like <Concept id="knn">KNN</Concept>: the cases seen nearest to the new one decide. Here, though, each case has a force that was learnt, and some have none.
+The straight <Concept id="svm">SVM</Concept> and the one with a kernel look for the same street, in two different places. With the bell it is a little like <Concept id="knn">KNN</Concept>: the cases seen near the new one weigh more. Here, though, each case has a force that was learnt, and some have none.
 
 ### How the method evolves
 
-Functions of this kind were already studied in mathematics: a work by James Mercer dates from 1909. In 1964 Aizerman, Braverman and Rozonoer used them to learn from cases. In 1992 the trick met the widest street. Since about 2000 people have looked for ways to pay less for the table.
+Functions of this kind were already studied in mathematics: a work by James Mercer dates from 1909. In 1964 Aizerman, Braverman and Rozonoer used them to learn from cases. In 1992 the trick met the widest street. In 2000 and in 2007 came the two ways of saving on the table that we measured.
 
 With a kernel you choose the likeness. Neural networks, instead, learn the columns from the data. To compare several methods on the same cases there is the lesson <LessonTitle id="quattro-classificatori" />.
