@@ -40,7 +40,7 @@ How much is lost? We measured it with our program on two real tables. The first 
 
 It is the <Concept id="rmse">RMSE</Concept> on rows never seen, averaged over 40 draws. Each time 60% of the rows are for learning, 20% for stopping in time, 20% for judging. Everything else is fixed: share 0.1, trees with 32 leaves at most, a patience of 50 trees. Nobody looked for the best settings.
 
-With 255 intervals little is lost: 1 or 2 dollars, and 2% on the plant. With 8 a lot is. In exchange, on the rents the possible cuts go from 22,737 down to 1,204. A tree of our program goes from about 12 thousandths of a second to little more than 2. The libraries stop at about 255 also because the number of the interval then fits in one byte.
+With 255 intervals little is lost: 1 or 2 dollars, and 2% on the plant. With 8 a lot is. In exchange, on the rents the possible cuts go from 22,737 down to 1,204. On our laptop, a tree of our program goes from about 12 thousandths of a second to little more than 2. And up to 256 intervals the number of each fits in one byte: less memory is needed.
 
 The idea belongs to none of the three. The authors of LightGBM, in 2017, cite it from earlier work. Today they all use it.
 

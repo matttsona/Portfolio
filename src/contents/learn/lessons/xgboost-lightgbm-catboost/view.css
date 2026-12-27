@@ -76,8 +76,13 @@
   .demo[data-demo] .stage[data-demo-stage] .demo-choice :is(legend, label) {
     font-size: 0.875rem;
   }
+  /* No room beside: the name goes back above. */
   .demo[data-demo] .stage[data-demo-stage] .count-choices .demo-choice:not(:only-child) {
-    padding-left: 5.25rem;
+    padding-left: 0;
+  }
+  .demo[data-demo] .stage[data-demo-stage] .count-choices .demo-choice:not(:only-child) legend {
+    position: static;
+    margin-bottom: 0.25rem;
   }
   .demo[data-demo] .stage[data-demo-stage] .count-choices .demo-choice label {
     padding-inline: 0.25rem;

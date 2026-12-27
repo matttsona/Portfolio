@@ -40,7 +40,7 @@ Quanto si perde? L’abbiamo misurato con il nostro programma su due tabelle ver
 
 È l’<Concept id="rmse">RMSE</Concept> su righe mai viste, in media su 40 sorteggi. Ogni volta il 60% delle righe serve a imparare, il 20% a fermarsi in tempo, il 20% a giudicare. Tutto il resto è fisso: quota 0,1, alberi con 32 foglie al massimo, pazienza di 50 alberi. Nessuno ha cercato le impostazioni migliori.
 
-Con 255 intervalli si perde poco: 1 o 2 dollari, e il 2% sulla centrale. Con 8 si perde molto. In cambio, negli affitti i tagli possibili scendono da 22.737 a 1204. Un albero del nostro programma passa da circa 12 millesimi di secondo a poco più di 2. Le librerie si fermano a circa 255 anche perché così il numero dell’intervallo sta in un byte.
+Con 255 intervalli si perde poco: 1 o 2 dollari, e il 2% sulla centrale. Con 8 si perde molto. In cambio, negli affitti i tagli possibili scendono da 22.737 a 1204. Sul nostro portatile, un albero del nostro programma passa da circa 12 millesimi di secondo a poco più di 2. E fino a 256 intervalli il numero di ognuno sta in un byte: serve meno memoria.
 
 L’idea non è di nessuna delle tre. Gli autori di LightGBM, nel 2017, la citano da lavori precedenti. Oggi la usano tutte.
 
