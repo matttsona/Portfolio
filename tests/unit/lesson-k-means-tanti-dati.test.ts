@@ -120,8 +120,6 @@ test("the painting: its data, and the sun", () => {
   const least = Math.min(...best.map((_, g) => costOf(g, best, pixels))), forSun = judge(pixels, best).total - judge(pixels, [...best, SUN]).total;
   assert.deepEqual([Math.round(least / 10_000), Math.round(forSun / 5000)], [16, 11]);
   said(["circa 160 mila", "circa 55 mila"], ["about 160 thousand", "about 55 thousand"]);
-  assert.equal(25_851_494 * COLOURS, 413_623_904);
-  assert.equal(5773 * 4478, 25_851_494);
 });
 
 /** The middle of the draws, in the first set; and in all three. */

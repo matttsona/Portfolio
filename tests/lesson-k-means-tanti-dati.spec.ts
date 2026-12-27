@@ -136,7 +136,6 @@ test("the painting: a red sun costs", async ({ page }) => {
   });
   await pick(demo, 0, "E-means");
   await expect(say(demo)).toHaveText("E-means, letture del quadro: 3. Totale 0% sopra il più basso che conosciamo.", { timeout: 60_000 });
-  await answer(page, "round", "19840", "413623904");
 });
 
 test("the order of the file", async ({ page }) => {

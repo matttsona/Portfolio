@@ -1,0 +1,7 @@
+name:
+  it: Kernel
+  en: Kernel
+reminder:
+  it: "Una somiglianza fra due casi che equivale a un prodotto scalare fra due liste di colonne più lunghe, anche infinite. Si calcola senza costruirle."
+  en: "A likeness between two cases that equals a dot product between two longer lists of columns, even endless ones. It is worked out without building them."
+home: kernel

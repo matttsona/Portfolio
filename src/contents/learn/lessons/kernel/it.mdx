@@ -1,0 +1,442 @@
+import model from "./model.ts?raw";
+import "./tables.css";
+
+Un confine dritto non separa un anello dal suo centro. Può riuscirci, se guardiamo gli stessi punti in un altro modo? E quanto ci costa? In questa lezione il confine curva, con un conto che resta breve.
+
+## Prova a mano
+
+Dodici piante, inventate, ricevono ogni settimana quantità d’acqua diverse. Con poca acqua seccano, con troppa anche. Crescono quelle di mezzo.
+
+Se guardi solo l’acqua, un taglio solo non basta: con «cresciuta» da una parte e «secca» dall’altra si sbagliano almeno 3 piante. Allora aggiungiamo una colonna, il quadrato dell’acqua. Ora ogni pianta ha due numeri e sta su un piano, lungo una curva.
+
+<Demo id="a-mano" title="Dodici piante e una colonna in più" manual>
+Cerchi pieni: cresciute. Vuoti: secche. Sotto la riga la risposta è «cresciuta». In basso le stesse piante, con l’acqua sola: il retino è la stessa risposta.
+</Demo>
+
+<Exercise id="apart" kind="goal" demo="a-mano" goal="apart">
+Muovi la riga finché non sbaglia nessuna pianta.
+
+  <p slot="explain">Per esempio con pendenza 7,5 e altezza −10. La riga è dritta, ma taglia la curva due volte: a 1,73 e a 5,77 litri. Sull’acqua sola i tagli diventano due, e in mezzo c’è «cresciuta».</p>
+</Exercise>
+
+La riga è ancora dritta: si sono spostate le piante. D’ora in poi chiamiamo «quaggiù» le misure di partenza e «lassù» le colonne che ne ricaviamo.
+
+## Un anello
+
+Ora quaranta punti inventati, con due misure: x₁ e x₂. Quattordici stanno al centro, ventisei in un anello tutto intorno. La riga dritta migliore ne sbaglia 12.
+
+Lassù mettiamo x₁² e x₂². Un cerchio intorno al centro è fatto dai punti in cui x₁² + x₂² vale sempre lo stesso numero. Se le due colonne insieme fanno 2,25, quando una cresce l’altra cala di altrettanto: i punti stanno su una riga dritta che scende.
+
+<Demo id="anello" title="Gli stessi punti, due volte" manual>
+Cerchi pieni: il centro. Vuoti: l’anello. Il quadratino è un punto tuo: trascinalo quaggiù, o usa i cursori.
+</Demo>
+
+<Exercise id="land" kind="goal" demo="anello" goal="land">
+Porta il quadratino nel punto (4; 1) di lassù.
+
+  <p slot="explain">Serve x₁ uguale a 2 o −2, e x₂ uguale a 1 o −1. Quattro posti di quaggiù finiscono nello stesso posto di lassù, perché il quadrato perde il segno. Per un cerchio va bene. Per un confine che distingue destra e sinistra servono anche x₁ e x₂.</p>
+</Exercise>
+
+Qui sapevamo quali colonne aggiungere. Di solito non si sa, e allora si mettono tutte: le misure, i loro quadrati e i prodotti fra due misure diverse. Si dice «grado 2», perché ogni colonna moltiplica al massimo due misure. Con x₁ e x₂ sono 6: 1, x₁, x₂, x₁², x₂² e x₁x₂. La prima vale 1 per tutti.
+
+<Exercise id="columns" kind="number" answer={10} tolerance={0}>
+Un caso ha tre misure. Quante colonne servono per il grado 2, contando anche quella che vale 1?
+
+  <p slot="explain">Una colonna che vale 1, tre misure, tre quadrati e tre prodotti: x₁x₂, x₁x₃ e x₂x₃. In tutto 1 + 3 + 3 + 3 = 10.</p>
+</Exercise>
+
+Con più misure e un grado più alto il numero esplode.
+
+| Misure | Colonne, grado 2 | Colonne, grado 5 |
+| --- | --- | --- |
+| 2 | 6 | 21 |
+| 10 | 66 | 3.003 |
+| 100 | 5.151 | 96.560.646 |
+
+Con cento misure e il grado 5, ogni caso diventa una lista di quasi cento milioni di numeri. È il prezzo che non vogliamo pagare.
+
+## Il conto fatto quaggiù
+
+Nella lezione <LessonTitle id="svm" /> la strada più larga si poteva trovare chiedendo ai punti una cosa sola: i <Concept id="prodotto-scalare">prodotti scalari</Concept> fra coppie. Vale anche lassù. Quindi non ci servono le colonne: ci basta sapere, per ogni coppia, quanto fa il loro prodotto scalare.
+
+Prendiamo due casi, x = (1; 2) e z = (3; 1), e le sei colonne del grado 2. Tre di loro le moltiplichiamo per √2, circa 1,41. Le colonne portano la stessa informazione, su un’altra scala. Il perché è nell’approfondimento più sotto.
+
+<CodePanel demo="due-strade" title="Le sei colonne" source={model} region="columns" />
+
+`p[0]` è la prima misura del caso, `p[1]` la seconda. Poi viene il prodotto scalare di lassù, una colonna per volta.
+
+<CodePanel
+  demo="due-strade" title="Lassù" source={model} region="above"
+  params={[
+    { name: "x", least: 2, most: 2, min: -5, max: 5, label: "Il caso x", hint: "In x servono due numeri fra −5 e 5, separati da una virgola." },
+    { name: "z", least: 2, most: 2, min: -5, max: 5, label: "Il caso z", hint: "In z servono due numeri fra −5 e 5, separati da una virgola." },
+  ]}
+/>
+
+E questo è il conto di quaggiù, con le sole misure:
+
+<CodePanel demo="due-strade" title="Quaggiù" source={model} region="below" />
+
+<Demo id="due-strade" title="Due conti a confronto">
+Ogni passo moltiplica una colonna di x per la stessa colonna di z, e aggiunge il risultato alla somma.
+</Demo>
+
+Quaggiù: 1 × 3 + 2 × 1 = 5, più 1 fa 6, al quadrato 36. Lassù viene lo stesso, dopo sei prodotti. Non è un’approssimazione: vale per tutti i numeri che provi.
+
+<Formula
+  name="Kernel polinomiale"
+  words="Si fa il prodotto scalare delle misure, si aggiunge 1 e si eleva al grado."
+  legend={[
+    { symbol: "k", sign: "k(x, z)", text: "il prodotto scalare che x e z hanno lassù" },
+    { symbol: "dot", sign: "x · z", text: "il prodotto scalare delle misure, quaggiù" },
+    { symbol: "d", sign: "d", text: "il grado: quante misure si moltiplicano, al massimo, in una colonna" },
+  ]}
+>
+  <math display="block"><mrow data-symbol="k"><mi>k</mi><mo>(</mo><mi>x</mi><mo>,</mo><mi>z</mi><mo>)</mo></mrow><mo>=</mo><msup><mrow><mo>(</mo><mrow data-symbol="dot"><mi>x</mi><mo>·</mo><mi>z</mi></mrow><mo>+</mo><mn>1</mn><mo>)</mo></mrow><mi data-symbol="d">d</mi></msup></math>
+</Formula>
+
+Con cento misure e il grado 5, lassù servono 96.560.646 prodotti per ogni coppia. Quaggiù ne bastano 104: cento per il prodotto scalare e quattro per la quinta potenza.
+
+Una funzione così si chiama <Term id="kernel">kernel</Term>: prende due casi e dà il prodotto scalare che avrebbero lassù. Metterla al posto dei prodotti scalari, in un metodo che non chiede altro, è il <Term id="trucco-del-kernel">trucco del kernel</Term>.
+
+<Exercise id="zero" kind="goal" demo="due-strade" goal="zero">
+Cambia `x` o `z` nel codice finché il prodotto scalare di lassù è 0.
+
+  <p slot="explain">Serve x · z = −1, così x · z + 1 fa 0. Per esempio x = (1; 2) e z = (1; −1). Lassù le due frecce sono ad angolo retto. Quaggiù no: il loro prodotto scalare è −1.</p>
+</Exercise>
+
+<Deepen title="Perché i due conti danno lo stesso numero">
+
+Con due misure, (x · z + 1)² è (x₁z₁ + x₂z₂ + 1)². Moltiplichiamo la parentesi per sé stessa. Escono sei pezzi:
+
+> 1 + 2x₁z₁ + 2x₂z₂ + x₁²z₁² + x₂²z₂² + 2x₁x₂z₁z₂
+
+Ogni pezzo è una cosa di x per la stessa cosa di z. Il secondo, per esempio, è (√2 x₁) × (√2 z₁). Sono le nostre sei colonne, e il √2 viene da qui. Con x = (1; 2) e z = (3; 1):
+
+> 1 + 6 + 4 + 9 + 4 + 12 = 36
+
+</Deepen>
+
+## Una campana
+
+Un kernel si può leggere come una somiglianza fra due casi. Allora proviamo a partire da lì: 1 se due casi sono uguali, sempre meno quando si allontanano. È il <Term id="kernel-a-campana">kernel a campana</Term>, che nelle librerie si chiama RBF. La parola somiglianza va presa larga: (x · z + 1)² non sta fra 0 e 1, e cresce anche quando le frecce si allungano.
+
+<Formula
+  name="Kernel a campana"
+  words="La somiglianza è il numero e, elevato a meno gamma per la distanza al quadrato. Più lontani, meno simili."
+  legend={[
+    { symbol: "k", sign: "k(x, z)", text: "la somiglianza fra x e z, da 0 a 1" },
+    { symbol: "e", sign: "e", text: "un numero fisso, circa 2,718" },
+    { symbol: "g", sign: "γ", text: "gamma: quanto in fretta scende la campana. Lo scegli tu" },
+    { symbol: "far", sign: "‖x − z‖²", text: "la distanza fra i due casi, al quadrato" },
+  ]}
+>
+  <math display="block"><mrow data-symbol="k"><mi>k</mi><mo>(</mo><mi>x</mi><mo>,</mo><mi>z</mi><mo>)</mo></mrow><mo>=</mo><msup><mi data-symbol="e">e</mi><mrow><mo form="prefix">−</mo><mi data-symbol="g">γ</mi><msup data-symbol="far"><mrow><mo stretchy="false">‖</mo><mi>x</mi><mo>−</mo><mi>z</mi><mo stretchy="false">‖</mo></mrow><mn>2</mn></msup></mrow></msup></math>
+</Formula>
+
+Con <Term id="gamma">gamma</Term> uguale a 1, due casi a distanza 1 si somigliano 0,37. A distanza 2 si somigliano 0,02. Con gamma 0,1, a distanza 2 la somiglianza è ancora 0,67.
+
+<Exercise id="width" kind="number" answer={1} tolerance={0.01}>
+Con γ = 1 la somiglianza a distanza 2 è 0,02. Con γ = 4, a quale distanza vale lo stesso?
+
+  <p slot="explain">Conta γ per la distanza al quadrato. Prima era 1 × 2² = 4. Con γ = 4 serve una distanza al quadrato di 1, cioè 1. Un γ quattro volte più grande dà una campana larga la metà.</p>
+</Exercise>
+
+Anche questa somiglianza è un prodotto scalare fra due liste di colonne. Però le liste non finiscono mai. Possiamo costruirne l’inizio e guardare quanto manca.
+
+<Demo id="serie" title="Una campana fatta di colonne" manual>
+Tratteggiata: la somiglianza con il punto 2, per γ = 0,5. Continua: il prodotto scalare fatto con le prime colonne soltanto.
+</Demo>
+
+Con 5 colonne lo scarto più grande è 0,496. Con 13 scende sotto 0,01, e aggiungendone altre si avvicina a zero quanto vuoi. Il kernel dà subito il risultato di tutte: gli bastano una distanza e una potenza di e.
+
+<Deepen title="Da dove vengono le infinite colonne">
+
+Prendiamo una misura sola. Il quadrato (x − z)² è x² + z² − 2xz, quindi la campana si divide in tre fattori:
+
+> e^(−γx²) × e^(−γz²) × e^(2γxz)
+
+I primi due dipendono da un caso solo. Per il terzo c’è una somma che non finisce, valida per ogni numero u:
+
+> e^u = 1 + u + u²/2 + u³/6 + …
+
+Il numero sotto uᵏ è 1 × 2 × … × k, e si scrive k!. Con u = 2γxz, ogni pezzo è una potenza di x per la stessa potenza di z. Quindi la colonna k di un caso x è:
+
+> e^(−γx²) × xᵏ × √((2γ)ᵏ / k!)
+
+Con più misure nascono anche i prodotti fra misure, di tutti i gradi.
+
+</Deepen>
+
+## Non ogni somiglianza va bene
+
+Prendiamone una più semplice, «vicini»: 1 se due punti distano meno di 1, altrimenti 0. È un kernel?
+
+Se lo fosse, ogni punto avrebbe lassù la sua freccia. Le frecce si possono mescolare: una parte di A, più una parte di B, meno una parte di C. Il miscuglio è ancora una freccia, e il quadrato della sua lunghezza non può scendere sotto zero.
+
+Per calcolarlo bastano le somiglianze. Per ogni coppia, nei due ordini e anche di un punto con sé stesso, si fa: parte del primo × parte del secondo × somiglianza. Poi si somma tutto.
+
+<Demo id="condizione" title="Tre punti e un miscuglio" manual>
+A, B e C stanno a 0, a 0,8 e a 1,6. In ogni casella: in piccolo la somiglianza, in grande la stessa moltiplicata per le due parti.
+</Demo>
+
+<Exercise id="below" kind="goal" demo="condizione" goal="below">
+Cerca un miscuglio con il quadrato della lunghezza sotto zero.
+
+  <p slot="explain">Con «vicini», per esempio, le parti 1, −1 e 1 danno −1. Una freccia così non esiste, quindi «vicini» non è un kernel. Ogni punto con sé stesso ha somiglianza 1: lassù le frecce sarebbero lunghe 1. Due frecce lunghe 1 con prodotto scalare 1 sono la stessa freccia. Quindi A e B coincidono, e B e C anche. Allora pure A e C, che invece hanno somiglianza 0. Con la campana e con (x · z + 1)² sotto zero non si va mai.</p>
+</Exercise>
+
+La condizione esatta è questa: scambiando i due casi la somiglianza non cambia, e per qualsiasi gruppo di casi e qualsiasi miscuglio non si va mai sotto zero. Se vale, le frecce esistono da qualche parte, anche quando nessuno sa scriverle. Se non vale, la ricerca delle forze può fermarsi in un punto che non è il migliore: la garanzia della lezione scorsa non c’è più.
+
+## Una somma di campane
+
+Nella SVM ogni punto ha una forza: quanto regge la strada. È zero per chi non la regge. Il punteggio di un caso nuovo si può calcolare senza i pesi, confrontando il caso con chi la regge. Al posto del prodotto scalare mettiamo il kernel.
+
+<Formula
+  name="Punteggio con un kernel"
+  words="Per ogni punto che regge la strada: forza per gruppo per somiglianza con il caso nuovo. Si somma tutto e si aggiunge b."
+  legend={[
+    { symbol: "s", sign: "s", text: "il punteggio del caso nuovo x" },
+    { symbol: "f", sign: "fᵢ", text: "la forza del punto i, da 0 a C" },
+    { symbol: "y", sign: "yᵢ", text: "il gruppo del punto i: 1 o −1" },
+    { symbol: "k", sign: "k(xᵢ, x)", text: "la somiglianza fra il punto i e il caso nuovo" },
+    { symbol: "b", sign: "b", text: "il numero fisso, come nella SVM dritta" },
+  ]}
+>
+  <math display="block" style="font-size: min(1em, 5vw)"><mi data-symbol="s">s</mi><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msub data-symbol="f"><mi>f</mi><mi>i</mi></msub><msub data-symbol="y"><mi>y</mi><mi>i</mi></msub><mrow data-symbol="k"><mi>k</mi><mo>(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>,</mo><mi>x</mi><mo>)</mo></mrow><mo>+</mo><mi data-symbol="b">b</mi></math>
+</Formula>
+
+<CodePanel demo="somma" title="La campana" source={model} region="bell" symbols={{ gamma: "g" }} />
+
+<CodePanel demo="somma" title="Il punteggio" source={model} region="score" symbols={{ force: "f", side: "y", b: "b", bell: "k", sum: "s" }} />
+
+`Math.exp` calcola la potenza di e, e `** 2` è il quadrato. `points` sono i punti che reggono la strada.
+
+Torniamo alle piante, con una in più. La tredicesima ha ricevuto 4,2 litri, l’acqua giusta, ma l’hanno mangiata i bruchi. Il prezzo C è 10.
+
+<Demo id="somma" title="Tredici piante, una somma di campane" manual>
+Tratteggiate: le campane, in su per le piante cresciute e in giù per le secche. Continua: la loro somma più b. Dove supera lo zero la risposta è «cresciuta». Le campane più alte del disegno sono tagliate.
+</Demo>
+
+<Exercise id="clean" kind="goal" demo="somma" goal="zero">
+Fra i valori del cursore, trova il γ più piccolo con cui nessuna pianta è sbagliata.
+
+  <p slot="explain">È 10. Per dare ragione alla pianta dei bruchi il confine le scava una buca: a 4,2 litri risponde «secca», a 4 e a 4,5 «cresciuta». Con γ = 100 le campane sono così strette che fra una pianta e l’altra resta solo b, qui poco sotto zero: a 2,75 litri risponde «secca», benché le piante a 2,5 e a 3 siano cresciute. Fra 0,03 e 3, invece, c’è uno sbaglio solo e un tratto unico.</p>
+</Exercise>
+
+## Due manopole
+
+Ora dati veri: cento pinguini tirati a sorte. Da massa e lunghezza del becco vogliamo il sesso. Con una riga dritta va male: con C = 1 sbaglia 99 dei 233 pinguini rimasti fuori.
+
+Il motivo sono le specie, tre e di taglie diverse. Una riga sola, provata a turno su tutti i 333 pinguini, ne sbaglia 132. Una riga per ogni specie, imparata a parte, ne sbaglia 35 in tutto.
+
+Proviamo con la campana, senza dirle la specie. Le manopole sono due: γ e C. Con ogni coppia si fa la stessa <Concept id="validazione-incrociata">validazione incrociata</Concept> in cinque parti della SVM dritta.
+
+<Demo id="manopole" title="Cento pinguini, due manopole" manual>
+Cerchi pieni: maschi. Vuoti: femmine. Retino: dove risponde «maschio». Sotto, gli sbagli per ogni γ: tratteggiati sui visti, continui su quelli messi da parte.
+</Demo>
+
+<Exercise id="chosen" kind="goal" demo="manopole" goal="chosen">
+Trova la coppia con meno sbagli sui pinguini messi da parte.
+
+  <p slot="explain">È γ = 0,3 con C = 100: 14 sbagli su 100. Sui 233 pinguini nuovi ne fa 50. Con γ = 100 e C = 10 gli sbagli sui visti sono 0, ma sui nuovi 74: ha imparato a memoria, cioè <Concept id="overfitting">overfitting</Concept>. Lontano dai casi visti resta solo b, qui sopra zero: per questo il retino riempie il piano. Con γ = 0,01 e C = 1 sono 39 sui visti e 97 sui nuovi: il confine è quasi dritto. Le due manopole vanno scelte insieme: con C = 0,1 il γ migliore è 3, con C = 100 è 0,3.</p>
+</Exercise>
+
+Una sola estrazione non basta. Ne abbiamo fatte 1000. Ogni volta i metodi dritti scelgono da capo fra 13 prezzi, la campana fra 36 coppie. Con massa e lunghezza del becco la campana batte la SVM dritta tutte le volte. La <Concept id="mediana">mediana</Concept> è 42 sbagli su 233, contro 92. Quella della logistica è 88.
+
+Adesso cambiamo una misura: la profondità del becco al posto della lunghezza.
+
+| Mediana degli sbagli su 233 | Massa e lunghezza | Massa e profondità |
+| --- | --- | --- |
+| SVM, confine dritto | 92 | 25 |
+| <Concept id="regressione-logistica">Regressione logistica</Concept> | 88 | 25 |
+| SVM, campana | 42 | 26 |
+
+<Exercise
+  id="winner" kind="choice"
+  options={[
+    { id: "always", text: "Conviene partire sempre dalla campana: al peggio fa uguale", why: "Qui in media fa un po’ peggio, 26,5 sbagli contro 25,3, e in qualche estrazione molto peggio. E ha una manopola in più da scegliere." },
+    { id: "never", text: "La campana è un metodo peggiore", why: "Con la lunghezza del becco ha battuto la SVM dritta in tutte le 1000 estrazioni." },
+    { id: "depends", text: "Con queste due misure il confine curvo non serve", right: true },
+  ]}
+>
+Con la profondità la campana fa meno sbagli della SVM dritta in 286 estrazioni e di più in 479. Le altre sono pari. Che cosa se ne ricava?
+
+  <p slot="explain">Sulla stessa estrazione i due metodi distano in media 2,3 sbagli. Da un’estrazione all’altra la campana si sposta di 4,5. Guarda anche la tabella in diagonale: una riga dritta con la colonna giusta, 25, batte una campana con quella sbagliata, 42.</p>
+</Exercise>
+
+## Il prezzo
+
+Il trucco evita le colonne, ma chiede la somiglianza di ogni caso con ogni altro. È la <Term id="tabella-delle-somiglianze">tabella delle somiglianze</Term>, con tante righe e tante colonne quanti sono i casi.
+
+<Exercise id="table" kind="number" answer={9} tolerance={0}>
+I casi passano da 1000 a 3000. Quante volte più grande diventa la tabella?
+
+  <p slot="explain">3000 × 3000 fa 9.000.000 di caselle, 1000 × 1000 ne fa 1.000.000. Nove volte tanto.</p>
+</Exercise>
+
+C’è un secondo prezzo, dopo aver imparato. La SVM dritta rispondeva con pochi pesi. Qui nessuno ha scritto i pesi: bisogna tenere i punti che reggono la strada, e confrontare ogni caso nuovo con tutti.
+
+Abbiamo misurato i tempi su casi inventati, con dieci misure. La risposta dipende dalla distanza dal centro, e una su dieci è scritta sbagliata apposta. Le manopole sono fisse, γ = 0,1 e C = 1. Gli sbagli li contiamo sulla risposta giusta.
+
+| Casi visti | Secondi per imparare | Secondi per 10.000 risposte | Casi da tenere |
+| --- | --- | --- | --- |
+| 2.000 | 0,05 | 0,5 | 996 |
+| 8.000 | 0,8 | 1,9 | 3.590 |
+| 32.000 | 10,9 | 6,3 | 13.960 |
+
+Sono mediane di cinque estrazioni, con `SVC`, su un computer che faceva anche altro: conta l’ordine di grandezza. Con casi quattro volte tanti, il tempo per imparare cresce di 17 volte, poi di 13.
+
+Con troppi casi si torna a costruire colonne, ma poche. Il metodo di Nyström tira a sorte alcuni casi e ricava le colonne dalle somiglianze con quelli. Un altro metodo tira a sorte delle direzioni: ogni colonna è un’onda, un coseno che sale e scende, lungo una di loro. Poi basta un confine dritto, che si impara in fretta.
+
+Sugli stessi 32.000 casi, 100 colonne di Nyström e una riga dritta imparano in 0,5 secondi e sbagliano il 2,5% dei casi nuovi. La campana intera sbaglia il 3,5%, 300 onde il 4,5%. Che l’approssimazione faccia meglio non è una regola: con C = 0,1 la campana intera scende al 2,0%, Nyström al 2,3%. Senza colonne nuove, il confine dritto ne sbaglia circa la metà.
+
+<Deepen title="Il trucco non è solo della SVM">
+
+Serve un metodo che chieda ai casi solo prodotti scalari. La <Concept id="ridge">ridge</Concept> si può scrivere così.
+
+Nella lezione <LessonTitle id="ridge-e-lasso" />, con il freno a 5,2, i sei giorni di Seul davano il peso 4. Diamo a ogni giorno una forza: il valore vero meno quello della riga, diviso per il freno. Il primo giorno: (−12 + 6,4) / 5,2 = −1,08. Se sommi forza × temperatura per i sei giorni, torna il peso 4.
+
+Quindi anche la previsione è una somma di forza × prodotto scalare con il giorno nuovo. Metti un kernel al suo posto e la linea di previsione curva. Si chiama <En>kernel ridge</En>.
+
+C’è una differenza. Nella SVM molti punti hanno forza zero e si possono dimenticare. Qui è zero solo per chi sta esattamente sulla linea: di solito si tengono tutti.
+
+</Deepen>
+
+## Esercizi
+
+<Exercise
+  id="memory" kind="choice"
+  options={[
+    { id: "lower", text: "Abbasso γ", right: true },
+    { id: "raise", text: "Alzo γ", why: "Le campane diventano ancora più strette: ogni caso visto conterebbe solo per chi gli sta addosso." },
+    { id: "price", text: "Alzo C", why: "C alza il prezzo di stare dentro la strada: semmai il confine seguirebbe i casi visti ancora più da vicino." },
+  ]}
+>
+Una SVM con la campana non sbaglia nessun caso visto, ma sbaglia il 30% di quelli messi da parte. Qual è la prima prova sensata?
+
+  <p slot="explain">Ha imparato a memoria. Con campane più larghe i casi vicini si mettono d’accordo. Anche abbassare C è una prova sensata: si cercano insieme, con la validazione.</p>
+</Exercise>
+
+<Exercise
+  id="many" kind="choice"
+  options={[
+    { id: "svc", text: "SVC con la campana, su tutti i casi", why: "La tabella avrebbe 250 miliardi di caselle. La guida di scikit-learn avverte già per qualche decina di migliaia di casi." },
+    { id: "line", text: "Una SVM dritta sulle cinque misure", why: "Un gruppo dentro l’altro non si divide con un confine dritto." },
+    { id: "few", text: "Alcune colonne nuove, poi una SVM dritta", right: true },
+  ]}
+>
+Hai 500.000 casi con cinque misure. Un gruppo sta dentro l’altro, come il centro dentro l’anello. Da dove parti?
+
+  <p slot="explain">Con cinque misure il grado 2 ha 21 colonne: si possono costruire davvero. In alternativa ci sono quelle di Nyström. Il trucco serve quando le colonne sono troppe, non quando sono troppi i casi.</p>
+</Exercise>
+
+## Costi e limiti
+
+<Sheet>
+
+| Voce | SVM con un kernel |
+| --- | --- |
+| Ipotesi | Casi simili secondo il kernel hanno di solito la stessa risposta. Con la campana, le misure sono su una <Concept id="scala-comune">scala comune</Concept> |
+| Obiettivo | Quello della SVM, lassù: la strada più larga, con il prezzo C per chi non sta oltre il proprio bordo |
+| Tempo | Per imparare, `SVC` dichiara fra <Concept id="notazione-o">O</Concept>(misure × casi²) e O(misure × casi³). Per rispondere: O(misure × casi tenuti) |
+| Memoria | La tabella intera è O(casi²): 32.000 × 32.000 = 1.024.000.000 numeri. Per rispondere, i casi tenuti: O(misure × casi tenuti) |
+| Garanzie | Con un kernel valido, nessun <Concept id="minimo-locale">minimo locale</Concept>. Nessuna garanzia di pochi sbagli sui casi nuovi |
+| Iperparametri | Il kernel, le sue manopole (γ, oppure il grado) e C. Si scelgono insieme |
+
+<Fragment slot="for">
+
+- Il confine può curvare senza che tu scelga le colonne.
+- Funziona anche con casi che non sono liste di numeri, se si sa scrivere un kernel che li confronta.
+
+</Fragment>
+<Fragment slot="against">
+
+- Molte prove: 36 coppie in cinque parti sono 180 SVM da imparare.
+- Il confine si legge male: non c’è un peso per ogni misura.
+
+</Fragment>
+<Fragment slot="fails">
+
+- γ troppo grande: impara a memoria. Usa la validazione.
+- Misure in unità diverse: quella con i numeri più grandi decide quasi da sola chi è vicino. Usa la scala comune.
+- Decine di migliaia di casi: la tabella cresce con il quadrato. Usa poche colonne approssimate e un confine dritto.
+
+</Fragment>
+</Sheet>
+
+## In pratica
+
+<InPractice checked="2026-12-27">
+
+<Library name="Theoretical foundation of potential functions method in pattern recognition" url="https://www.mathnet.ru/eng/at11677" kind="founding" task="Il conto fatto quaggiù al posto delle colonne. Mark Aizerman, Emmanuil Braverman e Lev Rozonoer, 1964, in russo.">
+
+C’è già una funzione che scende con la distanza, come la campana, letta come prodotto scalare in uno spazio con infinite colonne. Non c’è ancora la strada più larga.
+
+</Library>
+
+<Library name="A training algorithm for optimal margin classifiers" url="https://doi.org/10.1145/130385.130401" kind="founding" task="La strada più larga, anche con confini curvi. Bernhard Boser, Isabelle Guyon e Vladimir Vapnik, 1992." />
+
+<Library name="Using the Nyström Method to Speed Up Kernel Machines" url="https://papers.nips.cc/paper_files/paper/2000/hash/19de10adbaa1b2ee13f77f679fa1483a-Abstract.html" kind="founding" task="La tabella approssimata con pochi casi tirati a sorte. Christopher Williams e Matthias Seeger, 2000." />
+
+<Library name="Random Features for Large-Scale Kernel Machines" url="https://papers.nips.cc/paper_files/paper/2007/hash/013a006f03dbc5392effeb8f18fda755-Abstract.html" kind="founding" task="Poche colonne ricavate da onde a caso. Ali Rahimi e Benjamin Recht, 2007." />
+
+<Library name="scikit-learn" url="https://scikit-learn.org/stable/modules/svm.html" kind="today" status="active" version="1.10.0" task="SVC, Nystroem, RBFSampler e KernelRidge, in Python.">
+
+`SVC` usa la campana se non scegli altro. Il suo γ di partenza è 1 / (misure × varianza dei dati). Il kernel `poly`, di suo, non aggiunge l’1: per il nostro servono `degree=2`, `gamma=1` e `coef0=1`.
+
+</Library>
+
+<Library name="LIBSVM" url="https://www.csie.ntu.edu.tw/~cjlin/libsvm/" kind="today" status="active" version="3.37" task="Il programma da cui viene SVC.">
+
+La [guida degli autori](https://www.csie.ntu.edu.tw/~cjlin/papers/guide/guide.pdf) consiglia di partire dalla campana, con le misure sulla stessa scala, e di cercare C e γ insieme con la validazione. Con moltissime misure può bastare il confine dritto.
+
+</Library>
+
+Prima il nostro 36. Poi i 569 noduli del seno della lezione scorsa, con trenta misure: confine dritto o campana?
+
+```python
+import numpy as np
+from sklearn.datasets import load_breast_cancer
+from sklearn.metrics.pairwise import polynomial_kernel
+from sklearn.model_selection import GridSearchCV, train_test_split
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.svm import SVC
+
+print(polynomial_kernel([[1, 2]], [[3, 1]], degree=2, gamma=1, coef0=1))  # [[36.]]
+
+X, y = load_breast_cancer(return_X_y=True)
+X_seen, X_new, y_seen, y_new = train_test_split(
+    X, y, train_size=200, stratify=y, random_state=0)
+prices = np.logspace(-2, 3, 6)                      # from 0.01 to 1000
+gammas = np.logspace(-4, 0, 5)                      # from 0.0001 to 1
+for knobs in (
+    {"svc__kernel": ["linear"], "svc__C": prices},
+    {"svc__kernel": ["rbf"], "svc__C": prices, "svc__gamma": gammas},
+):
+    model = make_pipeline(StandardScaler(), SVC())  # each part learns its own scale
+    search = GridSearchCV(model, knobs).fit(X_seen, y_seen)
+    wrong = (search.predict(X_new) != y_new).sum()
+    print(knobs["svc__kernel"][0], wrong, "wrong out of", len(y_new))
+# linear 9 wrong out of 369
+# rbf 10 wrong out of 369
+```
+
+Il codice non gira in questa pagina. L’abbiamo eseguito il 27 dicembre 2026 con scikit-learn 1.10.0, NumPy 2.5.5 e Python 3.13. È una divisione sola: su 200 divisioni la mediana è 12 sbagli per tutti e due. Il confine dritto vince 106 volte, la campana 71. Con queste trenta misure curvare non serve.
+
+Un uso reale viene dalla genetica. [Un lavoro del 2014](https://doi.org/10.1371/journal.pcbi.1003711) cerca nel DNA i tratti che regolano i geni. Il suo kernel confronta due sequenze di lettere contando i brevi motivi che hanno in comune, anche con qualche lettera diversa in mezzo. Qui i casi non sono liste di misure.
+
+I pinguini sono quelli di «<En>palmerpenguins</En>», con licenza CC0. Abbiamo tolto quelli di cui manca il sesso: ne restano 333.
+
+</InPractice>
+
+## Da dove viene, dove porta
+
+La <Concept id="svm">SVM</Concept> dritta e quella con un kernel cercano la stessa strada, in due posti diversi. Con la campana somiglia un po’ al <Concept id="knn">KNN</Concept>: pesano di più i casi visti vicini a quello nuovo. Qui però ogni caso ha una forza imparata, e alcuni non ne hanno nessuna.
+
+### Come si evolve il metodo
+
+Funzioni di questo tipo si studiavano già in matematica: un lavoro di James Mercer è del 1909. Nel 1964 Aizerman, Braverman e Rozonoer le usarono per imparare dai casi. Nel 1992 il trucco incontrò la strada più larga. Nel 2000 e nel 2007 arrivarono i due modi di risparmiare sulla tabella che abbiamo misurato.
+
+Con un kernel la somiglianza la scegli tu. Le reti neurali, invece, imparano le colonne dai dati. Per confrontare più metodi sugli stessi casi c’è la lezione <LessonTitle id="quattro-classificatori" />.
