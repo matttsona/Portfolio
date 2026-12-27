@@ -1,0 +1,112 @@
+title:
+  it: "XGBoost, LightGBM e CatBoost: che cosa cambiano"
+  en: "XGBoost, LightGBM and CatBoost: what each one changes"
+short:
+  it: XGBoost e gli altri
+  en: XGBoost and the others
+summary:
+  it: "Le tre librerie del gradient boosting, un’idea alla volta: che cosa risparmia ciascuna, che cosa rischia, e una gara sugli stessi dati."
+  en: "The three libraries of gradient boosting, one idea at a time: what each one saves, what it risks, and a race on the same data."
+status: published
+version: 1
+minutes: 40
+terms:
+  intervalli:
+    name:
+      it: Intervalli
+      en: Intervals
+    definition:
+      it: "I valori di una colonna divisi in gruppi di vicini, di solito circa 255. L’albero taglia solo fra un gruppo e l’altro. In inglese «bins», e il metodo si chiama «histogram»."
+      en: "The values of a column split into groups of neighbours, usually about 255. The tree cuts only between one group and the next. They are also called bins, and the method histogram."
+  crescita-per-foglia:
+    name:
+      it: Crescita per foglia
+      en: Leaf-wise growth
+    definition:
+      it: "Un albero che ogni volta divide solo la foglia che guadagna di più, invece di un livello intero. In inglese «leaf-wise» o «lossguide»."
+      en: "A tree that each time splits only the leaf that gains most, instead of a whole level. Also called lossguide."
+  albero-simmetrico:
+    name:
+      it: Albero simmetrico
+      en: Symmetric tree
+    definition:
+      it: "Un albero in cui tutte le foglie di un livello ricevono la stessa domanda. In inglese anche «oblivious tree»."
+      en: "A tree in which all the leaves of a level get the same question. Also called an oblivious tree."
+  codifica-con-la-risposta:
+    name:
+      it: Codifica con la risposta
+      en: Target encoding
+    definition:
+      it: "Scrivere al posto di una categoria la media delle risposte dei suoi casi. In inglese «target encoding»."
+      en: "Writing, in place of a category, the mean of the answers of its cases."
+  codifica-ordinata:
+    name:
+      it: Codifica ordinata
+      en: Ordered encoding
+    definition:
+      it: "La codifica con la risposta fatta mettendo le righe in ordine casuale e usando, per ognuna, solo quelle prima."
+      en: "Target encoding done by putting the rows in a random order and using, for each one, only those before it."
+needs:
+  - gradient-boosting
+  - ridge-e-lasso
+  - preparare-i-dati
+evolvesFrom: gradient-boosting
+sources:
+  - title: "XGBoost: A Scalable Tree Boosting System (Chen, Guestrin, KDD 2016), the preprint"
+    url: https://arxiv.org/abs/1603.02754
+    kind: paper
+    checked: 2026-12-26
+  - title: "LightGBM: A Highly Efficient Gradient Boosting Decision Tree (Ke and others, NIPS 2017)"
+    url: https://proceedings.neurips.cc/paper_files/paper/2017/file/6449f44a102fde848669bdd9eb6b76fa-Paper.pdf
+    kind: paper
+    checked: 2026-12-26
+  - title: "CatBoost: unbiased boosting with categorical features (Prokhorenkova and others, NeurIPS 2018), the preprint"
+    url: https://arxiv.org/abs/1706.09516
+    kind: paper
+    checked: 2026-12-26
+  - title: "XGBoost 3.5: parameters"
+    url: https://xgboost.readthedocs.io/en/stable/parameter.html
+    kind: docs
+    checked: 2026-12-26
+  - title: "XGBoost 3.3: release notes, categories on by default"
+    url: https://xgboost.readthedocs.io/en/stable/changes/v3.3.0.html
+    kind: docs
+    checked: 2026-12-27
+  - title: "XGBoost 3.5: categorical data"
+    url: https://xgboost.readthedocs.io/en/stable/tutorials/categorical.html
+    kind: docs
+    checked: 2026-12-26
+  - title: "LightGBM 4.7: parameters"
+    url: https://lightgbm.readthedocs.io/en/latest/Parameters.html
+    kind: docs
+    checked: 2026-12-26
+  - title: "LightGBM 4.7: features"
+    url: https://lightgbm.readthedocs.io/en/latest/Features.html
+    kind: docs
+    checked: 2026-12-26
+  - title: "CatBoost 1.2: common parameters"
+    url: https://catboost.ai/docs/en/references/training-parameters/common
+    kind: docs
+    checked: 2026-12-26
+  - title: "CatBoost 1.2: transforming categorical features to numerical features"
+    url: https://catboost.ai/docs/en/concepts/algorithm-main-stages_cat-to-numberic
+    kind: docs
+    checked: 2026-12-26
+  - title: "scikit-learn 1.10: HistGradientBoostingRegressor"
+    url: https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.HistGradientBoostingRegressor.html
+    kind: docs
+    checked: 2026-12-26
+  - title: "Apartment for Rent Classified, CC BY 4.0 (UCI Machine Learning Repository, 2019)"
+    url: https://doi.org/10.24432/C5X623
+    kind: dataset
+    checked: 2026-12-26
+  - title: "Combined Cycle Power Plant, CC BY 4.0 (Tüfekci, Kaya, UCI Machine Learning Repository, 2014)"
+    url: https://doi.org/10.24432/C5002N
+    kind: dataset
+    checked: 2026-12-26
+checked: 2026-12-26
+made:
+  updated: 2026-12-27
+  model: Claude Opus 5.6
+  ran: 2026-12-27
+  with: [XGBoost 3.5.0, LightGBM 4.7.0, CatBoost 1.2.10, NumPy 2.5.5, pandas 3.1.2, Python 3.13]
