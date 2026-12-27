@@ -185,6 +185,7 @@ def ours(name, x, y, a, v, t, names, setting=None):
 OTHERS = {
     "xgboost, names in groups": ("rent", "xgboost", {"max_cat_to_onehot": 4}),
     "lightgbm, fewer rows": (None, "lightgbm", {"data_sample_strategy": "goss"}),
+    "lightgbm, trusting small cities": ("rent", "lightgbm", {"cat_smooth": 1}),
     "xgboost, city as a number": ("rent", "xgboost", "city"),
     "lightgbm, city as a number": ("rent", "lightgbm", "city"),
 }

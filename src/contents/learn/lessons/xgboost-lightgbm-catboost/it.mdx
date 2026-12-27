@@ -1,0 +1,223 @@
+import model from "./model.ts?raw";
+import "./tables.css";
+
+Nella lezione <LessonTitle id="gradient-boosting" /> gli alberi piccoli stanno in fila, e ognuno corregge i precedenti. XGBoost, LightGBM e CatBoost sono tre librerie che fanno questo. Allora che cosa le distingue? Qualche idea ciascuna. Qui le proviamo una alla volta, con un programma nostro. Poi facciamo correre le librerie vere sugli stessi dati.
+
+## Prova a mano
+
+Ecco dodici case in affitto a Dallas, da annunci veri del 2019. Metri quadrati e affitto sono arrotondati, e l’affitto è in centinaia di dollari al mese. La media è 12, e il <Concept id="residuo">residuo</Concept> di una casa è il suo affitto meno 12. Il prossimo albero deve imparare i residui.
+
+Per trovare la domanda migliore si prova ogni taglio fra due case. Di ognuno si guarda il <Concept id="guadagno">guadagno</Concept>: qui, di quanto scende la somma dei quadrati. Con dodici case i tagli sono 11. Con un milione di righe e cento colonne possono diventare decine di milioni, per ogni nodo di ogni albero.
+
+La scorciatoia è unire le case vicine in <Term id="intervalli">intervalli</Term>, e tagliare solo fra un intervallo e l’altro.
+
+<Demo id="a-mano" title="Meno tagli da provare" manual>
+Scegli in quanti intervalli dividere le case. I tratteggi verticali sono i tagli da provare, la linea continua è il migliore.
+</Demo>
+
+<Exercise id="fewest" kind="goal" demo="a-mano" goal="fewest">
+Trova il minor numero di intervalli che dà lo stesso taglio di tutti gli 11.
+
+  <p slot="explain">Sono 6: il taglio a 98 m² è fra due intervalli, e il guadagno resta 153,6. Con 4 il taglio non c’è più, e il migliore si ferma a 113,8. Con 3 va un po’ meglio, 121,5: conta dove cadono i confini, non solo quanti sono.</p>
+</Exercise>
+
+## Contare per intervalli
+
+C’è un secondo risparmio. Per calcolare il guadagno di un taglio non servono le case. Bastano due numeri per intervallo: quante case contiene, e la somma dei loro residui. Si leggono le righe una volta, si riempiono gli intervalli, e poi si lavora solo su quelli.
+
+<CodePanel demo="a-mano" title="Riempire gli intervalli" source={model} region="fill" />
+
+`interval` dice in quale intervallo cade ogni riga: si calcola una volta sola, prima del primo albero. `weight` per ora vale sempre 1.
+
+Quanto si perde? L’abbiamo misurato con il nostro programma su due tabelle vere. La prima ha 9630 annunci di affitto, con dieci colonne: quattro sono nomi, e una è la città, con 1757 valori diversi. La seconda ha 9527 ore di una centrale elettrica, con quattro numeri per ogni ora: si prevede la potenza prodotta.
+
+| Intervalli | Affitti, $ | Centrale, MW |
+| --- | --- | --- |
+| Tutti i tagli | ?? | ?? |
+| 255 | ?? | ?? |
+| 32 | ?? | ?? |
+| 8 | ?? | ?? |
+
+È l’<Concept id="rmse">RMSE</Concept> su righe mai viste, in media su 40 sorteggi. Ogni volta il 60% delle righe serve a imparare, il 20% a fermarsi in tempo, il 20% a giudicare. Tutto il resto è fisso: quota 0,1, alberi con 32 foglie al massimo, pazienza di 50 alberi. Nessuno ha cercato le impostazioni migliori.
+
+Con 255 intervalli si perde poco o niente. Con 8 si perde molto. Per questo le librerie ne usano circa 255: così il numero dell’intervallo sta in un byte.
+
+L’idea non è di nessuna delle tre. Gli autori di LightGBM, nel 2017, la citano da lavori precedenti. Oggi la usano tutte.
+
+<Exercise id="subtract" kind="number" answer={30}>
+Un nodo si è diviso in due figli. In un intervallo il nodo aveva una somma dei residui di 120. Il figlio di sinistra, nello stesso intervallo, ha 90. Quanto ha quello di destra?
+
+  <p slot="explain">120 − 90 = 30. Ogni casa del nodo va a sinistra o a destra, quindi le somme si dividono. Basta leggere le righe del figlio più piccolo: l’altro si ha per sottrazione. LightGBM lo fa sempre.</p>
+</Exercise>
+
+## XGBoost: un prezzo sulle risposte
+
+Nel taglio migliore due case restano da sole. I loro residui sommano 16, quindi la foglia risponde 8. Ma due case sono poche: magari erano due annunci strani. In <LessonTitle id="ridge-e-lasso" /> si metteva un prezzo sui pesi grandi. XGBoost, del 2016, mette lo stesso prezzo sulle risposte delle foglie.
+
+<Demo id="prezzo" title="Chi ha pochi casi viene frenato di più" manual>
+Le due linee sono le risposte delle due foglie. Alza il prezzo e guarda quale si avvicina prima a zero.
+</Demo>
+
+<Formula
+  name="Risposta di una foglia con il prezzo"
+  words="La risposta è la somma dei residui della foglia, divisa per il numero di casi più il prezzo."
+  legend={[
+    { symbol: "answer", sign: "w", text: "la risposta della foglia" },
+    { symbol: "sum", sign: "G", text: "la somma dei residui dei casi che sono nella foglia" },
+    { symbol: "count", sign: "n", text: "quanti casi ci sono nella foglia" },
+    { symbol: "lambda", sign: "λ", text: "si legge «lambda»: il prezzo. A 0 la risposta è la media" },
+  ]}
+>
+  <math display="block"><mi data-symbol="answer">w</mi><mo>=</mo><mfrac><mi data-symbol="sum">G</mi><mrow><mi data-symbol="count">n</mi><mo>+</mo><mi data-symbol="lambda">λ</mi></mrow></mfrac></math>
+</Formula>
+
+È come aggiungere a ogni foglia qualche caso finto con residuo zero. In una foglia con mille casi non si nota.
+
+<Exercise id="half" kind="goal" demo="prezzo" goal="half">
+Trova il prezzo che dimezza la risposta della foglia con dieci case.
+
+  <p slot="explain">È 10, quanto le case della foglia: −16 / 20 = −0,8. Allo stesso prezzo la foglia con due case scende da 8 a 1,33, un sesto.</p>
+</Exercise>
+
+Il prezzo cambia anche i tagli: il guadagno si calcola con le risposte frenate, e un taglio che isola due case vale meno.
+
+<CodePanel demo="prezzo" title="Risposta e punteggio" source={model} region="answer" symbols={{ sum: "sum", count: "count", price: "lambda" }} />
+
+`score` è di quanto una foglia fa scendere l’errore, prezzo compreso. Il guadagno di un taglio è il punteggio dei due figli meno quello del padre.
+
+Serve? Sulle nostre tabelle poco. ??PREZZO?? Le foglie erano già piccole passi alla volta: la quota frena anche lei.
+
+## Quando un valore manca
+
+In 3387 annunci manca il numero di servizi, come palestra o parcheggio. XGBoost non inventa un valore. A ogni taglio prova a mandare tutte le righe senza valore a sinistra, poi tutte a destra, e tiene il lato che guadagna di più.
+
+<Exercise
+  id="side" kind="choice"
+  options={[
+    { id: "left", text: "A sinistra", why: "La loro somma, +10, annullerebbe quasi del tutto il −12 di sinistra: il taglio separerebbe meno." },
+    { id: "right", text: "A destra", right: true },
+    { id: "same", text: "È uguale", why: "Conta la somma dei residui, e la loro è positiva: assomiglia a quella di destra." },
+  ]}
+>
+Prezzo 0. A sinistra 4 case con somma dei residui −12, a destra 4 con somma +12. Altre 2, senza valore, hanno somma +10. Dove le manda?
+
+  <p slot="explain">A destra il punteggio è 144 / 4 + 22² / 6 = 116,7. A sinistra sarebbe 2² / 6 + 144 / 4 = 36,7.</p>
+</Exercise>
+
+??MANCANTI??
+
+## LightGBM: meno lavoro per albero
+
+LightGBM, del 2017, nasce per andare più veloce. Le sue idee sono tre.
+
+### Crescere dalla foglia migliore
+
+Il nostro programma cresce per livelli: divide tutte le foglie, poi tutte le nuove. LightGBM divide ogni volta solo la foglia che guadagna di più. È la <Term id="crescita-per-foglia">crescita per foglia</Term>.
+
+<Demo id="crescita" title="Tre modi di far crescere un albero">
+Un albero su 2000 annunci veri. Nei riquadri c’è il numero della domanda, sotto le foglie quante case hanno. «Città ≥ 1884» vuol dire che la città è diventata un numero: fra poco vedrai come.
+</Demo>
+
+Con quattro domande la crescita per foglia è già a 526 $, quella per livelli a 537. Con sette sono pari. Il terzo modo, «Tutti uguale», è di CatBoost e lo vediamo dopo.
+
+<Exercise id="deep" kind="number" answer={7} unit="domande">
+Un albero con 8 foglie, cresciuto per livelli, fa a ogni caso al massimo 3 domande in fila. Cresciuto per foglia, quante al massimo?
+
+  <p slot="explain">Sette: ogni domanda aggiunge una foglia, e può cadere sempre sull’ultima nata. Per questo l’albero può inseguire pochi casi strani, e la documentazione di LightGBM avverte che con pochi dati può portare a <Concept id="overfitting">overfitting</Concept>.</p>
+</Exercise>
+
+### Leggere meno righe
+
+Una casa con un residuo piccolo è già prevista bene, e insegna poco. LightGBM può tenere tutte quelle con il residuo grande, e delle altre sorteggiarne alcune. Così il sorteggio cambia le proporzioni, quindi le sorteggiate contano di più.
+
+<Exercise id="weight" kind="number" answer={8}>
+Ci sono 1000 case. Si tengono le 200 con il residuo più grande e 100 delle altre 800. Quanto deve contare ognuna delle 100?
+
+  <p slot="explain">800 / 100 = 8: ognuna sta anche per le sette lasciate fuori. È il numero che va in `weight`.</p>
+</Exercise>
+
+### Unire le colonne
+
+Una categoria diventa spesso tante colonne di sì e no, una per valore: è la codifica <Concept id="one-hot">one-hot</Concept>. In ogni riga un solo sì. LightGBM si accorge che queste colonne non sono mai accese insieme, e le legge come una colonna sola con tanti valori. Meno colonne, meno intervalli da riempire, stessi tagli possibili.
+
+### Quanto cambia
+
+Le prime due idee, misurate cambiando solo quella:
+
+| | Affitti, $ | Centrale, MW |
+| --- | --- | --- |
+| Per livelli, tutte le righe | ?? | ?? |
+| Per foglia | ?? | ?? |
+| 30% delle righe, scelte così | ?? | ?? |
+| 30% delle righe, a caso | ?? | ?? |
+
+??LIGHT??
+
+## CatBoost: le categorie
+
+Una città non è un numero. Con 1757 città servirebbero 1757 colonne. L’alternativa è scrivere al posto della città l’affitto medio delle sue case: è la <Term id="codifica-con-la-risposta">codifica con la risposta</Term>. Per le città con poche case si aggiunge alla somma un caso finto con la media di tutti.
+
+Qui però c’è un tranello. Guarda le città con una casa sola.
+
+<Demo id="ordine" title="Una città diventa un numero">
+Sei case, in ordine; l’affitto è in centinaia di dollari e la media di tutte è 14. Le caselle piene sono gli affitti usati e il numero che ne esce. Prova tutti e due i modi.
+</Demo>
+
+Con «Tutte», Brooklyn diventa 22 perché la sua unica casa costa 30, e Topeka 10 perché costa 6. Il numero contiene la risposta. L’albero lo scopre, taglia lì, e crede di aver imparato qualcosa sulle città. È una <Concept id="fuga-di-dati">fuga di dati</Concept>.
+
+CatBoost, del 2017, mette le righe in un ordine a caso, e per ognuna usa solo quelle che vengono prima. È la <Term id="codifica-ordinata">codifica ordinata</Term>. Nessuna riga vede la propria risposta. In cambio le prime righe hanno numeri incerti, e per questo CatBoost usa più ordini diversi.
+
+<CodePanel demo="ordine" title="Solo le righe prima" source={model} region="before" />
+
+<Exercise id="seventh" kind="number" answer={12}>
+Arriva una settima casa, a Dallas, e il suo affitto va previsto. Quale numero prende la città?
+
+  <p slot="explain">Le case di Dallas già viste sono quattro: (11 + 14 + 9 + 12 + 14) / 5 = 12. Per una casa nuova si possono usare tutte: la sua risposta non c’è.</p>
+</Exercise>
+
+Quanto pesa la fuga? Qui il programma impara davvero, nel tuo browser: 1200 case per imparare, 400 mai viste. Con «Rimescolate» i nomi delle città sono redistribuiti a caso fra le case, e non dicono più niente.
+
+<Demo id="fuga" title="La fuga in numeri" manual>
+Il tratteggio è l’errore sulle case viste, la linea continua quello sulle case nuove. Prova le quattro combinazioni: i risultati restano nella tabella.
+</Demo>
+
+<Exercise
+  id="leak" kind="choice"
+  options={[
+    { id: "city", text: "Perché la città conta davvero", why: "I nomi sono rimescolati: la città non dice niente." },
+    { id: "own", text: "Perché il numero di ogni città contiene l’affitto della casa stessa", right: true },
+    { id: "trees", text: "Perché gli alberi sono troppi", why: "Con «Solo prima» gli alberi sono altrettanti, e l’errore sulle case viste scende meno." },
+  ]}
+>
+Con le città rimescolate e «Tutte», l’errore sulle case viste scende lo stesso sotto quello di «Solo prima». Perché?
+
+  <p slot="explain">Una casa sola nella sua città si porta dietro il proprio affitto. Sulle case nuove il trucco non funziona, e lì l’errore è più alto.</p>
+</Exercise>
+
+Sulla tabella intera, cambiando solo il modo di scrivere i nomi:
+
+??TABELLA CATEGORIE??
+
+Togliere solo la propria riga sembra un buon rimedio, ed è il peggiore. ??LOO??
+
+### La stessa domanda per tutto il livello
+
+CatBoost fa a tutte le foglie di un livello la stessa domanda: è un <Term id="albero-simmetrico">albero simmetrico</Term>. Impara meno a ogni albero, perché una domanda deve andare bene per tutte. Però per rispondere bastano poche domande sempre uguali, e il computer le fa molto in fretta. ??SAME??
+
+## Che cosa si sono prese a vicenda
+
+I nomi non sono le idee. Dal 2017 le tre librerie si sono copiate, e oggi la differenza è soprattutto in che cosa fanno se non dici niente. L’abbiamo letto nei manuali delle versioni che corrono qui sotto.
+
+| | XGBoost 3.5 | LightGBM 4.7 | CatBoost 1.2 |
+| --- | --- | --- | --- |
+| Alberi, quota | 100, 0,3 | 100, 0,1 | 1000, la sceglie lei |
+| Intervalli | 256 | 255 | 254 |
+| Crescita | per livelli | per foglia | simmetrica |
+| Prezzo | 1 | 0 | 3 |
+| Valore che manca | lato migliore | lato migliore | come il più piccolo |
+| Categorie | un sì o no per valore | gruppi di valori | numeri, in ordine |
+
+XGBoost ha anche la crescita per foglia, i gruppi di valori e la scelta delle righe dai residui, che sono idee arrivate con LightGBM. CatBoost sa crescere per livelli e per foglia. LightGBM ha il prezzo, ma parte da 0, e la scelta delle righe dai residui c’è ma è spenta. Quasi tutte le idee, insomma, si possono accendere quasi ovunque.
+
+??GARA??
+
