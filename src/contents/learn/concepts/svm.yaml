@@ -1,0 +1,7 @@
+name:
+  it: Macchina a vettori di supporto (SVM)
+  en: Support vector machine (SVM)
+reminder:
+  it: "Un modello che separa due gruppi con il confine che lascia intorno a sé lo spazio libero più largo. Contano solo i casi vicini al confine o dal lato sbagliato."
+  en: "A model that separates two groups with the border that leaves the widest free space around it. Only the cases near the border or on the wrong side count."
+home: svm

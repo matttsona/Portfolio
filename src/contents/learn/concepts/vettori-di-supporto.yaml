@@ -1,0 +1,7 @@
+name:
+  it: Vettori di supporto
+  en: Support vectors
+reminder:
+  it: "I casi che decidono il confine di una SVM: quelli sul bordo, fra i due bordi o dal lato sbagliato. Togliere gli altri non lo sposta."
+  en: "The cases that decide the border of an SVM: those on the edge, between the two edges or on the wrong side. Taking the others away does not move it."
+home: svm
