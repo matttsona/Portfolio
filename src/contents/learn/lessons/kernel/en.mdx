@@ -19,7 +19,7 @@ Move the line until it gets no plant wrong.
   <p slot="explain">For example with slope 7.5 and height −10. The line is straight, but it cuts the curve twice: at 1.73 and at 5.77 litres. On the water alone the cuts become two, and between them is “grew”.</p>
 </Exercise>
 
-The line has stayed straight. What has changed is the place where the plants stand. From now on we call “down here” the measures we start from and “up there” the columns we make out of them.
+The line is still straight: it is the plants that have moved. From now on we call “down here” the measures we start from and “up there” the columns we make out of them.
 
 ## A ring
 
@@ -37,7 +37,7 @@ Take the little square to the point (4, 1) up there.
   <p slot="explain">It takes x₁ equal to 2 or −2, and x₂ equal to 1 or −1. Four places down here end up in the same place up there, because the square loses the sign. For a circle that is fine. For a border that tells right from left, x₁ and x₂ are needed too.</p>
 </Exercise>
 
-Here we knew which columns to add. Usually nobody knows, so you put them all in: the measures, their squares and the products of two different measures. This is “degree 2”: each column multiplies two measures at most. With x₁ and x₂ there are 6: 1, x₁, x₂, x₁², x₂² and x₁x₂. The first is 1 for everybody.
+Here we knew which columns to add. Usually you do not, so you put them all in: the measures, their squares and the products of two different measures. This is “degree 2”: each column multiplies two measures at most. With x₁ and x₂ there are 6: 1, x₁, x₂, x₁², x₂² and x₁x₂. The first is 1 for everybody.
 
 <Exercise id="columns" kind="number" answer={10} tolerance={0}>
 A case has three measures. How many columns does degree 2 need, counting the one that is always 1 too?
@@ -81,7 +81,7 @@ And this is the calculation down here, with the measures alone:
 Each step multiplies a column of x by the same column of z, and adds the result to the sum.
 </Demo>
 
-Down here: 1 × 3 + 2 × 1 = 5, plus 1 makes 6, squared 36. Up there it is the same, after six products. It is not an approximation: it holds for all the numbers you try.
+Down here: 1 × 3 + 2 × 1 = 5, plus 1 makes 6, squared 36. Up there it is the same, after six products. It is not an approximation: it holds for any numbers.
 
 <Formula
   name="Polynomial kernel"
@@ -107,7 +107,7 @@ Change `x` or `z` in the code until the dot product up there is 0.
 
 <Deepen title="Why the two calculations give the same number">
 
-With two measures, (x · z + 1)² is (x₁z₁ + x₂z₂ + 1)². Let us multiply the bracket by itself. Six pieces come out:
+With two measures, (x · z + 1)² is (x₁z₁ + x₂z₂ + 1)². Multiply the bracket by itself, and six pieces come out:
 
 > 1 + 2x₁z₁ + 2x₂z₂ + x₁²z₁² + x₂²z₂² + 2x₁x₂z₁z₂
 
@@ -152,7 +152,7 @@ With 5 columns the largest gap is 0.496. With 13 it falls below 0.01, and with m
 
 <Deepen title="Where the endless columns come from">
 
-Let us take a single measure. The square (x − z)² is x² + z² − 2xz, so the bell splits into three factors:
+Take a single measure. The square (x − z)² is x² + z² − 2xz, so the bell splits into three factors:
 
 > e^(−γx²) × e^(−γz²) × e^(2γxz)
 
@@ -160,7 +160,7 @@ The first two depend on one case only. For the third there is a sum that does no
 
 > e^u = 1 + u + u²/2 + u³/6 + …
 
-Under the fractions there are 1, 1, 1 × 2, 1 × 2 × 3, and so on: the number under uᵏ is written k!. With u = 2γxz, each piece is a power of x times the same power of z. So column k of a case x is:
+The number under uᵏ is 1 × 2 × … × k, written k!. With u = 2γxz, each piece is a power of x times the same power of z. So column k of a case x is:
 
 > e^(−γx²) × xᵏ × √((2γ)ᵏ / k!)
 
@@ -170,7 +170,7 @@ With more measures the products between measures appear too, of every degree.
 
 ## Not every likeness will do
 
-Let us try a simpler one, “near”: 1 if two points are less than 1 apart, otherwise 0. It seems reasonable. Is it a kernel?
+Take a simpler one, “near”: 1 if two points are less than 1 apart, otherwise 0. Is it a kernel?
 
 If it were, each point would have its own arrow up there. Arrows can be mixed: one part of A, plus one part of B, minus one part of C. The mixture is still an arrow, and the square of its length cannot fall below zero.
 
@@ -230,7 +230,7 @@ Now real data: a hundred penguins drawn at random. From the mass and the length 
 
 The reason is the species, three of them and of different sizes. One line for all 333 penguins gets 132 wrong, among those kept aside in turn. One line for each species, learnt separately, gets 35 wrong in all.
 
-Let us try the bell, without telling it the species. There are two knobs: γ and C. Each pair goes through the same five-part <Concept id="validazione-incrociata">cross-validation</Concept> as the straight SVM.
+Now the bell, without telling it the species. It has two knobs, γ and C. Each pair goes through the same five-part <Concept id="validazione-incrociata">cross-validation</Concept> as the straight SVM.
 
 <Demo id="manopole" title="A hundred penguins, two knobs" manual>
 Full circles: males. Hollow: females. Dots: where it answers “male”. Below, the mistakes for each γ: dashed on those seen, solid on those kept aside.
@@ -244,7 +244,7 @@ Find the pair with the fewest mistakes on the penguins kept aside.
 
 A single draw is not enough. We made 1000. Each time the straight methods choose afresh among 13 prices, the bell among 36 pairs. With mass and length of the bill the bell beats the straight SVM every time. The <Concept id="mediana">median</Concept> is 42 mistakes out of 233, against 92. For the logistic it is 88.
 
-Now let us change one measure: the depth of the bill instead of its length.
+Now we change one measure: the depth of the bill instead of its length.
 
 | Median mistakes out of 233 | Mass and length | Mass and depth |
 | --- | --- | --- |
@@ -289,7 +289,7 @@ We measured the times on made-up cases, with ten measures. The answer depends on
 
 They are medians of five draws, with `SVC`, on a computer that was doing other things too: it is the order of magnitude that counts. With four times as many cases, the time to learn grows 17 times, then 13. With 32,000 cases the whole table would have more than a billion cells. `SVC` keeps only a part of it in memory and works the rest out again when needed.
 
-With too many cases you go back to columns, but only a few. The Nyström method draws some cases at random and makes the columns from the likenesses to those. Another method makes the columns from waves drawn at random. Then a straight border is enough, and is learnt quickly.
+With too many cases you go back to columns, but only a few. The Nyström method draws some cases at random and makes the columns from the likenesses to those. Another method makes the columns from waves drawn at random. Then a straight border is enough, and quick to learn.
 
 On the same 32,000 cases, 100 Nyström columns and a straight line learn in 0.5 seconds and get 2.5% of the new cases wrong. The whole bell gets 3.5% wrong, 300 waves 4.5%. That the approximation does better is not a rule: the knobs were fixed, not chosen for each. Without new columns, the straight border gets about half of them wrong.
 
@@ -297,7 +297,7 @@ On the same 32,000 cases, 100 Nyström columns and a straight line learn in 0.5 
 
 It takes a method that asks the cases only for dot products. <Concept id="ridge">Ridge</Concept> can be written that way.
 
-In the lesson <LessonTitle id="ridge-e-lasso" />, with the brake at 5.2, the six days in Seoul gave the weight 4. Let us give each day a force: how far off the line is for that day, divided by the brake. If you add up force × temperature for the six days, the weight 4 comes back.
+In the lesson <LessonTitle id="ridge-e-lasso" />, with the brake at 5.2, the six days in Seoul gave the weight 4. Give each day a force: how far off the line is for that day, divided by the brake. Add up force × temperature for the six days, and the weight 4 comes back.
 
 So the prediction too is a sum of force × dot product with the new day. Put a kernel in its place and the prediction line bends. It is called kernel ridge.
 
@@ -328,7 +328,7 @@ An SVM with the bell gets none of the cases seen wrong, but 30% of those kept as
     { id: "few", text: "Some new columns, then a straight SVM", right: true },
   ]}
 >
-You have 500,000 cases with five measures. One group is inside the other, like the centre inside the ring. Where do you start?
+You have 500,000 cases with five measures, and one group inside the other, like the centre inside the ring. Where do you start?
 
   <p slot="explain">With five measures degree 2 has 21 columns: they can really be built. Otherwise there are the Nyström ones. The trick helps when there are too many columns, not when there are too many cases.</p>
 </Exercise>
@@ -426,7 +426,7 @@ for knobs in (
 # rbf 10 wrong out of 369
 ```
 
-The code does not run in this page. We ran it on 27 December 2026 with scikit-learn 1.10.0, NumPy 2.5.5 and Python 3.13. It is a single split: over 200 splits the median is 12 mistakes for both. The straight border wins 106 times, the bell 71. With these thirty measures there is no need to bend.
+The code does not run in this page. We ran it on 27 December 2026 with scikit-learn 1.10.0, NumPy 2.5.5 and Python 3.13. That is one split: over 200 the median is 12 mistakes for both. The straight border wins 106 times, the bell 71. With these thirty measures there is no need to bend.
 
 A real use comes from genetics. [A work from 2014](https://doi.org/10.1371/journal.pcbi.1003711) looks in DNA for the stretches that regulate genes. Its kernel compares two sequences of letters by counting the short patterns they have in common, even with some different letters in between. Here the cases are not lists of measures.
 
