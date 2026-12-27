@@ -33,8 +33,9 @@ test("a real day, and the error in two parts", () => {
   assert.deepEqual([average, error, ...answers.map((answer) => answer - average)], [23, 1, -1, 3, -2]);
   said([`L'11 luglio: ${it(alone)} - ${it(apart)} = 1.`, "sono -1, 3 e -2"], [`On 11 July: ${en(alone)} - ${en(apart)} = 1.`, "they are -1, 3 and -2"]);
   // The text's examples for the two goals.
-  const beaten = parts([24, 26, 21], weights, truth), agreed = parts([22, 22, 22], weights, truth);
-  said([`la media è ${it(beaten.average)}, e la retta è esatta`, `${it(beaten.error)} contro ${it(beaten.alone)}`], [`the average is ${en(beaten.average)}, and the line is exact`, `${en(beaten.error)} against ${en(beaten.alone)}`]);
+  const beaten = parts([24, 26, 21], weights, truth), even = parts([24, 26, 22], weights, truth), agreed = parts([22, 22, 22], weights, truth);
+  said([`la media è ${it(beaten.average)}, e la retta è esatta`, "con 24, 26 e 22 gli altri due"], [`the average is ${en(beaten.average)}, and the line is exact`, "with 24, 26 and 22 the other two"]);
+  assert.deepEqual([even.average, even.error], [truth, 0]);
   assert.deepEqual([agreed.apart, agreed.error, agreed.alone], [0, 4, 4]);
   // Always, with any weights that are not negative.
   const random = generator(5);
@@ -42,6 +43,10 @@ test("a real day, and the error in two parts", () => {
     const n = 1 + Math.floor(8 * random()), list = Array.from({ length: n }, () => 100 * random() - 50), shares = list.map(() => random()), t = 100 * random() - 50, all = parts(list, shares, t);
     near(all.error, all.alone - all.apart, 1e-8);
     assert.ok(all.apart >= 0);
+    // The promise, for the plain distance and for the RMSE over many days.
+    assert.ok(Math.abs(all.average - t) <= together(list.map((x) => Math.abs(x - t)), shares) + 1e-9);
+    const lists = list.map(() => Array.from({ length: 12 }, () => 9 * random())), days = lists[0].map(() => 9 * random()), sum = shares.reduce((a, b) => a + b, 0);
+    assert.ok(rmse(mix(lists, shares.map((share) => share / sum)), days) <= together(lists.map((one) => rmse(one, days)), shares) + 1e-9);
   }
   assert.deepEqual(parts(answers, [0, 1, 0], truth), { average: 26, alone: 4, apart: 0, error: 4 });
   assert.equal(together([1, 4, 4], weights), 3);
@@ -92,7 +97,7 @@ test("the floor, and the two exercises with invented numbers", () => {
   near(meanSquare(sums), leftOf(4, 0.3, 6), 0.05);
   const two = (a: number, b: number, alike: number) => Math.sqrt((a * a + b * b + 2 * alike * a * b) / 4);
   near(two(2, 2, 0.4), 2 * (1 - gainAt(0.4)), 1e-9);
-  said([`un guadagno dell'${it(100 * gainAt(0.95), 1)}%`, `insieme fanno circa ${it(two(2.5, 2.6, 0.6))}`, `la media fa ${it(two(2.5, 4.4, 0.4))}`], [`a gain of ${en(100 * gainAt(0.95), 1)}%`, `together they get about ${en(two(2.5, 2.6, 0.6))}`, `the average gets ${en(two(2.5, 4.4, 0.4))}`]);
+  said([`toglie il ${it(100 * (1 - leftOf(1, 0.95, 2)), 1)}% dell'errore al quadrato, cioè l'${it(100 * gainAt(0.95), 1)}% dell'errore`, `/ 4 = ${it(two(2.5, 2.6, 0.6) ** 2, 1)}, e la radice è ${it(two(2.5, 2.6, 0.6))}`, `la media fa ${it(two(2.5, 4.4, 0.4))}`], [`takes away ${en(100 * (1 - leftOf(1, 0.95, 2)), 1)}% of the squared error, which is ${en(100 * gainAt(0.95), 1)}% of the error`, `/ 4 = ${en(two(2.5, 2.6, 0.6) ** 2, 1)}, and the square root is ${en(two(2.5, 2.6, 0.6))}`, `the average gets ${en(two(2.5, 4.4, 0.4))}`]);
   // The condition on two models: m2 + 2c < 3 m1.
   for (let i = 0; i < 300; i++) {
     const m1 = random(), m2 = m1 + 3 * random(), c = (2 * random() - 1) * Math.sqrt(m1 * m2);
@@ -132,8 +137,11 @@ test("in parallel and in a row: bias and variance", () => {
     for (const way of ["alone", "parallel", "row"] as const) days[`${base} ${way}`].at(-1)!.forEach((value, i) => near(value, more[`${base} ${way}`].at(-1)![i], 0.05));
   }
   const row = days["stump row"], bold = counts.bold.at(-1)!;
+  // One line of a draw, on many more days (two thousand give from 0.89 to 0.91); and the stumps in a row, past fifty.
+  const copy = gather("line", "parallel", 1, { days: 80_000 }).next().value!.variance, far = [...gather("stump", "row", 85, { days: 2000 })];
+  assert.ok(far[69].variance < days["stump alone"][0][1] && far[84].variance > days["stump alone"][0][1]);
   assert.deepEqual([days["stump alone"].length, row.length], [1, 50]);
-  said([`${it(row[0][1])} dopo il primo ceppo, ${it(row[49][1])} dopo cinquanta`, `arriverebbe a ${it(bold[1])}`, `di una di queste rette è ${it(days["line parallel"][0][1])}`, `Il bias, ${it(days["line parallel"][49][0])},`], [`${en(row[0][1])} after the first stump, ${en(row[49][1])} after fifty`, `it would get to ${en(bold[1])}`, `of one of these lines is ${en(days["line parallel"][0][1])}`, `The bias, ${en(days["line parallel"][49][0])},`]);
+  said([`${it(row[0][1])} dopo il primo ceppo, ${it(row[49][1])} dopo cinquanta`, `a cinquanta sarebbe già ${it(bold[1])}`, "verso ottanta la raggiunge", `di una di queste rette è circa ${it(copy)}`, `Il bias, ${it(days["line parallel"][49][0])},`], [`${en(row[0][1])} after the first stump, ${en(row[49][1])} after fifty`, `at fifty it would already be ${en(bold[1])}`, "at about eighty it catches up", `of one of these lines is about ${en(copy)}`, `The bias, ${en(days["line parallel"][49][0])},`]);
   assert.ok(row[49][1] < days["stump alone"][0][1] && bold[1] > days["stump alone"][0][1]);
   // On the bikes.
   const [line, neighbours, tree] = first.copies;
@@ -151,18 +159,23 @@ test("the weight of the tree, and weights over a thousand draws", () => {
   const aside = bestShare(ASIDE[0], ASIDE[1], SEEN_TRUTH), own = bestShare(OWN[0], OWN[1], SEEN_TRUTH), fresh = bestShare(FRESH[0], FRESH[1], NEW);
   assert.deepEqual([aside.share, own.share], [0.55, 1]);
   near(Math.sqrt(aside.error), errorWith(ASIDE, SEEN_TRUTH, aside.share), 1e-9);
-  said([`È ${it(aside.share)}, il fondo della curva dei giorni messi da parte. Sui nuovi dà ${it(errorWith(FRESH, NEW, aside.share))}, e il meglio possibile era ${it(Math.sqrt(fresh.error))}`, `lì sbaglia di ${it(Math.sqrt(own.error))}`, `da parte sbagliava di ${it(errorWith(ASIDE, SEEN_TRUTH, 1))}`],
-    [`It is ${en(aside.share)}, the bottom of the curve of the days set aside. On the new ones it gives ${en(errorWith(FRESH, NEW, aside.share))}, and the best possible was ${en(Math.sqrt(fresh.error))}`, `there it is off by ${en(Math.sqrt(own.error))}`, `set aside it was off by ${en(errorWith(ASIDE, SEEN_TRUTH, 1))}`]);
+  said([`È ${it(aside.share)}, il fondo della curva dei giorni messi da parte`, `Sui nuovi ${it(aside.share)} dà ${it(errorWith(FRESH, NEW, aside.share))}, e il meglio possibile era ${it(Math.sqrt(fresh.error))}`, `lì sbaglia di ${it(Math.sqrt(own.error))}`, `da parte sbagliava di ${it(errorWith(ASIDE, SEEN_TRUTH, 1))}`],
+    [`It is ${en(aside.share)}, the bottom of the curve of the days set aside`, `On the new ones ${en(aside.share)} gives ${en(errorWith(FRESH, NEW, aside.share))}, and the best possible was ${en(Math.sqrt(fresh.error))}`, `there it is off by ${en(Math.sqrt(own.error))}`, `set aside it was off by ${en(errorWith(ASIDE, SEEN_TRUTH, 1))}`]);
   assert.equal(sharings(3).length, 231);
   // The quick way to the best shares, against the long one.
   const { seen } = draw(2), lists = [1, 2, 3].map((k) => seen.map(({ y }, i) => y + Math.sin(k * i) * k)), best = sharesFor(lists, seen), y = seen.map((row) => row.y);
   for (const shares of sharings(3)) assert.ok(rmse(mix(lists, shares), y) >= rmse(mix(lists, best), y) - 1e-9);
-  const rows = [first.picked, first.equal, first.learnt, first.wrong], names = { it: ["Il migliore in validazione", "Media a pesi uguali", "Pesi dai giorni messi da parte", "Pesi dai giorni già visti"], en: ["The best in validation", "Average with equal weights", "Weights from the days set aside", "Weights from the days already seen"] };
+  const rows = [first.picked, first.equal, first.learnt, first.wrong], names = { it: ["Un modello solo: il migliore sui giorni messi da parte", "Media a pesi uguali", "Pesi dai giorni messi da parte", "Pesi dai giorni già visti"], en: ["One model only: the best on the days set aside", "Average with equal weights", "Weights from the days set aside", "Weights from the days already seen"] };
   said(rows.map((row, i) => `| ${names.it[i]} | ${it(row[1])} | ${it(row[0])} e ${it(row[2])} |`), rows.map((row, i) => `| ${names.en[i]} | ${en(row[1])} | ${en(row[0])} and ${en(row[2])} |`));
   const { wins, apartFrom, five } = first;
   said([`in ${1000 - wins.learntEqual} su 1000`, `vincono ${wins.learntEqual} volte su 1000`, `distano di solito ${it(apartFrom.learntEqual[1])}`, `si sposta di ${it(apartFrom.equal)}`], [`in ${1000 - wins.learntEqual} out of 1,000`, `win ${wins.learntEqual} times out of 1,000`, `usually ${en(apartFrom.learntEqual[1])} apart`, `moves by ${en(apartFrom.equal)}`]);
-  said([`errore mediano ${it(five.picked[1])}, la media uguale di cinque ${it(five.equal[1])}, i pesi imparati ${it(five.learnt[1])}. La media uguale batte il migliore ${five.wins.equalPicked} volte, i pesi imparati ${five.wins.learntPicked}. Fra i pesi imparati e il migliore ci sono di solito ${it(five.apart[1])}`],
-    [`median error of ${en(five.picked[1])}, the equal average of five ${en(five.equal[1])}, the learnt weights ${en(five.learnt[1])}. The equal average beats the best ${five.wins.equalPicked} times, the learnt weights ${five.wins.learntPicked}. The learnt weights and the best are usually ${en(five.apart[1])} apart`]);
+  said([`errore mediano ${it(five.picked[1])}, la media uguale di cinque ${it(five.equal[1])}, i pesi imparati ${it(five.learnt[1])}. La media uguale batte quel modello ${five.wins.equalPicked} volte, i pesi imparati ${five.wins.learntPicked}.`],
+    [`median error of ${en(five.picked[1])}, the equal average of five ${en(five.equal[1])}, the learnt weights ${en(five.learnt[1])}. The equal average beats that model ${five.wins.equalPicked} times, the learnt weights ${five.wins.learntPicked}.`]);
+  said([`i pesi imparati le danno di solito ${it(first.right[0][1])}.`], [`the learnt weights usually give it ${en(first.right[0][1])}.`]);
+  assert.ok(second.right[0][1] === first.right[0][1] && first.errors[0][1] > first.errors[1][1] && first.errors[0][1] > first.errors[2][1]);
+  // The bottom of the demo's middle curve, and the step after it: the same to two decimals, the others not.
+  const read = (share: number) => en(errorWith(ASIDE, SEEN_TRUTH, share));
+  assert.deepEqual([0.45, 0.5, 0.55, 0.6, 0.65].map((share) => read(share) === read(0.55)), [false, false, true, true, false]);
   // The other thousand, and the other three hundred, say the same.
   for (const set of [first, second]) {
     assert.ok(set.wins.learntEqual > 750 && set.wins.wrongEqual < 250 && set.learnt[1] < set.equal[1] && set.equal[1] < set.wrong[1] && set.wrong[1] < set.picked[1]);

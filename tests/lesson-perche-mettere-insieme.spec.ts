@@ -127,6 +127,11 @@ test("the weight of the tree, and the code with other weights", async ({ page })
   await slide(demo, 1);
   await check(exercise(page, "chosen"), "wrong");
   await goal(page, "chosen", () => slide(demo, 0.55));
+  // The next step reads the same to two decimals, so it counts too; the one after does not.
+  for (const [share, verdict] of [[0.6, "right"], [0.65, "wrong"], [0.5, "wrong"]] as const) {
+    await slide(demo, share);
+    await check(exercise(page, "chosen"), verdict);
+  }
   const code = await ready(page, "codice"), field = (name: string) => page.locator(`.body[data-locale="it"] input[data-param="${name}"]`);
   await expect(say(code)).toHaveText("Media pesata 23. Errori al quadrato, in media: 5,67. Disaccordo: 4,67. Errore della media: 5,67 − 4,67 = 1.");
   await goal(page, "single", () => field("weights").fill("0, 1, 0"));

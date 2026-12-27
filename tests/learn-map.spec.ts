@@ -74,24 +74,25 @@ test("every lesson of the list is on the map, with what the reader has done", as
 
 test("from list to map and back each mark leaves from the number of its lesson, or goes to it", async ({ page }) => {
   await open(page, false);
-  /** Where the first lesson's mark is at every frame of the change, seen from its number in the list. */
-  const change = (to: "list" | "map") => page.evaluate(async (to) => {
-    const id = "che-cos-e-un-modello", node = document.querySelector<HTMLElement>(`[data-node="${id}"]`)!, stage = document.querySelector("[data-stage]")!;
+  /** How far the first three marks are from their numbers in the list, at every frame of the change: the farthest of them.
+      (Each new lesson moves the map, and one mark alone can happen to end beside its number.) */
+  const change = (to: "list" | "map") => page.evaluate(async ([to, lesson]) => {
+    const stage = document.querySelector("[data-stage]")!, first = [...document.querySelectorAll<HTMLElement>(lesson)].slice(0, 3);
     const middle = (el: Element) => { const box = el.getBoundingClientRect(), base = stage.getBoundingClientRect(); return { x: box.x + box.width / 2 - base.x, y: box.y + box.height / 2 - base.y }; };
-    const number = () => middle(document.querySelector(`[data-row="${id}"] .n`)!), root = document.querySelector<HTMLElement>("[data-course-map]")!;
+    const root = document.querySelector<HTMLElement>("[data-course-map]")!;
     document.querySelector<HTMLElement>(`[data-view="${to}"]`)!.click();
     // (A number under the stage: from the edge of the stage nearest to it.)
-    const home = number(), off: number[] = [];
-    home.y = Math.min(home.y, stage.getBoundingClientRect().height + 24);
+    const edge = stage.getBoundingClientRect().height + 24, off: number[] = [];
+    const pairs = first.map((row) => ({ node: document.querySelector(`[data-node="${row.dataset.row}"]`)!, home: middle(row.querySelector(".n")!) }));
+    for (const { home } of pairs) home.y = Math.min(home.y, edge);
     let covers = 0;
     while (root.dataset.changing) {
-      const at = middle(node);
-      off.push(Math.hypot(at.x - home.x, at.y - home.y));
+      off.push(Math.max(...pairs.map(({ node, home }) => { const at = middle(node); return Math.hypot(at.x - home.x, at.y - home.y); })));
       covers = Math.max(covers, root.querySelectorAll(".view-cover").length);
       await new Promise(requestAnimationFrame);
     }
     return { off, covers };
-  }, to);
+  }, [to, LESSON]);
   const there = await change("map");
   expect(there.off[0]).toBeLessThan(2);
   expect(there.off.at(-1)).toBeGreaterThan(40);

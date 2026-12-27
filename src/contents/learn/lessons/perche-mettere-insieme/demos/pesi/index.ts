@@ -32,7 +32,7 @@ export default defineDemo({
           plot.points(points.filter(({ x }) => x === best), { shape: "ring", size: 11 });
           plot.points([{ x: share, y: at({ kind, points, best } as (typeof curves)[0], share) }], { size: 8 });
         }
-        plot.text(t("own"), { x: 0.75, y: at(own, 0.75) }, { dy: 18, align: "right" });
+        plot.text(t("own"), { x: 0.9, y: at(own, 0.9) }, { dy: 18, align: "right" });
         plot.text(t("aside"), { x: 0.25, y: at(aside, 0.25) }, { dy: -10 });
         plot.text(t("fresh"), { x: 0.9, y: at(fresh, 0.9) }, { dy: 18 });
       },
@@ -48,5 +48,6 @@ export default defineDemo({
     const share = Number(store.get().share.toFixed(2));
     return t("say", { share, rest: Number((1 - share).toFixed(2)), own: at(own, share), aside: at(aside, share), fresh: at(fresh, share) });
   },
-  goals: { chosen: ({ share }) => Math.abs(share - aside.best) < 0.01 },
+  // (The lowest point and the next one along read the same: both are right.)
+  goals: { chosen: ({ share }) => share > aside.best - 0.01 && share < aside.best + 0.06 },
 });

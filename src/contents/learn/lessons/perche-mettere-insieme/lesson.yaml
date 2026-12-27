@@ -35,6 +35,10 @@ sources:
     url: https://doi.org/10.1016/S0893-6080(05)80023-1
     kind: paper
     checked: 2026-12-26
+  - title: "Adaptive Mixtures of Local Experts (Jacobs, Jordan, Nowlan, Hinton, 1991)"
+    url: https://doi.org/10.1162/neco.1991.3.1.79
+    kind: paper
+    checked: 2026-12-27
   - title: "Bagging Predictors (Breiman, 1996)"
     url: https://doi.org/10.1007/BF00058655
     kind: paper
