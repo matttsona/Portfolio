@@ -39,7 +39,7 @@ La retta migliore tiene 210,4 su 224,6, cioè il 93,7%. Abbiamo un numero al pos
 >
 Con la <Concept id="regressione-lineare">regressione lineare</Concept> prevedi aprile da gennaio. Trovi la stessa retta?
 
-  <p slot="explain">La regressione vuole sbagliare poco su aprile, e la sua retta è a 29,9°. Nella PCA non c’è una colonna da prevedere: contano tutte e due allo stesso modo, e la retta è a 32,2°.</p>
+  <p slot="explain">La regressione vuole sbagliare poco su aprile, e la sua retta è a 29,8°. Nella PCA non c’è una colonna da prevedere: contano tutte e due allo stesso modo, e la retta è a 32,3°.</p>
 </Exercise>
 
 ## Una tabella che gira le frecce
@@ -69,7 +69,7 @@ Poi serve la <Term id="covarianza">covarianza</Term>, che dice se due colonne si
     { symbol: "db", sign: "bᵢ − b̄", text: "lo scarto della riga i nella seconda colonna" },
   ]}
 >
-  <math display="block" style="font-size: min(1em, 4.6vw)"><mrow data-symbol="c"><mi>cov</mi><mo>(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo>)</mo></mrow><mo>=</mo><mfrac><mn>1</mn><mi data-symbol="n">n</mi></mfrac><munder><mo>∑</mo><mi>i</mi></munder><mo>(</mo><mrow data-symbol="da"><msub><mi>a</mi><mi>i</mi></msub><mo>−</mo><mover><mi>a</mi><mo stretchy="false">¯</mo></mover></mrow><mo>)</mo><mo>(</mo><mrow data-symbol="db"><msub><mi>b</mi><mi>i</mi></msub><mo>−</mo><mover><mi>b</mi><mo stretchy="false">¯</mo></mover></mrow><mo>)</mo></math>
+  <math display="block" style="font-size: min(1em, 4.1vw)"><mrow data-symbol="c"><mi>cov</mi><mo>(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo>)</mo></mrow><mo>=</mo><mfrac><mn>1</mn><mi data-symbol="n">n</mi></mfrac><munder><mo>∑</mo><mi>i</mi></munder><mo>(</mo><mrow data-symbol="da"><msub><mi>a</mi><mi>i</mi></msub><mo>−</mo><mover><mi>a</mi><mo stretchy="false">¯</mo></mover></mrow><mo>)</mo><mo>(</mo><mrow data-symbol="db"><msub><mi>b</mi><mi>i</mi></msub><mo>−</mo><mover><mi>b</mi><mo stretchy="false">¯</mo></mover></mrow><mo>)</mo></math>
 </Formula>
 
 <CodePanel demo="freccia" title="La covarianza" source={model} region="covariance" symbols={{ sum: "c", meanA: "da", meanB: "db" }} />
@@ -182,7 +182,7 @@ Per tornare ai dodici mesi si parte dalla media e si aggiunge, per ogni direzion
     { symbol: "v", sign: "v₁, v₂", text: "i pesi delle direzioni" },
   ]}
 >
-  <math display="block"><mover data-symbol="x"><mi>x</mi><mo>^</mo></mover><mo>=</mo><mi data-symbol="m">m</mi><mo>+</mo><msub data-symbol="z"><mi>z</mi><mn>1</mn></msub><msub data-symbol="v"><mi>v</mi><mn>1</mn></msub><mo>+</mo><msub data-symbol="z"><mi>z</mi><mn>2</mn></msub><msub data-symbol="v"><mi>v</mi><mn>2</mn></msub></math>
+  <math display="block" style="font-size: min(1em, 5.2vw)"><mover data-symbol="x"><mi>x</mi><mo>^</mo></mover><mo>=</mo><mi data-symbol="m">m</mi><mo>+</mo><msub data-symbol="z"><mi>z</mi><mn>1</mn></msub><msub data-symbol="v"><mi>v</mi><mn>1</mn></msub><mo>+</mo><msub data-symbol="z"><mi>z</mi><mn>2</mn></msub><msub data-symbol="v"><mi>v</mi><mn>2</mn></msub></math>
 </Formula>
 
 Con tutte e dodici le direzioni tornano i numeri di partenza. Con meno, qualcosa manca.
@@ -209,7 +209,7 @@ Il conto non dice quante direzioni tenere. Ci sono regole pratiche, e nessuna è
 <Exercise
   id="meaning" kind="choice"
   options={[
-    { id: "right", text: "99 città su 100 sono ricostruite senza errori", why: "Con due direzioni nessuna delle sessanta città torna esatta." },
+    { id: "exact", text: "99 città su 100 sono ricostruite senza errori", why: "Con due direzioni nessuna delle sessanta città torna esatta." },
     { id: "each", text: "Ogni città perde circa l’1% dei suoi gradi", why: "La quota riguarda tutta la tabella insieme. Buenos Aires è sbagliata in media di 0,16 °C, Ulan Bator di 1,76." },
     { id: "sum", text: "Sommando i quadrati dei fili si trova circa l’1% del totale", right: true },
   ]}
@@ -234,7 +234,7 @@ Il rimedio è la <Concept id="scala-comune">scala comune</Concept>: a ogni colon
 Quando usarla?
 
 - Misure di tipo diverso, come millimetri e grammi: quasi sempre.
-- Stessa unità, e le differenze di ampiezza ti interessano: no. Nelle nostre città gennaio ha varianza 154 e luglio 47. È un fatto sul clima, e la scala comune lo cancellerebbe.
+- Stessa unità, e le differenze di ampiezza ti interessano: no. Nelle nostre città gennaio ha varianza 154 e luglio 46. È un fatto sul clima, e la scala comune lo cancellerebbe.
 
 <Exercise
   id="units" kind="choice"
@@ -266,7 +266,7 @@ Si parte dalla prima direzione, a 135°. Gira la retta finché il taglio miglior
 
 Chi avesse tenuto solo la prima direzione avrebbe buttato via la risposta. La prima è utile per un’altra domanda: su quella retta un taglio separa i pinguini Gentoo dalle altre due specie senza errori. La PCA non sa quale domanda farai.
 
-Ci sono altri due casi da conoscere. Il primo è un valore sbagliato. Nella tabella delle città immagina che manchi una virgola: Bogotá ad aprile ha 143 °C invece di 14,3. Con gennaio e aprile la retta passa da 32,2° a 66,5°, per una città su sessanta. I quadrati danno molto peso a chi è lontano. Prima della PCA conviene cercare i <Concept id="valore-anomalo">valori anomali</Concept>.
+Ci sono altri due casi da conoscere. Il primo è un valore sbagliato. Nella tabella delle città immagina che manchi una virgola: Bogotá ad aprile ha 143 °C invece di 14,3. Con gennaio e aprile la retta passa da 32,3° a 66,5°, per una città su sessanta. I quadrati danno molto peso a chi è lontano. Prima della PCA conviene cercare i <Concept id="valore-anomalo">valori anomali</Concept>.
 
 Il secondo è una curva. Metti dei punti su un cerchio, a distanze uguali. Per dire dove sta un punto basta un numero, l’angolo. Ma ogni retta tiene il 50% della varianza: la PCA vede solo cose dritte. Una via d’uscita è quella della lezione <LessonTitle id="kernel" />. Anche la PCA si può scrivere con i soli prodotti scalari fra casi, e allora si fa «lassù»: si chiama <En>kernel PCA</En>.
 

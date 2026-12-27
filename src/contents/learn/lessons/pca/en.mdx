@@ -39,7 +39,7 @@ The best line holds 210.4 out of 224.6, which is 93.7%. We have one number inste
 >
 With <Concept id="regressione-lineare">linear regression</Concept> you predict April from January. Do you find the same line?
 
-  <p slot="explain">Regression wants to be little wrong about April, and its line is at 29.9°. In PCA no column has to be predicted: both count in the same way, and the line is at 32.2°.</p>
+  <p slot="explain">Regression wants to be little wrong about April, and its line is at 29.8°. In PCA no column has to be predicted: both count in the same way, and the line is at 32.3°.</p>
 </Exercise>
 
 ## A table that turns arrows
@@ -69,7 +69,7 @@ Then we need the <Term id="covarianza">covariance</Term>, which says whether two
     { symbol: "db", sign: "bᵢ − b̄", text: "how far row i is from the mean in the second column" },
   ]}
 >
-  <math display="block" style="font-size: min(1em, 4.6vw)"><mrow data-symbol="c"><mi>cov</mi><mo>(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo>)</mo></mrow><mo>=</mo><mfrac><mn>1</mn><mi data-symbol="n">n</mi></mfrac><munder><mo>∑</mo><mi>i</mi></munder><mo>(</mo><mrow data-symbol="da"><msub><mi>a</mi><mi>i</mi></msub><mo>−</mo><mover><mi>a</mi><mo stretchy="false">¯</mo></mover></mrow><mo>)</mo><mo>(</mo><mrow data-symbol="db"><msub><mi>b</mi><mi>i</mi></msub><mo>−</mo><mover><mi>b</mi><mo stretchy="false">¯</mo></mover></mrow><mo>)</mo></math>
+  <math display="block" style="font-size: min(1em, 4.1vw)"><mrow data-symbol="c"><mi>cov</mi><mo>(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo>)</mo></mrow><mo>=</mo><mfrac><mn>1</mn><mi data-symbol="n">n</mi></mfrac><munder><mo>∑</mo><mi>i</mi></munder><mo>(</mo><mrow data-symbol="da"><msub><mi>a</mi><mi>i</mi></msub><mo>−</mo><mover><mi>a</mi><mo stretchy="false">¯</mo></mover></mrow><mo>)</mo><mo>(</mo><mrow data-symbol="db"><msub><mi>b</mi><mi>i</mi></msub><mo>−</mo><mover><mi>b</mi><mo stretchy="false">¯</mo></mover></mrow><mo>)</mo></math>
 </Formula>
 
 <CodePanel demo="freccia" title="The covariance" source={model} region="covariance" symbols={{ sum: "c", meanA: "da", meanB: "db" }} />
@@ -182,7 +182,7 @@ To go back to the twelve months you start from the mean and add, for each direct
     { symbol: "v", sign: "v₁, v₂", text: "the weights of the directions" },
   ]}
 >
-  <math display="block"><mover data-symbol="x"><mi>x</mi><mo>^</mo></mover><mo>=</mo><mi data-symbol="m">m</mi><mo>+</mo><msub data-symbol="z"><mi>z</mi><mn>1</mn></msub><msub data-symbol="v"><mi>v</mi><mn>1</mn></msub><mo>+</mo><msub data-symbol="z"><mi>z</mi><mn>2</mn></msub><msub data-symbol="v"><mi>v</mi><mn>2</mn></msub></math>
+  <math display="block" style="font-size: min(1em, 5.2vw)"><mover data-symbol="x"><mi>x</mi><mo>^</mo></mover><mo>=</mo><mi data-symbol="m">m</mi><mo>+</mo><msub data-symbol="z"><mi>z</mi><mn>1</mn></msub><msub data-symbol="v"><mi>v</mi><mn>1</mn></msub><mo>+</mo><msub data-symbol="z"><mi>z</mi><mn>2</mn></msub><msub data-symbol="v"><mi>v</mi><mn>2</mn></msub></math>
 </Formula>
 
 With all twelve directions the numbers you started from come back. With fewer, something is missing.
@@ -209,7 +209,7 @@ The calculation does not say how many directions to keep. There are rules of thu
 <Exercise
   id="meaning" kind="choice"
   options={[
-    { id: "right", text: "99 cities out of 100 are rebuilt without mistakes", why: "With two directions none of the sixty cities comes back exactly." },
+    { id: "exact", text: "99 cities out of 100 are rebuilt without mistakes", why: "With two directions none of the sixty cities comes back exactly." },
     { id: "each", text: "Each city loses about 1% of its degrees", why: "The share is about the whole table together. Buenos Aires is 0.16 °C out on average, Ulaanbaatar 1.76." },
     { id: "sum", text: "Adding up the squared threads gives about 1% of the total", right: true },
   ]}
@@ -234,7 +234,7 @@ The remedy is <Concept id="scala-comune">feature scaling</Concept>, a common sca
 When should you use it?
 
 - Measures of different kinds, such as millimetres and grams: almost always.
-- Same unit, and you care that some columns vary more than others: no. In our cities January has variance 154 and July 47. It is a fact about the climate, and the common scale would wipe it out.
+- Same unit, and you care that some columns vary more than others: no. In our cities January has variance 154 and July 46. It is a fact about the climate, and the common scale would wipe it out.
 
 <Exercise
   id="units" kind="choice"
@@ -266,7 +266,7 @@ You start from the first direction, at 135°. Turn the line until the best cut g
 
 Anyone who had kept only the first direction would have thrown the answer away. The first is useful for another question: on that line a cut separates the Gentoo penguins from the other two species without a mistake. PCA does not know which question you will ask.
 
-There are two more cases to know. The first is a wrong value. In the table of the cities, imagine that a decimal point is missing: Bogotá in April has 143 °C instead of 14.3. With January and April the line goes from 32.2° to 66.5°, because of one city in sixty. Squares give a lot of weight to whoever is far away. Before PCA it pays to look for <Concept id="valore-anomalo">outliers</Concept>.
+There are two more cases to know. The first is a wrong value. In the table of the cities, imagine that a decimal point is missing: Bogotá in April has 143 °C instead of 14.3. With January and April the line goes from 32.3° to 66.5°, because of one city in sixty. Squares give a lot of weight to whoever is far away. Before PCA it pays to look for <Concept id="valore-anomalo">outliers</Concept>.
 
 The second is a curve. Put some points on a circle, evenly spaced. One number is enough to say where a point is, the angle. But every line holds 50% of the variance: PCA only sees straight things. One way out is that of the lesson <LessonTitle id="kernel" />. PCA too can be written with nothing but dot products between cases, and then it is done “up there”: it is called kernel PCA.
 
