@@ -1,0 +1,7 @@
+name:
+  it: Covarianza
+  en: Covariance
+reminder:
+  it: "Dice se due colonne si muovono insieme: la media dei prodotti dei loro scarti dalla media. Sopra zero salgono insieme, sotto zero una sale quando l’altra scende."
+  en: "It says whether two columns move together: the mean of the products of their distances from the mean, sign included. Above zero they rise together, below zero one rises as the other falls."
+home: pca

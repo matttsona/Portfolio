@@ -118,9 +118,17 @@ intro:
         quattro-clustering:
           it: "Non è un metodo nuovo: sono quattro, messi alla prova sugli stessi punti."
           en: "It is not a new method: it is four of them, tried on the same points."
+    - title: { it: "Con meno colonne?", en: "With fewer columns?" }
+      text:
+        it: "La risposta è una tabella più stretta: molte colonne che si ripetono, raccontate con pochi numeri. Si chiama riduzione delle dimensioni."
+        en: "The answer is a narrower table: many columns that repeat each other, told with a few numbers. It is called dimensionality reduction."
+      lessons:
+        pca:
+          it: "Cerca le direzioni in cui i casi sono più sparsi e tiene quelle. Dice anche quanto si perde."
+          en: "It looks for the directions where the cases are most scattered and keeps those. It also says how much is lost."
   later:
-    it: "Arriveranno anche i modi di ridurre molte colonne a poche e altri confronti sugli stessi dati."
-    en: "Ways to reduce many columns to a few and more comparisons on the same data are on their way too."
+    it: "Arriveranno anche altri modi di ridurre le colonne e altri confronti sugli stessi dati."
+    en: "Other ways to reduce the columns and more comparisons on the same data are on their way too."
   start:
     it: "Dalla prima lezione, in ordine. Prima conviene aver letto nei Fondamenti «Che cos’è un modello» e «Valutare un modello»: qui si danno per noti."
     en: "From the first lesson, in order. It is best to have read “What a model is” and “Evaluating a model” in the Foundations first: here they are taken as known."
@@ -135,6 +143,7 @@ topics: # the parts of the course in the index: each from its first lesson; with
   - title: { it: "Trovare gruppi", en: "Finding groups" }
     from: k-means
   - title: { it: "Ridurre e scoprire", en: "Reducing and discovering" }
+    from: pca
   - title: { it: "Scegliere e spiegare", en: "Choosing and explaining" }
 lessons:
   - regressione-lineare
@@ -157,3 +166,4 @@ lessons:
   - dbscan
   - misture-gaussiane
   - quattro-clustering
+  - pca
