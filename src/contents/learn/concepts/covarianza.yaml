@@ -1,0 +1,7 @@
+name:
+  it: Covarianza
+  en: Covariance
+reminder:
+  it: "La media, sulle righe, dei prodotti degli scarti di due colonne dalla loro media. Sopra zero vincono le righe in cui stanno dalla stessa parte, sotto zero quelle in cui stanno da parti opposte."
+  en: "The mean, over the rows, of the products of two columns’ distances from their means, sign included. Above zero the rows where both are on the same side win, below zero those where they are on opposite sides."
+home: pca

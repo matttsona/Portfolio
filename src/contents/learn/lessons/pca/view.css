@@ -1,0 +1,112 @@
+/* The lesson's own parts, inside the stage of its demos (view.ts). */
+.demo .stage canvas {
+  display: block;
+  width: 100%;
+  margin-block: 0.5rem;
+}
+/* How the whole is shared between the shadows and the threads. */
+.demo[data-demo] .stage[data-demo-stage] .shares {
+  display: flex;
+  height: 1.75rem;
+  border: 1px solid var(--foreground);
+  overflow: hidden;
+  font-size: 0.8125rem;
+  line-height: 1.625rem;
+  white-space: nowrap;
+}
+.demo[data-demo] .stage[data-demo-stage] .shares span {
+  min-width: 0;
+  overflow: hidden;
+  text-align: center;
+}
+.demo[data-demo] .stage[data-demo-stage] .shares span:first-child {
+  background: var(--foreground);
+  color: var(--background);
+}
+/* The table times the arrow. */
+.demo[data-demo] .stage[data-demo-stage] .times {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.625rem;
+  margin: 0.25rem 0;
+  font-variant-numeric: tabular-nums;
+}
+.demo[data-demo] .stage[data-demo-stage] .times div {
+  display: grid;
+  gap: 0 0.75rem;
+  padding: 0.125rem 0.5rem;
+  border-inline: 1px solid var(--foreground);
+  text-align: right;
+}
+.demo[data-demo] .stage[data-demo-stage] .times .table {
+  grid-template-columns: repeat(2, auto);
+}
+/* Four measures: how much each varies, and its weight in the first direction. */
+.demo[data-demo] .stage[data-demo-stage] .weights {
+  display: table;
+  width: 100%;
+  max-width: 36rem;
+  margin: 0 0 0.5rem;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.demo[data-demo] .stage[data-demo-stage] .weights :is(th, td) {
+  padding: 0.5rem 0.375rem;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+}
+.demo[data-demo] .stage[data-demo-stage] .weights th {
+  color: var(--muted);
+  font-weight: 400;
+}
+.demo[data-demo] .stage[data-demo-stage] .weights :is(tbody th, thead th:first-child) {
+  text-align: left;
+}
+.demo[data-demo] .stage[data-demo-stage] .weights tbody th {
+  color: var(--foreground);
+}
+.demo[data-demo] .stage[data-demo-stage] .weights i {
+  display: block;
+  width: 0;
+  height: 0.5rem;
+  margin: 0.25rem 0 0 auto;
+  background: var(--foreground);
+}
+@media (max-width: 767.98px) {
+  /* The names are short: beside their slider, not above it. */
+  .demo[data-demo] .stage[data-demo-stage] .demo-slider {
+    gap: 0 0.75rem;
+    margin-top: 0.25rem;
+  }
+  .demo[data-demo] .stage[data-demo-stage] .demo-slider > span {
+    flex: 0 0 auto;
+  }
+  .demo[data-demo] .stage[data-demo-stage] .demo-slider input {
+    flex: 1 1 0;
+  }
+  .demo[data-demo] .stage[data-demo-stage] .demo-choice div {
+    width: 100%;
+  }
+  .demo[data-demo] .stage[data-demo-stage] .demo-choice label {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding-inline: 0.375rem;
+  }
+}
+@media (max-width: 374.98px) {
+  .demo[data-demo] .stage[data-demo-stage] .demo-choice div {
+    flex-wrap: wrap;
+  }
+  .demo[data-demo] .stage[data-demo-stage] .demo-choice label {
+    min-width: min-content;
+  }
+  .demo[data-demo] .stage[data-demo-stage] .times {
+    gap: 0.25rem;
+  }
+  .demo[data-demo] .stage[data-demo-stage] .times div {
+    gap: 0 0.5rem;
+    padding: 0.125rem 0.25rem;
+  }
+}

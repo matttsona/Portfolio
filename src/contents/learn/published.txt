@@ -48,4 +48,5 @@
 /learn/ai/machine-learning/xgboost-lightgbm-catboost
 /learn/ai/machine-learning/svm
 /learn/ai/machine-learning/kernel
+/learn/ai/machine-learning/pca
 /learn/ai/machine-learning/k-means-tanti-dati

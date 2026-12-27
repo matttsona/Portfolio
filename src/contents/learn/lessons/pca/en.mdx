@@ -1,0 +1,419 @@
+import model from "./model.ts?raw";
+import "./tables.css";
+
+A table has twelve columns: the mean temperature of each month, from January to December. The rows are sixty cities. The columns repeat each other: where January is freezing, February usually is too. Can we write two numbers instead of twelve? And how much do we lose?
+
+<Term id="pca">PCA</Term> answers both questions. The letters stand for principal component analysis.
+
+## Try it by hand
+
+Let us start with just two months, January and April. Each city is a point. It is on the right if its January is warmer than the mean of the sixty cities, and high up if its April is.
+
+We want a single number for each city. We draw a line through the centre and take each point to the line, by the shortest way. The place where it lands is its shadow. We shall call the number we keep the shadow too: the distance from the centre, with its sign. The stretch between the point and its shadow is the thread: that is what we lose.
+
+How scattered the shadows are is told by their <Concept id="varianza">variance</Concept>. The centre is their mean, so the mean of the squared shadows is enough: the larger it is, the wider the shadows. For the threads we do the same: the mean of the squared threads.
+
+<Demo id="a-mano" title="Sixty cities and a line" manual>
+Hollow circles: the cities. Filled ones: their shadows on the line. Turn the line with the little square or with the slider.
+</Demo>
+
+<Exercise id="widest" kind="goal" demo="a-mano" goal="widest">
+Turn the line until the variance of the shadows goes above 210.
+
+  <p slot="explain">At 32° the variance of the shadows is 210.4 and the mean of the squared threads 14.2. Between 30° and 34° little changes. At a right angle, at 122°, the opposite happens: narrow shadows and long threads.</p>
+</Exercise>
+
+The variance of the shadows and the mean of the squared threads always make 224.6 together, however you turn the line. The reason is Pythagoras’ theorem. For each city the centre, the point and the shadow make a triangle with a right angle:
+
+> distance from the centre² = shadow² + thread²
+
+The distance of the city from the centre does not depend on the line. So if the mean of the squared shadows goes up, that of the squared threads goes down by as much. Looking for the widest shadows and looking for the shortest threads, counted this way, is the same search.
+
+The best line holds 210.4 out of 224.6, which is 93.7%. We have one number instead of two, and we know what it cost: 6.3% of the variance.
+
+<Exercise
+  id="regression" kind="choice"
+  options={[
+    { id: "same", text: "Yes, both pass as close as possible to the points", why: "Close in two different ways: regression counts the gaps vertically, PCA at right angles to the line." },
+    { id: "centre", text: "No, regression does not pass through the centre", why: "It does too: the least squares line always goes through the point of the two means." },
+    { id: "vertical", text: "No, regression only counts the vertical gaps", right: true },
+  ]}
+>
+With <Concept id="regressione-lineare">linear regression</Concept> you predict April from January. Do you find the same line?
+
+  <p slot="explain">Regression tries to be as close as it can on April, and its line is at 29.8°. In PCA no column has to be predicted: both count in the same way, and the line is at 32.3°.</p>
+</Exercise>
+
+## A table that turns arrows
+
+With two columns you can turn the line by hand. With twelve you need a calculation. Let us do the whole of it, on four made-up points.
+
+<CodePanel
+  demo="freccia" title="Four points and an arrow" source={model} region="points"
+  params={[
+    { name: "a", least: 4, most: 4, min: 5, max: 15, label: "First column", hint: "a needs four numbers between 5 and 15, separated by commas." },
+    { name: "b", least: 4, most: 4, min: 15, max: 25, label: "Second column", hint: "b needs four numbers between 15 and 25, separated by commas." },
+    { name: "start", least: 2, most: 2, min: -5, max: 5, label: "Starting arrow", hint: "start needs two numbers between −5 and 5, separated by a comma." },
+  ]}
+/>
+
+The means are 10 and 20. Take them away: (3, 4), (5, 0), (−5, 0) and (−3, −4) are left. Now the centre is zero.
+
+Then we need the <Term id="covarianza">covariance</Term>, which compares two columns. For each row you multiply the two distances from the mean, sign included, then you take the mean of the products. Here it comes to (12 + 0 + 0 + 12) / 4 = 6. It is above zero: in the mean of the products, the rows where both columns are on the same side of their means win. Below zero, those on opposite sides win. How large it is also depends on the units.
+
+<Formula
+  name="Covariance"
+  words="For each row, multiply how far the first column is from its mean by how far the second is. Then take the mean."
+  legend={[
+    { symbol: "c", sign: "cov(a, b)", text: "the covariance of columns a and b" },
+    { symbol: "n", sign: "n", text: "how many rows there are" },
+    { symbol: "da", sign: "aᵢ − ā", text: "how far row i is from the mean in the first column; ā is the mean" },
+    { symbol: "db", sign: "bᵢ − b̄", text: "how far row i is from the mean in the second column" },
+  ]}
+>
+  <math display="block" style="font-size: min(1em, 4.1vw)"><mrow data-symbol="c"><mi>cov</mi><mo>(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo>)</mo></mrow><mo>=</mo><mfrac><mn>1</mn><mi data-symbol="n">n</mi></mfrac><munder><mo>∑</mo><mi>i</mi></munder><mo>(</mo><mrow data-symbol="da"><msub><mi>a</mi><mi>i</mi></msub><mo>−</mo><mover><mi>a</mi><mo stretchy="false">¯</mo></mover></mrow><mo>)</mo><mo>(</mo><mrow data-symbol="db"><msub><mi>b</mi><mi>i</mi></msub><mo>−</mo><mover><mi>b</mi><mo stretchy="false">¯</mo></mover></mrow><mo>)</mo></math>
+</Formula>
+
+<CodePanel demo="freccia" title="The covariance" source={model} region="covariance" symbols={{ sum: "c", meanA: "da", meanB: "db" }} />
+
+The covariance of a column with itself is its variance: 17 for the first, 8 for the second. We put everything in a <Concept id="matrice">matrix</Concept>, that is, a table of numbers:
+
+| Covariances | First | Second |
+| --- | --- | --- |
+| First | 17 | 6 |
+| Second | 6 | 8 |
+
+Now take an arrow and multiply it by the table, as in the lesson <LessonTitle id="vettori-e-matrici" />. Usually the arrow turns. We bring it back to length 1 and multiply again, until it no longer turns.
+
+<CodePanel demo="freccia" title="Multiply again" source={model} region="turn" />
+
+<CodePanel demo="freccia" title="Back to length 1" source={model} region="unit" />
+
+<Demo id="freccia" title="An arrow that settles">
+Dashed: the arrow before. Solid: after the multiplication. Both are drawn six times longer, so that you can see them among the points.
+</Demo>
+
+The arrow settles on the direction (2, 1): two to the right, one up. Let us check:
+
+> 17 × 2 + 6 × 1 = 40
+>
+> 6 × 2 + 8 × 1 = 20
+
+From (2, 1) you get to (40, 20): the same arrow, 20 times longer. An arrow that the table stretches or shrinks, but does not turn, is called an <Term id="autovettore">eigenvector</Term>. The number of times, here 20, is its eigenvalue.
+
+<Formula
+  name="Direction that does not turn"
+  words="The table multiplied by the arrow gives the same arrow, only longer or shorter."
+  legend={[
+    { symbol: "C", sign: "C", text: "the table of covariances" },
+    { symbol: "v", sign: "v", text: "the arrow: one number for each column" },
+    { symbol: "l", sign: "λ", text: "the eigenvalue: how many times it stretches. It is also the variance of the shadows on that direction" },
+  ]}
+>
+  <math display="block"><mi data-symbol="C">C</mi><mi data-symbol="v">v</mi><mo>=</mo><mi data-symbol="l">λ</mi><mi data-symbol="v">v</mi></math>
+</Formula>
+
+That 20 is also the variance of the shadows, and it is the largest possible. The “Go deeper” says why.
+
+<Exercise id="second" kind="goal" demo="freccia" goal="second">
+There is another direction that the table does not turn. Change `start` in the code until the arrow settles with a stretch of 5.
+
+  <p slot="explain">It is at a right angle to the first, for example (−1, 2). The table makes it (−5, 10): the same arrow, 5 times longer. (1, −2) will do too: same line, opposite way. Starting from (0, 1), instead, in seven steps you are back at the first one.</p>
+</Exercise>
+
+20 and 5 make 25, just as 17 and 8 do. The two directions share the whole variance: 80% and 20%. Directions like these are called <Term id="componente-principale">principal components</Term>. The first has the widest shadows possible. The second has the widest among the directions at a right angle to the first, and so on. With twelve columns there are twelve.
+
+<Deepen title="Why the widest direction is one that does not turn">
+
+Take an arrow v of length 1. The shadow of a point is its <Concept id="prodotto-scalare">dot product</Concept> with v. If you work it out, the mean of the squared shadows is v · (C v): the table is enough, the points are no longer needed.
+
+Every arrow of length 1 is made of a piece p of the first direction and a piece q of the second, with p² + q² = 1. The table stretches the first piece 20 times and the second 5. The two pieces are at a right angle, so in the dot product the crossed terms are zero. What is left is:
+
+> variance of the shadows = 20p² + 5q²
+
+The most is 20, and you only get there with q = 0. With more columns the reasoning is the same.
+
+You can also see why the arrow settles. With each multiplication the first piece grows 20 times and the second 5: each time the second counts for a quarter of what it did. If the two eigenvalues were almost equal, it would take many more steps.
+
+</Deepen>
+
+<Exercise id="score" kind="number" answer={8.9} tolerance={0.1}>
+The first direction, at length 1, is about (0.89, 0.45). A new point arrives at (20, 20). Where does its shadow fall?
+
+  <p slot="explain">First take away the means, 10 and 20: (10, 0) is left. Then 10 × 0.89 + 0 × 0.45 = 8.9. The means are those of the four points from before: the new point does not change them.</p>
+</Exercise>
+
+## From twelve months to two numbers
+
+Now the whole table. The covariances fill 12 rows and 12 columns, and `turn` finds the first direction in six steps, starting from the arrow with 1 on January and 0 on the other months. For the second you take away from each city the part the first already accounts for, and start again.
+
+Each direction is a list of twelve weights. Here are four of them:
+
+| Month | First | Second |
+| --- | --- | --- |
+| January | 0.41 | −0.29 |
+| April | 0.28 | 0.12 |
+| July | 0.09 | 0.47 |
+| October | 0.27 | 0.15 |
+
+In the first the weights are all above zero, and the months from November to March count more. A high number means: warm, above all in those months. The second compares: it adds the months from April to October and takes away the others. These are our words, chosen by looking at the weights. The calculation does not know them.
+
+For each city you take its twelve distances from the mean, sign included, and work out the dot product with the weights. The result is called a score: it is the shadow from before, with twelve columns. Rome has −10.2 on the first direction and 5.3 on the second.
+
+<Demo id="mesi" title="Two numbers, one year" manual>
+At the top, each dot is a city with its two scores. Move the little square: below appear the twelve months that come out of them. Dashed: the true months of the nearest city, the circled one.
+</Demo>
+
+<Exercise id="south" kind="goal" demo="mesi" goal="south">
+Find two scores that give a July at least 10 °C colder than January.
+
+  <p slot="explain">For example 0 and −34: January at 22.1 °C, July at 6.8. It is a year of the southern hemisphere, and the nearest city is Canberra. Nowhere did the table say which hemisphere a city is in.</p>
+</Exercise>
+
+## How many to keep
+
+To go back to the twelve months you start from the mean and add, for each direction you kept, the score times the weights.
+
+<Formula
+  name="Back to the columns"
+  words="Start from the means. For each direction you kept, add the score multiplied by the weights."
+  legend={[
+    { symbol: "x", sign: "x̂", text: "the rebuilt columns" },
+    { symbol: "m", sign: "m", text: "the mean of each column" },
+    { symbol: "z", sign: "z₁, z₂", text: "the scores" },
+    { symbol: "v", sign: "v₁, v₂", text: "the weights of the directions" },
+  ]}
+>
+  <math display="block" style="font-size: min(1em, 5.2vw)"><mover data-symbol="x"><mi>x</mi><mo>^</mo></mover><mo>=</mo><mi data-symbol="m">m</mi><mo>+</mo><msub data-symbol="z"><mi>z</mi><mn>1</mn></msub><msub data-symbol="v"><mi>v</mi><mn>1</mn></msub><mo>+</mo><msub data-symbol="z"><mi>z</mi><mn>2</mn></msub><msub data-symbol="v"><mi>v</mi><mn>2</mn></msub></math>
+</Formula>
+
+With all twelve directions the numbers you started from come back. With fewer, something is missing.
+
+<Demo id="quante" title="A year rebuilt" manual>
+Dashed: the true year. Solid: the rebuilt one. Below, the share of the variance held by the first directions.
+</Demo>
+
+<Exercise id="enough" kind="goal" demo="quante" goal="enough">
+How many directions does it take, at least, for the mean error over all the cities to fall below 0.5 °C?
+
+  <p slot="explain">Three: 0.39 °C. With two it is 0.67 and with one 2.84. With none, every city is given the mean of them all, and the error is 7.61. From the fourth on there is little to gain.</p>
+</Exercise>
+
+With two numbers instead of twelve we hold 99.1% of the variance. PCA does not deserve all the credit: in 48 cities out of sixty the year is one rise and one fall, and a few numbers are enough to tell it. And it is not true only of our cities: over all the 5,221 stations of the archive the share is 99.1%, and the mean error 0.72 °C.
+
+The calculation does not say how many directions to keep. There are rules of thumb, and none is a guarantee:
+
+- stop at a share of the variance. 70% is common, but it is a subjective choice;
+- look at the curve, and stop where it goes flat;
+- look at the error in the real units, and ask whether it is good enough: 0.67 °C is fine for choosing your clothes;
+- if a method that predicts comes next, try several numbers with <Concept id="validazione-incrociata">cross-validation</Concept>.
+
+<Exercise
+  id="meaning" kind="choice"
+  options={[
+    { id: "exact", text: "99 cities out of 100 are rebuilt without mistakes", why: "With two directions none of the sixty cities comes back exactly." },
+    { id: "each", text: "Each city loses about 1% of its degrees", why: "The share is about the whole table together. Buenos Aires is 0.16 °C out on average, Ulaanbaatar 1.76." },
+    { id: "sum", text: "Adding up the squared threads gives about 1% of the total", right: true },
+  ]}
+>
+What does holding 99% of the variance mean?
+
+  <p slot="explain">It is a share of squares, over all the cities together. That is why it pays to look at the worst cases too. The mean error of one city can even rise when a direction is added: Canberra goes from 8.67 to 8.73 °C with the first. What cannot rise is the sum of its squared errors.</p>
+</Exercise>
+
+## Grams or kilos
+
+So far every column was in degrees. Take instead 333 penguins with four measures: length and depth of the bill, flipper, mass. The first three are in millimetres. The mass can be written in grams or in kilos: the penguins are the same.
+
+<Demo id="scala" title="The same penguins, written in three ways" manual>
+For each measure: its variance and its weight in the first direction. The bar is the size of the weight, without the sign.
+</Demo>
+
+In grams the first direction holds 99.99% of the variance. It looks like a triumph, but it is the mass alone: the other three columns have vanished. In kilos the flipper is in charge. PCA chases variance, and variance changes with the unit.
+
+The remedy is <Concept id="scala-comune">feature scaling</Concept>, a common scale: from each column you take away the mean, and you divide by the <Concept id="deviazione-standard">standard deviation</Concept>. That way each column has variance 1, and the unit no longer counts.
+
+When should you use it?
+
+- Measures of different kinds, such as millimetres and grams: almost always.
+- Same unit, and you care that some columns vary more than others: no. In our cities January has variance 154 and July 46. It is a fact about the climate, and the common scale would wipe it out.
+
+<Exercise
+  id="units" kind="choice"
+  options={[
+    { id: "flipper", text: "The flipper", why: "In metres its numbers go from 0.17 to 0.23: the variance is almost zero." },
+    { id: "mass", text: "The mass", why: "In kilos the variance is 0.65. The bill, in millimetres, has much more." },
+    { id: "bill", text: "The length of the bill", right: true },
+    { id: "none", text: "None, they all weigh the same", why: "That would happen if the variances were equal and the columns all moved together in the same way." },
+  ]}
+>
+Write the flipper in metres, the mass in kilos and the bill in millimetres, without a common scale. Which has the largest weight in the first direction?
+
+  <p slot="explain">The length of the bill, with weight 0.99: its variance is 29.8, that of the depth 3.9. The other two are below 1. The unit has changed, not the penguins.</p>
+</Exercise>
+
+## What variance does not see
+
+The widest direction is not necessarily the one you need. Take the depth of the bill and the mass, on the common scale, and ask which are male and which are female.
+
+<Demo id="sesso" title="Males, females and a line" manual>
+Filled circles: males. Hollow: females. Below, how many shadows fall in each stretch of the line. Dashed: the cut that makes the fewest mistakes.
+</Demo>
+
+<Exercise id="few" kind="goal" demo="sesso" goal="few">
+You start from the first direction, at 135°. Turn the line until the best cut gets at most 35 penguins wrong.
+
+  <p slot="explain">For example at 45°, which is the second direction: it holds only 26.4% of the variance, and the cut gets 31 wrong. At 135° the share is 73.6%, but the mistakes are 147.</p>
+</Exercise>
+
+Anyone who had kept only the first direction would have thrown the answer away. Here the widest difference is between the species. If you take away from each penguin the mean of its species, the first direction becomes the one at 45°, and the cut gets 31 wrong. The direction at 135° is useful for another question: on that line a cut separates the Gentoo penguins from the other two species without a mistake. PCA does not know which question you will ask.
+
+There are two more cases to know. The first is a wrong value. In the table of the cities, imagine that a decimal point is missing: Bogotá in April has 143 °C instead of 14.3. With January and April the line goes from 32.3° to 66.5°, because of one city in sixty. Squares give a lot of weight to whoever is far away. Before PCA it pays to look for <Concept id="valore-anomalo">outliers</Concept>.
+
+The second is a curve. Put some points on a circle, evenly spaced. One number is enough to say where a point is, the angle. But every line holds 50% of the variance: PCA only sees straight things. One way out is that of the lesson <LessonTitle id="kernel" />. PCA too can be written with nothing but dot products between cases, and then it is done in the new columns of that lesson: it is called kernel PCA.
+
+## Fewer columns before another method
+
+Does it help a method to be given twenty columns instead of sixty-four? We tried with 1,797 handwritten digits. Each digit is a square of 8 × 8 dots, so 64 columns. The method is <Concept id="knn">KNN</Concept> with 5 neighbours: it sees 900 of them and answers on the other 897.
+
+The directions are worked out on the digits seen alone, and the 20 dots of the table are chosen on those too. Using the others would be a <Concept id="fuga-di-dati">data leak</Concept>, even without looking at the answers.
+
+| What KNN is given | Mistakes out of 897, on average |
+| --- | --- |
+| 2 directions | 342.4 |
+| 10 directions | 29.2 |
+| 20 directions | 18.9 |
+| The 20 dots with most variance | 29.7 |
+| All 64 columns | 17.6 |
+
+These are the means of 200 random splits. Twenty directions make a few more mistakes than all the columns, and far fewer than the 20 dots with most variance. But with 30 of those dots the mistakes are 18.8: choosing columns can be enough too.
+
+Here PCA does not take away mistakes: it takes away work. One answer needs 900 × 20 + 20 × 64 = 19,280 products instead of 900 × 64 = 57,600. That 20 × 64 is for the scores of the new digit. With two directions you can make a drawing, but they are not enough to recognise the digits.
+
+## Exercises
+
+<Exercise
+  id="signs" kind="choice"
+  options={[
+    { id: "wrong", text: "One of the two programs is wrong", why: "Try with the table from before: both (2, 1) and (−2, −1) stretch 20 times without turning." },
+    { id: "same", text: "They have found the same direction", right: true },
+    { id: "opposite", text: "The first holds a lot of variance, the second little", why: "If you change all the signs the shadows change sides, but they stay just as scattered." },
+  ]}
+>
+Two programs give (0.89, 0.45) and (−0.89, −0.45) for the first direction. What has happened?
+
+  <p slot="explain">You can walk along a line both ways. The scores change sign too, and when you go back to the columns the two signs cancel out. Which way it points is arbitrary: do not read a meaning into it.</p>
+</Exercise>
+
+<Exercise id="tests" kind="number" answer={10} tolerance={0}>
+A laboratory runs 10 blood tests on each person. It keeps 2 principal components, with weights that are all different from zero. How many tests must it run on the next person to work out the 2 scores?
+
+  <p slot="explain">Still all 10: each score uses every column. PCA saves numbers to store and calculations to do afterwards, not measures to take. To run fewer tests you have to choose some columns, for example with the <Concept id="lasso">lasso</Concept>.</p>
+</Exercise>
+
+## Costs and limits
+
+<Sheet>
+
+| Item | PCA |
+| --- | --- |
+| Assumptions | The columns repeat each other along straight lines, and their variances can be compared. It does not ask for any particular distribution |
+| Goal | The shadows with most variance. It is the same as asking for the smallest sum of the squared threads |
+| Time | The table: <Concept id="notazione-o">O</Concept>(cases × columns²). All the directions: O(columns³). One score: O(columns) |
+| Memory | The table: O(columns²). With 10,000 columns that is 100,000,000 numbers. Afterwards the means and the weights of the directions you kept are enough |
+| Guarantees | With the same number of directions, no other line (or plane) leaves threads with a smaller sum of squares, on the data seen. No guarantee that what you need is still there |
+| Hyperparameters | How many directions to keep, and whether to use the common scale |
+
+<Fragment slot="for">
+
+- It says how much is lost, before you decide.
+- The exact calculation does not start from a random choice: the same data give the same directions, apart from which way they point, unless two eigenvalues are equal.
+- It needs no answers on the examples.
+
+</Fragment>
+<Fragment slot="against">
+
+- It only sees straight lines: a curve ends up split over several directions.
+- A new case still needs all its measures.
+
+</Fragment>
+<Fragment slot="fails">
+
+- Measures in different units: the one with the largest numbers is in charge. Use the common scale.
+- A few values very far away: they turn the direction towards themselves. Look for them and check them first.
+- The difference you are after lies in a narrow direction: it vanishes. Keep more directions, and measure the final result.
+- Two eigenvalues almost equal: the two directions change a lot if a few cases change. Look at them together, not one by one.
+
+</Fragment>
+</Sheet>
+
+## In practice
+
+<InPractice checked="2026-12-27">
+
+<Library name="On lines and planes of closest fit to systems of points in space" url="https://doi.org/10.1080/14786440109462720" kind="founding" task="The line and the plane with the shortest threads. Karl Pearson, 1901.">
+
+It starts from the very comparison with regression: there one column is predicted from the others, here the distances are measured at right angles.
+
+</Library>
+
+<Library name="Analysis of a complex of statistical variables into principal components" url="https://doi.org/10.1037/h0071325" kind="founding" task="The name “principal components”, already in the title. Harold Hotelling, 1933." />
+
+<Library name="Finding structure with randomness" url="https://arxiv.org/abs/0909.4061" kind="founding" task="A few directions of a huge table, with the help of chance. Nathan Halko, Per-Gunnar Martinsson and Joel Tropp, 2011." />
+
+<Library name="scikit-learn" url="https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.PCA.html" kind="today" status="active" version="1.10.0" task="PCA, in Python.">
+
+It takes the means away but does not use a common scale: you have to add that. It divides by the number of cases minus 1, so the variances come out a little larger than ours. The shares are the same. With `PCA(0.9)` it keeps as many directions as it takes to go above 90%.
+
+It chooses how to do the calculation. If the table is large and you ask for a few directions it may use the way with chance in it: `svd_solver="full"` gives the exact calculation.
+
+</Library>
+
+First our four points, then one of the 200 splits of the digits.
+
+```python
+import numpy as np
+from sklearn.datasets import load_digits
+from sklearn.decomposition import PCA
+from sklearn.model_selection import train_test_split
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.pipeline import make_pipeline
+
+four = np.array([[13, 24], [15, 20], [5, 20], [7, 16]])
+pca = PCA().fit(four)
+print(pca.components_.round(3).tolist())            # [[0.894, 0.447], [-0.447, 0.894]]
+print(pca.explained_variance_.round(2).tolist())    # [26.67, 6.67]
+print(pca.explained_variance_ratio_.round(2).tolist())  # [0.8, 0.2]
+
+X, y = load_digits(return_X_y=True)
+X_seen, X_new, y_seen, y_new = train_test_split(
+    X, y, train_size=900, stratify=y, random_state=0)
+for count in (2, 10, 20):                           # the directions come from X_seen alone
+    model = make_pipeline(PCA(count), KNeighborsClassifier())
+    model.fit(X_seen, y_seen)
+    print(count, (model.predict(X_new) != y_new).sum(), "wrong out of", len(y_new))
+alone = KNeighborsClassifier().fit(X_seen, y_seen)
+print(64, (alone.predict(X_new) != y_new).sum(), "wrong out of", len(y_new))
+# 2 361 wrong out of 897
+# 10 33 wrong out of 897
+# 20 19 wrong out of 897
+# 64 14 wrong out of 897
+```
+
+The code does not run in this page. We ran it on 27 December 2026 with scikit-learn 1.10.0, NumPy 2.5.5 and Python 3.13. 26.67 is our 20 times 4 divided by 3: it is the effect of that “minus 1”.
+
+A real use comes from genetics. [A paper from 2008](https://doi.org/10.1038/nature07331) took the DNA of 1,387 Europeans. The first two directions hold only 0.30% and 0.15% of the variance, and yet the drawing, once turned, resembles the map of Europe. The authors themselves warn that the directions depend on where the samples come from. [A 2022 paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC9424212/) goes further: it argues that it is easy to get the drawing you wanted.
+
+The temperatures are means from 1991 to 2020, from the public archive of the climate normals of the World Meteorological Organization, with a CC0 licence. We chose the sixty cities ourselves. The penguins are those of “palmerpenguins”, CC0. The digits are from the UCI archive, with a CC BY 4.0 licence.
+
+</InPractice>
+
+## Where it comes from, where it leads
+
+PCA shares with <Concept id="minimi-quadrati">least squares</Concept> the idea of adding up squared gaps. The question is different: not “what is the value of this column?”, but “how do I describe all the columns with fewer numbers?”. It is useful before looking for groups, as in the lesson <LessonTitle id="quattro-clustering" />: with two directions you can at least look at the drawing, remembering how much is missing.
+
+### How the method evolves
+
+In 1901 it is a problem of geometry: the line closest to some points. In 1933 the name arrives. In 1998 PCA meets the kernel and learns to follow curves.
+
+A neural network can learn a summary of its own: it squeezes the columns into a few numbers, then rebuilds them, and corrects its weights to be less wrong. It is called an autoencoder: each round of calculations is a layer, and if its layers are not all straight, it can follow curves too.

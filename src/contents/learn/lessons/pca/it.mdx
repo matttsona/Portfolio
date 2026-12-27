@@ -1,0 +1,419 @@
+import model from "./model.ts?raw";
+import "./tables.css";
+
+Una tabella ha dodici colonne: la temperatura media di ogni mese, da gennaio a dicembre. Le righe sono sessanta città. Le colonne si ripetono: dove gennaio è gelido, di solito lo è anche febbraio. Possiamo scrivere due numeri al posto di dodici? E quanto perdiamo?
+
+La <Term id="pca">PCA</Term> risponde a tutte e due le domande. La sigla è inglese, <En>principal component analysis</En>: analisi delle componenti principali.
+
+## Prova a mano
+
+Partiamo da due mesi soli, gennaio e aprile. Ogni città è un punto. Sta a destra se il suo gennaio è più caldo della media delle sessanta città, in alto se lo è il suo aprile.
+
+Vogliamo un numero solo per città. Tracciamo una retta che passa per il centro e portiamo ogni punto sulla retta, per la via più breve. Il posto dove arriva è la sua ombra. Chiameremo ombra anche il numero che teniamo: la distanza dal centro, con il segno. Il tratto fra il punto e la sua ombra è il filo: è quello che perdiamo.
+
+Quanto le ombre sono sparse lo dice la loro <Concept id="varianza">varianza</Concept>. Il centro è la loro media, quindi basta la media delle ombre al quadrato: più è grande, più le ombre sono larghe. Per i fili facciamo lo stesso conto: la media dei fili al quadrato.
+
+<Demo id="a-mano" title="Sessanta città e una retta" manual>
+Cerchi vuoti: le città. Pieni: le loro ombre sulla retta. Gira la retta con il quadratino o con il cursore.
+</Demo>
+
+<Exercise id="widest" kind="goal" demo="a-mano" goal="widest">
+Gira la retta finché la varianza delle ombre supera 210.
+
+  <p slot="explain">A 32° la varianza delle ombre è 210,4 e la media dei fili al quadrato 14,2. Fra 30° e 34° cambia poco. Ad angolo retto, a 122°, succede il contrario: ombre strette e fili lunghi.</p>
+</Exercise>
+
+La varianza delle ombre e la media dei fili al quadrato fanno insieme sempre 224,6, comunque giri la retta. La ragione è il teorema di Pitagora. Per ogni città il centro, il punto e l’ombra fanno un triangolo con un angolo retto:
+
+> distanza dal centro² = ombra² + filo²
+
+La distanza della città dal centro non dipende dalla retta. Quindi, se la media delle ombre al quadrato sale, quella dei fili al quadrato scende altrettanto. Cercare le ombre più larghe e cercare i fili più corti, contati così, è la stessa ricerca.
+
+La retta migliore tiene 210,4 su 224,6, cioè il 93,7%. Abbiamo un numero al posto di due, e sappiamo quanto è costato: il 6,3% della varianza.
+
+<Exercise
+  id="regression" kind="choice"
+  options={[
+    { id: "same", text: "Sì, tutte e due passano il più vicino possibile ai punti", why: "Vicino in due modi diversi: la regressione conta gli scarti in verticale, la PCA quelli ad angolo retto con la retta." },
+    { id: "centre", text: "No, la regressione non passa dal centro", why: "Ci passa anche lei: la retta dei minimi quadrati attraversa sempre il punto delle due medie." },
+    { id: "vertical", text: "No, la regressione conta solo gli scarti in verticale", right: true },
+  ]}
+>
+Con la <Concept id="regressione-lineare">regressione lineare</Concept> prevedi aprile da gennaio. Trovi la stessa retta?
+
+  <p slot="explain">La regressione vuole sbagliare poco su aprile, e la sua retta è a 29,8°. Nella PCA non c’è una colonna da prevedere: contano tutte e due allo stesso modo, e la retta è a 32,3°.</p>
+</Exercise>
+
+## Una tabella che gira le frecce
+
+Con due colonne si può girare la retta a mano. Con dodici serve un conto. Facciamolo per intero, su quattro punti inventati.
+
+<CodePanel
+  demo="freccia" title="Quattro punti e una freccia" source={model} region="points"
+  params={[
+    { name: "a", least: 4, most: 4, min: 5, max: 15, label: "Prima colonna", hint: "a vuole quattro numeri fra 5 e 15, separati da virgole." },
+    { name: "b", least: 4, most: 4, min: 15, max: 25, label: "Seconda colonna", hint: "b vuole quattro numeri fra 15 e 25, separati da virgole." },
+    { name: "start", least: 2, most: 2, min: -5, max: 5, label: "Freccia di partenza", hint: "start vuole due numeri fra −5 e 5, separati da una virgola." },
+  ]}
+/>
+
+Le medie sono 10 e 20. Togliamole: restano (3; 4), (5; 0), (−5; 0) e (−3; −4). Adesso il centro è lo zero.
+
+Poi serve la <Term id="covarianza">covarianza</Term>, che mette a confronto due colonne. Per ogni riga si moltiplicano i due scarti dalla media, poi si fa la media dei prodotti. Qui viene (12 + 0 + 0 + 12) / 4 = 6. È sopra zero: nella media dei prodotti vincono le righe in cui le due colonne stanno dalla stessa parte della loro media. Sotto zero vincono quelle in cui stanno da parti opposte. Quanto è grande dipende anche dalle unità.
+
+<Formula
+  name="Covarianza"
+  words="Per ogni riga moltiplica lo scarto della prima colonna per quello della seconda. Poi fai la media."
+  legend={[
+    { symbol: "c", sign: "cov(a, b)", text: "la covarianza delle colonne a e b" },
+    { symbol: "n", sign: "n", text: "quante sono le righe" },
+    { symbol: "da", sign: "aᵢ − ā", text: "lo scarto della riga i nella prima colonna; ā è la media" },
+    { symbol: "db", sign: "bᵢ − b̄", text: "lo scarto della riga i nella seconda colonna" },
+  ]}
+>
+  <math display="block" style="font-size: min(1em, 4.1vw)"><mrow data-symbol="c"><mi>cov</mi><mo>(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo>)</mo></mrow><mo>=</mo><mfrac><mn>1</mn><mi data-symbol="n">n</mi></mfrac><munder><mo>∑</mo><mi>i</mi></munder><mo>(</mo><mrow data-symbol="da"><msub><mi>a</mi><mi>i</mi></msub><mo>−</mo><mover><mi>a</mi><mo stretchy="false">¯</mo></mover></mrow><mo>)</mo><mo>(</mo><mrow data-symbol="db"><msub><mi>b</mi><mi>i</mi></msub><mo>−</mo><mover><mi>b</mi><mo stretchy="false">¯</mo></mover></mrow><mo>)</mo></math>
+</Formula>
+
+<CodePanel demo="freccia" title="La covarianza" source={model} region="covariance" symbols={{ sum: "c", meanA: "da", meanB: "db" }} />
+
+La covarianza di una colonna con sé stessa è la sua varianza: 17 per la prima, 8 per la seconda. Mettiamo tutto in una <Concept id="matrice">matrice</Concept>, cioè una tabella di numeri:
+
+| Covarianze | Prima | Seconda |
+| --- | --- | --- |
+| Prima | 17 | 6 |
+| Seconda | 6 | 8 |
+
+Ora prendiamo una freccia e moltiplichiamola per la tabella, come nella lezione <LessonTitle id="vettori-e-matrici" />. Di solito la freccia gira. La riportiamo a lunghezza 1 e moltiplichiamo di nuovo, finché non gira più.
+
+<CodePanel demo="freccia" title="Moltiplicare ancora" source={model} region="turn" />
+
+<CodePanel demo="freccia" title="Riportare a lunghezza 1" source={model} region="unit" />
+
+<Demo id="freccia" title="Una freccia che si ferma">
+Tratteggiata: la freccia prima. Intera: dopo la moltiplicazione. Tutte e due sono disegnate sei volte più lunghe, per vederle fra i punti.
+</Demo>
+
+La freccia si ferma sulla direzione (2; 1): due a destra, uno in alto. Controlliamo:
+
+> 17 × 2 + 6 × 1 = 40
+>
+> 6 × 2 + 8 × 1 = 20
+
+Da (2; 1) si arriva a (40; 20): la stessa freccia, 20 volte più lunga. Una freccia che la tabella allunga o accorcia, ma non gira, si chiama <Term id="autovettore">autovettore</Term>. Il numero di volte, qui 20, è il suo autovalore.
+
+<Formula
+  name="Direzione che non gira"
+  words="La tabella moltiplicata per la freccia dà la stessa freccia, solo più lunga o più corta."
+  legend={[
+    { symbol: "C", sign: "C", text: "la tabella delle covarianze" },
+    { symbol: "v", sign: "v", text: "la freccia: un numero per ogni colonna" },
+    { symbol: "l", sign: "λ", text: "l’autovalore: quante volte si allunga. È anche la varianza delle ombre su quella direzione" },
+  ]}
+>
+  <math display="block"><mi data-symbol="C">C</mi><mi data-symbol="v">v</mi><mo>=</mo><mi data-symbol="l">λ</mi><mi data-symbol="v">v</mi></math>
+</Formula>
+
+Quel 20 è anche la varianza delle ombre, ed è la più grande possibile. Il perché sta nell’approfondimento.
+
+<Exercise id="second" kind="goal" demo="freccia" goal="second">
+C’è un’altra direzione che la tabella non gira. Cambia `start` nel codice finché la freccia si ferma con un allungamento di 5.
+
+  <p slot="explain">È ad angolo retto con la prima, per esempio (−1; 2). La tabella ne fa (−5; 10): la stessa freccia, 5 volte più lunga. Va bene anche (1; −2): stessa retta, verso opposto. Partendo da (0; 1), invece, in sette passi si torna alla prima.</p>
+</Exercise>
+
+20 e 5 fanno 25, come 17 e 8. Le due direzioni si dividono tutta la varianza: 80% e 20%. Direzioni così si chiamano <Term id="componente-principale">componenti principali</Term>. La prima ha le ombre più larghe possibili. La seconda ha le più larghe fra le direzioni ad angolo retto con la prima, e così via. Con dodici colonne sono dodici.
+
+<Deepen title="Perché la direzione più larga è una che non gira">
+
+Prendi una freccia v di lunghezza 1. L’ombra di un punto è il suo <Concept id="prodotto-scalare">prodotto scalare</Concept> con v. Facendo i conti, la media dei quadrati delle ombre è v · (C v): basta la tabella, i punti non servono più.
+
+Ogni freccia di lunghezza 1 è fatta di un pezzo p della prima direzione e di un pezzo q della seconda, con p² + q² = 1. La tabella allunga il primo pezzo 20 volte e il secondo 5. I due pezzi sono ad angolo retto, quindi nel prodotto scalare gli incroci danno zero. Resta:
+
+> varianza delle ombre = 20p² + 5q²
+
+Il massimo è 20, e ci arrivi solo con q = 0. Con più colonne il ragionamento è lo stesso.
+
+Si capisce anche perché la freccia si ferma. A ogni moltiplicazione il primo pezzo cresce 20 volte e il secondo 5: il secondo conta ogni volta un quarto di prima. Se i due autovalori fossero quasi uguali, servirebbero molti più passi.
+
+</Deepen>
+
+<Exercise id="score" kind="number" answer={8.9} tolerance={0.1}>
+La prima direzione, a lunghezza 1, è circa (0,89; 0,45). Arriva un punto nuovo che vale (20; 20). Dove cade la sua ombra?
+
+  <p slot="explain">Prima si tolgono le medie, 10 e 20: resta (10; 0). Poi 10 × 0,89 + 0 × 0,45 = 8,9. Le medie sono quelle dei quattro punti di prima: il punto nuovo non le cambia.</p>
+</Exercise>
+
+## Da dodici mesi a due numeri
+
+Ora tutta la tabella. Le covarianze riempiono 12 righe e 12 colonne, e `turn` trova la prima direzione in sei passi, partendo dalla freccia che ha 1 su gennaio e 0 sugli altri mesi. Per la seconda si toglie a ogni città la parte già raccontata dalla prima, e si ricomincia.
+
+Ogni direzione è una lista di dodici pesi. Eccone quattro:
+
+| Mese | Prima | Seconda |
+| --- | --- | --- |
+| Gennaio | 0,41 | −0,29 |
+| Aprile | 0,28 | 0,12 |
+| Luglio | 0,09 | 0,47 |
+| Ottobre | 0,27 | 0,15 |
+
+Nella prima i pesi sono tutti sopra zero, e i mesi da novembre a marzo contano di più. Un numero alto vuol dire: caldo, soprattutto in quei mesi. La seconda confronta: somma i mesi da aprile a ottobre e toglie gli altri. Sono parole nostre, messe guardando i pesi. Il conto non le conosce.
+
+Per ogni città si prendono i dodici scarti dalla media e si fa il prodotto scalare con i pesi. Il risultato si chiama punteggio: è l’ombra di prima, con dodici colonne. Roma ha −10,2 sulla prima direzione e 5,3 sulla seconda.
+
+<Demo id="mesi" title="Due numeri, un anno" manual>
+In alto, ogni pallino è una città con i suoi due punteggi. Sposta il quadratino: sotto compaiono i dodici mesi che ne vengono fuori. Tratteggiati: i mesi veri della città più vicina, quella cerchiata.
+</Demo>
+
+<Exercise id="south" kind="goal" demo="mesi" goal="south">
+Trova due punteggi che danno un luglio di almeno 10 °C più freddo di gennaio.
+
+  <p slot="explain">Per esempio 0 e −34: gennaio a 22,1 °C, luglio a 6,8. È un anno dell’emisfero sud, e la città più vicina è Canberra. Nella tabella non c’era scritto in quale emisfero sta una città.</p>
+</Exercise>
+
+## Quante tenerne
+
+Per tornare ai dodici mesi si parte dalla media e si aggiunge, per ogni direzione tenuta, il punteggio per i pesi.
+
+<Formula
+  name="Ritorno alle colonne"
+  words="Parti dalle medie. Per ogni direzione tenuta aggiungi il punteggio moltiplicato per i pesi."
+  legend={[
+    { symbol: "x", sign: "x̂", text: "le colonne ricostruite" },
+    { symbol: "m", sign: "m", text: "la media di ogni colonna" },
+    { symbol: "z", sign: "z₁, z₂", text: "i punteggi" },
+    { symbol: "v", sign: "v₁, v₂", text: "i pesi delle direzioni" },
+  ]}
+>
+  <math display="block" style="font-size: min(1em, 5.2vw)"><mover data-symbol="x"><mi>x</mi><mo>^</mo></mover><mo>=</mo><mi data-symbol="m">m</mi><mo>+</mo><msub data-symbol="z"><mi>z</mi><mn>1</mn></msub><msub data-symbol="v"><mi>v</mi><mn>1</mn></msub><mo>+</mo><msub data-symbol="z"><mi>z</mi><mn>2</mn></msub><msub data-symbol="v"><mi>v</mi><mn>2</mn></msub></math>
+</Formula>
+
+Con tutte e dodici le direzioni tornano i numeri di partenza. Con meno, qualcosa manca.
+
+<Demo id="quante" title="Un anno ricostruito" manual>
+Tratteggiato: l’anno vero. Intero: quello ricostruito. Sotto, la quota di varianza tenuta dalle prime direzioni.
+</Demo>
+
+<Exercise id="enough" kind="goal" demo="quante" goal="enough">
+Quante direzioni servono, al minimo, perché l’errore medio su tutte le città scenda sotto 0,5 °C?
+
+  <p slot="explain">Tre: 0,39 °C. Con due è 0,67 e con una 2,84. Con nessuna ogni città riceve la media di tutte, e l’errore è 7,61. Dalla quarta in poi si guadagna poco.</p>
+</Exercise>
+
+Con due numeri al posto di dodici teniamo il 99,1% della varianza. Non è merito solo della PCA: in 48 città su sessanta l’anno è una sola salita e una sola discesa, e bastano pochi numeri per dirla. E non vale solo per le nostre città: su tutte le 5.221 stazioni dell’archivio la quota è 99,1%, e l’errore medio 0,72 °C.
+
+Il conto non dice quante direzioni tenere. Ci sono regole pratiche, e nessuna è una garanzia:
+
+- fermarsi a una quota di varianza. Il 70% è comune, ma è una scelta soggettiva;
+- guardare la curva, e fermarsi dove diventa piatta;
+- guardare l’errore nelle unità vere, e chiedersi se basta: 0,67 °C vanno bene per scegliere i vestiti;
+- se dopo c’è un metodo che prevede, provare più numeri con la <Concept id="validazione-incrociata">validazione incrociata</Concept>.
+
+<Exercise
+  id="meaning" kind="choice"
+  options={[
+    { id: "exact", text: "99 città su 100 sono ricostruite senza errori", why: "Con due direzioni nessuna delle sessanta città torna esatta." },
+    { id: "each", text: "Ogni città perde circa l’1% dei suoi gradi", why: "La quota riguarda tutta la tabella insieme. Buenos Aires è sbagliata in media di 0,16 °C, Ulan Bator di 1,76." },
+    { id: "sum", text: "Sommando i quadrati dei fili si trova circa l’1% del totale", right: true },
+  ]}
+>
+Che cosa vuol dire tenere il 99% della varianza?
+
+  <p slot="explain">È una quota di quadrati, su tutte le città insieme. Per questo conviene guardare anche i casi peggiori. L’errore medio di una città può perfino salire aggiungendo una direzione: Canberra passa da 8,67 a 8,73 °C con la prima. Quello che non può salire è la somma dei quadrati dei suoi errori.</p>
+</Exercise>
+
+## Grammi o chili
+
+Finora ogni colonna era in gradi. Prendiamo invece 333 pinguini con quattro misure: lunghezza e profondità del becco, pinna, massa. Le prime tre sono in millimetri. La massa si può scrivere in grammi o in chili: i pinguini sono gli stessi.
+
+<Demo id="scala" title="Gli stessi pinguini, scritti in tre modi" manual>
+Per ogni misura: la varianza e il peso nella prima direzione. La barra è la grandezza del peso, senza il segno.
+</Demo>
+
+In grammi la prima direzione tiene il 99,99% della varianza. Sembra un trionfo, invece è la massa da sola: le altre tre colonne sono sparite. In chili comanda la pinna. La PCA insegue la varianza, e la varianza cambia con l’unità.
+
+Il rimedio è la <Concept id="scala-comune">scala comune</Concept>: a ogni colonna si toglie la media e si divide per la <Concept id="deviazione-standard">deviazione standard</Concept>. Così ogni colonna ha varianza 1, e l’unità non conta più.
+
+Quando usarla?
+
+- Misure di tipo diverso, come millimetri e grammi: quasi sempre.
+- Stessa unità, e le differenze di ampiezza ti interessano: no. Nelle nostre città gennaio ha varianza 154 e luglio 46. È un fatto sul clima, e la scala comune lo cancellerebbe.
+
+<Exercise
+  id="units" kind="choice"
+  options={[
+    { id: "flipper", text: "La pinna", why: "In metri i suoi numeri vanno da 0,17 a 0,23: la varianza è quasi zero." },
+    { id: "mass", text: "La massa", why: "In chili la varianza è 0,65. Il becco, in millimetri, ne ha molta di più." },
+    { id: "bill", text: "La lunghezza del becco", right: true },
+    { id: "none", text: "Nessuna, pesano tutte uguale", why: "Succederebbe se le varianze fossero uguali e le colonne si muovessero insieme allo stesso modo." },
+  ]}
+>
+Scrivi la pinna in metri, la massa in chili e il becco in millimetri, senza scala comune. Chi pesa di più nella prima direzione?
+
+  <p slot="explain">La lunghezza del becco, con peso 0,99: la sua varianza è 29,8, quella della profondità 3,9. Le altre due sono sotto 1. È cambiata l’unità, non i pinguini.</p>
+</Exercise>
+
+## Che cosa la varianza non vede
+
+La direzione più larga non è per forza quella che ti serve. Prendiamo la profondità del becco e la massa, sulla scala comune, e chiediamoci chi è maschio e chi è femmina.
+
+<Demo id="sesso" title="Maschi, femmine e una retta" manual>
+Cerchi pieni: maschi. Vuoti: femmine. Sotto, quante ombre cadono in ogni tratto della retta. Tratteggiato: il taglio che sbaglia meno.
+</Demo>
+
+<Exercise id="few" kind="goal" demo="sesso" goal="few">
+Si parte dalla prima direzione, a 135°. Gira la retta finché il taglio migliore sbaglia al massimo 35 pinguini.
+
+  <p slot="explain">Per esempio a 45°, che è la seconda direzione: tiene solo il 26,4% della varianza, e il taglio ne sbaglia 31. A 135° la quota è 73,6%, ma gli sbagli sono 147.</p>
+</Exercise>
+
+Chi avesse tenuto solo la prima direzione avrebbe buttato via la risposta. Qui la differenza più larga è fra le specie. Se a ogni pinguino togli la media della sua specie, la prima direzione diventa quella a 45°, e il taglio ne sbaglia 31. La direzione a 135° è utile per un’altra domanda: su quella retta un taglio separa i pinguini Gentoo dalle altre due specie senza errori. La PCA non sa quale domanda farai.
+
+Ci sono altri due casi da conoscere. Il primo è un valore sbagliato. Nella tabella delle città immagina che manchi una virgola: Bogotá ad aprile ha 143 °C invece di 14,3. Con gennaio e aprile la retta passa da 32,3° a 66,5°, per una città su sessanta. I quadrati danno molto peso a chi è lontano. Prima della PCA conviene cercare i <Concept id="valore-anomalo">valori anomali</Concept>.
+
+Il secondo è una curva. Metti dei punti su un cerchio, a distanze uguali. Per dire dove sta un punto basta un numero, l’angolo. Ma ogni retta tiene il 50% della varianza: la PCA vede solo cose dritte. Una via d’uscita è quella della lezione <LessonTitle id="kernel" />. Anche la PCA si può scrivere con i soli prodotti scalari fra casi, e allora si fa nelle colonne nuove di quella lezione: si chiama <En>kernel PCA</En>.
+
+## Poche colonne prima di un altro metodo
+
+Dare a un metodo venti colonne invece di sessantaquattro lo aiuta? Abbiamo provato con 1.797 cifre scritte a mano. Ogni cifra è un quadrato di 8 × 8 puntini, quindi 64 colonne. Il metodo è <Concept id="knn">KNN</Concept> con 5 vicini: ne vede 900 e risponde sulle altre 897.
+
+Le direzioni si calcolano sulle sole cifre viste, e su quelle si scelgono anche i 20 puntini della tabella. Usare le altre sarebbe una <Concept id="fuga-di-dati">fuga di dati</Concept>, pure senza guardare le risposte.
+
+| Che cosa riceve KNN | Errori su 897, in media |
+| --- | --- |
+| 2 direzioni | 342,4 |
+| 10 direzioni | 29,2 |
+| 20 direzioni | 18,9 |
+| I 20 puntini con più varianza | 29,7 |
+| Tutte le 64 colonne | 17,6 |
+
+Sono le medie di 200 divisioni a caso. Venti direzioni sbagliano poco più di tutte le colonne, e molto meno dei 20 puntini con più varianza. Ma con 30 di quei puntini gli errori sono 18,8: anche scegliere colonne può bastare.
+
+Qui la PCA non toglie errori: toglie lavoro. Per una risposta servono 900 × 20 + 20 × 64 = 19.280 prodotti invece di 900 × 64 = 57.600. Il pezzo 20 × 64 serve per i punteggi della cifra nuova. Con due direzioni si può fare un disegno, ma per riconoscere le cifre non bastano.
+
+## Esercizi
+
+<Exercise
+  id="signs" kind="choice"
+  options={[
+    { id: "wrong", text: "Uno dei due programmi sbaglia", why: "Prova con la tabella di prima: sia (2; 1) sia (−2; −1) si allungano 20 volte senza girare." },
+    { id: "same", text: "Hanno trovato la stessa direzione", right: true },
+    { id: "opposite", text: "Il primo tiene molta varianza, il secondo poca", why: "Cambiando tutti i segni le ombre cambiano lato, ma restano sparse allo stesso modo." },
+  ]}
+>
+Due programmi danno per la prima direzione (0,89; 0,45) e (−0,89; −0,45). Che cosa è successo?
+
+  <p slot="explain">Una retta si può percorrere nei due versi. Cambiano segno anche i punteggi, e tornando alle colonne i due segni si annullano. Il verso è arbitrario: non dargli un significato.</p>
+</Exercise>
+
+<Exercise id="tests" kind="number" answer={10} tolerance={0}>
+Un laboratorio fa 10 esami del sangue a ogni persona. Tiene 2 componenti principali, con pesi tutti diversi da zero. Quanti esami deve fare alla prossima persona per calcolarne i 2 punteggi?
+
+  <p slot="explain">Ancora tutti e 10: ogni punteggio usa tutte le colonne. La PCA fa risparmiare numeri da conservare e conti da fare dopo, non misure da prendere. Per fare meno esami bisogna scegliere delle colonne, per esempio con il <Concept id="lasso">lasso</Concept>.</p>
+</Exercise>
+
+## Costi e limiti
+
+<Sheet>
+
+| Voce | PCA |
+| --- | --- |
+| Ipotesi | Le colonne si ripetono lungo linee rette, e le loro varianze si possono confrontare. Non chiede una distribuzione particolare |
+| Obiettivo | Le ombre con più varianza. È lo stesso che chiedere la somma più piccola dei quadrati dei fili |
+| Tempo | La tabella: <Concept id="notazione-o">O</Concept>(casi × colonne²). Tutte le direzioni: O(colonne³). Un punteggio: O(colonne) |
+| Memoria | La tabella: O(colonne²). Con 10.000 colonne sono 100.000.000 di numeri. Poi bastano le medie e i pesi delle direzioni tenute |
+| Garanzie | A parità di direzioni, nessun’altra retta (o piano) lascia fili con una somma di quadrati più piccola, sui dati visti. Nessuna garanzia che resti quello che ti serve |
+| Iperparametri | Quante direzioni tenere, e se usare la scala comune |
+
+<Fragment slot="for">
+
+- Dice quanto si perde, prima di decidere.
+- Il conto esatto non parte da una scelta a caso: con gli stessi dati dà le stesse direzioni, a parte il verso, se due autovalori non sono uguali.
+- Non ha bisogno di risposte sugli esempi.
+
+</Fragment>
+<Fragment slot="against">
+
+- Vede solo linee rette: una curva finisce divisa fra più direzioni.
+- Per un caso nuovo servono ancora tutte le misure.
+
+</Fragment>
+<Fragment slot="fails">
+
+- Misure in unità diverse: comanda quella con i numeri più grandi. Usa la scala comune.
+- Pochi valori lontanissimi: girano la direzione verso di sé. Cercali e controllali prima.
+- La differenza che cerchi sta in una direzione stretta: sparisce. Tieni più direzioni, e misura il risultato finale.
+- Due autovalori quasi uguali: le due direzioni cambiano molto se cambia qualche caso. Guardale insieme, non una per una.
+
+</Fragment>
+</Sheet>
+
+## In pratica
+
+<InPractice checked="2026-12-27">
+
+<Library name="On lines and planes of closest fit to systems of points in space" url="https://doi.org/10.1080/14786440109462720" kind="founding" task="La retta e il piano con i fili più corti. Karl Pearson, 1901.">
+
+Parte proprio dal confronto con la regressione: lì una colonna si prevede dalle altre, qui si misurano le distanze ad angolo retto.
+
+</Library>
+
+<Library name="Analysis of a complex of statistical variables into principal components" url="https://doi.org/10.1037/h0071325" kind="founding" task="Il nome «componenti principali», già nel titolo. Harold Hotelling, 1933." />
+
+<Library name="Finding structure with randomness" url="https://arxiv.org/abs/0909.4061" kind="founding" task="Poche direzioni di una tabella enorme, con l’aiuto del caso. Nathan Halko, Per-Gunnar Martinsson e Joel Tropp, 2011." />
+
+<Library name="scikit-learn" url="https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.PCA.html" kind="today" status="active" version="1.10.0" task="PCA, in Python.">
+
+Toglie le medie ma non mette la scala comune: quella va aggiunta. Divide per il numero di casi meno 1, quindi le varianze vengono un po’ più grandi delle nostre. Le quote sono uguali. Con `PCA(0.9)` tiene le direzioni che servono per superare il 90%.
+
+Il metodo di calcolo lo sceglie lei. Se la tabella è grande e chiedi poche direzioni può usare quello con il caso: `svd_solver="full"` dà il conto esatto.
+
+</Library>
+
+Prima i nostri quattro punti, poi una delle 200 divisioni delle cifre.
+
+```python
+import numpy as np
+from sklearn.datasets import load_digits
+from sklearn.decomposition import PCA
+from sklearn.model_selection import train_test_split
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.pipeline import make_pipeline
+
+four = np.array([[13, 24], [15, 20], [5, 20], [7, 16]])
+pca = PCA().fit(four)
+print(pca.components_.round(3).tolist())            # [[0.894, 0.447], [-0.447, 0.894]]
+print(pca.explained_variance_.round(2).tolist())    # [26.67, 6.67]
+print(pca.explained_variance_ratio_.round(2).tolist())  # [0.8, 0.2]
+
+X, y = load_digits(return_X_y=True)
+X_seen, X_new, y_seen, y_new = train_test_split(
+    X, y, train_size=900, stratify=y, random_state=0)
+for count in (2, 10, 20):                           # the directions come from X_seen alone
+    model = make_pipeline(PCA(count), KNeighborsClassifier())
+    model.fit(X_seen, y_seen)
+    print(count, (model.predict(X_new) != y_new).sum(), "wrong out of", len(y_new))
+alone = KNeighborsClassifier().fit(X_seen, y_seen)
+print(64, (alone.predict(X_new) != y_new).sum(), "wrong out of", len(y_new))
+# 2 361 wrong out of 897
+# 10 33 wrong out of 897
+# 20 19 wrong out of 897
+# 64 14 wrong out of 897
+```
+
+Il codice non gira in questa pagina. Lo abbiamo eseguito il 27 dicembre 2026 con scikit-learn 1.10.0, NumPy 2.5.5 e Python 3.13. 26,67 è il nostro 20 per 4 diviso 3: è l’effetto del «meno 1».
+
+Un uso vero viene dalla genetica. [Un articolo del 2008](https://doi.org/10.1038/nature07331) ha preso il DNA di 1.387 europei. Le prime due direzioni tengono solo lo 0,30% e lo 0,15% della varianza, eppure il disegno, ruotato, somiglia alla carta dell’Europa. Gli autori stessi avvertono che le direzioni dipendono da dove vengono i campioni. [Un articolo del 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC9424212/) va oltre: sostiene che è facile ottenere il disegno che si voleva.
+
+Le temperature sono medie dal 1991 al 2020, dall’archivio pubblico delle normali climatiche dell’Organizzazione meteorologica mondiale, con licenza CC0. Le sessanta città le abbiamo scelte noi. I pinguini sono quelli di «palmerpenguins», CC0. Le cifre sono dell’archivio UCI, con licenza CC BY 4.0.
+
+</InPractice>
+
+## Da dove viene, dove porta
+
+La PCA ha in comune con i <Concept id="minimi-quadrati">minimi quadrati</Concept> l’idea di sommare degli scarti al quadrato. Cambia la domanda: non «quanto vale questa colonna?», ma «come racconto tutte le colonne con meno numeri?». È utile prima di cercare gruppi, come nella lezione <LessonTitle id="quattro-clustering" />: con due direzioni si può almeno guardare il disegno, ricordando quanto manca.
+
+### Come si evolve il metodo
+
+Nel 1901 è un problema di geometria: la retta più vicina a dei punti. Nel 1933 arriva il nome. Nel 1998 la PCA incontra il kernel e impara a seguire le curve.
+
+Una rete neurale può imparare un riassunto tutto suo: stringe le colonne in pochi numeri, poi le ricostruisce, e corregge i pesi per sbagliare meno. Si chiama <En>autoencoder</En>: ogni passaggio di conti è uno strato, e se i suoi strati non sono solo dritti può seguire anche le curve.
