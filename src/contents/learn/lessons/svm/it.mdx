@@ -382,7 +382,8 @@ print(line.coef_.round(3), line.intercept_.round(3))  # [[0.3 0.4]] [0.3]
 print(line.support_)                                  # [4 5 0]: E, F and A
 
 X, y = load_breast_cancer(return_X_y=True)
-X_seen, X_new, y_seen, y_new = train_test_split(X, y, train_size=200, stratify=y, random_state=0)
+X_seen, X_new, y_seen, y_new = train_test_split(
+    X, y, train_size=200, stratify=y, random_state=0)
 strengths = np.logspace(-3, 2, 16)                    # from 0.001 to 100
 for model, name, values in (
     (SVC(kernel="linear"), "svc__C", strengths),
