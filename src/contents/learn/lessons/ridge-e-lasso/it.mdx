@@ -444,7 +444,7 @@ for model, brakes in (
 # Lasso 55.9 4
 ```
 
-Il codice non gira in questa pagina. L’abbiamo eseguito il 26 dicembre 2026 con scikit-learn 1.10.0 e Python 3.13. L’ultimo numero di ogni riga è quante colonne hanno un peso diverso da zero. È una divisione sola delle persone: su 200 divisioni ridge fa meglio della retta senza freno in 165, il lasso in 139. `RidgeCV` e `LassoCV` sono più brevi, ma dopo `StandardScaler` usano una scala calcolata anche su chi è messo da parte.
+Il codice non gira in questa pagina. L’abbiamo eseguito il 27 dicembre 2026 con scikit-learn 1.10.0, NumPy 2.5.5 e Python 3.13. L’ultimo numero di ogni riga è quante colonne hanno un peso diverso da zero. È una divisione sola delle persone: su 200 divisioni ridge fa meglio della retta senza freno in 165, il lasso in 139. `RidgeCV` e `LassoCV` sono più brevi, ma dopo `StandardScaler` usano una scala calcolata anche su chi è messo da parte.
 
 Il lasso si usa dove le colonne sono moltissime. [Uno studio del 2020](https://doi.org/10.1371/journal.pgen.1009141) lo ha applicato ai dati genetici della UK Biobank: 337.199 persone, il 60% usato per imparare, e fino a 805.426 varianti del DNA per ognuna. Per prevedere l’altezza ne ha tenute 47.673.
 

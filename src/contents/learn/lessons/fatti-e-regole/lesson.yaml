@@ -167,3 +167,8 @@ sources:
     kind: docs
     checked: 2026-12-23
 checked: 2026-12-23
+made:
+  updated: 2026-12-25
+  model: Claude Opus 5.6
+  ran: 2026-12-23
+  with: [clingo 5.8.3, Python 3.13]

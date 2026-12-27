@@ -168,3 +168,8 @@ sources:
     kind: docs
     checked: 2026-12-25
 checked: 2026-12-25
+made:
+  updated: 2026-12-25
+  model: Claude Opus 5.6
+  ran: 2026-12-25
+  with: [PySAT 1.9.dev27, Z3 5.5.0, Python 3.13]

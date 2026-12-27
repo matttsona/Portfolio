@@ -91,6 +91,18 @@ const sourceSchema = z.strictObject({
 }, "write title, url, kind and checked for each source");
 export type Source = z.infer<typeof sourceSchema>;
 
+/** Who made the lesson, when it last changed, and with what its Python program was run. */
+const madeSchema = z.strictObject({
+  /** The last day its text, demos or code changed: `npm run learn:dates` writes it from git. */
+  updated: day,
+  /** The model that wrote it. */
+  model: text,
+  /** The day the program of "In pratica" was run, and the name and version of everything it used: "NumPy 2.5.5". */
+  ran: day,
+  with: z.array(text.regex(/ v?\d/, "no version: write the name and its version"), 'not a list: write [NumPy 2.5.5, Python 3.13]').min(1, "empty: write at least one name with its version"),
+}, "write updated, model, ran and with");
+export type Made = z.infer<typeof madeSchema>;
+
 /** A word the lesson defines, when it is not a concept: only its own readers need it. */
 export const termSchema = z.strictObject({ name: localized, definition: localized }, "write name and definition, each in both languages");
 
@@ -103,6 +115,8 @@ const always = {
   terms: z.record(id, termSchema, "not a list of words: write each one as its id, with name and definition under it").default({}),
   needs: ids.default([]),
   evolvesFrom: id.optional(),
+  /** Asked of every published lesson by tests/unit/learn-made.test.ts. */
+  made: madeSchema.optional(),
 };
 const written = {
   version: z.int("not a whole number: write 1, 2, 3…").positive("must be 1 or more"),

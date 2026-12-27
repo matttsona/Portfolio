@@ -2,7 +2,7 @@
 // The top of a lesson: the way back to where the reader came from, its place in the course, what it is about and
 // what to read first.
 import type { Lesson } from "../../contents/learn/catalogue";
-import { learn, named } from "../../i18n/pages/learn";
+import { learn, learnDate, named } from "../../i18n/pages/learn";
 import Localized from "../manifest/Localized.astro";
 import LessonRef from "./LessonRef.astro";
 
@@ -29,6 +29,7 @@ const { lesson } = Astro.props;
   <p class="facts">
     <span><Localized {...learn("lesson")} /> {lesson.number}</span>
     {lesson.minutes && <span>{lesson.minutes} <Localized {...learn("minutes")} /></span>}
+    {lesson.made && <span><Localized {...learn("updated")} /> <Localized {...learnDate(lesson.made.updated)} /></span>}
     {lesson.status === "draft" && <Localized {...learn("draft")} />}
   </p>
   {

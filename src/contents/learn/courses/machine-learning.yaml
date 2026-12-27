@@ -72,6 +72,9 @@ intro:
         xgboost-lightgbm-catboost:
           it: "Non è un metodo nuovo: sono tre librerie che lo fanno, viste un’idea alla volta e poi in gara."
           en: "It is not a new method: it is three libraries that do it, seen one idea at a time and then in a race."
+        perche-mettere-insieme:
+          it: "Non è un metodo nuovo: spiega da dove viene il guadagno quando più modelli rispondono insieme, e quando non c’è."
+          en: "It is not a new method: it explains where the gain comes from when several models answer together, and when there is none."
     - title: { it: "Quale?", en: "Which one?" }
       text:
         it: "La risposta è una scelta: spam o buono, questa specie o quell’altra. Si chiama classificazione."
@@ -136,6 +139,7 @@ lessons:
   - foresta-casuale
   - gradient-boosting
   - xgboost-lightgbm-catboost
+  - perche-mettere-insieme
   - naive-bayes
   - regressione-logistica
   - knn

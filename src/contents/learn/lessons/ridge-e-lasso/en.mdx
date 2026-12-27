@@ -444,7 +444,7 @@ for model, brakes in (
 # Lasso 55.9 4
 ```
 
-The code does not run on this page. We ran it on 26 December 2026 with scikit-learn 1.10.0 and Python 3.13. The last number on each line is how many columns have a weight that is not zero. This is a single split of the people: over 200 splits, ridge does better than the line without a brake in 165, the lasso in 139. `RidgeCV` and `LassoCV` are shorter, but after `StandardScaler` they use a scale worked out on those set aside too.
+The code does not run on this page. We ran it on 27 December 2026 with scikit-learn 1.10.0, NumPy 2.5.5 and Python 3.13. The last number on each line is how many columns have a weight that is not zero. This is a single split of the people: over 200 splits, ridge does better than the line without a brake in 165, the lasso in 139. `RidgeCV` and `LassoCV` are shorter, but after `StandardScaler` they use a scale worked out on those set aside too.
 
 The lasso is used where there are very many columns. [A 2020 study](https://doi.org/10.1371/journal.pgen.1009141) applied it to the genetic data of the UK Biobank: 337,199 people, 60% of them used to learn, and up to 805,426 DNA variants for each. To predict height it kept 47,673 of them.
 

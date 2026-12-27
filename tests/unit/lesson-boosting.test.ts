@@ -7,11 +7,13 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { test } from "node:test";
 import { all, dry, parts, RAIN, SNOW, type Parts } from "../../src/contents/learn/lessons/gradient-boosting/days.ts";
+import { fitLine, onLine } from "../../src/scripts/learn/kit/least-squares.ts";
+import { bestCut } from "../../src/scripts/learn/kit/trees/cut.ts";
 import * as model from "../../src/contents/learn/lessons/gradient-boosting/model.ts";
-import { DEPTHS, drawParts, fitLine, forestOf, forestTree, MOST, ofForest, onLine, PATIENCE, rivals, SHARES, type Name } from "../../src/contents/learn/lessons/gradient-boosting/rivals.ts";
+import { DEPTHS, drawParts, forestOf, forestTree, MOST, ofForest, PATIENCE, rivals, SHARES, type Name } from "../../src/contents/learn/lessons/gradient-boosting/rivals.ts";
 import { bestQuestion, type Passenger } from "../../src/scripts/learn/kit/trees/tree.ts";
 
-const { answer, bestCut, boost, growTree, judge, learn, mean, predict, squares, table } = model;
+const { answer, boost, growTree, judge, learn, mean, predict, squares, table } = model;
 const lesson = resolve(import.meta.dirname, "../../src/contents/learn/lessons/gradient-boosting");
 const near = (a: number, b: number, by = 1e-9) => assert.ok(Math.abs(a - b) < by, `${a} is not ${b}`);
 const last = <T>(steps: Iterable<T>) => [...steps].at(-1)!;

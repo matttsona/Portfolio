@@ -345,7 +345,7 @@ print(pieces(tree))                                       # 0.01  3.98
 print(pieces(BaggingRegressor(tree, n_estimators=50)))    # 0.02  1.89
 ```
 
-Il codice non gira in questa pagina. L’abbiamo eseguito il 24 dicembre 2026 con scikit-learn 1.10.0 e Python 3.13; nei commenti i risultati sono arrotondati, prima il bias al quadrato e poi la varianza. L’albero con due foglie ha tanto bias, quello senza limiti tanta varianza. La media di 50 alberi dimezza la varianza, e il bias resta quasi zero. Non la divide per 50, perché gli alberi vengono tutti dalle stesse misure.
+Il codice non gira in questa pagina. L’abbiamo eseguito il 27 dicembre 2026 con scikit-learn 1.10.0, NumPy 2.5.5 e Python 3.13; nei commenti i risultati sono arrotondati, prima il bias al quadrato e poi la varianza. L’albero con due foglie ha tanto bias, quello senza limiti tanta varianza. La media di 50 alberi dimezza la varianza, e il bias resta quasi zero. Non la divide per 50, perché gli alberi vengono tutti dalle stesse misure.
 
 <Deepen title="Dopo la U: la doppia discesa">
 

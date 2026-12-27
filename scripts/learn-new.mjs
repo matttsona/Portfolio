@@ -49,6 +49,7 @@ needs: [] # lessons to read first
 # evolvesFrom: <lesson> (the older method this one grew out of)
 sources: [] # - { title: , url: , kind: paper | docs | course | book | dataset, checked: ${today} }
 checked: ${today}
+# made: (asked of a published lesson) { updated: ${today}, model: Claude Opus 5.6, ran: ${today}, with: [scikit-learn 1.10.0, NumPy 2.5.5, Python 3.13] }
 `,
 );
 writeFileSync(`${folder}/it.mdx`, `## Il problema\n\n${TEMPLATE.text.it}\n\n<Term id="parola">${TEMPLATE.term.name.it}</Term>: ${TEMPLATE.term.definition.it}\n`);

@@ -1,7 +1,7 @@
 # PROJECT_CONTEXT
 
 ## Orientamento
-- Sito personale di Matteo Sonaglioni: una home disegnata (un paese di mare di notte), due manifesti, un corso ("Capire l'AI", 42 lezioni scritte, 40 online), un pannello ABOUT, un'intro alla prima visita e una pagina 404.
+- Sito personale di Matteo Sonaglioni: una home disegnata (un paese di mare di notte), due manifesti, un corso ("Capire l'AI", 43 lezioni scritte, 40 online), un pannello ABOUT, un'intro alla prima visita e una pagina 404.
 - Root app: `portfolio/`, dentro Portfolio2/. Astro 7 con output statico, TS strict, Tailwind 4 via Vite, contenuti MDX; nessun CMS/backend, nessun React, nessuna hydration.
 - Disegni a 1 bit su canvas 2D, tutti generati dal codice. GSAP per timeline e clock, Lenis per la rotella; nessun ScrollTrigger.
 - ClientRouter di Astro per la navigazione tra pagine.
@@ -42,6 +42,7 @@
 - «Segnala un errore», in fondo a ogni lezione (`Report.astro`, `scripts/learn/report.ts`, `report-text.ts`): il testo si compone nella pagina e parte solo con un collegamento, email o segnalazione su GitHub. L'id `segnala`, come `definizioni`, è riservato: una sezione con quel nome ferma la build. Per tenere la segnalazione sempre in vista, su schermi larghi scorre solo l'elenco del sommario (`[data-toc-list]`), non la colonna.
 - Glossario e formulario (`Glossary.astro`, `FormulaSheet.astro`, `CourseViews.astro` per i cinque pulsanti, `scripts/learn/lookup.ts` per ricerca e filtri): `contents/learn/glossary.ts` e `formulas.ts` li ricavano dai testi delle lezioni pubblicate durante la build. Non c'è niente da scrivere a mano; le parole delle lezioni in arrivo restano fuori.
 - Da elenco a mappa e ritorno (`scripts/learn/map/view-change.ts`): ogni segno parte dal numero della sua lezione, o ci torna, mentre le righe si sgranano sotto la carta di `paper-cover.ts`. Ricerca e filtri spostano le righe che restano (`list-motion.ts`). Dalla mappa il titolo nel pannello vola in testa alla lezione, come quello di una riga (`title-flight.ts`).
+- `npm run learn:dates` -> scrive in `made.updated` di ogni lezione il giorno dell'ultima modifica, preso da git; `tests/unit/learn-made.test.ts` controlla data, librerie e versioni.
 - `npm run learn:map [lezione]` -> i legami di una lezione, le parole di altre lezioni nominate senza `<Concept>`, e `graphify-out/graph.json` per graphify (`query`, `path`, `explain`). Lanciare graphify con `GRAPHIFY_NO_AUTO_REFRESH=1`: altrimenti sostituisce la skill installata.
 - Risultati calcolati una volta sola e salvati nelle lezioni: `quattro-classificatori/data/sorteggi.json` (venti sorteggi con scikit-learn 1.10.0 sullo SMS Spam Collection: 4070 messaggi per imparare, 1017 da parte, le 300 parole più frequenti; per ogni metodo gli iperparametri scelti con la validazione incrociata sui 4070), `misture-gaussiane/fits.ts` (`mixture(SCALED, k, 60)`), `quattro-clustering/runs.ts` (il codice delle quattro lezioni). Gli ultimi due li rifà `npm run test:unit`.
 - `src/styles/global.css` -> token, griglia, focus, reduced motion; `grain.css` -> grana della carta, generata da `scripts/make-grain.mjs`; `scripts/paper-cover.ts` -> la carta retinata che copre e scopre.

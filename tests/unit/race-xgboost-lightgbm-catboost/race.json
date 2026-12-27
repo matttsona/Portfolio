@@ -949,6 +949,12 @@
   "plant / tuned / ours / 5 / 0": {"fresh": 3.308, "aside": 3.0724, "trees": 683, "seconds": 1.239},
   "plant / tuned / xgboost / 5 / 1": {"fresh": 3.3462, "aside": 3.1453, "trees": 1335, "seconds": 1.389},
   "plant / tuned / lightgbm / 5 / 1": {"fresh": 3.307, "aside": 3.1823, "trees": 387, "seconds": 0.813},
-  "plant / tuned / catboost / 5 / 1": {"fresh": 3.2256, "aside": 3.0487, "trees": 2792, "seconds": 9.069}
+  "plant / tuned / catboost / 5 / 1": {"fresh": 3.2256, "aside": 3.0487, "trees": 2792, "seconds": 9.069},
+  "plant / tuned / sklearn / 5 / 1": {"fresh": 3.3308, "aside": 3.1196, "trees": 392, "seconds": 3.631},
+  "plant / tuned / ours / 5 / 1": {"fresh": 3.3518, "aside": 3.1073, "trees": 649, "seconds": 3.226},
+  "plant / tuned / xgboost / 5 / 2": {"fresh": 3.458, "aside": 3.3142, "trees": 396, "seconds": 1.982},
+  "plant / tuned / lightgbm / 5 / 2": {"fresh": 3.5657, "aside": 3.3816, "trees": 195, "seconds": 0.323},
+  "plant / tuned / catboost / 5 / 2": {"fresh": 3.3482, "aside": 3.149, "trees": 3000, "seconds": 7.801},
+  "plant / tuned / sklearn / 5 / 2": {"fresh": 3.306, "aside": 3.1124, "trees": 291, "seconds": 2.446}
 }
 }

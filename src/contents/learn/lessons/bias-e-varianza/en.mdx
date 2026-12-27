@@ -345,7 +345,7 @@ print(pieces(tree))                                       # 0.01  3.98
 print(pieces(BaggingRegressor(tree, n_estimators=50)))    # 0.02  1.89
 ```
 
-The code does not run on this page. We ran it on 24 December 2026 with scikit-learn 1.10.0 and Python 3.13; in the comments the results are rounded, first the bias squared and then the variance. The tree with two leaves has a lot of bias, the one without limits a lot of variance. The mean of 50 trees halves the variance, and the bias stays almost zero. It does not divide it by 50, because the trees all come from the same measures.
+The code does not run on this page. We ran it on 27 December 2026 with scikit-learn 1.10.0, NumPy 2.5.5 and Python 3.13; in the comments the results are rounded, first the bias squared and then the variance. The tree with two leaves has a lot of bias, the one without limits a lot of variance. The mean of 50 trees halves the variance, and the bias stays almost zero. It does not divide it by 50, because the trees all come from the same measures.
 
 <Deepen title="After the U: double descent">
 

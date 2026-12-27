@@ -1,0 +1,75 @@
+title:
+  it: "Perché mettere insieme i modelli funziona"
+  en: "Why putting models together works"
+short:
+  it: Modelli insieme
+  en: Models together
+summary:
+  it: La media di più modelli spesso sbaglia meno di quasi tutti, a volte meno di tutti. Il guadagno viene da quanto sono in disaccordo, e si può misurare.
+  en: The average of several models is often better than most of them, sometimes than all. The gain comes from how much they disagree, and it can be measured.
+status: published
+version: 1
+minutes: 40
+explains:
+  - stacking
+terms:
+  disaccordo:
+    name:
+      it: Disaccordo
+      en: Disagreement
+    definition:
+      it: "Quanto le risposte di più modelli sono lontane dalla loro media: la media dei quadrati di quelle distanze."
+      en: "How far the answers of several models are from their average: the average of the squares of those distances."
+needs:
+  - valutare-un-modello
+  - bias-e-varianza
+  - foresta-casuale
+  - gradient-boosting
+evolvesFrom: gradient-boosting
+sources:
+  - title: "Neural Network Ensembles, Cross Validation, and Active Learning (Krogh, Vedelsby, 1994)"
+    url: https://proceedings.neurips.cc/paper/1994/hash/b8c37e33defde51cf91e1e03e51657da-Abstract.html
+    kind: paper
+    checked: 2026-12-26
+  - title: "Stacked Generalization (Wolpert, 1992)"
+    url: https://doi.org/10.1016/S0893-6080(05)80023-1
+    kind: paper
+    checked: 2026-12-26
+  - title: "Adaptive Mixtures of Local Experts (Jacobs, Jordan, Nowlan, Hinton, 1991)"
+    url: https://doi.org/10.1162/neco.1991.3.1.79
+    kind: paper
+    checked: 2026-12-27
+  - title: "Bagging Predictors (Breiman, 1996)"
+    url: https://doi.org/10.1007/BF00058655
+    kind: paper
+    checked: 2026-12-26
+  - title: "Forecast combinations: an over 50-year review (Wang, Hyndman, Li, Kang, 2022)"
+    url: https://arxiv.org/abs/2205.04216
+    kind: paper
+    checked: 2026-12-26
+  - title: "Evaluation of individual and ensemble probabilistic forecasts of COVID-19 mortality in the United States (Cramer and others, 2022)"
+    url: https://doi.org/10.1073/pnas.2113561119
+    kind: paper
+    checked: 2026-12-26
+  - title: "Corrected Forecast Combinations, for the numbers of Bates and Granger (Liu, Vasnev, 2026)"
+    url: https://arxiv.org/abs/2601.09999
+    kind: paper
+    checked: 2026-12-26
+  - title: "AutoGluon Tabular, Essential Functionality"
+    url: https://auto.gluon.ai/stable/tutorials/tabular/tabular-essentials.html
+    kind: docs
+    checked: 2026-12-26
+  - title: "Ensembles, scikit-learn 1.10.0 User Guide"
+    url: https://scikit-learn.org/stable/modules/ensemble.html
+    kind: docs
+    checked: 2026-12-26
+  - title: "Seoul Bike Sharing Demand, CC BY 4.0 (Veerappampalayam Easwaramoorthy, UCI Machine Learning Repository, 2020)"
+    url: https://doi.org/10.24432/C5F62R
+    kind: dataset
+    checked: 2026-12-26
+checked: 2026-12-26
+made:
+  updated: 2026-12-27
+  model: Claude Opus 5.6
+  ran: 2026-12-27
+  with: [scikit-learn 1.10.0, NumPy 2.5.5, Python 3.13]

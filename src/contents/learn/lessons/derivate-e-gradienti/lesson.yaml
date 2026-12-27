@@ -29,3 +29,8 @@ sources:
     kind: docs
     checked: 2026-12-24
 checked: 2026-12-24
+made:
+  updated: 2026-12-24
+  model: Claude Opus 5.6
+  ran: 2026-12-24
+  with: [PyTorch 2.16.0, Python 3.13]
