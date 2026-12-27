@@ -1,0 +1,99 @@
+/* The lesson's own parts, inside the stage of its demos (view.ts). */
+.demo .stage canvas {
+  display: block;
+  width: 100%;
+  margin-block: 0.5rem;
+}
+.demo[data-demo] .more[data-demo-more] table {
+  display: table;
+  width: 100%;
+  max-width: 24rem;
+  margin: 0;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
+.demo[data-demo] .more[data-demo-more] :is(th, td) {
+  padding: 0.25rem 0.5rem;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  text-align: end;
+}
+.demo[data-demo] .more[data-demo-more] :is(th, td):first-child {
+  padding-left: 0;
+  text-align: start;
+  font-weight: 400;
+}
+.demo[data-demo] .more[data-demo-more] thead th {
+  color: var(--muted);
+}
+/* Who is right on each question: a tick or a cross in every cell, the reader's are buttons. */
+.demo[data-demo] .stage[data-demo-stage] .votes {
+  display: table;
+  width: 100%;
+  max-width: 34rem;
+  margin: 0;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
+.demo[data-demo] .stage[data-demo-stage] .votes :is(th, td) {
+  height: 3rem;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  font-weight: 400;
+  text-align: center;
+}
+.demo[data-demo] .stage[data-demo-stage] .votes tr > :first-child {
+  width: 16%;
+  text-align: start;
+}
+.demo[data-demo] .stage[data-demo-stage] .votes tr > :last-child {
+  width: 19%;
+}
+.demo[data-demo] .stage[data-demo-stage] .votes thead th {
+  color: var(--muted);
+}
+.demo[data-demo] .stage[data-demo-stage] .votes button {
+  width: 100%;
+  min-width: 0;
+  height: 2.75rem;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font: inherit;
+  cursor: pointer;
+}
+.demo[data-demo] .stage[data-demo-stage] .votes button[data-right] {
+  background: var(--foreground);
+  color: var(--background);
+}
+.demo[data-demo] .stage[data-demo-stage] .votes tfoot :is(th, td) {
+  border-bottom: 0;
+}
+.demo[data-demo] .stage[data-demo-stage] .votes tfoot td[data-right] {
+  font-weight: 700;
+}
+@media (max-width: 767.98px) {
+  .demo[data-demo] .stage[data-demo-stage] .demo-choice div {
+    width: 100%;
+  }
+  .demo[data-demo] .stage[data-demo-stage] .demo-choice label {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding-inline: 0.375rem;
+  }
+  .demo[data-demo] .stage[data-demo-stage] .demo-choice.two-by-two div {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 374.98px) {
+  .demo[data-demo] .stage[data-demo-stage] .votes {
+    font-size: 0.8125rem;
+  }
+}

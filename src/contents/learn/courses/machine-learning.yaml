@@ -69,6 +69,9 @@ intro:
         gradient-boosting:
           it: "Alberi piccoli in fila, ognuno corregge i precedenti. Sulle tabelle è spesso fra i più precisi."
           en: "Small trees in a row, each correcting the ones before. On tables it is often among the most accurate."
+        perche-mettere-insieme:
+          it: "Non è un metodo nuovo: spiega da dove viene il guadagno quando più modelli rispondono insieme, e quando non c’è."
+          en: "It is not a new method: it explains where the gain comes from when several models answer together, and when there is none."
     - title: { it: "Quale?", en: "Which one?" }
       text:
         it: "La risposta è una scelta: spam o buono, questa specie o quell’altra. Si chiama classificazione."
@@ -132,6 +135,7 @@ lessons:
   - albero-decisionale
   - foresta-casuale
   - gradient-boosting
+  - perche-mettere-insieme
   - naive-bayes
   - regressione-logistica
   - knn

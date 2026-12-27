@@ -1,7 +1,8 @@
 // One question put by hand: where to cut the six days, so that the mean residual of each side leaves the least error.
 import { createChoice } from "@/scripts/learn/kit/controls";
 import { defineDemo } from "@/scripts/learn/kit/demo";
-import { bestCut, mean, squares, table, x, y } from "../../model";
+import { bestCut } from "@/scripts/learn/kit/trees/cut";
+import { mean, squares, table, x, y } from "../../model";
 import { createDays, DEGREES, element, isWide, pointsOf, room, words } from "../../view";
 
 const days = table(x, y), points = pointsOf(days), start = mean(y), residuals = y.map((value) => value - start);

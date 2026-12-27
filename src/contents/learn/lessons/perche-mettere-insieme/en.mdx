@@ -1,0 +1,477 @@
+import model from "./model.ts?raw";
+import "./tables.css";
+
+Three models predict how many bikes will be hired in a day: 22 thousand, 26 thousand, 21 thousand. You do not know which to believe, so you take the average. It often beats almost all of them, sometimes all. Where does this gain come from? And when is there none?
+
+## Try it by hand
+
+The day is real: Seoul, 11 July 2018, with the numbers rounded to the nearest thousand. The three models learnt from 200 other days, with seven columns including temperature, humidity, sun and rain.
+
+- The line of <LessonTitle id="regressione-lineare" />, with a <Concept id="pendenza">slope</Concept> for each column.
+- The neighbours: look for the most similar days already seen, and answer with the mean of their bikes.
+- The tree of <LessonTitle id="albero-decisionale" />, which at the end of each branch answers with a mean number of bikes.
+
+The true number was 24 thousand. For each answer we look at the squared error: its distance from the truth, multiplied by itself. Then the <Term id="disaccordo">disagreement</Term>: how far apart the answers are. It is the average of the squares of their distances from their average.
+
+<Demo id="a-mano" title="Three answers and their average" manual>
+Each row is an answer, and the dash up to the truth is its error. The square is the average. Move the three answers.
+</Demo>
+
+<Exercise id="beaten" kind="goal" demo="a-mano" goal="beaten">
+Find three answers where one model, by itself, does better than the average.
+
+  <p slot="explain">For example with 24, 26 and 21: the average is 23.67, and the line is exact. But one being right is not enough: with 24, 26 and 22 the other two cancel out, and the average is exact too.</p>
+</Exercise>
+
+<Exercise id="agreed" kind="goal" demo="a-mano" goal="agreed">
+Now take away all the gain: the average must be wrong, by just as much as the three models.
+
+  <p slot="explain">It takes three answers that are equal and wrong, for example 22, 22 and 22. The disagreement is 0, and there is nothing to gain: three models that always give the same answer are worth only one.</p>
+</Exercise>
+
+The three numbers under the demo are always tied together in the same way.
+
+<Formula
+  name="Error of the average"
+  words="The squared error of the average is the average of the squared errors, minus the disagreement."
+  legend={[
+    { symbol: "error", sign: "(x̄ − t)²", text: "the squared error of the average: x̄ is the average, t the truth" },
+    { symbol: "alone", sign: "(xᵢ − t)²", text: "the squared error of model i, whose answer is xᵢ" },
+    { symbol: "apart", sign: "(xᵢ − x̄)²", text: "the distance of model i from the average, squared" },
+    { symbol: "B", sign: "1/B ∑ᵢ", text: "the average over the B models" },
+  ]}
+>
+  <math display="block" style="font-size: min(1em, 3.3vw)"><msup data-symbol="error"><mrow><mo>(</mo><mover accent="true"><mi>x</mi><mo>¯</mo></mover><mo>−</mo><mi>t</mi><mo>)</mo></mrow><mn>2</mn></msup><mo>=</mo><mrow data-symbol="B"><mfrac><mn>1</mn><mi>B</mi></mfrac><munder><mo>∑</mo><mi>i</mi></munder></mrow><msup data-symbol="alone"><mrow><mo>(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mi>t</mi><mo>)</mo></mrow><mn>2</mn></msup><mo>−</mo><mrow data-symbol="B"><mfrac><mn>1</mn><mi>B</mi></mfrac><munder><mo>∑</mo><mi>i</mi></munder></mrow><msup data-symbol="apart"><mrow><mo>(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mover accent="true"><mi>x</mi><mo>¯</mo></mover><mo>)</mo></mrow><mn>2</mn></msup></math>
+</Formula>
+
+On 11 July: 5.67 − 4.67 = 1.
+
+The disagreement is an average of squares, so it is never negative. That is why the average is never off by more than its models are, on average. This holds for any model and on every single day. It also holds if some count more than others, as long as the weights are not negative and add up to 1. The equality holds only for the squared error. The promise of doing no worse also holds for the plain distance, and for the RMSE over many days, which we will see shortly.
+
+<Deepen title="Why the sum always works out">
+
+The distance of an answer from the truth has two pieces: d, its distance from the average, and e, the distance of the average from the truth. The square of d + e is
+
+> d² + 2 d e + e²
+
+Now take the average over the models. The first piece becomes the disagreement. The last is the same for all: it is the error of the average. The middle one disappears, because distances from the average always cancel out. On 11 July they are −1, 3 and −2: the sum is 0.
+
+So: average of the errors = disagreement + error of the average.
+
+</Deepen>
+
+## Better than the models on average, not than the best
+
+A single day proves little. There are 352 days in Seoul with 24 hours of service. We draw 200 of them to learn from; the other 152 are looked at only at the end. The neighbours and the tree have a knob each: how many neighbours, how many questions in a row. We choose it for both by <Concept id="validazione-incrociata">cross-validation</Concept> on the 200. It comes out at 3 neighbours and 8 questions.
+
+The error below is the <Concept id="rmse">RMSE</Concept>, in thousands of bikes: the square root of the mean of the squared errors.
+
+| Model | Error on the 152 new days |
+| --- | --- |
+| Line | 4.19 |
+| Neighbours | 3.05 |
+| Tree | 3.64 |
+| Average of the three | 2.78 |
+
+Here the average beats all three. And yet, day by day, it is the nearest of all only 42 times out of 152. On 98 days it beats at least two models out of three. On its worst day, though, it is off by 8.3 thousand bikes; the line gets to 11.4, the neighbours to 10.7, the tree to 14.2.
+
+Was it luck? We repeated everything 1,000 times, the draw and the choice of the knobs. The average beats the best of the three in 968. That is a result about these models: different from one another, and none much better than the others. It is not a rule.
+
+<Exercise
+  id="side" kind="choice"
+  options={[
+    { id: "all", text: "It is off by less than all three, because the errors cancel out", why: "To cancel out, errors must have opposite signs. Here all of them said too many bikes." },
+    { id: "worst", text: "It is off by 4, like the majority", why: "The average lies between the lowest answer and the highest. The first model pulls it towards itself." },
+    { id: "three", text: "It is off by 3: more than the first, less than the other two", right: true },
+  ]}
+>
+One day three models say too many bikes: 1 thousand too many for the first, 4 thousand for the other two. What does the average do?
+
+  <p slot="explain">(1 + 4 + 4) / 3 = 3. When all are wrong on the same side the average is in the middle, and cannot beat the best. It happens on 68 of our 152 days.</p>
+</Exercise>
+
+## Errors on the same side
+
+Let us look at two models at a time. For each new day we mark the two errors with their sign: above zero they said too many bikes, below too few.
+
+To measure how alike the errors are we use the <Concept id="correlazione">correlation</Concept>. It is 1 if they always go together, 0 if there is no link, and it drops below zero if they go opposite ways. Here we call it likeness.
+
+<Demo id="errori" title="Two errors for each day" manual>
+Each point is one of the 152 days. In the two shaded corners the errors have opposite signs, and the average cancels them out, at least in part. In the other two they stay. The forest and the boosting are those of the last two lessons, with their knobs chosen on the same 200 days.
+</Demo>
+
+<Exercise
+  id="strong" kind="choice"
+  options={[
+    { id: "lowest", text: "Yes: it has the lowest error of all", why: "It is low because the two are already good by themselves. The gain is measured against them, not against the other pairs." },
+    { id: "alike", text: "Yes: a likeness of 0.88 means that they help each other", why: "It means the opposite: where one is wrong so is the other, and there is little to cancel out." },
+    { id: "no", text: "No: the boosting by itself already gets 2.30", right: true },
+  ]}
+>
+In the demo, the average of forest and boosting is off by 2.34: less than any other pair. Is it the pair that gains the most from being together?
+
+  <p slot="explain">They are wrong on the same side on 135 days out of 152, and the average does not beat the boosting. Neighbours and tree, which are weaker, have a likeness of 0.33: together they go from 3.05, the better of the two, to 2.72.</p>
+</Exercise>
+
+## What is left with many models
+
+What if there are a hundred models? Take a simple case. There are B models, all equally good, with the same mean squared error V. The errors of each one average out to zero. Any two are alike to the same degree, ρ (the Greek letter “rho”).
+
+<Formula
+  name="Error of an average of many models"
+  words="All the error that the models have in common is left. The other part is divided by the number of models."
+  legend={[
+    { symbol: "error", sign: "M", text: "the squared error of the average" },
+    { symbol: "alike", sign: "ρ", text: "the likeness between the errors of two models" },
+    { symbol: "V", sign: "V", text: "the squared error of a single model" },
+    { symbol: "models", sign: "B", text: "how many models" },
+  ]}
+>
+  <math display="block"><mi data-symbol="error">M</mi><mo>=</mo><mi data-symbol="alike">ρ</mi><mi data-symbol="V">V</mi><mo>+</mo><mfrac><mrow><mo>(</mo><mn>1</mn><mo>−</mo><mi data-symbol="alike">ρ</mi><mo>)</mo><mi data-symbol="V">V</mi></mrow><mi data-symbol="models">B</mi></mfrac></math>
+</Formula>
+
+<Demo id="somiglianza" title="The floor" manual>
+A single model has a squared error of 4. The line says how much is left with more models. The shaded area is the shared part: adding models does not touch it.
+</Demo>
+
+<Exercise id="low" kind="goal" demo="somiglianza" goal="low">
+Bring the squared error of the average below 1, with 10 models at most.
+
+  <p slot="explain">It takes a likeness of 0.15 or less: with 0.15 and 10 models 0.94 is left. With 0.25 the floor is already 1, and a thousand models would not be enough.</p>
+</Exercise>
+
+<Exercise id="floor" kind="number" answer={5.4} tolerance={0.01}>
+A hundred trees each have a squared error of 9, and their errors have a likeness of 0.6. What number does the squared error of the average get close to, as trees are added?
+
+  <p slot="explain">0.6 × 9 = 5.4.</p>
+</Exercise>
+
+<Deepen title="Where the formula comes from">
+
+The error of the average is the sum of the B errors, divided by B. Squared, it is a sum of B × B products, divided by B².
+
+- B products are an error times itself. On average they are worth V.
+- The other B × (B − 1) are between two different models. On average they are worth ρV: that is the definition of correlation, when the errors average out to zero and are equally large.
+
+> M = (B V + B (B − 1) ρ V) / B² = ρ V + (1 − ρ) V / B
+
+If instead all are wrong on the same side on average, that shared part stays whole, whatever B is. The same sum holds for the <Concept id="varianza">variance</Concept>, that is, how much the answers change with other data.
+
+</Deepen>
+
+## Ten pairs, many draws
+
+Let us see the formula on the data. With two equally good models it says that the less alike they are, the more error the average takes away. The ten pairs of our five models are over 300 draws. We add two copies of the same model, over 1,000: each has learnt from its own <Concept id="bootstrap">bootstrap</Concept> draw from the 200 days.
+
+<Demo id="coppie" title="Likeness and gain" manual>
+Each mark is the median of a pair. The dashed line is the formula with two models, after the square root. The bar covers 8 draws out of 10 of the pair you choose. The mean error of the two is the square root of the mean of their squared errors.
+</Demo>
+
+<Exercise id="loses" kind="goal" demo="coppie" goal="loses">
+Find a pair where the average does worse than the better of the two, by more than 10%.
+
+  <p slot="explain">There are four: line or tree, together with the forest or the boosting. Line and boosting are not very alike, 0.42, and against their mean error they gain 17.5%. But the boosting by itself is off by 2.47 and the line by 4.38: making them count the same costs it 18.7%.</p>
+</Exercise>
+
+Against the mean error the pairs are on the dashed line or a little above: it is the same sum. The gap comes from two things the formula assumes and that are not exact here: errors equally large, and averaging out to zero.
+
+Against the better one another thing counts too: how much better one is than the other. The average pays off when the models are wrong in different ways and none is much better.
+
+<Deepen title="When the average of two beats the better one">
+
+Call m₁ and m₂ the mean squared errors, with m₁ the lower one, and c the mean of the products of the two errors. The average of the two models has an error of (m₁ + m₂ + 2c) / 4. It is less than m₁ when
+
+> m₂ + 2c < 3 m₁
+
+With c = 0, errors with no link, the second can be off by up to three times the first, squared. The larger c is, the less it can afford to be worse.
+
+</Deepen>
+
+## In parallel or in a row
+
+So far the models were of different kinds. In the last two lessons they were all trees, put together in two ways. In parallel, with <Concept id="bagging">bagging</Concept>: each learns from its own draw, then we take the average. In a row, with <Concept id="gradient-boosting">boosting</Concept>: each corrects what is left.
+
+You often read that the first way reduces variance and the second <Concept id="bias">bias</Concept>. Let us measure it on the invented day of <LessonTitle id="bias-e-varianza" />: 48 temperatures with a random error, and a known truth. The squared error against the truth is bias² plus variance.
+
+<Demo id="due-modi" title="Fifty models in two ways">
+The empty circle is the bias², the full point the variance, worked out on a hundred days with different measures. The two dashed lines are a single model that has seen all the measures. The stump is a tree with one question. In a row we start from the mean, and a share of 0.3 of each correction is added.
+</Demo>
+
+Over 2,000 days the numbers are steadier. In each cell, bias² + variance.
+
+| Model | By itself | 50 in parallel | 50 in a row |
+| --- | --- | --- | --- |
+| Line | 12.52 + 0.16 | 12.52 + 0.18 | 12.52 + 0.16 |
+| Stump | 5.73 + 1.20 | 5.63 + 0.58 | 0.06 + 1.07 |
+| Whole tree | 0.00 + 4.02 | 0.02 + 1.92 | 0.00 + 4.02 |
+
+In parallel the saying holds: the bias hardly moves, and the variance of the two trees is halved. In a row it half holds. The bias of the stump disappears, but the variance grows along the way: 0.18 after the first stump, 1.07 after fifty. At fifty it is still a little below that of a single stump, because the share slows the climb: at about eighty it catches up. Adding each correction in full, at fifty it would already be 2.00.
+
+<Exercise
+  id="lines" kind="choice"
+  options={[
+    { id: "same", text: "The fifty lines are identical, so the disagreement is zero", why: "Each has seen a different draw. The variance of one of these lines is about 0.95, much more than that of the single line." },
+    { id: "back", text: "Their average goes back almost to the line learnt from all the measures", right: true },
+    { id: "few", text: "Fifty are too few: with a thousand the bias would go down", why: "Every line has the same bias, because none of them can bend. An error they all share stays in the average." },
+  ]}
+>
+Fifty lines in parallel are off by as much as a single line. Why?
+
+  <p slot="explain">The disagreement is there, but it only wins back what each line lost by learning from a draw instead of all the measures. The bias, 12.52, belongs to all of them. Bagging helps the models that change a lot when the data change.</p>
+</Exercise>
+
+The same happens with the bikes. With 50 copies in parallel, over 1,000 draws, the median error of the tree goes from 3.64 to 2.72, that of the neighbours from 3.50 to 3.35, that of the line from 4.37 to 4.38.
+
+## When the models vote
+
+If the answer is a choice, yes or no, there is no average to take: they vote. The formula of the disagreement holds for squared errors, not for votes counted as right or wrong.
+
+<Demo id="voti" title="Who is right, and where" manual>
+Three models, A, B and C, answer five questions. Tap a cell to make it right or wrong. The last row is the vote: it is right if at least two are right.
+</Demo>
+
+<Exercise id="worse" kind="goal" demo="voti" goal="worse">
+Each model must have at least 3 right answers out of 5, and the vote must do worse than each of them.
+
+  <p slot="explain">Make them agree on two questions, and give each one its third right answer on a question of its own. Each has 3, the vote 2: on the other three questions whoever is right is alone.</p>
+</Exercise>
+
+So it is not enough to have models that are right more than half of the time. What counts is where they are wrong, as in <LessonTitle id="foresta-casuale" />.
+
+Often a model does not only say yes or no: it gives a <Concept id="probabilita">probability</Concept>. Then the average can be taken again.
+
+<Exercise
+  id="proba" kind="choice"
+  options={[
+    { id: "both-no", text: "No rain both ways: two models out of three say no", why: "That is the vote. The average is 1.75 / 3, which is about 0.58: above 0.5." },
+    { id: "differ", text: "The vote says no, the average says yes", right: true },
+    { id: "both-yes", text: "Rain both ways: 0.9 is very high", why: "In the vote 0.9 counts as one, like 0.51. The other two are below 0.5." },
+  ]}
+>
+For rain tomorrow three models give 0.9, 0.4 and 0.45. It is a yes above 0.5. What do the vote and the average of the probabilities say?
+
+  <p slot="explain">The vote only looks at which side each one is on, the average also at how convinced it is. It is useful if the probabilities are honest, that is, if they have good <Concept id="calibrazione">calibration</Concept>.</p>
+</Exercise>
+
+If the probability is judged with a squared error, as in the <Concept id="punteggio-di-brier">Brier score</Concept>, the formula of the disagreement holds again.
+
+## How much each one counts
+
+If a model is better, why not make it count more? The weight of each model can be learnt from the data. But from which answers?
+
+<Demo id="pesi" title="How much tree and how much line" manual>
+Three curves for each mix of tree and line: the 200 days already seen, the same days when they were set aside in the validation, and the 152 new ones. The small circle is the lowest point of each curve.
+</Demo>
+
+<Exercise id="chosen" kind="goal" demo="pesi" goal="chosen">
+Choose the weight of the tree as you should in real life: without looking at the new days, and without trusting answers given on days already studied.
+
+  <p slot="explain">It is 0.55, the bottom of the curve of the days set aside; 0.6 is almost identical there, and fine too. On the new ones 0.55 gives 3.13, and the best possible was 3.12. The days already seen would say all tree: there it is off by 1.21, because it has almost learnt them by heart. When they were set aside it was off by 4.12.</p>
+</Exercise>
+
+Learning how to combine the models from the answers they gave on cases set aside is called <Term id="stacking">stacking</Term>. Learning it from the days already seen is a <Concept id="fuga-di-dati">data leak</Concept>: it rewards whoever remembers, not whoever predicts.
+
+Now with line, neighbours and tree, over 1,000 draws. The weights are not negative and add up to 1: we try them in steps of 0.05, 231 combinations.
+
+| Error on the new days | Median | 8 times out of 10 between |
+| --- | --- | --- |
+| One model only: the best on the days set aside | 3.56 | 3.21 and 3.98 |
+| Average with equal weights | 3.05 | 2.78 and 3.34 |
+| Weights from the days set aside | 2.98 | 2.71 and 3.30 |
+| Weights from the days already seen | 3.26 | 2.89 and 3.78 |
+
+<Exercise
+  id="weights" kind="choice"
+  options={[
+    { id: "always", text: "The learnt weights always win", why: "Medians do not tell the story of every draw: in 224 out of 1,000 the learnt weights do no better than the equal ones." },
+    { id: "small", text: "There is a regular but small advantage", right: true },
+    { id: "none", text: "It is only chance: 2.98 and 3.05 are the same number", why: "On the same draws the learnt weights win 776 times out of 1,000. With a coin it would be about 500." },
+  ]}
+>
+What do 2.98 and 3.05 say, the medians of the weights learnt the right way and of the equal ones?
+
+  <p slot="explain">On the same draw the two are usually 0.08 apart. The average with equal weights, from one draw to another, moves by 0.21: which days you happened to get counts more.</p>
+</Exercise>
+
+In economic forecasting too, equal weights are hard to beat. [A review from 2022](https://arxiv.org/abs/2205.04216) tells the story of this puzzle over fifty years of studies. One explanation is that learnt weights have an error of their own: they come from few data.
+
+Here, though, none of the three was much better than the others. The line was the weakest, and the learnt weights usually give it 0.15. With forest and boosting in the group the equal weights lose. Over 300 draws one model only, the best on the days set aside, has a median error of 2.49, the equal average of five 2.62, the learnt weights 2.42. The equal average beats that model 58 times, the learnt weights 244.
+
+## The code
+
+The weighted average: each answer times its weight, divided by the sum of the weights. `+=` means “add”.
+
+<CodePanel demo="codice" title="The answers" source={model} region="numbers"
+  params={[
+    { name: "answers", min: -100, max: 100, least: 3, most: 3, label: "Answers", hint: "answers needs three numbers between −100 and 100, separated by commas." },
+    { name: "weights", min: 0, max: 10, least: 3, most: 3, label: "Weights", hint: "weights needs three numbers between 0 and 10, not all zero." },
+    { name: "truth", min: -100, max: 100, label: "Truth", hint: "truth needs a number between −100 and 100." },
+  ]}
+/>
+
+<CodePanel demo="codice" title="The weighted average" source={model} region="together" />
+
+The two pieces of the error use the same function. `alone` is the average of the squared errors, `apart` the disagreement, and `** 2` means “squared”.
+
+<CodePanel demo="codice" title="The two parts of the error" source={model} region="parts" symbols={{ alone: "alone", apart: "apart", error: "error" }} />
+
+<Demo id="codice" title="The error in two parts" manual>
+The answers from the beginning. Change the numbers in the code.
+</Demo>
+
+<Exercise id="single" kind="goal" demo="codice" goal="single">
+Change the weights so that only one model counts.
+
+  <p slot="explain">For example `[0, 1, 0]`. The disagreement becomes 0 and the error is that of the second model.</p>
+</Exercise>
+
+This is the search for the weight in the demo of the tree and the line. `first` and `second` take the answers on the days set aside.
+
+<CodePanel demo="pesi" title="The best weight between two models" source={model} region="share" />
+
+## Exercises
+
+<Exercise id="planes" kind="number" answer={42} tolerance={0.5}>
+In 1969 Bates and Granger put together two forecasts of the miles flown by air passengers, month by month, for 1953. The mean squared error was 196 for the first and 188 for the second. For the average of the two, 150. How much was the average disagreement?
+
+  <p slot="explain">The average of the two errors is (196 + 188) / 2 = 192. The disagreement is what is missing to get to 150: 42. The numbers come from [a paper that works that sum out again](https://arxiv.org/abs/2601.09999).</p>
+</Exercise>
+
+<Exercise
+  id="which" kind="choice"
+  options={[
+    { id: "twin", text: "A second boosting with other knobs: error 2.5, likeness 0.95", why: "It is as good as the first, but it is wrong on the same days. Between two equally good models, at 0.95 the formula takes away 2.5% of the squared error, which is 1.3% of the error." },
+    { id: "other", text: "A neural network: error 2.6, likeness 0.6", right: true },
+    { id: "weak", text: "A line: error 4.4, likeness 0.4", why: "It is the most different, but it is off by too much: with equal weights the average gets 2.93, worse than your boosting by itself." },
+  ]}
+>
+You have a boosting with error 2.5 and can add only one model, with equal weights. Which do you choose?
+
+  <p slot="explain">It is a little worse, but it is wrong on different days. The sum: (2.5² + 2.6² + 2 × 0.6 × 2.5 × 2.6) / 4 = 5.2, and the square root is 2.28. What counts is the balance between being good and being different. (Invented numbers, with errors that average out to zero.)</p>
+</Exercise>
+
+## Costs and limits
+
+<Sheet>
+
+| Item | Putting several models together |
+| --- | --- |
+| Assumptions | The errors do not all go the same way. With equal weights, also that none is much better than the others |
+| Goal | A squared error lower than that of the single models |
+| Time | The times of all of them add up, to learn and to answer: <Concept id="notazione-o">O</Concept>(models × time of one), if they cost the same. For stacking with five groups each model learns 6 times: 5 with a group aside, once from everything. With five models that is 30 |
+| Memory | All the models together, plus a weight for each |
+| Guarantees | With the squared error, and weights that are not negative and add up to 1, never worse than the weighted average of the errors. None against the best |
+| Hyperparameters | Which models, how many, equal weights or learnt ones. On top of that, the knobs of each model |
+
+<Fragment slot="for">
+
+- The average of models you already have is enough: no new method is needed.
+- It protects you from an unlucky choice.
+
+</Fragment>
+<Fragment slot="against">
+
+- You keep several models running: more time, more memory, more things that break.
+- An answer is harder to explain: the tree could be read, the average of a tree, a line and three neighbours cannot.
+
+</Fragment>
+<Fragment slot="fails">
+
+- The models are alike: the disagreement is small and so is the gain. Change the kind of model or the columns, do not add near copies.
+- One is much better: with equal weights the others make it worse. Learn the weights on cases set aside, or keep only that one.
+- All have seen the same wrong data: the error is shared and the average keeps it. Correct the data.
+- The gain is very small: a single split of the data can hide it. Compare the two ways on the same draws, and if it stays tiny keep the simple model.
+
+</Fragment>
+</Sheet>
+
+## In practice
+
+<InPractice checked="2026-12-26">
+
+<Library name="Neural Network Ensembles, Cross Validation, and Active Learning" url="https://proceedings.neurips.cc/paper/1994/hash/b8c37e33defde51cf91e1e03e51657da-Abstract.html" kind="founding" task="The formula of the disagreement. Anders Krogh and Jesper Vedelsby, 1994.">
+
+The authors conclude that a group is useful only if its members disagree on some cases: from a million identical networks you learn no more than from one.
+
+</Library>
+
+<Library name="Bagging Predictors" url="https://doi.org/10.1007/BF00058655" kind="founding" task="Copies in parallel, each on its own draw. Leo Breiman, 1996.">
+
+It also says when it is useful: with unstable methods, which change a lot when the data change. Stable ones it can make a little worse.
+
+</Library>
+
+<Library name="Stacked Generalization" url="https://doi.org/10.1016/S0893-6080(05)80023-1" kind="founding" task="Stacking. David Wolpert, 1992.">
+
+A second model learns from the answers that the first ones give on cases they have not seen.
+
+</Library>
+
+<Library name="scikit-learn" url="https://scikit-learn.org/stable/modules/ensemble.html" kind="today" status="active" version="1.10.0" task="VotingRegressor takes the average, StackingRegressor learns how to combine.">
+
+`VotingClassifier` counts votes by default; with `voting="soft"` it averages the probabilities. `StackingRegressor` splits the data into five groups by itself, and combines the answers with a <Concept id="ridge">ridge</Concept>: the weights can also be negative.
+
+</Library>
+
+<Library name="AutoGluon" url="https://auto.gluon.ai/stable/tutorials/tabular/tabular-essentials.html" kind="today" status="active" version="1.6.4" task="Tries many models on a table and puts them together by itself.">
+
+With `presets="best"` it also builds models that learn from the answers of other models, and checks whether that is <Concept id="overfitting">overfitting</Concept>.
+
+</Library>
+
+First 11 July, then another table: 442 people with diabetes, ten measures for each, and how far the disease had progressed after a year.
+
+```python
+import numpy as np
+from sklearn.datasets import load_diabetes
+from sklearn.ensemble import RandomForestRegressor, StackingRegressor, VotingRegressor
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import root_mean_squared_error
+from sklearn.model_selection import train_test_split
+from sklearn.neighbors import KNeighborsRegressor
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+given, truth = np.array([22, 26, 21]), 24
+average = given.mean()
+alone, apart = np.mean((given - truth) ** 2), np.mean((given - average) ** 2)
+print(round(alone, 2), round(apart, 2), round(alone - apart, 2), (average - truth) ** 2)
+# 5.67 4.67 1.0 1.0
+
+X, y = load_diabetes(return_X_y=True)
+X_seen, X_new, y_seen, y_new = train_test_split(X, y, test_size=0.3, random_state=0)
+models = [
+    ("line", LinearRegression()),
+    ("neighbours", make_pipeline(StandardScaler(), KNeighborsRegressor(10))),
+    ("forest", RandomForestRegressor(random_state=0)),
+]
+together = [("average", VotingRegressor(models)), ("stacking", StackingRegressor(models))]
+for name, model in models + together:
+    given = model.fit(X_seen, y_seen).predict(X_new)
+    print(name, round(root_mean_squared_error(y_new, given), 1))
+# line 55.7
+# neighbours 59.4
+# forest 59.4
+# average 56.3
+# stacking 56.2
+```
+
+The code does not run in this page. We ran it on 26 December 2026 with scikit-learn 1.10.0 and Python 3.13. Here putting models together is no use: over 200 splits of the people the average beats the line 94 times and stacking 102, like a coin. The knobs are fixed, not chosen by validation.
+
+During the Covid-19 epidemic a centre collected every week the forecasts of deaths in the United States made by many groups, and joined them into one. [The study that judged them](https://doi.org/10.1073/pnas.2113561119) finds that the joint one was the most accurate overall, although, case by case, it came first less often than any other. It was the only one to be in the top half of the ranking in more than three cases out of four. At first it was an average with equal weights, then a <Concept id="mediana">median</Concept>.
+
+The bike data are “Seoul Bike Sharing Demand”, under a CC BY 4.0 licence. We worked out the daily columns from the hourly rows ourselves.
+
+</InPractice>
+
+## Where it comes from, where it leads
+
+The average works because the models are not all wrong together. The disagreement says how much you gain over them on average. To beat the best one it usually also takes that none is much better than the others, or that the weights are learnt well.
+
+It is another side of <LessonTitle id="nessun-metodo-vince-sempre" />: if you do not know which model will do better, the average saves you from betting everything on one.
+
+### How the method evolves
+
+Forest and boosting build for themselves the models they put together, all of them trees. Stacking starts from models of any kind. The weights can also be decided case by case. The idea is [from the same years, 1991](https://doi.org/10.1162/neco.1991.3.1.79): several neural networks, and another that chooses which to listen to for each question.
+
+The next lesson, <LessonTitle id="naive-bayes" />, goes back to a single model. Here the answer was almost always a number; there it is a choice, spam or good, and it learns by counting words.
