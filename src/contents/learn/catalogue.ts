@@ -2,7 +2,7 @@
 // The course as the pages see it. Everything that can be derived is derived here: numbers, neighbours,
 // where a lesson is used, redirects. No Astro runtime: also run by `node --test`.
 import { addressOf, checkLearn, currentLesson } from "./checks.ts";
-import type { ConceptId, CourseId, Intro, LessonData, LessonId, Localized, RawLearn, Source } from "./schema.ts";
+import type { ConceptId, CourseId, Intro, LessonData, LessonId, Localized, Made, RawLearn, Source } from "./schema.ts";
 
 /** A link to a lesson. `url` is null when the lesson is planned: show it as "in arrivo", not as a link. */
 export interface LessonLink {
@@ -39,6 +39,7 @@ export interface Lesson extends LessonLink {
   exercises: number;
   sources: Source[];
   checked?: string; // 2026-12-31
+  made?: Made;
 }
 
 export interface Course {
@@ -131,6 +132,7 @@ export function buildCatalogue(raw: RawLearn, options: { drafts: boolean }): Cat
         exercises: exercisesIn(raw.files, lessonId),
         sources: lesson.sources ?? [],
         checked: lesson.checked,
+        made: lesson.made,
       });
     }
     for (const lesson of own) {

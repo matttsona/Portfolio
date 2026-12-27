@@ -20,6 +20,7 @@ import LessonNav from "./LessonNav.astro";
 import LessonTitle from "./LessonTitle.astro";
 import Library from "./Library.astro";
 import Lineage from "./Lineage.astro";
+import Made from "./Made.astro";
 import Report from "./Report.astro";
 import Sheet from "./Sheet.astro";
 import Sources from "./Sources.astro";
@@ -45,6 +46,7 @@ const title = { it: `${lesson.title.it} | Matteo Sonaglioni`, en: `${lesson.titl
     <AskAi lesson={lesson} />
     <Report lesson={lesson} />
     <Sources lesson={lesson} />
+    <Made lesson={lesson} />
     <UsedBy lesson={lesson} />
     <Lineage lesson={lesson} />
     <LessonNav lesson={lesson} />

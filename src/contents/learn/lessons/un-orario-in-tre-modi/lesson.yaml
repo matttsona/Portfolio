@@ -71,3 +71,8 @@ sources:
     kind: paper
     checked: 2026-12-25
 checked: 2026-12-25
+made:
+  updated: 2026-12-26
+  model: Claude Opus 5.6
+  ran: 2026-12-25
+  with: [OR-Tools 9.15, Python 3.13]

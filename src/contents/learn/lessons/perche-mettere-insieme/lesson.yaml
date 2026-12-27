@@ -68,3 +68,8 @@ sources:
     kind: dataset
     checked: 2026-12-26
 checked: 2026-12-26
+made:
+  updated: 2026-12-27
+  model: Claude Opus 5.6
+  ran: 2026-12-27
+  with: [scikit-learn 1.10.0, NumPy 2.5.5, Python 3.13]

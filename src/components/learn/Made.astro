@@ -1,0 +1,76 @@
+---
+// How the lesson was made, after its sources: the day it last changed, the model that wrote it, the software it ran on.
+import { version as gsap } from "gsap/package.json";
+import type { Lesson } from "../../contents/learn/catalogue";
+import { learn, learnDate } from "../../i18n/pages/learn";
+import Localized from "../manifest/Localized.astro";
+
+interface Props {
+  lesson: Lesson;
+}
+const { made } = Astro.props.lesson;
+const sides = ["it", "en"] as const;
+const list = (locale: "it" | "en", names: string[]) => new Intl.ListFormat(locale, { type: "conjunction" }).format(names);
+---
+
+{
+  made && (
+    <section class="after" aria-labelledby="lesson-made">
+      <h2 id="lesson-made"><Localized {...learn("made.title")} /></h2>
+      <dl>
+        <div>
+          <dt><Localized {...learn("made.updated")} /></dt>
+          <dd><Localized {...learnDate(made.updated)} /></dd>
+        </div>
+        <div>
+          <dt><Localized {...learn("made.by")} /></dt>
+          <dd>{made.model}, <Localized {...learn("made.byNote")} /></dd>
+        </div>
+        <div>
+          <dt><Localized {...learn("made.python")} /></dt>
+          <dd><Localized {...learn("made.ran")} /> <Localized {...learnDate(made.ran)} /> <Localized {...learn("made.runWith")} /> {sides.map((locale) => <span data-locale={locale}>{list(locale, made.with)}</span>)}.</dd>
+        </div>
+        <div>
+          <dt><Localized {...learn("made.page")} /></dt>
+          <dd><Localized {...learn("made.pageNote")} /> GSAP {gsap}.</dd>
+        </div>
+      </dl>
+      <p><Localized {...learn("made.warning")} /> <a href="#segnala"><Localized {...learn("made.report")} /></a>.</p>
+    </section>
+  )
+}
+
+<style>
+  dl {
+    max-width: 68ch;
+    margin: 0;
+  }
+  dl > div {
+    display: grid;
+    gap: 0.125rem 1.5rem;
+    padding-block: 0.625rem;
+    line-height: 1.5;
+  }
+  dt {
+    color: var(--muted);
+  }
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  p {
+    max-width: 68ch;
+    margin: 1rem 0 0;
+    line-height: 1.5;
+  }
+  a {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+  @media (min-width: 768px) {
+    dl > div {
+      grid-template-columns: 11rem minmax(0, 1fr);
+    }
+  }
+</style>
