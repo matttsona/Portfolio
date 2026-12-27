@@ -5,7 +5,7 @@ import { formatNumber } from "@/scripts/learn/kit/format";
 import painting from "../../data/painting.json";
 import { nearest, type Point } from "../../model";
 import { judge } from "../../runs";
-import { COLOURS, LOWEST, pixelsOf } from "../../samples";
+import { COLOURS, LOWEST, pixelsOf, SUN } from "../../samples";
 import { type Painter, painting as painted, PASSES } from "../../scenes";
 import { box, createCanvas, element, inSlices } from "../../view";
 
@@ -13,6 +13,8 @@ const { width, height } = painting, pixels = pixelsOf(painting.pixels);
 interface Done {
   colours: Point[];
   above: number;
+  /** The sun is painted red: much more red than blue, as it is. */
+  sun: boolean;
 }
 const known = new Map<string, Done>(), keyOf = ({ who, work, draw }: { who: string; work: number; draw: number }) => `${who} ${work} ${draw}`;
 function show(canvas: HTMLCanvasElement, colourOf: (pixel: Point) => Point): void {
@@ -69,7 +71,8 @@ export default defineDemo({
         stop: inSlices(painted(pixels, state.who as Painter, PASSES[state.work], state.draw), {
           done(colours) {
             now = null;
-            known.set(key, { colours, above: 100 * (judge(pixels, colours).total / LOWEST - 1) });
+            const [red, , blue] = colours[nearest(SUN, colours)];
+            known.set(key, { colours, above: 100 * (judge(pixels, colours).total / LOWEST - 1), sun: red - blue > 110 });
             store.set({ ready: key });
           },
         }),
@@ -80,4 +83,5 @@ export default defineDemo({
     const state = store.get(), done = known.get(keyOf(state)), who = t(state.who as Painter);
     return done ? t("say", { who, passes: formatNumber(PASSES[state.work], locale), above: formatNumber(done.above, locale, 1) }) : t("busy", { who });
   },
+  goals: { sun: (state) => !!known.get(keyOf(state))?.sun },
 });

@@ -1,31 +1,199 @@
+import model from "./model.ts?raw";
 import "./tables.css";
 
-Prova <Term id="k-means-a-mini-batch">a</Term> <Term id="media-mobile-esponenziale">b</Term> <Term id="e-means">c</Term>.
+In <LessonTitle id="k-means" /> every round read all the points again, and only then did the centres move. With twelve penguins it did not matter. With millions of points every round is expensive, and the centres stand still for the whole reading. Can they move before everything has been seen?
 
-<Demo id="arrivi" title="arrivi" manual>
-Testo.
+## Try it by hand
+
+A straight road, a depot, deliveries arriving one at a time: at km 4, 8, 3, 9 and 1. The depot must always stand at the mean of the deliveries seen. There is one rule: you cannot look back at the old ones. You know only where the depot is, where the new delivery falls and how many have arrived.
+
+<Demo id="arrivi" title="How far towards the new delivery" manual>
+The empty square is the depot before, the full one after. Choose which delivery arrives, then what part of the way the depot goes to meet it.
 </Demo>
 
-<Demo id="manciate" title="manciate">
-Testo.
+<Exercise id="fourth" kind="goal" demo="arrivi" goal="fourth">
+Delivery 4 arrives. Bring the depot to the mean of the first four.
+
+  <p slot="explain">The depot is at km 5, the delivery at km 9: 4 km between them. The mean of 4, 8, 3 and 9 is 24 / 4 = 6. It takes one kilometre in four: a quarter of the way.</p>
+</Exercise>
+
+Try the others too: the second delivery needs half the way, the third a third, the fifth a fifth. With delivery number `n` the depot goes one `n`-th of the way.
+
+<Formula
+  name="Mean one point at a time"
+  words="The new centre is the old one, plus the way to the point divided by how many points the centre has seen."
+  legend={[
+    { symbol: "c", sign: "c", text: "the centre. The arrow says: put the result in its place" },
+    { symbol: "n", sign: "n", text: "how many points this centre has seen, the new one included" },
+    { symbol: "p", sign: "p − c", text: "the way from the centre to the new point" },
+  ]}
+>
+  <math display="block"><mi data-symbol="c">c</mi><mo>←</mo><mi>c</mi><mo>+</mo><mfrac><mn>1</mn><mi data-symbol="n">n</mi></mfrac><mo>(</mo><mrow data-symbol="p"><mi>p</mi><mo>−</mo><mi>c</mi></mrow><mo>)</mo></math>
+</Formula>
+
+<CodePanel demo="arrivi" title="The centre goes to meet the point" source={model} region="move" symbols={{ centre: "c", point: "p", step: "n" }} />
+
+`step` is the part of the way, here 1/`n`. The line in braces is repeated for each measure `j`: on a road there is one, on a map there are two.
+
+<Exercise id="heavy" kind="number" answer={20.5} unit="km">
+A depot has seen 99 deliveries and stands at km 20. The hundredth falls at km 70. Where does the depot go?
+
+  <p slot="explain">The way is 50 km, and it goes one hundredth of it: 0.5 km. It goes to km 20.5. The more points it has seen, the less a new one moves it.</p>
+</Exercise>
+
+## A handful at a time
+
+Now a city made up by us, with a draw from a fixed seed: 20,000 deliveries in 20 quarters, to be served by 20 depots. The total is that of k-means: for each delivery the square of the distance from the nearest depot, in km, all added up.
+
+A round of k-means measures every delivery from every depot: 20,000 × 20 = 400,000 distances. Only at the end do the depots move. <Term id="k-means-a-mini-batch">Mini-batch k-means</Term> does not wait.
+
+1. It takes a handful of points at random, here 64: a <Concept id="mini-batch">mini-batch</Concept>.
+2. It assigns each point of the handful to the nearest centre.
+3. It moves each centre towards the points it received, with the rule of before. Each centre keeps its own count `n`.
+4. It goes on to the next handful.
+
+<Demo id="manciate" title="Twenty depots and a handful at a time">
+The squares are the depots, the big dots the handful just read. The first five handfuls are seen one by one, then it goes in leaps. At the end every delivery has been read, once.
 </Demo>
 
-<Demo id="gara" title="gara" manual>
-Testo.
+In draw 3 the total starts from 33,722. After one handful it is already 10,514, after five 5,226. K-means, from the same start, is at 14,946 after a whole round.
+
+<Exercise id="work" kind="number" answer={12800}>
+How many distances has the mini-batch measured after 10 handfuls of 64 deliveries, with 20 depots?
+
+  <p slot="explain">10 × 64 × 20 = 12,800. A round of k-means takes 400,000: more than thirty times as many.</p>
+</Exercise>
+
+<CodePanel demo="manciate" title="One handful" source={model} region="handful" symbols={{ centres: "c", seen: "n", handful: "p" }} />
+
+`groups` is worked out first, for the whole handful: while points are being assigned, the centres stand still. `seen[g]` is the count of centre `g`.
+
+But look at the last step of draw 3. At the bottom right four depots share an area where two would do. Further left, a single depot serves two quarters.
+
+<Exercise
+  id="stay" kind="choice"
+  options={[
+    { id: "read", text: "Yes, it is enough to read the deliveries ten more times", why: "We tried: after ten readings the total is 4,404, from 4,414. Those four do not leave." },
+    { id: "size", text: "Yes, a larger handful is enough", why: "The handful changes how precise each move is. The deliveries nearby still go to those four." },
+    { id: "no", text: "No: each one receives only deliveries nearby, and stays there", right: true },
+  ]}
+>
+Will the four neighbouring depots come apart, going on like this?
+
+  <p slot="explain">It is the <Concept id="minimo-locale">local minimum</Concept> of k-means. Handfuls do not take it away. Besides, after one reading each depot has seen hundreds of deliveries, and every move is tiny.</p>
+</Exercise>
+
+## Forgetting a little
+
+In November 2026 a group of researchers proposed <Term id="e-means">e-means</Term>. It too reads in handfuls, but it changes two things. The first is about memory.
+
+In the mini-batch an old delivery counts as much as a new one. But the old one was assigned when the depots were still in the wrong places. E-means makes it count less and less: it is an <Term id="media-mobile-esponenziale">exponential moving average</Term>. At every handful, the weight of all that came before shrinks by a fixed share, the step.
+
+<Demo id="memoria" title="How much an old handful counts" manual>
+Each column is a handful: on the left the last one, on the right the one of 30 ago. The solid column is the one of 10 ago, the dashed line marks a half. Move the step.
 </Demo>
 
-<Demo id="memoria" title="memoria" manual>
-Testo.
+<Exercise id="half" kind="goal" demo="memoria" goal="half">
+Find a step for which the handful of 10 ago counts about half as much as the last one.
+
+  <p slot="explain">With 7% each handful keeps 93% of the weight of the one after it. After ten: 0.93 multiplied by itself ten times, about 0.48. 6% will do too: 0.54.</p>
+</Exercise>
+
+<Formula
+  name="Weight of a centre that forgets"
+  words="The new weight of the centre is the old one, reduced by the step, plus one step for each point received from the handful."
+  legend={[
+    { symbol: "N", sign: "N", text: "the weight of the centre: it takes the place of the count n" },
+    { symbol: "a", sign: "α", text: "the step, a number between 0 and 1. It is read “alpha”" },
+    { symbol: "m", sign: "m", text: "how many points of the handful went to this centre" },
+  ]}
+>
+  <math display="block"><mi data-symbol="N">N</mi><mo>←</mo><mo>(</mo><mn>1</mn><mo>−</mo><mi data-symbol="a">α</mi><mo>)</mo><mi>N</mi><mo>+</mo><mi>α</mi><mi data-symbol="m">m</mi></math>
+</Formula>
+
+The part of the way towards a point is no longer 1/`n`, but α divided by the weight. In the code little changes: one line that shrinks the weights, and `step` in place of 1.
+
+<CodePanel demo="memoria" title="The handful of e-means" source={model} region="fade" symbols={{ centres: "c", weight: "N", step: "a", handful: "m" }} />
+
+The step does not stay the same. It starts large, to run, and goes down to a tenth, to settle. To bring it down at the right time, e-means must know from the start how many readings it will do.
+
+## One depot too many
+
+The second thing is about depots in the wrong place. Here k-means has stopped: depots 1 and 2 share a quarter, depot 4 serves two.
+
+<Demo id="spostare" title="Take a depot and put it elsewhere" manual>
+Choose which depot to take and beside which one to put it. The two place themselves on either side, then k-means does one round. With the first choice alone, read how much it would cost to remove that depot.
 </Demo>
 
-<Demo id="spostare" title="spostare" manual>
-Testo.
+<Exercise id="low" kind="goal" demo="spostare" goal="low">
+With a single move, bring the total under 12.
+
+  <p slot="explain">Take 1 or 2, and put it beside 4. Removing 1 costs 4.3: its deliveries have 2 close by. Removing 3 would cost 93.1. Depot 4, instead, has the widest group, and splitting it takes a lot away.</p>
+</Exercise>
+
+E-means does this by itself, every five handfuls. For each centre it keeps two numbers.
+
+- What it would cost to remove it: for each of its points, the square of the distance from the second nearest centre minus that from the nearest.
+- How long its group is, and in which direction.
+
+The centres that are nearly useless go to split the longest groups. The authors call it revival.
+
+<Exercise id="cost" kind="number" answer={17}>
+A centre has three points. The squares of their distances from it are 4, 1 and 2; those from the second nearest centre are 9, 10 and 5. By how much does the total go up, if you remove it?
+
+  <p slot="explain">(9 − 4) + (10 − 1) + (5 − 2) = 5 + 9 + 3 = 17.</p>
+</Exercise>
+
+## Who gets there first, who gets lowest
+
+Let us race them, counting the work. One “reading” is 20,000 deliveries compared with all the depots: 400,000 distances. If you read a delivery again, it counts again.
+
+- K-means starts from <Concept id="k-means-plus-plus">k-means++</Concept>, which by itself costs one reading.
+- The mini-batch starts from k-means++ on 600 deliveries drawn at random, more or less as scikit-learn does. The handfuls are of 64: of the four sizes tried, from 16 to 1,024, it was among the best.
+- E-means starts from 20 deliveries at random. The readings planned are 3. How large the handful is, and how long the first step, is told by the authors’ formulas.
+
+<Demo id="gara" title="A new city at every run" manual>
+Along the bottom the work: each mark is worth ten times the one before. Upwards, how far the total is above the lowest found in that city. The first run starts by itself.
 </Demo>
 
-<Demo id="quadro" title="quadro" manual>
-Testo.
+@GARA@
+
+## A painting with sixteen colours
+
+Now real data. It is Claude Monet’s “Impression, soleil levant”, of 1872, in a photo reduced to 160 × 124 dots: 19,840 dots. Each dot is a row with three measures: how much red, green and blue, from 0 to 255. The centres are colours. With 16 centres the painting is painted again with 16 colours, and each dot takes the nearest. It is a way of compressing images.
+
+<Demo id="quadro" title="The same painting, three palettes" manual>
+Choose the method, how many readings it may do and the draw. On the right the painting with the sixteen colours found. With less than one reading k-means cannot even start: you see sixteen dots taken at random.
 </Demo>
 
-<Demo id="ordine" title="ordine">
-Testo.
+@QUADRO@
+
+<Exercise id="sun" kind="goal" demo="quadro" goal="sun">
+Look for a palette in which the sun stays red. Try k-means with 3 readings, and change the draw.
+
+  <p slot="explain">With draw 7 the sun stays red, and yet the total is 19.4% above the lowest: one of the worst palettes. The sun is about 20 dots out of 19,840. A colour spent on them lowers the total less than one more colour for the sky. The total does not know what matters to you.</p>
+</Exercise>
+
+<Exercise id="round" kind="number" answer={413623904}>
+The whole photo has 25,851,494 dots. How many distances does a round of k-means measure with 16 colours?
+
+  <p slot="explain">25,851,494 × 16 = 413,623,904. For 80 rounds it is more than 33 billion.</p>
+</Exercise>
+
+## What each part does
+
+@PARTI@
+
+## Where they stumble
+
+@ORDINE@
+
+<Demo id="ordine" title="Deliveries written quarter by quarter">
+The deliveries are the same, and so is the start. Run e-means with the file in order, then with the deliveries mixed. Then try the mini-batch.
 </Demo>
+
+@DOPO@
+
+## Which one to use
+
+@QUALE@

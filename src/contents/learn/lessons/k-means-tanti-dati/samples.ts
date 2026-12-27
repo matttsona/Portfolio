@@ -41,4 +41,6 @@ export function pixelsOf(packed: string): Point[] {
   return Array.from({ length: bytes.length / 3 }, (_, i) => [...bytes.subarray(3 * i, 3 * i + 3)]);
 }
 /** The lowest total of the painting with sixteen colours in all our counts (tests/unit/counts-k-means-tanti-dati.json). */
-export const LOWEST = 1_683_400;
+export const LOWEST = 1_683_393.07;
+/** The middle colour of the painting's sun, twenty pixels (tests/unit/lesson-k-means-tanti-dati.test.ts). */
+export const SUN: Point = [186, 80, 62];

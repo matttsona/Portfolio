@@ -35,8 +35,45 @@ terms:
 needs:
   - k-means
 sources:
+  - title: "e-means: outperforming k-means (in one-tenth the epochs) (Bessa, Mazaré, Szilvasy, Cabannes, Touvron, Picard, Douze, Jégou, 2026), preprint, second version"
+    url: https://arxiv.org/abs/2611.09501
+    kind: paper
+    checked: 2026-12-27
+  - title: "Small Is Not Dead: Distance-Aware Cluster Revival for e-means (Weiss, 2026), preprint, second version"
+    url: https://arxiv.org/abs/2611.18238
+    kind: paper
+    checked: 2026-12-27
   - title: "Web-Scale K-Means Clustering (Sculley, WWW 2010)"
     url: https://doi.org/10.1145/1772690.1772862
     kind: paper
     checked: 2026-12-27
+  - title: "Convergence Properties of the K-Means Algorithms (Bottou, Bengio, NIPS 1994)"
+    url: https://papers.nips.cc/paper/1994/hash/a1140a3d0df1c81e24ae954d935e8926-Abstract.html
+    kind: paper
+    checked: 2026-12-27
+  - title: "Some Methods for Classification and Analysis of Multivariate Observations (MacQueen, 1967)"
+    url: https://projecteuclid.org/euclid.bsmsp/1200512992
+    kind: paper
+    checked: 2026-12-27
+  - title: "scikit-learn 1.10: MiniBatchKMeans"
+    url: https://scikit-learn.org/stable/modules/generated/sklearn.cluster.MiniBatchKMeans.html
+    kind: docs
+    checked: 2026-12-27
+  - title: "scikit-learn 1.10 user guide: clustering, mini-batch k-means"
+    url: https://scikit-learn.org/stable/modules/clustering.html
+    kind: docs
+    checked: 2026-12-27
+  - title: "Faiss 1.16.1: e-means, code and notes"
+    url: https://github.com/facebookresearch/faiss/tree/main/contrib/e_means
+    kind: docs
+    checked: 2026-12-27
+  - title: "Monet - Impression, Sunrise.jpg (Wikimedia Commons), public domain"
+    url: https://commons.wikimedia.org/wiki/File:Monet_-_Impression,_Sunrise.jpg
+    kind: dataset
+    checked: 2026-12-27
 checked: 2026-12-27
+made:
+  updated: 2026-12-27
+  model: Claude Opus 5.6
+  ran: 2026-12-27
+  with: [scikit-learn 1.10.0, Faiss 1.16.1, NumPy 2.5.5, Python 3.13]

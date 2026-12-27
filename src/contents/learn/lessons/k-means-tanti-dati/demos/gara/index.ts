@@ -111,5 +111,4 @@ export default defineDemo({
     const list = RIVALS.map((rival) => `${t(rival)} ${formatNumber(middle(cities.map((looks) => above(looks, rival, Infinity)!)), locale, 1)}%`).join(", ");
     return t(cities.length === 1 ? "first" : "say", { n: cities.length, list });
   },
-  goals: { five: ({ cities }) => cities.length >= 5 },
 });
