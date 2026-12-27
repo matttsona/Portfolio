@@ -45,7 +45,7 @@ test("by hand: the widest shadows are the shortest threads, and the two always m
   near(all[122].held, all[32].lost);
   const { held, lost } = all[32], numbers = (show: typeof it) => [show(held, 1), show(lost, 1), show(whole, 1), show((100 * held) / whole, 1), show((100 * lost) / whole, 1)];
   const [i, e] = [numbers(it), numbers(en)];
-  said([`A 32° la varianza delle ombre è ${i[0]} e ai fili resta ${i[1]}`, `Insieme ai fili fa sempre ${i[2]}`, `tiene ${i[0]} su ${i[2]}, cioè il ${i[3]}%`, `il ${i[4]}% della varianza`], [`At 32° the variance of the shadows is ${e[0]} and ${e[1]} is left`, `it always makes ${e[2]}`, `holds ${e[0]} out of ${e[2]}, which is ${e[3]}%`, `${e[4]}% of the variance`]);
+  said([`A 32° la varianza delle ombre è ${i[0]} e la media dei fili al quadrato ${i[1]}`, `fanno insieme sempre ${i[2]}`, `tiene ${i[0]} su ${i[2]}, cioè il ${i[3]}%`, `il ${i[4]}% della varianza`], [`At 32° the variance of the shadows is ${e[0]} and the mean of the squared threads ${e[1]}`, `always make ${e[2]} together`, `holds ${e[0]} out of ${e[2]}, which is ${e[3]}%`, `${e[4]}% of the variance`]);
   // The line of regression: another one, through the same centre.
   const slope = covariance(column(TWO, 0), column(TWO, 1)) / covariance(column(TWO, 0), column(TWO, 0)), regression = (Math.atan(slope) * 180) / Math.PI, exact = angleOf(TWO);
   near(slope, again.slope, 1e-4);
@@ -64,7 +64,7 @@ test("four points: the table, the arrow that settles, the direction that holds l
   const run = [...turn(table, start)];
   assert.equal(run.length, 6);
   near(run.at(-1)!.stretch, 20, 1e-3);
-  near(run[0].stretch, Math.hypot(17, 6));
+  near(run[0].stretch, Math.hypot(17 * 3 - 6, 6 * 3 - 8) / Math.hypot(3, 1));
   near(run.at(-1)!.moved[0] / run.at(-1)!.moved[1], 2, 0.01);
   for (const from of [[-1, 2], [1, -2]]) near(last(turn(table, from)).stretch, 5);
   assert.equal([...turn(table, [0, 1])].length, 7);
@@ -73,7 +73,7 @@ test("four points: the table, the arrow that settles, the direction that holds l
   near(first.held, 20);
   near(second.held, 5);
   near(dot(first.weights, second.weights), 0);
-  // Every shadow squared is 20 and every thread squared 5, so are their means; and any arrow holds 20a² + 5b².
+  // Every shadow squared is 20 and every thread squared 5, so are their means; and any arrow holds 20p² + 5q².
   const rows = centred(a.map((value, i) => [value, b[i]]));
   rows.forEach((row) => near(dot(row, unit([2, 1])) ** 2, 20));
   for (let angle = 0; angle < 180; angle += 7) near(split(rows, angle).held, 20 * dot(arrowAt(angle), unit([2, 1])) ** 2 + 5 * dot(arrowAt(angle), unit([-1, 2])) ** 2);
@@ -127,6 +127,13 @@ test("how many to keep: shares, errors, and the city that gets worse", () => {
   assert.ok(canberra[1] > canberra[0]);
   // The squares of a city never grow.
   CITIES.forEach((_, c) => { for (let count = 0, before = Infinity; count <= 12; count++) { const squares = back(SCORES[c], count).reduce((sum, value, j) => sum + (value - YEAR[c][j]) ** 2, 0); assert.ok(squares <= before + 1e-9); before = squares; } });
+  // One rise and one fall: a single month, or run of equal months, above both its neighbours, December beside January.
+  const tops = YEAR.map((months) => {
+    const levels = months.filter((value, j) => value !== months[(j + 11) % 12]);
+    return levels.filter((value, j) => value > levels.at(j - 1)! && value > levels[(j + 1) % levels.length]).length;
+  });
+  const single = tops.filter((count) => count === 1).length;
+  said([`in ${single} città su sessanta l'anno è una sola salita e una sola discesa`], [`in ${single} cities out of sixty the year is one rise and one fall`]);
   const archive = 100 * (counts.shares[0] + counts.shares[1]);
   said(
     [`Tre: ${i[0]} °C. Con due è ${i[1]} e con una ${i[2]}.`, `l'errore è ${i[3]}`, `teniamo il ${it(share, 1)}% della varianza`, `tutte le ${it(counts.stations)} stazioni dell'archivio la quota è ${it(archive, 1)}%, e l'errore medio ${it(counts.gapOfTwo, 2)} °C`, `${i[1]} °C vanno bene`, `di ${it(least, 2)} °C, Ulan Bator di ${it(most, 2)}`, `da ${it(canberra[0], 2)} a ${it(canberra[1], 2)} °C`],
@@ -163,6 +170,13 @@ test("what variance does not see: the sex, a missing comma, a circle", () => {
   assert.equal(bestCut(shadowsAt(PAIR, 135), [...svm.species].map((letter) => letter === "G")).wrong, again.gentooWrong);
   assert.equal(again.gentooWrong, 0);
 
+  // Once each species has lost its own mean, the first direction is the one that tells the sex.
+  const own = PAIR.map((row, i) => row.map((value, j) => value - mean(column(PAIR.filter((_, k) => svm.species[k] === svm.species[i]), j)))), turned = angleOf(own), left = bestCut(shadowsAt(PAIR, turned), MALE).wrong;
+  near(turned, again.speciesOut[0], 0.01);
+  assert.equal(Math.round(turned), 45);
+  assert.equal(left, again.speciesOut[1]);
+  said([`diventa quella a 45°, e il taglio ne sbaglia ${left}`], [`becomes the one at 45°, and the cut gets ${left} wrong`]);
+
   const comma = TWO.map((row) => [...row]), at = city("Bogotá");
   assert.equal(YEAR[at][3], 14.3);
   comma[at][1] += 143 - 14.3;
@@ -174,13 +188,13 @@ test("what variance does not see: the sex, a missing comma, a circle", () => {
 });
 
 test("the digits: the means of 200 splits, the work saved, and the program of the text", () => {
-  const [two, , ten, twenty, dots, all] = counts.sets[0].means, first = counts.sets[0].first;
+  const [two, , ten, twenty, dots, all, more] = counts.sets[0].means, first = counts.sets[0].first;
   assert.deepEqual([counts.digits, counts.columns, counts.seen, counts.new, counts.splits], [1797, 64, 900, 897, 200]);
   const rows = (names: string[], show: typeof it) => [two, ten, twenty, dots, all].map((mistakes, i) => `| ${names[i]} | ${show(mistakes, 1)} |`);
   const [short, long] = [64 * 20 + 900 * 20, 64 * 900];
   said(
-    [...rows(["2 direzioni", "10 direzioni", "20 direzioni", "I 20 puntini con più varianza", "Tutte le 64 colonne"], it), "1.797 cifre", `servono ${it(short)} prodotti invece di ${it(long)}`],
-    [...rows(["2 directions", "10 directions", "20 directions", "The 20 dots with most variance", "All 64 columns"], en), "1,797 handwritten digits", `needs ${en(short)} products instead of ${en(long)}`],
+    [...rows(["2 direzioni", "10 direzioni", "20 direzioni", "I 20 puntini con più varianza", "Tutte le 64 colonne"], it), "1.797 cifre", `servono 900 × 20 + 20 × 64 = ${it(short)} prodotti invece di 900 × 64 = ${it(long)}`, `con 30 di quei puntini gli errori sono ${it(more, 1)}`],
+    [...rows(["2 directions", "10 directions", "20 directions", "The 20 dots with most variance", "All 64 columns"], en), "1,797 handwritten digits", `needs 900 × 20 + 20 × 64 = ${en(short)} products instead of 900 × 64 = ${en(long)}`, `with 30 of those dots the mistakes are ${en(more, 1)}`],
   );
   for (const locale of ["it", "en"] as const) for (const [count, mistakes] of [[2, first[0]], [10, first[2]], [20, first[3]], [64, first[5]]]) assert.ok(TEXT[locale].includes(`# ${count} ${mistakes} wrong out of 897`), `${locale} ${count}`);
   // On other splits the order is the same.

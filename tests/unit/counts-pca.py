@@ -28,8 +28,8 @@ def wrong(seed):
     for count in KEPT:  # the directions are learnt from the cases seen alone
         model = make_pipeline(PCA(count, random_state=0), KNeighborsClassifier(5)).fit(X_seen, y_seen)
         counts.append(int((model.predict(X_new) != y_new).sum()))
-    widest = np.argsort(X_seen.var(axis=0))[::-1][:20]  # twenty of the columns as they are: those that vary most
-    for columns in (widest, slice(None)):
+    widest = np.argsort(X_seen.var(axis=0))[::-1]  # some of the columns as they are: those that vary most
+    for columns in (widest[:20], slice(None), widest[:30]):
         model = KNeighborsClassifier(5).fit(X_seen[:, columns], y_seen)
         counts.append(int((model.predict(X_new[:, columns]) != y_new).sum()))
     held = PCA(20, random_state=0).fit(X_seen).explained_variance_ratio_.sum()
@@ -98,17 +98,23 @@ def first_of(rows):
     return [*rounded(arrow * np.sign(arrow[np.abs(arrow).argmax()])), round(float(fitted.explained_variance_ratio_[0]), 6)]
 
 
+apart = common[:, [1, 3]].copy()  # depth and mass, once each species has lost its own mean
+for name in "ACG":
+    own = np.array([letter == name for letter in species])
+    apart[own] -= apart[own].mean(axis=0)
+
 again = {
     "shares": rounded(np.cumsum(whole_year.explained_variance_ratio_), 6), "gaps": rounded(gaps),
     "weights": [rounded(arrow * np.sign(arrow[6])) for arrow in whole_year.components_[:2]],
     "angle": round(angle_of(two), 3), "angleWithoutComma": round(angle_of(comma), 3), "slope": round(float(np.polyfit(two[:, 0], two[:, 1], 1)[0]), 5),
     "scales": {name: first_of(rows) for name, rows in scales.items()},
+    "speciesOut": [round(angle_of(apart), 2), fewest(male, angle_of(apart))],
     "sexWrong": [fewest(male, degrees) for degrees in range(180)], "gentooWrong": fewest(gentoo, 135),
 }
 result = {
     "with": [f"scikit-learn {sklearn.__version__}", f"NumPy {np.__version__}", f"Python {platform.python_version()}"],
     "digits": len(y), "columns": X.shape[1], "seen": SEEN, "new": len(y) - SEEN, "splits": SPLITS,
-    "order": [*(f"{count} directions" for count in KEPT), "20 columns as they are", "all the columns"],
+    "order": [*(f"{count} directions" for count in KEPT), "20 columns as they are", "all the columns", "30 columns as they are"],
     "sets": [summary(range(SPLITS)), summary(range(SPLITS, 2 * SPLITS))],
     "stations": len(stations), "shares": months.explained_variance_ratio_[:3].round(5).tolist(), "gapOfTwo": round(float(gap.mean()), 4), "again": again,
 }

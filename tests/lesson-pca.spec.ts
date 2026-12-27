@@ -88,8 +88,8 @@ test("by hand: the little square turns the line too", async ({ page, isMobile })
 test("the arrow settles, step by step, and with another start on the other direction", async ({ page }) => {
   const demo = await ready(page, "freccia"), start = page.locator('.body[data-locale="it"] input[data-param="start"]');
   if (await step(demo, "restart").getAttribute("aria-disabled") !== "true") await step(demo, "restart").click();
-  await expect(say(demo)).toHaveText("La freccia si allunga 18,03 volte e gira di 19,4°.");
-  await expect(demo.locator(".times")).toHaveText("17668×10=176");
+  await expect(say(demo)).toHaveText("La freccia si allunga 14,58 volte e gira di 31°.");
+  await expect(demo.locator(".times")).toHaveText("17668×0,95−0,32=14,233,16");
   for (let i = 0; i < 5; i++) await step(demo, "next").click();
   await expect(say(demo)).toHaveText("La freccia si allunga 20 volte e non gira più.");
   await goal(page, "second", () => start.fill("-1, 2"));

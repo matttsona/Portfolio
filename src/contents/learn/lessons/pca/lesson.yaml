@@ -6,7 +6,7 @@ short:
   en: PCA
 summary:
   it: Quando le colonne di una tabella si ripetono, bastano pochi numeri nuovi per raccontarle quasi tutte. La PCA li trova, e dice quanto si perde.
-  en: When the columns of a table repeat each other, a few new numbers are enough to tell almost all of them. PCA finds them, and says how much is lost.
+  en: When the columns of a table repeat each other, a few new numbers are enough to describe almost everything in them. PCA finds them, and says how much is lost.
 status: published
 version: 1
 minutes: 40
@@ -51,6 +51,10 @@ sources:
     checked: 2026-12-27
   - title: "Finding structure with randomness (Halko, Martinsson, Tropp, 2011): the abstract"
     url: https://arxiv.org/abs/0909.4061
+    kind: paper
+    checked: 2026-12-27
+  - title: "Reducing the dimensionality of data with neural networks (Hinton, Salakhutdinov, 2006): the abstract"
+    url: https://doi.org/10.1126/science.1127647
     kind: paper
     checked: 2026-12-27
   - title: "Genes mirror geography within Europe (Novembre and others, 2008)"

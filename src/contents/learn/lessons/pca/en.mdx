@@ -9,23 +9,25 @@ A table has twelve columns: the mean temperature of each month, from January to 
 
 Let us start with just two months, January and April. Each city is a point. It is on the right if its January is warmer than the mean of the sixty cities, and high up if its April is.
 
-We want a single number for each city. We draw a line through the centre and take each point to the line, by the shortest way. The place where it lands is its shadow: the distance from the centre, with its sign, is the number we keep. The stretch between the point and its shadow is the thread: that is what we lose.
+We want a single number for each city. We draw a line through the centre and take each point to the line, by the shortest way. The place where it lands is its shadow. We shall call the number we keep the shadow too: the distance from the centre, with its sign. The stretch between the point and its shadow is the thread: that is what we lose.
+
+How scattered the shadows are is told by their <Concept id="varianza">variance</Concept>. The centre is their mean, so the mean of the squared shadows is enough: the larger it is, the wider the shadows. For the threads we do the same: the mean of the squared threads.
 
 <Demo id="a-mano" title="Sixty cities and a line" manual>
-Hollow circles: the cities. Full ones: their shadows on the line. Turn the line with the little square or with the slider.
+Hollow circles: the cities. Filled ones: their shadows on the line. Turn the line with the little square or with the slider.
 </Demo>
 
 <Exercise id="widest" kind="goal" demo="a-mano" goal="widest">
 Turn the line until the variance of the shadows goes above 210.
 
-  <p slot="explain">At 32° the variance of the shadows is 210.4 and 14.2 is left to the threads. Between 30° and 34° little changes. At a right angle, at 122°, the opposite happens: narrow shadows and long threads.</p>
+  <p slot="explain">At 32° the variance of the shadows is 210.4 and the mean of the squared threads 14.2. Between 30° and 34° little changes. At a right angle, at 122°, the opposite happens: narrow shadows and long threads.</p>
 </Exercise>
 
-<Concept id="varianza">Variance</Concept> says how scattered some values are: here it is the mean of the squared distances between the shadows and the centre. Together with the threads it always makes 224.6, however you turn the line. The reason is Pythagoras’ theorem. For each city the centre, the point and the shadow make a triangle with a right angle:
+The variance of the shadows and the mean of the squared threads always make 224.6 together, however you turn the line. The reason is Pythagoras’ theorem. For each city the centre, the point and the shadow make a triangle with a right angle:
 
 > distance from the centre² = shadow² + thread²
 
-The distance of the city from the centre does not depend on the line. So if the shadows get wider on average, the threads get shorter. Looking for the widest shadows and looking for the shortest threads is the same search.
+The distance of the city from the centre does not depend on the line. So if the mean of the squared shadows goes up, that of the squared threads goes down by as much. Looking for the widest shadows and looking for the shortest threads, counted this way, is the same search.
 
 The best line holds 210.4 out of 224.6, which is 93.7%. We have one number instead of two, and we know what it cost: 6.3% of the variance.
 
@@ -39,7 +41,7 @@ The best line holds 210.4 out of 224.6, which is 93.7%. We have one number inste
 >
 With <Concept id="regressione-lineare">linear regression</Concept> you predict April from January. Do you find the same line?
 
-  <p slot="explain">Regression wants to be little wrong about April, and its line is at 29.8°. In PCA no column has to be predicted: both count in the same way, and the line is at 32.3°.</p>
+  <p slot="explain">Regression tries to be as close as it can on April, and its line is at 29.8°. In PCA no column has to be predicted: both count in the same way, and the line is at 32.3°.</p>
 </Exercise>
 
 ## A table that turns arrows
@@ -57,7 +59,7 @@ With two columns you can turn the line by hand. With twelve you need a calculati
 
 The means are 10 and 20. Take them away: (3, 4), (5, 0), (−5, 0) and (−3, −4) are left. Now the centre is zero.
 
-Then we need the <Term id="covarianza">covariance</Term>, which says whether two columns move together. For each row you multiply the two distances from the mean, sign included, then you take the mean of the products. Here it comes to (12 + 0 + 0 + 12) / 4 = 6. It is above zero: when one column rises, the other usually rises too. Below zero, one rises while the other falls.
+Then we need the <Term id="covarianza">covariance</Term>, which compares two columns. For each row you multiply the two distances from the mean, sign included, then you take the mean of the products. Here it comes to (12 + 0 + 0 + 12) / 4 = 6. It is above zero: in the mean of the products, the rows where both columns are on the same side of their means win. Below zero, those on opposite sides win. How large it is also depends on the units.
 
 <Formula
   name="Covariance"
@@ -125,25 +127,25 @@ There is another direction that the table does not turn. Change `start` in the c
 
 Take an arrow v of length 1. The shadow of a point is its <Concept id="prodotto-scalare">dot product</Concept> with v. If you work it out, the mean of the squared shadows is v · (C v): the table is enough, the points are no longer needed.
 
-Every arrow of length 1 is made of a piece a of the first direction and a piece b of the second, with a² + b² = 1. The table stretches the first piece 20 times and the second 5. So:
+Every arrow of length 1 is made of a piece p of the first direction and a piece q of the second, with p² + q² = 1. The table stretches the first piece 20 times and the second 5. The two pieces are at a right angle, so in the dot product the crossed terms are zero. What is left is:
 
-> variance of the shadows = 20a² + 5b²
+> variance of the shadows = 20p² + 5q²
 
-The most is 20, and you only get there with b = 0. With more columns the reasoning is the same.
+The most is 20, and you only get there with q = 0. With more columns the reasoning is the same.
 
 You can also see why the arrow settles. With each multiplication the first piece grows 20 times and the second 5: each time the second counts for a quarter of what it did. If the two eigenvalues were almost equal, it would take many more steps.
 
 </Deepen>
 
 <Exercise id="score" kind="number" answer={8.9} tolerance={0.1}>
-The first direction, at length 1, is about (0.89, 0.45). A new point arrives, worth (20, 20). Where does its shadow fall?
+The first direction, at length 1, is about (0.89, 0.45). A new point arrives at (20, 20). Where does its shadow fall?
 
   <p slot="explain">First take away the means, 10 and 20: (10, 0) is left. Then 10 × 0.89 + 0 × 0.45 = 8.9. The means are those of the four points from before: the new point does not change them.</p>
 </Exercise>
 
 ## From twelve months to two numbers
 
-Now the whole table. The covariances fill 12 rows and 12 columns, and `turn` finds the first direction in six steps, starting from January. For the second you take away from each city the part the first has already told, and start again.
+Now the whole table. The covariances fill 12 rows and 12 columns, and `turn` finds the first direction in six steps, starting from the arrow with 1 on January and 0 on the other months. For the second you take away from each city the part the first already accounts for, and start again.
 
 Each direction is a list of twelve weights. Here are four of them:
 
@@ -197,7 +199,7 @@ How many directions does it take, at least, for the mean error over all the citi
   <p slot="explain">Three: 0.39 °C. With two it is 0.67 and with one 2.84. With none, every city is given the mean of them all, and the error is 7.61. From the fourth on there is little to gain.</p>
 </Exercise>
 
-With two numbers instead of twelve we hold 99.1% of the variance. PCA does not deserve all the credit: months next to each other are very alike. And it is not true only of our cities: over all the 5,221 stations of the archive the share is 99.1%, and the mean error 0.72 °C.
+With two numbers instead of twelve we hold 99.1% of the variance. PCA does not deserve all the credit: in 48 cities out of sixty the year is one rise and one fall, and a few numbers are enough to tell it. And it is not true only of our cities: over all the 5,221 stations of the archive the share is 99.1%, and the mean error 0.72 °C.
 
 The calculation does not say how many directions to keep. There are rules of thumb, and none is a guarantee:
 
@@ -216,7 +218,7 @@ The calculation does not say how many directions to keep. There are rules of thu
 >
 What does holding 99% of the variance mean?
 
-  <p slot="explain">It is a share of squares, over all the cities together. That is why it pays to look at the worst cases too. The mean error of one city can even rise when a direction is added: Canberra goes from 8.67 to 8.73 °C with the first. What cannot rise is the sum of its squares.</p>
+  <p slot="explain">It is a share of squares, over all the cities together. That is why it pays to look at the worst cases too. The mean error of one city can even rise when a direction is added: Canberra goes from 8.67 to 8.73 °C with the first. What cannot rise is the sum of its squared errors.</p>
 </Exercise>
 
 ## Grams or kilos
@@ -255,7 +257,7 @@ Write the flipper in metres, the mass in kilos and the bill in millimetres, with
 The widest direction is not necessarily the one you need. Take the depth of the bill and the mass, on the common scale, and ask which are male and which are female.
 
 <Demo id="sesso" title="Males, females and a line" manual>
-Full circles: males. Hollow: females. Below, how many shadows fall in each stretch of the line. Dashed: the cut that makes the fewest mistakes.
+Filled circles: males. Hollow: females. Below, how many shadows fall in each stretch of the line. Dashed: the cut that makes the fewest mistakes.
 </Demo>
 
 <Exercise id="few" kind="goal" demo="sesso" goal="few">
@@ -264,17 +266,17 @@ You start from the first direction, at 135°. Turn the line until the best cut g
   <p slot="explain">For example at 45°, which is the second direction: it holds only 26.4% of the variance, and the cut gets 31 wrong. At 135° the share is 73.6%, but the mistakes are 147.</p>
 </Exercise>
 
-Anyone who had kept only the first direction would have thrown the answer away. The first is useful for another question: on that line a cut separates the Gentoo penguins from the other two species without a mistake. PCA does not know which question you will ask.
+Anyone who had kept only the first direction would have thrown the answer away. Here the widest difference is between the species. If you take away from each penguin the mean of its species, the first direction becomes the one at 45°, and the cut gets 31 wrong. The direction at 135° is useful for another question: on that line a cut separates the Gentoo penguins from the other two species without a mistake. PCA does not know which question you will ask.
 
 There are two more cases to know. The first is a wrong value. In the table of the cities, imagine that a decimal point is missing: Bogotá in April has 143 °C instead of 14.3. With January and April the line goes from 32.3° to 66.5°, because of one city in sixty. Squares give a lot of weight to whoever is far away. Before PCA it pays to look for <Concept id="valore-anomalo">outliers</Concept>.
 
-The second is a curve. Put some points on a circle, evenly spaced. One number is enough to say where a point is, the angle. But every line holds 50% of the variance: PCA only sees straight things. One way out is that of the lesson <LessonTitle id="kernel" />. PCA too can be written with nothing but dot products between cases, and then it is done “up there”: it is called kernel PCA.
+The second is a curve. Put some points on a circle, evenly spaced. One number is enough to say where a point is, the angle. But every line holds 50% of the variance: PCA only sees straight things. One way out is that of the lesson <LessonTitle id="kernel" />. PCA too can be written with nothing but dot products between cases, and then it is done in the new columns of that lesson: it is called kernel PCA.
 
 ## Fewer columns before another method
 
 Does it help a method to be given twenty columns instead of sixty-four? We tried with 1,797 handwritten digits. Each digit is a square of 8 × 8 dots, so 64 columns. The method is <Concept id="knn">KNN</Concept> with 5 neighbours: it sees 900 of them and answers on the other 897.
 
-The directions are worked out on the digits seen, and on those alone. Using the others too would be a <Concept id="fuga-di-dati">data leak</Concept>, even without looking at the answers.
+The directions are worked out on the digits seen alone, and the 20 dots of the table are chosen on those too. Using the others would be a <Concept id="fuga-di-dati">data leak</Concept>, even without looking at the answers.
 
 | What KNN is given | Mistakes out of 897, on average |
 | --- | --- |
@@ -284,7 +286,9 @@ The directions are worked out on the digits seen, and on those alone. Using the 
 | The 20 dots with most variance | 29.7 |
 | All 64 columns | 17.6 |
 
-These are the means of 200 random splits. Twenty directions make a few more mistakes than all the columns, and far fewer than twenty columns picked from those that are there. Here PCA does not take away mistakes: it takes away work. One answer needs 19,280 products instead of 57,600, counting the scores of the new digit too. With two directions you can make a drawing, but they are not enough to recognise the digits.
+These are the means of 200 random splits. Twenty directions make a few more mistakes than all the columns, and far fewer than the 20 dots with most variance. But with 30 of those dots the mistakes are 18.8: choosing columns can be enough too.
+
+Here PCA does not take away mistakes: it takes away work. One answer needs 900 × 20 + 20 × 64 = 19,280 products instead of 900 × 64 = 57,600. That 20 × 64 is for the scores of the new digit. With two directions you can make a drawing, but they are not enough to recognise the digits.
 
 ## Exercises
 
@@ -317,19 +321,19 @@ A laboratory runs 10 blood tests on each person. It keeps 2 principal components
 | Goal | The shadows with most variance. It is the same as asking for the smallest sum of the squared threads |
 | Time | The table: <Concept id="notazione-o">O</Concept>(cases × columns²). All the directions: O(columns³). One score: O(columns) |
 | Memory | The table: O(columns²). With 10,000 columns that is 100,000,000 numbers. Afterwards the means and the weights of the directions you kept are enough |
-| Guarantees | With the same number of directions, no other straight summary loses fewer squares on the data seen. No guarantee that what you need is still there |
+| Guarantees | With the same number of directions, no other line (or plane) leaves threads with a smaller sum of squares, on the data seen. No guarantee that what you need is still there |
 | Hyperparameters | How many directions to keep, and whether to use the common scale |
 
 <Fragment slot="for">
 
 - It says how much is lost, before you decide.
-- The exact calculation does not start from a random choice: the same data give the same directions, apart from which way they point.
+- The exact calculation does not start from a random choice: the same data give the same directions, apart from which way they point, unless two eigenvalues are equal.
 - It needs no answers on the examples.
 
 </Fragment>
 <Fragment slot="against">
 
-- Each direction mixes all the columns: it is hard to explain in words.
+- It only sees straight lines: a curve ends up split over several directions.
 - A new case still needs all its measures.
 
 </Fragment>
@@ -360,6 +364,8 @@ It starts from the very comparison with regression: there one column is predicte
 <Library name="scikit-learn" url="https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.PCA.html" kind="today" status="active" version="1.10.0" task="PCA, in Python.">
 
 It takes the means away but does not use a common scale: you have to add that. It divides by the number of cases minus 1, so the variances come out a little larger than ours. The shares are the same. With `PCA(0.9)` it keeps as many directions as it takes to go above 90%.
+
+It chooses how to do the calculation. If the table is large and you ask for a few directions it may use the way with chance in it: `svd_solver="full"` gives the exact calculation.
 
 </Library>
 
@@ -396,7 +402,7 @@ print(64, (alone.predict(X_new) != y_new).sum(), "wrong out of", len(y_new))
 
 The code does not run in this page. We ran it on 27 December 2026 with scikit-learn 1.10.0, NumPy 2.5.5 and Python 3.13. 26.67 is our 20 times 4 divided by 3: it is the effect of that “minus 1”.
 
-A real use comes from genetics. [A paper from 2008](https://doi.org/10.1038/nature07331) took the DNA of 1,387 Europeans. The first two directions hold only 0.30% and 0.15% of the variance, and yet the drawing resembles the map of Europe. A small share does not mean useless. But [a paper from 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC9424212/) warns that in this field the drawings of PCA change with the groups you choose, and that it is easy to get the one you wanted.
+A real use comes from genetics. [A paper from 2008](https://doi.org/10.1038/nature07331) took the DNA of 1,387 Europeans. The first two directions hold only 0.30% and 0.15% of the variance, and yet the drawing, once turned, resembles the map of Europe. The authors themselves warn that the directions depend on where the samples come from. [A 2022 paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC9424212/) goes further: it argues that it is easy to get the drawing you wanted.
 
 The temperatures are means from 1991 to 2020, from the public archive of the climate normals of the World Meteorological Organization, with a CC0 licence. We chose the sixty cities ourselves. The penguins are those of “palmerpenguins”, CC0. The digits are from the UCI archive, with a CC BY 4.0 licence.
 
@@ -404,10 +410,10 @@ The temperatures are means from 1991 to 2020, from the public archive of the cli
 
 ## Where it comes from, where it leads
 
-PCA shares with <Concept id="minimi-quadrati">least squares</Concept> the idea of adding up squared gaps. The question is different: not “what is this column worth?”, but “how do I tell all the columns with fewer numbers?”. It is useful before looking for groups, as in the lesson <LessonTitle id="quattro-clustering" />: with two directions you can at least look at the drawing, remembering how much is missing.
+PCA shares with <Concept id="minimi-quadrati">least squares</Concept> the idea of adding up squared gaps. The question is different: not “what is the value of this column?”, but “how do I describe all the columns with fewer numbers?”. It is useful before looking for groups, as in the lesson <LessonTitle id="quattro-clustering" />: with two directions you can at least look at the drawing, remembering how much is missing.
 
 ### How the method evolves
 
-In 1901 it is a problem of geometry: the line closest to some points. In 1933 the name arrives. In 1998 PCA meets the kernel and learns to follow curves. In 2011 a paper brings together the ways of finding a few directions in huge tables, using chance.
+In 1901 it is a problem of geometry: the line closest to some points. In 1933 the name arrives. In 1998 PCA meets the kernel and learns to follow curves.
 
-A neural network can learn a summary of its own: it squeezes the columns into a few numbers, then rebuilds them, and corrects its weights to be less wrong. It is called an autoencoder, and it can follow curves too.
+A neural network can learn a summary of its own: it squeezes the columns into a few numbers, then rebuilds them, and corrects its weights to be less wrong. It is called an autoencoder: each round of calculations is a layer, and if its layers are not all straight, it can follow curves too.

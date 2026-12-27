@@ -4,7 +4,7 @@
 // #region points
 export const a = [13, 15, 5, 7];
 export const b = [24, 20, 20, 16];
-export const start = [1, 0];
+export const start = [3, -1];
 // #endregion
 
 export const mean = (values: readonly number[]) => values.reduce((sum, value) => sum + value, 0) / values.length;
