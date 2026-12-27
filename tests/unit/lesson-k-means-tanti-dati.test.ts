@@ -117,3 +117,101 @@ test("the painting: its data, and the sun", () => {
   assert.equal(25_851_494 * COLOURS, 413_623_904);
   assert.equal(5773 * 4478, 25_851_494);
 });
+
+/** The middle of the draws, in the first set; and in all three. */
+const mid = (rows: Record<string, number[]>[], name: string) => rows[0][name][1], mids = (rows: Record<string, number[]>[], name: string) => rows.map((set) => set[name][1]);
+/** As the tables round it. */
+const cent = (value: number, format: typeof it) => (value < 0.05 ? "0%" : `${format(value, value < 0.5 ? 1 : 0)}%`);
+
+test("the counts are of this code: some of their draws, again", () => {
+  const { points } = city(1), start = randomStart(points, QUARTERS, 1), row = (passes: number) => judge(points, upTo(eMeansFor(points, start, 1, passes))!.centres).total;
+  // (The spreads of the city hold the first draw between them: its own numbers are in the second program.)
+  assert.ok(row(1) < judge(points, upTo(kMeans(points, start))!.centres).total);
+  assert.deepEqual([counts.draws, counts.sets], [200, [1, 201, 401]]);
+  near(counts.best, LOWEST, 0.01);
+  assert.deepEqual(recipe(DELIVERIES, QUARTERS, 3).size, 128);
+});
+
+test("the race on two hundred cities", () => {
+  const { city: rows, wins } = counts, cell = (name: string, format: typeof it) => cent(mid(rows, name), format);
+  for (const [text, format, late, end] of [[TEXT.it, it, "non è partito", "Alla fine"], [TEXT.en, en, "not started", "At the end"]] as const) {
+    const lines = [
+      `| ${format(0.1, 1)} | ${late} | ${cell("batch some 0.1", format)} | ${cell("e 0.1", format)} |`,
+      ...[1, 3].map((passes) => `| ${passes} | ${cell(`k-means plus ${passes}`, format)} | ${cell(`batch some ${passes}`, format)} | ${cell(`e ${passes}`, format)} |`),
+      `| ${end} | ${cell("k-means plus end", format)} | ${cell("batch some 10", format)} | ${cell("e 10", format)} |`,
+    ];
+    assert.ok(text.includes(lines.join(" ")), lines.join("\n"));
+  }
+  said([`dopo ${it(mid(rows, "read k-means plus"))} letture`, `il ${it(mid(rows, "k-means plus end"))}% diventa il ${it(mid(rows, "k-means better end"))}%`, `il ${it(mid(rows, "k-means five"))}%, ma dopo ${it(mid(rows, "read k-means five"))} letture`],
+    [`after ${en(mid(rows, "read k-means plus"))} readings`, `the ${en(mid(rows, "k-means plus end"))}% into ${en(mid(rows, "k-means better end"))}%`, `keeping the best, ${en(mid(rows, "k-means five"))}%, but after ${en(mid(rows, "read k-means five"))} readings`]);
+  // K-means at its end and the mini-batch swap places with other cities; e-means is always ahead.
+  const [a, b] = [mids(rows, "k-means plus end"), mids(rows, "batch some 10")];
+  assert.deepEqual(a.map((value, s) => value < b[s]), [false, true, true]);
+  assert.ok(wins.city["batch some 10 < k-means plus end"].every((n) => n > 80 && n < 120));
+  for (const passes of [0.1, 1, 3, 10]) assert.ok(mids(rows, `e ${passes}`).every((value, s) => value < rows[s][`batch some ${passes}`][1] && value < a[s]));
+  // Handfuls of 64 are among the best sizes tried.
+  for (const size of [16, 256, 1024]) assert.ok(mid(rows, "batch some 1") < mid(rows, `batch of ${size} 1`) + 0.1);
+  said([`era all'${it(mid(rows, "stopped 1"), 1)}% invece che allo ${it(mid(rows, "e 1"), 1)}%`], [`it was at ${en(mid(rows, "stopped 1"), 1)}% instead of ${en(mid(rows, "e 1"), 1)}%`]);
+});
+
+test("two hundred draws on the painting", () => {
+  const { painting: rows, wins } = counts, cell = (name: string, format: typeof it) => `${format(mid(rows, name))}%`;
+  for (const [text, format, late, end, under] of [[TEXT.it, it, "non è partito", "Alla fine", "meno di 1%"], [TEXT.en, en, "not started", "At the end", "under 1%"]] as const) {
+    const lines = [
+      `| ${format(0.1, 1)} | ${late} | ${cell("batch some 0.1", format)} | ${cell("e 0.1", format)} |`,
+      ...[1, 3].map((passes) => `| ${passes} | ${cell(`k-means plus ${passes}`, format)} | ${cell(`batch some ${passes}`, format)} | ${cell(`e ${passes}`, format)} |`),
+      `| ${end} | ${cell("k-means plus end", format)} | ${cell("batch some 10", format)} | ${under} |`,
+    ];
+    assert.ok(text.includes(lines.join(" ")), lines.join("\n"));
+  }
+  assert.ok(mids(rows, "e 10").every((value) => value < 1));
+  const level = wins.painting["e 3 < k-means plus end"];
+  assert.ok(level.every((n) => n > 85 && n < 115));
+  said([`servono ${it(mid(rows, "read k-means plus"))} letture`, `in ${level[0]} sorteggi su 200`], [`needs ${en(mid(rows, "read k-means plus"))} readings`, `in ${level[0]} draws out of 200`]);
+  said([`il ${it(mid(rows, "sample 1600"))}% sopra il più basso, dopo ${it(mid(rows, "read sample 1600"), 1)} letture`, `è il ${it(mid(rows, "sample 4800"), 1)}%, ma dopo ${it(mid(rows, "read sample 4800"), 1)}`],
+    [`is ${en(mid(rows, "sample 1600"))}% above the lowest, after ${en(mid(rows, "read sample 1600"), 1)} readings`, `it is ${en(mid(rows, "sample 4800"), 1)}%, but after ${en(mid(rows, "read sample 4800"), 1)}`]);
+  // The final touch, with one reading: better without.
+  assert.ok(wins.painting["only open 1 < e 1"].every((n) => n > 150));
+});
+
+test("what each part does, the order of the file and the villages", () => {
+  const { city: town, painting: colours, order, villages } = counts;
+  const parts = [["only neither 3", "Nessuno dei due", "Neither"], ["only fade 3", "Solo dimenticare", "Only forgetting"], ["only revive 3", "Solo spostare", "Only moving"], ["e 3", "Tutti e due", "Both"]];
+  for (const [name, inItalian, inEnglish] of parts) {
+    const row = `${it(mid(town, name))}% | ${it(mid(colours, name))}% |`;
+    said([`| ${inItalian} | ${row}`], [`| ${inEnglish} | ${row}`]);
+  }
+  // Which part counts more is the same in every set of draws.
+  for (const s of [0, 1, 2]) assert.ok(town[s]["only revive 3"][1] < town[s]["only fade 3"][1] && colours[s]["only fade 3"][1] < colours[s]["only revive 3"][1]);
+  const file = (name: string) => Math.round(order.city[0][name as "e file 1"][1]);
+  assert.deepEqual([file("e file 1"), Number(order.city[0]["e mixed 1"][1].toFixed(1))], [1200, 0.1]);
+  said([`dal ${file("batch mixed 1")}% al ${file("batch file 1")}%`, `al ${file("only revive file 1")}%, con il solo dimenticare al ${file("only fade file 1")}%`], [`from ${file("batch mixed 1")}% to ${file("batch file 1")}%`, `to ${en(file("only revive file 1"))}%, with only the forgetting to ${file("only fade file 1")}%`]);
+  const far = villages[20][0];
+  for (const [name, inItalian, inEnglish] of [["k-means plus", "K-means, da k-means++", "K-means, from k-means++"], ["batch some 1", "Mini-batch, 1 lettura", "Mini-batch, 1 reading"], ["e 1", "E-means, 1 lettura", "E-means, 1 reading"], ["e 3", "E-means, 3 letture", "E-means, 3 readings"]] as const)
+    said([`| ${inItalian} | ${far[name]} su 600 |`], [`| ${inEnglish} | ${far[name]} of 600 |`]);
+  said([`ne restano serviti ${far["e size 3"]} su 600`], [`after 3 readings ${far["e size 3"]} out of 600`]);
+  assert.equal(city(1, 20).points.length, 20_060);
+  near((690 * 20) / 20_060, 0.69, 0.005);
+});
+
+test("the order of the demo, and the row by row of the file", () => {
+  const { quarters, points } = cityOf(TOWN), rows = sorted({ points, quarters, middles: [] });
+  assert.equal(new Set(rows).size, DELIVERIES);
+  const last = (order: string, who: string) => [...inOrder(order, who)].at(-1)!;
+  assert.deepEqual([last("file", "e").read, last("mixed", "e").read], [DELIVERIES, DELIVERIES]);
+  assert.ok(last("file", "e").total > 5 * last("mixed", "e").total && last("file", "batch").total > 2 * last("mixed", "batch").total);
+});
+
+test("the exercise with the fixed step: the centres go on hopping", () => {
+  const { points } = cityOf(TOWN), jump = (fixed: boolean) => {
+    const centres = randomStart(points, QUARTERS, 3), seen = centres.map(() => 0), random = draws(9);
+    let most = 0;
+    for (let t = 0; t < 3000; t++) {
+      const old = centres.map((c) => [...c]), handful = Array.from({ length: 64 }, () => points[Math.floor(random() * points.length)]), groups = handful.map((p) => nearest(p, centres));
+      handful.forEach((p, i) => move(centres[groups[i]], p, fixed ? 1 / 64 : 1 / ++seen[groups[i]]));
+      if (t >= 2900) most = Math.max(most, ...centres.map((c, g) => Math.hypot(c[0] - old[g][0], c[1] - old[g][1])));
+    }
+    return most;
+  };
+  assert.ok(jump(true) > 20 * jump(false));
+});

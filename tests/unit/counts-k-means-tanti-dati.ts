@@ -1,7 +1,8 @@
 // The counts of the lesson "K-means su tanti dati" that take too long for a unit test: two hundred cities and two hundred draws on the
 // painting, and as many again twice, to see how much a number moves. Run it after a change of the lesson's model, runs, rivals, samples or data:
 // node tests/unit/counts-k-means-tanti-dati.ts (about half an hour). It writes the JSON beside it.
-// With a second argument, a folder, it also writes there the totals of every draw, for a check by another program.
+// With "all" and a folder, it also writes there the totals of every draw, for a check by another program; with the names of some
+// jobs after the folder, it does only those again, and takes the others from there.
 import { execFile } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -64,6 +65,8 @@ function order(points: Point[], k: number, draw: number): Totals {
     add("batch file", upTo(batches(points, random, 64, null), passes * n));
     add("e mixed", upTo(eMeansFor(points, random, draw, passes)));
     add("e file", upTo(eMeansFor(points, random, draw, passes, { inOrder: true })));
+    add("only fade file", upTo(eMeansFor(points, random, draw, passes, { inOrder: true, revive: false })));
+    add("only revive file", upTo(eMeansFor(points, random, draw, passes, { inOrder: true, slow: "mean" })));
   }
   return out;
 }
@@ -109,15 +112,15 @@ function sum(rows: Totals[], lowest: (row: Totals) => number) {
 }
 const totalsIn = (row: Totals) => Object.entries(row).flatMap(([name, value]) => (name.startsWith("read ") ? [] : [value]));
 
-const [, , job, folder] = process.argv;
+const [, , job, folder, ...again] = process.argv;
 if (job && job !== "all") {
   // One job of one set, in a process of its own: "city 1".
   const [, name, from] = job.match(/^(.+) (\d+)$/)!;
   console.log(JSON.stringify(Array.from({ length: DRAWS }, (_, i) => JOBS[name](Number(from) + i))));
 } else {
   // The three sets side by side.
-  const run = promisify(execFile), rows: Record<string, Totals[][]> = {};
-  for (const name in JOBS) rows[name] = await Promise.all(SETS.map(async (from) => JSON.parse((await run(process.execPath, [import.meta.filename, `${name} ${from}`], { maxBuffer: 1e9 })).stdout)));
+  const run = promisify(execFile), rows: Record<string, Totals[][]> = again.length ? JSON.parse(readFileSync(resolve(folder, "rows.json"), "utf-8")) : {};
+  for (const name in JOBS) if (!again.length || again.includes(name)) rows[name] = await Promise.all(SETS.map(async (from) => JSON.parse((await run(process.execPath, [import.meta.filename, `${name} ${from}`], { maxBuffer: 1e9 })).stdout)));
   if (folder) writeFileSync(resolve(folder, "rows.json"), JSON.stringify(rows));
   const best = Math.min(...rows.painting.flat().flatMap(totalsIn)), own = (row: Totals) => Math.min(...totalsIn(row));
   const wins = (sets: Totals[][], a: string, b: string) => sets.map((set) => set.filter((row) => row[a] < row[b]).length);

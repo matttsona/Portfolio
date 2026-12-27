@@ -73,7 +73,7 @@ But look at the last step of draw 3. At the bottom right four depots share an ar
 <Exercise
   id="stay" kind="choice"
   options={[
-    { id: "read", text: "Yes, it is enough to read the deliveries ten more times", why: "We tried: after ten readings the total is 4,404, from 4,414. Those four do not leave." },
+    { id: "read", text: "Yes, it is enough to read the deliveries ten more times", why: "We tried: after ten readings the total is 4,405, from 4,414. Those four do not leave." },
     { id: "size", text: "Yes, a larger handful is enough", why: "The handful changes how precise each move is. The deliveries nearby still go to those four." },
     { id: "no", text: "No: each one receives only deliveries nearby, and stays there", right: true },
   ]}
@@ -156,7 +156,33 @@ Let us race them, counting the work. One “reading” is 20,000 deliveries comp
 Along the bottom the work: each mark is worth ten times the one before. Upwards, how far the total is above the lowest found in that city. The first run starts by itself.
 </Demo>
 
-@GARA@
+We ran 200 cities. Here is how far the total is above the lowest, in the middle of the 200.
+
+| Readings | K-means | Mini-batch | E-means |
+| --- | --- | --- | --- |
+| 0.1 | not started | 23% | 5% |
+| 1 | 128% | 17% | 0.1% |
+| 3 | 25% | 17% | 0% |
+| At the end | 17% | 16% | 0% |
+
+K-means stops by itself: in the middle of the cities, after 32 readings. The other two we stopped at 10. E-means started again from scratch for every row, because it wants to know the readings from the start.
+
+The mini-batch gets there early, then hardly moves any more. K-means leaves late and in the end catches up: with another 200 cities the two swap places. E-means stays ahead every time.
+
+Part of the gap, though, we prepared ourselves. The quarters are nearly all apart, and a depot in the wrong place is very expensive. K-means can also be helped. Scikit-learn tries several points for each starting centre and keeps the best: that turns the 17% into 6%. With five starts, keeping the best, 5%, but after 174 readings.
+
+<Exercise
+  id="first" kind="choice"
+  options={[
+    { id: "always", text: "The mini-batch finds lower totals than k-means", why: "That holds if you stop early. In the table, at the end, the two are nearly level." },
+    { id: "budget", text: "The mini-batch is ahead if there is little work", right: true },
+    { id: "same", text: "It says nothing: only the final totals count", why: "If you have time for a single reading, what counts is precisely where you are after one reading." },
+  ]}
+>
+A colleague stops both after one reading and finds: k-means 128%, mini-batch 17%. What can they conclude?
+
+  <p slot="explain">Who wins depends on when you stop. Before saying “it is better”, say with how much work.</p>
+</Exercise>
 
 ## A painting with sixteen colours
 
@@ -166,7 +192,16 @@ Now real data. It is Claude Monet’s “Impression, soleil levant”, of 1872, 
 Choose the method, how many readings it may do and the draw. On the right the painting with the sixteen colours found. With less than one reading k-means cannot even start: you see sixteen dots taken at random.
 </Demo>
 
-@QUADRO@
+With 200 draws, again in the middle:
+
+| Readings | K-means | Mini-batch | E-means |
+| --- | --- | --- | --- |
+| 0.1 | not started | 12% | 8% |
+| 1 | 65% | 6% | 2% |
+| 3 | 14% | 5% | 1% |
+| At the end | 1% | 5% | under 1% |
+
+Here k-means, if you let it finish, gets low. But it needs 80 readings. E-means with 3 readings is level with it: it has the lower total in 101 draws out of 200. The mini-batch, instead, stays above.
 
 <Exercise id="sun" kind="goal" demo="quadro" goal="sun">
 Look for a palette in which the sun stays red. Try k-means with 3 readings, and change the draw.
@@ -182,18 +217,217 @@ The whole photo has 25,851,494 dots. How many distances does a round of k-means 
 
 ## What each part does
 
-@PARTI@
+E-means has two new pieces. Which one is really needed? Same start, same handfuls, 3 readings: we take them away one at a time.
+
+| What is left | City | Painting |
+| --- | --- | --- |
+| Neither | 55% | 10% |
+| Only forgetting | 43% | 1% |
+| Only moving | 2% | 5% |
+| Both | 0% | 1% |
+
+In the city what counts is moving the depots, in the painting forgetting. Our explanation: between two separate quarters there is nothing, and a depot too many cannot cross over by itself. The colours of the painting, instead, shade into one another, and a centre can slide, if it is not too tied to the old points.
+
+There is also a final touch: each centre goes to the mean of the points it took in the last reading. For us it changes little. On the painting, with a single reading, it was better without.
+
+And the authors? Their tests are on much larger tables, up to a hundred million rows with hundreds of columns, which describe images and texts. They write that e-means goes below k-means stopped at 25 rounds with 0.7–1.6 readings. This we have not tried. The article has not yet been reviewed by other researchers.
 
 ## Where they stumble
 
-@ORDINE@
+A handful is good if it looks like all the data. But a file is often in order: by date, by shop, by quarter.
 
 <Demo id="ordine" title="Deliveries written quarter by quarter">
 The deliveries are the same, and so is the start. Run e-means with the file in order, then with the deliveries mixed. Then try the mini-batch.
 </Demo>
 
-@DOPO@
+In 200 cities, after one reading of the file in order, e-means goes from 0.1% to 1,200% above the lowest. The mini-batch, starting from the same random deliveries, from 67% to 125%. K-means does not change: before moving it reads everything.
+
+The greatest damage comes from the moving. A depot far from the last deliveries looks useless, and ends up where the reading is going on. With only the moving it gets to 1,226%, with only the forgetting to 150%. There is one remedy: mix first, or take the handfuls at random from the whole file.
+
+The other trouble is small groups. We added to the city three villages far away, with 20 deliveries each, and three depots. In 200 cities that makes 600 villages. How many have a depot within a kilometre?
+
+| Method | Villages served |
+| --- | --- |
+| K-means, from k-means++ | 557 of 600 |
+| Mini-batch, 1 reading | 326 of 600 |
+| E-means, 1 reading | 483 of 600 |
+| E-means, 3 readings | 599 of 600 |
+
+<Exercise id="village" kind="number" answer={0.69} tolerance={0.01}>
+Here the mini-batch starts from a sample of 690 deliveries out of 20,060. How many are there, on average, from a village that has 20?
+
+  <p slot="explain">690 × 20 / 20,060 = 0.69. Less than one: in many samples the village is not there, and no depot starts from it.</p>
+</Exercise>
+
+The first version of e-means decided which centres to move only from how many points each had. So it took the depots away from the villages themselves: with a similar rule, for us, after 3 readings 10 out of 600 are still served. Another researcher, Weiss, pointed it out a week later. The second version looks at what it costs to remove the centre, as you did.
 
 ## Which one to use
 
-@QUALE@
+The simplest rival is missing: draw a sample, do k-means only there, and use those centres for everyone. On the painting, with 1,600 dots out of 19,840, the total in the middle is 6% above the lowest, after 2.7 readings. With 4,800 dots it is 2.5%, but after 12.6.
+
+| If… | Try first |
+| --- | --- |
+| The data fit in memory and a round is fast | K-means from k-means++, several times |
+| An idea is enough, at once | K-means on a sample |
+| The data do not fit in memory, or keep arriving | Mini-batch, with the data mixed |
+| Points and centres are many, and the total matters | E-means, with the data mixed |
+
+This is advice of ours, not a measurement. It comes from only two tables, small and with few columns. On your data, try.
+
+## Exercises
+
+<Exercise
+  id="bug" kind="choice"
+  options={[
+    { id: "groups", text: "`const groups = handful.map(…)`", why: "It is right: it assigns the whole handful before moving the centres." },
+    { id: "seen", text: "`seen[g] = seen[g] + 1;`", why: "It is right: the centre has seen one more point." },
+    { id: "step", text: "`move(centres[g], p, 1 / handful.length);`", right: true },
+  ]}
+>
+A mini-batch k-means program never settles: even after a hundred readings the centres go on hopping about. Which line is wrong?
+
+  <p slot="explain">The part of the way is always the same, 1/64 for each point, instead of 1/`seen[g]`. So the centre never becomes “heavy”, and it chases the last deliveries. A fixed step is also a short memory: it can be useful, but then it has to be brought down.</p>
+</Exercise>
+
+<Exercise
+  id="stream" kind="choice"
+  options={[
+    { id: "mixed", text: "Mix the sales of all the shops, then read them in handfuls", right: true },
+    { id: "order", text: "Read them in handfuls from the file, one shop after another", why: "The centres would chase the shop being read, as the depots chased the quarters." },
+    { id: "first", text: "Use only the first million rows: it is already a sample", why: "The first rows belong to the first shops. A sample must be drawn at random from the whole file." },
+  ]}
+>
+You have a hundred million sales, written in the file one shop after another. You want to group them without loading them all together. What do you do?
+
+  <p slot="explain">Every handful must look like the whole file. If mixing everything is too expensive, take a little from every part of the file.</p>
+</Exercise>
+
+## Costs and limits
+
+<Sheet>
+
+| Method | Time and memory |
+| --- | --- |
+| K-means | Every reading measures all the distances: <Concept id="notazione-o">O(points × centres × measures)</Concept>. For the city, 20,000 × 20 × 2 = 800,000 squares. With twice the points, twice as much. It reads all the points again at every round: better to have them in memory |
+| Mini-batch k-means | A reading costs the same, but in one reading the centres move 313 times. In memory a handful, the centres and one count per centre are enough: O(centres × measures). Here 20 × 3 = 60 numbers |
+| E-means | As above. To move the useless centres it also keeps the cost and the direction of each group: still O(centres × measures) |
+| K-means on a sample | Like k-means, but on the points of the sample. All the others are read once, at the end, if you need to know their group |
+
+<Fragment slot="for">
+
+- The centres are useful after a small part of one reading.
+- The data can stay on the disk: one handful at a time goes through memory.
+- If new data arrive, the mini-batch goes on from where it was, without starting again.
+
+</Fragment>
+<Fragment slot="against">
+
+- The mini-batch stops higher up: on the painting, after 10 readings, 5% above the lowest. K-means at the end was at 1%.
+- E-means wants to know at once how many readings it will do. On the city, planned for 10 readings and stopped after one, it was at 1.2% instead of 0.1%.
+- There are more choices, the handful and the step. The authors of e-means warn that their formulas are tuned on tables with many columns.
+
+</Fragment>
+<Fragment slot="fails">
+
+- A file in order: the centres chase the last rows read. Mix first, or draw from the whole file.
+- Small groups far away: a handful often does not contain them, and the mini-batch lost nearly half. Start from k-means++ on all the points, or check with more readings.
+- Groups that are long, ring-shaped or on different scales: the faults of <LessonTitle id="k-means" /> are all still there. Reading in handfuls changes the work, not the question.
+
+</Fragment>
+</Sheet>
+
+## In practice
+
+<InPractice checked="2026-12-27">
+
+<Library name="MacQueen, Some Methods for Classification" url="https://projecteuclid.org/euclid.bsmsp/1200512992" kind="founding" task="One point at a time, with the mean corrected at once. James MacQueen, 1967.">
+
+It is the rule you tried with the depot on the road. The article already says that very large samples can be handled this way.
+
+</Library>
+
+<Library name="Sculley, Web-Scale K-Means Clustering" url="https://doi.org/10.1145/1772690.1772862" kind="founding" task="The mini-batch k-means of this lesson. D. Sculley, Google, 2010.">
+
+The idea of a part of the way of 1/`n` for each centre is credited to Léon Bottou and Yoshua Bengio, who in 1994 had studied the version that takes one point at a time. It is tried on 781,265 documents, with 3, 10 and 50 centres.
+
+</Library>
+
+<Library name="scikit-learn, MiniBatchKMeans" url="https://scikit-learn.org/stable/modules/generated/sklearn.cluster.MiniBatchKMeans.html" kind="today" status="active" version="1.10.0" task="The mini-batch, with the same commands as KMeans.">
+
+It draws handfuls of 1,024 at random, and stops by itself when it no longer improves. The centres that have received few points it moves onto points at random. With `partial_fit` you give it one handful at a time, from the disk. In that case the order is up to you.
+
+</Library>
+
+<Library name="Faiss, e-means" url="https://github.com/facebookresearch/faiss/tree/main/contrib/e_means" kind="today" status="active" version="1.16.1" task="E-means written by its authors, for graphics cards too.">
+
+It uses the article’s formulas for the handful and for the step; you choose how many readings. In the middle of 30 of our cities it gives the same totals as the version on this page. In addition, at the end, it assigns again the points of the centres moved in the last reading. After the first version of the article the rule for moving the centres changed: here you find the new one.
+
+</Library>
+
+Here are a million deliveries in a hundred quarters, with a hundred depots. The number is the total, then the seconds.
+
+```python
+import time
+import numpy as np
+from faiss.contrib.e_means import NumpyEmeans
+from sklearn.cluster import KMeans, MiniBatchKMeans
+from sklearn.metrics import pairwise_distances_argmin_min
+
+rng = np.random.default_rng(0)
+middles = rng.uniform(0, 25, (100, 2))
+quarters = rng.integers(100, size=1_000_000)
+points = (middles[quarters] + rng.normal(0, 0.3, (1_000_000, 2))).astype("float32")
+
+def k_means():
+    return KMeans(100, random_state=0).fit(points).cluster_centers_
+
+def mini_batch():
+    model = MiniBatchKMeans(100, random_state=0)
+    mixed = rng.permutation(1_000_000)
+    for start in range(0, 1_000_000, 10_000):
+        model.partial_fit(points[mixed[start:start + 10_000]])
+    return model.cluster_centers_
+
+def e_means():
+    return NumpyEmeans(2, 100, nepochs=1, seed=0).train(points)[0]
+
+for method in [k_means, mini_batch, e_means]:
+    before = time.perf_counter()
+    centres = method()
+    seconds = time.perf_counter() - before
+    distances = pairwise_distances_argmin_min(points, centres)[1]
+    print(method.__name__, round((distances ** 2).sum()), round(seconds, 1), "s")
+# k_means 171555 1.3 s
+# mini_batch 174271 0.4 s
+# e_means 160242 0.8 s
+```
+
+The code does not run on this page. We ran it on 27 December 2026 with scikit-learn 1.10.0, Faiss 1.16.1, NumPy 2.5.5 and Python 3.13. `permutation` mixes, `partial_fit` reads a handful, `nepochs` is the number of readings. Mini-batch and e-means read the data once; k-means here did 15 rounds.
+
+With nine more draws, k-means and mini-batch are in the middle 7.7% above the lowest, e-means 0.1%.
+
+Look at the seconds. K-means did at least 15 times the work of the mini-batch, but took only three or four times as long: it divides the work among the processors, and our computer has 16. With `fit` in place of `partial_fit`, instead, the mini-batch took 16 seconds, more than ten times k-means. In this version, to draw each handful, `fit` runs through one weight for every point. Counting distances tells how the work grows. The seconds have to be measured.
+
+</InPractice>
+
+## Where it comes from, where it leads
+
+The rule is always the same, a step towards the point. What changes is when you take it, and how much you remember.
+
+| | It moves | It remembers |
+| --- | --- | --- |
+| K-means | After all the points | Only the last round |
+| Mini-batch | After a handful | Everything, equally |
+| E-means | After a handful | Less and less |
+
+It is the same choice as in <Concept id="discesa-stocastica">stochastic descent</Concept>: many imprecise moves in place of a few precise ones. There too the step is brought down, to stop swinging about.
+
+### To read now
+
+The next lesson is <LessonTitle id="clustering-gerarchico" />: it looks for groups without first asking how many there are. With many points it costs far more than k-means. To go over the good start again, go back to <LessonTitle id="k-means" />. For another case of “sooner or better”, read <LessonTitle id="formula-esatta-o-discesa" />.
+
+### How the method is evolving
+
+In 1994 Bottou and Bengio had seen something similar on their data. Reading one point at a time won for the first five readings, then the whole k-means overtook it. Their advice: one reading a point at a time, then the whole k-means.
+
+E-means tries to do everything with handfuls. Its recipe has already changed once, in the three weeks between the first and the second version of the article. If a year from now you find it different, that is normal.

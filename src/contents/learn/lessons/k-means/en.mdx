@@ -544,13 +544,13 @@ It changes only the first step, and in their experiments it improves both the re
 
 <Library name="scikit-learn" url="https://scikit-learn.org/stable/modules/generated/sklearn.cluster.KMeans.html" kind="today" status="active" version="1.10.0" task="KMeans: the method of this lesson, for tables of data.">
 
-It starts with a variant of k-means++ by itself. Mind `n_init`, the number of starts: if you leave it out, with k-means++ it makes only one. When the data are many there is `MiniBatchKMeans`, faster and usually only a little less precise.
+It starts with a variant of k-means++ by itself. Mind `n_init`, the number of starts: if you leave it out, with k-means++ it makes only one. When the data are many there is `MiniBatchKMeans`: it reads the points in handfuls, and usually stops a little higher up. How it works, and when it pays, is in <LessonTitle id="k-means-tanti-dati" />.
 
 </Library>
 
 <Library name="Faiss" url="https://github.com/facebookresearch/faiss" kind="today" status="active" version="1.16.1" task="Searching and grouping millions of lists of numbers, on a graphics card too.">
 
-The one to choose when scikit-learn is no longer enough. It also contains e-means, a variant described in a paper of November 2026 that others have not yet reviewed. Some of the library’s authors are among those who wrote it. It moves the centres after each block of points, in <Concept id="mini-batch">mini-batches</Concept>, without waiting to have read them all. In their tests, on large collections of lists of numbers describing for example images or texts, it reaches lower totals in far fewer readings of the data. It is recent: before trusting it, compare it on your own.
+The one to choose when scikit-learn is no longer enough. It also contains e-means, a variant described in a paper of November 2026 that others have not yet reviewed. Some of the library’s authors are among those who wrote it. It moves the centres after each block of points, in <Concept id="mini-batch">mini-batches</Concept>, without waiting to have read them all. In their tests, on large collections of lists of numbers describing for example images or texts, it reaches lower totals in far fewer readings of the data. It is recent: before trusting it, compare it on your own. You find it taken apart piece by piece in <LessonTitle id="k-means-tanti-dati" />.
 
 </Library>
 
@@ -596,7 +596,7 @@ Grouping people is a delicate use. Imagine a bank that divides its customers by 
 
 ### What to read now
 
-The next lesson is <LessonTitle id="clustering-gerarchico" />, here in the course <CourseTitle of="clustering-gerarchico" />: it looks for groups without asking first how many there are. If you want to go over something again, choose <LessonTitle id="discesa-del-gradiente" />: there too a simple rule, repeated, brings a number down and can stop at the wrong bottom. It is also the point neural networks start from.
+The next lesson is <LessonTitle id="k-means-tanti-dati" />: the same groups, without reading all the points again at every round. Then comes <LessonTitle id="clustering-gerarchico" />, which looks for groups without asking first how many there are. If you want to go over something again, choose <LessonTitle id="discesa-del-gradiente" />: there too a simple rule, repeated, brings a number down and can stop at the wrong bottom. It is also the point neural networks start from.
 
 ### How the method evolves
 

@@ -7,7 +7,7 @@ short:
 summary:
   it: "K-means rilegge tutti i punti a ogni giro. Che cosa succede se i centri si muovono dopo una manciata, e quando conviene."
   en: "K-means reads all the points again at every round. What happens if the centres move after a handful, and when it pays."
-status: draft
+status: published
 version: 1
 minutes: 35
 terms:
