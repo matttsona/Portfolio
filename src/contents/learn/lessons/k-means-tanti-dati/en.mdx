@@ -209,12 +209,6 @@ Look for a palette in which the sun stays red. Try k-means with 3 readings, and 
   <p slot="explain">With draw 7 the sun stays red, and yet the total is 19.4% above the lowest: one of the worst palettes. The sun is about 20 dots out of 19,840. In the palette with the lowest total, the least useful colour takes about 160 thousand off the total. One more colour for the sun would take off about 55 thousand. The total does not know what matters to you.</p>
 </Exercise>
 
-<Exercise id="round" kind="number" answer={413623904}>
-The whole photo has 25,851,494 dots. How many distances does a round of k-means measure with 16 colours?
-
-  <p slot="explain">25,851,494 × 16 = 413,623,904. For 80 rounds it is more than 33 billion.</p>
-</Exercise>
-
 ## What each part does
 
 E-means has two new pieces. Which one is really needed? Same start, same handfuls, 3 readings: we take them away one at a time.
