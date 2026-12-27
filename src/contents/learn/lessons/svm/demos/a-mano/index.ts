@@ -23,7 +23,7 @@ export default defineDemo({
   initial: { height: 44.25, slope: 0.45, others: "no" } as State,
   text: {
     it: {
-      flipper: "ala, mm", bill: "becco, mm", height: "Altezza", slope: "Pendenza", others: "Gli altri 194", no: "nascosti", yes: "mostrati",
+      flipper: "pinna, mm", bill: "becco, mm", height: "Altezza", slope: "Pendenza", others: "Gli altri 194", no: "nascosti", yes: "mostrati",
       clean: "Nessuno sbaglio sui 20. Strada larga {width} mm.", one: "Uno sbaglio sui 20: non c’è una strada libera.", wrong: "{n} sbagli sui 20: non c’è una strada libera.", rest: "{say} Sui 194 nuovi: {n} sbagli.",
     },
     en: {

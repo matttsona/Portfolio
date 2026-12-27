@@ -5,12 +5,12 @@ Hai due gruppi di punti e una riga dritta che li separa senza sbagliare. Ne esis
 
 ## Prova a mano
 
-Ecco venti pinguini veri, estratti a caso: 5 Chinstrap (cerchi pieni) e 15 Adelia (cerchi vuoti). Di ognuno conosci la lunghezza dell’ala e quella del becco. Sopra la riga rispondi «Chinstrap», sotto rispondi «Adelia».
+Ecco venti pinguini veri, estratti a caso: 5 Chinstrap (cerchi pieni) e 15 Adelia (cerchi vuoti). Di ognuno conosci la lunghezza della pinna e quella del becco. Sopra la riga rispondi «Chinstrap», sotto rispondi «Adelia».
 
 La riga è il <Term id="confine">confine</Term>. Lo spazio libero intorno a lei, fino al pinguino più vicino, lo chiamiamo strada: il confine sta in mezzo.
 
 <Demo id="a-mano" title="Una riga fra due specie" manual>
-Un millimetro è lungo uguale nelle due direzioni. L’altezza è il punto in cui il confine passa sopra i 195 mm di ala.
+Un millimetro è lungo uguale nelle due direzioni. L’altezza dice a quanti mm di becco passa il confine quando la pinna è di 195 mm.
 </Demo>
 
 <Exercise id="wide" kind="goal" demo="a-mano" goal="wide">
@@ -27,7 +27,7 @@ Una sola estrazione può essere fortunata. Ne abbiamo fatte 1000, e ogni volta a
 | 20 | 7,5% | 8,9% |
 | 40 | 6,5% | 6,8% |
 
-Contano solo le estrazioni in cui una riga può separare i due gruppi: 938 con 12 pinguini, 514 con 40. La strada più larga va meglio in media, non ogni volta: con 12 pinguini vince 572 volte su 938 e pareggia 63. Con altre 1000 estrazioni i numeri si spostano al massimo di circa mezzo punto. Con 40 pinguini il vantaggio quasi sparisce: lo spazio libero è così stretto che i confini possibili si somigliano tutti.
+Contano solo le estrazioni in cui una riga può separare i due gruppi: 938 con 12 pinguini, 514 con 40. La strada più larga va meglio in media, non ogni volta: con 12 pinguini vince 572 volte su 938 e pareggia 63. Con altre 1000 estrazioni i numeri si spostano al massimo di circa mezzo punto. Con 40 pinguini il vantaggio quasi sparisce: di solito la strada si è ristretta da circa 4 mm a poco più di 1, e i confini possibili si somigliano.
 
 ## Quanto è lontano un punto
 
@@ -112,11 +112,11 @@ Allora la strada accetta qualcuno dentro, o addirittura dal lato sbagliato, ma l
     { symbol: "n", sign: "½ ‖w‖²", text: "spinge verso pesi corti, cioè verso una strada larga" },
     { symbol: "C", sign: "C", text: "il prezzo di stare dentro la strada: lo scegli tu" },
     { symbol: "y", sign: "yᵢ", text: "il gruppo del punto i: 1 oppure −1" },
-    { symbol: "s", sign: "w · xᵢ + b", text: "il punteggio del punto i. Moltiplicato per yᵢ è positivo se il punto è dal lato giusto" },
+    { symbol: "s", sign: "sᵢ", text: "il punteggio del punto i, cioè w · xᵢ + b. Moltiplicato per yᵢ è positivo se il punto è dal lato giusto" },
     { symbol: "max", sign: "max", text: "il più grande dei due numeri: nessuno paga meno di zero" },
   ]}
 >
-  <math display="block" style="font-size: min(1em, 4.2vw)"><mi data-symbol="J">J</mi><mo>=</mo><mrow data-symbol="n"><mfrac><mn>1</mn><mn>2</mn></mfrac><msup><mrow><mo stretchy="false">‖</mo><mi>w</mi><mo stretchy="false">‖</mo></mrow><mn>2</mn></msup></mrow><mo>+</mo><mi data-symbol="C">C</mi><munder><mo>∑</mo><mi>i</mi></munder><mi data-symbol="max" mathvariant="normal">max</mi><mo>(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>−</mo><msub data-symbol="y"><mi>y</mi><mi>i</mi></msub><mo>(</mo><mrow data-symbol="s"><mi>w</mi><mo>·</mo><msub><mi>x</mi><mi>i</mi></msub><mo>+</mo><mi>b</mi></mrow><mo>)</mo><mo>)</mo></math>
+  <math display="block"><mtable><mtr><mtd style="text-align: left"><mi data-symbol="J">J</mi><mo>=</mo><mrow data-symbol="n"><mfrac><mn>1</mn><mn>2</mn></mfrac><msup><mrow><mo stretchy="false">‖</mo><mi>w</mi><mo stretchy="false">‖</mo></mrow><mn>2</mn></msup></mrow></mtd></mtr><mtr><mtd style="text-align: left"><mo form="infix">+</mo><mi data-symbol="C">C</mi><munder><mo>∑</mo><mi>i</mi></munder><mi data-symbol="max" mathvariant="normal">max</mi><mo>(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>−</mo><msub data-symbol="y"><mi>y</mi><mi>i</mi></msub><msub data-symbol="s"><mi>s</mi><mi>i</mi></msub><mo>)</mo></mtd></mtr></mtable></math>
 </Formula>
 
 <Exercise id="price" kind="number" answer={1.5} tolerance={0.01}>
@@ -319,7 +319,7 @@ Una SVM controlla pezzi di fabbrica. Due pezzi nuovi hanno punteggio 3 e 1,5, e 
 <Fragment slot="for">
 
 - Il confine dipende solo dai casi vicini o dal lato sbagliato: spostare un caso lontano dal lato giusto non lo cambia.
-- Un solo numero da scegliere, e spesso una larga fascia di valori va bene.
+- Un solo numero da scegliere. Con i nostri pinguini va bene una larga fascia di valori.
 
 </Fragment>
 <Fragment slot="against">

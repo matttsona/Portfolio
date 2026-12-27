@@ -6,7 +6,7 @@ import { resolve } from "node:path";
 import { test } from "node:test";
 import { C, calm, descend, rate, score } from "../../src/contents/learn/lessons/svm/model.ts";
 import {
-  type Border, type Cases, costOf, draw, EIGHT, FEW, FOLDS, hinge, HUNDRED, lengthOf, logistic, lowest, mistakes, ninth, pick, PRICES, rescale, scoreOf, SEX, softly, SPECIES, STEPS, TWENTY, validate, widest, widthOf,
+  anyBorder, type Border, type Cases, costOf, draw, EIGHT, FEW, FOLDS, hinge, HUNDRED, lengthOf, logistic, lowest, mistakes, ninth, pick, PRICES, rescale, scoreOf, SEX, softly, SPECIES, STEPS, TWENTY, validate, widest, widthOf,
 } from "../../src/contents/learn/lessons/svm/samples.ts";
 // The counts that take too long for a test, made by the script beside them (counts-svm.ts).
 import counts from "./counts-svm.json" with { type: "json" };
@@ -54,6 +54,8 @@ test("by hand: the widest street of the twenty, and what the sliders reach", () 
 test("a thousand draws: the widest street against any border", () => {
   const [one, two] = counts.all.map(({ streets }) => streets), share = (value: number, n: number) => (100 * value) / (SPECIES.y.length - n);
   said(one.map(({ n, widest, any }) => `| ${n} | ${it(share(widest[0], n), 1)}% | ${it(share(any[0], n), 1)}% |`), one.map(({ n, widest, any }) => `| ${n} | ${en(share(widest[0], n), 1)}% | ${en(share(any[0], n), 1)}% |`));
+  const street = (n: number) => Array.from({ length: 200 }, (_, seed) => draw(SPECIES, n, seed + 1).seen).filter((seen) => anyBorder(seen, () => 0.5)).map((seen) => widthOf(widest(seen, Infinity, 1e-5))).sort((a, b) => a - b), usual = (n: number) => { const all = street(n); return all[all.length >> 1]; };
+  assert.ok(Math.abs(usual(12) - 4) < 0.5 && usual(40) > 1 && usual(40) < 1.5);
   one.forEach(({ n, widest, any }, i) => {
     assert.ok(widest[0] < any[0] && two[i].widest[0] < two[i].any[0]);
     for (const what of ["widest", "any"] as const) assert.ok(Math.abs(share(one[i][what][0], n) - share(two[i][what][0], n)) <= 0.56, `${n} ${what}`);
@@ -119,8 +121,9 @@ test("what a mistake costs, and the ninth point", () => {
 test("the descent: close to the exact border, and jumping with a fixed step", () => {
   const run = (price: number, pace = calm) => [...descend(EIGHT.x, EIGHT.y, price, rate, pace, STEPS)], end = run(C).at(-1)!;
   said([`Al passo 200 la strada è larga ${it(widthOf(end))}`, `Per esempio 0,05: la strada arriva a ${it(widthOf(run(0.05).at(-1)!))}`, `Con 0,1 si ferma a ${it(widthOf(run(0.1).at(-1)!))}`], [`At step 200 the street is ${en(widthOf(end))} wide`, `For example 0.05: the street reaches ${en(widthOf(run(0.05).at(-1)!))}`, `With 0.1 it stops at ${en(widthOf(run(0.1).at(-1)!))}`]);
-  const costs = (steps: { w: number[]; b: number }[]) => steps.slice(-50).map((border) => costOf(border, EIGHT, 1)), swing = (values: number[]) => Math.max(...values) - Math.min(...values);
-  assert.ok(swing(costs(run(C, 0))) > 5 * swing(costs(run(C))));
+  // Above the lowest cost, 0.125, after a thousand steps: the fixed step stays ten times as far.
+  const above = (pace: number) => [...descend(EIGHT.x, EIGHT.y, C, rate, pace, 1000)].slice(-50).reduce((sum, border) => sum + (costOf(border, EIGHT, 1) - 0.125) / 50, 0);
+  assert.ok(above(calm) < 0.001 && above(0) > 10 * above(calm));
 });
 
 test("beside the logistic regression: a thousand draws, and a thousand more", () => {
