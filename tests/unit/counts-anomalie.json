@@ -11,6 +11,7 @@
    "written": 7,
    "odd": 9,
    "found": {
+    "column": 1,
     "centre": 1,
     "kth": 1,
     "local": 1,
@@ -23,7 +24,21 @@
     1
    ],
    "forestMean": 1.0,
-   "column": 1,
+   "chance": 0.38,
+   "roc": {
+    "column": 0.646,
+    "centre": 0.675,
+    "kth": 0.868,
+    "local": 0.767,
+    "forest": 0.789
+   },
+   "precision": {
+    "column": 0.089,
+    "centre": 0.102,
+    "kth": 0.161,
+    "local": 0.104,
+    "forest": 0.173
+   },
    "ruler": 0,
    "kth": {
     "5": 1,
@@ -46,6 +61,7 @@
    "written": 13,
    "odd": 10,
    "found": {
+    "column": 2,
     "centre": 3,
     "kth": 0,
     "local": 1,
@@ -58,7 +74,21 @@
     3
    ],
    "forestMean": 1.42,
-   "column": 2,
+   "chance": 0.78,
+   "roc": {
+    "column": 0.81,
+    "centre": 0.813,
+    "kth": 0.546,
+    "local": 0.886,
+    "forest": 0.803
+   },
+   "precision": {
+    "column": 0.248,
+    "centre": 0.252,
+    "kth": 0.089,
+    "local": 0.27,
+    "forest": 0.214
+   },
    "ruler": 5,
    "kth": {
     "5": 0,
@@ -81,6 +111,7 @@
    "written": 32,
    "odd": 100,
    "found": {
+    "column": 16,
     "centre": 8,
     "kth": 39,
     "local": 45,
@@ -93,7 +124,21 @@
     15
    ],
    "forestMean": 8.66,
-   "column": 16,
+   "chance": 6.25,
+   "roc": {
+    "column": 0.585,
+    "centre": 0.525,
+    "kth": 0.893,
+    "local": 0.898,
+    "forest": 0.633
+   },
+   "precision": {
+    "column": 0.107,
+    "centre": 0.077,
+    "kth": 0.33,
+    "local": 0.473,
+    "forest": 0.09
+   },
    "ruler": 6,
    "kth": {
     "5": 39,
@@ -116,6 +161,7 @@
    "written": 166,
    "odd": 97,
    "found": {
+    "column": 33,
     "centre": 96,
     "kth": 23,
     "local": 25,
@@ -128,7 +174,21 @@
     97
    ],
    "forestMean": 92.86,
-   "column": 33,
+   "chance": 3.07,
+   "roc": {
+    "column": 0.964,
+    "centre": 1.0,
+    "kth": 0.759,
+    "local": 0.637,
+    "forest": 0.999
+   },
+   "precision": {
+    "column": 0.488,
+    "centre": 1.0,
+    "kth": 0.24,
+    "local": 0.205,
+    "forest": 0.981
+   },
    "ruler": 0,
    "kth": {
     "5": 23,
@@ -151,6 +211,7 @@
    "written": 21,
    "odd": 100,
    "found": {
+    "column": 4,
     "centre": 5,
     "kth": 15,
     "local": 10,
@@ -163,7 +224,21 @@
     9
    ],
    "forestMean": 6.41,
-   "column": 4,
+   "chance": 2.9,
+   "roc": {
+    "column": 0.623,
+    "centre": 0.638,
+    "kth": 0.734,
+    "local": 0.708,
+    "forest": 0.708
+   },
+   "precision": {
+    "column": 0.043,
+    "centre": 0.045,
+    "kth": 0.107,
+    "local": 0.076,
+    "forest": 0.055
+   },
    "ruler": 3,
    "kth": {
     "5": 15,
@@ -186,6 +261,7 @@
    "written": 5,
    "odd": 257,
    "found": {
+    "column": 0,
     "centre": 1,
     "kth": 1,
     "local": 16,
@@ -198,7 +274,21 @@
     4
    ],
    "forestMean": 1.81,
-   "column": 0,
+   "chance": 13.71,
+   "roc": {
+    "column": 0.331,
+    "centre": 0.331,
+    "kth": 0.603,
+    "local": 0.698,
+    "forest": 0.456
+   },
+   "precision": {
+    "column": 0.036,
+    "centre": 0.036,
+    "kth": 0.06,
+    "local": 0.086,
+    "forest": 0.044
+   },
    "ruler": 0,
    "kth": {
     "5": 1,
@@ -221,6 +311,7 @@
    "written": 64,
    "odd": 150,
    "found": {
+    "column": 0,
     "centre": 0,
     "kth": 0,
     "local": 7,
@@ -233,7 +324,21 @@
     10
    ],
    "forestMean": 3.41,
-   "column": 0,
+   "chance": 4.31,
+   "roc": {
+    "column": 0.417,
+    "centre": 0.514,
+    "kth": 0.39,
+    "local": 0.536,
+    "forest": 0.695
+   },
+   "precision": {
+    "column": 0.034,
+    "centre": 0.027,
+    "kth": 0.022,
+    "local": 0.035,
+    "forest": 0.046
+   },
    "ruler": 0,
    "kth": {
     "5": 0,
@@ -256,6 +361,7 @@
    "written": 10,
    "odd": 510,
    "found": {
+    "column": 280,
     "centre": 241,
     "kth": 248,
     "local": 178,
@@ -268,7 +374,21 @@
     240
    ],
    "forestMean": 210.27,
-   "column": 280,
+   "chance": 48.23,
+   "roc": {
+    "column": 0.907,
+    "centre": 0.906,
+    "kth": 0.855,
+    "local": 0.725,
+    "forest": 0.898
+   },
+   "precision": {
+    "column": 0.576,
+    "centre": 0.513,
+    "kth": 0.484,
+    "local": 0.3,
+    "forest": 0.476
+   },
    "ruler": 280,
    "kth": {
     "5": 248,
@@ -291,6 +411,7 @@
    "written": 36,
    "odd": 71,
    "found": {
+    "column": 49,
     "centre": 59,
     "kth": 28,
     "local": 5,
@@ -303,7 +424,21 @@
     64
    ],
    "forestMean": 61.69,
-   "column": 49,
+   "chance": 0.87,
+   "roc": {
+    "column": 0.99,
+    "centre": 0.977,
+    "kth": 0.938,
+    "local": 0.542,
+    "forest": 0.993
+   },
+   "precision": {
+    "column": 0.809,
+    "centre": 0.872,
+    "kth": 0.363,
+    "local": 0.032,
+    "forest": 0.921
+   },
    "ruler": 47,
    "kth": {
     "5": 28,
@@ -326,6 +461,7 @@
    "written": 16,
    "odd": 156,
    "found": {
+    "column": 32,
     "centre": 53,
     "kth": 16,
     "local": 13,
@@ -338,7 +474,21 @@
     73
    ],
    "forestMean": 55.23,
-   "column": 32,
+   "chance": 3.54,
+   "roc": {
+    "column": 0.906,
+    "centre": 0.937,
+    "kth": 0.744,
+    "local": 0.499,
+    "forest": 0.947
+   },
+   "precision": {
+    "column": 0.161,
+    "centre": 0.221,
+    "kth": 0.076,
+    "local": 0.043,
+    "forest": 0.267
+   },
    "ruler": 5,
    "kth": {
     "5": 16,
@@ -361,6 +511,7 @@
    "written": 9,
    "odd": 3511,
    "found": {
+    "column": 3274,
     "centre": 3339,
     "kth": 753,
     "local": 440,
@@ -373,7 +524,21 @@
     3429
    ],
    "forestMean": 3333.89,
-   "column": 3274,
+   "chance": 251.08,
+   "roc": {
+    "column": 0.989,
+    "centre": 0.99,
+    "kth": 0.64,
+    "local": 0.524,
+    "forest": 0.997
+   },
+   "precision": {
+    "column": 0.902,
+    "centre": 0.915,
+    "kth": 0.166,
+    "local": 0.11,
+    "forest": 0.976
+   },
    "ruler": 2547,
    "kth": {
     "5": 753,
@@ -411,7 +576,14 @@
    53.1,
    25.0,
    35.0
-  ]
+  ],
+  "thousand": 45.2
+ },
+ "neighbours": {
+  "72": 6,
+  "100": 6,
+  "200": 47,
+  "300": 58
  },
  "fewer": {
   "5": [
@@ -462,9 +634,12 @@
    "others": 8.591,
    "next": 4.628,
    "place": 1,
-   "centre": 35
+   "centre": 35,
+   "together": 1,
+   "correlation": 0.918
   },
   "month": {
+   "nineInTwelve": 18,
    "forest": [
     7.43,
     8.61
@@ -599,16 +774,120 @@
   },
   "lunches": {
    "alarms": [
-    196.0,
+    195.0,
     0.0
    ],
    "least": [
-    3,
+    0,
     0
    ],
    "most": [
-    199,
+    200,
     0
+   ],
+   "over190": 77,
+   "under20": 1,
+   "sorted": [
+    0,
+    59,
+    95,
+    127,
+    134,
+    152,
+    162,
+    163,
+    166,
+    172,
+    174,
+    174,
+    177,
+    181,
+    182,
+    183,
+    184,
+    185,
+    188,
+    188,
+    189,
+    189,
+    189,
+    190,
+    190,
+    190,
+    190,
+    191,
+    191,
+    191,
+    191,
+    192,
+    192,
+    192,
+    192,
+    193,
+    193,
+    193,
+    194,
+    194,
+    194,
+    194,
+    194,
+    194,
+    194,
+    195,
+    195,
+    195,
+    195,
+    195,
+    195,
+    195,
+    196,
+    196,
+    196,
+    196,
+    196,
+    196,
+    196,
+    196,
+    196,
+    196,
+    196,
+    196,
+    196,
+    196,
+    196,
+    197,
+    197,
+    197,
+    197,
+    197,
+    197,
+    197,
+    197,
+    197,
+    197,
+    197,
+    197,
+    197,
+    198,
+    198,
+    198,
+    198,
+    198,
+    198,
+    198,
+    198,
+    198,
+    199,
+    199,
+    199,
+    199,
+    199,
+    199,
+    199,
+    199,
+    199,
+    200,
+    200
    ]
   }
  }

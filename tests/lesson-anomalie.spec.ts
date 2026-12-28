@@ -69,6 +69,7 @@ test("by hand: the mean lets the odd payment through, the median does not, until
   await slide(demo, 4, 1);
   await expect(say(demo)).toContainText("a 19,6 distanze tipiche: allarme.");
   await goal(page, "broken", () => slide(demo, 5, 1));
+  await expect(say(demo)).toContainText("60 € sta a 1 distanza tipica: nessun allarme.");
   // The ordinary payments can be written again; nine equal ones leave no ruler, and are refused.
   const usual = page.locator('.body[data-locale="it"] input[data-param="usual"]');
   await slide(demo, 1, 1);
@@ -122,10 +123,10 @@ test("two crowds, and where to stop", async ({ page }) => {
 
 test("the race, and frauds that keep each other company", async ({ page }) => {
   const race = await ready(page, "gara");
-  await expect(say(race)).toHaveText("Satellite: 5803 casi, 71 anomalie. Fra i primi 71, scelti a caso, ce ne sarebbero in media 0,9.");
-  await expect(race.locator(".race")).toHaveText("centro59distanza28LOF5foresta62");
+  await expect(say(race)).toHaveText("Satellite: 5803 casi, 71 anomalie. 71 casi presi a caso ne conterrebbero in media 0,9.");
+  await expect(race.locator(".race")).toHaveText("colonna49centro59distanza28LOF5foresta62");
   await goal(page, "local", () => slide(race, 3));
-  await expect(race.locator(".race")).toHaveText(/^centro8distanza39LOF45foresta\d$/);
+  await expect(race.locator(".race")).toHaveText(/^colonna16centro8distanza39LOF45foresta\d$/);
   const group = await ready(page, "gruppo");
   await expect(say(group)).toHaveText("5 frodi uguali: fra i primi 5 posti ne trova 5.");
   await slide(group, 6);

@@ -3,9 +3,9 @@ import "./tables.css";
 
 In un mese un bar riceve duemila pagamenti. Dieci sono frodi, e nessuno ci ha detto quali. Non abbiamo esempi da cui imparare. Come si trova ciò che non somiglia al resto?
 
-Un caso così si chiama anomalia. In una colonna sola è un <Concept id="valore-anomalo">valore anomalo</Concept>. Con più colonne diventa più difficile, e più interessante.
+Un caso così si chiama anomalia. In una colonna sola è un <Concept id="valore-anomalo">valore anomalo</Concept>. Con più colonne diventa più difficile.
 
-Tutti i pagamenti di questa lezione sono inventati. Alla fine, invece, ci sono undici tabelle vere.
+Tutti i pagamenti di questa lezione sono inventati. Alla fine, invece, ci sono undici tabelle pubbliche.
 
 ## Prova a mano
 
@@ -17,9 +17,9 @@ Quanto è strano? Serve un metro. Quello più noto è il <Concept id="punteggio-
 Quadratini: i pagamenti strani. Cerchi: gli altri. La fascia grigia è quello che il metro lascia passare. Per ora il metro è la media.
 </Demo>
 
-60 € non fa suonare l’allarme. E nemmeno 100 €. Il pagamento strano sta dentro il conto: tira la media verso di sé e allarga la deviazione standard. Così il metro si allunga insieme a lui. Con dieci valori, contandoli tutti, uno solo non può mai superare 3, nemmeno se è un milione. Se i pagamenti strani sono due, il massimo scende a 2. Si chiama <Term id="mascheramento">mascheramento</Term>.
+60 € non fa suonare l’allarme. E nemmeno 100 €. Il pagamento strano sta dentro il conto: tira la media verso di sé e allarga la deviazione standard. Così il metro si allunga insieme a lui. Con dieci valori, contandoli tutti, uno solo non può mai superare 3, nemmeno se è un milione. Se sono due, e uguali, il massimo scende a 2: si coprono a vicenda. Si chiama <Term id="mascheramento">mascheramento</Term>.
 
-Il rimedio è un metro che i valori strani non spostano. Al posto della media prendiamo la <Concept id="mediana">mediana</Concept>, il valore che sta in mezzo. Al posto della deviazione standard, la <Term id="distanza-tipica">distanza tipica</Term>. Si trova così: per ogni valore si conta quanto è lontano dalla mediana, poi si prende la mediana di queste distanze.
+Il rimedio è un metro che i valori strani spostano poco. Al posto della media prendiamo la <Concept id="mediana">mediana</Concept>, il valore che sta in mezzo. Al posto della deviazione standard, la <Term id="distanza-tipica">distanza tipica</Term>. Si trova così: per ogni valore si conta quanto è lontano dalla mediana, poi si prende la mediana di queste distanze.
 
 <Formula
   name="Distanze tipiche dalla mediana"
@@ -62,10 +62,12 @@ Cerchi: settanta pagamenti. Le righe tratteggiate sono le due medie. Sposta il q
 <Exercise id="hidden" kind="goal" demo="due-misure" goal="hidden">
 Trova un posto a meno di 1,5 deviazioni dalla media in ogni colonna, ma lontano più di 1 dal pagamento più vicino.
 
-  <p slot="explain">Per esempio 52 € alle 8:12: a 0,9 deviazioni nell’ora, a 1,0 negli euro, e a 1,7 dal pagamento più vicino. Quell’ora è comune, quella cifra pure. È strano trovarle insieme: è il conto di una cena, pagato a colazione.</p>
+  <p slot="explain">Per esempio 52 € alle 8:12: a 0,9 deviazioni nell’ora, a 1,0 negli euro, e a 1,7 dal pagamento più vicino. Quell’ora è comune, quella cifra pure. È strano trovarle insieme: è il conto di una cena, pagato a colazione. Se invece hai scelto un’ora vuota, fra colazione e cena, è strana già l’ora, ma la distanza dalla media non lo vede.</p>
 </Exercise>
 
-Chiamiamo «strano» il pagamento di 52 € alle 8:12, e aggiungiamolo ai settanta. Neppure la distanza dal centro, con le due colonne insieme, lo trova: lo mette al posto 35 su 71. Il centro è un’ora in cui non paga nessuno, fra la colazione e la cena. Essere lontani dal centro e essere lontani dagli altri sono due cose diverse.
+Chiamiamo «strano» il pagamento di 52 € alle 8:12, e aggiungiamolo ai settanta. Neppure la distanza dal centro, presa uguale in tutte le direzioni, lo trova: lo mette al posto 35 su 71. Il centro è un’ora in cui non paga nessuno, fra la colazione e la cena.
+
+C’è però una distanza che sa come vanno insieme le colonne: qui, chi paga più tardi di solito spende di più. È quella delle campane inclinate della lezione <LessonTitle id="misture-gaussiane" />, e mette il pagamento strano al primo posto.
 
 ## Tagliare a caso
 
@@ -93,9 +95,7 @@ Facciamolo a mano, con una colonna e quattro pagamenti: 10, 11, 12 e 20 €. Il 
   <p slot="explain">Basta che cada fra 12 e 20: è un tratto lungo 8 su 10, quindi 80 volte su 100. L’11, invece, non può mai restare solo al primo taglio: ha vicini da tutte e due le parti.</p>
 </Exercise>
 
-Con quattro pagamenti la media si può calcolare senza estrarre niente: il 20 resta solo dopo 1,21 tagli, l’11 dopo 2,89.
-
-Tanti alberi così fanno una <Term id="foresta-di-isolamento">foresta di isolamento</Term>. Resta da trasformare i tagli in un punteggio. Si confrontano con un numero di riferimento: quanti ne servono in media quando i valori stanno a distanze uguali, e nessuno è strano. Per 4 casi è 2,17. Per 71 è 7,69.
+Tanti alberi così fanno una <Term id="foresta-di-isolamento">foresta di isolamento</Term>. Resta da trasformare i tagli in un punteggio. Si confrontano con un numero di riferimento: quanti ne servono in media quando i valori stanno a distanze uguali, e nessuno è strano. Per 71 casi è 7,69.
 
 <Formula
   name="Punteggio della foresta di isolamento"
@@ -111,9 +111,9 @@ Tanti alberi così fanno una <Term id="foresta-di-isolamento">foresta di isolame
 
 <CodePanel demo="tagli" title="Dai tagli al punteggio" source={model} region="score" symbols={{ meanCuts: "h", expected: "c" }} />
 
-Se i tagli sono quelli attesi, il punteggio è 0,5. Se sono pochi si avvicina a 1. Il pagamento da 20 € prende 0,68, quello da 11 prende 0,40. Nella giornata al bar il pagamento strano prende 0,72, il più alto di tutti.
+Se i tagli sono quelli attesi, il punteggio è 0,5. Se sono pochi si avvicina a 1. Nella giornata al bar il pagamento strano prende 0,72, il più alto di tutti, e quello comune 0,46.
 
-I suoi autori consigliano cento alberi. Ognuno vede solo 256 casi presi a caso, e si ferma dopo 8 tagli. Chi a quel punto è ancora in compagnia riceve i tagli che, in media, gli mancherebbero.
+Gli autori del metodo consigliano cento alberi. Ognuno vede solo 256 casi presi a caso, e si ferma dopo 8 tagli. Chi a quel punto è ancora in compagnia riceve i tagli che, in media, gli mancherebbero.
 
 ## Quanto è vuoto intorno
 
@@ -144,25 +144,25 @@ Il <Term id="lof">LOF</Term>, del 2000, confronta ognuno con i suoi vicini. La s
 
 <CodePanel demo="densita" title="Lo spazio, a confronto con i vicini" source={model} region="local" symbols={{ room: "a", k: "k" }} />
 
-Nel codice c’è una cautela in più. Se un caso è vicinissimo a un altro, al posto della loro distanza si usa quella fra l’altro e il suo vicino numero k. Così due casi quasi uguali non fanno esplodere il conto.
+Nel codice c’è una cautela in più: la distanza da un vicino non conta mai meno di quella fra quel vicino e il suo vicino numero k. Così due casi quasi uguali non fanno esplodere il conto.
 
 <Exercise id="first" kind="goal" demo="densita" goal="first">
 Metti A al primo posto.
 
-  <p slot="explain">Con LOF e un numero di vicini fra 2 e 7. Con la distanza non succede mai, per nessun numero fino a 30. Ma guarda che cosa fa LOF con 30 vicini: A finisce al posto 60 su 61. La folla fitta ha solo trenta casi. Con trenta vicini, 29 di loro hanno A fra i propri, e il loro spazio diventa grande quasi come il suo.</p>
+  <p slot="explain">Con LOF e un numero di vicini fra 2 e 7. Con la distanza non succede mai, per nessun numero fino a 30. Ma guarda che cosa fa LOF con 30 vicini: A finisce al posto 60 su 61. La folla fitta ha solo trenta casi: con trenta vicini, per quasi tutti il trentesimo è A. La cautela del codice mette allora quella distanza lunga al posto di quelle corte, e il loro spazio diventa grande come quello di A.</p>
 </Exercise>
 
 <Exercise id="ratio" kind="number" answer={3} tolerance={0}>
 Un caso ha due vicini, tutti e due con spazio 2. Il suo spazio è 6. Quanto vale il LOF?
 
-  <p slot="explain">La media di 1/2 e 1/2 è 1/2, e 6 × 1/2 = 3. Ha intorno il triplo del vuoto che hanno i suoi vicini. Se anche il suo spazio fosse 2, il LOF sarebbe 1.</p>
+  <p slot="explain">La media di 1/2 e 1/2 è 1/2, e 6 × 1/2 = 3. Ha intorno il triplo del vuoto che hanno i suoi vicini.</p>
 </Exercise>
 
 ## Quanti allarmi
 
 Un punteggio mette i casi in fila, dal più strano. Non dice dove fermarsi. Quello lo decide chi deve controllare: se in un giorno si possono guardare venti pagamenti, la <Concept id="soglia">soglia</Concept> sta dopo il ventesimo.
 
-Torniamo ai duemila pagamenti del mese, con dieci frodi. La foresta li ha messi in fila senza sapere quali sono. Noi le frodi le conosciamo, perché le abbiamo inventate: così possiamo contare.
+Torniamo ai duemila pagamenti del mese, con dieci frodi. La foresta li ha messi in fila senza sapere quali sono. Noi le conosciamo, perché le abbiamo inventate.
 
 <Demo id="soglia" title="Dove fermarsi" manual>
 Punti: i pagamenti. Quadratini: le dieci frodi, che il metodo non conosce. Cerchiati: gli allarmi.
@@ -171,7 +171,7 @@ Punti: i pagamenti. Quadratini: le dieci frodi, che il metodo non conosce. Cerch
 <Exercise id="nine" kind="goal" demo="soglia" goal="nine">
 Trova almeno nove frodi con non più di tre falsi allarmi.
 
-  <p slot="explain">Con 12 allarmi: nove frodi e tre pagamenti onesti. La decima arriva solo all’allarme 201. Sono 35,10 € alle 18:42: accanto alle cene sembra un pagamento qualunque. Chi somiglia agli altri non si trova cercando chi è diverso.</p>
+  <p slot="explain">Con questa foresta bastano 12 allarmi: nove frodi e tre pagamenti onesti. La decima arriva solo all’allarme 201. Sono 35,10 € alle 18:42: accanto alle cene sembra un pagamento qualunque. Chi somiglia agli altri non si trova cercando chi è diverso.</p>
 </Exercise>
 
 Qui tornano le misure della lezione <LessonTitle id="tipi-di-errore" />. La <Concept id="precisione">precisione</Concept> dice quanti allarmi sono giusti, il <Concept id="richiamo">richiamo</Concept> quante frodi hai trovato. L’<Concept id="accuratezza">accuratezza</Concept>, invece, qui inganna. Non dare mai un allarme è giusto 1.990 volte su 2.000: il 99,5%. Con venti allarmi trovi nove frodi su dieci, e l’accuratezza scende al 99,4%.
@@ -179,40 +179,45 @@ Qui tornano le misure della lezione <LessonTitle id="tipi-di-errore" />. La <Con
 <Exercise id="bayes" kind="number" answer={8} tolerance={0.5} unit="%">
 Un altro negozio ha 10.000 pagamenti, e 10 sono frodi. Il suo sistema ne trova 9. Fra gli onesti sbaglia una volta su cento, quindi circa 100 allarmi falsi. Su cento allarmi, quanti sono frodi?
 
-  <p slot="explain">Gli allarmi sono circa 109 e le frodi 9: 9 / 109 fa l’8%. Il sistema sbaglia poco, ma gli onesti sono mille volte di più. È il <Concept id="teorema-di-bayes">teorema di Bayes</Concept>: quando si cerca qualcosa di raro, gran parte degli allarmi è falsa.</p>
+  <p slot="explain">Gli allarmi sono circa 109 e le frodi 9: 9 / 109 fa l’8%. Il sistema sbaglia poco, ma gli onesti sono mille volte di più. È il <Concept id="teorema-di-bayes">teorema di Bayes</Concept>: quando si cerca qualcosa di raro, anche pochi errori fra i tanti onesti possono rendere falsi quasi tutti gli allarmi.</p>
 </Exercise>
 
 Per questo un’anomalia non è una colpa. I 52 € delle 8:12 potrebbero essere la colazione di un intero ufficio. Il metodo dice «guarda qui». Non dice «frode». Bloccare una carta è una decisione da prendere dopo, con altre informazioni e con qualcuno a cui si possa rispondere.
 
-## Undici tabelle vere
+## Undici tabelle pubbliche
 
-Finora i dati li abbiamo inventati noi. Per una gara serve altro. Abbiamo preso tabelle pubbliche, raccolte da ricercatori proprio per questo confronto. Contengono foto da satellite, vini, molecole, cifre scritte a mano. In ognuna fanno da anomalie i casi di uno o più tipi rari, e si sa quali sono.
+Per una gara abbiamo preso tabelle pubbliche, preparate da ricercatori proprio per questo confronto: foto da satellite, vini, molecole, cifre scritte a mano. Due sono costruite: i numeri delle onde li ha prodotti un programma, e ogni riga delle lettere mette insieme due lettere.
 
-La regola l’abbiamo scritta prima di guardare i risultati: tutte le tabelle della raccolta che vengono dall’archivio UCI, non parlano di persone, hanno meno di 50.000 casi e meno del 10% di anomalie. Sono undici.
+In ognuna fanno da anomalia uno o più tipi di caso, rari in quella tabella. In cinque sono rari perché chi l’ha preparata ne ha tenuti pochi: fra le cifre, uno zero non ha niente di strano.
 
-I metodi sono quattro. Il più semplice è la distanza dal centro. Poi la distanza dal quinto vicino, il LOF con venti vicini e la foresta. I numeri di vicini sono quelli che trovi già scritti nelle librerie: nessuno ha potuto sceglierli guardando le risposte. Le colonne sono le stesse per tutti, portate sulla <Concept id="scala-comune">scala comune</Concept>.
+La regola l’abbiamo scritta prima di guardare i risultati: tutte le tabelle della raccolta che vengono dall’archivio UCI, non parlano di persone, hanno meno di 50.000 casi e meno del 10% di anomalie. Sono undici. Una tabella di voci è rimasta fuori: lì l’anomalia sarebbe stata una persona.
 
-<Demo id="gara" title="Quattro metodi, undici tabelle" manual>
+I metodi sono cinque. Il più semplice guarda una colonna alla volta: di ogni caso conta quella più lontana dalla media. Poi la distanza dal centro, la distanza dal quinto vicino, il LOF con venti vicini e la foresta. I numeri di vicini sono quelli che trovi già scritti nelle librerie: nessuno ha potuto sceglierli guardando le risposte. Le colonne sono le stesse per tutti, portate sulla <Concept id="scala-comune">scala comune</Concept>.
+
+<Demo id="gara" title="Cinque metodi, undici tabelle" manual>
 Le barre: quante anomalie trova ogni metodo fra i primi casi che indica. Barra piena: tutte. Il secondo cursore dice quanti casi si controllano.
 </Demo>
 
 <Exercise id="local" kind="goal" demo="gara" goal="local">
 Con il satellite il LOF è ultimo. Trova una tabella in cui è primo da solo.
 
-  <p slot="explain">Controllando tanti casi quante sono le anomalie, succede con le lettere, con gli alberi malati e con le cifre scansionate. Ma nelle ultime due trova poco anche lui: 16 su 257 e 7 su 150.</p>
+  <p slot="explain">Controllando tanti casi quante sono le anomalie, succede con le lettere, con gli alberi malati e con le cifre scansionate. Ma nelle ultime due va poco meglio del caso: 16 su 257 e 7 su 150, contro circa 14 e 4.</p>
 </Exercise>
 
 Controlliamo tanti casi quante sono le anomalie. Chi arriva primo cambia con la tabella:
 
-- con le onde e i blocchi di pagina, la distanza dal vicino;
+- con i blocchi di pagina, una colonna alla volta;
+- con le onde, la distanza dal vicino;
 - con le lettere, gli alberi malati e le cifre scansionate, il LOF;
 - con i vini, la distanza dal centro: 3 anomalie su 10;
-- con molecole, satellite, cifre con la penna e navetta sono davanti la foresta e il centro, quasi pari. Fra i due c’è meno differenza che fra una foresta e un’altra fatta con altri tagli;
-- con i vetri pareggiano tutti: una sola anomalia su nove.
+- con molecole, satellite, cifre con la penna e navetta, la foresta e il centro, quasi pari: rifare la foresta con altri tagli sposta il conto più di così;
+- con i vetri, pareggio.
+
+Il primo cambia anche con la misura. Se si guarda tutta la fila, e non solo i primi casi, con i vini vince il LOF e con le cifre scansionate la foresta.
 
 Anche il numero di vicini conta. Sulle molecole la distanza dal quinto vicino trova 23 anomalie su 97, quella dal centesimo le trova tutte. Ma per saperlo servono le risposte.
 
-Il metodo più semplice, il centro, regge il confronto. Lo studio che ha raccolto le tabelle ne ha usate 57, con 14 metodi che non vedono le risposte. Nessuno è risultato migliore degli altri in modo statisticamente chiaro.
+Su queste tabelle, quindi, nessuno vince sempre, e i metodi più semplici reggono il confronto. Con frodi vere può andare in un altro modo. Lo studio che ha raccolto le tabelle ne ha usate 57, con 14 metodi che non vedono le risposte. Nessuno è risultato migliore degli altri in modo statisticamente chiaro.
 
 ## Che cosa resta nascosto
 
@@ -224,7 +229,7 @@ Finora erano sole. Ma chi scopre un trucco che funziona lo ripete.
 Duecento pagamenti comuni e un gruppo di frodi quasi identiche. Cerchiati: i casi più strani, tanti quante sono le frodi.
 </Demo>
 
-Con cinque frodi la distanza dal quinto vicino le trova tutte. Con sei, nessuna. Ogni frode ha ormai cinque vicini nel gruppo, e il quinto è vicinissimo. Il numero di vicini decide quindi quanto può essere grande il gruppo che vedi.
+Con cinque frodi la distanza dal quinto vicino le trova tutte. Con sei, nessuna. Ogni frode ha ormai cinque vicini nel gruppo, e il quinto è vicinissimo. Per questo metodo il numero di vicini decide quindi quanto può essere grande il gruppo che vedi.
 
 <Exercise id="twelve" kind="goal" demo="gruppo" goal="twelve">
 Le frodi sono dodici. Con la distanza, scegli i vicini in modo da trovarle tutte.
@@ -232,15 +237,15 @@ Le frodi sono dodici. Con la distanza, scegli i vicini in modo da trovarle tutte
   <p slot="explain">Bastano 12 vicini: nel gruppo ce ne sono solo 11, e il dodicesimo è fuori. Con 11 non ne trovi nessuna. Ma nella realtà quanto è grande il gruppo non lo sai: conviene provare più valori.</p>
 </Exercise>
 
-È successo anche nella gara. Il satellite ha 71 anomalie, tutte dello stesso tipo. Abbiamo rifatto il conto lasciandone solo cinque, prese a caso, per venti volte. Il LOF ne ha trovate in media il 65%. Con tutte e 71, il 7%.
+È successo anche nella gara. Il satellite ha 71 anomalie, tutte dello stesso tipo. Abbiamo rifatto il conto lasciandone solo cinque, prese a caso, per venti volte. Il LOF ne ha trovate in media il 65%. Con tutte e 71, il 7%. Per vederle tutte insieme gliene servono molti più di 71: con 300 vicini ne trova 58.
 
 ### Le colonne che non c’entrano
 
-Al satellite, che ha 36 colonne, ne abbiamo aggiunte altre di puro caso. La foresta trovava in media 61,8 anomalie su 71. Con 108 colonne in più ne trova 50,9, con 360 ne trova 25. A quel punto dieci colonne su undici non dicono niente, e lì finisce gran parte dei tagli. La distanza dal centro ne soffre meno: passa da 59 a 53,1. Prima del metodo, scegli bene le colonne.
+Al satellite, che ha 36 colonne, ne abbiamo aggiunte altre di puro caso. La foresta trovava in media 61,8 anomalie su 71. Con 360 colonne in più ne trova 25. A quel punto dieci colonne su undici non dicono niente, e lì finisce gran parte dei tagli. Con mille alberi invece di cento risale a 45,2. Il centro ne soffre meno: passa da 59 a 53,1. Prima del metodo, scegli bene le colonne.
 
 ### Quello che oggi è normale
 
-Un metodo che ha visto solo il mese scorso considera strano quello che è nuovo. Il nostro bar comincia a servire il pranzo: duecento pagamenti onesti, verso le 13. Teniamo la foresta e la soglia del mese prima, quella dei venti allarmi. Ne abbiamo provate cento: in almeno metà di loro i pranzi fanno suonare l’allarme almeno 196 volte. Se invece si rifà il modello con i pranzi dentro, nessun pranzo finisce più fra i primi venti.
+Un metodo che ha visto solo il mese scorso considera strano quello che è nuovo. Il nostro bar comincia a servire il pranzo: duecento pagamenti onesti, verso le 13. Teniamo la foresta e la soglia del mese prima, quella dei venti allarmi. Ne abbiamo provate cento: in 77 almeno 190 pranzi su 200 fanno suonare l’allarme, ma in una nessuno. Se invece si rifà il modello con i pranzi dentro, nessun pranzo finisce più fra i primi venti.
 
 <Exercise
   id="december" kind="choice"
@@ -268,7 +273,7 @@ Un negozio di giocattoli ha preparato il modello con i pagamenti di gennaio. A d
 | Garanzie | Nessuna che il più strano sia quello che cerchi |
 | Iperparametri | Foresta: alberi e casi per albero. Vicini: quanti. Per tutti: quanti allarmi |
 
-Con i 49.097 casi della navetta, le coppie di casi sono 1.205.233.156. La foresta fa al massimo 8 confronti per caso in ognuno dei cento alberi: 39.277.600.
+Con i 49.097 casi della navetta, le coppie di casi sono più di un miliardo. La foresta fa al massimo 8 confronti per caso in ognuno dei cento alberi: meno di quaranta milioni.
 
 <Fragment slot="for">
 
@@ -301,7 +306,7 @@ Se hai anche poche risposte vere, usale. Nello stesso studio, con l’1% delle a
 
 <Library name="LOF: Identifying Density-Based Local Outliers" url="https://doi.org/10.1145/335191.335388" kind="founding" task="Lo spazio di un caso confrontato con quello dei vicini. Markus Breunig, Hans-Peter Kriegel, Raymond Ng e Jörg Sander, 2000.">
 
-Dà anche un consiglio sul numero di vicini: almeno 10, e meglio provarne diversi e tenere il punteggio più alto.
+Dà anche un consiglio sul numero di vicini: almeno 10, e meglio provarne diversi e tenere il punteggio più alto. Con folle piccole come la nostra ne servono meno.
 
 </Library>
 
@@ -357,7 +362,7 @@ Guarda l’ultima riga. Se lasci scegliere la soglia alla libreria, gli allarmi 
 
 Un uso vero: nel 2019 LinkedIn [ha raccontato](https://www.linkedin.com/blog/engineering/data-management/isolation-forest) di aver usato con successo una sua libreria di foreste di isolamento contro diversi tipi di abuso. Fra i motivi della scelta c’è proprio la mancanza di risposte: segnare a mano gli esempi, per certi abusi, è difficile o impossibile.
 
-Le undici tabelle vengono dall’archivio UCI, con licenza CC BY 4.0, nella versione preparata da ADBench. Le loro anomalie sono casi di tipi rari, a volte sfoltiti apposta: non sono guasti né frodi.
+Le undici tabelle vengono dall’archivio UCI, con licenza CC BY 4.0, nella versione preparata da ADBench.
 
 </InPractice>
 

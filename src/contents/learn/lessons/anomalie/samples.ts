@@ -169,7 +169,7 @@ export function alarmsAt(alarms: number) {
   return { caught, honest, precision: caught / alarms, recall: caught / FRAUDS, accuracy: (PAYMENTS - honest - (FRAUDS - caught)) / PAYMENTS };
 }
 
-export const METHODS = ["centre", "kth", "local", "forest"] as const;
+export const METHODS = ["column", "centre", "kth", "local", "forest"] as const;
 type Name = "glass" | "wine" | "letters" | "molecules" | "waves" | "trees" | "scans" | "blocks" | "satellite" | "pen" | "shuttle";
 export interface Table {
   id: Name;

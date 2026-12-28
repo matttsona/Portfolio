@@ -14,12 +14,13 @@ from pathlib import Path
 import numpy as np
 import sklearn
 from sklearn.ensemble import IsolationForest
+from sklearn.metrics import average_precision_score, roc_auc_score
 from sklearn.neighbors import LocalOutlierFactor, NearestNeighbors
 
 HERE = Path(__file__).resolve()
 LESSON = HERE.parents[2] / "src/contents/learn/lessons/anomalie"
 # Every table of ADBench that comes from the UCI archive, is not about people, has fewer than 50,000 rows and fewer than
-# 10% of anomalies. The rule was written before the race.
+# 10% of anomalies. The rule was written before the race. (Japanese Vowels is out: there the anomaly is one speaker's voice.)
 TABLES = {
     "glass": "14_glass", "wine": "45_wine", "letters": "20_letter", "molecules": "25_musk", "waves": "41_Waveform", "trees": "44_Wilt",
     "scans": "26_optdigits", "blocks": "27_PageBlocks", "satellite": "31_satimage-2", "pen": "28_pendigits", "shuttle": "32_shuttle",
@@ -40,8 +41,8 @@ def centre(Z):
     return np.sqrt((Z**2).sum(axis=1))
 
 
-def forest(Z, seed):
-    return -IsolationForest(random_state=seed, n_jobs=-1).fit(Z).score_samples(Z)
+def forest(Z, seed, trees=100):
+    return -IsolationForest(n_estimators=trees, random_state=seed, n_jobs=-1).fit(Z).score_samples(Z)
 
 
 def crowd(Z, ks):
@@ -72,7 +73,7 @@ for name, file in TABLES.items():
     Z, many = on_scale(X), int(odd.sum())
     kths, lofs = crowd(Z, OTHER)
     forests = [forest(Z, seed) for seed in range(SEEDS)]
-    rivals = {"centre": centre(Z), "kth": kths[5], "local": lofs[20]}
+    rivals = {"column": np.abs(Z).max(axis=1), "centre": centre(Z), "kth": kths[5], "local": lofs[20]}
     first = {rival: found(scores, odd, many) for rival, scores in rivals.items()}
     drawn = sorted(found(scores, odd, many) for scores in forests)
     middle = np.median(X, axis=0)
@@ -81,7 +82,9 @@ for name, file in TABLES.items():
     first["forest"] = float(np.median(drawn))
     race[name] = {
         "rows": len(Z), "columns": Z.shape[1], "written": X.shape[1], "odd": many, "found": first, "forest": [drawn[0], drawn[9], drawn[89], drawn[-1]],
-        "forestMean": round(float(np.mean(drawn)), 2), "column": found(np.abs(Z).max(axis=1), odd, many),
+        "forestMean": round(float(np.mean(drawn)), 2), "chance": round(many**2 / len(Z), 2),
+        # Two other measures, over the whole queue: the area under the ROC curve and the average precision.
+        **{measure: {rival: round(float(np.mean([judge(odd, scores) for scores in (forests[:20] if rival == "forest" else [rivals[rival]])])), 3) for rival in first} for measure, judge in (("roc", roc_auc_score), ("precision", average_precision_score))},
         "ruler": found((np.abs(X - middle)[:, held] / typical[held]).max(axis=1), odd, many),
         "kth": {k: found(kths[k], odd, many) for k in OTHER}, "local": {k: found(lofs[k], odd, many) for k in OTHER},
     }
@@ -107,6 +110,11 @@ for name, file in TABLES.items():
                 counts.append(row)
             noise[extra] = [round(float(np.mean([row[j] for row in counts if len(row) > j])), 1) for j in range(3)]
         print("noise", noise, flush=True)
+        # The same with more trees; and LOF with more neighbours than there are anomalies.
+        thousand = [found(forest(np.hstack([Z, np.random.default_rng(seed).standard_normal((len(Z), 360))]), seed, 1000), odd, many) for seed in range(20)]
+        noise["thousand"] = round(float(np.mean(thousand)), 1)
+        many_neighbours = {k: found(crowd(Z, [k])[1][k], odd, many) for k in (72, 100, 200, 300)}
+        print(noise["thousand"], many_neighbours, flush=True)
         # The same table with only some of its anomalies: does the local comparison see them, when they are few?
         fewer = {}
         for kept in (5, 10, 15, 30, 71):
@@ -187,12 +195,14 @@ def alone(rows, who, random):
 dice = np.random.default_rng(0)
 means = [float(np.mean([alone(day, who, dice) for _ in range(1000)])) for who in day]
 Z = on_scale(day)
+# The distance from the centre that knows how the two columns go together (Mahalanobis).
+together = np.sqrt(np.einsum("ij,jk,ik->i", Z, np.linalg.inv(np.cov(Z.T, bias=True)), Z))
 is_fraud = (np.arange(2000) >= 1990).astype(int)
 tops = [[found(forest(month, seed), is_fraud, checked) for checked in (10, 20)] for seed in range(SEEDS)]
 ours = {
     "sums": [round(float(rows.sum()), 3) for rows in (day, crowds, month, np.array(week), np.array(gang))],
-    "odd": {"z": Z[70].round(4).tolist(), "cuts": round(means[70], 3), "others": round(float(np.median(means[:70])), 3), "next": round(sorted(means)[1], 3), "place": sorted(means).index(means[70]) + 1, "centre": place(centre(Z), 70)},
-    "month": {"forest": np.mean(tops, axis=0).round(2).tolist(), "all": np.median(tops, axis=0).tolist(), "centre": [found(centre(on_scale(month)), is_fraud, checked) for checked in (10, 20)]},
+    "odd": {"z": Z[70].round(4).tolist(), "cuts": round(means[70], 3), "others": round(float(np.median(means[:70])), 3), "next": round(sorted(means)[1], 3), "place": sorted(means).index(means[70]) + 1, "centre": place(centre(Z), 70), "together": place(together, 70), "correlation": round(float(np.corrcoef(Z.T)[0, 1]), 3)},
+    "month": {"nineInTwelve": sum(found(forest(month, seed), is_fraud, 12) >= 9 for seed in range(SEEDS)), "forest": np.mean(tops, axis=0).round(2).tolist(), "all": np.median(tops, axis=0).tolist(), "centre": [found(centre(on_scale(month)), is_fraud, checked) for checked in (10, 20)]},
 }
 kths, lofs = crowd(crowds, [1, 2, 3, 5, 8, 10, 20, 30])
 ours["crowds"] = {k: [place(kths[k], 60), place(lofs[k], 60), round(float(lofs[k][60]), 4)] for k in kths}
@@ -204,19 +214,19 @@ for size in (1, 5, 6, 12, 20):
     groups[size] = {"kth": {k: found(kths[k], mark, size) for k in kths}, "local": {k: found(lofs[k], mark, size) for k in lofs}, "forest": round(float(np.mean([found(forest(rows, seed), mark, size) for seed in range(SEEDS)])), 2)}
 ours["groups"] = groups
 
-# A month learnt, and a new habit: two hundred lunches at one o'clock, all honest.
-lunches = np.column_stack([13 + 0.5 * dice.standard_normal(200), 15 + 3 * dice.standard_normal(200)])
+# A month learnt, and a new habit: two hundred lunches at one o'clock, all honest. A new draw of them for each forest.
 alarms = []
 for seed in range(SEEDS):
+    lunches = np.column_stack([13 + 0.5 * dice.standard_normal(200), 15 + 3 * dice.standard_normal(200)])
     model = IsolationForest(random_state=seed).fit(month)
     line = np.sort(-model.score_samples(month))[-20]
     again = -IsolationForest(random_state=seed).fit(np.vstack([month, lunches])).score_samples(np.vstack([month, lunches]))
     alarms.append([int((-model.score_samples(lunches) >= line).sum()), int((order(again)[:20] >= 2000).sum())])
-ours["lunches"] = {"alarms": np.median(alarms, axis=0).tolist(), "least": np.min(alarms, axis=0).tolist(), "most": np.max(alarms, axis=0).tolist()}
+ours["lunches"] = {"alarms": np.median(alarms, axis=0).tolist(), "least": np.min(alarms, axis=0).tolist(), "most": np.max(alarms, axis=0).tolist(), "over190": sum(first >= 190 for first, _ in alarms), "under20": sum(first < 20 for first, _ in alarms), "sorted": sorted(first for first, _ in alarms)}
 print(ours)
 
 versions = {"python": platform.python_version(), "numpy": np.__version__, "sklearn": sklearn.__version__}
-HERE.with_suffix(".json").write_text(json.dumps({"versions": versions, "race": race, "noise": noise, "fewer": fewer, "ours": ours}, indent=1) + "\n", encoding="utf-8", newline="")
+HERE.with_suffix(".json").write_text(json.dumps({"versions": versions, "race": race, "noise": noise, "neighbours": many_neighbours, "fewer": fewer, "ours": ours}, indent=1) + "\n", encoding="utf-8", newline="")
 (LESSON / "data/race.json").write_text(json.dumps({
     "source": "https://github.com/Minqi824/ADBench/tree/main/adbench/datasets/Classical", "origin": "UCI Machine Learning Repository", "licence": "CC BY 4.0",
     "note": "How many anomalies each method finds among the first cases it points at: 0.1, 0.2 ... 3 times as many as the anomalies. The forest: the middle one of 100. Written by tests/unit/counts-anomalie.py.",

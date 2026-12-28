@@ -24,11 +24,11 @@ export default defineDemo({
   text: {
     it: {
       euros: "euro", odd: "Strano", many: "Quanti", ruler: "Metro", mean: "media", median: "mediana",
-      byMean: "Media {middle} €, deviazione standard {wide} €. {odd} € sta a {far} deviazioni: {alarm}.", byMedian: "Mediana {middle} €, distanza tipica {wide} €. {odd} € sta a {far} distanze tipiche: {alarm}.", yes: "allarme", no: "nessun allarme",
+      byMean: "Media {middle} €, deviazione standard {wide} €. {odd} € sta a {far} {unit}: {alarm}.", byMedian: "Mediana {middle} €, distanza tipica {wide} €. {odd} € sta a {far} {unit}: {alarm}.", yes: "allarme", no: "nessun allarme", meanOne: "deviazione", meanMore: "deviazioni", medianOne: "distanza tipica", medianMore: "distanze tipiche",
     },
     en: {
       euros: "euros", odd: "Odd one", many: "How many", ruler: "Ruler", mean: "mean", median: "median",
-      byMean: "Mean €{middle}, standard deviation €{wide}. €{odd} is {far} deviations away: {alarm}.", byMedian: "Median €{middle}, typical distance €{wide}. €{odd} is {far} typical distances away: {alarm}.", yes: "alarm", no: "no alarm",
+      byMean: "Mean €{middle}, standard deviation €{wide}. €{odd} is {far} {unit} away: {alarm}.", byMedian: "Median €{middle}, typical distance €{wide}. €{odd} is {far} {unit} away: {alarm}.", yes: "alarm", no: "no alarm", meanOne: "deviation", meanMore: "deviations", medianOne: "typical distance", medianMore: "typical distances",
     },
   },
   mount(root, context) {
@@ -56,7 +56,7 @@ export default defineDemo({
   },
   say({ store, t, number }) {
     const state = store.get(), { middle, wide, far, alarm } = judge(state);
-    return t(state.ruler === "mean" ? "byMean" : "byMedian", { middle: number(middle, 1), wide: number(wide, 1), odd: state.odd, far: number(far, 2), alarm: t(alarm ? "yes" : "no") });
+    return t(state.ruler === "mean" ? "byMean" : "byMedian", { middle: number(middle, 1), wide: number(wide, 1), odd: state.odd, far: number(far, 2), unit: t(`${state.ruler as "mean" | "median"}${Math.abs(far - 1) < 0.005 ? "One" : "More"}`), alarm: t(alarm ? "yes" : "no") });
   },
   goals: { broken: (state) => state.ruler === "median" && state.odd >= 60 && !judge(state).alarm },
 });

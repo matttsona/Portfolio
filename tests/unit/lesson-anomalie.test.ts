@@ -29,7 +29,7 @@ test("ten payments: the mean gives way to the odd ones, the median holds up to f
   const z = (values: number[], value: number) => Math.abs(value - mean(values)) / spread(values);
   assert.equal(usual.length, 9);
   assert.deepEqual([Math.min(...usual), Math.max(...usual)], [8, 14]);
-  // One among ten: 3 at the most, whatever it is; two: 2.
+  // One among ten: 3 at the most, whatever it is; two equal ones: 2.
   for (const odd of [60, 100, 1e6]) {
     assert.ok(z(mixed(usual, odd, 1), odd) < 3);
     assert.ok(z(mixed(usual, odd, 2), odd) < 2);
@@ -51,7 +51,7 @@ test("ten payments: the mean gives way to the odd ones, the median holds up to f
     near(steps(odd, values), 1);
     assert.ok(values.every((value) => steps(value, values) >= 1 && steps(value, values) < 1.15));
   }
-  said(["60 sta a 49 / 2 = 24,5 distanze tipiche", "arrivano al massimo a 1,5", "sta ancora a 19,6 distanze tipiche", "uno solo non può mai superare 3", "il massimo scende a 2"], ["60 is 49 / 2 = 24.5 typical distances away", "reach 1.5 at most", "is still 19.6 typical distances away", "a single one can never go above 3", "the most drops to 2"]);
+  said(["60 sta a 49 / 2 = 24,5 distanze tipiche", "arrivano al massimo a 1,5", "sta ancora a 19,6 distanze tipiche", "uno solo non può mai superare 3", "Se sono due, e uguali, il massimo scende a 2"], ["60 is 49 / 2 = 24.5 typical distances away", "reach 1.5 at most", "is still 19.6 typical distances away", "a single one can never go above 3", "If there are two, and equal, the most drops to 2"]);
 });
 
 test("a day: each column alone finds nothing, nor does the centre", () => {
@@ -67,7 +67,15 @@ test("a day: each column alone finds nothing, nor does the centre", () => {
   assert.deepEqual([place, ours.odd.place], [35, 1]);
   assert.equal(ours.odd.centre, place);
   onScale(WITH_ODD)[70].forEach((value, j) => near(value, ours.odd.z[j], 1e-4));
-  said(["al posto 35 su 71"], ["in place 35 out of 71"]);
+  said(["al posto 35 su 71", "mette il pagamento strano al primo posto"], ["in place 35 out of 71", "puts the odd payment in first place"]);
+  // The distance that knows how hour and euros go together: here with the inverse of the two columns' correlation.
+  const scaled71 = onScale(WITH_ODD), together = mean(scaled71.map(([hour, euros]) => hour * euros));
+  near(together, ours.odd.correlation, 1e-3);
+  assert.ok(together > 0.9);
+  assert.deepEqual([placeOf(scaled71.map(([hour, euros]) => hour ** 2 + euros ** 2 - 2 * together * hour * euros), 70), ours.odd.together], [1, 1]);
+  // The exercise accepts empty hours too: 13:00 for €35 is one, and the mean of the hours is close.
+  const lunch = lookAt([13, 35]);
+  assert.ok(lunch.apart.every((value) => value < 1.5) && lunch.near > 1 && DAY.every(([hour]) => Math.abs(hour - 13) > 0.5));
   // The centre is at an hour without payments.
   const middle = mean(DAY.map(([hour]) => hour));
   assert.ok(DAY.every(([hour]) => Math.abs(hour - middle) > 2));
@@ -88,10 +96,11 @@ test("random cuts: few for the odd one, many for the others", () => {
   trees.forEach((cuts, i) => assert.equal([...walk(ODD, i + 1)].length - 1, cuts));
   const run = [...walk(ODD, 4)];
   assert.deepEqual(run.map(({ left }) => left), [71, 41, 33, 18, 1]);
-  said([`il pagamento strano prende ${it(score(odd, 71), 2)}`], [`the odd payment scores ${en(score(odd, 71), 2)}`]);
+  assert.equal(ranking(all.map((cuts) => score(cuts, 71)))[0], 70);
+  said([`il pagamento strano prende ${it(score(odd, 71), 2)}, il più alto di tutti, e quello comune ${it(score(ordinary, 71), 2)}`], [`the odd payment scores ${en(score(odd, 71), 2)}, the highest of all, and the ordinary one ${en(score(ordinary, 71), 2)}`]);
 });
 
-test("four payments, by exact sums; the reference number and the score", () => {
+test("four payments; the reference number, by exact sums, and the score", () => {
   /** The mean cuts that leave `values[i]` alone: each gap is cut in proportion to its width. */
   const exact = (values: number[], i: number): number => {
     if (values.length === 1) return 0;
@@ -102,11 +111,10 @@ test("four payments, by exact sums; the reference number and the score", () => {
     }
     return sum;
   };
-  const four = [10, 11, 12, 20], [twenty, eleven] = [exact(four, 3), exact(four, 1)];
   near((20 - 12) / (20 - 10), 0.8);
   // Evenly spaced, the mean over the cases is the reference number.
   for (const count of [2, 4, 9, 13]) near(mean(range(1, count).map((_, i) => exact(range(1, count), i))), expected(count));
-  said([`dopo ${it(twenty, 2)} tagli, l'11 dopo ${it(eleven, 2)}`, `Per 4 casi è ${it(expected(4), 2)}. Per 71 è ${it(expected(71), 2)}`, `da 20 € prende ${it(score(twenty, 4), 2)}, quello da 11 prende ${it(score(eleven, 4), 2)}`], [`after ${en(twenty, 2)} cuts, the 11 after ${en(eleven, 2)}`, `For 4 cases it is ${en(expected(4), 2)}. For 71 it is ${en(expected(71), 2)}`, `of €20 scores ${en(score(twenty, 4), 2)}, that of €11 scores ${en(score(eleven, 4), 2)}`]);
+  said([`Per 71 casi è ${it(expected(71), 2)}`], [`For 71 cases it is ${en(expected(71), 2)}`]);
   near(score(expected(71), 71), 0.5);
   assert.deepEqual([DRAWN, Math.log2(DRAWN)], [256, 8]);
 });
@@ -119,6 +127,15 @@ test("two crowds: the distance never finds A, LOF does until the crowd runs out"
   assert.deepEqual([byRoom[29], CROWDS.length], [60, 61]);
   assert.equal(range(0, 29).filter((i) => neighbours(CROWDS, i, 30).some(({ j }) => j === A)).length, 29);
   near(local(CROWDS, 30)[A], 1, 0.01);
+  // Why: A is the thirtieth neighbour of 28 of the thirty, and the precaution puts that distance in place of the short ones.
+  const rows = CROWDS.map((_, i) => neighbours(CROWDS, i, 30));
+  assert.equal(range(0, 29).filter((i) => rows[i][29].j === A).length, 28);
+  const roomy = (careful: boolean) => rows.map((its) => mean(its.map(({ j }, n) => (careful ? Math.max(its[n].far, rows[j][29].far) : its[n].far))));
+  const against = (room: number[]) => room.map((own, i) => own * mean(rows[i].map(({ j }) => 1 / room[j])));
+  const [plain, careful] = [roomy(false), roomy(true)];
+  assert.deepEqual([placeOf(against(plain), A), placeOf(against(careful), A)], [2, 60]);
+  assert.ok(plain[A] > 3 * median(plain.slice(0, 30)));
+  near(median(careful.slice(0, 30)) / careful[A], 1, 0.05);
   for (const [k, [far, room, value]] of Object.entries(ours.crowds)) {
     assert.deepEqual([byDistance[Number(k) - 1], byRoom[Number(k) - 1]], [far, room], k);
     // (Two cases have their twentieth and twenty-first neighbours at the same distance: the programs take one each.)
@@ -140,6 +157,9 @@ test("the month: alarms, frauds, and an accuracy that says nothing", () => {
   assert.deepEqual([alarmsAt(200).caught, alarmsAt(201).caught], [9, 10]);
   assert.deepEqual(MONTH[ODDEST[200]], [18.7, 35.1]);
   said(["solo all'allarme 201. Sono 35,10 € alle 18:42", `${it(PAYMENTS - FRAUDS)} volte su ${it(PAYMENTS)}: il ${it(100 * alarmsAt(0).accuracy, 1)}%`, `l'accuratezza scende al ${it(100 * twenty.accuracy, 1)}%`], ["at alarm 201. It is €35.10 at 18:42", `${en(PAYMENTS - FRAUDS)} times out of ${en(PAYMENTS)}: ${en(100 * alarmsAt(0).accuracy, 1)}%`, `accuracy drops to ${en(100 * twenty.accuracy, 1)}%`]);
+  // Twelve are enough with this forest; not with most of the others.
+  assert.ok(ours.month.nineInTwelve < 50);
+  said(["Con questa foresta bastano 12 allarmi"], ["With this forest 12 alarms are enough"]);
   // The library's forests, a hundred of them, find as many; so it is not this seed.
   assert.deepEqual(ours.month.all, [ten.caught, twenty.caught]);
   const centre = ranking(fromCentre(MONTH));
@@ -169,7 +189,19 @@ test("the race: eleven tables, and who comes first", () => {
     assert.equal(checkedAt(table, 10), table.odd);
   }
   const first = (method: (typeof METHODS)[number]) => NAMES.filter((name) => METHODS.every((other) => other === method || race[name].found[other] < race[name].found[method]));
-  assert.deepEqual(first("kth"), ["waves", "blocks"]);
+  assert.deepEqual([first("column"), first("kth")], [["blocks"], ["waves"]]);
+  // Over the whole queue: the wines go to LOF and the scans to the forest, by both measures.
+  const best = (scores: Record<(typeof METHODS)[number], number>) => METHODS.filter((method) => scores[method] === Math.max(...Object.values(scores)));
+  for (const measure of ["roc", "precision"] as const) assert.deepEqual([best(race.wine[measure]), best(race.scans[measure]), best(race.blocks[measure])], [["local"], ["forest"], ["column"]], measure);
+  said(["con i vini vince il LOF e con le cifre scansionate la foresta"], ["LOF wins with the wines and the forest with the scanned digits"]);
+  // At random: the last two of LOF's are close to it.
+  for (const name of NAMES) near(race[name].chance, race[name].odd ** 2 / race[name].rows, 0.01);
+  said([`contro circa ${it(race.trees.chance)} e ${it(race.scans.chance)}`], [`against about ${en(race.trees.chance)} and ${en(race.scans.chance)}`]);
+  // Kinds thinned out by whoever prepared the table: how many UCI's own file has of that kind (rows matched one by one).
+  const whole = { wine: 59, waves: 1657, scans: 554, satellite: 703, pen: 1143 };
+  assert.ok(Object.entries(whole).every(([name, all]) => race[name as keyof typeof whole].odd < 0.3 * all));
+  assert.equal(Object.keys(whole).length, 5);
+  said(["In cinque sono rari perché"], ["In five they are rare because"]);
   assert.deepEqual(first("local"), ["letters", "trees", "scans"]);
   const level = ["molecules", "satellite", "pen", "shuttle"] as const;
   assert.deepEqual(NAMES.filter((name) => first("centre").includes(name) || first("forest").includes(name)).sort(), ["wine", ...level].sort());
@@ -177,13 +209,13 @@ test("the race: eleven tables, and who comes first", () => {
   for (const name of level) {
     const { found, forest } = race[name];
     assert.ok(Math.abs(found.centre - found.forest) < forest[2] - forest[1], name);
-    assert.ok(Math.max(found.kth, found.local) < Math.min(found.centre, found.forest));
+    assert.ok(Math.max(found.column, found.kth, found.local) < Math.min(found.centre, found.forest));
   }
   assert.deepEqual([race.molecules.kth["5"], race.molecules.kth["100"], race.molecules.odd], [23, 97, 97]);
   said(["trova 23 anomalie su 97, quella dal centesimo le trova tutte"], ["finds 23 anomalies out of 97, the one from the hundredth finds them all"]);
-  assert.deepEqual([race.glass.found, race.glass.odd], [{ centre: 1, kth: 1, local: 1, forest: 1 }, 9]);
+  assert.deepEqual([race.glass.found, race.glass.odd], [{ column: 1, centre: 1, kth: 1, local: 1, forest: 1 }, 9]);
   assert.equal(METHODS.reduce((least, method) => (race.satellite.found[method] < race.satellite.found[least] ? method : least)), "local");
-  said([`${race.trees.found.local} su ${race.trees.odd} e ${race.scans.found.local} su ${race.scans.odd}`, "3 anomalie su 10", "una sola anomalia su nove"], [`${race.trees.found.local} out of ${race.trees.odd} and ${race.scans.found.local} out of ${race.scans.odd}`, "3 anomalies out of 10", "a single anomaly out of nine"]);
+  said([`${race.trees.found.local} su ${race.trees.odd} e ${race.scans.found.local} su ${race.scans.odd}`, "3 anomalie su 10"], [`${race.trees.found.local} out of ${race.trees.odd} and ${race.scans.found.local} out of ${race.scans.odd}`, "3 anomalies out of 10"]);
 });
 
 test("company hides: a group is seen when the neighbours are as many as the group", () => {
@@ -194,19 +226,20 @@ test("company hides: a group is seen when the neighbours are as many as the grou
     for (const [k, found] of Object.entries(its.kth)) assert.equal(caught("kth", Number(size), Number(k)), found, `${size} ${k}`);
     for (const [k, found] of Object.entries(its.local)) assert.equal(caught("local", Number(size), Number(k)), found, `LOF ${size} ${k}`);
   }
-  said([`ne ha trovate in media il ${it(fewer["5"][2])}%`, `Con tutte e 71, il ${it(fewer["71"][2])}%`], [`found ${en(fewer["5"][2])}% of them on average`, `With all 71, ${en(fewer["71"][2])}%`]);
+  said([`ne ha trovate in media il ${it(fewer["5"][2])}%`, `Con tutte e 71, il ${it(fewer["71"][2])}%`, `con 300 vicini ne trova ${counts.neighbours["300"]}`], [`found ${en(fewer["5"][2])}% of them on average`, `With all 71, ${en(fewer["71"][2])}%`, `with 300 neighbours it finds ${counts.neighbours["300"]}`]);
 });
 
 test("noise, new habits, and the pairs of the shuttle", () => {
-  const forest = (extra: "0" | "36" | "108" | "360") => noise[extra][1];
+  const forest = (extra: "0" | "360") => noise[extra][1];
   assert.equal(race.satellite.columns, 36);
-  said([`trovava in media ${it(forest("0"), 1)} anomalie su 71. Con 108 colonne in più ne trova ${it(forest("108"), 1)}, con 360 ne trova ${it(forest("360"))}`], [`find ${en(forest("0"), 1)} anomalies out of 71 on average. With 108 more columns it finds ${en(forest("108"), 1)}, with 360 it finds ${en(forest("360"))}`]);
+  said([`trovava in media ${it(forest("0"), 1)} anomalie su 71. Con 360 colonne in più ne trova ${it(forest("360"))}`, `Con mille alberi invece di cento risale a ${it(noise.thousand)}`], [`find ${en(forest("0"), 1)} anomalies out of 71 on average. With 360 more columns it finds ${en(forest("360"))}`, `With a thousand trees instead of a hundred it climbs back to ${en(noise.thousand)}`]);
   assert.equal(360 / (36 + 360), 10 / 11);
   said([`passa da ${it(noise["0"][0])} a ${it(noise["360"][0], 1)}`], [`goes from ${en(noise["0"][0])} to ${en(noise["360"][0], 1)}`]);
-  assert.deepEqual([ours.lunches.alarms[0], ours.lunches.most[1]], [196, 0]);
-  said(["almeno 196 volte"], ["at least 196 times"]);
-  const { rows } = race.shuttle, pairs = (rows * (rows - 1)) / 2;
-  said([`Con i ${it(rows)} casi della navetta, le coppie di casi sono ${it(pairs)}`, it(rows * 800)], [`With the ${en(rows)} cases of the shuttle, there are ${en(pairs)} pairs of cases`, en(rows * 800)]);
+  assert.equal(ours.lunches.most[1], 0);
+  assert.equal(ours.lunches.sorted.filter((alarms) => alarms === 0).length, 1);
+  said([`in ${ours.lunches.over190} almeno 190 pranzi su 200`, "ma in una nessuno"], [`in ${ours.lunches.over190} of them at least 190 lunches out of 200`, "but in one, none does"]);  const { rows } = race.shuttle, pairs = (rows * (rows - 1)) / 2;
+  said([`Con i ${it(rows)} casi della navetta, le coppie di casi sono più di un miliardo`, "meno di quaranta milioni"], [`With the ${en(rows)} cases of the shuttle, there are more than a billion pairs of cases`, "fewer than forty million"]);
+  assert.ok(pairs > 1e9 && pairs < 1.3e9 && rows * 800 < 40e6 && rows * 800 > 39e6);
   assert.ok(counts.versions.sklearn.startsWith("1.10.0") && counts.versions.numpy === "2.5.5" && counts.versions.python.startsWith("3.13"));
   near(distance([0, 0], [3, 4]), 5);
 });
