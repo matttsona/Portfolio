@@ -257,9 +257,19 @@ Trova la mappa in cui l’accordo supera 0,95.
   <p slot="explain">È UMAP con la partenza dalla PCA: 0,99. Lo stesso UMAP, partito a caso, scende fra 0,51 e 0,73. t-SNE dalla PCA fa 0,87, a caso fra 0,60 e 0,71. La differenza più grande la fa la partenza.</p>
 </Exercise>
 
-⟦TABELLA PARTENZE⟧
+Tre partenze a caso sono poche. Ne abbiamo fatte 20, sul cerchio e sulle 1.797 cifre dell’archivio intero. Ecco l’accordo <Concept id="mediana">mediano</Concept>:
 
-Abbiamo scelto noi la perplessità 10, perché qui la partenza si vede bene. ⟦Con 30⟧
+| Metodo, partenza | Cerchio | Cifre |
+| --- | --- | --- |
+| t-SNE, PCA | 0,86 | 0,55 |
+| t-SNE, a caso | 0,66 | 0,49 |
+| UMAP, PCA | 0,99 | 0,50 |
+| UMAP, a caso | 0,64 | 0,39 |
+| UMAP, la sua solita | 0,98 | 0,44 |
+
+Partendo dalla PCA salgono tutti e due. A parità di partenza non vince sempre lo stesso: sulle cifre va meglio t-SNE, sul cerchio dalla PCA va meglio UMAP.
+
+Per il cerchio abbiamo scelto noi perplessità 10 e 10 vicini, perché lì la partenza si vede bene. Con perplessità 30 t-SNE sbaglia molto meno: 0,99 dalla PCA e 0,96 a caso. Per le cifre i valori sono quelli delle librerie, 30 e 15.
 
 Oggi scikit-learn fa partire t-SNE dalla PCA, se non chiedi altro.
 
@@ -275,7 +285,14 @@ Un esempio. Sulla mappa delle cifre con perplessità 30, il gruppo più vicino a
 
 E cercare i gruppi sulla mappa invece che sulle colonne? Si fa, e la documentazione di UMAP ha una pagina su come farlo, piena di cautele. Abbiamo contato quanto cambia sulle 1.797 cifre, con l’<Concept id="indice-di-rand-corretto">indice di Rand corretto</Concept>: 1 se i gruppi trovati sono le dieci cifre, circa 0 se sono a caso.
 
-⟦TABELLA GRUPPI⟧
+| Dove si cercano | K-means, 10 gruppi | HDBSCAN |
+| --- | --- | --- |
+| Le 64 colonne | 0,67 | 0,20 |
+| PCA, 2 direzioni | 0,39 | 0,13 |
+| Mappa di t-SNE | 0,88 | 0,83 |
+| Mappa di UMAP | 0,84 | 0,90 |
+
+Sono le mediane di 20 prove; a HDBSCAN abbiamo chiesto gruppi di almeno 20 cifre. Qui la mappa aiuta molto: stringe i vicini, e le dieci cifre sono davvero gruppi. Ma lo stesso passo, sulla nuvola senza gruppi, ne trovava 15. La mappa rende netto quello che c’è, e anche quello che non c’è. Se cerchi i gruppi lì, dillo, e controllali sulle colonne.
 
 ## Esercizi
 

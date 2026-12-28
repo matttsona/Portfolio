@@ -3,7 +3,7 @@
 # compares them with the lesson's own code. The rest are counts over many draws: groups of other sizes and distances, pure
 # noise, the start, the clusters looked for on the map. It writes counts-mappe.json beside it and, for the demo on the
 # start, the lesson's data/ring.json. Run it after a change of the lesson's program, with the libraries it names:
-# python tests/unit/counts-mappe.py [part…]   (parts: digits groups noise starts wider clusters ring; all of them about half an hour)
+# python tests/unit/counts-mappe.py [part…]   (parts: digits centres groups noise starts wider clusters ring; all of them about half an hour)
 import json
 import platform
 import sys
@@ -119,6 +119,19 @@ def digits():
     ump = [umap_of(rows, start, seed) for seed in range(20) for start in ("spectral",)]
     found["umap"] = {"draws": 20, "kept": spread([kept(rows, places, 10) for places in ump]), "strangers": spread([strangers(places, labels) for places in ump], 1)}
     return found
+
+
+def centres():  # for each kind of digit, the nearest other kind: over the columns and on the map
+    data = json.loads((LESSON / "data/digits.json").read_text(encoding="utf-8"))
+    rows = np.array([[int(sign, 17) for sign in line] for line in data["pixels"]], dtype=float)
+    labels = np.array([int(sign) for sign in data["digit"]])
+
+    def nearest_kind(points):
+        far = squareform(pdist(np.array([points[labels == digit].mean(axis=0) for digit in range(10)])))
+        np.fill_diagonal(far, np.inf)
+        return far.argmin(axis=1).tolist()
+
+    return {"columns": nearest_kind(rows), "map30": nearest_kind(tsne(rows, shadows(rows), perplexity=30, rounds=500, method="exact")[0])}
 
 
 GROUP = 50
@@ -248,7 +261,7 @@ VERSIONS = [f"scikit-learn {sklearn.__version__}", f"umap-learn {umap.__version_
 if __name__ == "__main__":
     saved = HERE.with_suffix(".json")
     result = json.loads(saved.read_text(encoding="utf-8")) if saved.exists() else {}
-    for part in sys.argv[1:] or ("digits", "groups", "noise", "starts", "wider", "clusters", "ring"):
+    for part in sys.argv[1:] or ("digits", "centres", "groups", "noise", "starts", "wider", "clusters", "ring"):
         result[part] = globals()[part]()
         result["with"] = VERSIONS
         saved.write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8", newline="\n")

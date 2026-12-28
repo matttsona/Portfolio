@@ -12,8 +12,8 @@ const draw = ({ plot }: Chart, at: readonly Point[]) => partsOf(at).forEach((par
 export default defineDemo({
   initial: { wide: 1, far: 1 },
   text: {
-    it: { wide: "Anelli larghi", far: "Croci lontane", true: "Come sono davvero (ombre della PCA)", map: "La mappa di t-SNE", say: "Anelli larghi {wide} volte i dischi: sulla mappa {onWide}. Croci lontane {far} volte gli anelli: sulla mappa {onFar}." },
-    en: { wide: "Rings wide", far: "Crosses far", true: "As they really are (PCA shadows)", map: "The t-SNE map", say: "Rings {wide} times as wide as the discs: on the map {onWide}. Crosses {far} times as far as the rings: on the map {onFar}." },
+    it: { wide: "Anelli larghi", far: "Croci lontane", true: "Come sono davvero (ombre della PCA)", map: "La mappa di t-SNE", say: "Anelli rispetto ai dischi: larghi {wide}×, sulla mappa {onWide}×. Croci rispetto agli anelli: lontane {far}×, sulla mappa {onFar}×." },
+    en: { wide: "Rings wide", far: "Crosses far", true: "As they really are (PCA shadows)", map: "The t-SNE map", say: "Rings against discs: {wide}× as wide, on the map {onWide}×. Crosses against rings: {far}× as far, on the map {onFar}×." },
   },
   steps: { run: ({ wide, far }) => threeMap(wide, far), interval: 200 },
   mount(root, context) {

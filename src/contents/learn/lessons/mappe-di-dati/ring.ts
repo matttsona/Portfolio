@@ -4,8 +4,10 @@ import { agreement, placesOf } from "./samples.ts";
 
 const MAPS: Record<string, number[]> = ring.maps;
 export const ringMap = (method: string, start: string) => MAPS[`${method} ${start}`];
-/** The true distances are those on a circle of radius 1: the noise of the columns is so small that it moves no digit shown (the test says so). */
+/** Every column is off by a bell so wide: over the fifty of them it adds as much to the square of every distance. */
+const OFF = 0.02, COLUMNS = 50;
 export function ringAgreement(method: string, start: string): number {
-  const map = placesOf(ringMap(method, start)), n = map.length;
-  return agreement(map.map((_, i) => [Math.cos((2 * Math.PI * i) / n), Math.sin((2 * Math.PI * i) / n)]), map);
+  const map = placesOf(ringMap(method, start)), n = map.length, own = OFF * Math.sqrt(COLUMNS);
+  // (A column for each point, for the part that is its own.)
+  return agreement(map.map((_, i) => [Math.cos((2 * Math.PI * i) / n), Math.sin((2 * Math.PI * i) / n), ...map.map((_, j) => (i === j ? own : 0))]), map);
 }

@@ -3,16 +3,12 @@
 import { createChoice, createSlider } from "@/scripts/learn/kit/controls";
 import { defineDemo } from "@/scripts/learn/kit/demo";
 import { createPlot } from "@/scripts/learn/kit/plot";
-import { listen, squared, widthFor } from "../../model";
+import { around } from "../../around";
 import { DIGIT, DIGITS } from "../../samples";
 import { element, picture } from "../../view";
 
 /** The digits one can choose from the three hundred, and how many of their nearest are drawn. */
 const CHOSEN = [0, 3, 8].map((digit) => DIGIT.indexOf(digit)), SHOWN = 8, BARS = 60;
-export function around(who: number, perplexity: number) {
-  const others = DIGITS.map((_, j) => j).filter((j) => j !== who), far = others.map((j) => squared(DIGITS[who], DIGITS[j])), width = widthFor(far, perplexity), shares = listen(far, width);
-  return { width, list: others.map((j, k) => ({ j, share: shares[k], far: Math.sqrt(far[k]) })).sort((p, q) => p.far - q.far) };
-}
 
 export default defineDemo({
   initial: { who: String(CHOSEN[0]), perplexity: 5 },
