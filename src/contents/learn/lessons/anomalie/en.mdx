@@ -1,0 +1,377 @@
+import model from "./model.ts?raw";
+import "./tables.css";
+
+In a month a café takes two thousand payments. Ten are frauds, and nobody has told us which. We have no examples to learn from. How do you find what is unlike the rest?
+
+A case like that is called an anomaly. In a single column it is an <Concept id="valore-anomalo">outlier</Concept>. With more columns it gets harder.
+
+All the payments in this lesson are made up. At the end, though, there are eleven public tables.
+
+## Try it by hand
+
+Let us start with a single column: the euros. Here are ten payments. Nine are ordinary, between €8 and €14. One is €60.
+
+How odd is it? We need a ruler. The best known is the <Concept id="punteggio-z">z-score</Concept>: how many <Concept id="deviazione-standard">standard deviations</Concept> there are between a value and the <Concept id="media">mean</Concept>. A common rule raises the alarm above 3.
+
+<Demo id="a-mano" title="Ten payments and two rulers" manual>
+Squares: the odd payments. Circles: the others. The grey band is what the ruler lets through. For now the ruler is the mean.
+</Demo>
+
+€60 does not raise the alarm. Neither does €100. The odd payment is part of the sum: it pulls the mean towards itself and widens the standard deviation. So the ruler stretches along with it. With ten values, all of them counted, a single one can never go above 3, not even if it is a million. If there are two, and equal, the most drops to 2: they cover for each other. This is called <Term id="mascheramento">masking</Term>.
+
+The remedy is a ruler that odd values hardly shift. In place of the mean we take the <Concept id="mediana">median</Concept>, the value in the middle. In place of the standard deviation, the <Term id="distanza-tipica">typical distance</Term>. You find it like this: for each value, count how far it is from the median, then take the median of those distances.
+
+<Formula
+  name="Typical distances from the median"
+  words="Take the distance of the value from the median. Divide by the typical distance, which is the median of all the distances."
+  legend={[
+    { symbol: "r", sign: "r", text: "how far the value is, in typical distances" },
+    { symbol: "x", sign: "x", text: "the value to judge" },
+    { symbol: "m", sign: "m", text: "the median" },
+    { symbol: "d", sign: "d", text: "the typical distance" },
+  ]}
+>
+  <math display="block"><mi data-symbol="r">r</mi><mo>=</mo><mfrac><mrow><mo>|</mo><mi data-symbol="x">x</mi><mo>−</mo><mi data-symbol="m">m</mi><mo>|</mo></mrow><mi data-symbol="d">d</mi></mfrac></math>
+</Formula>
+
+<CodePanel
+  demo="a-mano" title="The ordinary payments" source={model} region="payments"
+  params={[{ name: "usual", least: 9, most: 9, min: 1, max: 50, label: "Ordinary payments", hint: "usual wants nine numbers between 1 and 50, separated by commas." }]}
+/>
+
+<CodePanel demo="a-mano" title="The ruler of the median" source={model} region="ruler" symbols={{ middle: "m", typical: "d", value: "x" }} />
+
+With the €60 payment the median is 11 and the typical distance is 2. So 60 is 49 / 2 = 24.5 typical distances away. The other nine reach 1.5 at most. In the demo the alarm goes off above 5: a threshold we chose, close to one that is often used.
+
+<Exercise id="broken" kind="goal" demo="a-mano" goal="broken">
+This ruler has a limit too. Choose the median, leave €60 or more, and find how many odd payments it takes for the alarm to stay silent.
+
+  <p slot="explain">Five out of ten. With four, €60 is still 19.6 typical distances away. With five the median ends up halfway between the two groups, and all ten values are almost equally far from it. If they are half of the total, they are no longer odd.</p>
+</Exercise>
+
+## Two measures together
+
+Now each payment has two columns: the hour and the euros. In a made-up day there are forty breakfasts, around 8:30, and thirty dinners, around 20:30.
+
+The simplest method looks at one column at a time. Let us try to fool it.
+
+<Demo id="due-misure" title="A payment to move" manual>
+Circles: seventy payments. The dashed lines are the two means. Move the little square on the drawing or with the sliders. The distances are all in standard deviations.
+</Demo>
+
+<Exercise id="hidden" kind="goal" demo="due-misure" goal="hidden">
+Find a place less than 1.5 deviations from the mean in each column, but more than 1 away from the nearest payment.
+
+  <p slot="explain">For example €52 at 8:12: 0.9 deviations away in the hour, 1.0 in the euros, and 1.7 from the nearest payment. That hour is common, and so is that sum. What is odd is finding them together: it is the bill for a dinner, paid at breakfast. If you chose an empty hour instead, between breakfast and dinner, the hour is odd by itself, but the distance from the mean does not see it.</p>
+</Exercise>
+
+Let us call the payment of €52 at 8:12 “the odd one”, and add it to the seventy. Not even the distance from the centre, taken as equal in every direction, finds it: it puts it in place 35 out of 71. The centre is an hour when nobody pays, between breakfast and dinner.
+
+There is, though, a distance that knows how the columns go together: here, those who pay later usually spend more. It is the one of the slanted bells in the lesson <LessonTitle id="misture-gaussiane" />, and it puts the odd payment in first place.
+
+## Cutting at random
+
+Here is an idea from 2008. It does not measure distances. It cuts.
+
+Take the box with all the payments. Pick a column at random, then a point at random between the smallest value and the largest. Cut there. Keep the part that holds the payment you care about, and start again. Stop when it is alone.
+
+<Demo id="tagli" title="Cuts until it is alone">
+Square: the payment to isolate. Grey: the box that is left. Each tree has its own random cuts.
+</Demo>
+
+<CodePanel demo="tagli" title="A tree of cuts" source={model} region="cuts" />
+
+A case far from the others has a lot of empty space around it, and a random cut easily falls in the empty space. So it is soon alone. A case in the crowd needs many cuts. Over a hundred trees, the odd payment takes 3.7 on average and the ordinary one 8.5.
+
+<Exercise id="unlucky" kind="goal" demo="tagli" goal="unlucky">
+A single tree can get it wrong. With the odd payment, find a tree that needs at least 8 cuts.
+
+  <p slot="explain">Tree 1 uses 8 and tree 7 uses 9: almost as for an ordinary payment. That is why many are made and the mean is taken, as in a <Concept id="foresta-casuale">random forest</Concept>.</p>
+</Exercise>
+
+<Exercise id="first-cut" kind="number" answer={80} tolerance={0} unit="%">
+Let us do it by hand, with one column and four payments: €10, 11, 12 and 20. The first cut falls at random between 10 and 20. In how many cases out of a hundred does it leave the payment of 20 alone at once?
+
+  <p slot="explain">It only has to fall between 12 and 20: a stretch 8 long out of 10, so 80 times out of 100. The 11, instead, can never be alone at the first cut: it has neighbours on both sides.</p>
+</Exercise>
+
+Many trees like this make an <Term id="foresta-di-isolamento">isolation forest</Term>. What is left is to turn the cuts into a score. They are compared with a reference number: how many it takes on average when the values are evenly spaced, and none is odd. For 71 cases it is 7.69.
+
+<Formula
+  name="Isolation forest score"
+  words="Divide the mean cuts by the expected ones. The score is 2 raised to that number, with a minus sign."
+  legend={[
+    { symbol: "s", sign: "s", text: "the score, between 0 and 1: the higher it is, the odder the case" },
+    { symbol: "h", sign: "h", text: "how many cuts it takes, on average over all the trees" },
+    { symbol: "c", sign: "c", text: "how many it takes on average with the same number of cases, evenly spaced" },
+  ]}
+>
+  <math display="block"><mi data-symbol="s">s</mi><mo>=</mo><msup><mn>2</mn><mrow><mo>−</mo><mi data-symbol="h">h</mi><mo>/</mo><mi data-symbol="c">c</mi></mrow></msup></math>
+</Formula>
+
+<CodePanel demo="tagli" title="From the cuts to the score" source={model} region="score" symbols={{ meanCuts: "h", expected: "c" }} />
+
+If the cuts are the expected ones, the score is 0.5. If they are few it gets close to 1. In the day at the café the odd payment scores 0.72, the highest of all, and the ordinary one 0.46.
+
+The authors of the method recommend a hundred trees. Each one sees only 256 cases picked at random, and stops after 8 cuts. A case that still has company by then is given the cuts that, on average, it would still need.
+
+## How empty it is around
+
+There is a more direct way: measure the emptiness. For each case you look for neighbour number k, for example the fifth, and see how far away it is. The farther it is, the odder the case. It is the same idea of neighbour as in <Concept id="knn">KNN</Concept>, but here nobody has an answer to copy.
+
+It works well if the crowd is equally tight everywhere. If not, there is a problem.
+
+<Demo id="densita" title="A tight crowd and a loose one" manual>
+The little square A is just outside the tight crowd. Ringed: the five oddest cases according to the score you choose.
+</Demo>
+
+A is far away for something next to that crowd. But in the loose crowd distances like that are normal. So the distance score points at the cases on the edges of the loose crowd, and not at A.
+
+<Term id="lof">LOF</Term>, from 2000, compares each case with its neighbours. The letters stand for local outlier factor. First it measures the room around a case: the mean distance from its k neighbours. Then it asks whether that is more than the room its neighbours have.
+
+<Formula
+  name="LOF score"
+  words="Take the mean of 1 divided by the room of each neighbour. Multiply by the room of the case."
+  legend={[
+    { symbol: "L", sign: "LOF", text: "near 1: as isolated as its neighbours. Well above: more isolated than they are" },
+    { symbol: "k", sign: "k", text: "how many neighbours are looked at" },
+    { symbol: "a", sign: "a", text: "the room of the case: the mean distance from its k neighbours" },
+    { symbol: "b", sign: "bᵢ", text: "the room of neighbour number i, measured in the same way" },
+  ]}
+>
+  <math display="block"><mi data-symbol="L">LOF</mi><mo>=</mo><mi data-symbol="a">a</mi><mo>×</mo><mfrac><mn>1</mn><mi data-symbol="k">k</mi></mfrac><munder><mo>∑</mo><mi>i</mi></munder><mfrac><mn>1</mn><msub data-symbol="b"><mi>b</mi><mi>i</mi></msub></mfrac></math>
+</Formula>
+
+<CodePanel demo="densita" title="The room, compared with the neighbours’" source={model} region="local" symbols={{ room: "a", k: "k" }} />
+
+The code takes one more precaution: the distance from a neighbour never counts as less than the one between that neighbour and its own neighbour number k. That way two cases that are almost the same do not blow up the sum.
+
+<Exercise id="first" kind="goal" demo="densita" goal="first">
+Put A in first place.
+
+  <p slot="explain">With LOF and between 2 and 7 neighbours. With the distance it never happens, for any number up to 30. But look at what LOF does with 30 neighbours: A drops to place 60 out of 61. The tight crowd has only thirty cases: with thirty neighbours, for almost all of them the thirtieth is A. The precaution in the code then puts that long distance in place of the short ones, and their room becomes as large as A’s.</p>
+</Exercise>
+
+<Exercise id="ratio" kind="number" answer={3} tolerance={0}>
+A case has two neighbours, both with room 2. Its own room is 6. What is its LOF?
+
+  <p slot="explain">The mean of 1/2 and 1/2 is 1/2, and 6 × 1/2 = 3. It has three times as much emptiness around it as its neighbours have.</p>
+</Exercise>
+
+## How many alarms
+
+A score puts the cases in a queue, from the oddest. It does not say where to stop. That is up to whoever has to check: if twenty payments can be looked at in a day, the <Concept id="soglia">threshold</Concept> comes after the twentieth.
+
+Back to the two thousand payments of the month, with ten frauds. The forest has put them in a queue without knowing which they are. We do know, because we made them up.
+
+<Demo id="soglia" title="Where to stop" manual>
+Dots: the payments. Squares: the ten frauds, which the method does not know about. Ringed: the alarms.
+</Demo>
+
+<Exercise id="nine" kind="goal" demo="soglia" goal="nine">
+Find at least nine frauds with no more than three false alarms.
+
+  <p slot="explain">With this forest 12 alarms are enough: nine frauds and three honest payments. The tenth only comes at alarm 201. It is €35.10 at 18:42: next to the dinners it looks like any other payment. What resembles the others cannot be found by looking for what is different.</p>
+</Exercise>
+
+Here the measures of the lesson <LessonTitle id="tipi-di-errore" /> come back. <Concept id="precisione">Precision</Concept> says how many alarms are right, <Concept id="richiamo">recall</Concept> how many frauds you have found. <Concept id="accuratezza">Accuracy</Concept>, instead, is misleading here. Never raising an alarm is right 1,990 times out of 2,000: 99.5%. With twenty alarms you find nine frauds out of ten, and accuracy drops to 99.4%.
+
+<Exercise id="bayes" kind="number" answer={8} tolerance={0.5} unit="%">
+Another shop has 10,000 payments, and 10 are frauds. Its system finds 9 of them. Among the honest ones it is wrong once in a hundred, so about 100 false alarms. Out of a hundred alarms, how many are frauds?
+
+  <p slot="explain">There are about 109 alarms and 9 frauds: 9 / 109 makes 8%. The system is seldom wrong, but honest payments are a thousand times as many. It is <Concept id="teorema-di-bayes">Bayes’ theorem</Concept>: when you look for something rare, even a few mistakes among the many honest ones can make almost all the alarms false.</p>
+</Exercise>
+
+This is why an anomaly is not guilt. The €52 at 8:12 might be breakfast for a whole office. The method says “look here”. It does not say “fraud”. Blocking a card is a decision to take afterwards, with more information and with someone people can reply to.
+
+## Eleven public tables
+
+For a race we took public tables, prepared by researchers for this very comparison: satellite photos, wines, molecules, handwritten digits. Two are constructed: the numbers of the waves were produced by a program, and each row of the letters puts two letters together.
+
+In each one, one or more kinds of case play the anomaly, and are rare in that table. In five they are rare because whoever prepared it kept only a few: among the digits, there is nothing odd about a zero.
+
+We wrote the rule before looking at the results: all the tables in the collection that come from the UCI archive, are not about people, have fewer than 50,000 cases and less than 10% of anomalies. There are eleven. One table of voices was left out: there the anomaly would have been a person.
+
+There are five methods. The simplest looks at one column at a time: for each case it takes the one farthest from the mean. Then the distance from the centre, the distance from the fifth neighbour, LOF with twenty neighbours, and the forest. The numbers of neighbours are the ones you find already written in the libraries: nobody could choose them by looking at the answers. The columns are the same for all, put through <Concept id="scala-comune">feature scaling</Concept>.
+
+<Demo id="gara" title="Five methods, eleven tables" manual>
+The bars: how many anomalies each method finds among the first cases it points at. A full bar: all of them. The second slider says how many cases are checked.
+</Demo>
+
+<Exercise id="local" kind="goal" demo="gara" goal="local">
+With the satellite, LOF comes last. Find a table where it is first on its own.
+
+  <p slot="explain">Checking as many cases as there are anomalies, it happens with the letters, the sick trees and the scanned digits. But in the last two it does little better than chance: 16 out of 257 and 7 out of 150, against about 14 and 4.</p>
+</Exercise>
+
+Let us check as many cases as there are anomalies. Who comes first changes with the table:
+
+- with the page blocks, one column at a time;
+- with the waves, the distance from the neighbour;
+- with the letters, the sick trees and the scanned digits, LOF;
+- with the wines, the distance from the centre: 3 anomalies out of 10;
+- with the molecules, the satellite, the digits by pen and the shuttle, the forest and the centre, almost level: making the forest again with other cuts moves the count by more than that;
+- with the glass, a tie.
+
+The winner changes with the measure too. If you look at the whole queue, and not only at the first cases, LOF wins with the wines and the forest with the scanned digits.
+
+The number of neighbours matters too. On the molecules the distance from the fifth neighbour finds 23 anomalies out of 97, the one from the hundredth finds them all. But to know that you need the answers.
+
+So on these tables nobody always wins, and the simplest methods hold their own. With real frauds it may go another way. The study that collected the tables used 57 of them, with 14 methods that do not see the answers. None turned out better than the others in a statistically clear way.
+
+## What stays hidden
+
+### Anomalies with company
+
+So far they were alone. But someone who finds a trick that works repeats it.
+
+<Demo id="gruppo" title="Frauds all alike" manual>
+Two hundred ordinary payments and a group of almost identical frauds. Ringed: the oddest cases, as many as there are frauds.
+</Demo>
+
+With five frauds the distance from the fifth neighbour finds them all. With six, none. Each fraud now has five neighbours within the group, and the fifth is very close. So for this method the number of neighbours decides how large a group you can see.
+
+<Exercise id="twelve" kind="goal" demo="gruppo" goal="twelve">
+There are twelve frauds. With the distance, choose the neighbours so as to find them all.
+
+  <p slot="explain">12 neighbours are enough: there are only 11 in the group, and the twelfth is outside. With 11 you find none. But in real life you do not know how large the group is: it is best to try several values.</p>
+</Exercise>
+
+It happened in the race too. The satellite has 71 anomalies, all of the same kind. We did the sum again leaving only five of them, picked at random, twenty times. LOF found 65% of them on average. With all 71, 7%. To see them all together it needs many more than 71: with 300 neighbours it finds 58.
+
+### Columns that have nothing to do with it
+
+The satellite has 36 columns, and we added others of pure chance. The forest used to find 61.8 anomalies out of 71 on average. With 360 more columns it finds 25. By then ten columns out of eleven say nothing, and that is where most of the cuts end up. With a thousand trees instead of a hundred it climbs back to 45.2. The centre suffers less: it goes from 59 to 53.1. Before the method, choose the columns well.
+
+### What is normal today
+
+To a method that has only seen last month, anything new looks odd. Our café starts serving lunch: two hundred honest payments, around 13:00. We keep last month’s forest and threshold, the one with twenty alarms. We tried a hundred forests: in 77 of them at least 190 lunches out of 200 raise the alarm, but in one, none does. If instead the model is made again with the lunches in it, no lunch ends up among the first twenty any more.
+
+<Exercise
+  id="december" kind="choice"
+  options={[
+    { id: "fraud", text: "Frauds have gone up: it is best to block the payments", why: "The method says that the payments are different from before, not that they are frauds. In December everyone spends differently." },
+    { id: "new", text: "What is normal has changed: it is best to look at the alarms and make the model again with recent data", right: true },
+    { id: "broken", text: "The method has broken down", why: "It does what it has always done: it compares with January. It is January that no longer resembles today." },
+  ]}
+>
+A toy shop prepared its model with the payments of January. In December there are ten times as many alarms. Which explanation should be checked first?
+
+  <p slot="explain">First you look at what has changed. Making the model again has a risk, though: if there are many frauds in the recent data, the new model will take them for normal.</p>
+</Exercise>
+
+## Costs and limits
+
+<Sheet>
+
+| Item | Isolation forest, distance from the neighbour, LOF |
+| --- | --- |
+| Assumptions | The anomalies are few and unlike the rest. The columns chosen show the difference |
+| Goal | A score that puts the cases in a queue, from the oddest. None of the three corrects its mistakes: there are no answers to learn from |
+| Time | Forest: <Concept id="notazione-o">O</Concept>(cases × trees), because each tree makes at most 8 cuts. Neighbours, comparing all the pairs: O(cases² × columns) |
+| Memory | Forest: the trees, which do not grow with the cases. Neighbours: all the cases, always |
+| Guarantees | None that the oddest is the one you are looking for |
+| Hyperparameters | Forest: trees and cases per tree. Neighbours: how many. For all: how many alarms |
+
+With the 49,097 cases of the shuttle, there are more than a billion pairs of cases. The forest makes at most 8 comparisons per case in each of the hundred trees: fewer than forty million.
+
+<Fragment slot="for">
+
+- They need no examples with the answer.
+- They can point at a kind of fraud that nobody has ever seen.
+- The forest stays fast even with many cases, and does not need feature scaling.
+
+</Fragment>
+<Fragment slot="against">
+
+- They say how odd a case is, not why, nor whether it is a problem.
+- Without some true answers you do not know how well they work.
+
+</Fragment>
+<Fragment slot="fails">
+
+- Anomalies in a group: they keep each other company and look normal. Try several numbers of neighbours.
+- Many columns that have nothing to do with it: the forest cuts in vain. Choose few columns, each with a reason.
+- What is normal changes: alarms arrive for everything that is new. Make the model again with recent data, and look at what you put in it.
+- The anomaly resembles the others: it stays at the end of the queue. You need another column that tells it apart.
+
+</Fragment>
+</Sheet>
+
+If you also have a few true answers, use them. In the same study, with 1% of the anomalies already marked, most of the methods that use those too do better than the best of those that see nothing.
+
+## In practice
+
+<InPractice checked="2026-12-28">
+
+<Library name="LOF: Identifying Density-Based Local Outliers" url="https://doi.org/10.1145/335191.335388" kind="founding" task="The room of a case compared with that of its neighbours. Markus Breunig, Hans-Peter Kriegel, Raymond Ng and Jörg Sander, 2000.">
+
+It also gives advice on the number of neighbours: at least 10, and better to try several and keep the highest score. With crowds as small as ours, fewer are needed.
+
+</Library>
+
+<Library name="Isolation Forest" url="https://doi.org/10.1109/ICDM.2008.17" kind="founding" task="Random cuts instead of distances. Fei Tony Liu, Kai Ming Ting and Zhi-Hua Zhou, 2008." />
+
+<Library name="ADBench" url="https://arxiv.org/abs/2206.09426" kind="founding" task="Thirty methods on 57 tables, with the code and the data. Songqiao Han and others, 2022." />
+
+<Library name="scikit-learn" url="https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.IsolationForest.html" kind="today" status="active" version="1.10.0" task="Isolation forest, LOF and neighbours, in Python.">
+
+Mind the sign: in the forest, `score_samples` gives our score with a minus in front, so the oddest is the lowest. The same goes for LOF’s `negative_outlier_factor_`.
+
+</Library>
+
+<Library name="PyOD" url="https://github.com/yzhao062/pyod" kind="today" status="active" version="3.6.10" task="A collection of methods for anomalies, in Python.">
+
+This is where the fifth neighbour of the race comes from: it is the value already written in its KNN method.
+
+</Library>
+
+A made-up month like ours, with other random numbers.
+
+```python
+import numpy as np
+from sklearn.ensemble import IsolationForest
+from sklearn.neighbors import LocalOutlierFactor, NearestNeighbors
+from sklearn.preprocessing import StandardScaler
+
+rng = np.random.default_rng(0)
+breakfast = rng.normal([8.5, 5], [1, 1.6], (1140, 2))  # hour, euros
+dinner = rng.normal([20.5, 50], [1, 12], (850, 2))
+frauds = rng.uniform([6, 2], [23, 120], (10, 2))
+X = StandardScaler().fit_transform(np.vstack([breakfast, dinner, frauds]))
+is_fraud = np.arange(2000) >= 1990  # no method sees this
+
+forest = IsolationForest(random_state=0).fit(X)
+lof = LocalOutlierFactor(n_neighbors=20).fit(X)
+fifth = NearestNeighbors(n_neighbors=5).fit(X).kneighbors()[0][:, -1]
+scores = {"forest": -forest.score_samples(X),
+          "LOF": -lof.negative_outlier_factor_, "distance": fifth}
+for name, score in scores.items():
+    alarms = np.argsort(-score)[:20]
+    print(name, is_fraud[alarms].sum(), "frauds in 20 alarms")
+print((forest.predict(X) == -1).sum(), "alarms at the library's own threshold")
+# forest 9 frauds in 20 alarms
+# LOF 9 frauds in 20 alarms
+# distance 9 frauds in 20 alarms
+# 507 alarms at the library's own threshold
+```
+
+The code does not run on this page. We ran it on 28 December 2026 with scikit-learn 1.10.0, NumPy 2.5.5 and Python 3.13.
+
+Look at the last line. If you let the library choose the threshold, there are 507 alarms on two thousand payments. The forest raises one whenever the score goes above 0.5, and here that happens often. It is better to decide for yourself how many you can check.
+
+A real use: in 2019 LinkedIn [reported](https://www.linkedin.com/blog/engineering/data-management/isolation-forest) that it had successfully used its own isolation forest library against several kinds of abuse. One of the reasons is the lack of answers: for some abuses, marking the examples by hand is difficult or impossible.
+
+The eleven tables come from the UCI archive, under the CC BY 4.0 licence, in the version prepared by ADBench.
+
+</InPractice>
+
+## Where it comes from, where it leads
+
+We had met an isolated case before. For the lesson <LessonTitle id="dbscan" /> it is whoever stays outside the crowd. Here the answer is not in or out: it is a queue, and you decide where to stop. From the <Concept id="foresta-casuale">random forest</Concept> comes the idea of trusting many trees and not one.
+
+### How the method evolves
+
+At the start there is a ruler for one column. Then come the distances between cases, and in 2000 the comparison with the neighbours. In 2008 random cuts do away with the distances.
+
+The open question is not which method is the best: we have seen that it changes with the data. It is how to tell which one suits yours, when there are no answers. For now the safest way is to check the first alarms by hand, mark which ones were right, and use those answers.

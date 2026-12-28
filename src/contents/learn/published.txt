@@ -51,3 +51,4 @@
 /learn/ai/machine-learning/pca
 /learn/ai/machine-learning/k-means-tanti-dati
 /learn/ai/machine-learning/mappe-di-dati
+/learn/ai/machine-learning/anomalie

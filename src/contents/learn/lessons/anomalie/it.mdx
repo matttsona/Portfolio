@@ -1,0 +1,377 @@
+import model from "./model.ts?raw";
+import "./tables.css";
+
+In un mese un bar riceve duemila pagamenti. Dieci sono frodi, e nessuno ci ha detto quali. Non abbiamo esempi da cui imparare. Come si trova ciò che non somiglia al resto?
+
+Un caso così si chiama anomalia. In una colonna sola è un <Concept id="valore-anomalo">valore anomalo</Concept>. Con più colonne diventa più difficile.
+
+Tutti i pagamenti di questa lezione sono inventati. Alla fine, invece, ci sono undici tabelle pubbliche.
+
+## Prova a mano
+
+Cominciamo da una colonna sola: gli euro. Ecco dieci pagamenti. Nove sono comuni, fra 8 e 14 €. Uno è di 60 €.
+
+Quanto è strano? Serve un metro. Quello più noto è il <Concept id="punteggio-z">punteggio z</Concept>: quante <Concept id="deviazione-standard">deviazioni standard</Concept> ci sono fra un valore e la <Concept id="media">media</Concept>. Una regola comune fa suonare l’allarme sopra 3.
+
+<Demo id="a-mano" title="Dieci pagamenti e due metri" manual>
+Quadratini: i pagamenti strani. Cerchi: gli altri. La fascia grigia è quello che il metro lascia passare. Per ora il metro è la media.
+</Demo>
+
+60 € non fa suonare l’allarme. E nemmeno 100 €. Il pagamento strano sta dentro il conto: tira la media verso di sé e allarga la deviazione standard. Così il metro si allunga insieme a lui. Con dieci valori, contandoli tutti, uno solo non può mai superare 3, nemmeno se è un milione. Se sono due, e uguali, il massimo scende a 2: si coprono a vicenda. Si chiama <Term id="mascheramento">mascheramento</Term>.
+
+Il rimedio è un metro che i valori strani spostano poco. Al posto della media prendiamo la <Concept id="mediana">mediana</Concept>, il valore che sta in mezzo. Al posto della deviazione standard, la <Term id="distanza-tipica">distanza tipica</Term>. Si trova così: per ogni valore si conta quanto è lontano dalla mediana, poi si prende la mediana di queste distanze.
+
+<Formula
+  name="Distanze tipiche dalla mediana"
+  words="Prendi la distanza del valore dalla mediana. Dividi per la distanza tipica, cioè la mediana di tutte le distanze."
+  legend={[
+    { symbol: "r", sign: "r", text: "quanto è lontano il valore, in distanze tipiche" },
+    { symbol: "x", sign: "x", text: "il valore da giudicare" },
+    { symbol: "m", sign: "m", text: "la mediana" },
+    { symbol: "d", sign: "d", text: "la distanza tipica" },
+  ]}
+>
+  <math display="block"><mi data-symbol="r">r</mi><mo>=</mo><mfrac><mrow><mo>|</mo><mi data-symbol="x">x</mi><mo>−</mo><mi data-symbol="m">m</mi><mo>|</mo></mrow><mi data-symbol="d">d</mi></mfrac></math>
+</Formula>
+
+<CodePanel
+  demo="a-mano" title="I pagamenti comuni" source={model} region="payments"
+  params={[{ name: "usual", least: 9, most: 9, min: 1, max: 50, label: "Pagamenti comuni", hint: "usual vuole nove numeri fra 1 e 50, separati da virgole." }]}
+/>
+
+<CodePanel demo="a-mano" title="Il metro della mediana" source={model} region="ruler" symbols={{ middle: "m", typical: "d", value: "x" }} />
+
+Con il pagamento da 60 € la mediana è 11 e la distanza tipica è 2. Quindi 60 sta a 49 / 2 = 24,5 distanze tipiche. Gli altri nove arrivano al massimo a 1,5. Nella demo l’allarme suona sopra 5: è una soglia scelta da noi, vicina a una che si usa spesso.
+
+<Exercise id="broken" kind="goal" demo="a-mano" goal="broken">
+Anche questo metro ha un limite. Scegli la mediana, lascia 60 € o più, e trova quanti pagamenti strani servono perché l’allarme non suoni.
+
+  <p slot="explain">Cinque su dieci. Con quattro, 60 € sta ancora a 19,6 distanze tipiche. Con cinque la mediana finisce a metà strada fra i due gruppi, e tutti e dieci i valori ne distano quasi lo stesso. Se sono la metà, non sono più strani.</p>
+</Exercise>
+
+## Due misure insieme
+
+Ora ogni pagamento ha due colonne: l’ora e gli euro. In una giornata inventata ci sono quaranta colazioni, verso le 8:30, e trenta cene, verso le 20:30.
+
+Il metodo più semplice guarda una colonna alla volta. Proviamo a ingannarlo.
+
+<Demo id="due-misure" title="Un pagamento da spostare" manual>
+Cerchi: settanta pagamenti. Le righe tratteggiate sono le due medie. Sposta il quadratino sul disegno o con i cursori. Le distanze sono tutte in deviazioni standard.
+</Demo>
+
+<Exercise id="hidden" kind="goal" demo="due-misure" goal="hidden">
+Trova un posto a meno di 1,5 deviazioni dalla media in ogni colonna, ma lontano più di 1 dal pagamento più vicino.
+
+  <p slot="explain">Per esempio 52 € alle 8:12: a 0,9 deviazioni nell’ora, a 1,0 negli euro, e a 1,7 dal pagamento più vicino. Quell’ora è comune, quella cifra pure. È strano trovarle insieme: è il conto di una cena, pagato a colazione. Se invece hai scelto un’ora vuota, fra colazione e cena, è strana già l’ora, ma la distanza dalla media non lo vede.</p>
+</Exercise>
+
+Chiamiamo «strano» il pagamento di 52 € alle 8:12, e aggiungiamolo ai settanta. Neppure la distanza dal centro, presa uguale in tutte le direzioni, lo trova: lo mette al posto 35 su 71. Il centro è un’ora in cui non paga nessuno, fra la colazione e la cena.
+
+C’è però una distanza che sa come vanno insieme le colonne: qui, chi paga più tardi di solito spende di più. È quella delle campane inclinate della lezione <LessonTitle id="misture-gaussiane" />, e mette il pagamento strano al primo posto.
+
+## Tagliare a caso
+
+Ecco un’idea del 2008. Non misura distanze. Taglia.
+
+Prendi il riquadro con tutti i pagamenti. Scegli a caso una colonna, poi un punto a caso fra il valore più piccolo e il più grande. Taglia lì. Tieni la parte dove sta il pagamento che ti interessa, e ricomincia. Fermati quando è rimasto solo.
+
+<Demo id="tagli" title="Tagli finché resta solo">
+Quadratino: il pagamento da isolare. Grigio: il riquadro rimasto. Ogni albero ha i suoi tagli a caso.
+</Demo>
+
+<CodePanel demo="tagli" title="Un albero di tagli" source={model} region="cuts" />
+
+Chi sta lontano dagli altri ha molto vuoto intorno, e un taglio a caso cade facilmente nel vuoto. Così resta solo presto. Chi sta nella folla ha bisogno di molti tagli. Su cento alberi, il pagamento strano ne richiede in media 3,7 e quello comune 8,5.
+
+<Exercise id="unlucky" kind="goal" demo="tagli" goal="unlucky">
+Un albero solo può sbagliare. Con il pagamento strano, trova un albero che ha bisogno di almeno 8 tagli.
+
+  <p slot="explain">L’albero 1 ne usa 8 e l’albero 7 ne usa 9: quasi come per un pagamento comune. Per questo se ne fanno tanti e si prende la media, come nella <Concept id="foresta-casuale">foresta casuale</Concept>.</p>
+</Exercise>
+
+<Exercise id="first-cut" kind="number" answer={80} tolerance={0} unit="%">
+Facciamolo a mano, con una colonna e quattro pagamenti: 10, 11, 12 e 20 €. Il primo taglio cade a caso fra 10 e 20. In quanti casi su cento lascia subito solo il pagamento da 20?
+
+  <p slot="explain">Basta che cada fra 12 e 20: è un tratto lungo 8 su 10, quindi 80 volte su 100. L’11, invece, non può mai restare solo al primo taglio: ha vicini da tutte e due le parti.</p>
+</Exercise>
+
+Tanti alberi così fanno una <Term id="foresta-di-isolamento">foresta di isolamento</Term>. Resta da trasformare i tagli in un punteggio. Si confrontano con un numero di riferimento: quanti ne servono in media quando i valori stanno a distanze uguali, e nessuno è strano. Per 71 casi è 7,69.
+
+<Formula
+  name="Punteggio della foresta di isolamento"
+  words="Dividi i tagli medi per quelli attesi. Il punteggio è 2 elevato a quel numero, con il segno meno."
+  legend={[
+    { symbol: "s", sign: "s", text: "il punteggio, fra 0 e 1: più è alto, più il caso è strano" },
+    { symbol: "h", sign: "h", text: "quanti tagli servono, in media su tutti gli alberi" },
+    { symbol: "c", sign: "c", text: "quanti ne servono in media con lo stesso numero di casi, a distanze uguali" },
+  ]}
+>
+  <math display="block"><mi data-symbol="s">s</mi><mo>=</mo><msup><mn>2</mn><mrow><mo>−</mo><mi data-symbol="h">h</mi><mo>/</mo><mi data-symbol="c">c</mi></mrow></msup></math>
+</Formula>
+
+<CodePanel demo="tagli" title="Dai tagli al punteggio" source={model} region="score" symbols={{ meanCuts: "h", expected: "c" }} />
+
+Se i tagli sono quelli attesi, il punteggio è 0,5. Se sono pochi si avvicina a 1. Nella giornata al bar il pagamento strano prende 0,72, il più alto di tutti, e quello comune 0,46.
+
+Gli autori del metodo consigliano cento alberi. Ognuno vede solo 256 casi presi a caso, e si ferma dopo 8 tagli. Chi a quel punto è ancora in compagnia riceve i tagli che, in media, gli mancherebbero.
+
+## Quanto è vuoto intorno
+
+C’è una strada più diretta: misurare il vuoto. Per ogni caso si cerca il vicino numero k, per esempio il quinto, e si guarda quanto è lontano. Più è lontano, più il caso è strano. È la stessa idea di vicino del <Concept id="knn">KNN</Concept>, ma qui nessuno ha una risposta da copiare.
+
+Funziona bene se la folla è fitta uguale dappertutto. Se no, c’è un problema.
+
+<Demo id="densita" title="Una folla fitta e una larga" manual>
+Il quadratino A sta appena fuori dalla folla fitta. Cerchiati: i cinque casi più strani secondo il punteggio scelto.
+</Demo>
+
+A è lontano per essere accanto a quella folla. Ma nella folla larga distanze così sono normali. Quindi il punteggio a distanza indica i casi ai bordi della folla larga, e non A.
+
+Il <Term id="lof">LOF</Term>, del 2000, confronta ognuno con i suoi vicini. La sigla sta per <En>local outlier factor</En>. Prima misura lo spazio di un caso: la distanza media dai suoi k vicini. Poi si chiede se è più grande dello spazio che hanno i vicini.
+
+<Formula
+  name="Punteggio LOF"
+  words="Fai la media di 1 diviso lo spazio di ogni vicino. Moltiplica per lo spazio del caso."
+  legend={[
+    { symbol: "L", sign: "LOF", text: "vicino a 1: isolato quanto i suoi vicini. Molto sopra: più isolato di loro" },
+    { symbol: "k", sign: "k", text: "quanti vicini si guardano" },
+    { symbol: "a", sign: "a", text: "lo spazio del caso: la distanza media dai suoi k vicini" },
+    { symbol: "b", sign: "bᵢ", text: "lo spazio del vicino numero i, misurato allo stesso modo" },
+  ]}
+>
+  <math display="block"><mi data-symbol="L">LOF</mi><mo>=</mo><mi data-symbol="a">a</mi><mo>×</mo><mfrac><mn>1</mn><mi data-symbol="k">k</mi></mfrac><munder><mo>∑</mo><mi>i</mi></munder><mfrac><mn>1</mn><msub data-symbol="b"><mi>b</mi><mi>i</mi></msub></mfrac></math>
+</Formula>
+
+<CodePanel demo="densita" title="Lo spazio, a confronto con i vicini" source={model} region="local" symbols={{ room: "a", k: "k" }} />
+
+Nel codice c’è una cautela in più: la distanza da un vicino non conta mai meno di quella fra quel vicino e il suo vicino numero k. Così due casi quasi uguali non fanno esplodere il conto.
+
+<Exercise id="first" kind="goal" demo="densita" goal="first">
+Metti A al primo posto.
+
+  <p slot="explain">Con LOF e un numero di vicini fra 2 e 7. Con la distanza non succede mai, per nessun numero fino a 30. Ma guarda che cosa fa LOF con 30 vicini: A finisce al posto 60 su 61. La folla fitta ha solo trenta casi: con trenta vicini, per quasi tutti il trentesimo è A. La cautela del codice mette allora quella distanza lunga al posto di quelle corte, e il loro spazio diventa grande come quello di A.</p>
+</Exercise>
+
+<Exercise id="ratio" kind="number" answer={3} tolerance={0}>
+Un caso ha due vicini, tutti e due con spazio 2. Il suo spazio è 6. Quanto vale il LOF?
+
+  <p slot="explain">La media di 1/2 e 1/2 è 1/2, e 6 × 1/2 = 3. Ha intorno il triplo del vuoto che hanno i suoi vicini.</p>
+</Exercise>
+
+## Quanti allarmi
+
+Un punteggio mette i casi in fila, dal più strano. Non dice dove fermarsi. Quello lo decide chi deve controllare: se in un giorno si possono guardare venti pagamenti, la <Concept id="soglia">soglia</Concept> sta dopo il ventesimo.
+
+Torniamo ai duemila pagamenti del mese, con dieci frodi. La foresta li ha messi in fila senza sapere quali sono. Noi le conosciamo, perché le abbiamo inventate.
+
+<Demo id="soglia" title="Dove fermarsi" manual>
+Punti: i pagamenti. Quadratini: le dieci frodi, che il metodo non conosce. Cerchiati: gli allarmi.
+</Demo>
+
+<Exercise id="nine" kind="goal" demo="soglia" goal="nine">
+Trova almeno nove frodi con non più di tre falsi allarmi.
+
+  <p slot="explain">Con questa foresta bastano 12 allarmi: nove frodi e tre pagamenti onesti. La decima arriva solo all’allarme 201. Sono 35,10 € alle 18:42: accanto alle cene sembra un pagamento qualunque. Chi somiglia agli altri non si trova cercando chi è diverso.</p>
+</Exercise>
+
+Qui tornano le misure della lezione <LessonTitle id="tipi-di-errore" />. La <Concept id="precisione">precisione</Concept> dice quanti allarmi sono giusti, il <Concept id="richiamo">richiamo</Concept> quante frodi hai trovato. L’<Concept id="accuratezza">accuratezza</Concept>, invece, qui inganna. Non dare mai un allarme è giusto 1.990 volte su 2.000: il 99,5%. Con venti allarmi trovi nove frodi su dieci, e l’accuratezza scende al 99,4%.
+
+<Exercise id="bayes" kind="number" answer={8} tolerance={0.5} unit="%">
+Un altro negozio ha 10.000 pagamenti, e 10 sono frodi. Il suo sistema ne trova 9. Fra gli onesti sbaglia una volta su cento, quindi circa 100 allarmi falsi. Su cento allarmi, quanti sono frodi?
+
+  <p slot="explain">Gli allarmi sono circa 109 e le frodi 9: 9 / 109 fa l’8%. Il sistema sbaglia poco, ma gli onesti sono mille volte di più. È il <Concept id="teorema-di-bayes">teorema di Bayes</Concept>: quando si cerca qualcosa di raro, anche pochi errori fra i tanti onesti possono rendere falsi quasi tutti gli allarmi.</p>
+</Exercise>
+
+Per questo un’anomalia non è una colpa. I 52 € delle 8:12 potrebbero essere la colazione di un intero ufficio. Il metodo dice «guarda qui». Non dice «frode». Bloccare una carta è una decisione da prendere dopo, con altre informazioni e con qualcuno a cui si possa rispondere.
+
+## Undici tabelle pubbliche
+
+Per una gara abbiamo preso tabelle pubbliche, preparate da ricercatori proprio per questo confronto: foto da satellite, vini, molecole, cifre scritte a mano. Due sono costruite: i numeri delle onde li ha prodotti un programma, e ogni riga delle lettere mette insieme due lettere.
+
+In ognuna fanno da anomalia uno o più tipi di caso, rari in quella tabella. In cinque sono rari perché chi l’ha preparata ne ha tenuti pochi: fra le cifre, uno zero non ha niente di strano.
+
+La regola l’abbiamo scritta prima di guardare i risultati: tutte le tabelle della raccolta che vengono dall’archivio UCI, non parlano di persone, hanno meno di 50.000 casi e meno del 10% di anomalie. Sono undici. Una tabella di voci è rimasta fuori: lì l’anomalia sarebbe stata una persona.
+
+I metodi sono cinque. Il più semplice guarda una colonna alla volta: di ogni caso conta quella più lontana dalla media. Poi la distanza dal centro, la distanza dal quinto vicino, il LOF con venti vicini e la foresta. I numeri di vicini sono quelli che trovi già scritti nelle librerie: nessuno ha potuto sceglierli guardando le risposte. Le colonne sono le stesse per tutti, portate sulla <Concept id="scala-comune">scala comune</Concept>.
+
+<Demo id="gara" title="Cinque metodi, undici tabelle" manual>
+Le barre: quante anomalie trova ogni metodo fra i primi casi che indica. Barra piena: tutte. Il secondo cursore dice quanti casi si controllano.
+</Demo>
+
+<Exercise id="local" kind="goal" demo="gara" goal="local">
+Con il satellite il LOF è ultimo. Trova una tabella in cui è primo da solo.
+
+  <p slot="explain">Controllando tanti casi quante sono le anomalie, succede con le lettere, con gli alberi malati e con le cifre scansionate. Ma nelle ultime due va poco meglio del caso: 16 su 257 e 7 su 150, contro circa 14 e 4.</p>
+</Exercise>
+
+Controlliamo tanti casi quante sono le anomalie. Chi arriva primo cambia con la tabella:
+
+- con i blocchi di pagina, una colonna alla volta;
+- con le onde, la distanza dal vicino;
+- con le lettere, gli alberi malati e le cifre scansionate, il LOF;
+- con i vini, la distanza dal centro: 3 anomalie su 10;
+- con molecole, satellite, cifre con la penna e navetta, la foresta e il centro, quasi pari: rifare la foresta con altri tagli sposta il conto più di così;
+- con i vetri, pareggio.
+
+Il primo cambia anche con la misura. Se si guarda tutta la fila, e non solo i primi casi, con i vini vince il LOF e con le cifre scansionate la foresta.
+
+Anche il numero di vicini conta. Sulle molecole la distanza dal quinto vicino trova 23 anomalie su 97, quella dal centesimo le trova tutte. Ma per saperlo servono le risposte.
+
+Su queste tabelle, quindi, nessuno vince sempre, e i metodi più semplici reggono il confronto. Con frodi vere può andare in un altro modo. Lo studio che ha raccolto le tabelle ne ha usate 57, con 14 metodi che non vedono le risposte. Nessuno è risultato migliore degli altri in modo statisticamente chiaro.
+
+## Che cosa resta nascosto
+
+### Le anomalie in compagnia
+
+Finora erano sole. Ma chi scopre un trucco che funziona lo ripete.
+
+<Demo id="gruppo" title="Frodi tutte uguali" manual>
+Duecento pagamenti comuni e un gruppo di frodi quasi identiche. Cerchiati: i casi più strani, tanti quante sono le frodi.
+</Demo>
+
+Con cinque frodi la distanza dal quinto vicino le trova tutte. Con sei, nessuna. Ogni frode ha ormai cinque vicini nel gruppo, e il quinto è vicinissimo. Per questo metodo il numero di vicini decide quindi quanto può essere grande il gruppo che vedi.
+
+<Exercise id="twelve" kind="goal" demo="gruppo" goal="twelve">
+Le frodi sono dodici. Con la distanza, scegli i vicini in modo da trovarle tutte.
+
+  <p slot="explain">Bastano 12 vicini: nel gruppo ce ne sono solo 11, e il dodicesimo è fuori. Con 11 non ne trovi nessuna. Ma nella realtà quanto è grande il gruppo non lo sai: conviene provare più valori.</p>
+</Exercise>
+
+È successo anche nella gara. Il satellite ha 71 anomalie, tutte dello stesso tipo. Abbiamo rifatto il conto lasciandone solo cinque, prese a caso, per venti volte. Il LOF ne ha trovate in media il 65%. Con tutte e 71, il 7%. Per vederle tutte insieme gliene servono molti più di 71: con 300 vicini ne trova 58.
+
+### Le colonne che non c’entrano
+
+Al satellite, che ha 36 colonne, ne abbiamo aggiunte altre di puro caso. La foresta trovava in media 61,8 anomalie su 71. Con 360 colonne in più ne trova 25. A quel punto dieci colonne su undici non dicono niente, e lì finisce gran parte dei tagli. Con mille alberi invece di cento risale a 45,2. Il centro ne soffre meno: passa da 59 a 53,1. Prima del metodo, scegli bene le colonne.
+
+### Quello che oggi è normale
+
+Un metodo che ha visto solo il mese scorso considera strano quello che è nuovo. Il nostro bar comincia a servire il pranzo: duecento pagamenti onesti, verso le 13. Teniamo la foresta e la soglia del mese prima, quella dei venti allarmi. Ne abbiamo provate cento: in 77 almeno 190 pranzi su 200 fanno suonare l’allarme, ma in una nessuno. Se invece si rifà il modello con i pranzi dentro, nessun pranzo finisce più fra i primi venti.
+
+<Exercise
+  id="december" kind="choice"
+  options={[
+    { id: "fraud", text: "Le frodi sono aumentate: conviene bloccare i pagamenti", why: "Il metodo dice che i pagamenti sono diversi da prima, non che sono frodi. A dicembre tutti spendono in modo diverso." },
+    { id: "new", text: "È cambiato che cosa è normale: conviene guardare gli allarmi e rifare il modello con dati recenti", right: true },
+    { id: "broken", text: "Il metodo si è guastato", why: "Fa quello che ha sempre fatto: confronta con gennaio. È gennaio che non somiglia più a oggi." },
+  ]}
+>
+Un negozio di giocattoli ha preparato il modello con i pagamenti di gennaio. A dicembre gli allarmi sono dieci volte di più. Qual è la spiegazione da controllare per prima?
+
+  <p slot="explain">Prima si guarda che cosa è cambiato. Rifare il modello ha però un rischio: se nei dati recenti ci sono molte frodi, il nuovo modello le prenderà per normali.</p>
+</Exercise>
+
+## Costi e limiti
+
+<Sheet>
+
+| Voce | Foresta di isolamento, distanza dal vicino, LOF |
+| --- | --- |
+| Ipotesi | Le anomalie sono poche e diverse dal resto. Le colonne scelte mostrano la differenza |
+| Obiettivo | Un punteggio che mette i casi in fila, dal più strano. Nessuno dei tre corregge i suoi errori: non ci sono risposte da cui imparare |
+| Tempo | Foresta: <Concept id="notazione-o">O</Concept>(casi × alberi), perché ogni albero fa al massimo 8 tagli. Vicini, confrontando tutte le coppie: O(casi² × colonne) |
+| Memoria | Foresta: gli alberi, che non crescono con i casi. Vicini: tutti i casi, sempre |
+| Garanzie | Nessuna che il più strano sia quello che cerchi |
+| Iperparametri | Foresta: alberi e casi per albero. Vicini: quanti. Per tutti: quanti allarmi |
+
+Con i 49.097 casi della navetta, le coppie di casi sono più di un miliardo. La foresta fa al massimo 8 confronti per caso in ognuno dei cento alberi: meno di quaranta milioni.
+
+<Fragment slot="for">
+
+- Non servono esempi con la risposta.
+- Possono indicare un tipo di frode che nessuno ha mai visto.
+- La foresta resta veloce anche con tanti casi, e non ha bisogno della scala comune.
+
+</Fragment>
+<Fragment slot="against">
+
+- Dicono quanto un caso è strano, non perché, né se è un problema.
+- Senza qualche risposta vera non sai quanto funzionano.
+
+</Fragment>
+<Fragment slot="fails">
+
+- Anomalie in gruppo: si fanno compagnia e sembrano normali. Prova più numeri di vicini.
+- Molte colonne che non c’entrano: la foresta taglia a vuoto. Scegli poche colonne con un motivo.
+- Il normale cambia: arrivano allarmi per tutto ciò che è nuovo. Rifai il modello con dati recenti, e guarda che cosa ci metti.
+- L’anomalia somiglia agli altri: resta in fondo alla fila. Serve un’altra colonna, che la distingua.
+
+</Fragment>
+</Sheet>
+
+Se hai anche poche risposte vere, usale. Nello stesso studio, con l’1% delle anomalie già segnate, la maggior parte dei metodi che usano anche quelle fa meglio del migliore fra quelli che non vedono niente.
+
+## In pratica
+
+<InPractice checked="2026-12-28">
+
+<Library name="LOF: Identifying Density-Based Local Outliers" url="https://doi.org/10.1145/335191.335388" kind="founding" task="Lo spazio di un caso confrontato con quello dei vicini. Markus Breunig, Hans-Peter Kriegel, Raymond Ng e Jörg Sander, 2000.">
+
+Dà anche un consiglio sul numero di vicini: almeno 10, e meglio provarne diversi e tenere il punteggio più alto. Con folle piccole come la nostra ne servono meno.
+
+</Library>
+
+<Library name="Isolation Forest" url="https://doi.org/10.1109/ICDM.2008.17" kind="founding" task="Tagli a caso invece di distanze. Fei Tony Liu, Kai Ming Ting e Zhi-Hua Zhou, 2008." />
+
+<Library name="ADBench" url="https://arxiv.org/abs/2206.09426" kind="founding" task="Trenta metodi su 57 tabelle, con il codice e i dati. Songqiao Han e altri, 2022." />
+
+<Library name="scikit-learn" url="https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.IsolationForest.html" kind="today" status="active" version="1.10.0" task="Foresta di isolamento, LOF e vicini, in Python.">
+
+Attenzione al segno: nella foresta `score_samples` dà il nostro punteggio con il meno davanti, quindi il più strano è il più basso. Lo stesso vale per `negative_outlier_factor_` del LOF.
+
+</Library>
+
+<Library name="PyOD" url="https://github.com/yzhao062/pyod" kind="today" status="active" version="3.6.10" task="Una raccolta di metodi per le anomalie, in Python.">
+
+Da qui viene il quinto vicino della gara: è il valore già scritto nel suo metodo KNN.
+
+</Library>
+
+Un mese inventato come il nostro, con altri numeri a caso.
+
+```python
+import numpy as np
+from sklearn.ensemble import IsolationForest
+from sklearn.neighbors import LocalOutlierFactor, NearestNeighbors
+from sklearn.preprocessing import StandardScaler
+
+rng = np.random.default_rng(0)
+breakfast = rng.normal([8.5, 5], [1, 1.6], (1140, 2))  # hour, euros
+dinner = rng.normal([20.5, 50], [1, 12], (850, 2))
+frauds = rng.uniform([6, 2], [23, 120], (10, 2))
+X = StandardScaler().fit_transform(np.vstack([breakfast, dinner, frauds]))
+is_fraud = np.arange(2000) >= 1990  # no method sees this
+
+forest = IsolationForest(random_state=0).fit(X)
+lof = LocalOutlierFactor(n_neighbors=20).fit(X)
+fifth = NearestNeighbors(n_neighbors=5).fit(X).kneighbors()[0][:, -1]
+scores = {"forest": -forest.score_samples(X),
+          "LOF": -lof.negative_outlier_factor_, "distance": fifth}
+for name, score in scores.items():
+    alarms = np.argsort(-score)[:20]
+    print(name, is_fraud[alarms].sum(), "frauds in 20 alarms")
+print((forest.predict(X) == -1).sum(), "alarms at the library's own threshold")
+# forest 9 frauds in 20 alarms
+# LOF 9 frauds in 20 alarms
+# distance 9 frauds in 20 alarms
+# 507 alarms at the library's own threshold
+```
+
+Il codice non gira in questa pagina. L’abbiamo eseguito il 28 dicembre 2026 con scikit-learn 1.10.0, NumPy 2.5.5 e Python 3.13.
+
+Guarda l’ultima riga. Se lasci scegliere la soglia alla libreria, gli allarmi sono 507 su duemila pagamenti. La foresta li fa suonare quando il punteggio supera 0,5, e qui capita spesso. Meglio decidere tu quanti ne puoi controllare.
+
+Un uso vero: nel 2019 LinkedIn [ha raccontato](https://www.linkedin.com/blog/engineering/data-management/isolation-forest) di aver usato con successo una sua libreria di foreste di isolamento contro diversi tipi di abuso. Fra i motivi c’è la mancanza di risposte: per certi abusi segnare a mano gli esempi è difficile o impossibile.
+
+Le undici tabelle vengono dall’archivio UCI, con licenza CC BY 4.0, nella versione preparata da ADBench.
+
+</InPractice>
+
+## Da dove viene, dove porta
+
+Un caso isolato lo avevamo già incontrato. Per la lezione <LessonTitle id="dbscan" /> è chi resta fuori dalla folla. Qui la risposta non è dentro o fuori: è una fila, e tu decidi dove fermarti. Dalla <Concept id="foresta-casuale">foresta casuale</Concept> viene l’idea di fidarsi di tanti alberi e non di uno.
+
+### Come si evolve il metodo
+
+All’inizio c’è un metro per una colonna. Poi arrivano le distanze fra i casi, e nel 2000 il confronto con i vicini. Nel 2008 i tagli a caso tolgono le distanze.
+
+La domanda aperta non è quale metodo sia il migliore: abbiamo visto che cambia con i dati. È come capire quale va bene per i tuoi, quando le risposte non ci sono. Per ora la strada più sicura è controllare a mano i primi allarmi, segnare quali erano giusti, e usare quelle risposte.

@@ -132,6 +132,14 @@ intro:
         mappe-di-dati:
           it: "Disegna i casi su un foglio, con i simili vicini. I vicini sono affidabili, le distanze grandi e la grandezza delle isole no."
           en: "It draws the cases on a sheet, with similar ones near each other. The neighbours can be trusted, the large distances and the size of the islands cannot."
+    - title: { it: "Chi è diverso dagli altri?", en: "Which ones are unlike the rest?" }
+      text:
+        it: "La risposta è una fila, dal caso più strano al più comune. Nessuno ha detto quali cercare. Si chiama ricerca di anomalie."
+        en: "The answer is a queue, from the oddest case to the most ordinary. Nobody has said which ones to look for. It is called anomaly detection."
+      lessons:
+        anomalie:
+          it: "Tagli a caso, distanze dai vicini: chi resta solo in fretta è strano. Poi conta quanti allarmi puoi controllare."
+          en: "Random cuts, distances from the neighbours: whoever is soon alone is odd. Then it matters how many alarms you can check."
   later:
     it: "Arriveranno anche altri confronti sugli stessi dati."
     en: "More comparisons on the same data are on their way too."
@@ -175,3 +183,4 @@ lessons:
   - quattro-clustering
   - pca
   - mappe-di-dati
+  - anomalie

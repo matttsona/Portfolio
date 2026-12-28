@@ -1,0 +1,85 @@
+title:
+  it: "Trovare le anomalie: chi non somiglia agli altri"
+  en: "Finding anomalies: which ones are unlike the rest"
+short:
+  it: Trovare le anomalie
+  en: Finding anomalies
+summary:
+  it: "Migliaia di pagamenti, poche frodi, e nessuno ha detto quali. Come si trova un caso strano, quanti allarmi conviene dare, e che cosa resta nascosto."
+  en: "Thousands of payments, a few frauds, and nobody has said which. How to find an odd case, how many alarms to raise, and what stays hidden."
+status: published
+version: 1
+minutes: 40
+terms:
+  mascheramento:
+    name:
+      it: Mascheramento
+      en: Masking
+    definition:
+      it: "Quando i valori strani spostano la misura con cui li si giudica, e così sembrano meno strani."
+      en: "When the odd values shift the very measure they are judged by, and so look less odd."
+  distanza-tipica:
+    name:
+      it: Distanza tipica dalla mediana
+      en: Typical distance from the median
+    definition:
+      it: "Quanto ogni valore è lontano dalla mediana, e di queste distanze la mediana. In inglese è la MAD, median absolute deviation."
+      en: "How far each value is from the median, and the median of those distances. It is also called MAD, median absolute deviation."
+  foresta-di-isolamento:
+    name:
+      it: Foresta di isolamento
+      en: Isolation forest
+    definition:
+      it: "Tanti alberi di tagli a caso. Un caso è strano se bastano pochi tagli, in media, per lasciarlo solo."
+      en: "Many trees of random cuts. A case is odd if a few cuts, on average, are enough to leave it alone."
+  lof:
+    name:
+      it: LOF
+      en: LOF
+    definition:
+      it: "Un punteggio che confronta lo spazio intorno a un caso con quello intorno ai suoi vicini. Vicino a 1 è come loro, molto sopra è più isolato di loro."
+      en: "A score that compares the room around a case with the room around its neighbours. Near 1 it is like them, well above it is more isolated than they are."
+needs:
+  - knn
+  - foresta-casuale
+  - tipi-di-errore
+  - dbscan
+sources:
+  - title: "Isolation Forest (Liu, Ting, Zhou, ICDM 2008)"
+    url: https://doi.org/10.1109/ICDM.2008.17
+    kind: paper
+    checked: 2026-12-28
+  - title: "LOF: Identifying Density-Based Local Outliers (Breunig, Kriegel, Ng, Sander, SIGMOD 2000)"
+    url: https://doi.org/10.1145/335191.335388
+    kind: paper
+    checked: 2026-12-28
+  - title: "ADBench: Anomaly Detection Benchmark (Han, Hu, Huang, Jiang, Zhao, NeurIPS 2022)"
+    url: https://arxiv.org/abs/2206.09426
+    kind: paper
+    checked: 2026-12-28
+  - title: "Detection of Outliers, NIST/SEMATECH e-Handbook of Statistical Methods"
+    url: https://www.itl.nist.gov/div898/handbook/eda/section3/eda35h.htm
+    kind: docs
+    checked: 2026-12-28
+  - title: "IsolationForest, scikit-learn 1.10.0"
+    url: https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.IsolationForest.html
+    kind: docs
+    checked: 2026-12-28
+  - title: "LocalOutlierFactor, scikit-learn 1.10.0"
+    url: https://scikit-learn.org/stable/modules/generated/sklearn.neighbors.LocalOutlierFactor.html
+    kind: docs
+    checked: 2026-12-28
+  - title: "Detecting and preventing abuse on LinkedIn using isolation forests (Verbus, 2019)"
+    url: https://www.linkedin.com/blog/engineering/data-management/isolation-forest
+    kind: docs
+    checked: 2026-12-28
+  - title: "The eleven tables of the race, as ADBench prepares them, from the UCI archive, CC BY 4.0"
+    url: https://github.com/Minqi824/ADBench/tree/main/adbench/datasets/Classical
+    kind: dataset
+    checked: 2026-12-28
+checked: 2026-12-28
+made:
+  updated: 2026-12-28
+  model: Claude Opus 5.6
+  ran: 2026-12-28
+  with: [scikit-learn 1.10.0, NumPy 2.5.5, Python 3.13]
