@@ -1,0 +1,109 @@
+/* The lesson's own parts, inside the stage of its demos (view.ts). */
+.demo .stage canvas {
+  display: block;
+  width: 100%;
+  margin-block: 0.5rem;
+}
+.demo[data-demo] .stage[data-demo-stage] .over {
+  margin: 0.25rem 0 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+/* (A slider of the point not chosen: the kit's display would show it.) */
+.demo[data-demo] .stage[data-demo-stage] .demo-slider[hidden] {
+  display: none;
+}
+/* The nearest digits, from the first on, with their share under each. */
+.demo[data-demo] .stage[data-demo-stage] .nearest {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 4.5rem));
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.demo[data-demo] .stage[data-demo-stage] .nearest li {
+  margin: 0;
+  padding: 0;
+  text-align: center;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+.demo[data-demo] .stage[data-demo-stage] .nearest li::before {
+  content: none;
+}
+.demo[data-demo] .stage[data-demo-stage] .nearest svg {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--line);
+  fill: var(--foreground);
+}
+/* The pairs of the first point: a bar for the data, a bar for the map. */
+.demo[data-demo] .stage[data-demo-stage] .pairs {
+  display: table;
+  width: 100%;
+  max-width: 36rem;
+  margin: 0;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.demo[data-demo] .stage[data-demo-stage] .pairs :is(th, td) {
+  padding: 0.0625rem 0.375rem;
+  border: 0;
+  text-align: left;
+  font-weight: 400;
+  line-height: 1.375rem;
+}
+.demo[data-demo] .stage[data-demo-stage] .pairs thead th {
+  color: var(--muted);
+}
+.demo[data-demo] .stage[data-demo-stage] .pairs td {
+  position: relative;
+  width: 40%;
+  padding-right: 3.25rem;
+}
+.demo[data-demo] .stage[data-demo-stage] .pairs td i {
+  display: block;
+  height: 0.5rem;
+  background: var(--foreground);
+}
+.demo[data-demo] .stage[data-demo-stage] .pairs td span {
+  position: absolute;
+  inset: 0 0.375rem 0 auto;
+}
+@media (max-width: 767.98px) {
+  /* (These sentences take two lines, three on the narrowest phones: the kit would keep four.) */
+  .demo[data-demo]:not(.manual) .say[data-demo-say] {
+    min-height: calc(3 * 1lh);
+  }
+  .demo[data-demo] .stage[data-demo-stage] .demo-slider {
+    gap: 0 0.75rem;
+    margin-top: 0.25rem;
+  }
+  .demo[data-demo] .stage[data-demo-stage] .demo-slider > span {
+    flex: 0 0 auto;
+  }
+  .demo[data-demo] .stage[data-demo-stage] .demo-slider input {
+    flex: 1 1 0;
+  }
+  .demo[data-demo] .stage[data-demo-stage] .demo-choice div {
+    width: 100%;
+  }
+  .demo[data-demo] .stage[data-demo-stage] .demo-choice label {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding-inline: 0.375rem;
+  }
+  .demo[data-demo] .stage[data-demo-stage] .nearest {
+    grid-template-columns: repeat(4, minmax(0, 3.5rem));
+    justify-content: space-between;
+  }
+}
+@media (max-width: 374.98px) {
+  .demo[data-demo] .stage[data-demo-stage] .demo-choice div {
+    flex-wrap: wrap;
+  }
+  .demo[data-demo] .stage[data-demo-stage] .demo-choice label {
+    min-width: min-content;
+  }
+}

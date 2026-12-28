@@ -18,7 +18,7 @@ const made = new Map(
 /** The library behind each name a program imports; those that come with Python have none. */
 const LIBRARIES: Record<string, string> = {
   catboost: "CatBoost", chess: "python-chess", clingo: "clingo", clips: "clipspy", faiss: "Faiss", lightgbm: "LightGBM", networkx: "NetworkX", numpy: "NumPy",
-  ortools: "OR-Tools", pandas: "pandas", pysat: "PySAT", scipy: "SciPy", sklearn: "scikit-learn", torch: "PyTorch", xgboost: "XGBoost", z3: "Z3",
+  ortools: "OR-Tools", pandas: "pandas", pysat: "PySAT", scipy: "SciPy", sklearn: "scikit-learn", torch: "PyTorch", umap: "umap-learn", xgboost: "XGBoost", z3: "Z3",
 };
 const WITH_PYTHON = ["collections", "itertools", "math", "random", "time", "timeit", "zlib"];
 

@@ -1,0 +1,7 @@
+name:
+  it: t-SNE
+  en: t-SNE
+reminder:
+  it: "Un disegno di dati con molte colonne: ogni caso è un punto, e i casi simili si tirano finché stanno vicini. Tiene i vicini, non le distanze grandi né la larghezza dei gruppi."
+  en: "A drawing of data with many columns: each case is a point, and similar cases pull each other until they are near. It keeps the neighbours, not the large distances or the width of the groups."
+home: mappe-di-dati

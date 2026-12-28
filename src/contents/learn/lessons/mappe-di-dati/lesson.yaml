@@ -1,0 +1,82 @@
+title:
+  it: "Mappe di dati: t-SNE e UMAP, e come non farsi ingannare"
+  en: "Maps of data: t-SNE and UMAP, and how not to be fooled"
+short:
+  it: t-SNE e UMAP
+  en: t-SNE and UMAP
+summary:
+  it: Una tabella con molte colonne diventa un disegno, con i casi simili vicini. Come nasce la mappa, che cosa tiene e quali isole si inventa.
+  en: A table with many columns becomes a drawing, with similar cases near each other. How the map is made, what it keeps and which islands it makes up.
+status: published
+version: 1
+minutes: 40
+explains:
+  - t-sne
+  - umap
+terms:
+  affollamento:
+    name:
+      it: Affollamento
+      en: Crowding
+    definition:
+      it: "In molte colonne un punto può avere moltissimi altri a media distanza. Su un foglio per loro non c’è posto, e finiscono ammucchiati."
+      en: "In many columns a point can have a great many others at a middling distance. On a sheet there is no room for them, and they end up in a heap."
+needs:
+  - pca
+  - entropia-e-informazione
+  - discesa-del-gradiente
+sources:
+  - title: "Visualizing Data using t-SNE (van der Maaten, Hinton, 2008)"
+    url: https://www.jmlr.org/papers/v9/vandermaaten08a.html
+    kind: paper
+    checked: 2026-12-28
+  - title: "Accelerating t-SNE using Tree-Based Algorithms (van der Maaten, 2014): the abstract"
+    url: https://jmlr.org/papers/v15/vandermaaten14a.html
+    kind: paper
+    checked: 2026-12-28
+  - title: "UMAP: Uniform Manifold Approximation and Projection for Dimension Reduction (McInnes, Healy, Melville, 2018)"
+    url: https://arxiv.org/abs/1802.03426
+    kind: paper
+    checked: 2026-12-28
+  - title: "How to Use t-SNE Effectively (Wattenberg, Viégas, Johnson, 2016)"
+    url: https://distill.pub/2016/misread-tsne/
+    kind: paper
+    checked: 2026-12-28
+  - title: "Initialization is critical for preserving global data structure in both t-SNE and UMAP (Kobak, Linderman, 2021): the record alone"
+    url: https://doi.org/10.1038/s41587-020-00809-z
+    kind: paper
+    checked: 2026-12-28
+  - title: "UMAP does not preserve global structure any better than t-SNE when using the same initialization (Kobak, Linderman, 2019): the preprint, read whole"
+    url: https://doi.org/10.1101/2019.12.19.877522
+    kind: paper
+    checked: 2026-12-28
+  - title: "The specious art of single-cell genomics (Chari, Pachter, 2023): the abstract and parts"
+    url: https://doi.org/10.1371/journal.pcbi.1011288
+    kind: paper
+    checked: 2026-12-28
+  - title: "The art of seeing the elephant in the room: 2D embeddings of single-cell data do make sense (Lause, Berens, Kobak, 2024): the abstract and parts"
+    url: https://doi.org/10.1371/journal.pcbi.1012403
+    kind: paper
+    checked: 2026-12-28
+  - title: "openTSNE, the manual: the first page"
+    url: https://opentsne.readthedocs.io/en/stable/
+    kind: docs
+    checked: 2026-12-28
+  - title: "TSNE, scikit-learn 1.10.0"
+    url: https://scikit-learn.org/stable/modules/generated/sklearn.manifold.TSNE.html
+    kind: docs
+    checked: 2026-12-28
+  - title: "umap-learn 0.6.1, the manual"
+    url: https://umap-learn.readthedocs.io/en/latest/
+    kind: docs
+    checked: 2026-12-28
+  - title: "Optical Recognition of Handwritten Digits, CC BY 4.0 (Alpaydin, Kaynak, UCI)"
+    url: https://doi.org/10.24432/C50P49
+    kind: dataset
+    checked: 2026-12-28
+checked: 2026-12-28
+made:
+  updated: 2026-12-28
+  model: Claude Opus 5.6
+  ran: 2026-12-28
+  with: [scikit-learn 1.10.0, umap-learn 0.6.1, NumPy 2.5.5, Python 3.13]

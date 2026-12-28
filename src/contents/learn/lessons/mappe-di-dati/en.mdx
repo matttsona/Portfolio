@@ -1,0 +1,422 @@
+import model from "./model.ts?raw";
+import "./tables.css";
+
+A handwritten digit is a square of 8 × 8 dots: 64 numbers. Three hundred digits are three hundred points in a space of 64 columns, and nobody can look at it. Two widely used methods, t-SNE and UMAP, put them on a sheet, with similar digits near each other. Sharp islands appear in the drawing. But what can you read in a drawing like that? And what did the method make up instead?
+
+## Try it by hand
+
+Let us start with four points. Imagine a pyramid with four equal faces: every tip is at distance 1 from all the others. That is six distances, all the same. Now lay the four tips on a sheet, without changing the distances.
+
+<Demo id="a-mano" title="Four points on a sheet" manual>
+All six distances should be 1. Solid line: it is right, within 5%. Dashed: it is wrong. Drag the points, or choose one and use the sliders.
+</Demo>
+
+<Exercise id="five" kind="goal" demo="a-mano" goal="five">
+Get five distances out of six right.
+
+  <p slot="explain">Two equal triangles that share a side are enough: A and B stay where they are, C goes above and D below, at −0.86. The sixth distance, between C and D, becomes 1.72. Five are right, and one tells a falsehood.</p>
+</Exercise>
+
+<Exercise id="fair" kind="goal" demo="a-mano" goal="fair">
+Now do the opposite: no distance wrong by more than 20%.
+
+  <p slot="explain">A square with a side of 0.84 has sides that are too short and diagonals that are too long: 1.19. None is right, none is very wrong. All six right cannot be done.</p>
+</Exercise>
+
+On a sheet at most three points can all be at the same distance from each other. With 64 columns there can be 65. So every drawing of data with many columns gets some distances wrong, and whoever makes the method chooses which.
+
+<Concept id="pca">PCA</Concept> puts the large distances first. <Term id="t-sne">t-SNE</Term> makes the opposite choice: it wants neighbours to stay neighbours, and cares little about the large distances. Let us see how.
+
+<Deepen title="How little one can be wrong, with four points">
+
+Among four points on a sheet there are always three that make an angle of at least 90°. By Pythagoras’ theorem, across from that angle there is a distance at least √2 times as long as the shortest, that is 1.41 times.
+
+If all the distances are between 1 − e and 1 + e, then (1 + e) must be at least 1.41 × (1 − e). The smallest possible e is 0.17. The square gets there: sides 0.83 and diagonals 1.17. You cannot go below an error of 17%.
+
+</Deepen>
+
+## Who listens to whom
+
+t-SNE does not use the distances as they are. It turns them into listening. Every point has 100 parts of attention and shares them among the others: a lot to its neighbours, almost nothing to those far away.
+
+The sharing is done by a <Concept id="gaussiana">bell</Concept> centred on the point. The height of the bell says how much a point at that distance counts. Then you divide by the sum of the heights, and the shares make 100%.
+
+<Formula
+  name="Share of listening"
+  words="The height of the bell at the distance of j, divided by the sum of the heights of all the others."
+  legend={[
+    { symbol: "p", sign: "p(j|i)", text: "how much attention point i gives to point j" },
+    { symbol: "d", sign: "d(i, j)", text: "the distance between the two, over all the columns" },
+    { symbol: "w", sign: "wᵢ", text: "the width of the bell of i" },
+    { symbol: "s", sign: "∑ₖ", text: "the sum over all the points k other than i" },
+  ]}
+>
+  <math display="block" style="font-size: min(1em, 4.6vw)"><mrow data-symbol="p"><msub><mi>p</mi><mrow><mi>j</mi><mo>|</mo><mi>i</mi></mrow></msub></mrow><mo>=</mo><mfrac><msup><mi>e</mi><mrow><mo>−</mo><msup><mrow data-symbol="d"><mi>d</mi><mo>(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo>)</mo></mrow><mn>2</mn></msup><mo>/</mo><mn>2</mn><msup><msub data-symbol="w"><mi>w</mi><mi>i</mi></msub><mn>2</mn></msup></mrow></msup><mrow><munder data-symbol="s"><mo>∑</mo><mi>k</mi></munder><msup><mi>e</mi><mrow><mo>−</mo><mi>d</mi><msup><mrow><mo>(</mo><mi>i</mi><mo>,</mo><mi>k</mi><mo>)</mo></mrow><mn>2</mn></msup><mo>/</mo><mn>2</mn><msup><msub><mi>w</mi><mi>i</mi></msub><mn>2</mn></msup></mrow></msup></mrow></mfrac></math>
+</Formula>
+
+<Exercise id="share" kind="number" answer={53.3} tolerance={0.5} unit="%">
+A point has three others around it. The heights of the bell are 0.8, 0.6 and 0.1. What share of the listening does the first get?
+
+  <p slot="explain">The sum is 1.5. 0.8 / 1.5 = 53.3%. The other two get 40% and 6.7%.</p>
+</Exercise>
+
+How wide should the bell be? You do not choose the width. You choose how many neighbours to listen to, more or less, and each point finds its own width. That number is the <Concept id="perplessita">perplexity</Concept>: 2 raised to the <Concept id="entropia">entropy</Concept> of the shares. A point that shares its attention equally among 8 others has perplexity 8.
+
+<Demo id="ascolto" title="One digit listens to the others" manual>
+Above, the eight digits nearest to the chosen one, among the three hundred. Below, the listening that goes to the first sixty. Change the perplexity.
+</Demo>
+
+<Exercise id="shared" kind="goal" demo="ascolto" goal="shared">
+Widen the listening until the nearest gets less than 10%.
+
+  <p slot="explain">It depends on who listens. For the zero 25 is enough, the eight needs 57, the three 94: the three has one neighbour much more similar than the others. The perplexity is the same for all, the bell is not.</p>
+</Exercise>
+
+## Pulling and pushing
+
+Now the sheet. Let us take six points with three columns: the first three are similar to each other, and so are the other three.
+
+<CodePanel
+  demo="sei" title="Six points, three columns" source={model} region="points"
+  params={[
+    { name: "a", least: 6, most: 6, min: 0, max: 9, label: "First column", hint: "a needs six numbers between 0 and 9, separated by commas." },
+    { name: "b", least: 6, most: 6, min: 0, max: 9, label: "Second column", hint: "b needs six numbers between 0 and 9, separated by commas." },
+    { name: "c", least: 6, most: 6, min: 0, max: 9, label: "Third column", hint: "c needs six numbers between 0 and 9, separated by commas." },
+    { name: "perplexity", min: 1.5, max: 4, label: "Perplexity", hint: "perplexity needs a number between 1.5 and 4." },
+  ]}
+/>
+
+<CodePanel demo="sei" title="Sharing the listening" source={model} region="listen" symbols={{ width: "w", total: "s" }} />
+
+In the code the distances are already squared. Taking away the smallest does not change the shares.
+
+The listening is not the same both ways. For each pair the two shares are added and divided by the number of points. This is the weight of the pair in the data, and all the weights together make 100%. The pair 1–2 weighs 18.6%, the pair 1–5 only 0.2%.
+
+On the sheet we need a weight of the same kind. But there is no bell there. In its place is a curve that comes down more slowly: the nearness of two points at distance d is 1 / (1 + d²).
+
+<CodePanel demo="sei" title="How near they are on the map" source={model} region="nearness" />
+
+<Formula
+  name="Weight of a pair on the map"
+  words="The nearness of the two points, divided by the sum of the nearness of all the pairs."
+  legend={[
+    { symbol: "q", sign: "q(i, j)", text: "how much the pair weighs on the map" },
+    { symbol: "m", sign: "m(i, j)", text: "the distance between the two points on the map" },
+    { symbol: "z", sign: "Z", text: "the sum of the nearness of all the pairs" },
+  ]}
+>
+  <math display="block"><msub data-symbol="q"><mi>q</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>+</mo><msup><msub data-symbol="m"><mi>m</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mn>2</mn></msup></mrow></mfrac><mo>/</mo><mi data-symbol="z">Z</mi></math>
+</Formula>
+
+Now the two weights are compared, pair by pair. If the pair weighs more in the data than on the map, the two points pull each other. If it weighs less, they push. Every point takes a small step in the direction that comes out, and it starts again. It is a <Concept id="discesa-del-gradiente">gradient descent</Concept>, and what goes down is the <Concept id="divergenza-kl">divergence</Concept> between the weights in the data and those on the map. Keeping two similar points far apart costs a lot, keeping two different ones close costs little. This is why neighbours count most of all.
+
+<CodePanel demo="sei" title="Pulling and pushing" source={model} region="pulls" symbols={{ total: "z" }} />
+
+<Demo id="sei" title="Six points look for their place">
+The short line beside a point says where the sum of the pushes and pulls takes it, and reaches three times as far as the real step. Below, the weights of the pairs of point 1: in the data and on the map.
+</Demo>
+
+<Exercise
+  id="pair" kind="choice"
+  options={[
+    { id: "pull", text: "They pull each other, because they are far apart in the data", why: "The direction depends on comparing the two weights. Here the map gives it too much." },
+    { id: "push", text: "They push each other", right: true },
+    { id: "still", text: "Nothing: 0.2% is too little to count", why: "What counts is the difference between the two weights, and here it is almost ten points." },
+  ]}
+>
+At round 0 the pair 1–5 weighs 0.2% in the data and 10.1% on the map. What do the two points do?
+
+  <p slot="explain">On the map they are much nearer than they should be, so they move apart. At round 40 the pair weighs 1.3%. The divergence goes from 1.33 to 0.05 <Concept id="bit">bits</Concept>. More rounds bring it lower, but it does not reach zero, mostly because the curve on the sheet is not the bell used for the data.</p>
+</Exercise>
+
+<Deepen title="The force, in numbers">
+
+The push between two points is 2 × (weight in the data − weight on the map) × nearness × distance. It is the slope of the divergence, measured with the <Concept id="logaritmo-naturale">natural logarithm</Concept>. In the t-SNE paper there is a 4 in front, and each pair is counted twice, once each way, with half the weight: the force is the same.
+
+</Deepen>
+
+## Three hundred digits
+
+Let us do it again with three hundred real digits, thirty of each kind. The program does not know which digit is which: the numbers in the drawing are put there by us, afterwards. It starts from the PCA shadows, shrunk. In the first 250 rounds the weights in the data are multiplied by 12: neighbours gather early, and the groups have room to move.
+
+<Demo id="cifre" title="Three hundred digits settle down">
+Each sign is a handwritten digit. The sentence below says how many of the 10 nearest over the 64 columns are still among the 10 nearest on the map, on average.
+</Demo>
+
+After 500 rounds we count two things: the neighbours kept, and for how many digits the nearest on the map is of another kind.
+
+| Map | Neighbours kept, out of 10 | Next to another digit |
+| --- | --- | --- |
+| PCA, 2 directions | 3.8 | 119 |
+| t-SNE, perplexity 5 | 7.0 | 1 |
+| t-SNE, perplexity 30 | 7.8 | 3 |
+| t-SNE, perplexity 100 | 7.4 | 9 |
+| Perplexity 30, with the bell | 6.6 | 21 |
+
+The last digit of these numbers can change from one browser to another. Over the 64 columns, those next to another digit are 2. As a drawing of the neighbours, t-SNE beats PCA by a lot. And it is not luck: with 50 random starts and perplexity 30, between 7.7 and 7.8 are always kept.
+
+<Exercise
+  id="bits" kind="choice"
+  options={[
+    { id: "hundred", text: "The one with 100: it has the lowest divergence", why: "Another perplexity changes the weights in the data, that is, the target. It is like comparing the times of two races of different lengths." },
+    { id: "five", text: "The one with 5: it has the highest divergence", why: "Higher does not mean richer: it is only a distance from a different target." },
+    { id: "neither", text: "These two numbers cannot tell", right: true },
+  ]}
+>
+At the end the divergence is 0.64 bits with perplexity 5 and 0.34 with 100. Which map is better?
+
+  <p slot="explain">The divergence is for comparing maps with the same perplexity, for example two different starts. Between different perplexities you have to count something else, such as the neighbours kept.</p>
+</Exercise>
+
+The last row of the table puts the bell back on the sheet too. (With shorter steps, or the points run away.) Here it goes worse, and the reason is <Term id="affollamento">crowding</Term>. In 64 columns a point can have a great many others at a middling distance. On a sheet there is little room at a middling distance, and they end up in a heap. The proof: if the map has 5 dimensions instead of 2, the bell no longer loses.
+
+The curve that comes down slowly gives them air. On the sheet the nearness of the bell is e^(−d²). A pair that must have a nearness of 0.01 then sits at distance 2.1. With the other curve it can sit at 9.9. Close neighbours instead change little. The curve is said to have a long tail. It is Student’s t (with one degree of freedom), a well-known curve: the “t” in the name.
+
+<Exercise id="tail" kind="number" answer={3} tolerance={0}>
+With the long tail, at what distance is the nearness 1 / (1 + d²) equal to 0.1?
+
+  <p slot="explain">1 + d² must make 10, so d = 3. With the bell, 0.1 is reached already at distance 1.5. At distance 3 the nearness is 0.0001.</p>
+</Exercise>
+
+## UMAP, a cousin
+
+<Term id="umap">UMAP</Term> dates from 2018 and follows the same scheme: every point listens to its neighbours, then on the sheet the pairs pull and push. The main differences are four.
+
+- How many to listen to: you choose a number of neighbours, 15 if you say nothing else. The other points get zero, and the nearest always gets 1.
+- How to join the two ways: if the two weights are a and b, the weight is a + b − a × b. It is enough that one of the two listens.
+- Who pushes: not all the pairs. For each pair that pulls, 5 points to push are drawn at random. This way there is much less to compute.
+- How tightly to pack: a second number, the minimum distance, says how close together the points of an island can be.
+
+<Exercise id="union" kind="number" answer={0.8} tolerance={0}>
+Point A listens to B with weight 0.6. B listens to A with weight 0.5. How much does the pair weigh for UMAP?
+
+  <p slot="explain">0.6 + 0.5 − 0.6 × 0.5 = 0.8. If B did not listen to A, it would stay at 0.6.</p>
+</Exercise>
+
+Behind it there is a mathematical theory. We skip it here: for the authors themselves, it is not essential for using the method. On the three hundred digits UMAP keeps about 7 neighbours out of 10, a little fewer than t-SNE.
+
+## What the map does not say
+
+Now the traps. Three invented groups, with 50 points each and 50 columns. You decide how wide and how far apart they really are, then you look at the map.
+
+<Demo id="gruppi" title="Wide and far, or not">
+Above, the groups as they are; below, the t-SNE map with perplexity 15. The sliders say how wide the rings are compared with the discs, and how far the crosses are compared with the rings.
+</Demo>
+
+The rings can be three times as wide as the discs, and on the map they are equally wide. The crosses can be ten times as far away, and this map does not say so. We repeated the draw 100 times: in 8 cases out of 10 the ratio between the distances on the map stays between 0.94 and 1.06.
+
+Sometimes, though, the distance does show. With perplexity 100, twice the points of a group, the ratio rises to about 6. The trouble is that the drawing does not tell you which case you are in.
+
+<Exercise
+  id="size" kind="choice"
+  options={[
+    { id: "scale", text: "t-SNE first puts the columns on a common scale", why: "It does not: the columns go in as they are. And a common scale would not make two groups equal." },
+    { id: "bell", text: "Each point widens its bell until it listens to the same number of neighbours", right: true },
+    { id: "room", text: "There is not enough room on the sheet for a wide group", why: "The sheet has no edges: the islands could be as large as they need." },
+  ]}
+>
+Why does a group three times as wide become as wide as the others on the map?
+
+  <p slot="explain">In a scattered group the bells are wide, in a tight one they are narrow. In the end the shares look alike, and the map sees only the shares. The same goes for the distances between groups: at 40 or at 400 the share is almost zero anyway.</p>
+</Exercise>
+
+Second trap: groups that are not there. Let us take three hundred points of a single cloud, with no group inside.
+
+<Demo id="rumore" title="Islands out of nothing">
+The ringed point and its five true neighbours, the squares. Change the perplexity, then the start.
+</Demo>
+
+With perplexity 2 the cloud breaks into clumps. With 5 it hardly does, with 30 it does not.
+
+How many clumps? We count them with <Concept id="hdbscan">HDBSCAN</Concept>, which looks for dense areas, here of at least 5 points. With perplexity 2 it finds 25: it is the <Concept id="mediana">median</Concept> of 100 clouds. Over the 50 columns, more than 8 times out of 10, it finds none.
+
+But the one who counts can be wrong too. We scattered 300 points at random in a circle, with no map at all: HDBSCAN finds 15 groups. That is as many as on the map with perplexity 5: that number, on its own, proves nothing.
+
+There is one sign. Of the 5 true neighbours of a point, on average 1.4 are left on the map. For the three hundred digits it is 3.6.
+
+<Exercise
+  id="again" kind="choice"
+  options={[
+    { id: "true", text: "Yes: if they were made up, they would change completely", why: "Noise has neighbours too: each point has some that are nearer and some that are less near, and the method finds them again." },
+    { id: "half", text: "Yes, but only the largest groups", why: "Here there are no true groups at all, large or small." },
+    { id: "no", text: "No: they come back even if the groups are not there", right: true },
+  ]}
+>
+Make the map of the cloud again with perplexity 2 and another start. Of the 5 neighbours of a point on the first map, on average 3.5 are neighbours on the second too. So are the groups real?
+
+  <p slot="explain">Making the map again is useful: what changes with the start should not be told as a finding. With perplexity 30, only 1.6 out of 5 come back in the cloud, with the digits 4.8. But with perplexity 2 the made-up clumps come back too: what stays is not proved yet.</p>
+</Exercise>
+
+## Where you start from
+
+It had been said that UMAP keeps the overall shape of the data better than t-SNE. In 2021 Dmitry Kobak and George Linderman looked at where the two programs start from. UMAP started from a map already in order, t-SNE from random points. With an orderly start for both, on their data they did about equally well. With a random start, equally badly.
+
+Let us try with a thousand points on a circle, inside 50 columns. The mark is the <Concept id="correlazione">correlation</Concept> between the true distances and those on the map, over all the pairs: 1 is perfect agreement.
+
+<Demo id="partenze" title="The same circle, eight maps" manual>
+The line follows the circle. Filled: first half. Empty: second half. Change the method and the start.
+</Demo>
+
+<Exercise id="round" kind="goal" demo="partenze" goal="round">
+Find the map where the agreement is above 0.95.
+
+  <p slot="explain">It is UMAP started from the PCA: 0.99. The same UMAP, started at random, drops to between 0.51 and 0.73. t-SNE from the PCA gets 0.87, at random between 0.60 and 0.71. The start makes the largest difference.</p>
+</Exercise>
+
+Three random starts are few. We made 20, on the circle and on the 1,797 digits of the whole archive. Here is the <Concept id="mediana">median</Concept> agreement:
+
+| Method, start | Circle | Digits |
+| --- | --- | --- |
+| t-SNE, PCA | 0.86 | 0.55 |
+| t-SNE, random | 0.66 | 0.49 |
+| UMAP, PCA | 0.99 | 0.50 |
+| UMAP, random | 0.64 | 0.39 |
+
+Starting from the PCA both go up. With the same start it is not always the same method that wins.
+
+For the circle we chose perplexity 10 ourselves, where the start shows well. With 30 it matters much less to t-SNE.
+
+## Using it without being fooled
+
+A map is for coming up with questions. The answers are looked for in the columns.
+
+1. Make several maps, with several perplexities and several starts. Next to the drawing write which ones you used.
+2. Turn what you see into a sentence that could be false.
+3. Check it on the original columns, on new cases if you can.
+
+An example, measuring between the centres of the groups. On the map of the digits with perplexity 30, the nearest to the fives is the nines, in 50 random starts out of 50. Over the 64 columns it is the eights. The map points to the right group for 7 or 8 kinds of digit out of ten, and with all 1,797 digits only for about 4. The drawing does not tell you which.
+
+What about looking for the groups on the map instead of in the columns? It is done, with caution: the UMAP documentation explains how. We counted how much it changes on the 1,797 digits, with the <Concept id="indice-di-rand-corretto">adjusted Rand index</Concept>: 1 if the groups found are the ten digits, about 0 if they are random.
+
+With <Concept id="k-means">k-means</Concept> and 10 groups the mark is 0.67 on the 64 columns, 0.88 on the t-SNE map and 0.84 on the UMAP one. Here the map helps: it tightens the neighbours, and the ten digits really are groups. It helps HDBSCAN too, but by how much depends a lot on its settings.
+
+But a map can also break a group, or make one up: with perplexity 2 the cloud without groups filled with clumps. If you look for groups there, say so, and check them on the columns.
+
+## Exercises
+
+<Exercise
+  id="types" kind="choice"
+  options={[
+    { id: "redo", text: "Making the map again: if the islands come back, the types exist", why: "It is a good check, but not enough: in the cloud without groups, with perplexity 2, more than half of the neighbours came back." },
+    { id: "columns", text: "Describing the islands with the columns, and checking on new customers", right: true },
+    { id: "big", text: "Looking at which islands are larger: they are the most varied types", why: "The size of an island does not say how varied the group is." },
+  ]}
+>
+A colleague shows you a map with five islands and says: “We have five types of customer.” Which is the strongest check?
+
+  <p slot="explain">You need new customers because the islands came from looking at the same columns: if you look for it, some difference between them turns up even in noise. If the description is true, it also holds for those who were not on the map.</p>
+</Exercise>
+
+## Costs and limits
+
+<Sheet>
+
+| Item | t-SNE and UMAP |
+| --- | --- |
+| Assumptions | The small distances between the cases make sense: the columns can be compared, and “near” means similar |
+| Objective | t-SNE: weights of the pairs on the map equal to those in the data, with the divergence as the measure. UMAP: the same, pair by pair, with a related measure |
+| Time | t-SNE in full: <Concept id="notazione-o">O</Concept>(cases²) at each round. With three hundred digits that is 44,850 pairs. The approximate version: O(cases × log cases). UMAP: for finding the neighbours, about cases to the power of 1.14, as measured by the authors of that approximate search; then O(cases × neighbours) at each round |
+| Memory | t-SNE in full: O(cases²). The approximate versions keep only the neighbours: O(cases × neighbours) |
+| Guarantees | None. The descent stops at a <Concept id="minimo-locale">local minimum</Concept>, and another start gives another map |
+| Hyperparameters | t-SNE: perplexity, start, step and rounds. UMAP: neighbours, minimum distance, start and rounds |
+
+<Fragment slot="for">
+
+- It shows the neighbours much better than a line or a plane: on the three hundred digits 7.8 out of 10, against 3.8.
+- It asks for no answers on the examples, and does not ask how many groups there are.
+- It gives you questions to go and check. A digit in the middle of an island of others may be badly written, or have the wrong label.
+
+</Fragment>
+<Fragment slot="against">
+
+- The axes mean nothing. The width of an island depends mostly on how many points it holds, not on how scattered they are.
+- It does not say how wrong it is, as PCA does with the <Concept id="varianza">variance</Concept>: that has to be counted separately.
+- t-SNE as in scikit-learn cannot put new cases on a map already made. UMAP can, and so can another t-SNE library, openTSNE.
+
+</Fragment>
+<Fragment slot="fails">
+
+- Few neighbours listened to: even noise breaks into clumps. Try several perplexities.
+- A random start on a continuous shape: it breaks it or folds it. Start from the PCA.
+- Columns in different units: the one with the largest numbers rules. Use a <Concept id="scala-comune">common scale</Concept> first.
+
+</Fragment>
+</Sheet>
+
+## In practice
+
+<InPractice checked="2026-12-28">
+
+<Library name="Visualizing Data using t-SNE" url="https://www.jmlr.org/papers/v9/vandermaaten08a.html" kind="founding" task="The t-SNE paper. Laurens van der Maaten and Geoffrey Hinton, 2008.">
+
+It starts from SNE, by Hinton and Sam Roweis, of 2002, which used the bell on the map. It suggests perplexities between 5 and 50.
+
+</Library>
+
+<Library name="UMAP" url="https://arxiv.org/abs/1802.03426" kind="founding" task="The UMAP paper. Leland McInnes, John Healy and James Melville, 2018." />
+
+<Library name="scikit-learn" url="https://scikit-learn.org/stable/modules/generated/sklearn.manifold.TSNE.html" kind="today" status="active" version="1.10.0" task="t-SNE, in Python.">
+
+It starts from the PCA, with perplexity 30 and 1,000 rounds. It uses the approximate version: `method="exact"` gives the full one.
+
+</Library>
+
+<Library name="umap-learn" url="https://umap-learn.readthedocs.io/en/latest/" kind="today" status="active" version="0.6.1" task="UMAP, in Python, by the authors of the method.">
+
+Version 0.6 has two ways of making the map. `compatibility_layout=True` is the earlier one, still used if you say nothing; the library warns that this will change in future. Write it down, so the map does not change by itself.
+
+</Library>
+
+All 1,797 digits, with the same count of the neighbours:
+
+```python
+import numpy as np
+import umap
+from sklearn.datasets import load_digits
+from sklearn.manifold import TSNE
+from sklearn.neighbors import NearestNeighbors
+
+X, y = load_digits(return_X_y=True)
+
+def nearest(points):
+    """For each point, the 10 nearest to it."""
+    return NearestNeighbors(n_neighbors=10).fit(points).kneighbors(return_distance=False)
+
+def report(name, points):
+    above, below = nearest(X), nearest(points)
+    kept = np.mean([len(set(a) & set(b)) for a, b in zip(above, below)])
+    wrong = (y[below[:, 0]] != y).sum()
+    print(f"{name}: {kept:.1f} of 10 kept, {wrong} next to another digit")
+
+report("64 columns", X)
+report("t-SNE", TSNE(perplexity=30, init="pca", random_state=0).fit_transform(X))
+seen, new = X[:1500], X[1500:]
+model = umap.UMAP(n_neighbors=15, min_dist=0.1, random_state=0,
+                  compatibility_layout=True, n_jobs=1)
+report("UMAP", model.fit_transform(X))
+model.fit(seen)
+places = model.transform(new)
+print(places.shape, hasattr(TSNE(), "transform"))
+# 64 columns: 10.0 of 10 kept, 21 next to another digit
+# t-SNE: 5.9 of 10 kept, 22 next to another digit
+# UMAP: 4.9 of 10 kept, 36 next to another digit
+# (297, 2) False
+```
+
+The code does not run on this page. We ran it on 28 December 2026 with scikit-learn 1.10.0, umap-learn 0.6.1, NumPy 2.5.5 and Python 3.13. With 1,797 digits fewer neighbours are kept than with three hundred. The last line says that UMAP put 297 new digits on a map already made, and that scikit-learn’s t-SNE cannot.
+
+These maps are used a lot in biology: each point is a cell, and the columns are thousands of genes. There the debate is open. [A 2023 paper](https://doi.org/10.1371/journal.pcbi.1011288) measured how much the distances are deformed, and concludes that for exploring those data they are counter-productive. [A 2024 reply](https://doi.org/10.1371/journal.pcbi.1012403) argues that neighbours and cell types are kept, and that the maps help to form hypotheses. On one point they agree: they should not be used for measuring.
+
+The digits come from the UCI archive, under the CC BY 4.0 licence. We invented the groups, the clouds and the circle ourselves, with a fixed <Concept id="seme">seed</Concept>.
+
+</InPractice>
+
+## Where it comes from, where it leads
+
+PCA says how much it loses, and it loses the neighbours. t-SNE and UMAP keep the neighbours, and lose the large distances. It is worth looking at both. For finding the groups there are the methods of the lesson <LessonTitle id="quattro-clustering" />, which work on the columns.
+
+### How the method evolves
+
+In 2002 SNE chooses the neighbours over the distances. In 2008 t-SNE changes the curve on the sheet, against crowding. In 2014 an approximate version reaches millions of points. In 2016 [an interactive article](https://distill.pub/2016/misread-tsne/) by Martin Wattenberg, Fernanda Viégas and Ian Johnson gathers the ways of being fooled: this lesson’s trials on islands, distances and noise come from there. In 2018 there is UMAP.
+
+The same idea, putting near what is alike, comes back in neural networks. But there the numbers that describe a word or an image are not counted: they are learned.
