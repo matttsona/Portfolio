@@ -72,6 +72,10 @@
   inset: 0 0.375rem 0 auto;
 }
 @media (max-width: 767.98px) {
+  /* (These sentences take two lines, three on the narrowest phones: the kit would keep four.) */
+  .demo[data-demo]:not(.manual) .say[data-demo-say] {
+    min-height: calc(3 * 1lh);
+  }
   .demo[data-demo] .stage[data-demo-stage] .demo-slider {
     gap: 0 0.75rem;
     margin-top: 0.25rem;
