@@ -458,3 +458,14 @@ for (const theme of ["dark", "light"]) for (const english of [false, true]) test
   await page.waitForTimeout(400);
   await check("its words");
 });
+
+test("on a touch screen the scrollbar leaves the button that clears the search free", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "a mouse has no wide hit area");
+  await open(page, false);
+  const reach = () => page.evaluate(() => getComputedStyle(document.querySelector(".scroll-rail__thumb")!, "::before").width);
+  expect(await reach()).toBe("44px");
+  await page.locator("[data-search]").fill("knn");
+  await expect.poll(reach).toBe("16px");
+  await page.locator("[data-clear]").click();
+  await expect.poll(reach).toBe("44px");
+});
