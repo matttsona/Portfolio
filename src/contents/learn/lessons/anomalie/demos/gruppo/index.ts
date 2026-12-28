@@ -24,7 +24,7 @@ export default defineDemo({
         plot.axes();
         plot.points(dots.slice(0, WEEK.length), { size: 3, packed: true });
         plot.points(dots.slice(WEEK.length), { shape: "square", size: 6, packed: true });
-        gangOrder(method, size, k).slice(0, size).forEach((i) => plot.highlight(dots[i], 8));
+        gangOrder(method, size, k).slice(0, size).forEach((i) => plot.highlight(dots[i], 7));
       },
     });
     const choice = createChoice(context, "method", { label: t("method"), options: ["kth", "local", "forest"].map((value) => ({ value, text: t(value as "kth") })) });

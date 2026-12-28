@@ -20,8 +20,10 @@ export default defineDemo({
       paint(plot) {
         plot.axes();
         plot.points(dots.slice(0, PAYMENTS - FRAUDS), { size: 2, packed: true, quiet: true });
-        ODDEST.slice(0, store.get().alarms).forEach((i) => plot.points([dots[i]], { shape: "ring", size: 8 }));
+        const alarms = ODDEST.slice(0, store.get().alarms);
+        alarms.filter((i) => !fraud(i)).forEach((i) => plot.points([dots[i]], { shape: "ring", size: 8 }));
         plot.points(dots.filter((_, i) => fraud(i)), { shape: "square", size: 6 });
+        alarms.filter(fraud).forEach((i) => plot.highlight(dots[i], 8));
       },
     });
     const slider = createSlider(context, "alarms", { label: t("alarms"), min: 0, max: ODDEST.length, show: (value) => number(value) });

@@ -37,7 +37,7 @@ export default defineDemo({
       x: { min: 0, max: MOST, step: 20, label: t("euros") }, y: { min: 0, max: ROWS, step: 0 }, padding: { top: 10, right: 12, bottom: 42, left: 12 }, height: () => 170,
       paint(plot) {
         const state = store.get(), { values, middle, wide } = judge(state), reach = wide * RULES[state.ruler as keyof typeof RULES];
-        plot.region({ x0: Math.max(0, middle - reach), x1: Math.min(MOST, middle + reach) }, { level: 0.2 });
+        plot.region({ x0: Math.max(0, middle - reach), x1: Math.min(MOST, middle + reach) }, { level: 0.1 });
         plot.axes();
         plot.line([{ x: middle, y: 0 }, { x: middle, y: ROWS }], { dashed: true });
         const rows = pile(values, 2.6), points = values.map((x, i) => ({ x, y: rows[i] + 0.6 }));

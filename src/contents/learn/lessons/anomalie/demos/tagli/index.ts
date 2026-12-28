@@ -27,7 +27,7 @@ export default defineDemo({
       labels: { x: t("x"), y: t("y") }, most: MOST, height: () => tall(context, 300, 200, 340),
       paint(plot) {
         const { sides, lines } = stepper.current, [x, y] = sides.map((side, j) => side.map((edge, i) => (Number.isFinite(edge) ? edge : EDGES[j][i])));
-        plot.region({ x0: x[0], x1: x[1], y0: y[0], y1: y[1] }, { level: 0.2 });
+        plot.region({ x0: x[0], x1: x[1], y0: y[0], y1: y[1] }, { level: 0.1 });
         plot.axes();
         for (const { column, cut, across } of lines) {
           const [from, to] = across.map((edge, i) => (Number.isFinite(edge) ? edge : EDGES[1 - column][i]));
