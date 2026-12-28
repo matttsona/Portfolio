@@ -11,8 +11,8 @@ const BELL = "bell";
 export default defineDemo({
   initial: { way: "30" as string },
   text: {
-    it: { way: "Perplessità", bell: "30, con campana", say: "Giro {round}. Dei 10 più vicini di una cifra, in media {kept} sono fra i 10 più vicini anche sulla mappa. Divergenza {bits} bit." },
-    en: { way: "Perplexity", bell: "30, with bell", say: "Round {round}. Of the 10 nearest to a digit, on average {kept} are among the 10 nearest on the map too. Divergence {bits} bits." },
+    it: { way: "Perplessità", bell: "30, con campana", say: "Giro {round}. Vicine che restano: {kept} su 10. Divergenza {bits} bit." },
+    en: { way: "Perplexity", bell: "30, with bell", say: "Round {round}. Neighbours kept: {kept} out of 10. Divergence {bits} bits." },
   },
   steps: { run: ({ way }) => (way === BELL ? digitMap(30, "bell") : digitMap(Number(way), "long")), interval: 120 },
   mount(root, context) {

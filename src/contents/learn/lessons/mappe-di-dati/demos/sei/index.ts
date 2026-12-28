@@ -14,19 +14,23 @@ export default defineDemo({
   initial: { a, b, c, perplexity } as State,
   accepts: ({ a, b, c }) => [a, b, c].every(({ length }) => length === 6),
   text: {
-    it: { pair: "coppia", data: "nei dati", map: "sulla mappa", say: "Giro {step}. Coppia 1–2: {p}% nei dati, {q}% sulla mappa. Divergenza {bits} bit." },
-    en: { pair: "pair", data: "in the data", map: "on the map", say: "Round {step}. Pair 1–2: {p}% in the data, {q}% on the map. Divergence {bits} bits." },
+    it: { pair: "coppia", data: "nei dati", map: "sulla mappa", say: "Giro {step}. Coppia 1–2: {p}% e {q}%. Divergenza {bits} bit." },
+    en: { pair: "pair", data: "in the data", map: "on the map", say: "Round {step}. Pair 1–2: {p}% and {q}%. Divergence {bits} bits." },
   },
   steps: { *run(state) { yield* descend(pairsOf(rowsOf(state), state.perplexity), SCATTERED, RATE, STEPS); }, interval: 350 },
   mount(root, context) {
     const { store, stepper, t, number } = context;
     const chart = chartOf(context, {
-      least: 3.6, height: () => (innerWidth < 768 ? 210 : tall(context, 330, 200, 320)),
+      least: 3.6, height: () => (innerWidth < 768 ? 170 : tall(context, 330, 200, 320)),
       points: () => stepper.current.map.map(([x, y]) => ({ x, y })),
       paint({ plot, write }) {
         const { map, pull } = stepper.current, at = map.map(([x, y]) => ({ x, y }));
-        map.forEach(([x, y], i) => plot.line([{ x, y }, { x: x + LONGER * RATE * pull[i][0], y: y + LONGER * RATE * pull[i][1] }]));
-        plot.points(at, { shape: "ring", size: 16, packed: true });
+        // (Each arrow starts beside the number; one shorter than that is not drawn.)
+        const edge = 9 / plot.distanceX(0, 1);
+        map.forEach(([x, y], i) => {
+          const [dx, dy] = pull[i].map((value) => LONGER * RATE * value), far = Math.hypot(dx, dy);
+          if (far > edge) plot.line([{ x: x + (dx * edge) / far, y: y + (dy * edge) / far }, { x: x + dx, y: y + dy }]);
+        });
         write([1, 2, 3, 4, 5, 6], at);
       },
     });

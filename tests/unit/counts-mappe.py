@@ -131,7 +131,12 @@ def centres():  # for each kind of digit, the nearest other kind: over the colum
         np.fill_diagonal(far, np.inf)
         return far.argmin(axis=1).tolist()
 
-    return {"columns": nearest_kind(rows), "map30": nearest_kind(tsne(rows, shadows(rows), perplexity=30, rounds=500, method="exact")[0])}
+    up = nearest_kind(rows)
+    maps = [nearest_kind(tsne(rows, "random", seed, 30, 500, "exact")[0]) for seed in range(50)]
+    return {
+        "columns": up, "map30": nearest_kind(tsne(rows, shadows(rows), perplexity=30, rounds=500, method="exact")[0]), "draws": len(maps),
+        "right": spread([sum(a == b for a, b in zip(up, down)) for down in maps], 1), "zeros": {str(digit): [down[0] for down in maps].count(digit) for digit in range(10) if [down[0] for down in maps].count(digit)},
+    }
 
 
 GROUP = 50

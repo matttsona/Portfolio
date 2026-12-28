@@ -88,6 +88,8 @@ Ora il foglio. Prendiamo sei punti con tre colonne: i primi tre sono simili fra 
 
 <CodePanel demo="sei" title="Dividere l’ascolto" source={model} region="listen" symbols={{ width: "w", total: "s" }} />
 
+Le distanze entrano già al quadrato. Togliere la più piccola non cambia le quote, ma evita numeri troppo piccoli.
+
 L’ascolto non è uguale nei due versi. Per ogni coppia si sommano le due quote e si divide per il numero di punti. È il peso della coppia nei dati, e tutti i pesi insieme fanno 100%. La coppia 1–2 pesa 18,6%, la coppia 1–5 appena 0,2%.
 
 Sul foglio serve un peso dello stesso tipo. Lì però la campana non c’è. Al suo posto c’è una curva che scende più piano: la vicinanza di due punti a distanza d è 1 / (1 + d²).
@@ -138,10 +140,10 @@ La spinta fra due punti è 2 × (peso nei dati − peso sulla mappa) × vicinanz
 Rifacciamolo con trecento cifre vere, trenta per tipo. Il programma non sa quale cifra è quale: i numeri nel disegno li mettiamo noi, dopo. Si parte dalle ombre della PCA, rimpicciolite. Nei primi 250 giri i pesi dei dati sono moltiplicati per 12: i vicini si stringono presto, e i gruppi hanno spazio per spostarsi.
 
 <Demo id="cifre" title="Trecento cifre si sistemano">
-Ogni segno è una cifra scritta a mano. Fai partire i giri, poi cambia la perplessità.
+Ogni segno è una cifra scritta a mano. La frase sotto dice quante delle 10 più vicine nelle 64 colonne restano fra le 10 più vicine sulla mappa, in media.
 </Demo>
 
-Per ogni cifra guardiamo le 10 più vicine nelle 64 colonne. Quante restano fra le 10 più vicine sulla mappa? E per quante cifre la più vicina sulla mappa è di un altro tipo?
+Dopo 500 giri contiamo due cose: le vicine che restano, e per quante cifre la più vicina sulla mappa è di un altro tipo.
 
 | Mappa | Vicine che restano, su 10 | Accanto a un’altra cifra |
 | --- | --- | --- |
@@ -198,7 +200,7 @@ Dietro c’è una teoria matematica, che dice quali ipotesi portano a queste for
 Ora le trappole. Tre gruppi inventati, con 50 punti ciascuno e 50 colonne. Decidi tu quanto sono larghi e lontani davvero, poi guarda la mappa.
 
 <Demo id="gruppi" title="Larghi e lontani, o no">
-In alto i gruppi come sono, sotto la mappa di t-SNE con perplessità 15. Sposta i cursori e confronta.
+In alto i gruppi come sono, sotto la mappa di t-SNE con perplessità 15. I cursori dicono quanto sono larghi gli anelli rispetto ai dischi, e quanto sono lontane le croci rispetto agli anelli.
 </Demo>
 
 Gli anelli possono essere tre volte più larghi dei dischi, e sulla mappa sono larghi uguali. Le croci possono essere dieci volte più lontane, e sulla mappa non si vede. Abbiamo ripetuto il sorteggio 100 volte con larghezza 3 e distanza 10. Sulla mappa il rapporto fra le larghezze va da 0,94 a 1,05. Quello fra le distanze va da 0,86 a 1,11.
@@ -281,7 +283,7 @@ Una mappa serve per farsi venire delle domande. Le risposte si cercano sulle col
 2. Trasforma quello che vedi in una frase che può essere falsa.
 3. Controllala sulle colonne di partenza, se puoi su casi nuovi.
 
-Un esempio. Sulla mappa delle cifre con perplessità 30, il gruppo più vicino agli zeri è quello dei sei. Nelle 64 colonne, invece, il centro più vicino a quello degli zeri è quello dei nove. Per otto cifre su dieci la mappa indica il gruppo giusto, per due no. Dal disegno non si capisce quali.
+Un esempio. Sulla mappa delle cifre con perplessità 30, il gruppo più vicino agli zeri è quello dei sei, in 50 partenze a caso su 50. Nelle 64 colonne, invece, il centro più vicino a quello degli zeri è quello dei nove. La mappa indica il gruppo giusto per 7 o 8 cifre su dieci. Dal disegno non si capisce per quali.
 
 E cercare i gruppi sulla mappa invece che sulle colonne? Si fa, e la documentazione di UMAP ha una pagina su come farlo, piena di cautele. Abbiamo contato quanto cambia sulle 1.797 cifre, con l’<Concept id="indice-di-rand-corretto">indice di Rand corretto</Concept>: 1 se i gruppi trovati sono le dieci cifre, circa 0 se sono a caso.
 

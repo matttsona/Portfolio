@@ -12,15 +12,15 @@ const draw = ({ plot }: Chart, at: readonly Point[]) => partsOf(at).forEach((par
 export default defineDemo({
   initial: { wide: 1, far: 1 },
   text: {
-    it: { wide: "Anelli larghi", far: "Croci lontane", true: "Come sono davvero (ombre della PCA)", map: "La mappa di t-SNE", say: "Anelli rispetto ai dischi: larghi {wide}×, sulla mappa {onWide}×. Croci rispetto agli anelli: lontane {far}×, sulla mappa {onFar}×." },
-    en: { wide: "Rings wide", far: "Crosses far", true: "As they really are (PCA shadows)", map: "The t-SNE map", say: "Rings against discs: {wide}× as wide, on the map {onWide}×. Crosses against rings: {far}× as far, on the map {onFar}×." },
+    it: { wide: "Anelli larghi", far: "Croci lontane", true: "Come sono davvero (ombre della PCA)", map: "La mappa di t-SNE", say: "Anelli larghi {wide}×, sulla mappa {onWide}×. Croci lontane {far}×, sulla mappa {onFar}×." },
+    en: { wide: "Rings wide", far: "Crosses far", true: "As they really are (PCA shadows)", map: "The t-SNE map", say: "Rings {wide}× as wide, on the map {onWide}×. Crosses {far}× as far, on the map {onFar}×." },
   },
   steps: { run: ({ wide, far }) => threeMap(wide, far), interval: 200 },
   mount(root, context) {
     const { store, stepper, t, number } = context;
     let above: Point[] = [], drawn = "";
     const charts = [
-      chartOf(context, { height: () => (innerWidth < 768 ? 104 : 150), points: () => above, paint: (chart) => draw(chart, above) }),
+      chartOf(context, { height: () => (innerWidth < 768 ? 80 : 150), points: () => above, paint: (chart) => draw(chart, above) }),
       chartOf(context, { height: () => tall(context, 420, 170, 280), points: () => pointsOf(stepper.current.map), paint: (chart) => draw(chart, pointsOf(stepper.current.map)) }),
     ];
     const times = (value: number) => `${number(value)}×`;

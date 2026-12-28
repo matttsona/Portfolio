@@ -7,7 +7,7 @@ import { pair } from "@/scripts/learn/kit/plane";
 import { PAIRS, sixOf } from "../../samples";
 import { chartOf, tall } from "../../view";
 
-const NAMES = ["A", "B", "C", "D"] as const, REACH = 1, STEP = 0.02;
+const NAMES = ["A", "B", "C", "D"] as const, REACH = 1, STEP = 0.02, RING = 22;
 type Name = (typeof NAMES)[number];
 const START = { ax: -0.5, ay: 0, bx: 0.5, by: 0, cx: 0, cy: 0.86, dx: 0, dy: 0.28, moved: "D" as string };
 type State = typeof START;
@@ -29,9 +29,11 @@ export default defineDemo({
       height: () => tall(context, 260, 220, 340), points: () => sheet,
       paint({ plot, write }) {
         const places = placesOf(store.get()), long = sixOf(places);
-        PAIRS.forEach(([i, j], k) => plot.line([pair(places[i]), pair(places[j])], { thin: Math.abs(long[k] - 1) <= 0.05, dashed: Math.abs(long[k] - 1) > 0.05 }));
+        // (From the edge of one ring to the edge of the other: a line through a letter would hide it.)
+        const edge = RING / 2 / plot.distanceX(0, 1), short = (p: number[], q: number[], far: number) => pair(p.map((value, axis) => value + ((q[axis] - value) * edge) / far));
+        PAIRS.forEach(([i, j], k) => long[k] > 2 * edge && plot.line([short(places[i], places[j], long[k]), short(places[j], places[i], long[k])], { thin: Math.abs(long[k] - 1) <= 0.05, dashed: Math.abs(long[k] - 1) > 0.05 }));
         PAIRS.forEach(([i, j], k) => long[k] > 0.3 && plot.text(number(long[k], 2), pair([0, 1].map((axis) => (places[i][axis] * 0.58 + places[j][axis] * 0.42))), { dy: 4 }));
-        plot.points(places.map(pair), { shape: "ring", size: 22, packed: true });
+        plot.points(places.map(pair), { shape: "ring", size: RING, packed: true });
         write(NAMES, places.map(pair));
       },
     });

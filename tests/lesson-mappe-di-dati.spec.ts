@@ -2,6 +2,7 @@ import { test, expect, type Locator, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
 // The lesson "Mappe di dati": what the reader does in it. Its numbers: tests/unit/lesson-mappe-di-dati.test.ts.
+// (A long descent turns the last digit of an exponential into another map, and engines differ there: hence the ranges.)
 
 const LESSON = "/learn/ai/machine-learning/mappe-di-dati";
 const pageErrors = new WeakMap<Page, string[]>();
@@ -91,13 +92,13 @@ test("a digit listens: the wider the bell, the less for the nearest", async ({ p
 test("six points find their place, and other numbers go in through the code", async ({ page }) => {
   const demo = await ready(page, "sei");
   if (await step(demo, "restart").getAttribute("aria-disabled") !== "true") await step(demo, "restart").click();
-  await expect(say(demo)).toHaveText("Giro 0. Coppia 1–2: 18,6% nei dati, 3,3% sulla mappa. Divergenza 1,33 bit.");
+  await expect(say(demo)).toHaveText("Giro 0. Coppia 1–2: 18,6% e 3,3%. Divergenza 1,33 bit.");
   await expect(demo.locator(".pairs tbody tr").nth(3)).toHaveText("1–50,2%10,1%");
   for (let i = 0; i < 10; i++) await step(demo, "next").click();
-  await expect(say(demo)).toHaveText("Giro 10. Coppia 1–2: 18,6% nei dati, 5% sulla mappa. Divergenza 0,48 bit.");
+  await expect(say(demo)).toHaveText("Giro 10. Coppia 1–2: 18,6% e 5%. Divergenza 0,48 bit.");
   const first = page.locator('.body[data-locale="it"] input[data-param="a"]');
   await first.fill("4, 5, 4, 4, 5, 4");
-  await expect(say(demo)).not.toContainText("18,6% nei dati");
+  await expect(say(demo)).not.toContainText("18,6%");
   await first.fill("1, 2");
   await expect(page.locator('.body[data-locale="it"]').getByText("a vuole sei numeri fra 0 e 9, separati da virgole.")).toBeVisible();
 });
@@ -106,22 +107,22 @@ test("three hundred digits settle, with the tail and with the bell", async ({ pa
   test.slow();
   const demo = await ready(page, "cifre");
   if (await step(demo, "restart").getAttribute("aria-disabled") !== "true") await step(demo, "restart").click();
-  await expect(say(demo)).toHaveText(/^Giro 0\. Dei 10 più vicini di una cifra, in media 3,8 sono/);
+  await expect(say(demo)).toHaveText(/^Giro 0\. Vicine che restano: 3,8 su 10\./);
   await step(demo, "play").click();
-  await expect(say(demo)).toHaveText("Giro 500. Dei 10 più vicini di una cifra, in media 7,8 sono fra i 10 più vicini anche sulla mappa. Divergenza 0,37 bit.", { timeout: 40_000 });
+  await expect(say(demo)).toHaveText(/^Giro 500\. Vicine che restano: 7,[78] su 10\. Divergenza 0,3[78] bit\.$/, { timeout: 40_000 });
   await choose(demo, "30, con campana");
-  await expect(say(demo)).not.toContainText("7,8");
+  await expect(say(demo)).toContainText("Giro 500. Vicine che restano: 6,", { timeout: 40_000 });
 });
 
 test("groups, noise, starts: what the map does not say", async ({ page }) => {
   test.slow();
   const groups = await ready(page, "gruppi");
-  await expect(say(groups)).toHaveText("Anelli rispetto ai dischi: larghi 1×, sulla mappa 1×. Croci rispetto agli anelli: lontane 1×, sulla mappa 1×.");
+  await expect(say(groups)).toHaveText(/^Anelli larghi 1×, sulla mappa (1|0,9|1,1)×\. Croci lontane 1×, sulla mappa (1|0,9|1,1)×\.$/);
   await slide(groups, 3);
   await slide(groups, 10, 1);
   await expect(say(groups)).toHaveText(/larghi 3×, .*lontane 10×/);
   const noise = await ready(page, "rumore");
-  await expect(say(noise)).toHaveText("Perplessità 5, giro 500. Dei 5 punti più vicini sulle 50 colonne, in media 1,4 sono fra i 5 più vicini sulla mappa.");
+  await expect(say(noise)).toHaveText(/^Perplessità 5, giro 500\. Veri vicini che restano: 1,[345] su 5\.$/);
   await choose(noise, "30");
   await expect(say(noise)).toHaveText(/^Perplessità 30, giro/);
   const starts = await ready(page, "partenze");
@@ -149,14 +150,15 @@ test("the other exercises, wrong and right", async ({ page }) => {
 
 test("on a phone, what changes, its sentence and the controls are seen together", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 780 });
+  const heights: Record<string, number> = {};
   for (const name of DEMOS) {
     const demo = await ready(page, name);
-    const tall = await demo.evaluate((el) => {
+    heights[name] = await demo.evaluate((el) => {
       const box = (part: string) => el.querySelector(`[data-demo-${part}]`)!.getBoundingClientRect(), bar = el.querySelector("[data-step-bar]");
       return box("say").bottom - box("stage").top + (bar?.getBoundingClientRect().height ?? 0);
     });
-    expect(tall, name).toBeLessThanOrEqual(612);
   }
+  expect(Object.entries(heights).filter(([, tall]) => tall > 612)).toEqual([]);
 });
 
 test("both languages, nothing cut at 320 px, and no accessibility faults", async ({ page }) => {

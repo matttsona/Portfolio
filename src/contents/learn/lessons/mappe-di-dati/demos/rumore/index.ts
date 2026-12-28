@@ -10,8 +10,8 @@ const WHO = 0;
 export default defineDemo({
   initial: { perplexity: "5", start: "1" as string },
   text: {
-    it: { perplexity: "Perplessità", start: "Partenza a caso", say: "Perplessità {perplexity}, giro {round}. Dei 5 punti più vicini sulle 50 colonne, in media {kept} sono fra i 5 più vicini sulla mappa." },
-    en: { perplexity: "Perplexity", start: "Random start", say: "Perplexity {perplexity}, round {round}. Of the 5 nearest points over the 50 columns, on average {kept} are among the 5 nearest on the map." },
+    it: { perplexity: "Perplessità", start: "Partenza a caso", say: "Perplessità {perplexity}, giro {round}. Veri vicini che restano: {kept} su 5." },
+    en: { perplexity: "Perplexity", start: "Random start", say: "Perplexity {perplexity}, round {round}. True neighbours kept: {kept} out of 5." },
   },
   steps: { run: ({ perplexity, start }) => noiseMap(Number(perplexity), Number(start)), interval: 120 },
   mount(root, context) {
@@ -21,7 +21,7 @@ export default defineDemo({
       paint({ plot }) {
         const all = at(), friends = noiseFriends(WHO);
         plot.points(all.filter((_, i) => i !== WHO && !friends.includes(i)), { size: 4, packed: true });
-        plot.points(friends.map((i) => all[i]), { shape: "square", size: 9 });
+        plot.points(friends.map((i) => all[i]), { shape: "square", size: 7 });
         plot.points([all[WHO]], { size: 9 });
         plot.highlight(all[WHO], 9);
       },

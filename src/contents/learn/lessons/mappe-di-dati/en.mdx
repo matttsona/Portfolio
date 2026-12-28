@@ -88,6 +88,8 @@ Now the sheet. Let us take six points with three columns: the first three are si
 
 <CodePanel demo="sei" title="Sharing the listening" source={model} region="listen" symbols={{ width: "w", total: "s" }} />
 
+The distances come in already squared. Taking away the smallest does not change the shares, but it avoids numbers that are too small.
+
 The listening is not the same both ways. For each pair the two shares are added and divided by the number of points. This is the weight of the pair in the data, and all the weights together make 100%. The pair 1–2 weighs 18.6%, the pair 1–5 only 0.2%.
 
 On the sheet we need a weight of the same kind. But there is no bell there. In its place is a curve that comes down more slowly: the nearness of two points at distance d is 1 / (1 + d²).
@@ -138,10 +140,10 @@ The push between two points is 2 × (weight in the data − weight on the map) �
 Let us do it again with three hundred real digits, thirty of each kind. The program does not know which digit is which: the numbers in the drawing are put there by us, afterwards. It starts from the PCA shadows, shrunk. In the first 250 rounds the weights in the data are multiplied by 12: neighbours gather early, and the groups have room to move.
 
 <Demo id="cifre" title="Three hundred digits settle down">
-Each sign is a handwritten digit. Start the rounds, then change the perplexity.
+Each sign is a handwritten digit. The sentence below says how many of the 10 nearest over the 64 columns are still among the 10 nearest on the map, on average.
 </Demo>
 
-For each digit we look at the 10 nearest over the 64 columns. How many are still among the 10 nearest on the map? And for how many digits is the nearest on the map of another kind?
+After 500 rounds we count two things: the neighbours kept, and for how many digits the nearest on the map is of another kind.
 
 | Map | Neighbours kept, out of 10 | Next to another digit |
 | --- | --- | --- |
@@ -198,7 +200,7 @@ Behind it there is a mathematical theory, which says what assumptions lead to th
 Now the traps. Three invented groups, with 50 points each and 50 columns. You decide how wide and how far apart they really are, then you look at the map.
 
 <Demo id="gruppi" title="Wide and far, or not">
-Above, the groups as they are; below, the t-SNE map with perplexity 15. Move the sliders and compare.
+Above, the groups as they are; below, the t-SNE map with perplexity 15. The sliders say how wide the rings are compared with the discs, and how far the crosses are compared with the rings.
 </Demo>
 
 The rings can be three times as wide as the discs, and on the map they are equally wide. The crosses can be ten times as far away, and on the map it does not show. We repeated the draw 100 times with width 3 and distance 10. On the map the ratio between the widths goes from 0.94 to 1.05. The one between the distances goes from 0.86 to 1.11.
@@ -281,7 +283,7 @@ A map is for coming up with questions. The answers are looked for in the columns
 2. Turn what you see into a sentence that could be false.
 3. Check it on the original columns, on new cases if you can.
 
-An example. On the map of the digits with perplexity 30, the group nearest to the zeros is the sixes. Over the 64 columns, instead, the centre nearest to that of the zeros is that of the nines. For eight digits out of ten the map points to the right group, for two it does not. The drawing does not tell you which.
+An example. On the map of the digits with perplexity 30, the group nearest to the zeros is the sixes, in 50 random starts out of 50. Over the 64 columns, instead, the centre nearest to that of the zeros is that of the nines. The map points to the right group for 7 or 8 digits out of ten. The drawing does not tell you which.
 
 What about looking for the groups on the map instead of in the columns? It is done, and the UMAP documentation has a page on how to do it, full of cautions. We counted how much it changes on the 1,797 digits, with the <Concept id="indice-di-rand-corretto">adjusted Rand index</Concept>: 1 if the groups found are the ten digits, about 0 if they are random.
 

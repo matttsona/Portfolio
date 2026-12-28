@@ -180,8 +180,8 @@ test("the start, over twenty draws; the nearest kind of digit; the groups looked
   const up = kinds(DIGITS), down = kinds(placesOf(last(digitMap(30, "long")).map));
   assert.deepEqual(up, centres.columns);
   assert.deepEqual([up[0], down[0], centres.map30[0]], [9, 6, 6]);
-  assert.equal(up.filter((kind, digit) => kind === down[digit]).length, 8);
-  said(["Per otto cifre su dieci la mappa indica il gruppo giusto"], ["For eight digits out of ten the map points to the right group"]);
+  assert.deepEqual([centres.draws, centres.zeros, centres.right[0], centres.right.at(-1)], [50, { "6": 50 }, 7, 8]);
+  said(["quello dei sei, in 50 partenze a caso su 50", "per 7 o 8 cifre su dieci"], ["the sixes, in 50 random starts out of 50", "for 7 or 8 digits out of ten"]);
 
   for (const [key, one, other] of [["columns", "Le 64 colonne", "The 64 columns"], ["pca2", "PCA, 2 direzioni", "PCA, 2 directions"], ["tsne", "Mappa di t-SNE", "t-SNE map"], ["umap", "Mappa di UMAP", "UMAP map"]] as const) {
     const both = [mid(clusters[key].kmeans), mid(clusters[key].hdbscan)];
