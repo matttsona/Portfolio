@@ -24,6 +24,16 @@ export function parseNumber(text: string): number | null {
   return /^[+-]?(\d+\.?\d*|\.\d+)$/.test(plain) ? Number(plain) : null;
 }
 
+/**
+ * What a reader may mean by a number they have typed: "32.400" is 32.4, or 32400 with its thousands marked (a point, a
+ * comma, a space or an apostrophe, the same all along). Neither is refused for how it is written.
+ */
+export function readingsOf(text: string): number[] {
+  const plain = parseNumber(text), [, sign, digits] = /^([-+−]?)([1-9]\d{0,2}(?:([.,'’\s])\d{3})(?:\3\d{3})*)$/.exec(text.trim()) ?? [];
+  const marked = digits && Number(digits.replace(/\D/g, "")) * (sign && sign !== "+" ? -1 : 1);
+  return [plain, marked].filter((value) => typeof value === "number");
+}
+
 /** A list as code writes it: the point for decimals, the comma (or a space) between values. */
 export function parseList(text: string): number[] | null {
   const parts = text.trim().replace(/^\[|\]$/g, "").trim().replace(/[,;]$/, "").split(/\s*[,;]\s*|\s+/);

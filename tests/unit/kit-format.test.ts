@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { fill, formatNumber, formatResult, isNear, parseList, parseNumber } from "../../src/scripts/learn/kit/format.ts";
+import { fill, formatNumber, formatResult, isNear, parseList, parseNumber, readingsOf } from "../../src/scripts/learn/kit/format.ts";
 import { ticks } from "../../src/scripts/learn/kit/scale.ts";
 
 test("numbers are written the way the language writes them", () => {
@@ -33,6 +33,14 @@ test("numbers are read with a comma or a point; anything else is not a number", 
   for (const [text, value] of [["2,5", 2.5], ["2.5", 2.5], [" 7 ", 7], ["-1,25", -1.25], ["−3", -3], ["+4", 4], [",5", 0.5], ["5.", 5]] as const) assert.equal(parseNumber(text), value, text);
   for (const text of ["", " ", ",", "-", "1.234,5", "1,2,3", "2 5", "3a", "1e5", "Infinity"]) assert.equal(parseNumber(text), null, text);
   for (const locale of ["it", "en"] as const) assert.equal(parseNumber(formatNumber(-12.75, locale)), -12.75);
+});
+
+test("a number typed by a reader may have its thousands marked", () => {
+  const read: readonly (readonly [string, number[]])[] = [
+    ["12", [12]], ["2,5", [2.5]], ["32.400", [32.4, 32400]], ["32,400", [32.4, 32400]], ["4.070.000", [4070000]], ["1 000 001", [1000001]], ["1'000", [1000]], ["-1.250", [-1.25, -1250]], ["−1.250", [-1.25, -1250]],
+    ["0.125", [0.125]], ["1.23", [1.23]], ["1234.567", [1234.567]], ["1.234,567", []], ["12.34.567", []], ["", []], ["abc", []],
+  ];
+  for (const [text, values] of read) assert.deepEqual(readingsOf(text), values, text);
 });
 
 test("lists use the syntax of the code around them", () => {

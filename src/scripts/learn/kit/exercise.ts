@@ -2,7 +2,7 @@
 // answered in one is in the other, an option by its id. Each version then judges the answer by its own solution.
 // Checked here, in the page; nothing is sent, and what is kept is only which ones were answered right (../progress.ts).
 import { SOLVED } from "./exercise-event";
-import { isNear, parseNumber } from "./format";
+import { isNear, readingsOf } from "./format";
 import { endVerdict, playVerdict } from "./verdict-motion";
 
 /** Is a demo's goal reached now? And what tells of its next changes. Fails if there is no such demo or goal. */
@@ -53,8 +53,8 @@ export function bindExercises(root: HTMLElement, askGoal: Goal, onError: (error:
       return !chosen ? "empty" : chosen.dataset.answer === "right" ? "right" : "wrong";
     }
     if (kind === "number") {
-      const value = parseNumber(field(form)!.value);
-      return value === null ? "empty" : isNear(value, Number(solution), Number(tolerance)) ? "right" : "wrong";
+      const meant = readingsOf(field(form)!.value);
+      return !meant.length ? "empty" : meant.some((value) => isNear(value, Number(solution), Number(tolerance))) ? "right" : "wrong";
     }
     try {
       const { reached, onChange } = await askGoal(demoId!, goal!);
