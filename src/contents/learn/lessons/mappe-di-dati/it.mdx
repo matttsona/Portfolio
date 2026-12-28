@@ -126,12 +126,12 @@ Le frecce sono le spinte sommate, disegnate tre volte più lunghe del passo. Sot
 >
 Al giro 0 la coppia 1–5 pesa 0,2% nei dati e 10,1% sulla mappa. Che cosa fanno i due punti?
 
-  <p slot="explain">Sulla mappa sono molto più vicini di quanto dovrebbero, quindi si allontanano. Al giro 40 la coppia pesa 1,3%. La divergenza passa da 1,33 a 0,05 bit: non arriva a zero, perché tre colonne in due non entrano senza errori.</p>
+  <p slot="explain">Sulla mappa sono molto più vicini di quanto dovrebbero, quindi si allontanano. Al giro 40 la coppia pesa 1,3%. La divergenza passa da 1,33 a 0,05 <Concept id="bit">bit</Concept>: non arriva a zero, perché tre colonne in due non entrano senza errori.</p>
 </Exercise>
 
 <Deepen title="La forza, in numeri">
 
-La spinta fra due punti è 2 × (peso nei dati − peso sulla mappa) × vicinanza × distanza. È la pendenza della divergenza, misurata con il logaritmo naturale. Nell’articolo di t-SNE davanti c’è un 4 e ogni coppia è contata due volte, una per verso, con metà peso: la forza è la stessa.
+La spinta fra due punti è 2 × (peso nei dati − peso sulla mappa) × vicinanza × distanza. È la pendenza della divergenza, misurata con il <Concept id="logaritmo-naturale">logaritmo naturale</Concept>. Nell’articolo di t-SNE davanti c’è un 4 e ogni coppia è contata due volte, una per verso, con metà peso: la forza è la stessa.
 
 </Deepen>
 
@@ -287,7 +287,7 @@ Un esempio. Sulla mappa delle cifre con perplessità 30, il gruppo più vicino a
 
 E cercare i gruppi sulla mappa invece che sulle colonne? Si fa, e la documentazione di UMAP ha una pagina su come farlo, piena di cautele. Abbiamo contato quanto cambia sulle 1.797 cifre, con l’<Concept id="indice-di-rand-corretto">indice di Rand corretto</Concept>: 1 se i gruppi trovati sono le dieci cifre, circa 0 se sono a caso.
 
-| Dove si cercano | K-means, 10 gruppi | HDBSCAN |
+| Dove si cercano | <Concept id="k-means">K-means</Concept>, 10 gruppi | HDBSCAN |
 | --- | --- | --- |
 | Le 64 colonne | 0,67 | 0,20 |
 | PCA, 2 direzioni | 0,39 | 0,13 |
@@ -334,7 +334,7 @@ Un collega ti mostra una mappa con cinque isole e dice: «Abbiamo cinque tipi di
 <Fragment slot="against">
 
 - Gli assi non vogliono dire niente, e nemmeno quanto è grande un’isola.
-- Non dice quanto ha sbagliato, come fa la PCA con la varianza: va contato a parte.
+- Non dice quanto ha sbagliato, come fa la PCA con la <Concept id="varianza">varianza</Concept>: va contato a parte.
 - t-SNE non mette casi nuovi su una mappa già fatta. UMAP può farlo.
 
 </Fragment>

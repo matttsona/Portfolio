@@ -126,12 +126,12 @@ The arrows are the pushes and pulls added up, drawn three times as long as the s
 >
 At round 0 the pair 1–5 weighs 0.2% in the data and 10.1% on the map. What do the two points do?
 
-  <p slot="explain">On the map they are much nearer than they should be, so they move apart. At round 40 the pair weighs 1.3%. The divergence goes from 1.33 to 0.05 bits: it does not reach zero, because three columns do not fit into two without errors.</p>
+  <p slot="explain">On the map they are much nearer than they should be, so they move apart. At round 40 the pair weighs 1.3%. The divergence goes from 1.33 to 0.05 <Concept id="bit">bits</Concept>: it does not reach zero, because three columns do not fit into two without errors.</p>
 </Exercise>
 
 <Deepen title="The force, in numbers">
 
-The push between two points is 2 × (weight in the data − weight on the map) × nearness × distance. It is the slope of the divergence, measured with the natural logarithm. In the t-SNE paper there is a 4 in front, and each pair is counted twice, once each way, with half the weight: the force is the same.
+The push between two points is 2 × (weight in the data − weight on the map) × nearness × distance. It is the slope of the divergence, measured with the <Concept id="logaritmo-naturale">natural logarithm</Concept>. In the t-SNE paper there is a 4 in front, and each pair is counted twice, once each way, with half the weight: the force is the same.
 
 </Deepen>
 
@@ -287,7 +287,7 @@ An example. On the map of the digits with perplexity 30, the group nearest to th
 
 What about looking for the groups on the map instead of in the columns? It is done, and the UMAP documentation has a page on how to do it, full of cautions. We counted how much it changes on the 1,797 digits, with the <Concept id="indice-di-rand-corretto">adjusted Rand index</Concept>: 1 if the groups found are the ten digits, about 0 if they are random.
 
-| Where you look for them | K-means, 10 groups | HDBSCAN |
+| Where you look for them | <Concept id="k-means">K-means</Concept>, 10 groups | HDBSCAN |
 | --- | --- | --- |
 | The 64 columns | 0.67 | 0.20 |
 | PCA, 2 directions | 0.39 | 0.13 |
@@ -334,7 +334,7 @@ A colleague shows you a map with five islands and says: “We have five types of
 <Fragment slot="against">
 
 - The axes mean nothing, and neither does the size of an island.
-- It does not say how wrong it is, as PCA does with the variance: that has to be counted separately.
+- It does not say how wrong it is, as PCA does with the <Concept id="varianza">variance</Concept>: that has to be counted separately.
 - t-SNE cannot put new cases on a map already made. UMAP can.
 
 </Fragment>
