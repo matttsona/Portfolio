@@ -56,22 +56,22 @@ export function mountCourseMap(root: HTMLElement): PageFeature {
 
   // ---- The map ----
   /** How much room each name takes: whole, in short, in short on two lines. (Read all together, not one after a change to the other.) */
-  function sizeNames(): void {
+  function sizeNames(some = nodes): void {
     const range = document.createRange();
     const read = (short: boolean, width: (i: number) => string = () => "") => {
-      nodes.forEach(({ element, name }, i) => {
+      some.forEach(({ element, name }, i) => {
         element.toggleAttribute("data-short", short);
         name.style.width = width(i);
       });
       // (A text on two lines is narrower than its box: only its words count.)
-      return nodes.map(({ name }): Size => {
+      return some.map(({ name }): Size => {
         range.selectNodeContents(name.querySelector(short ? "[data-brief]" : "[data-whole]")!);
         return { width: Math.ceil(range.getBoundingClientRect().width) + PAPER, height: name.offsetHeight };
       });
     };
     const whole = read(false), brief = read(true), folded = read(true, (i) => `${brief[i].width * 0.75}px`);
     // (Not one that takes no less room than another in either way.)
-    nodes.forEach((node, i) => (node.sizes = [whole[i], brief[i], folded[i]].filter(({ width, height }, j, all) => !all.slice(0, j).some((other) => other.width <= width && other.height <= height))));
+    some.forEach((node, i) => (node.sizes = [whole[i], brief[i], folded[i]].filter(({ width, height }, j, all) => !all.slice(0, j).some((other) => other.width <= width && other.height <= height))));
   }
   /** The one of the maps that fills this stage better. */
   function arrange(): void {
@@ -94,6 +94,8 @@ export function mountCourseMap(root: HTMLElement): PageFeature {
   }
   const on = (node: { x: number; y: number }) => ({ x: view.x + node.x * view.k, y: view.y + node.y * view.k });
   function draw(): void {
+    // (Read before anything is moved: after, each reading would have the page laid out once more.)
+    const room = size(), taken = buttons();
     lines.setAttribute("transform", `translate(${view.x} ${view.y}) scale(${view.k})`);
     const places = nodes.map(on);
     let closest = Infinity;
@@ -117,9 +119,9 @@ export function mountCourseMap(root: HTMLElement): PageFeature {
     const first = ({ id, element, ties }: (typeof nodes)[number]) => (id === chosen ? 1000 : "near" in element.dataset ? 100 : 0) + ties;
     const order = nodes.map((_, i) => i).filter((i) => !("out" in nodes[i].element.dataset)).sort((a, b) => first(nodes[b]) - first(nodes[a]) || a - b);
     // (Nor under the buttons.)
-    const placed = placeNames(names, buttons(), order, size(), { firm: order.filter((i) => first(nodes[i]) >= 100).length, half });
+    const placed = placeNames(names, taken, order, room, { firm: order.filter((i) => first(nodes[i]) >= 100).length, half });
     nodes.forEach(({ id, element, name, sizes }, i) => {
-      const place = placed.get(i) ?? { x: leanOf(names[i].x, sizes[0].width, stage.clientWidth, half), y: 0, size: 0 };
+      const place = placed.get(i) ?? { x: leanOf(names[i].x, sizes[0].width, room.width, half), y: 0, size: 0 };
       name.style.setProperty("--aside", `${place.x.toFixed(1)}px`);
       name.style.setProperty("--rise", `${place.y.toFixed(1)}px`);
       name.style.width = `${sizes[place.size].width}px`;
@@ -136,6 +138,9 @@ export function mountCourseMap(root: HTMLElement): PageFeature {
       draw();
     } else gsap.to(view, { ...to, duration: seconds, ease: "power3.out", onUpdate: draw });
   }
+  /** What the names' room hangs on. (Noted after they are laid out: it is that which sends for a font.) */
+  let measured = "";
+  const footing = () => `${stage.clientWidth} ${stage.clientHeight} ${document.documentElement.lang} ${document.fonts?.status}`;
   function measure(): void {
     if (map.hidden || !stage.clientWidth) return;
     arrange();
@@ -145,6 +150,7 @@ export function mountCourseMap(root: HTMLElement): PageFeature {
     const node = chosen && nodeOf.get(chosen);
     if (node && !whole) Object.assign(view, reveal(view, node, size(), { x: 60, y: 60 }));
     draw();
+    measured = footing();
   }
   const zoomBy = (by: number, at = { x: stage.clientWidth / 2, y: stage.clientHeight / 2 }, seconds = 0.35) => {
     const least = entire().k, to = by ? zoom(view, by, at, world, size(), least) : overall();
@@ -163,10 +169,13 @@ export function mountCourseMap(root: HTMLElement): PageFeature {
   const showPanel = (id: string) => {
     const next = panels.find(({ dataset }) => dataset.panelOf === id), fresh = !!next?.hidden;
     for (const panel of panels) panel.hidden = panel !== next;
-    one("[data-panel]").scrollTop = 0;
+    // (A page that opens has it at its top; asking would lay the page out for nothing.)
+    if (open) one("[data-panel]").scrollTop = 0;
     if (fresh) comeIn(next);
   };
-  function choose(id: string | null): void {
+  /** `sized`: the names are about to be measured, all of them. */
+  function choose(id: string | null, sized = false): void {
+    const bold = nodes.filter((node) => node.id === id || node.id === chosen || node.element.getAttribute("aria-pressed") === "true");
     chosen = id;
     remember();
     stage.toggleAttribute("data-chosen", !!id);
@@ -183,8 +192,9 @@ export function mountCourseMap(root: HTMLElement): PageFeature {
       node.element.toggleAttribute("data-near", near.has(node.id));
     }
     showPanel(id ?? "");
-    // (The names in bold are wider.)
-    sizeNames();
+    if (sized) return;
+    // (The name in bold is wider.)
+    sizeNames(bold);
     draw();
   }
   /** Chosen from beside the map, or with the keyboard: it comes in sight. */
@@ -415,7 +425,7 @@ export function mountCourseMap(root: HTMLElement): PageFeature {
     for (const button of every("[data-view]")) button.setAttribute("aria-pressed", String(button.dataset.view === which));
     const place = () => {
       views[which].hidden = false;
-      if (which === "map" && !inside) choose(chosen);
+      if (which === "map" && !inside) choose(chosen, true);
       measure();
       remember();
     };
@@ -427,11 +437,13 @@ export function mountCourseMap(root: HTMLElement): PageFeature {
     if (pressed && which === "map" && !inside) settle();
   }
 
-  const sizes = new ResizeObserver(measure);
+  // (Told of a size it has already been measured at: when it begins to watch, and with every return to the map.)
+  const again = () => measured !== footing() && measure();
+  const sizes = new ResizeObserver(again);
   sizes.observe(stage);
-  const words = new MutationObserver(measure);
+  const words = new MutationObserver(again);
   words.observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
-  void document.fonts?.ready.then(() => !signal.aborted && measure());
+  void document.fonts?.ready.then(() => !signal.aborted && again());
 
   if (kept.lesson && nodeOf.has(kept.lesson)) chosen = kept.lesson;
   if (kept.view === "path") show("path");

@@ -297,8 +297,10 @@ html:has(.about-panel:not([aria-hidden="true"])) .scroll-rail {
     bottom: 0;
     width: 44px;
   }
-  /* With something searched, not over the button that clears the search, at the edge of the text. */
-  html:has([data-clear]:not([hidden])) .scroll-rail__thumb::before {
+  /* With something searched, not over the button that clears the search, at the edge of the text. (Told by the field
+     and not by that button's [hidden]: with an attribute the index changes hundreds of times as it opens, WebKit goes
+     over the whole page at every change, two seconds of it.) */
+  html:has([data-search]:not(:placeholder-shown)) .scroll-rail__thumb::before {
     width: 16px;
   }
 }
