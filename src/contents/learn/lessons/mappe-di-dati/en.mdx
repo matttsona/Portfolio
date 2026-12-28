@@ -69,7 +69,7 @@ Above, the eight digits nearest to the chosen one, among the three hundred. Belo
 <Exercise id="shared" kind="goal" demo="ascolto" goal="shared">
 Widen the listening until the nearest gets less than 10%.
 
-  <p slot="explain">It depends on who listens. For the zero 25 is enough, the eight needs 57, the three 94: the three has one neighbour much more similar than the others. The perplexity is the same for all, the bell is not. At perplexity 5 it is 4.8 wide for the zero and 9.2 for the three.</p>
+  <p slot="explain">It depends on who listens. For the zero 25 is enough, the eight needs 57, the three 94: the three has one neighbour much more similar than the others. The perplexity is the same for all, the bell is not.</p>
 </Exercise>
 
 ## Pulling and pushing
@@ -88,7 +88,7 @@ Now the sheet. Let us take six points with three columns: the first three are si
 
 <CodePanel demo="sei" title="Sharing the listening" source={model} region="listen" symbols={{ width: "w", total: "s" }} />
 
-The distances come in already squared. Taking away the smallest does not change the shares, but it avoids numbers that are too small.
+In the code the distances are already squared. Taking away the smallest does not change the shares.
 
 The listening is not the same both ways. For each pair the two shares are added and divided by the number of points. This is the weight of the pair in the data, and all the weights together make 100%. The pair 1–2 weighs 18.6%, the pair 1–5 only 0.2%.
 
@@ -108,7 +108,7 @@ On the sheet we need a weight of the same kind. But there is no bell there. In i
   <math display="block"><msub data-symbol="q"><mi>q</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>+</mo><msup><msub data-symbol="m"><mi>m</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mn>2</mn></msup></mrow></mfrac><mo>/</mo><mi data-symbol="z">Z</mi></math>
 </Formula>
 
-Now the two weights are compared, pair by pair. If the pair weighs more in the data than on the map, the two points pull each other. If it weighs less, they push. Every point takes a small step in the direction that comes out, and it starts again. It is a <Concept id="discesa-del-gradiente">gradient descent</Concept>, and what goes down is the <Concept id="divergenza-kl">divergence</Concept> between the weights in the data and those on the map.
+Now the two weights are compared, pair by pair. If the pair weighs more in the data than on the map, the two points pull each other. If it weighs less, they push. Every point takes a small step in the direction that comes out, and it starts again. It is a <Concept id="discesa-del-gradiente">gradient descent</Concept>, and what goes down is the <Concept id="divergenza-kl">divergence</Concept> between the weights in the data and those on the map. Keeping two similar points far apart costs a lot, keeping two different ones close costs little. This is why neighbours count most of all.
 
 <CodePanel demo="sei" title="Pulling and pushing" source={model} region="pulls" symbols={{ total: "z" }} />
 
@@ -126,7 +126,7 @@ The short line beside a point says where the sum of the pushes and pulls takes i
 >
 At round 0 the pair 1–5 weighs 0.2% in the data and 10.1% on the map. What do the two points do?
 
-  <p slot="explain">On the map they are much nearer than they should be, so they move apart. At round 40 the pair weighs 1.3%. The divergence goes from 1.33 to 0.05 <Concept id="bit">bits</Concept>: it does not reach zero, because three columns do not fit into two without errors.</p>
+  <p slot="explain">On the map they are much nearer than they should be, so they move apart. At round 40 the pair weighs 1.3%. The divergence goes from 1.33 to 0.05 <Concept id="bit">bits</Concept>. More rounds bring it lower, but it does not reach zero, mostly because the curve on the sheet is not the bell used for the data.</p>
 </Exercise>
 
 <Deepen title="The force, in numbers">
@@ -153,7 +153,7 @@ After 500 rounds we count two things: the neighbours kept, and for how many digi
 | t-SNE, perplexity 100 | 7.4 | 9 |
 | Perplexity 30, with the bell | 6.6 | 21 |
 
-Over the 64 columns, those next to another digit are 2. As a drawing of the neighbours, t-SNE beats PCA by a lot. And it is not luck: with 50 random starts and perplexity 30, between 7.7 and 7.8 are always kept.
+The last digit of these numbers can change from one browser to another. Over the 64 columns, those next to another digit are 2. As a drawing of the neighbours, t-SNE beats PCA by a lot. And it is not luck: with 50 random starts and perplexity 30, between 7.7 and 7.8 are always kept.
 
 <Exercise
   id="bits" kind="choice"
@@ -165,12 +165,12 @@ Over the 64 columns, those next to another digit are 2. As a drawing of the neig
 >
 At the end the divergence is 0.64 bits with perplexity 5 and 0.34 with 100. Which map is better?
 
-  <p slot="explain">The divergence is for comparing maps with the same perplexity, for example two different starts. Between different perplexities you have to count something else, such as the neighbours kept. And there too the question matters: we chose 10 neighbours.</p>
+  <p slot="explain">The divergence is for comparing maps with the same perplexity, for example two different starts. Between different perplexities you have to count something else, such as the neighbours kept.</p>
 </Exercise>
 
-The last row of the table puts the bell back on the sheet too. (Only, the steps have to be shorter, or the points run away.) It goes worse, and the reason is <Term id="affollamento">crowding</Term>. In 64 columns a point can have a great many others at a middling distance. On a sheet there is little room at a middling distance, and they end up in a heap.
+The last row of the table puts the bell back on the sheet too. (With shorter steps, or the points run away.) Here it goes worse, and the reason is <Term id="affollamento">crowding</Term>. In 64 columns a point can have a great many others at a middling distance. On a sheet there is little room at a middling distance, and they end up in a heap. The proof: if the map has 5 dimensions instead of 2, the bell no longer loses.
 
-The curve that comes down slowly gives them air. A pair that must have a nearness of 0.01 sits at distance 2.1 with the bell. With the other curve it can sit at 9.9. Close neighbours instead change little: for a nearness of 0.5 the distances are 0.8 and 1. The curve is said to have a long tail. It is a well-known curve, Student’s t: it is the “t” in the name.
+The curve that comes down slowly gives them air. On the sheet the nearness of the bell is e^(−d²). A pair that must have a nearness of 0.01 then sits at distance 2.1. With the other curve it can sit at 9.9. Close neighbours instead change little. The curve is said to have a long tail. It is Student’s t (with one degree of freedom), a well-known curve: the “t” in the name.
 
 <Exercise id="tail" kind="number" answer={3} tolerance={0}>
 With the long tail, at what distance is the nearness 1 / (1 + d²) equal to 0.1?
@@ -180,10 +180,10 @@ With the long tail, at what distance is the nearness 1 / (1 + d²) equal to 0.1?
 
 ## UMAP, a cousin
 
-<Term id="umap">UMAP</Term> dates from 2018 and follows the same scheme: every point listens to its neighbours, then on the sheet the pairs pull and push. Four things change.
+<Term id="umap">UMAP</Term> dates from 2018 and follows the same scheme: every point listens to its neighbours, then on the sheet the pairs pull and push. The main differences are four.
 
 - How many to listen to: you choose a number of neighbours, 15 if you say nothing else. The other points get zero, and the nearest always gets 1.
-- How to join the two ways: if the two shares are a and b, the weight is a + b − a × b. It is enough that one of the two listens.
+- How to join the two ways: if the two weights are a and b, the weight is a + b − a × b. It is enough that one of the two listens.
 - Who pushes: not all the pairs. For each pair that pulls, 5 points to push are drawn at random. This way there is much less to compute.
 - How tightly to pack: a second number, the minimum distance, says how close together the points of an island can be.
 
@@ -193,7 +193,7 @@ Point A listens to B with weight 0.6. B listens to A with weight 0.5. How much d
   <p slot="explain">0.6 + 0.5 − 0.6 × 0.5 = 0.8. If B did not listen to A, it would stay at 0.6.</p>
 </Exercise>
 
-Behind it there is a mathematical theory, which says what assumptions lead to these formulas. We skip it here: the authors themselves write that it is not essential for using the method. On the three hundred digits UMAP keeps between 6.9 and 7.2 neighbours out of 10, in 20 trials. t-SNE does a little better on this count, but it is exactly what it is after.
+Behind it there is a mathematical theory. We skip it here: for the authors themselves, it is not essential for using the method. On the three hundred digits UMAP keeps about 7 neighbours out of 10, a little fewer than t-SNE.
 
 ## What the map does not say
 
@@ -203,9 +203,9 @@ Now the traps. Three invented groups, with 50 points each and 50 columns. You de
 Above, the groups as they are; below, the t-SNE map with perplexity 15. The sliders say how wide the rings are compared with the discs, and how far the crosses are compared with the rings.
 </Demo>
 
-The rings can be three times as wide as the discs, and on the map they are equally wide. The crosses can be ten times as far away, and on the map it does not show. We repeated the draw 100 times with width 3 and distance 10. On the map the ratio between the widths goes from 0.94 to 1.05. The one between the distances goes from 0.86 to 1.11.
+The rings can be three times as wide as the discs, and on the map they are equally wide. The crosses can be ten times as far away, and this map does not say so. We repeated the draw 100 times: in 8 cases out of 10 the ratio between the distances on the map stays between 0.94 and 1.06.
 
-With UMAP, in 20 draws, the widths go from 0.90 to 1.13. The distances go from 0.37 to 1.97: they move, but they do not tell the truth.
+Sometimes, though, the distance does show. With perplexity 100, twice the points of a group, the ratio rises to about 6. The trouble is that the drawing does not tell you which case you are in.
 
 <Exercise
   id="size" kind="choice"
@@ -226,7 +226,11 @@ Second trap: groups that are not there. Let us take three hundred points of a si
 The ringed point and its five true neighbours, the squares. Change the perplexity, then the start.
 </Demo>
 
-With perplexity 2 and 5 the cloud breaks into clumps. To count them we use <Concept id="hdbscan">HDBSCAN</Concept>, which looks for dense areas, here of at least 5 points, on 100 clouds. Over the 50 columns it finds no groups 87 times, and in the other 13 it finds 2 or 3. On the maps with perplexity 5 it always finds at least 2, and the <Concept id="mediana">median</Concept> is 15. With 30 the median drops to 3, but not to zero. With UMAP and 15 neighbours, on 30 clouds, it is 11.5.
+With perplexity 2 the cloud breaks into clumps. With 5 it hardly does, with 30 it does not.
+
+How many clumps? We count them with <Concept id="hdbscan">HDBSCAN</Concept>, which looks for dense areas, here of at least 5 points. With perplexity 2 it finds 25: it is the <Concept id="mediana">median</Concept> of 100 clouds. Over the 50 columns, more than 8 times out of 10, it finds none.
+
+But the one who counts can be wrong too. We scattered 300 points at random in a circle, with no map at all: HDBSCAN finds 15 groups. That is as many as on the map with perplexity 5: that number, on its own, proves nothing.
 
 There is one sign. Of the 5 true neighbours of a point, on average 1.4 are left on the map. For the three hundred digits it is 3.6.
 
@@ -240,12 +244,12 @@ There is one sign. Of the 5 true neighbours of a point, on average 1.4 are left 
 >
 Make the map of the cloud again with perplexity 2 and another start. Of the 5 neighbours of a point on the first map, on average 3.5 are neighbours on the second too. So are the groups real?
 
-  <p slot="explain">Making the map again is useful: what changes with the start should not be told as a finding. But what stays is not proved yet. With the digits 4.8 out of 5 come back, and there the groups do exist.</p>
+  <p slot="explain">Making the map again is useful: what changes with the start should not be told as a finding. With perplexity 30, only 1.6 out of 5 come back in the cloud, with the digits 4.8. But with perplexity 2 the made-up clumps come back too: what stays is not proved yet.</p>
 </Exercise>
 
 ## Where you start from
 
-It had been said that UMAP keeps the overall shape of the data better than t-SNE. In 2021 Dmitry Kobak and George Linderman looked at where the two programs start from. UMAP started from a map already in order, t-SNE from random points. With the same start, on their data UMAP did no better.
+It had been said that UMAP keeps the overall shape of the data better than t-SNE. In 2021 Dmitry Kobak and George Linderman looked at where the two programs start from. UMAP started from a map already in order, t-SNE from random points. With an orderly start for both, on their data they did about equally well. With a random start, equally badly.
 
 Let us try with a thousand points on a circle, inside 50 columns. The mark is the <Concept id="correlazione">correlation</Concept> between the true distances and those on the map, over all the pairs: 1 is perfect agreement.
 
@@ -267,13 +271,10 @@ Three random starts are few. We made 20, on the circle and on the 1,797 digits o
 | t-SNE, random | 0.66 | 0.49 |
 | UMAP, PCA | 0.99 | 0.50 |
 | UMAP, random | 0.64 | 0.39 |
-| UMAP, its usual one | 0.98 | 0.44 |
 
-Starting from the PCA both go up. With the same start it is not always the same one that wins: on the digits t-SNE does better, on the circle from the PCA UMAP does.
+Starting from the PCA both go up. With the same start it is not always the same method that wins.
 
-For the circle we chose perplexity 10 and 10 neighbours ourselves, because the start shows well there. With perplexity 30 t-SNE goes wrong much less: 0.99 from the PCA and 0.96 at random. For the digits the values are those of the libraries, 30 and 15.
-
-Today scikit-learn starts t-SNE from the PCA, unless you ask otherwise.
+For the circle we chose perplexity 10 ourselves, where the start shows well. With 30 it matters much less to t-SNE.
 
 ## Using it without being fooled
 
@@ -283,25 +284,20 @@ A map is for coming up with questions. The answers are looked for in the columns
 2. Turn what you see into a sentence that could be false.
 3. Check it on the original columns, on new cases if you can.
 
-An example. On the map of the digits with perplexity 30, the group nearest to the zeros is the sixes, in 50 random starts out of 50. Over the 64 columns, instead, the centre nearest to that of the zeros is that of the nines. The map points to the right group for 7 or 8 digits out of ten. The drawing does not tell you which.
+An example, measuring between the centres of the groups. On the map of the digits with perplexity 30, the nearest to the fives is the nines, in 50 random starts out of 50. Over the 64 columns it is the eights. The map points to the right group for 7 or 8 kinds of digit out of ten, and with all 1,797 digits only for about 4. The drawing does not tell you which.
 
-What about looking for the groups on the map instead of in the columns? It is done, and the UMAP documentation has a page on how to do it, full of cautions. We counted how much it changes on the 1,797 digits, with the <Concept id="indice-di-rand-corretto">adjusted Rand index</Concept>: 1 if the groups found are the ten digits, about 0 if they are random.
+What about looking for the groups on the map instead of in the columns? It is done, with caution: the UMAP documentation explains how. We counted how much it changes on the 1,797 digits, with the <Concept id="indice-di-rand-corretto">adjusted Rand index</Concept>: 1 if the groups found are the ten digits, about 0 if they are random.
 
-| Where you look for them | <Concept id="k-means">K-means</Concept>, 10 groups | HDBSCAN |
-| --- | --- | --- |
-| The 64 columns | 0.67 | 0.20 |
-| PCA, 2 directions | 0.39 | 0.13 |
-| t-SNE map | 0.88 | 0.83 |
-| UMAP map | 0.84 | 0.90 |
+With <Concept id="k-means">k-means</Concept> and 10 groups the mark is 0.67 on the 64 columns, 0.88 on the t-SNE map and 0.84 on the UMAP one. Here the map helps: it tightens the neighbours, and the ten digits really are groups. It helps HDBSCAN too, but by how much depends a lot on its settings.
 
-These are the medians of 20 trials; we asked HDBSCAN for groups of at least 20 digits. Here the map helps a lot: it tightens the neighbours, and the ten digits really are groups. But on the maps of the cloud without groups, with perplexity 5, the median was 15. The map makes sharp what is there, and also what is not. If you look for groups there, say so, and check them on the columns.
+But a map can also break a group, or make one up: with perplexity 2 the cloud without groups filled with clumps. If you look for groups there, say so, and check them on the columns.
 
 ## Exercises
 
 <Exercise
   id="types" kind="choice"
   options={[
-    { id: "redo", text: "Making the map again: if the islands come back, the types exist", why: "It is a good check, but not enough: in the cloud without groups more than half of the neighbours came back." },
+    { id: "redo", text: "Making the map again: if the islands come back, the types exist", why: "It is a good check, but not enough: in the cloud without groups, with perplexity 2, more than half of the neighbours came back." },
     { id: "columns", text: "Describing the islands with the columns, and checking on new customers", right: true },
     { id: "big", text: "Looking at which islands are larger: they are the most varied types", why: "The size of an island does not say how varied the group is." },
   ]}
@@ -319,7 +315,7 @@ A colleague shows you a map with five islands and says: “We have five types of
 | --- | --- |
 | Assumptions | The small distances between the cases make sense: the columns can be compared, and “near” means similar |
 | Objective | t-SNE: weights of the pairs on the map equal to those in the data, with the divergence as the measure. UMAP: the same, pair by pair, with a related measure |
-| Time | t-SNE in full: <Concept id="notazione-o">O</Concept>(cases²) at each round. With three hundred digits that is 44,850 pairs, for 500 rounds 22,425,000. The approximate version: O(cases × log cases). UMAP: its authors measured, for finding the neighbours, about cases to the power of 1.14 |
+| Time | t-SNE in full: <Concept id="notazione-o">O</Concept>(cases²) at each round. With three hundred digits that is 44,850 pairs. The approximate version: O(cases × log cases). UMAP: for finding the neighbours, about cases to the power of 1.14, as measured by the authors of that approximate search; then O(cases × neighbours) at each round |
 | Memory | t-SNE in full: O(cases²). The approximate versions keep only the neighbours: O(cases × neighbours) |
 | Guarantees | None. The descent stops at a <Concept id="minimo-locale">local minimum</Concept>, and another start gives another map |
 | Hyperparameters | t-SNE: perplexity, start, step and rounds. UMAP: neighbours, minimum distance, start and rounds |
@@ -333,14 +329,14 @@ A colleague shows you a map with five islands and says: “We have five types of
 </Fragment>
 <Fragment slot="against">
 
-- The axes mean nothing, and neither does the size of an island.
+- The axes mean nothing. The width of an island depends mostly on how many points it holds, not on how scattered they are.
 - It does not say how wrong it is, as PCA does with the <Concept id="varianza">variance</Concept>: that has to be counted separately.
-- t-SNE cannot put new cases on a map already made. UMAP can.
+- t-SNE as in scikit-learn cannot put new cases on a map already made. UMAP can, and so can another t-SNE library, openTSNE.
 
 </Fragment>
 <Fragment slot="fails">
 
-- Few neighbours listened to: even noise breaks into islands. Try several perplexities.
+- Few neighbours listened to: even noise breaks into clumps. Try several perplexities.
 - A random start on a continuous shape: it breaks it or folds it. Start from the PCA.
 - Columns in different units: the one with the largest numbers rules. Use a <Concept id="scala-comune">common scale</Concept> first.
 
@@ -407,9 +403,9 @@ print(places.shape, hasattr(TSNE(), "transform"))
 # (297, 2) False
 ```
 
-The code does not run on this page. We ran it on 28 December 2026 with scikit-learn 1.10.0, umap-learn 0.6.1, NumPy 2.5.5 and Python 3.13. With 1,797 digits fewer neighbours are kept than with three hundred. The last line says that UMAP put 297 new digits on a map already made, and that t-SNE cannot.
+The code does not run on this page. We ran it on 28 December 2026 with scikit-learn 1.10.0, umap-learn 0.6.1, NumPy 2.5.5 and Python 3.13. With 1,797 digits fewer neighbours are kept than with three hundred. The last line says that UMAP put 297 new digits on a map already made, and that scikit-learn’s t-SNE cannot.
 
-These maps are used a lot in biology: each point is a cell, and the columns are thousands of genes. There the debate is open. [A 2023 paper](https://doi.org/10.1371/journal.pcbi.1011288) measured how much the distances are deformed, and concludes that for exploring those data they are counter-productive.
+These maps are used a lot in biology: each point is a cell, and the columns are thousands of genes. There the debate is open. [A 2023 paper](https://doi.org/10.1371/journal.pcbi.1011288) measured how much the distances are deformed, and concludes that for exploring those data they are counter-productive. [A 2024 reply](https://doi.org/10.1371/journal.pcbi.1012403) argues that neighbours and cell types are kept, and that the maps help to form hypotheses. On one point they agree: they should not be used for measuring.
 
 The digits come from the UCI archive, under the CC BY 4.0 licence. We invented the groups, the clouds and the circle ourselves, with a fixed <Concept id="seme">seed</Concept>.
 

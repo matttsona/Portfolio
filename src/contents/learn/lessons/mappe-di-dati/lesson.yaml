@@ -54,6 +54,14 @@ sources:
     url: https://doi.org/10.1371/journal.pcbi.1011288
     kind: paper
     checked: 2026-12-28
+  - title: "The art of seeing the elephant in the room: 2D embeddings of single-cell data do make sense (Lause, Berens, Kobak, 2024): the abstract and parts"
+    url: https://doi.org/10.1371/journal.pcbi.1012403
+    kind: paper
+    checked: 2026-12-28
+  - title: "openTSNE, the manual: the first page"
+    url: https://opentsne.readthedocs.io/en/stable/
+    kind: docs
+    checked: 2026-12-28
   - title: "TSNE, scikit-learn 1.10.0"
     url: https://scikit-learn.org/stable/modules/generated/sklearn.manifold.TSNE.html
     kind: docs

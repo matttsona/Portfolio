@@ -122,7 +122,7 @@ test("groups, noise, starts: what the map does not say", async ({ page }) => {
   await slide(groups, 10, 1);
   await expect(say(groups)).toHaveText(/larghi 3×, .*lontane 10×/);
   const noise = await ready(page, "rumore");
-  await expect(say(noise)).toHaveText(/^Perplessità 5, giro 500\. Veri vicini che restano: 1,[345] su 5\.$/);
+  await expect(say(noise)).toHaveText(/^Perplessità 2, giro 500\. Veri vicini che restano: 1,[2-6] su 5\.$/);
   await choose(noise, "30");
   await expect(say(noise)).toHaveText(/^Perplessità 30, giro/);
   const starts = await ready(page, "partenze");
@@ -176,10 +176,10 @@ test("both languages, nothing cut at 320 px, and no accessibility faults", async
       expect(out, `${lang} ${name}`).toEqual([]);
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    // The three tables: whole, the last column too. The formulas too.
+    // The two tables: whole, the last column too. The formulas too.
     const tables = page.locator(`.body[data-locale="${lang}"] table:not(.sheet *, .demo *)`);
-    await expect(tables).toHaveCount(3);
-    expect(await tables.evaluateAll((all) => all.map((table) => Math.max(0, table.scrollWidth - table.clientWidth, Math.ceil(table.getBoundingClientRect().right) - innerWidth))), lang).toEqual([0, 0, 0]);
+    await expect(tables).toHaveCount(2);
+    expect(await tables.evaluateAll((all) => all.map((table) => Math.max(0, table.scrollWidth - table.clientWidth, Math.ceil(table.getBoundingClientRect().right) - innerWidth))), lang).toEqual([0, 0]);
     const formulas = await page.locator(`.body[data-locale="${lang}"] math[display="block"]`).evaluateAll((all) => all.map((math) => { const parent = math.parentElement!; return parent.scrollWidth - parent.clientWidth; }));
     expect(formulas, lang).toEqual([0, 0]);
     await page.evaluate(() => scrollTo(0, 0));

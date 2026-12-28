@@ -3,7 +3,7 @@
 # compares them with the lesson's own code. The rest are counts over many draws: groups of other sizes and distances, pure
 # noise, the start, the clusters looked for on the map. It writes counts-mappe.json beside it and, for the demo on the
 # start, the lesson's data/ring.json. Run it after a change of the lesson's program, with the libraries it names:
-# python tests/unit/counts-mappe.py [part…]   (parts: digits centres groups noise starts wider clusters ring; all of them about half an hour)
+# python tests/unit/counts-mappe.py [part…]   (parts: digits centres groups noise starts wider clusters room sixes disc show kinds settings ring; all of them about an hour)
 import json
 import platform
 import sys
@@ -13,7 +13,7 @@ from pathlib import Path
 import numpy as np
 import sklearn
 import umap
-from scipy.spatial.distance import pdist, squareform
+from scipy.spatial.distance import cdist, pdist, squareform
 from sklearn.cluster import HDBSCAN, KMeans
 from sklearn.datasets import load_digits
 from sklearn.decomposition import PCA
@@ -245,6 +245,125 @@ def clusters():
     return found
 
 
+def descend(pairs, start, tail, rounds=500):
+    # The schedule of scikit-learn, on a map of any number of dimensions, with the same curve whatever their number.
+    places, move, pace, long = start.copy(), np.zeros_like(start), np.ones_like(start), tail == "long"
+    for step in range(rounds + 1):
+        far = squareform(pdist(places, "sqeuclidean"))
+        close = 1 / (1 + far) if long else np.exp(-far)
+        np.fill_diagonal(close, 0)
+        share = close / close.sum()
+        if step == rounds:
+            some = pairs > 0
+            return places, float((pairs[some] * np.log2(pairs[some] / share[some])).sum()) if long else None
+        if step == 250:
+            move[:], pace[:] = 0, 1
+        pull = ((12 if step < 250 else 1) * pairs - share) * (close if long else 1)
+        slope = 4 * (pull.sum(axis=1)[:, None] * places - pull @ places)
+        pace = np.clip(np.where(slope * move < 0, pace + 0.2, pace * 0.8), 0.01, None)
+        move = (0.5 if step < 250 else 0.8) * move - (50 if long else 1) * pace * slope
+        places = places + move
+
+
+def room():  # the same three hundred digits on maps with more room than a sheet: the 10 nearest kept, with the tail and with the bell
+    data = json.loads((LESSON / "data/digits.json").read_text(encoding="utf-8"))
+    rows = np.array([[int(sign, 17) for sign in line] for line in data["pixels"]], dtype=float)
+    pairs, found = weights(rows, 30), {}
+    for sides in (2, 3, 5):
+        scores = PCA(sides, svd_solver="full").fit_transform(rows)
+        start = scores / scores[:, 0].std() * 1e-4
+        found[str(sides)] = {tail: round(kept(rows, descend(pairs, start, tail)[0], 10), 4) for tail in ("long", "bell")}
+    return found
+
+
+def sixes():  # the six points of the code: how low the divergence goes, in bits, on a map with 2, 3 and 4 dimensions
+    rows, found = np.array([[1, 1, 1], [2, 1, 1], [1, 2, 2], [4, 3, 1], [5, 4, 1], [4, 4, 2]], dtype=float), {}
+    pairs = weights(rows, 2.5)
+    some = pairs > 0
+    for tail in ("long", "bell"):
+        found[tail] = {}
+        for sides in (2, 3, 4):
+            best = np.inf
+            for seed in range(20):
+                places = np.random.default_rng(seed).normal(size=(6, sides))
+                for _ in range(20000):
+                    apart = squareform(pdist(places, "sqeuclidean"))
+                    close = 1 / (1 + apart) if tail == "long" else np.exp(-apart)
+                    np.fill_diagonal(close, 0)
+                    pull = (pairs - close / close.sum()) * (close if tail == "long" else 1)
+                    places -= (4 if tail == "long" else 1) * (pull.sum(axis=1)[:, None] * places - pull @ places)
+                best = min(best, float((pairs[some] * np.log2(pairs[some] / (close / close.sum())[some])).sum()))
+            found[tail][str(sides)] = round(best, 4)
+    return found
+
+
+def disc():  # the counter put to the test: points thrown at random in a circle, with no map; and the spacing of the points
+    def spacing(places):  # mean distance to the nearest, over the same for as many points at random in a circle
+        return float(NearestNeighbors(n_neighbors=1).fit(places).kneighbors()[0].mean() / np.sqrt(np.square(places - places.mean(axis=0)).sum(axis=1).mean() * 2))
+
+    draws, thrown, clouds = 100, [], []
+    for seed in range(draws):
+        draw = np.random.default_rng(5000 + seed)
+        angle, far = draw.uniform(0, 2 * np.pi, 300), np.sqrt(draw.uniform(size=300))
+        thrown.append(np.c_[far * np.cos(angle), far * np.sin(angle)])
+        clouds.append(np.random.default_rng(seed).normal(size=(300, 50)))
+    usual = np.mean([spacing(places) for places in thrown])
+    found = {"draws": draws, "groups": spread([count_groups(places) for places in thrown], 1), "spacing": {}}
+    for few in (2, 5, 30):
+        found["spacing"][str(few)] = spread([spacing(tsne(rows, "random", seed, few, 500)[0]) / usual for seed, rows in enumerate(clouds[:30])])
+    return found
+
+
+def show():  # when a distance does show: a perplexity above the 50 points of a group; and islands of 50 and 200 points equally wide
+    found = {}
+    for few in (49, 100):
+        both = [shape(tsne(rows, shadows(rows), seed, few, 500, "exact")[0]) for seed in range(100) for rows in [three(seed, 3, 10)]]
+        found[f"perplexity{few}"] = {name: spread([row[k] for row in both]) for k, name in enumerate(("width", "far"))}
+
+    def wider(places):
+        return float(np.linalg.norm(places[50:] - places[50:].mean(axis=0), axis=1).mean() / np.linalg.norm(places[:50] - places[:50].mean(axis=0), axis=1).mean())
+
+    sizes = []
+    for seed in range(20):
+        rows = np.random.default_rng(seed).normal(size=(250, 50))
+        rows[50:, 0] += 40
+        sizes.append((wider(rows), wider(tsne(rows, shadows(rows), seed, 15, 500, "exact")[0]), wider(umap_of(rows, "spectral", seed))))
+    found["manyAndFew"] = {name: spread([row[k] for row in sizes]) for k, name in enumerate(("true", "tsne", "umap"))}
+    return found
+
+
+def kinds():  # the nearest kind to each kind of digit, by the centres and by the mean distance between pairs, on the 300 and on all of them
+    def by(points, labels, how):
+        parts = [points[labels == digit] for digit in range(10)]
+        far = np.full((10, 10), np.inf)
+        for a in range(10):
+            for b in range(10):
+                if a != b:
+                    far[a, b] = np.linalg.norm(parts[a].mean(axis=0) - parts[b].mean(axis=0)) if how == "centres" else cdist(parts[a], parts[b]).mean()
+        return far.argmin(axis=1).tolist()
+
+    data = json.loads((LESSON / "data/digits.json").read_text(encoding="utf-8"))
+    rows = np.array([[int(sign, 17) for sign in line] for line in data["pixels"]], dtype=float)
+    labels, found = np.array([int(sign) for sign in data["digit"]]), {}
+    for name, points, known, draws, method in (("300", rows, labels, 50, "exact"), ("1797", X_ALL, Y_ALL, 20, "barnes_hut")):
+        up, maps = by(points, known, "centres"), [tsne(points, "random", seed, 30, 500 if name == "300" else 1000, method)[0] for seed in range(draws)]
+        down = [by(places, known, "centres") for places in maps]
+        found[name] = {
+            "draws": draws, "centres": up, "pairs": by(points, known, "pairs"), "right": spread([sum(a == b for a, b in zip(up, one)) for one in down], 1),
+            "fives": {str(digit): [one[5] for one in down].count(digit) for digit in range(10) if [one[5] for one in down].count(digit)},
+            "fivesByPairs": {str(digit): count for digit in range(10) if (count := [by(places, known, "pairs")[5] for places in maps].count(digit))},
+        }
+    return found
+
+
+def settings():  # HDBSCAN on the 1,797 digits with min_samples=1, and with it left to copy the size of the groups
+    found, draws = {"draws": 20}, range(20)
+    for name, make in {"columns": lambda seed: X_ALL, "tsne": lambda seed: tsne(X_ALL, "random", seed)[0], "umap": lambda seed: umap_of(X_ALL, "spectral", seed)}.items():
+        all_of = [make(seed) for seed in (range(1) if name == "columns" else draws)]
+        found[name] = {str(least): spread([adjusted_rand_score(Y_ALL, HDBSCAN(min_cluster_size=20, min_samples=least, copy=True).fit_predict(rows)) for rows in all_of]) for least in (1, None)}
+    return found
+
+
 def ring():
     rows, every = circle(0), 5
     maps = {}
@@ -266,7 +385,7 @@ VERSIONS = [f"scikit-learn {sklearn.__version__}", f"umap-learn {umap.__version_
 if __name__ == "__main__":
     saved = HERE.with_suffix(".json")
     result = json.loads(saved.read_text(encoding="utf-8")) if saved.exists() else {}
-    for part in sys.argv[1:] or ("digits", "centres", "groups", "noise", "starts", "wider", "clusters", "ring"):
+    for part in sys.argv[1:] or ("digits", "centres", "groups", "noise", "starts", "wider", "clusters", "room", "sixes", "disc", "show", "kinds", "settings", "ring"):
         result[part] = globals()[part]()
         result["with"] = VERSIONS
         saved.write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8", newline="\n")

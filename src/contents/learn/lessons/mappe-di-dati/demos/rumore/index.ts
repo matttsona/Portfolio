@@ -8,7 +8,7 @@ import { chartOf, pointsOf, tall } from "../../view";
 const WHO = 0;
 
 export default defineDemo({
-  initial: { perplexity: "5", start: "1" as string },
+  initial: { perplexity: "2", start: "1" as string },
   text: {
     it: { perplexity: "Perplessità", start: "Partenza a caso", say: "Perplessità {perplexity}, giro {round}. Veri vicini che restano: {kept} su 5." },
     en: { perplexity: "Perplexity", start: "Random start", say: "Perplexity {perplexity}, round {round}. True neighbours kept: {kept} out of 5." },

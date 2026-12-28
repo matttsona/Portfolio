@@ -69,7 +69,7 @@ In alto, le otto cifre più vicine a quella scelta, fra le trecento. Sotto, l’
 <Exercise id="shared" kind="goal" demo="ascolto" goal="shared">
 Allarga l’ascolto finché il più vicino riceve meno del 10%.
 
-  <p slot="explain">Dipende da chi ascolta. Allo zero basta 25, all’otto serve 57, al tre 94: il tre ha un vicino molto più simile degli altri. La perplessità è la stessa per tutti, la campana no. A perplessità 5 è larga 4,8 per lo zero e 9,2 per il tre.</p>
+  <p slot="explain">Dipende da chi ascolta. Allo zero basta 25, all’otto serve 57, al tre 94: il tre ha un vicino molto più simile degli altri. La perplessità è la stessa per tutti, la campana no.</p>
 </Exercise>
 
 ## Tirare e spingere
@@ -88,7 +88,7 @@ Ora il foglio. Prendiamo sei punti con tre colonne: i primi tre sono simili fra 
 
 <CodePanel demo="sei" title="Dividere l’ascolto" source={model} region="listen" symbols={{ width: "w", total: "s" }} />
 
-Le distanze entrano già al quadrato. Togliere la più piccola non cambia le quote, ma evita numeri troppo piccoli.
+Nel codice le distanze sono già al quadrato. Togliere la più piccola non cambia le quote.
 
 L’ascolto non è uguale nei due versi. Per ogni coppia si sommano le due quote e si divide per il numero di punti. È il peso della coppia nei dati, e tutti i pesi insieme fanno 100%. La coppia 1–2 pesa 18,6%, la coppia 1–5 appena 0,2%.
 
@@ -108,7 +108,7 @@ Sul foglio serve un peso dello stesso tipo. Lì però la campana non c’è. Al 
   <math display="block"><msub data-symbol="q"><mi>q</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>+</mo><msup><msub data-symbol="m"><mi>m</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mn>2</mn></msup></mrow></mfrac><mo>/</mo><mi data-symbol="z">Z</mi></math>
 </Formula>
 
-Adesso si confrontano i due pesi, coppia per coppia. Se nei dati la coppia pesa di più che sulla mappa, i due punti si tirano. Se pesa di meno, si spingono. Ogni punto fa un piccolo passo nella direzione che risulta, e si ricomincia. È una <Concept id="discesa-del-gradiente">discesa del gradiente</Concept>, e quello che scende è la <Concept id="divergenza-kl">divergenza</Concept> fra i pesi dei dati e quelli della mappa.
+Adesso si confrontano i due pesi, coppia per coppia. Se nei dati la coppia pesa di più che sulla mappa, i due punti si tirano. Se pesa di meno, si spingono. Ogni punto fa un piccolo passo nella direzione che risulta, e si ricomincia. È una <Concept id="discesa-del-gradiente">discesa del gradiente</Concept>, e quello che scende è la <Concept id="divergenza-kl">divergenza</Concept> fra i pesi dei dati e quelli della mappa. Tenere lontani due punti simili costa molto, tenere vicini due punti diversi costa poco. Per questo i vicini contano più di tutto.
 
 <CodePanel demo="sei" title="Tirare e spingere" source={model} region="pulls" symbols={{ total: "z" }} />
 
@@ -126,7 +126,7 @@ Il trattino accanto a un punto dice dove lo porta la somma delle spinte, e arriv
 >
 Al giro 0 la coppia 1–5 pesa 0,2% nei dati e 10,1% sulla mappa. Che cosa fanno i due punti?
 
-  <p slot="explain">Sulla mappa sono molto più vicini di quanto dovrebbero, quindi si allontanano. Al giro 40 la coppia pesa 1,3%. La divergenza passa da 1,33 a 0,05 <Concept id="bit">bit</Concept>: non arriva a zero, perché tre colonne in due non entrano senza errori.</p>
+  <p slot="explain">Sulla mappa sono molto più vicini di quanto dovrebbero, quindi si allontanano. Al giro 40 la coppia pesa 1,3%. La divergenza passa da 1,33 a 0,05 <Concept id="bit">bit</Concept>. Con altri giri scende ancora, ma non arriva a zero, soprattutto perché la curva sul foglio non è la campana usata per i dati.</p>
 </Exercise>
 
 <Deepen title="La forza, in numeri">
@@ -153,7 +153,7 @@ Dopo 500 giri contiamo due cose: le vicine che restano, e per quante cifre la pi
 | t-SNE, perplessità 100 | 7,4 | 9 |
 | Perplessità 30, con la campana | 6,6 | 21 |
 
-Nelle 64 colonne quelle accanto a un’altra cifra sono 2. Come disegno dei vicini, t-SNE batte la PCA di molto. E non è fortuna: con 50 partenze a caso e perplessità 30 ne restano sempre fra 7,7 e 7,8.
+L’ultima cifra di questi numeri può cambiare da un browser all’altro. Nelle 64 colonne quelle accanto a un’altra cifra sono 2. Come disegno dei vicini, t-SNE batte la PCA di molto. E non è fortuna: con 50 partenze a caso e perplessità 30 ne restano sempre fra 7,7 e 7,8.
 
 <Exercise
   id="bits" kind="choice"
@@ -165,12 +165,12 @@ Nelle 64 colonne quelle accanto a un’altra cifra sono 2. Come disegno dei vici
 >
 Alla fine la divergenza è 0,64 bit con perplessità 5 e 0,34 con 100. Quale mappa è migliore?
 
-  <p slot="explain">La divergenza serve a confrontare mappe con la stessa perplessità, per esempio due partenze diverse. Fra perplessità diverse bisogna contare altro, come i vicini che restano. E anche lì conta la domanda: noi abbiamo scelto 10 vicini.</p>
+  <p slot="explain">La divergenza serve a confrontare mappe con la stessa perplessità, per esempio due partenze diverse. Fra perplessità diverse bisogna contare altro, come i vicini che restano.</p>
 </Exercise>
 
-L’ultima riga della tabella rimette la campana anche sul foglio. (Solo i passi devono essere più corti, altrimenti i punti scappano via.) Va peggio, e il motivo è l’<Term id="affollamento">affollamento</Term>. In 64 colonne un punto può averne moltissimi altri a media distanza. Su un foglio lo spazio a media distanza è poco, e finiscono ammucchiati.
+L’ultima riga della tabella rimette la campana anche sul foglio. (Con passi più corti, altrimenti i punti scappano via.) Qui va peggio, e il motivo è l’<Term id="affollamento">affollamento</Term>. In 64 colonne un punto può averne moltissimi altri a media distanza. Su un foglio lo spazio a media distanza è poco, e finiscono ammucchiati. La prova: se la mappa ha 5 dimensioni invece di 2, la campana non perde più.
 
-La curva che scende piano dà respiro. Una coppia che deve avere vicinanza 0,01 con la campana sta a distanza 2,1. Con l’altra curva può stare a 9,9. I vicini stretti invece cambiano poco: per vicinanza 0,5 le distanze sono 0,8 e 1. Si dice che la curva ha la coda lunga. È una curva nota, la t di Student: è la «t» del nome.
+La curva che scende piano dà respiro. Sul foglio la vicinanza della campana è e^(−d²). Una coppia che deve avere vicinanza 0,01 sta allora a distanza 2,1. Con l’altra curva può stare a 9,9. I vicini stretti invece cambiano poco. Si dice che la curva ha la coda lunga. È una curva nota, la t di Student (con un grado di libertà): è la «t» del nome.
 
 <Exercise id="tail" kind="number" answer={3} tolerance={0}>
 Con la coda lunga, a che distanza la vicinanza 1 / (1 + d²) è 0,1?
@@ -180,10 +180,10 @@ Con la coda lunga, a che distanza la vicinanza 1 / (1 + d²) è 0,1?
 
 ## UMAP, un cugino
 
-<Term id="umap">UMAP</Term> è del 2018 e segue lo stesso schema: ogni punto ascolta i suoi vicini, poi sul foglio le coppie si tirano e si spingono. Cambiano quattro cose.
+<Term id="umap">UMAP</Term> è del 2018 e segue lo stesso schema: ogni punto ascolta i suoi vicini, poi sul foglio le coppie si tirano e si spingono. Le differenze principali sono quattro.
 
 - Quanti ascoltare: scegli un numero di vicini, 15 se non dici altro. Gli altri punti ricevono zero, e il più vicino riceve sempre 1.
-- Come unire i due versi: se le due quote sono a e b, il peso è a + b − a × b. Basta che uno dei due ascolti.
+- Come unire i due versi: se i due pesi sono a e b, il peso è a + b − a × b. Basta che uno dei due ascolti.
 - Chi si spinge: non tutte le coppie. Per ogni coppia che si tira si pescano a caso 5 punti da spingere. Così i conti da fare sono molti meno.
 - Quanto stringere: un secondo numero, la distanza minima, dice quanto fitti possono stare i punti di un’isola.
 
@@ -193,7 +193,7 @@ Il punto A ascolta B con peso 0,6. B ascolta A con peso 0,5. Quanto pesa la copp
   <p slot="explain">0,6 + 0,5 − 0,6 × 0,5 = 0,8. Se B non ascoltasse A, resterebbe 0,6.</p>
 </Exercise>
 
-Dietro c’è una teoria matematica, che dice quali ipotesi portano a queste formule. Qui la saltiamo: gli autori stessi scrivono che per usare il metodo non è indispensabile. Sulle trecento cifre UMAP tiene fra 6,9 e 7,2 vicini su 10, in 20 prove. t-SNE su questo conto va un po’ meglio, ma è proprio quello che insegue.
+Dietro c’è una teoria matematica. Qui la saltiamo: per gli autori stessi, per usare il metodo non è indispensabile. Sulle trecento cifre UMAP tiene circa 7 vicine su 10, un po’ meno di t-SNE.
 
 ## Quello che la mappa non dice
 
@@ -203,9 +203,9 @@ Ora le trappole. Tre gruppi inventati, con 50 punti ciascuno e 50 colonne. Decid
 In alto i gruppi come sono, sotto la mappa di t-SNE con perplessità 15. I cursori dicono quanto sono larghi gli anelli rispetto ai dischi, e quanto sono lontane le croci rispetto agli anelli.
 </Demo>
 
-Gli anelli possono essere tre volte più larghi dei dischi, e sulla mappa sono larghi uguali. Le croci possono essere dieci volte più lontane, e sulla mappa non si vede. Abbiamo ripetuto il sorteggio 100 volte con larghezza 3 e distanza 10. Sulla mappa il rapporto fra le larghezze va da 0,94 a 1,05. Quello fra le distanze va da 0,86 a 1,11.
+Gli anelli possono essere tre volte più larghi dei dischi, e sulla mappa sono larghi uguali. Le croci possono essere dieci volte più lontane, e questa mappa non lo dice. Abbiamo ripetuto il sorteggio 100 volte: in 8 casi su 10 il rapporto fra le distanze sulla mappa resta fra 0,94 e 1,06.
 
-Con UMAP, in 20 sorteggi, le larghezze vanno da 0,90 a 1,13. Le distanze vanno da 0,37 a 1,97: si muovono, ma non dicono il vero.
+A volte però la distanza si vede. Con perplessità 100, il doppio dei punti di un gruppo, il rapporto sale a circa 6. Il guaio è che dal disegno non sai in quale caso sei.
 
 <Exercise
   id="size" kind="choice"
@@ -226,7 +226,11 @@ Seconda trappola: gruppi che non ci sono. Prendiamo trecento punti di una sola n
 Il punto cerchiato e i suoi cinque veri vicini, i quadrati. Cambia la perplessità, poi la partenza.
 </Demo>
 
-Con perplessità 2 e 5 la nuvola si rompe in grumi. Per contarli usiamo <Concept id="hdbscan">HDBSCAN</Concept>, che cerca zone fitte, qui di almeno 5 punti, su 100 nuvole. Nelle 50 colonne non trova gruppi 87 volte, e nelle altre 13 ne trova 2 o 3. Sulle mappe con perplessità 5 ne trova sempre almeno 2, e la <Concept id="mediana">mediana</Concept> è 15. Con 30 la mediana scende a 3, ma non a zero. Con UMAP e 15 vicini, su 30 nuvole, è 11,5.
+Con perplessità 2 la nuvola si rompe in grumi. Con 5 succede appena, con 30 no.
+
+Quanti grumi? Li contiamo con <Concept id="hdbscan">HDBSCAN</Concept>, che cerca zone fitte, qui di almeno 5 punti. Con perplessità 2 ne trova 25: è la <Concept id="mediana">mediana</Concept> di 100 nuvole. Nelle 50 colonne, più di 8 volte su 10, non ne trova nessuno.
+
+Ma anche chi conta può ingannare. Abbiamo sparso 300 punti a caso in un cerchio, senza nessuna mappa: HDBSCAN trova 15 gruppi. Sono tanti quanti sulla mappa con perplessità 5: quel numero, da solo, non prova niente.
 
 Un segnale c’è. Dei 5 vicini veri di un punto, sulla mappa ne resta in media 1,4. Per le trecento cifre sono 3,6.
 
@@ -240,12 +244,12 @@ Un segnale c’è. Dei 5 vicini veri di un punto, sulla mappa ne resta in media 
 >
 Rifai la mappa della nuvola con perplessità 2 e un’altra partenza. Dei 5 vicini di un punto sulla prima mappa, in media 3,5 lo sono anche sulla seconda. Allora i gruppi sono veri?
 
-  <p slot="explain">Rifare la mappa serve: quello che cambia con la partenza non va raccontato. Ma quello che resta non è ancora provato. Con le cifre ne tornano 4,8 su 5, e lì i gruppi ci sono.</p>
+  <p slot="explain">Rifare la mappa serve: quello che cambia con la partenza non va raccontato. Con perplessità 30, nella nuvola ne tornano solo 1,6 su 5, con le cifre 4,8. Ma con perplessità 2 tornano anche i grumi inventati: quello che resta non è ancora provato.</p>
 </Exercise>
 
 ## Da dove si parte
 
-Si era detto che UMAP conserva la forma generale dei dati meglio di t-SNE. Nel 2021 Dmitry Kobak e George Linderman hanno guardato da dove partono i due programmi. UMAP partiva da una mappa già ordinata, t-SNE da punti a caso. A parità di partenza, sui loro dati UMAP non faceva meglio.
+Si era detto che UMAP conserva la forma generale dei dati meglio di t-SNE. Nel 2021 Dmitry Kobak e George Linderman hanno guardato da dove partono i due programmi. UMAP partiva da una mappa già ordinata, t-SNE da punti a caso. Con una partenza ordinata per tutti e due, sui loro dati andavano bene più o meno uguale. Con una partenza a caso, male uguale.
 
 Proviamo con mille punti su un cerchio, dentro 50 colonne. Il voto è la <Concept id="correlazione">correlazione</Concept> fra le distanze vere e quelle della mappa, su tutte le coppie: 1 è l’accordo perfetto.
 
@@ -267,13 +271,10 @@ Tre partenze a caso sono poche. Ne abbiamo fatte 20, sul cerchio e sulle 1.797 c
 | t-SNE, a caso | 0,66 | 0,49 |
 | UMAP, PCA | 0,99 | 0,50 |
 | UMAP, a caso | 0,64 | 0,39 |
-| UMAP, la sua solita | 0,98 | 0,44 |
 
-Partendo dalla PCA salgono tutti e due. A parità di partenza non vince sempre lo stesso: sulle cifre va meglio t-SNE, sul cerchio dalla PCA va meglio UMAP.
+Partendo dalla PCA salgono tutti e due. A parità di partenza non vince sempre lo stesso metodo.
 
-Per il cerchio abbiamo scelto noi perplessità 10 e 10 vicini, perché lì la partenza si vede bene. Con perplessità 30 t-SNE sbaglia molto meno: 0,99 dalla PCA e 0,96 a caso. Per le cifre i valori sono quelli delle librerie, 30 e 15.
-
-Oggi scikit-learn fa partire t-SNE dalla PCA, se non chiedi altro.
+Per il cerchio abbiamo scelto noi perplessità 10, dove la partenza si vede bene. Con 30, a t-SNE pesa molto meno.
 
 ## Usarla senza farsi ingannare
 
@@ -283,25 +284,20 @@ Una mappa serve per farsi venire delle domande. Le risposte si cercano sulle col
 2. Trasforma quello che vedi in una frase che può essere falsa.
 3. Controllala sulle colonne di partenza, se puoi su casi nuovi.
 
-Un esempio. Sulla mappa delle cifre con perplessità 30, il gruppo più vicino agli zeri è quello dei sei, in 50 partenze a caso su 50. Nelle 64 colonne, invece, il centro più vicino a quello degli zeri è quello dei nove. La mappa indica il gruppo giusto per 7 o 8 cifre su dieci. Dal disegno non si capisce per quali.
+Un esempio, misurando fra i centri dei gruppi. Sulla mappa delle cifre con perplessità 30, il più vicino ai cinque è quello dei nove, in 50 partenze a caso su 50. Nelle 64 colonne, invece, è quello degli otto. La mappa indica il gruppo giusto per 7 o 8 tipi di cifra su dieci, e con tutte le 1.797 cifre solo per circa 4. Dal disegno non si capisce quali.
 
-E cercare i gruppi sulla mappa invece che sulle colonne? Si fa, e la documentazione di UMAP ha una pagina su come farlo, piena di cautele. Abbiamo contato quanto cambia sulle 1.797 cifre, con l’<Concept id="indice-di-rand-corretto">indice di Rand corretto</Concept>: 1 se i gruppi trovati sono le dieci cifre, circa 0 se sono a caso.
+E cercare i gruppi sulla mappa invece che sulle colonne? Si fa, con cautela: la documentazione di UMAP spiega come. Abbiamo contato quanto cambia sulle 1.797 cifre, con l’<Concept id="indice-di-rand-corretto">indice di Rand corretto</Concept>: 1 se i gruppi trovati sono le dieci cifre, circa 0 se sono a caso.
 
-| Dove si cercano | <Concept id="k-means">K-means</Concept>, 10 gruppi | HDBSCAN |
-| --- | --- | --- |
-| Le 64 colonne | 0,67 | 0,20 |
-| PCA, 2 direzioni | 0,39 | 0,13 |
-| Mappa di t-SNE | 0,88 | 0,83 |
-| Mappa di UMAP | 0,84 | 0,90 |
+Con <Concept id="k-means">k-means</Concept> e 10 gruppi il voto è 0,67 sulle 64 colonne, 0,88 sulla mappa di t-SNE e 0,84 su quella di UMAP. Qui la mappa aiuta: stringe i vicini, e le dieci cifre sono davvero gruppi. Aiuta anche HDBSCAN, ma di quanto dipende molto da come lo si regola.
 
-Sono le mediane di 20 prove; a HDBSCAN abbiamo chiesto gruppi di almeno 20 cifre. Qui la mappa aiuta molto: stringe i vicini, e le dieci cifre sono davvero gruppi. Ma sulle mappe della nuvola senza gruppi, con perplessità 5, la mediana era 15. La mappa rende netto quello che c’è, e anche quello che non c’è. Se cerchi i gruppi lì, dillo, e controllali sulle colonne.
+Una mappa però può anche rompere un gruppo, o inventarne: con perplessità 2 la nuvola senza gruppi si riempiva di grumi. Se cerchi i gruppi lì, dillo, e controllali sulle colonne.
 
 ## Esercizi
 
 <Exercise
   id="types" kind="choice"
   options={[
-    { id: "redo", text: "Rifare la mappa: se le isole tornano, i tipi esistono", why: "È un buon controllo, ma non basta: nella nuvola senza gruppi più di metà dei vicini tornava." },
+    { id: "redo", text: "Rifare la mappa: se le isole tornano, i tipi esistono", why: "È un buon controllo, ma non basta: nella nuvola senza gruppi, con perplessità 2, più di metà dei vicini tornava." },
     { id: "columns", text: "Descrivere le isole con le colonne, e controllare su clienti nuovi", right: true },
     { id: "big", text: "Guardare quali isole sono più grandi: sono i tipi più vari", why: "La grandezza di un’isola non dice quanto è vario il gruppo." },
   ]}
@@ -319,7 +315,7 @@ Un collega ti mostra una mappa con cinque isole e dice: «Abbiamo cinque tipi di
 | --- | --- |
 | Ipotesi | Le distanze piccole fra i casi hanno senso: le colonne si possono confrontare, e «vicino» vuol dire simile |
 | Obiettivo | t-SNE: pesi delle coppie sulla mappa uguali a quelli nei dati, con la divergenza come misura. UMAP: lo stesso, coppia per coppia, con una misura parente |
-| Tempo | t-SNE per intero: <Concept id="notazione-o">O</Concept>(casi²) a ogni giro. Con trecento cifre sono 44.850 coppie, per 500 giri 22.425.000. La versione approssimata: O(casi × log casi). UMAP: i suoi autori hanno misurato, per trovare i vicini, circa casi elevato a 1,14 |
+| Tempo | t-SNE per intero: <Concept id="notazione-o">O</Concept>(casi²) a ogni giro. Con trecento cifre sono 44.850 coppie. La versione approssimata: O(casi × log casi). UMAP: per trovare i vicini circa casi elevato a 1,14, misurato dagli autori di quella ricerca approssimata; poi O(casi × vicini) a ogni giro |
 | Memoria | t-SNE per intero: O(casi²). Le versioni approssimate tengono solo i vicini: O(casi × vicini) |
 | Garanzie | Nessuna. La discesa si ferma in un <Concept id="minimo-locale">minimo locale</Concept>, e un’altra partenza dà un’altra mappa |
 | Iperparametri | t-SNE: perplessità, partenza, passo e giri. UMAP: vicini, distanza minima, partenza e giri |
@@ -333,14 +329,14 @@ Un collega ti mostra una mappa con cinque isole e dice: «Abbiamo cinque tipi di
 </Fragment>
 <Fragment slot="against">
 
-- Gli assi non vogliono dire niente, e nemmeno quanto è grande un’isola.
+- Gli assi non vogliono dire niente. La larghezza di un’isola dipende soprattutto da quanti punti contiene, non da quanto sono sparsi.
 - Non dice quanto ha sbagliato, come fa la PCA con la <Concept id="varianza">varianza</Concept>: va contato a parte.
-- t-SNE non mette casi nuovi su una mappa già fatta. UMAP può farlo.
+- t-SNE, com’è in scikit-learn, non mette casi nuovi su una mappa già fatta. UMAP può farlo, e anche un’altra libreria di t-SNE, openTSNE.
 
 </Fragment>
 <Fragment slot="fails">
 
-- Pochi vicini ascoltati: anche il rumore si rompe in isole. Prova più perplessità.
+- Pochi vicini ascoltati: anche il rumore si rompe in grumi. Prova più perplessità.
 - Partenza a caso su una forma continua: la spezza o la piega. Parti dalla PCA.
 - Colonne con unità diverse: comanda quella con i numeri più grandi. Usa la <Concept id="scala-comune">scala comune</Concept> prima.
 
@@ -407,9 +403,9 @@ print(places.shape, hasattr(TSNE(), "transform"))
 # (297, 2) False
 ```
 
-Il codice non gira in questa pagina. Lo abbiamo eseguito il 28 dicembre 2026 con scikit-learn 1.10.0, umap-learn 0.6.1, NumPy 2.5.5 e Python 3.13. Con 1.797 cifre restano meno vicine che con trecento. L’ultima riga dice che UMAP ha messo 297 cifre nuove su una mappa già fatta, e che t-SNE non sa farlo.
+Il codice non gira in questa pagina. Lo abbiamo eseguito il 28 dicembre 2026 con scikit-learn 1.10.0, umap-learn 0.6.1, NumPy 2.5.5 e Python 3.13. Con 1.797 cifre restano meno vicine che con trecento. L’ultima riga dice che UMAP ha messo 297 cifre nuove su una mappa già fatta, e che il t-SNE di scikit-learn non sa farlo.
 
-Queste mappe si usano molto in biologia: ogni punto è una cellula, e le colonne sono migliaia di geni. Lì la discussione è aperta. [Un articolo del 2023](https://doi.org/10.1371/journal.pcbi.1011288) ha misurato quanto le distanze si deformano, e conclude che per esplorare quei dati sono controproducenti.
+Queste mappe si usano molto in biologia: ogni punto è una cellula, e le colonne sono migliaia di geni. Lì la discussione è aperta. [Un articolo del 2023](https://doi.org/10.1371/journal.pcbi.1011288) ha misurato quanto le distanze si deformano, e conclude che per esplorare quei dati sono controproducenti. [Una risposta del 2024](https://doi.org/10.1371/journal.pcbi.1012403) ribatte che i vicini e i tipi di cellula si conservano, e che le mappe aiutano a farsi delle ipotesi. Su un punto sono d’accordo: non vanno usate per misurare.
 
 Le cifre sono dell’archivio UCI, con licenza CC BY 4.0. Gruppi, nuvole e cerchio li abbiamo inventati noi, con un <Concept id="seme">seme</Concept> fisso.
 
