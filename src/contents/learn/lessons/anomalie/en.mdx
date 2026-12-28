@@ -330,16 +330,17 @@ from sklearn.neighbors import LocalOutlierFactor, NearestNeighbors
 from sklearn.preprocessing import StandardScaler
 
 rng = np.random.default_rng(0)
-breakfast = rng.normal([8.5, 5], [1, 1.6], (1140, 2))   # hour, euros
+breakfast = rng.normal([8.5, 5], [1, 1.6], (1140, 2))  # hour, euros
 dinner = rng.normal([20.5, 50], [1, 12], (850, 2))
 frauds = rng.uniform([6, 2], [23, 120], (10, 2))
 X = StandardScaler().fit_transform(np.vstack([breakfast, dinner, frauds]))
-is_fraud = np.arange(2000) >= 1990                      # only for the count: no method sees it
+is_fraud = np.arange(2000) >= 1990  # no method sees this
 
 forest = IsolationForest(random_state=0).fit(X)
 lof = LocalOutlierFactor(n_neighbors=20).fit(X)
 fifth = NearestNeighbors(n_neighbors=5).fit(X).kneighbors()[0][:, -1]
-scores = {"forest": -forest.score_samples(X), "LOF": -lof.negative_outlier_factor_, "distance": fifth}
+scores = {"forest": -forest.score_samples(X),
+          "LOF": -lof.negative_outlier_factor_, "distance": fifth}
 for name, score in scores.items():
     alarms = np.argsort(-score)[:20]
     print(name, is_fraud[alarms].sum(), "frauds in 20 alarms")
