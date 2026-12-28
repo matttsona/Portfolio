@@ -17,7 +17,7 @@ export default defineDemo({
   steps: { run: ({ way }) => (way === BELL ? digitMap(30, "bell") : digitMap(Number(way), "long")), interval: 120 },
   mount(root, context) {
     const { stepper, t } = context, at = () => pointsOf(stepper.current.map);
-    const chart = chartOf(context, { height: () => tall(context, 250, 220, 440), points: at, paint: ({ write }) => write(DIGIT, at()) });
+    const chart = chartOf(context, { height: () => tall(context, 250, 220, 440, 310), points: at, paint: ({ write }) => write(DIGIT, at()) });
     const choice = createChoice(context, "way", { label: t("way"), options: ["5", "30", "100", BELL].map((value) => ({ value, text: value === BELL ? t("bell") : value })) });
     root.append(chart.canvas, choice.element);
     return () => {

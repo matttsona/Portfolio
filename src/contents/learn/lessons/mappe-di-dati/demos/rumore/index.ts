@@ -17,7 +17,7 @@ export default defineDemo({
   mount(root, context) {
     const { stepper, t } = context, at = () => pointsOf(stepper.current.map);
     const chart = chartOf(context, {
-      height: () => tall(context, 330, 220, 380), points: at,
+      height: () => tall(context, 330, 220, 380, 245), points: at,
       paint({ plot }) {
         const all = at(), friends = noiseFriends(WHO);
         plot.points(all.filter((_, i) => i !== WHO && !friends.includes(i)), { size: 4, packed: true });

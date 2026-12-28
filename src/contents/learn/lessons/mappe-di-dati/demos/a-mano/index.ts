@@ -26,7 +26,7 @@ export default defineDemo({
     const { store, t, number, signal } = context;
     const sheet = [pair([-REACH, -REACH]), pair([REACH, REACH])];
     const chart = chartOf(context, {
-      height: () => tall(context, 260, 220, 340), points: () => sheet,
+      height: () => tall(context, 260, 220, 340, 306), points: () => sheet,
       paint({ plot, write }) {
         const places = placesOf(store.get()), long = sixOf(places);
         // (From the edge of one ring to the edge of the other: a line through a letter would hide it.)

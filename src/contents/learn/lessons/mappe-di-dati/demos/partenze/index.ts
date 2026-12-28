@@ -16,7 +16,7 @@ export default defineDemo({
   mount(root, context) {
     const { store, t } = context, at = () => pointsOf(ringMap(store.get().method, store.get().start));
     const chart = chartOf(context, {
-      height: () => tall(context, 260, 220, 380), points: at,
+      height: () => tall(context, 260, 220, 380, 310), points: at,
       paint({ plot }) {
         const all = at();
         plot.line([...all, all[0]], { thin: true });

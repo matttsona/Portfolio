@@ -294,7 +294,7 @@ E cercare i gruppi sulla mappa invece che sulle colonne? Si fa, e la documentazi
 | Mappa di t-SNE | 0,88 | 0,83 |
 | Mappa di UMAP | 0,84 | 0,90 |
 
-Sono le mediane di 20 prove; a HDBSCAN abbiamo chiesto gruppi di almeno 20 cifre. Qui la mappa aiuta molto: stringe i vicini, e le dieci cifre sono davvero gruppi. Ma HDBSCAN, sulle mappe della nuvola senza gruppi, ne trovava 15. La mappa rende netto quello che c’è, e anche quello che non c’è. Se cerchi i gruppi lì, dillo, e controllali sulle colonne.
+Sono le mediane di 20 prove; a HDBSCAN abbiamo chiesto gruppi di almeno 20 cifre. Qui la mappa aiuta molto: stringe i vicini, e le dieci cifre sono davvero gruppi. Ma sulle mappe della nuvola senza gruppi, con perplessità 5, la mediana era 15. La mappa rende netto quello che c’è, e anche quello che non c’è. Se cerchi i gruppi lì, dillo, e controllali sulle colonne.
 
 ## Esercizi
 
@@ -407,9 +407,9 @@ print(places.shape, hasattr(TSNE(), "transform"))
 # (297, 2) False
 ```
 
-Il codice non gira in questa pagina. Lo abbiamo eseguito il 28 dicembre 2026 con scikit-learn 1.10.0, umap-learn 0.6.1, NumPy 2.5.5 e Python 3.13. L’ultima riga dice che UMAP ha messo 297 cifre nuove su una mappa già fatta, e che t-SNE non sa farlo.
+Il codice non gira in questa pagina. Lo abbiamo eseguito il 28 dicembre 2026 con scikit-learn 1.10.0, umap-learn 0.6.1, NumPy 2.5.5 e Python 3.13. Con 1.797 cifre restano meno vicine che con trecento. L’ultima riga dice che UMAP ha messo 297 cifre nuove su una mappa già fatta, e che t-SNE non sa farlo.
 
-Queste mappe sono ovunque in biologia, dove ogni punto è una cellula e le colonne sono migliaia di geni. Lì la discussione è aperta. [Un articolo del 2023](https://doi.org/10.1371/journal.pcbi.1011288) ha misurato quanto le distanze si deformano, e conclude che per esplorare quei dati sono controproducenti.
+Queste mappe si usano molto in biologia: ogni punto è una cellula, e le colonne sono migliaia di geni. Lì la discussione è aperta. [Un articolo del 2023](https://doi.org/10.1371/journal.pcbi.1011288) ha misurato quanto le distanze si deformano, e conclude che per esplorare quei dati sono controproducenti.
 
 Le cifre sono dell’archivio UCI, con licenza CC BY 4.0. Gruppi, nuvole e cerchio li abbiamo inventati noi, con un <Concept id="seme">seme</Concept> fisso.
 

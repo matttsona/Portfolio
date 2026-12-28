@@ -4,8 +4,8 @@ import type { DemoContext } from "@/scripts/learn/kit/demo";
 import { createPlot, type Plot, type Point } from "@/scripts/learn/kit/plot";
 import "./view.css";
 
-/** The height left to a drawing when the rest of the demo takes `rest`: on a phone, less, so that the sentence is seen with it. */
-export const tall = ({ room }: Pick<DemoContext<object, unknown>, "room">, rest: number, least = 180, most = 360) => Math.max(least, Math.min(innerWidth < 768 ? 0.9 * most : most, Math.floor(room() - rest)));
+/** The height left to a drawing when the rest of the demo takes `rest`: on a phone at most `phone`, so that the sentence and the buttons are seen with it. */
+export const tall = ({ room }: Pick<DemoContext<object, unknown>, "room">, rest: number, least: number, most: number, phone: number) => Math.max(least, Math.min(innerWidth < 768 ? phone : most, Math.floor(room() - rest)));
 
 export function element<K extends keyof HTMLElementTagNameMap>(tag: K, className = "", text = ""): HTMLElementTagNameMap[K] {
   const el = document.createElement(tag);

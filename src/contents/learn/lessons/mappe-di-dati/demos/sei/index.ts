@@ -21,7 +21,7 @@ export default defineDemo({
   mount(root, context) {
     const { store, stepper, t, number } = context;
     const chart = chartOf(context, {
-      least: 3.6, height: () => (innerWidth < 768 ? 170 : tall(context, 330, 200, 320)),
+      least: 3.6, height: () => (tall(context, 330, 170, 320, 170)),
       points: () => stepper.current.map.map(([x, y]) => ({ x, y })),
       paint({ plot, write }) {
         const { map, pull } = stepper.current, at = map.map(([x, y]) => ({ x, y }));

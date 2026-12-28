@@ -21,7 +21,7 @@ export default defineDemo({
     let above: Point[] = [], drawn = "";
     const charts = [
       chartOf(context, { height: () => (innerWidth < 768 ? 80 : 150), points: () => above, paint: (chart) => draw(chart, above) }),
-      chartOf(context, { height: () => tall(context, 420, 170, 280), points: () => pointsOf(stepper.current.map), paint: (chart) => draw(chart, pointsOf(stepper.current.map)) }),
+      chartOf(context, { height: () => tall(context, 420, 170, 280, 185), points: () => pointsOf(stepper.current.map), paint: (chart) => draw(chart, pointsOf(stepper.current.map)) }),
     ];
     const times = (value: number) => `${number(value)}×`;
     const sliders = [createSlider(context, "wide", { label: t("wide"), min: 1, max: 3, step: 0.5, show: times }), createSlider(context, "far", { label: t("far"), min: 1, max: 10, show: times })];

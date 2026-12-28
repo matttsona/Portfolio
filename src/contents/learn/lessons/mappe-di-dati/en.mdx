@@ -294,7 +294,7 @@ What about looking for the groups on the map instead of in the columns? It is do
 | t-SNE map | 0.88 | 0.83 |
 | UMAP map | 0.84 | 0.90 |
 
-These are the medians of 20 trials; we asked HDBSCAN for groups of at least 20 digits. Here the map helps a lot: it tightens the neighbours, and the ten digits really are groups. But HDBSCAN, on the maps of the cloud without groups, found 15. The map makes sharp what is there, and also what is not. If you look for groups there, say so, and check them on the columns.
+These are the medians of 20 trials; we asked HDBSCAN for groups of at least 20 digits. Here the map helps a lot: it tightens the neighbours, and the ten digits really are groups. But on the maps of the cloud without groups, with perplexity 5, the median was 15. The map makes sharp what is there, and also what is not. If you look for groups there, say so, and check them on the columns.
 
 ## Exercises
 
@@ -407,9 +407,9 @@ print(places.shape, hasattr(TSNE(), "transform"))
 # (297, 2) False
 ```
 
-The code does not run on this page. We ran it on 28 December 2026 with scikit-learn 1.10.0, umap-learn 0.6.1, NumPy 2.5.5 and Python 3.13. The last line says that UMAP put 297 new digits on a map already made, and that t-SNE cannot.
+The code does not run on this page. We ran it on 28 December 2026 with scikit-learn 1.10.0, umap-learn 0.6.1, NumPy 2.5.5 and Python 3.13. With 1,797 digits fewer neighbours are kept than with three hundred. The last line says that UMAP put 297 new digits on a map already made, and that t-SNE cannot.
 
-These maps are everywhere in biology, where each point is a cell and the columns are thousands of genes. There the debate is open. [A 2023 paper](https://doi.org/10.1371/journal.pcbi.1011288) measured how much the distances are deformed, and concludes that for exploring those data they are counter-productive.
+These maps are used a lot in biology: each point is a cell, and the columns are thousands of genes. There the debate is open. [A 2023 paper](https://doi.org/10.1371/journal.pcbi.1011288) measured how much the distances are deformed, and concludes that for exploring those data they are counter-productive.
 
 The digits come from the UCI archive, under the CC BY 4.0 licence. We invented the groups, the clouds and the circle ourselves, with a fixed <Concept id="seme">seed</Concept>.
 
