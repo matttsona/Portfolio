@@ -17,10 +17,10 @@ const made = new Map(
 );
 /** The library behind each name a program imports; those that come with Python have none. */
 const LIBRARIES: Record<string, string> = {
-  catboost: "CatBoost", chess: "python-chess", clingo: "clingo", clips: "clipspy", lightgbm: "LightGBM", networkx: "NetworkX", numpy: "NumPy",
+  catboost: "CatBoost", chess: "python-chess", clingo: "clingo", clips: "clipspy", faiss: "Faiss", lightgbm: "LightGBM", networkx: "NetworkX", numpy: "NumPy",
   ortools: "OR-Tools", pandas: "pandas", pysat: "PySAT", scipy: "SciPy", sklearn: "scikit-learn", torch: "PyTorch", xgboost: "XGBoost", z3: "Z3",
 };
-const WITH_PYTHON = ["collections", "itertools", "math", "random", "timeit", "zlib"];
+const WITH_PYTHON = ["collections", "itertools", "math", "random", "time", "timeit", "zlib"];
 
 test("every published lesson says when it last changed, who wrote it and what its program ran on", () => {
   assert.deepEqual([...made].filter(([, its]) => !its).map(([id]) => id), []);
