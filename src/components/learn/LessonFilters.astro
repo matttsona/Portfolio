@@ -20,12 +20,13 @@ const { words, courses, total, states = false } = Astro.props;
 const STATES = ["todo", "started", "seen", "completed"] as const;
 ---
 
+{/* (The blank placeholder is for the styles: with one, they know whether anything is written. global.css) */}
 <form class="filters" role="search" data-filters>
   <div class="search">
     <label for="lesson-search"><Localized {...learn(`${words}.search`)} /></label>
     <div class="field">
       <svg class="icon" viewBox="0 0 18 18" aria-hidden="true"><path d="M12.5 7.5a5 5 0 1 1-10 0a5 5 0 1 1 10 0ZM11.2 11.2 16 16" /></svg>
-      <input id="lesson-search" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" spellcheck="false" data-search />
+      <input id="lesson-search" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder=" " data-search />
       <button type="button" data-clear hidden><svg class="icon" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 4 14 14M14 4 4 14" /></svg><span class="sr-only"><Localized {...learn("filter.clear")} /></span></button>
     </div>
   </div>
