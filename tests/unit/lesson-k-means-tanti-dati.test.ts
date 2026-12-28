@@ -11,6 +11,8 @@ import { city, COLOURS, DELIVERIES, LOWEST, pixelsOf, QUARTERS, sorted, SUN } fr
 import { byHandfuls, cityOf, costOf, depotAfter, inOrder, LOOKS, meanOf, moved, movedBy, painting, ROAD, ROUND, STUCK, TOWN } from "../../src/contents/learn/lessons/k-means-tanti-dati/scenes.ts";
 // The counts that take too long for a test, made by the script beside them (counts-k-means-tanti-dati.ts).
 import counts from "./counts-k-means-tanti-dati.json" with { type: "json" };
+// The Python program of "In pratica", and its times (counts-k-means-tanti-dati-pratica.py).
+import million from "./counts-k-means-tanti-dati-pratica.json" with { type: "json" };
 
 const folder = resolve(import.meta.dirname, "../../src/contents/learn/lessons/k-means-tanti-dati");
 const pixels = pixelsOf(JSON.parse(readFileSync(resolve(folder, "data/painting.json"), "utf-8")).pixels);
@@ -70,8 +72,7 @@ test("a handful at a time: the city of the demo", () => {
   assert.equal(walk.at(-1)!.read, DELIVERIES);
   const start = randomStart(points, QUARTERS, 3), round = judge(points, upTo(kMeans(points, start), DELIVERIES)!.centres).total;
   said([`il totale parte da ${it(totals[0])}. Dopo una manciata è già ${it(totals[1])}, dopo cinque ${it(totals[5])}`, `è a ${it(round)}`], [`the total starts from ${en(totals[0])}. After one handful it is already ${en(totals[1])}, after five ${en(totals[5])}`, `is at ${en(round)} after a whole round`]);
-  assert.equal(10 * HANDFUL * QUARTERS, 12_800);
-  assert.ok(ROUND / 12_800 > 30);
+  assert.equal(ROUND / (100 * QUARTERS), 200);
   // The four depots at the bottom right, on two quarters; one depot for two quarters.
   const { centres } = walk.at(-1)!, { middles } = cityOf(TOWN), corner = ([x, y]: Point) => x > 7 && x < 8.5 && y < 1.6;
   assert.deepEqual([centres.filter(corner).length, middles.filter(corner).length], [4, 2]);
@@ -79,6 +80,12 @@ test("a handful at a time: the city of the demo", () => {
   assert.deepEqual([centres.filter(left).length, middles.filter(left).length], [1, 2]);
   assert.ok(centres.every((_, g) => points.filter((p) => nearest(p, centres) === g).length >= 100));
   const ten = judge(points, upTo(miniBatches(points, start, 3), 10 * DELIVERIES)!.centres).total;
+  // Larger handfuls leave the four where they are too.
+  for (const size of [256, 1024, 4096]) assert.equal(upTo(miniBatches(points, start, 3, size), 10 * DELIVERIES)!.centres.filter(corner).length, 4);
+  // K-means goes on from there, and stops lower: one depot goes to the quarters that had one for two; the four stay.
+  const end = upTo(kMeans(points, centres))!.centres, far = end.map((c, g) => Math.hypot(c[0] - centres[g][0], c[1] - centres[g][1]));
+  assert.deepEqual([end.filter(corner).length, end.filter(left).length, far.filter((km) => km > 1).length], [4, 2, 1]);
+  said([`scenderebbe ancora, fino a ${it(judge(points, end).total)}`], [`would go down further, to ${en(judge(points, end).total)}`]);
   said([`dopo dieci letture il totale è ${it(ten)}, da ${it(totals.at(-1)!)}`], [`after ten readings the total is ${en(ten)}, from ${en(totals.at(-1)!)}`]);
 });
 
@@ -146,35 +153,37 @@ test("the race on two hundred cities", () => {
     ];
     assert.ok(text.includes(lines.join(" ")), lines.join("\n"));
   }
-  said([`dopo ${it(mid(rows, "read k-means plus"))} letture`, `il ${it(mid(rows, "k-means plus end"))}% diventa il ${it(mid(rows, "k-means better end"))}%`, `il ${it(mid(rows, "k-means five"))}%, ma dopo ${it(mid(rows, "read k-means five"))} letture`],
-    [`after ${en(mid(rows, "read k-means plus"))} readings`, `the ${en(mid(rows, "k-means plus end"))}% into ${en(mid(rows, "k-means better end"))}%`, `keeping the best, ${en(mid(rows, "k-means five"))}%, but after ${en(mid(rows, "read k-means five"))} readings`]);
+  said([`la mediana è ${it(mid(rows, "read k-means plus"))} letture`, `il ${it(mid(rows, "k-means plus end"))}% di k-means diventa il ${it(mid(rows, "k-means better end"))}%`, `k-means arriva al ${it(mid(rows, "k-means five"))}%, ma dopo ${it(mid(rows, "read k-means five"))} letture`],
+    [`the median is ${en(mid(rows, "read k-means plus"))} readings`, `the ${en(mid(rows, "k-means plus end"))}% of k-means into ${en(mid(rows, "k-means better end"))}%`, `k-means gets to ${en(mid(rows, "k-means five"))}%, but after ${en(mid(rows, "read k-means five"))} readings`]);
   // K-means at its end and the mini-batch swap places with other cities; e-means is always ahead.
   const [a, b] = [mids(rows, "k-means plus end"), mids(rows, "batch some 10")];
   assert.deepEqual(a.map((value, s) => value < b[s]), [false, true, true]);
   assert.deepEqual([0, 2].map((q) => Math.round(rows[0]["k-means plus end"][q])), [5, 40]);
   assert.ok(wins.city["batch some 10 < k-means plus end"].every((n) => n > 80 && n < 120));
   for (const passes of [0.1, 1, 3, 10]) assert.ok(mids(rows, `e ${passes}`).every((value, s) => value < rows[s][`batch some ${passes}`][1] && value < a[s]));
+  // Mini-batch k-means from the start of scikit-learn: k-means++ on more points, with more tries.
+  const more = counts.more.city, rich = Math.round(more[0]["batch rich 10"][1]);
+  assert.ok(more.every((set) => Math.abs(set["batch rich 10"][1] - rich) < 1.5 && set["batch rich 10"][1] < 12));
+  said([`il nostro finisce al ${rich}%`], [`ours ends at ${rich}%`]);
+  // In the demo e-means is planned for three passes: looked at before its end, it is higher up than in the table.
+  for (const passes of [0.1, 1]) assert.ok(more.every((set, s) => set[`planned ${passes}` as "planned 1"][1] > rows[s][`e ${passes}`][1]));
   // Handfuls of 64 are among the best sizes tried.
   for (const size of [16, 256, 1024]) assert.ok(mid(rows, "batch some 1") < mid(rows, `batch of ${size} 1`) + 0.1);
   said([`era all'${it(mid(rows, "stopped 1"), 1)}% invece che allo ${it(mid(rows, "e 1"), 1)}%`], [`it was at ${en(mid(rows, "stopped 1"), 1)}% instead of ${en(mid(rows, "e 1"), 1)}%`]);
 });
 
 test("two hundred draws on the painting", () => {
-  const { painting: rows, wins } = counts, cell = (name: string, format: typeof it) => `${format(mid(rows, name))}%`;
-  for (const [text, format, late, end, under] of [[TEXT.it, it, "non è partito", "Alla fine", "meno di 1%"], [TEXT.en, en, "not started", "At the end", "under 1%"]] as const) {
-    const lines = [
-      `| ${format(0.1, 1)} | ${late} | ${cell("batch some 0.1", format)} | ${cell("e 0.1", format)} |`,
-      ...[1, 3].map((passes) => `| ${passes} | ${cell(`k-means plus ${passes}`, format)} | ${cell(`batch some ${passes}`, format)} | ${cell(`e ${passes}`, format)} |`),
-      `| ${end} | ${cell("k-means plus end", format)} | ${cell("batch some 10", format)} | ${under} |`,
-    ];
-    assert.ok(text.includes(lines.join(" ")), lines.join("\n"));
-  }
+  const { painting: rows, wins } = counts;
   assert.ok(mids(rows, "e 10").every((value) => value < 1));
   const level = wins.painting["e 3 < k-means plus end"];
   assert.ok(level.every((n) => n > 85 && n < 115));
-  said([`servono ${it(mid(rows, "read k-means plus"))} letture`, `in ${level[0]} sorteggi su 200`], [`needs ${en(mid(rows, "read k-means plus"))} readings`, `in ${level[0]} draws out of 200`]);
-  said([`il ${it(mid(rows, "sample 1600"))}% sopra il più basso, dopo ${it(mid(rows, "read sample 1600"), 1)} letture`, `è il ${it(mid(rows, "sample 4800"), 1)}%, ma dopo ${it(mid(rows, "read sample 4800"), 1)}`],
-    [`is ${en(mid(rows, "sample 1600"))}% above the lowest, after ${en(mid(rows, "read sample 1600"), 1)} readings`, `it is ${en(mid(rows, "sample 4800"), 1)}%, but after ${en(mid(rows, "read sample 4800"), 1)}`]);
+  const cell = (name: string, format: typeof it) => format(mid(rows, name)), read = "read k-means plus", five = wins.painting["k-means five < e 3"];
+  said([`la mediana è l'${cell("k-means plus end", it)}% sopra il totale più basso, dopo ${cell(read, it)} letture`, `in ${level[0]} sorteggi su 200`, `Il mini-batch si ferma al ${cell("batch some 10", it)}%`],
+    [`the median is ${cell("k-means plus end", en)}% above the lowest total, after ${cell(read, en)} readings`, `in ${level[0]} draws out of 200`, `The mini-batch stops at ${cell("batch some 10", en)}%`]);
+  assert.ok(five.every((n) => n > 170) && wins.painting["k-means five < e 10"].every((n) => n > 130));
+  const work = mid(rows, "read k-means five");
+  said([`in ${five[0]} sorteggi su 200. Le letture sono ${it(work)}`], [`in ${five[0]} draws out of 200. The readings are ${en(work)}`]);
+  said([`la mediana è il ${cell("sample 1600", it)}% sopra il più basso, dopo ${it(mid(rows, "read sample 1600"), 1)} letture`], [`the median is ${cell("sample 1600", en)}% above the lowest, after ${en(mid(rows, "read sample 1600"), 1)} readings`]);
   // The final touch, with one reading: better without.
   assert.ok(wins.painting["only open 1 < e 1"].every((n) => n > 150));
 });
@@ -188,13 +197,21 @@ test("what each part does, the order of the file and the villages", () => {
   }
   // Which part counts more is the same in every set of draws.
   for (const s of [0, 1, 2]) assert.ok(town[s]["only revive 3"][1] < town[s]["only fade 3"][1] && colours[s]["only fade 3"][1] < colours[s]["only revive 3"][1]);
+  // With the quarters nearly touching, forgetting counts more: the cause of the difference is the empty land between them.
+  const [touching] = counts.near;
+  assert.ok(counts.near.every((set) => set.fade[1] < set.revive[1] / 2 && set.revive[1] < set.neither[1]));
+  said([`il solo dimenticare arriva all'${it(touching.fade[1])}%, il solo spostare al ${it(touching.revive[1])}%`], [`only forgetting gets to ${en(touching.fade[1])}%, only moving to ${en(touching.revive[1])}%`]);
   const file = (name: string) => Math.round(order.city[0][name as "e file 1"][1]);
   assert.deepEqual([file("e file 1"), Number(order.city[0]["e mixed 1"][1].toFixed(1))], [1200, 0.1]);
-  said([`dal ${file("batch mixed 1")}% al ${file("batch file 1")}%`, `al ${file("only revive file 1")}%, con il solo dimenticare al ${file("only fade file 1")}%`], [`from ${file("batch mixed 1")}% to ${file("batch file 1")}%`, `to ${en(file("only revive file 1"))}%, with only the forgetting to ${file("only fade file 1")}%`]);
+  // (Moving alone does as much damage as the two together, forgetting alone much less.)
+  assert.deepEqual([file("only revive file 1"), file("only fade file 1")], [1226, 150]);
+  said(["a circa il 1200%", `dal ${file("batch mixed 1")}% al ${file("batch file 1")}%`], ["to about 1,200%", `from ${file("batch mixed 1")}% to ${file("batch file 1")}%`]);
   const far = villages[20][0];
-  for (const [name, inItalian, inEnglish] of [["k-means plus", "K-means, da k-means++", "K-means, from k-means++"], ["batch some 1", "Mini-batch, 1 lettura", "Mini-batch, 1 reading"], ["e 1", "E-means, 1 lettura", "E-means, 1 reading"], ["e 3", "E-means, 3 letture", "E-means, 3 readings"]] as const)
+  for (const [name, inItalian, inEnglish] of [["k-means plus", "K-means, da k-means++", "K-means, from k-means++"], ["batch some 1", "Mini-batch, 1 lettura", "Mini-batch, 1 reading"], ["batch some 10", "Mini-batch, 10 letture", "Mini-batch, 10 readings"], ["e 3", "E-means, 3 letture", "E-means, 3 readings"]] as const)
     said([`| ${inItalian} | ${far[name]} su 600 |`], [`| ${inEnglish} | ${far[name]} of 600 |`]);
-  said([`ne restano serviti ${far["e size 3"]} su 600`], [`after 3 readings ${far["e size 3"]} out of 600`]);
+  said([`ne sono serviti ${far["e size 3"]} su 600. Senza spostare nessuno sono ${far["e still 3"]}`, `con 690 consegne, i villaggi serviti sono ${far.sample} su 600`], [`after 3 readings ${far["e size 3"]} out of 600 are served. Moving nobody, they are ${far["e still 3"]}`, `with 690 deliveries, the villages served are ${far.sample} out of 600`]);
+  // A sample without any of the twenty.
+  near(Array.from({ length: 20 }, (_, i) => (20_060 - 690 - i) / (20_060 - i)).reduce((a, b) => a * b, 1), 0.5, 0.01);
   assert.equal(city(1, 20).points.length, 20_060);
   near((690 * 20) / 20_060, 0.69, 0.005);
 });
@@ -219,4 +236,22 @@ test("the exercise with the fixed step: the centres go on hopping", () => {
     return most;
   };
   assert.ok(jump(true) > 20 * jump(false));
+});
+
+test("a million deliveries: what the program prints, ten draws, and the times", () => {
+  const { first, above, seconds, rounds } = million, alone = million["one processor"], names = ["k_means", "mini_batch", "e_means", "on_a_sample"] as const;
+  for (const text of ["it", "en"]) {
+    const raw = readFileSync(resolve(folder, `${text}.mdx`), "utf-8");
+    // (The seconds change at every run: the printed ones are of one of them.)
+    for (const name of names) assert.match(raw, new RegExp(`^# ${name} ${first[name].total} [\\d.]+ s$`, "m"));
+  }
+  said([`la mediana è il ${it(above.k_means, 1)}% sopra il più basso per k-means, il ${it(above.mini_batch, 1)}% per il mini-batch, lo ${it(above.e_means, 1)}% per e-means. Per k-means sul campione è il ${it(above.on_a_sample, 1)}%`, `k-means qui ha fatto ${rounds[0]} giri`],
+    [`the median is ${en(above.k_means, 1)}% above the lowest for k-means, ${en(above.mini_batch, 1)}% for the mini-batch, ${en(above.e_means, 1)}% for e-means. For k-means on the sample it is ${en(above.on_a_sample, 1)}%`, `k-means here did ${rounds[0]} rounds`]);
+  assert.ok(seconds.on_a_sample < 0.15 && seconds.on_a_sample > 0.05 && Math.round(seconds.k_means) === 1);
+  said([`la mediana è ${it(above.on_a_sample, 1)}% contro ${it(above.k_means, 1)}%`], [`the median is ${en(above.on_a_sample, 1)}% against ${en(above.k_means, 1)}%`]);
+  const times = seconds.k_means / seconds.mini_batch, one = alone.k_means / alone.mini_batch;
+  assert.ok(times > 2.5 && times < 4.5, String(times));
+  assert.ok(one > 8 && one < 12, String(one));
+  assert.ok(million.fit > 10 * seconds.k_means && million.with.processors === 16);
+  said([`ci metteva circa ${it(Math.floor(million.fit))} secondi`, "circa dieci volte tanto"], [`took about ${en(Math.floor(million.fit))} seconds`, "about ten times as long"]);
 });

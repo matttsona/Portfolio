@@ -8,11 +8,11 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { promisify } from "node:util";
 import type { Point } from "../../src/contents/learn/lessons/k-means-tanti-dati/model.ts";
-import { eMeansFor, miniBatches, plusStart, randomStart, sampledStart, seedOf, SOME, upTo } from "../../src/contents/learn/lessons/k-means-tanti-dati/rivals.ts";
+import { eMeansFor, miniBatches, plusStart, randomStart, richStart, sampledStart, seedOf, SOME, upTo } from "../../src/contents/learn/lessons/k-means-tanti-dati/rivals.ts";
 import { batches, draws, judge, kMeans, type Parts, plusPlus, sampleOf } from "../../src/contents/learn/lessons/k-means-tanti-dati/runs.ts";
 import { city, COLOURS, pixelsOf, QUARTERS, sorted, VILLAGES } from "../../src/contents/learn/lessons/k-means-tanti-dati/samples.ts";
 
-const DRAWS = 200, SETS = [1, 201, 401], here = import.meta.dirname;
+const DRAWS = 200, SETS = [1, 201, 401], NEAR = 3, here = import.meta.dirname;
 const painting = () => pixelsOf(JSON.parse(readFileSync(resolve(here, "../../src/contents/learn/lessons/k-means-tanti-dati/data/painting.json"), "utf-8")).pixels);
 type Totals = Record<string, number>;
 
@@ -79,14 +79,32 @@ function villages(draw: number, far: number): Totals {
   };
   add("k-means random", upTo(kMeans(points, random)));
   add("k-means plus", upTo(kMeans(points, plusStart(points, k, draw))));
-  for (const passes of [1, 3]) {
+  for (const passes of [1, 3, 10]) {
     add(`batch random ${passes}`, upTo(miniBatches(points, random, draw), passes * n));
     add(`batch some ${passes}`, upTo(miniBatches(points, some.centres, draw), passes * n, some.cost));
     add(`e ${passes}`, upTo(eMeansFor(points, random, draw, passes)));
     add(`e size ${passes}`, upTo(eMeansFor(points, random, draw, passes, { revive: "size" })));
+    add(`e still ${passes}`, upTo(eMeansFor(points, random, draw, passes, { revive: false })));
   }
   const few = sampleOf(points, SOME * k, draws(draw + seedOf.few));
   add("sample", upTo(kMeans(few, plusPlus(few, k, draws(draw + seedOf.fewStart)))));
+  return out;
+}
+/** What the race leaves out: mini-batch k-means from the start of scikit-learn; e-means planned for three passes and looked at before its end, as in the demo. */
+function more(points: Point[], k: number, draw: number): Totals {
+  const n = points.length, out: Totals = {}, rich = richStart(points, k, draw), random = randomStart(points, k, draw);
+  for (const passes of [1, 3, 10]) out[`batch rich ${passes}`] = judge(points, upTo(miniBatches(points, rich.centres, draw), passes * n, rich.cost)!.centres).total;
+  for (const passes of [0.1, 1]) out[`planned ${passes}`] = judge(points, upTo(eMeansFor(points, random, draw, 3), passes * 1.03 * n)!.centres).total;
+  return out;
+}
+/** The city with its quarters nearly touching: the parts of e-means again. */
+function near(draw: number): Totals {
+  const { points, middles } = city(draw, 0, NEAR), random = randomStart(points, QUARTERS, draw), out: Totals = {};
+  const parts: Record<string, Parts> = { neither: { slow: "mean", revive: false }, fade: { revive: false }, revive: { slow: "mean" }, both: {} };
+  for (const name in parts) out[name] = judge(points, upTo(eMeansFor(points, random, draw, 3, parts[name]))!.centres).total;
+  out.true = judge(points, upTo(kMeans(points, middles))!.centres).total;
+  out["k-means plus"] = judge(points, upTo(kMeans(points, plusStart(points, QUARTERS, draw)))!.centres).total;
+  out["e 10"] = judge(points, upTo(eMeansFor(points, random, draw, 10))!.centres).total;
   return out;
 }
 
@@ -98,6 +116,9 @@ const JOBS: Record<string, (draw: number) => Totals> = {
   painting: ((pixels: Point[]) => (draw: number) => race(pixels, COLOURS, draw))(painting()),
   "city order": (draw) => order(sorted(city(draw)), QUARTERS, draw),
   "painting order": ((pixels: Point[]) => (draw: number) => order(pixels, COLOURS, draw))(painting()),
+  "city more": (draw) => more(city(draw).points, QUARTERS, draw),
+  "painting more": ((pixels: Point[]) => (draw: number) => more(pixels, COLOURS, draw))(painting()),
+  "city near": near,
   "villages 20": (draw) => villages(draw, 20),
   "villages 100": (draw) => villages(draw, 100),
 };
@@ -124,7 +145,7 @@ if (job && job !== "all") {
   if (folder) writeFileSync(resolve(folder, "rows.json"), JSON.stringify(rows));
   const best = Math.min(...rows.painting.flat().flatMap(totalsIn)), own = (row: Totals) => Math.min(...totalsIn(row));
   const wins = (sets: Totals[][], a: string, b: string) => sets.map((set) => set.filter((row) => row[a] < row[b]).length);
-  const pairs = [["e 1", "k-means random end"], ["e 1", "k-means plus end"], ["e 1", "k-means better end"], ["e 1", "k-means five"], ["e 3", "k-means plus end"], ["e 3", "k-means better end"], ["e 3", "k-means five"], ["e 0.1", "batch some 0.1"], ["e 0.1", "batch random 0.1"], ["e 1", "batch some 1"], ["e 1", "e 3"], ["e 1", "stopped 1"], ["only open 1", "e 1"], ["only open 3", "e 3"], ["batch some 10", "k-means plus end"], ["sample 2000", "batch some 1"], ["sample 1600", "batch some 1"]];
+  const pairs = [["e 1", "k-means random end"], ["e 1", "k-means plus end"], ["e 1", "k-means better end"], ["e 1", "k-means five"], ["e 3", "k-means plus end"], ["e 3", "k-means better end"], ["e 3", "k-means five"], ["k-means five", "e 3"], ["k-means five", "e 10"], ["e 0.1", "batch some 0.1"], ["e 0.1", "batch random 0.1"], ["e 1", "batch some 1"], ["e 1", "e 3"], ["e 1", "stopped 1"], ["only open 1", "e 1"], ["only open 3", "e 3"], ["batch some 10", "k-means plus end"], ["sample 2000", "batch some 1"], ["sample 1600", "batch some 1"]];
   const report = {
     draws: DRAWS, sets: SETS, best,
     city: rows.city.map((set) => sum(set, own)),
@@ -132,6 +153,10 @@ if (job && job !== "all") {
     wins: { city: Object.fromEntries(pairs.map(([a, b]) => [`${a} < ${b}`, wins(rows.city, a, b)])), painting: Object.fromEntries(pairs.map(([a, b]) => [`${a} < ${b}`, wins(rows.painting, a, b)])) },
     /** Beside the lowest total of the same city in the race; of the painting, the lowest of all. */
     order: { city: rows["city order"].map((set, s) => sum(set.map((row, i) => ({ ...row, lowest: own(rows.city[s][i]) })), ({ lowest }) => lowest)), painting: rows["painting order"].map((set) => sum(set, () => best)) },
+    /** Beside the same lowest totals. */
+    more: { city: rows["city more"].map((set, s) => sum(set.map((row, i) => ({ ...row, lowest: Math.min(own(rows.city[s][i]), own(row)) })), ({ lowest }) => lowest)), painting: rows["painting more"].map((set) => sum(set, () => best)) },
+    /** Quarters in 3 km by 3 instead of 10 by 10. */
+    near: rows["city near"].map((set) => sum(set, own)),
     villages: Object.fromEntries([20, 100].map((far) => [far, rows[`villages ${far}`].map((set) => Object.fromEntries(Object.keys(set[0]).filter((name) => !name.startsWith("total ")).map((name) => [name, set.reduce((all, row) => all + row[name], 0)])))])),
   };
   writeFileSync(resolve(here, "counts-k-means-tanti-dati.json"), `${JSON.stringify(report, null, 1)}\n`);

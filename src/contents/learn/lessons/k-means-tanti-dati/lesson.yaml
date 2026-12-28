@@ -30,8 +30,8 @@ terms:
       it: E-means
       en: E-means
     definition:
-      it: "K-means a mini-batch con due cambiamenti: i centri dimenticano a poco a poco i punti vecchi, e un centro poco utile va a dividere un gruppo largo."
-      en: "Mini-batch k-means with two changes: the centres forget the old points little by little, and a centre of little use goes to split a wide group."
+      it: "K-means a mini-batch con due cambiamenti: i centri dimenticano a poco a poco i punti vecchi, e un centro poco utile va a dividere un gruppo dove serve di più."
+      en: "Mini-batch k-means with two changes: the centres forget the old points little by little, and a centre of little use goes to split a group where it helps more."
 needs:
   - k-means
 sources:
@@ -73,7 +73,7 @@ sources:
     checked: 2026-12-27
 checked: 2026-12-27
 made:
-  updated: 2026-12-27
+  updated: 2026-12-28
   model: Claude Opus 5.6
   ran: 2026-12-27
   with: [scikit-learn 1.10.0, Faiss 1.16.1, NumPy 2.5.5, Python 3.13]

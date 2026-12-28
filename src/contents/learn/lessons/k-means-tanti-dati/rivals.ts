@@ -4,7 +4,7 @@ import { atRandom, batches, draws, fading, type Parts, plusPlus, sampleOf, type 
 
 /** A handful for mini-batch k-means: of 16, 64, 256 and 1024, the one with the lowest totals on our data (tests/unit/counts-k-means-tanti-dati.ts). */
 export const HANDFUL = 64;
-/** Points a sample needs for each centre, to start mini-batch k-means as scikit-learn does: with k-means++ on a few points. */
+/** Points of the sample for each centre, to start mini-batch k-means with k-means++ on a few points. (scikit-learn takes more: `richStart`.) */
 export const SOME = 30;
 
 /** Every rival has its own draw, and the same draw always gives the same numbers. */
@@ -15,6 +15,11 @@ export const plusStart = (points: readonly Point[], k: number, draw: number) => 
 export function sampledStart(points: readonly Point[], k: number, draw: number): { centres: Point[]; cost: number } {
   const some = sampleOf(points, SOME * k, draws(draw + seedOf.sample));
   return { centres: plusPlus(some, k, draws(draw + seedOf.sampled)), cost: some.length };
+}
+/** The start scikit-learn gives its own mini-batch k-means: k-means++ on 3072 points, with 2 + ln k tries for each centre. */
+export function richStart(points: readonly Point[], k: number, draw: number): { centres: Point[]; cost: number } {
+  const some = sampleOf(points, 3072, draws(draw + seedOf.sample)), tries = 2 + Math.floor(Math.log(k));
+  return { centres: plusPlus(some, k, draws(draw + seedOf.sampled), tries), cost: tries * some.length };
 }
 export const miniBatches = (points: readonly Point[], start: readonly Point[], draw: number, size = HANDFUL) => batches(points, start, size, draws(draw + seedOf.handfuls));
 export const eMeansFor = (points: readonly Point[], start: readonly Point[], draw: number, passes: number, parts: Parts = {}) => fading(points, start, passes, draws(draw + seedOf.handfuls), parts);

@@ -15,12 +15,12 @@ export interface City {
   middles: Point[];
 }
 const bell = (random: () => number) => Math.sqrt(-2 * Math.log(1 - random())) * Math.cos(2 * Math.PI * random());
-/** A city for every draw; `far`: how many deliveries each village has. In the order they come: any quarter after any other. */
-export function city(seed: number, far = 0): City {
+/** A city for every draw; `far`: how many deliveries each village has; `side`: km. In the order they come: any quarter after any other. */
+export function city(seed: number, far = 0, side = SIDE): City {
   const random = draws(seed);
   // (The first numbers of near seeds are near each other.)
   for (let i = 0; i < 10; i++) random();
-  const middles = Array.from({ length: QUARTERS }, () => [random() * SIDE, random() * SIDE]), quarters: number[] = [];
+  const middles = Array.from({ length: QUARTERS }, () => [random() * side, random() * side]), quarters: number[] = [];
   const around = (quarter: number, middle: Point) => (quarters.push(quarter), middle.map((value) => value + SPREAD * bell(random)));
   const points = Array.from({ length: DELIVERIES }, () => {
     const quarter = Math.floor(random() * QUARTERS);

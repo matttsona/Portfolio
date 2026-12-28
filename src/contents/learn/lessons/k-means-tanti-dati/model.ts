@@ -22,9 +22,9 @@ export function nearest(p: Point, centres: Point[]) {
 }
 
 // #region move
-export function move(centre: Point, point: Point, step: number) {
+export function move(centre: Point, point: Point, share: number) {
   for (let j = 0; j < centre.length; j++) {
-    centre[j] = centre[j] + step * (point[j] - centre[j]);
+    centre[j] = centre[j] + share * (point[j] - centre[j]);
   }
 }
 // #endregion

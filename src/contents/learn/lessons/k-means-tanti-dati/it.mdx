@@ -31,9 +31,9 @@ Prova anche le altre: con la seconda consegna serve metà strada, con la terza u
   <math display="block"><mi data-symbol="c">c</mi><mo>←</mo><mi>c</mi><mo>+</mo><mfrac><mn>1</mn><mi data-symbol="n">n</mi></mfrac><mo>(</mo><mrow data-symbol="p"><mi>p</mi><mo>−</mo><mi>c</mi></mrow><mo>)</mo></math>
 </Formula>
 
-<CodePanel demo="arrivi" title="Il centro va incontro al punto" source={model} region="move" symbols={{ centre: "c", point: "p", step: "n" }} />
+<CodePanel demo="arrivi" title="Il centro va incontro al punto" source={model} region="move" symbols={{ centre: "c", point: "p", share: "n" }} />
 
-`step` è la parte di strada, qui 1/`n`. La riga fra graffe si ripete per ogni misura `j`: su una strada è una, su una mappa sono due.
+`share` è la parte di strada, qui 1/`n`. La riga fra graffe si ripete per ogni misura `j`: su una strada è una, su una mappa sono due.
 
 <Exercise id="heavy" kind="number" answer={20.5} unit="km">
 Un deposito ha visto 99 consegne e sta al km 20. La centesima cade al km 70. Dove va il deposito?
@@ -58,10 +58,10 @@ I quadrati sono i depositi, i punti grossi la manciata appena letta. Le prime ci
 
 Nel sorteggio 3 il totale parte da 33.722. Dopo una manciata è già 10.514, dopo cinque 5226. K-means, dalla stessa partenza, dopo un giro intero è a 14.946.
 
-<Exercise id="work" kind="number" answer={12800}>
-Quante distanze ha misurato il mini-batch dopo 10 manciate da 64 consegne, con 20 depositi?
+<Exercise id="work" kind="number" answer={200}>
+Un giro di k-means misura 400.000 distanze. Con lo stesso lavoro, quante manciate da 100 consegne può leggere il mini-batch, con 20 depositi?
 
-  <p slot="explain">10 × 64 × 20 = 12.800. Un giro di k-means ne vuole 400.000: più di trenta volte tanto.</p>
+  <p slot="explain">Una manciata costa 100 × 20 = 2000 distanze, e 400.000 / 2000 = 200. Con quel lavoro k-means sposta i depositi una volta, il mini-batch 200 volte.</p>
 </Exercise>
 
 <CodePanel demo="manciate" title="Una manciata" source={model} region="handful" symbols={{ centres: "c", seen: "n", handful: "p" }} />
@@ -80,14 +80,14 @@ Guarda però l’ultimo passo del sorteggio 3. In basso a destra quattro deposit
 >
 I quattro depositi vicini si separeranno, andando avanti così?
 
-  <p slot="explain">È il <Concept id="minimo-locale">minimo locale</Concept> di k-means. Le manciate non lo tolgono. In più, dopo una lettura ogni deposito ha visto centinaia di consegne, e ogni mossa è minuscola.</p>
+  <p slot="explain">Per quei quattro è un <Concept id="minimo-locale">minimo locale</Concept> di k-means, e le manciate non lo tolgono. In più, dopo una lettura ogni deposito ha visto centinaia di consegne, e ogni mossa è minuscola. K-means, ripartendo da qui, scenderebbe ancora, fino a 3639: un altro deposito arriva da solo dove mancava. I quattro restano lì.</p>
 </Exercise>
 
 ## Dimenticare un po’
 
 Nel novembre 2026 un gruppo di ricercatori ha proposto <Term id="e-means">e-means</Term>. Legge a manciate anche lui, ma cambia due cose. La prima riguarda la memoria.
 
-Nel mini-batch una consegna vecchia conta quanto una nuova. Ma quella vecchia era stata assegnata quando i depositi erano ancora in posti sbagliati. E-means la fa contare sempre meno: è una <Term id="media-mobile-esponenziale">media mobile esponenziale</Term>. A ogni manciata, il peso di tutto ciò che c’era prima si riduce di una parte fissa, il passo.
+Nel mini-batch una consegna vecchia conta quanto una nuova. Ma quella vecchia era stata assegnata quando i depositi erano ancora in posti sbagliati. E-means la fa contare sempre meno: è una <Term id="media-mobile-esponenziale">media mobile esponenziale</Term>. A ogni manciata, il peso di tutto ciò che c’era prima si riduce di una certa parte, il passo.
 
 <Demo id="memoria" title="Quanto conta una manciata vecchia" manual>
 Ogni colonna è una manciata: a sinistra l’ultima, a destra quella di 30 fa. La colonna piena è quella di 10 fa, il tratteggio segna la metà. Muovi il passo.
@@ -131,12 +131,12 @@ Con uno spostamento solo, porta il totale sotto 12.
   <p slot="explain">Prendi l’1 oppure il 2, e mettilo accanto al 4. Togliere l’1 costa 4,3: le sue consegne hanno il 2 lì vicino. Togliere il 3 costerebbe 93,1. Il 4 invece ha il gruppo più largo, e dividerlo toglie molto.</p>
 </Exercise>
 
-E-means fa questo da solo, ogni cinque manciate. Di ogni centro tiene due numeri.
+E-means fa questo da solo, ogni cinque manciate. Di ogni centro tiene due cose.
 
 - Quanto costerebbe toglierlo: per ogni suo punto, il quadrato della distanza dal secondo centro più vicino meno quello dal primo.
-- Quanto è lungo il suo gruppo, e in che direzione.
+- Quanto si guadagnerebbe a dividerlo in due: di più se ha molti punti, e se sono sparsi lungo una direzione.
 
-I centri quasi inutili vanno a dividere i gruppi più lunghi. Gli autori lo chiamano <En>revival</En>, «rianimazione».
+I centri quasi inutili vanno a dividere i gruppi dove si guadagna di più. Gli autori lo chiamano <En>revival</En>, «rianimazione».
 
 <Exercise id="cost" kind="number" answer={17}>
 Un centro ha tre punti. I quadrati delle distanze da lui sono 4, 1 e 2; quelli dal secondo centro più vicino sono 9, 10 e 5. Di quanto sale il totale, se lo togli e gli altri restano fermi?
@@ -149,14 +149,16 @@ Un centro ha tre punti. I quadrati delle distanze da lui sono 4, 1 e 2; quelli d
 Mettiamoli in gara, contando il lavoro. Una «lettura» sono 20.000 consegne confrontate con tutti i depositi: 400.000 distanze. Se rileggi una consegna, conta di nuovo.
 
 - K-means parte da <Concept id="k-means-plus-plus">k-means++</Concept>, che da solo costa una lettura.
-- Il mini-batch parte da k-means++ su 600 consegne estratte a caso, più o meno come fa scikit-learn. Le manciate sono da 64: fra le quattro misure provate, da 16 a 1024, era fra le migliori.
+- Il mini-batch parte da k-means++ su 600 consegne estratte a caso. Le manciate sono da 64: fra le quattro misure provate, da 16 a 1024, era fra le migliori.
 - E-means parte da 20 consegne a caso. Le letture previste sono 3. Quanto è grande la manciata, e quanto il primo passo, lo dicono le formule degli autori.
 
 <Demo id="gara" title="Una città nuova a ogni corsa" manual>
 In basso il lavoro: ogni tacca vale dieci volte la precedente. In alto, quanto il totale è sopra il più basso trovato in quella città. La prima corsa parte da sola.
 </Demo>
 
-Abbiamo fatto correre 200 città. Ecco di quanto il totale è sopra il più basso, «a metà»: 100 città stanno sotto quel numero, 100 sopra. È la <Concept id="mediana">mediana</Concept>.
+Qui e-means ha sempre 3 letture in programma. A 0,1 e a 1 non ha ancora finito: sta più in alto che nella tabella qui sotto, dove ogni riga ha il suo programma. Sotto il disegno trovi la <Concept id="mediana">mediana</Concept>: metà delle città corse sta sotto quel numero, metà sopra.
+
+Noi ne abbiamo fatte correre 200. Ecco la mediana, in percento sopra il totale più basso di ogni città.
 
 | Letture | K-means | Mini-batch | E-means |
 | --- | --- | --- | --- |
@@ -165,11 +167,11 @@ Abbiamo fatto correre 200 città. Ecco di quanto il totale è sopra il più bass
 | 3 | 25% | 17% | 0% |
 | Alla fine | 17% | 16% | 0% |
 
-K-means si ferma da solo: a metà delle città, dopo 32 letture. Gli altri due li abbiamo fermati a 10. E-means è ripartito da capo per ogni riga, perché vuole sapere le letture dall’inizio.
+Dopo 1 lettura k-means ha solo scelto la partenza. Poi si ferma da solo: la mediana è 32 letture. Gli altri due li abbiamo fermati a 10. E-means è ripartito da capo per ogni riga, perché vuole sapere le letture dall’inizio.
 
 Il mini-batch arriva presto, poi quasi non si muove più. K-means parte tardi e alla fine lo raggiunge: con altre 200 città i due si scambiano di posto. E-means resta davanti. Ogni città però fa storia a sé: in otto su dieci k-means finisce fra il 5% e il 40%.
 
-Una parte del distacco però l’abbiamo preparata noi. I quartieri sono quasi tutti staccati, e un deposito nel posto sbagliato costa carissimo. K-means si può anche aiutare. Scikit-learn prova più punti per ogni centro di partenza e tiene il migliore: così il 17% diventa il 6%. Con cinque partenze, tenendo la migliore, il 5%, ma dopo 174 letture.
+Una parte del distacco però l’abbiamo preparata noi. I quartieri sono quasi tutti staccati, e un deposito nel posto sbagliato costa carissimo. E si può partire meglio. Scikit-learn prova più punti per ogni centro e tiene il migliore: così il 17% di k-means diventa il 6%. Per il mini-batch li cerca fra 3072 punti, non fra 600: con quella partenza il nostro finisce al 7%. Con cinque partenze, tenendo la migliore, k-means arriva al 5%, ma dopo 174 letture.
 
 <Exercise
   id="first" kind="choice"
@@ -192,16 +194,9 @@ Ora dati veri. È «Impression, soleil levant» di Claude Monet, del 1872, in un
 Scegli il metodo, quante letture può fare e il sorteggio. A destra il quadro con i sedici colori trovati. Con meno di una lettura k-means non può nemmeno partire: vedi sedici punti presi a caso.
 </Demo>
 
-Con 200 sorteggi, sempre a metà:
+Abbiamo fatto 200 sorteggi. Qui k-means, se lo lasci finire, arriva in basso: la mediana è l’1% sopra il totale più basso, dopo 80 letture. E-means con 3 letture è alla pari: ha il totale più basso in 101 sorteggi su 200. Il mini-batch si ferma al 5%.
 
-| Letture | K-means | Mini-batch | E-means |
-| --- | --- | --- | --- |
-| 0,1 | non è partito | 12% | 8% |
-| 1 | 65% | 6% | 2% |
-| 3 | 14% | 5% | 1% |
-| Alla fine | 1% | 5% | meno di 1% |
-
-Qui k-means, se lo lasci finire, arriva in basso. Però gli servono 80 letture. E-means con 3 letture è alla pari: ha il totale più basso in 101 sorteggi su 200. Il mini-batch invece resta sopra.
+Con molto più lavoro, però, vince k-means. Con cinque partenze, tenendo la migliore, sta sotto quell’e-means in 182 sorteggi su 200. Le letture sono 428.
 
 <Exercise id="sun" kind="goal" demo="quadro" goal="sun">
 Cerca una tavolozza in cui il sole resti rosso. Prova k-means con 3 letture, e cambia il sorteggio.
@@ -220,11 +215,9 @@ E-means ha due pezzi nuovi. Quale serve davvero? Stessa partenza, stesse manciat
 | Solo spostare | 2% | 5% |
 | Tutti e due | 0% | 1% |
 
-Nella città conta spostare i depositi, nel quadro dimenticare. La nostra spiegazione: fra due quartieri staccati c’è il vuoto, e un deposito di troppo non può passare di là da solo. I colori del quadro invece sfumano uno nell’altro, e un centro può scivolare, se non è troppo legato ai punti vecchi.
+Nella città conta spostare i depositi, nel quadro dimenticare. La nostra spiegazione: fra due quartieri staccati c’è il vuoto, e un deposito di troppo passa di rado di là da solo. Per controllare abbiamo avvicinato i quartieri, fin quasi a toccarsi: lì il solo dimenticare arriva all’1%, il solo spostare al 4%. Anche i colori del quadro sfumano uno nell’altro.
 
-C’è anche un ritocco finale: ogni centro va nella media dei punti presi nell’ultima lettura. Da noi cambia poco. Sul quadro, con una lettura sola, era meglio senza.
-
-E gli autori? Le loro prove sono su tabelle molto più grandi, fino a cento milioni di righe e a 1024 colonne, che descrivono immagini e testi. Scrivono che e-means scende sotto k-means fermato a 25 giri con 0,7–1,6 letture. Questo non l’abbiamo provato. L’articolo non è ancora passato dalla revisione di altri ricercatori.
+E gli autori? Le loro prove sono su tabelle molto più grandi, da un milione a un miliardo di righe, che descrivono immagini e testi. Scrivono che e-means scende sotto k-means fermato a 25 giri con 0,7–1,6 letture. Quel k-means parte da punti a caso, e il totale è misurato su punti tenuti da parte. Questo non l’abbiamo provato. L’articolo non è ancora passato dalla revisione di altri ricercatori.
 
 ## Dove inciampano
 
@@ -234,9 +227,9 @@ Una manciata va bene se somiglia a tutti i dati. Ma un file spesso è in ordine:
 Le consegne sono le stesse, e la partenza anche. Fai girare e-means con il file in ordine, poi con le consegne mescolate. Poi prova il mini-batch.
 </Demo>
 
-In 200 città, dopo una lettura del file in ordine, e-means passa dallo 0,1% al 1200% sopra il più basso. Il mini-batch, partendo dalle stesse consegne a caso, dal 67% al 125%. K-means non cambia: prima di muoversi legge tutto.
+In 200 città, dopo una lettura del file in ordine, la mediana di e-means passa dallo 0,1% a circa il 1200% sopra il più basso. Quella del mini-batch, partendo dalle stesse consegne a caso, dal 67% al 125%. K-means non cambia: prima di muoversi legge tutto.
 
-Il danno più grande viene dallo spostare. Un deposito lontano dalle ultime consegne sembra inutile, e finisce dove si sta leggendo. Con il solo spostare si arriva al 1226%, con il solo dimenticare al 150%. Il rimedio è uno: mescolare prima, o prendere le manciate a caso da tutto il file.
+Il danno più grande viene dallo spostare. Un deposito lontano dalle ultime consegne sembra inutile, e finisce dove si sta leggendo. Il rimedio: mescolare prima, o prendere le manciate a caso da tutto il file.
 
 L’altro guaio sono i gruppi piccoli. Abbiamo aggiunto alla città tre villaggi lontani, con 20 consegne ciascuno, e tre depositi. In 200 città fanno 600 villaggi. Quanti hanno un deposito entro un chilometro?
 
@@ -244,29 +237,31 @@ L’altro guaio sono i gruppi piccoli. Abbiamo aggiunto alla città tre villaggi
 | --- | --- |
 | K-means, da k-means++ | 557 su 600 |
 | Mini-batch, 1 lettura | 326 su 600 |
-| E-means, 1 lettura | 483 su 600 |
+| Mini-batch, 10 letture | 365 su 600 |
 | E-means, 3 letture | 599 su 600 |
 
 <Exercise id="village" kind="number" answer={0.69} tolerance={0.01}>
 Il mini-batch qui parte da un campione di 690 consegne su 20.060. Quante ce ne sono, in media, di un villaggio che ne ha 20?
 
-  <p slot="explain">690 × 20 / 20.060 = 0,69. Meno di una: in molti campioni il villaggio non c’è, e nessun deposito parte da lì.</p>
+  <p slot="explain">690 × 20 / 20.060 = 0,69. Meno di una: in circa la metà dei campioni il villaggio non c’è, e nessun deposito parte da lì. Leggere ancora aiuta poco.</p>
 </Exercise>
 
-La prima versione di e-means decideva chi spostare solo da quanti punti aveva un centro. Così toglieva i depositi proprio ai villaggi: con una regola simile, da noi, dopo 3 letture ne restano serviti 10 su 600. L’ha fatto notare un altro articolo, di Weiss, una settimana dopo. La seconda versione guarda quanto costa togliere il centro, come hai fatto tu.
+La prima versione di e-means decideva chi spostare solo da quanti punti aveva un centro. Così toglieva i depositi proprio ai villaggi: l’ha fatto notare un altro articolo, di Weiss, una settimana dopo. Con una regola simile, da noi, dopo 3 letture ne sono serviti 10 su 600. Senza spostare nessuno sono 288. La seconda versione guarda quanto costa togliere il centro, come hai fatto tu.
 
 ## Quale usare
 
-Manca il rivale più semplice: estrarre un campione, fare k-means solo lì, e usare quei centri per tutti. Sul quadro, con 1600 punti su 19.840, il totale è a metà il 6% sopra il più basso, dopo 2,7 letture. Con 4800 punti è il 2,5%, ma dopo 12,6.
+Manca il rivale più semplice: estrarre un campione, fare k-means solo lì, e usare quei centri per tutti. Sul quadro, con 1600 punti su 19.840, la mediana è il 6% sopra il più basso, dopo 2,7 letture.
+
+Quando i punti sono tantissimi, il campione sorprende. Abbiamo provato dieci volte con un milione di consegne e 100 depositi. K-means su 20.000 consegne estratte a caso arriva in basso quanto k-means su tutte: la mediana è 7,6% contro 7,7%. E ci mette circa un decimo di secondo, contro uno. Il programma è in «In pratica». Il campione però perde i gruppi piccoli: con 690 consegne, i villaggi serviti sono 289 su 600.
 
 | Se… | Prova prima |
 | --- | --- |
 | I dati stanno in memoria e un giro è veloce | K-means da k-means++, più volte |
-| Ti basta un’idea, subito | K-means su un campione |
-| I dati non stanno in memoria, o continuano ad arrivare | Mini-batch, con i dati mescolati |
-| Punti e centri sono molti, e il totale conta | E-means, con i dati mescolati |
+| I punti sono molti più dei centri | K-means su un campione |
+| I dati continuano ad arrivare | Mini-batch, man mano che arrivano |
+| Anche i centri sono molti, e il totale conta | E-means, con i dati mescolati |
 
-È un consiglio nostro, non una misura. Nasce da due sole tabelle, piccole e con poche colonne. Sui tuoi dati, prova.
+È un consiglio nostro, non una misura. Nasce da poche tabelle, con due o tre colonne. Se i dati arrivano in ordine, per esempio per stagione, i centri seguono gli ultimi. Sui tuoi dati, prova.
 
 ## Esercizi
 
@@ -280,7 +275,7 @@ Manca il rivale più semplice: estrarre un campione, fare k-means solo lì, e us
 >
 Un programma di k-means a mini-batch non si assesta mai: anche dopo cento letture i centri continuano a saltellare. Quale riga è sbagliata?
 
-  <p slot="explain">La parte di strada è sempre la stessa, 1/64 per ogni punto, invece di 1/`seen[g]`. Così il centro non diventa mai «pesante», e insegue le ultime consegne. Un passo fisso è anche una memoria corta: può servire, ma allora va fatto scendere.</p>
+  <p slot="explain">La parte di strada è sempre la stessa, 1/64 per ogni punto, invece di 1/`seen[g]`. Così il centro non diventa mai «pesante», e insegue le ultime consegne. Una parte fissa di strada è anche una memoria corta: può servire, ma allora va fatta scendere.</p>
 </Exercise>
 
 <Exercise
@@ -324,7 +319,7 @@ Hai cento milioni di vendite, scritte nel file un negozio dopo l’altro. Vuoi r
 <Fragment slot="fails">
 
 - File in ordine: i centri inseguono le ultime righe lette. Si mescola prima, o si pesca da tutto il file.
-- Gruppi piccoli e lontani: una manciata spesso non li contiene, e il mini-batch ne perdeva quasi la metà. Si parte da k-means++ su tutti i punti, o si controlla con più letture.
+- Gruppi piccoli e lontani: una manciata spesso non li contiene, e il mini-batch ne perdeva quasi la metà. Si parte da k-means++ su tutti i punti. Leggere più volte aiuta poco.
 - Gruppi lunghi, ad anello o su scale diverse: i difetti di <LessonTitle id="k-means" /> restano tutti. Leggere a manciate cambia il lavoro, non la domanda.
 
 </Fragment>
@@ -354,7 +349,7 @@ Estrae a caso manciate da 1024, e si ferma da solo quando non migliora più. I c
 
 <Library name="Faiss, e-means" url="https://github.com/facebookresearch/faiss/tree/main/contrib/e_means" kind="today" status="active" version="1.16.1" task="E-means scritto dai suoi autori, anche per scheda grafica.">
 
-Usa le formule dell’articolo per la manciata e per il passo; tu scegli quante letture. A metà di 30 delle nostre città dà gli stessi totali della versione di questa pagina. In più, alla fine, riassegna i punti dei centri spostati nell’ultima lettura. Dopo la prima versione dell’articolo è cambiata la regola per spostare i centri: qui c’è quella nuova.
+Usa le formule dell’articolo per la manciata e per il passo; tu scegli quante letture. Con 16 colonne o meno prende manciate otto volte più piccole, e così facciamo noi. In 30 delle nostre città le mediane sono quasi uguali a quelle della versione di questa pagina. In più, alla fine, riassegna i punti dei centri spostati nell’ultima lettura. Dopo la prima versione dell’articolo è cambiata la regola per spostare i centri: qui c’è quella nuova.
 
 </Library>
 
@@ -385,7 +380,11 @@ def mini_batch():
 def e_means():
     return NumpyEmeans(2, 100, nepochs=1, seed=0).train(points)[0]
 
-for method in [k_means, mini_batch, e_means]:
+def on_a_sample():
+    few = rng.choice(points, 20_000, replace=False)
+    return KMeans(100, random_state=0).fit(few).cluster_centers_
+
+for method in [k_means, mini_batch, e_means, on_a_sample]:
     before = time.perf_counter()
     centres = method()
     seconds = time.perf_counter() - before
@@ -394,19 +393,22 @@ for method in [k_means, mini_batch, e_means]:
 # k_means 171555 1.3 s
 # mini_batch 174271 0.4 s
 # e_means 160242 0.8 s
+# on_a_sample 174684 0.1 s
 ```
 
-Il codice non gira in questa pagina. L’abbiamo eseguito il 27 dicembre 2026 con scikit-learn 1.10.0, Faiss 1.16.1, NumPy 2.5.5 e Python 3.13. `permutation` mescola, `partial_fit` legge una manciata, `nepochs` sono le letture. Mini-batch ed e-means leggono i dati una volta; k-means qui ha fatto 15 giri.
+Il codice non gira in questa pagina. L’abbiamo eseguito il 27 dicembre 2026 con scikit-learn 1.10.0, Faiss 1.16.1, NumPy 2.5.5 e Python 3.13. `permutation` mescola, `partial_fit` legge una manciata, `nepochs` sono le letture, `choice` estrae il campione. Mini-batch ed e-means leggono i dati una volta; k-means qui ha fatto 15 giri.
 
-Con altri nove sorteggi, k-means e mini-batch stanno a metà il 7,7% sopra il più basso, e-means lo 0,1%.
+Su dieci sorteggi, la mediana è il 7,7% sopra il più basso per k-means, il 7,8% per il mini-batch, lo 0,1% per e-means. Per k-means sul campione è il 7,6%.
 
-Guarda i secondi. K-means ha fatto almeno 15 volte il lavoro del mini-batch, ma ci ha messo solo tre o quattro volte tanto: divide il lavoro fra i processori, e il nostro computer ne ha 16. Con `fit` al posto di `partial_fit`, invece, il mini-batch ci metteva 16 secondi, più di dieci volte k-means. In questa versione, per estrarre ogni manciata, `fit` scorre un peso per ognuno dei punti. Contare le distanze dice come cresce il lavoro. I secondi vanno misurati.
+Guarda i secondi. K-means ha fatto almeno 15 volte il lavoro del mini-batch, ma ci ha messo solo tre o quattro volte tanto. Il motivo più grande: divide il lavoro fra i processori, e il nostro computer ne ha 16. Con un processore solo ci mette circa dieci volte tanto.
+
+Con `fit` al posto di `partial_fit`, invece, il mini-batch ci metteva circa 16 secondi, più di dieci volte k-means. In questa versione, per estrarre ogni manciata, `fit` scorre un peso per ognuno dei punti. Contare le distanze dice come cresce il lavoro. I secondi vanno misurati.
 
 </InPractice>
 
 ## Da dove viene, dove porta
 
-La regola è sempre la stessa, un passo verso il punto. Cambia quando lo fai, e quanto ricordi.
+La regola è sempre la stessa: un pezzo di strada verso il punto. Cambia quando lo fai, e quanto ricordi.
 
 | Metodo | Si muove | Ricorda |
 | --- | --- | --- |
@@ -422,6 +424,4 @@ La prossima lezione è <LessonTitle id="clustering-gerarchico" />: cerca i grupp
 
 ### Come si evolve il metodo
 
-Nel 1994 Bottou e Bengio avevano visto qualcosa di simile sui loro dati. Leggere un punto alla volta vinceva nelle prime cinque letture, poi il k-means intero lo superava. Il loro consiglio: una lettura un punto alla volta, poi k-means intero.
-
-E-means prova a fare tutto con le manciate. La sua ricetta è già cambiata una volta, nelle tre settimane fra la prima e la seconda versione dell’articolo. Se fra un anno la trovi diversa, è normale.
+Nel 1994 Bottou e Bengio avevano visto qualcosa di simile, su 150 fiori. Leggere un punto alla volta stava davanti per cinque letture, poi il k-means intero lo superava. Ma già dalla seconda lettura il k-means intero scendeva più in fretta. Da qui il loro consiglio: una lettura un punto alla volta, poi k-means intero.

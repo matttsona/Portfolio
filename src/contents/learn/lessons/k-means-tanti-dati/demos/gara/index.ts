@@ -27,12 +27,12 @@ export default defineDemo({
   initial: INITIAL,
   text: {
     it: {
-      "k-means": "K-means", batch: "Mini-batch", e: "E-means", one: "Un’altra città", stop: "Ferma", work: "letture dei dati", above: "% sopra il più basso", title: "Per cento sopra il totale più basso, a metà delle città corse", end: "Fine",
-      busy: "Città {n}: corre {who}.", idle: "Fermo. Premi «Un’altra città».", first: "Una città. Alla fine: {list}.", say: "Città corse: {n}. Alla fine, a metà: {list}.", none: "–",
+      "k-means": "K-means", batch: "Mini-batch", e: "E-means", one: "Un’altra città", stop: "Ferma", work: "letture dei dati", above: "% sopra il più basso", title: "Per cento sopra il totale più basso: la mediana delle città corse", end: "Fine",
+      busy: "Città {n}: corre {who}.", idle: "Fermo. Premi «Un’altra città».", first: "Una città. Alla fine: {list}.", say: "Città corse: {n}. Alla fine, la mediana: {list}.", none: "–",
     },
     en: {
-      "k-means": "K-means", batch: "Mini-batch", e: "E-means", one: "Another city", stop: "Stop", work: "readings of the data", above: "% above the lowest", title: "Per cent above the lowest total, middle of the cities run", end: "End",
-      busy: "City {n}: {who} is running.", idle: "Stopped. Press “Another city”.", first: "One city. At the end: {list}.", say: "Cities run: {n}. At the end, in the middle: {list}.", none: "–",
+      "k-means": "K-means", batch: "Mini-batch", e: "E-means", one: "Another city", stop: "Stop", work: "readings of the data", above: "% above the lowest", title: "Per cent above the lowest total: the median of the cities run", end: "End",
+      busy: "City {n}: {who} is running.", idle: "Stopped. Press “Another city”.", first: "One city. At the end: {list}.", say: "Cities run: {n}. At the end, the median: {list}.", none: "–",
     },
   },
   mount(root, context) {
