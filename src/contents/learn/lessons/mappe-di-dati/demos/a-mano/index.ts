@@ -9,7 +9,7 @@ import { chartOf, tall } from "../../view";
 
 const NAMES = ["A", "B", "C", "D"] as const, REACH = 1, STEP = 0.02;
 type Name = (typeof NAMES)[number];
-const START = { ax: -0.5, ay: -0.28, bx: 0.5, by: -0.28, cx: 0, cy: 0.58, dx: 0, dy: 0, moved: "D" as string };
+const START = { ax: -0.5, ay: 0, bx: 0.5, by: 0, cx: 0, cy: 0.86, dx: 0, dy: 0.28, moved: "D" as string };
 type State = typeof START;
 const placesOf = (state: Readonly<State>) => [[state.ax, state.ay], [state.bx, state.by], [state.cx, state.cy], [state.dx, state.dy]];
 const onSheet = (value: number) => Math.round(Math.max(-REACH, Math.min(REACH, value)) / STEP) * STEP;
