@@ -1,0 +1,7 @@
+name:
+  it: Mappa di dati
+  en: Map of data
+reminder:
+  it: "Un disegno in cui ogni punto è un caso della tabella, messo in modo che i casi più simili stiano vicini. Metodi come t-SNE e UMAP tengono i vicini, non le distanze grandi."
+  en: "A drawing where each point is a case of the table, placed so that the most similar cases are near each other. Methods such as t-SNE and UMAP keep the neighbours, not the large distances."
+home: mappe-di-dati

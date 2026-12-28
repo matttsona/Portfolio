@@ -1,0 +1,18 @@
+title:
+  it: "Mappe di dati: t-SNE e UMAP, e come non farsi ingannare"
+  en: "Maps of data: t-SNE and UMAP, and how not to be fooled"
+short:
+  it: t-SNE e UMAP
+  en: t-SNE and UMAP
+summary:
+  it: Bozza.
+  en: Draft.
+status: draft
+version: 1
+minutes: 40
+explains:
+  - mappa-di-dati
+needs:
+  - pca
+sources: []
+checked: 2026-12-28
