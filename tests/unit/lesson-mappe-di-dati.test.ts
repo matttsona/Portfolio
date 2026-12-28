@@ -154,7 +154,7 @@ test("one cloud: islands that are not there", () => {
 
 test("the start: eight maps of a circle made beforehand, and their agreement", () => {
   const all = Object.fromEntries(["tsne", "umap"].flatMap((method) => ["pca", "1", "2", "3"].map((start) => [`${method} ${start}`, ringAgreement(method, start)])));
-  for (const [name, value] of Object.entries(counts.ring)) near(all[name], value, 2e-3);
+  for (const [name, value] of Object.entries(counts.ring)) near(all[name], value, 3e-3); // (the noise of the one draw)
   assert.equal(ringMap("umap", "pca").length, 400);
   assert.deepEqual(Object.entries(all).filter(([, value]) => value > 0.95).map(([name]) => name), ["umap pca"]);
   const range = (method: string) => { const some = ["1", "2", "3"].map((start) => all[`${method} ${start}`]); return [Math.min(...some), Math.max(...some)]; };

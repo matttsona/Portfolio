@@ -92,7 +92,7 @@ The listening is not the same both ways. For each pair the two shares are added 
 
 On the sheet we need a weight of the same kind. But there is no bell there. In its place is a curve that comes down more slowly: the nearness of two points at distance d is 1 / (1 + d²).
 
-<CodePanel demo="sei" title="How near they are on the map" source={model} region="nearness" symbols={{ near: "q" }} />
+<CodePanel demo="sei" title="How near they are on the map" source={model} region="nearness" />
 
 <Formula
   name="Weight of a pair on the map"
@@ -108,7 +108,7 @@ On the sheet we need a weight of the same kind. But there is no bell there. In i
 
 Now the two weights are compared, pair by pair. If the pair weighs more in the data than on the map, the two points pull each other. If it weighs less, they push. Every point takes a small step in the direction that comes out, and it starts again. It is a <Concept id="discesa-del-gradiente">gradient descent</Concept>, and what goes down is the <Concept id="divergenza-kl">divergence</Concept> between the weights in the data and those on the map.
 
-<CodePanel demo="sei" title="Pulling and pushing" source={model} region="pulls" />
+<CodePanel demo="sei" title="Pulling and pushing" source={model} region="pulls" symbols={{ total: "z" }} />
 
 <Demo id="sei" title="Six points look for their place">
 The arrows are the pushes and pulls added up, drawn three times as long as the step. Below, the weights of the pairs of point 1: in the data and on the map.
@@ -166,7 +166,7 @@ At the end the divergence is 0.64 bits with perplexity 5 and 0.34 with 100. Whic
   <p slot="explain">The divergence is for comparing maps with the same perplexity, for example two different starts. Between different perplexities you have to count something else, such as the neighbours kept. And there too the question matters: we chose 10 neighbours.</p>
 </Exercise>
 
-The last row of the table changes one thing alone: on the sheet it puts the bell back. It goes worse, and the reason is <Term id="affollamento">crowding</Term>. In 64 columns a point can have a great many others at a middling distance. On a sheet there is little room at a middling distance, and they end up in a heap.
+The last row of the table puts the bell back on the sheet too. (Only, the steps have to be shorter, or the points run away.) It goes worse, and the reason is <Term id="affollamento">crowding</Term>. In 64 columns a point can have a great many others at a middling distance. On a sheet there is little room at a middling distance, and they end up in a heap.
 
 The curve that comes down slowly gives them air. A pair that must have a nearness of 0.01 sits at distance 2.1 with the bell. With the other curve it can sit at 9.9. Close neighbours instead change little: for a nearness of 0.5 the distances are 0.8 and 1. The curve is said to have a long tail. It is a well-known curve, Student’s t: it is the “t” in the name.
 
@@ -224,7 +224,7 @@ Second trap: groups that are not there. Let us take three hundred points of a si
 The ringed point and its five true neighbours, the squares. Change the perplexity, then the start.
 </Demo>
 
-With perplexity 2 and 5 the cloud breaks into clumps. To count them we use <Concept id="hdbscan">HDBSCAN</Concept>, which looks for dense areas, on 100 clouds. Over the 50 columns it finds no groups 87 times, and in the other 13 it finds 2 or 3. On the maps with perplexity 5 it always finds at least 2, and the <Concept id="mediana">median</Concept> is 15. With 30 the median drops to 3, but not to zero. With UMAP and 15 neighbours, on 30 clouds, it is 11.5.
+With perplexity 2 and 5 the cloud breaks into clumps. To count them we use <Concept id="hdbscan">HDBSCAN</Concept>, which looks for dense areas, here of at least 5 points, on 100 clouds. Over the 50 columns it finds no groups 87 times, and in the other 13 it finds 2 or 3. On the maps with perplexity 5 it always finds at least 2, and the <Concept id="mediana">median</Concept> is 15. With 30 the median drops to 3, but not to zero. With UMAP and 15 neighbours, on 30 clouds, it is 11.5.
 
 There is one sign. Of the 5 true neighbours of a point, on average 1.4 are left on the map. For the three hundred digits it is 3.6.
 
@@ -292,7 +292,7 @@ What about looking for the groups on the map instead of in the columns? It is do
 | t-SNE map | 0.88 | 0.83 |
 | UMAP map | 0.84 | 0.90 |
 
-These are the medians of 20 trials; we asked HDBSCAN for groups of at least 20 digits. Here the map helps a lot: it tightens the neighbours, and the ten digits really are groups. But the same step, on the cloud without groups, found 15. The map makes sharp what is there, and also what is not. If you look for groups there, say so, and check them on the columns.
+These are the medians of 20 trials; we asked HDBSCAN for groups of at least 20 digits. Here the map helps a lot: it tightens the neighbours, and the ten digits really are groups. But HDBSCAN, on the maps of the cloud without groups, found 15. The map makes sharp what is there, and also what is not. If you look for groups there, say so, and check them on the columns.
 
 ## Exercises
 
@@ -306,7 +306,7 @@ These are the medians of 20 trials; we asked HDBSCAN for groups of at least 20 d
 >
 A colleague shows you a map with five islands and says: “We have five types of customer.” Which is the strongest check?
 
-  <p slot="explain">You need new customers because the islands came from looking at the same columns: some difference between them can always be found, even in noise. If the description is true, it also holds for those who were not on the map.</p>
+  <p slot="explain">You need new customers because the islands came from looking at the same columns: if you look for it, some difference between them turns up even in noise. If the description is true, it also holds for those who were not on the map.</p>
 </Exercise>
 
 ## Costs and limits
