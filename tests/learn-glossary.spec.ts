@@ -176,8 +176,8 @@ test("search: the rules of the index, both languages, names first; what it leave
   await open(page, GLOSSARY);
   const all = await entries(page).count();
   await search(page).fill("k means");
-  await expect(entries(page).locator("h3 span:first-child")).toHaveText(["K-means", "K-means++"]);
-  await expect(page.locator("[data-remaining]")).toHaveText(new RegExp(`2\\s+parole su\\s+${all}`), { useInnerText: true });
+  await expect(entries(page).locator("h3 span:first-child")).toHaveText(["K-means", "K-means a mini-batch", "K-means++"]);
+  await expect(page.locator("[data-remaining]")).toHaveText(new RegExp(`3\\s+parole su\\s+${all}`), { useInnerText: true });
   // So few open by themselves, and are in sight over a phone's keyboard.
   await expect(entries(page).first().locator("[data-tells]")).toBeVisible();
   if (isMobile) await expect.poll(() => topOf(entries(page).first())).toBeLessThan(330);
