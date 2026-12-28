@@ -13,18 +13,18 @@ export default defineDemo({
   text: {
     it: {
       x: "ora", y: "euro", who: "Pagamento", odd: "strano", ordinary: "comune", tree: "Albero", start: "Nessun taglio: nel riquadro ci sono {left} pagamenti.",
-      hours: "Taglio {n}, alle {cut}: ", euros: "Taglio {n}, a {cut} €: ", left: "ne restano {left}.", alone: "è solo. In media, su 100 alberi, servono {mean} tagli.",
+      hours: "Taglio {n}, alle {cut}: ", euros: "Taglio {n}, a {cut} €: ", left: "ne restano {left}.", alone: "è solo. Media su 100 alberi: {mean} tagli.",
     },
     en: {
       x: "hour", y: "euros", who: "Payment", odd: "odd", ordinary: "ordinary", tree: "Tree", start: "No cut yet: there are {left} payments in the box.",
-      hours: "Cut {n}, at {cut}: ", euros: "Cut {n}, at €{cut}: ", left: "{left} are left.", alone: "it is alone. On average, over 100 trees, it takes {mean} cuts.",
+      hours: "Cut {n}, at {cut}: ", euros: "Cut {n}, at €{cut}: ", left: "{left} are left.", alone: "it is alone. Mean over 100 trees: {mean} cuts.",
     },
   },
   steps: { run: ({ who, tree }) => walk(caseOf(who), tree), interval: 900 },
   mount(root, context) {
     const { store, stepper, t, number } = context;
     const { canvas, plot } = cafe(context, {
-      labels: { x: t("x"), y: t("y") }, most: MOST, height: () => tall(context, 300, 200, 340),
+      labels: { x: t("x"), y: t("y") }, most: MOST, height: () => (innerWidth < 768 ? 236 : tall(context, 300, 200, 340)),
       paint(plot) {
         const { sides, lines } = stepper.current, [x, y] = sides.map((side, j) => side.map((edge, i) => (Number.isFinite(edge) ? edge : EDGES[j][i])));
         plot.region({ x0: x[0], x1: x[1], y0: y[0], y1: y[1] }, { level: 0.1 });

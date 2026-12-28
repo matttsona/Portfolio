@@ -46,7 +46,7 @@ With the €60 payment the median is 11 and the typical distance is 2. So 60 is 
 <Exercise id="broken" kind="goal" demo="a-mano" goal="broken">
 This ruler has a limit too. Choose the median, leave €60 or more, and find how many odd payments it takes for the alarm to stay silent.
 
-  <p slot="explain">Five out of ten. With four, €60 is still 19.6 typical distances away. With five the median ends up halfway between the two groups, and the odd values are at 1, like almost all the others. If they are half of the total, they are no longer odd.</p>
+  <p slot="explain">Five out of ten. With four, €60 is still 19.6 typical distances away. With five the median ends up halfway between the two groups, and all ten values are almost equally far from it. If they are half of the total, they are no longer odd.</p>
 </Exercise>
 
 ## Two measures together
@@ -186,7 +186,7 @@ This is why an anomaly is not guilt. The €52 at 8:12 might be breakfast for a 
 
 ## Eleven real tables
 
-So far we have made up the data ourselves. A race needs something else. We took public tables, collected by researchers for this very comparison. They hold satellite photos, wines, molecules, handwritten digits. In each one the cases of a rare kind act as anomalies, and it is known which they are.
+So far we have made up the data ourselves. A race needs something else. We took public tables, collected by researchers for this very comparison. They hold satellite photos, wines, molecules, handwritten digits. In each one the cases of one or more rare kinds act as anomalies, and it is known which they are.
 
 We wrote the rule before looking at the results: all the tables in the collection that come from the UCI archive, are not about people, have fewer than 50,000 cases and less than 10% of anomalies. There are eleven.
 
@@ -210,7 +210,9 @@ Let us check as many cases as there are anomalies. Who comes first changes with 
 - with the molecules, the satellite, the digits by pen and the shuttle, the forest and the centre are ahead, almost level. There is less difference between the two than between one forest and another made with other cuts;
 - with the glass they all tie: a single anomaly out of nine.
 
-So the simplest method holds its own. The study that collected the tables used 57 of them, with 14 methods that do not see the answers. None turned out better than the others in a statistically clear way.
+The number of neighbours matters too. On the molecules the distance from the fifth neighbour finds 23 anomalies out of 97, the one from the hundredth finds them all. But to know that you need the answers.
+
+The simplest method, the centre, holds its own. The study that collected the tables used 57 of them, with 14 methods that do not see the answers. None turned out better than the others in a statistically clear way.
 
 ## What stays hidden
 
@@ -234,11 +236,11 @@ It happened in the race too. The satellite has 71 anomalies, all of the same kin
 
 ### Columns that have nothing to do with it
 
-The satellite has 36 columns, and we added others of pure chance. The forest used to find 61.8 anomalies out of 71 on average. With 108 more columns it finds 50.9, with 360 it finds 25. The cuts almost always end up on columns that say nothing. Choosing the columns well matters more than choosing the method.
+The satellite has 36 columns, and we added others of pure chance. The forest used to find 61.8 anomalies out of 71 on average. With 108 more columns it finds 50.9, with 360 it finds 25. By then ten columns out of eleven say nothing, and that is where most of the cuts end up. The distance from the centre suffers less: it goes from 59 to 53.1. Before the method, choose the columns well.
 
 ### What is normal today
 
-A method that has only seen last month finds what is new odd. Our café starts serving lunch: two hundred honest payments, around 13:00. We keep last month’s forest and threshold, the one with twenty alarms. We tried a hundred forests: in half of them the lunches raise the alarm at least 196 times. If instead the model is made again with the lunches in it, no lunch ends up among the first twenty any more.
+A method that has only seen last month finds what is new odd. Our café starts serving lunch: two hundred honest payments, around 13:00. We keep last month’s forest and threshold, the one with twenty alarms. We tried a hundred forests: in at least half of them the lunches raise the alarm at least 196 times. If instead the model is made again with the lunches in it, no lunch ends up among the first twenty any more.
 
 <Exercise
   id="december" kind="choice"
@@ -354,7 +356,7 @@ Look at the last line. If you let the library choose the threshold, there are 50
 
 A real use: in 2019 LinkedIn [reported](https://www.linkedin.com/blog/engineering/data-management/isolation-forest) that it had successfully used its own isolation forest library against several kinds of abuse. One of the reasons for the choice is the very lack of answers: marking the examples by hand, for some abuses, is difficult or impossible.
 
-The eleven tables come from the UCI archive, under the CC BY 4.0 licence, in the version prepared by ADBench. Their anomalies are cases of a rare kind, sometimes thinned out on purpose: they are neither faults nor frauds.
+The eleven tables come from the UCI archive, under the CC BY 4.0 licence, in the version prepared by ADBench. Their anomalies are cases of rare kinds, sometimes thinned out on purpose: they are neither faults nor frauds.
 
 </InPractice>
 

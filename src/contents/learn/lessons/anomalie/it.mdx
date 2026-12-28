@@ -46,7 +46,7 @@ Con il pagamento da 60 € la mediana è 11 e la distanza tipica è 2. Quindi 60
 <Exercise id="broken" kind="goal" demo="a-mano" goal="broken">
 Anche questo metro ha un limite. Scegli la mediana, lascia 60 € o più, e trova quanti pagamenti strani servono perché l’allarme non suoni.
 
-  <p slot="explain">Cinque su dieci. Con quattro, 60 € sta ancora a 19,6 distanze tipiche. Con cinque la mediana finisce a metà strada fra i due gruppi, e i valori strani stanno a 1 come quasi tutti gli altri. Se sono la metà, non sono più strani.</p>
+  <p slot="explain">Cinque su dieci. Con quattro, 60 € sta ancora a 19,6 distanze tipiche. Con cinque la mediana finisce a metà strada fra i due gruppi, e tutti e dieci i valori ne distano quasi lo stesso. Se sono la metà, non sono più strani.</p>
 </Exercise>
 
 ## Due misure insieme
@@ -186,7 +186,7 @@ Per questo un’anomalia non è una colpa. I 52 € delle 8:12 potrebbero essere
 
 ## Undici tabelle vere
 
-Finora i dati li abbiamo inventati noi. Per una gara serve altro. Abbiamo preso tabelle pubbliche, raccolte da ricercatori proprio per questo confronto. Contengono foto da satellite, vini, molecole, cifre scritte a mano. In ognuna i casi di un tipo raro fanno da anomalie, e si sa quali sono.
+Finora i dati li abbiamo inventati noi. Per una gara serve altro. Abbiamo preso tabelle pubbliche, raccolte da ricercatori proprio per questo confronto. Contengono foto da satellite, vini, molecole, cifre scritte a mano. In ognuna fanno da anomalie i casi di uno o più tipi rari, e si sa quali sono.
 
 La regola l’abbiamo scritta prima di guardare i risultati: tutte le tabelle della raccolta che vengono dall’archivio UCI, non parlano di persone, hanno meno di 50.000 casi e meno del 10% di anomalie. Sono undici.
 
@@ -210,7 +210,9 @@ Controlliamo tanti casi quante sono le anomalie. Chi arriva primo cambia con la 
 - con molecole, satellite, cifre con la penna e navetta sono davanti la foresta e il centro, quasi pari. Fra i due c’è meno differenza che fra una foresta e un’altra fatta con altri tagli;
 - con i vetri pareggiano tutti: una sola anomalia su nove.
 
-Il metodo più semplice, quindi, regge il confronto. Lo studio che ha raccolto le tabelle ne ha usate 57, con 14 metodi che non vedono le risposte. Nessuno è risultato migliore degli altri in modo statisticamente chiaro.
+Anche il numero di vicini conta. Sulle molecole la distanza dal quinto vicino trova 23 anomalie su 97, quella dal centesimo le trova tutte. Ma per saperlo servono le risposte.
+
+Il metodo più semplice, il centro, regge il confronto. Lo studio che ha raccolto le tabelle ne ha usate 57, con 14 metodi che non vedono le risposte. Nessuno è risultato migliore degli altri in modo statisticamente chiaro.
 
 ## Che cosa resta nascosto
 
@@ -234,11 +236,11 @@ Le frodi sono dodici. Con la distanza, scegli i vicini in modo da trovarle tutte
 
 ### Le colonne che non c’entrano
 
-Al satellite, che ha 36 colonne, ne abbiamo aggiunte altre di puro caso. La foresta trovava in media 61,8 anomalie su 71. Con 108 colonne in più ne trova 50,9, con 360 ne trova 25. I tagli finiscono quasi sempre su colonne che non dicono niente. Scegliere bene le colonne conta più che scegliere il metodo.
+Al satellite, che ha 36 colonne, ne abbiamo aggiunte altre di puro caso. La foresta trovava in media 61,8 anomalie su 71. Con 108 colonne in più ne trova 50,9, con 360 ne trova 25. A quel punto dieci colonne su undici non dicono niente, e lì finisce gran parte dei tagli. La distanza dal centro ne soffre meno: passa da 59 a 53,1. Prima del metodo, scegli bene le colonne.
 
 ### Quello che oggi è normale
 
-Un metodo che ha visto solo il mese scorso considera strano quello che è nuovo. Il nostro bar comincia a servire il pranzo: duecento pagamenti onesti, verso le 13. Teniamo la foresta e la soglia del mese prima, quella dei venti allarmi. Ne abbiamo provate cento: in metà di loro i pranzi fanno suonare l’allarme almeno 196 volte. Se invece si rifà il modello con i pranzi dentro, nessun pranzo finisce più fra i primi venti.
+Un metodo che ha visto solo il mese scorso considera strano quello che è nuovo. Il nostro bar comincia a servire il pranzo: duecento pagamenti onesti, verso le 13. Teniamo la foresta e la soglia del mese prima, quella dei venti allarmi. Ne abbiamo provate cento: in almeno metà di loro i pranzi fanno suonare l’allarme almeno 196 volte. Se invece si rifà il modello con i pranzi dentro, nessun pranzo finisce più fra i primi venti.
 
 <Exercise
   id="december" kind="choice"
@@ -354,7 +356,7 @@ Guarda l’ultima riga. Se lasci scegliere la soglia alla libreria, gli allarmi 
 
 Un uso vero: nel 2019 LinkedIn [ha raccontato](https://www.linkedin.com/blog/engineering/data-management/isolation-forest) di aver usato con successo una sua libreria di foreste di isolamento contro diversi tipi di abuso. Fra i motivi della scelta c’è proprio la mancanza di risposte: segnare a mano gli esempi, per certi abusi, è difficile o impossibile.
 
-Le undici tabelle vengono dall’archivio UCI, con licenza CC BY 4.0, nella versione preparata da ADBench. Le loro anomalie sono casi di un tipo raro, a volte sfoltito apposta: non sono guasti né frodi.
+Le undici tabelle vengono dall’archivio UCI, con licenza CC BY 4.0, nella versione preparata da ADBench. Le loro anomalie sono casi di tipi rari, a volte sfoltiti apposta: non sono guasti né frodi.
 
 </InPractice>
 

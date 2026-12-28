@@ -101,7 +101,7 @@ test("random cuts: four are enough here, nine there", async ({ page }) => {
   await step(demo, "next").click();
   await expect(say(demo)).toHaveText("Taglio 1, alle 10:58: ne restano 41.");
   for (let i = 0; i < 3; i++) await step(demo, "next").click();
-  await expect(say(demo)).toHaveText("Taglio 4, a 47,3 €: è solo. In media, su 100 alberi, servono 3,7 tagli.");
+  await expect(say(demo)).toHaveText("Taglio 4, a 47,3 €: è solo. Media su 100 alberi: 3,7 tagli.");
   await goal(page, "unlucky", () => slide(demo, 7));
   await choose(demo, "comune");
   await check(exercise(page, "unlucky"), "wrong");

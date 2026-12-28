@@ -46,7 +46,11 @@ test("ten payments: the mean gives way to the odd ones, the median holds up to f
   near(3.5 / 0.6745, 5.2, 0.05);
   for (const many of range(1, 4)) for (const odd of range(60, 100)) assert.ok(steps(odd, mixed(usual, odd, many)) > 5);
   near(steps(60, mixed(usual, 60, 4)), 19.6);
-  for (const odd of range(60, 100)) near(steps(odd, mixed(usual, odd, 5)), 1);
+  for (const odd of range(60, 100)) {
+    const values = mixed(usual, odd, 5);
+    near(steps(odd, values), 1);
+    assert.ok(values.every((value) => steps(value, values) >= 1 && steps(value, values) < 1.15));
+  }
   said(["60 sta a 49 / 2 = 24,5 distanze tipiche", "arrivano al massimo a 1,5", "sta ancora a 19,6 distanze tipiche", "uno solo non può mai superare 3", "il massimo scende a 2"], ["60 is 49 / 2 = 24.5 typical distances away", "reach 1.5 at most", "is still 19.6 typical distances away", "a single one can never go above 3", "the most drops to 2"]);
 });
 
@@ -175,6 +179,8 @@ test("the race: eleven tables, and who comes first", () => {
     assert.ok(Math.abs(found.centre - found.forest) < forest[2] - forest[1], name);
     assert.ok(Math.max(found.kth, found.local) < Math.min(found.centre, found.forest));
   }
+  assert.deepEqual([race.molecules.kth["5"], race.molecules.kth["100"], race.molecules.odd], [23, 97, 97]);
+  said(["trova 23 anomalie su 97, quella dal centesimo le trova tutte"], ["finds 23 anomalies out of 97, the one from the hundredth finds them all"]);
   assert.deepEqual([race.glass.found, race.glass.odd], [{ centre: 1, kth: 1, local: 1, forest: 1 }, 9]);
   assert.equal(METHODS.reduce((least, method) => (race.satellite.found[method] < race.satellite.found[least] ? method : least)), "local");
   said([`${race.trees.found.local} su ${race.trees.odd} e ${race.scans.found.local} su ${race.scans.odd}`, "3 anomalie su 10", "una sola anomalia su nove"], [`${race.trees.found.local} out of ${race.trees.odd} and ${race.scans.found.local} out of ${race.scans.odd}`, "3 anomalies out of 10", "a single anomaly out of nine"]);
@@ -195,6 +201,8 @@ test("noise, new habits, and the pairs of the shuttle", () => {
   const forest = (extra: "0" | "36" | "108" | "360") => noise[extra][1];
   assert.equal(race.satellite.columns, 36);
   said([`trovava in media ${it(forest("0"), 1)} anomalie su 71. Con 108 colonne in più ne trova ${it(forest("108"), 1)}, con 360 ne trova ${it(forest("360"))}`], [`find ${en(forest("0"), 1)} anomalies out of 71 on average. With 108 more columns it finds ${en(forest("108"), 1)}, with 360 it finds ${en(forest("360"))}`]);
+  assert.equal(360 / (36 + 360), 10 / 11);
+  said([`passa da ${it(noise["0"][0])} a ${it(noise["360"][0], 1)}`], [`goes from ${en(noise["0"][0])} to ${en(noise["360"][0], 1)}`]);
   assert.deepEqual([ours.lunches.alarms[0], ours.lunches.most[1]], [196, 0]);
   said(["almeno 196 volte"], ["at least 196 times"]);
   const { rows } = race.shuttle, pairs = (rows * (rows - 1)) / 2;

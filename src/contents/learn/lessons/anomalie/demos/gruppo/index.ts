@@ -18,7 +18,7 @@ export default defineDemo({
   mount(root, context) {
     const { store, t, number } = context;
     const { canvas, plot } = cafe(context, {
-      labels: { x: t("x"), y: t("y") }, most: MOST, height: () => tall(context, 330, 190, 340),
+      labels: { x: t("x"), y: t("y") }, most: MOST, height: () => (innerWidth < 768 ? 230 : tall(context, 330, 190, 340)),
       paint(plot) {
         const { method, size, k } = store.get(), dots = withGang(size).map(pointOf);
         plot.axes();
