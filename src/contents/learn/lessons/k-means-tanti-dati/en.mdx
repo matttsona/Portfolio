@@ -327,7 +327,7 @@ You have a hundred million sales, written in the file one shop after another. Yo
 
 ## In practice
 
-<InPractice checked="2026-12-27">
+<InPractice checked="2026-12-28">
 
 <Library name="MacQueen, Some Methods for Classification" url="https://projecteuclid.org/euclid.bsmsp/1200512992" kind="founding" task="One point at a time, with the mean corrected at once. James MacQueen, 1967.">
 
@@ -390,13 +390,13 @@ for method in [k_means, mini_batch, e_means, on_a_sample]:
     seconds = time.perf_counter() - before
     distances = pairwise_distances_argmin_min(points, centres)[1]
     print(method.__name__, round((distances ** 2).sum()), round(seconds, 1), "s")
-# k_means 171555 1.3 s
-# mini_batch 174271 0.4 s
-# e_means 160242 0.8 s
+# k_means 171555 1.2 s
+# mini_batch 174271 0.3 s
+# e_means 160242 0.7 s
 # on_a_sample 174684 0.1 s
 ```
 
-The code does not run on this page. We ran it on 27 December 2026 with scikit-learn 1.10.0, Faiss 1.16.1, NumPy 2.5.5 and Python 3.13. `permutation` mixes, `partial_fit` reads a handful, `nepochs` is the number of readings, `choice` draws the sample. Mini-batch and e-means read the data once; k-means here did 15 rounds.
+The code does not run on this page. We ran it on 28 December 2026 with scikit-learn 1.10.0, Faiss 1.16.1, NumPy 2.5.5 and Python 3.13. `permutation` mixes, `partial_fit` reads a handful, `nepochs` is the number of readings, `choice` draws the sample. Mini-batch and e-means read the data once; k-means here did 15 rounds.
 
 Over ten draws, the median is 7.7% above the lowest for k-means, 7.8% for the mini-batch, 0.1% for e-means. For k-means on the sample it is 7.6%.
 

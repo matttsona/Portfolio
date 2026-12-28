@@ -327,7 +327,7 @@ Hai cento milioni di vendite, scritte nel file un negozio dopo l’altro. Vuoi r
 
 ## In pratica
 
-<InPractice checked="2026-12-27">
+<InPractice checked="2026-12-28">
 
 <Library name="MacQueen, Some Methods for Classification" url="https://projecteuclid.org/euclid.bsmsp/1200512992" kind="founding" task="Un punto alla volta, con la media corretta subito. James MacQueen, 1967.">
 
@@ -390,13 +390,13 @@ for method in [k_means, mini_batch, e_means, on_a_sample]:
     seconds = time.perf_counter() - before
     distances = pairwise_distances_argmin_min(points, centres)[1]
     print(method.__name__, round((distances ** 2).sum()), round(seconds, 1), "s")
-# k_means 171555 1.3 s
-# mini_batch 174271 0.4 s
-# e_means 160242 0.8 s
+# k_means 171555 1.2 s
+# mini_batch 174271 0.3 s
+# e_means 160242 0.7 s
 # on_a_sample 174684 0.1 s
 ```
 
-Il codice non gira in questa pagina. L’abbiamo eseguito il 27 dicembre 2026 con scikit-learn 1.10.0, Faiss 1.16.1, NumPy 2.5.5 e Python 3.13. `permutation` mescola, `partial_fit` legge una manciata, `nepochs` sono le letture, `choice` estrae il campione. Mini-batch ed e-means leggono i dati una volta; k-means qui ha fatto 15 giri.
+Il codice non gira in questa pagina. L’abbiamo eseguito il 28 dicembre 2026 con scikit-learn 1.10.0, Faiss 1.16.1, NumPy 2.5.5 e Python 3.13. `permutation` mescola, `partial_fit` legge una manciata, `nepochs` sono le letture, `choice` estrae il campione. Mini-batch ed e-means leggono i dati una volta; k-means qui ha fatto 15 giri.
 
 Su dieci sorteggi, la mediana è il 7,7% sopra il più basso per k-means, il 7,8% per il mini-batch, lo 0,1% per e-means. Per k-means sul campione è il 7,6%.
 
