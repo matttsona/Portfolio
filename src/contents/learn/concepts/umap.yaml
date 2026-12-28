@@ -1,0 +1,7 @@
+name:
+  it: UMAP
+  en: UMAP
+reminder:
+  it: "Come t-SNE disegna i casi in modo che i vicini restino vicini. Spinge via solo pochi punti sorteggiati alla volta, e può aggiungere casi nuovi a una mappa già fatta."
+  en: "Like t-SNE, it draws the cases so that neighbours stay near. It pushes away only a few points drawn at random at a time, and can add new cases to a map already made."
+home: mappe-di-dati

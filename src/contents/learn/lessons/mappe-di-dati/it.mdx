@@ -1,45 +1,407 @@
 import model from "./model.ts?raw";
 import "./tables.css";
 
-## a-mano
+Una cifra scritta a mano è un quadrato di 8 × 8 puntini: 64 numeri. Trecento cifre sono trecento punti in uno spazio di 64 colonne, e nessuno può guardarlo. Due metodi molto usati, t-SNE e UMAP, le mettono su un foglio, con le cifre simili vicine. Nel disegno compaiono isole nette. Ma che cosa si può leggere in un disegno così? E che cosa invece ha inventato il metodo?
 
-<Demo id="a-mano" title="a-mano" manual>
-<Term id="mappa-di-dati">Testo</Term>.
+## Prova a mano
+
+Cominciamo con quattro punti. Immagina una piramide con quattro facce uguali: ogni punta è a distanza 1 da tutte le altre. Sono sei distanze, tutte uguali. Ora appoggia le quattro punte su un foglio, senza cambiare le distanze.
+
+<Demo id="a-mano" title="Quattro punti su un foglio" manual>
+Tutte e sei le distanze dovrebbero valere 1. Linea intera: è giusta, a meno del 5%. Tratteggiata: è sbagliata. Trascina i punti, o scegline uno e usa i cursori.
 </Demo>
 
-## ascolto
+<Exercise id="five" kind="goal" demo="a-mano" goal="five">
+Metti a posto cinque distanze su sei.
 
-<Demo id="ascolto" title="ascolto" manual>
-Testo.
+  <p slot="explain">Bastano due triangoli uguali con un lato in comune: A e B restano dove sono, C sta sopra e D sotto, a −0,86. La sesta distanza, fra C e D, diventa 1,72. Cinque giuste, e una che racconta il falso.</p>
+</Exercise>
+
+<Exercise id="fair" kind="goal" demo="a-mano" goal="fair">
+Ora fai il contrario: nessuna distanza sbagliata di più del 20%.
+
+  <p slot="explain">Un quadrato con il lato di 0,84 ha i lati troppo corti e le diagonali troppo lunghe: 1,19. Nessuna è giusta, nessuna è molto sbagliata. Tutte e sei giuste non si può.</p>
+</Exercise>
+
+Su un foglio al massimo tre punti possono stare tutti alla stessa distanza. Con 64 colonne possono essere 65. Quindi ogni disegno di dati con tante colonne sbaglia qualche distanza, e chi fa il metodo sceglie quali.
+
+La <Concept id="pca">PCA</Concept> dà la precedenza alle distanze grandi. <Term id="t-sne">t-SNE</Term> fa la scelta opposta: vuole che i vicini restino vicini, e delle distanze grandi si cura poco. Vediamo come.
+
+<Deepen title="Quanto si può sbagliare poco, con quattro punti">
+
+Fra quattro punti di un foglio ce ne sono sempre tre che fanno un angolo di almeno 90°. Per il teorema di Pitagora, davanti a quell’angolo c’è una distanza lunga almeno √2 volte la più corta, cioè 1,41 volte.
+
+Se tutte le distanze stanno fra 1 − e e 1 + e, allora (1 + e) deve essere almeno 1,41 × (1 − e). Il più piccolo e possibile è 0,17. Il quadrato ci arriva: lati 0,83 e diagonali 1,17. Sotto il 17% di errore non si scende.
+
+</Deepen>
+
+## Chi ascolta chi
+
+t-SNE non usa le distanze così come sono. Le trasforma in ascolto. Ogni punto ha 100 parti di attenzione e le divide fra gli altri: molta ai vicini, quasi niente ai lontani.
+
+A dividere è una <Concept id="gaussiana">campana</Concept> centrata sul punto. L’altezza della campana dice quanto conta chi sta a quella distanza. Poi si divide per la somma delle altezze, e le quote fanno 100%.
+
+<Formula
+  name="Quota di ascolto"
+  words="L’altezza della campana alla distanza di j, divisa per la somma delle altezze di tutti gli altri."
+  legend={[
+    { symbol: "p", sign: "p(j|i)", text: "quanta attenzione il punto i dà al punto j" },
+    { symbol: "d", sign: "d(i, j)", text: "la distanza fra i due, su tutte le colonne" },
+    { symbol: "w", sign: "wᵢ", text: "la larghezza della campana di i" },
+    { symbol: "s", sign: "∑ₖ", text: "la somma su tutti i punti k diversi da i" },
+  ]}
+>
+  <math display="block" style="font-size: min(1em, 4.6vw)"><mrow data-symbol="p"><msub><mi>p</mi><mrow><mi>j</mi><mo>|</mo><mi>i</mi></mrow></msub></mrow><mo>=</mo><mfrac><msup><mi>e</mi><mrow><mo>−</mo><msup><mrow data-symbol="d"><mi>d</mi><mo>(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo>)</mo></mrow><mn>2</mn></msup><mo>/</mo><mn>2</mn><msup><msub data-symbol="w"><mi>w</mi><mi>i</mi></msub><mn>2</mn></msup></mrow></msup><mrow><munder data-symbol="s"><mo>∑</mo><mi>k</mi></munder><msup><mi>e</mi><mrow><mo>−</mo><mi>d</mi><msup><mrow><mo>(</mo><mi>i</mi><mo>,</mo><mi>k</mi><mo>)</mo></mrow><mn>2</mn></msup><mo>/</mo><mn>2</mn><msup><msub><mi>w</mi><mi>i</mi></msub><mn>2</mn></msup></mrow></msup></mrow></mfrac></math>
+</Formula>
+
+<Exercise id="share" kind="number" answer={53.3} tolerance={0.5} unit="%">
+Un punto ha tre altri intorno. Le altezze della campana sono 0,8, 0,6 e 0,1. Che quota di ascolto riceve il primo?
+
+  <p slot="explain">La somma è 1,5. 0,8 / 1,5 = 53,3%. Gli altri due ricevono 40% e 6,7%.</p>
+</Exercise>
+
+Quanto deve essere larga la campana? Tu non scegli la larghezza. Scegli quanti vicini ascoltare, all’incirca, e ogni punto si trova la larghezza da solo. Quel numero è la <Concept id="perplessita">perplessità</Concept>: 2 elevato all’<Concept id="entropia">entropia</Concept> delle quote. Chi divide l’attenzione in parti uguali fra 8 punti ha perplessità 8.
+
+<Demo id="ascolto" title="Una cifra ascolta le altre" manual>
+In alto, le otto cifre più vicine a quella scelta, fra le trecento. Sotto, l’ascolto che va alle prime sessanta. Cambia la perplessità.
 </Demo>
 
-## sei
+<Exercise id="shared" kind="goal" demo="ascolto" goal="shared">
+Allarga l’ascolto finché il più vicino riceve meno del 10%.
 
-<Demo id="sei" title="sei" >
-Testo.
+  <p slot="explain">Dipende da chi ascolta. Allo zero basta 25, all’otto serve 57, al tre 94: il tre ha un vicino molto più simile degli altri. La perplessità è la stessa per tutti, la campana no. A perplessità 5 è larga 4,8 per lo zero e 9,2 per il tre.</p>
+</Exercise>
+
+## Tirare e spingere
+
+Ora il foglio. Prendiamo sei punti con tre colonne: i primi tre sono simili fra loro, gli altri tre anche.
+
+<CodePanel
+  demo="sei" title="Sei punti, tre colonne" source={model} region="points"
+  params={[
+    { name: "a", least: 6, most: 6, min: 0, max: 9, label: "Prima colonna", hint: "a vuole sei numeri fra 0 e 9, separati da virgole." },
+    { name: "b", least: 6, most: 6, min: 0, max: 9, label: "Seconda colonna", hint: "b vuole sei numeri fra 0 e 9, separati da virgole." },
+    { name: "c", least: 6, most: 6, min: 0, max: 9, label: "Terza colonna", hint: "c vuole sei numeri fra 0 e 9, separati da virgole." },
+    { name: "perplexity", min: 1.5, max: 4, label: "Perplessità", hint: "perplexity vuole un numero fra 1.5 e 4, con il punto." },
+  ]}
+/>
+
+<CodePanel demo="sei" title="Dividere l’ascolto" source={model} region="listen" symbols={{ width: "w", total: "s" }} />
+
+L’ascolto non è uguale nei due versi. Per ogni coppia si sommano le due quote e si divide per il numero di punti. È il peso della coppia nei dati, e tutti i pesi insieme fanno 100%. La coppia 1–2 pesa 18,6%, la coppia 1–5 appena 0,2%.
+
+Sul foglio serve un peso dello stesso tipo. Lì però la campana non c’è. Al suo posto c’è una curva che scende più piano: la vicinanza di due punti a distanza d è 1 / (1 + d²).
+
+<CodePanel demo="sei" title="Quanto sono vicini sulla mappa" source={model} region="nearness" symbols={{ near: "q" }} />
+
+<Formula
+  name="Peso di una coppia sulla mappa"
+  words="La vicinanza dei due punti, divisa per la somma delle vicinanze di tutte le coppie."
+  legend={[
+    { symbol: "q", sign: "q(i, j)", text: "quanto pesa la coppia sulla mappa" },
+    { symbol: "m", sign: "m(i, j)", text: "la distanza fra i due punti sulla mappa" },
+    { symbol: "z", sign: "Z", text: "la somma delle vicinanze di tutte le coppie" },
+  ]}
+>
+  <math display="block"><msub data-symbol="q"><mi>q</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>+</mo><msup><msub data-symbol="m"><mi>m</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mn>2</mn></msup></mrow></mfrac><mo>/</mo><mi data-symbol="z">Z</mi></math>
+</Formula>
+
+Adesso si confrontano i due pesi, coppia per coppia. Se nei dati la coppia pesa di più che sulla mappa, i due punti si tirano. Se pesa di meno, si spingono. Ogni punto fa un piccolo passo nella direzione che risulta, e si ricomincia. È una <Concept id="discesa-del-gradiente">discesa del gradiente</Concept>, e quello che scende è la <Concept id="divergenza-kl">divergenza</Concept> fra i pesi dei dati e quelli della mappa.
+
+<CodePanel demo="sei" title="Tirare e spingere" source={model} region="pulls" />
+
+<Demo id="sei" title="Sei punti cercano posto">
+Le frecce sono le spinte sommate, disegnate tre volte più lunghe del passo. Sotto, i pesi delle coppie del punto 1: nei dati e sulla mappa.
 </Demo>
 
-## cifre
+<Exercise
+  id="pair" kind="choice"
+  options={[
+    { id: "pull", text: "Si tirano, perché sono lontani nei dati", why: "Il verso dipende dal confronto fra i due pesi. Qui la mappa ne dà troppo." },
+    { id: "push", text: "Si spingono", right: true },
+    { id: "still", text: "Niente: 0,2% è troppo poco per contare", why: "Conta la differenza fra i due pesi, e qui è quasi dieci punti." },
+  ]}
+>
+Al giro 0 la coppia 1–5 pesa 0,2% nei dati e 10,1% sulla mappa. Che cosa fanno i due punti?
 
-<Demo id="cifre" title="cifre" >
-Testo.
+  <p slot="explain">Sulla mappa sono molto più vicini di quanto dovrebbero, quindi si allontanano. Al giro 40 la coppia pesa 1,3%. La divergenza passa da 1,33 a 0,05 bit: non arriva a zero, perché tre colonne in due non entrano senza errori.</p>
+</Exercise>
+
+<Deepen title="La forza, in numeri">
+
+La spinta fra due punti è 2 × (peso nei dati − peso sulla mappa) × vicinanza × distanza. È la pendenza della divergenza, misurata con il logaritmo naturale. Nell’articolo di t-SNE davanti c’è un 4 e ogni coppia è contata due volte, una per verso, con metà peso: la forza è la stessa.
+
+</Deepen>
+
+## Trecento cifre
+
+Rifacciamolo con trecento cifre vere, trenta per tipo. Il programma non sa quale cifra è quale: i numeri nel disegno li mettiamo noi, dopo. Si parte dalle ombre della PCA, rimpicciolite. Nei primi 250 giri i pesi dei dati sono moltiplicati per 12: i vicini si stringono presto, e i gruppi hanno spazio per spostarsi.
+
+<Demo id="cifre" title="Trecento cifre si sistemano">
+Ogni segno è una cifra scritta a mano. Fai partire i giri, poi cambia la perplessità.
 </Demo>
 
-## gruppi
+Per ogni cifra guardiamo le 10 più vicine nelle 64 colonne. Quante restano fra le 10 più vicine sulla mappa? E per quante cifre la più vicina sulla mappa è di un altro tipo?
 
-<Demo id="gruppi" title="gruppi" >
-Testo.
+| Mappa | Vicine che restano, su 10 | Accanto a un’altra cifra |
+| --- | --- | --- |
+| PCA, 2 direzioni | 3,8 | 119 |
+| t-SNE, perplessità 5 | 7,0 | 1 |
+| t-SNE, perplessità 30 | 7,8 | 3 |
+| t-SNE, perplessità 100 | 7,4 | 9 |
+| Perplessità 30, con la campana | 6,6 | 21 |
+
+Nelle 64 colonne quelle accanto a un’altra cifra sono 2. Come disegno dei vicini, t-SNE batte la PCA di molto. E non è fortuna: con 50 partenze a caso e perplessità 30 ne restano sempre fra 7,7 e 7,8.
+
+<Exercise
+  id="bits" kind="choice"
+  options={[
+    { id: "hundred", text: "Quella con 100: ha la divergenza più bassa", why: "Con un’altra perplessità cambiano i pesi dei dati, cioè il bersaglio. È come confrontare i tempi di due gare di lunghezza diversa." },
+    { id: "five", text: "Quella con 5: ha la divergenza più alta", why: "Più alta non vuol dire più ricca: è solo una distanza da un bersaglio diverso." },
+    { id: "neither", text: "Da questi due numeri non si può dire", right: true },
+  ]}
+>
+Alla fine la divergenza è 0,64 bit con perplessità 5 e 0,34 con 100. Quale mappa è migliore?
+
+  <p slot="explain">La divergenza serve a confrontare mappe con la stessa perplessità, per esempio due partenze diverse. Fra perplessità diverse bisogna contare altro, come i vicini che restano. E anche lì conta la domanda: noi abbiamo scelto 10 vicini.</p>
+</Exercise>
+
+L’ultima riga della tabella cambia una cosa sola: sul foglio rimette la campana. Va peggio, e il motivo è l’<Term id="affollamento">affollamento</Term>. In 64 colonne un punto può averne moltissimi altri a media distanza. Su un foglio lo spazio a media distanza è poco, e finiscono ammucchiati.
+
+La curva che scende piano dà respiro. Una coppia che deve avere vicinanza 0,01 con la campana sta a distanza 2,1. Con l’altra curva può stare a 9,9. I vicini stretti invece cambiano poco: per vicinanza 0,5 le distanze sono 0,8 e 1. Si dice che la curva ha la coda lunga. È una curva nota, la t di Student: è la «t» del nome.
+
+<Exercise id="tail" kind="number" answer={3} tolerance={0}>
+Con la coda lunga, a che distanza la vicinanza 1 / (1 + d²) è 0,1?
+
+  <p slot="explain">1 + d² deve fare 10, quindi d = 3. Con la campana, si arriva a 0,1 già a distanza 1,5. A distanza 3 la vicinanza è 0,0001.</p>
+</Exercise>
+
+## UMAP, un cugino
+
+<Term id="umap">UMAP</Term> è del 2018 e segue lo stesso schema: ogni punto ascolta i suoi vicini, poi sul foglio le coppie si tirano e si spingono. Cambiano quattro cose.
+
+- Quanti ascoltare: scegli un numero di vicini, 15 se non dici altro. Gli altri punti ricevono zero, e il più vicino riceve sempre 1.
+- Come unire i due versi: se le due quote sono a e b, il peso è a + b − a × b. Basta che uno dei due ascolti.
+- Chi si spinge: non tutte le coppie. Per ogni coppia che si tira si pescano a caso 5 punti da spingere. Così i conti da fare sono molti meno.
+- Quanto stringere: un secondo numero, la distanza minima, dice quanto fitti possono stare i punti di un’isola.
+
+<Exercise id="union" kind="number" answer={0.8} tolerance={0}>
+Il punto A ascolta B con peso 0,6. B ascolta A con peso 0,5. Quanto pesa la coppia per UMAP?
+
+  <p slot="explain">0,6 + 0,5 − 0,6 × 0,5 = 0,8. Se B non ascoltasse A, resterebbe 0,6.</p>
+</Exercise>
+
+Dietro c’è una teoria matematica, che dice quali ipotesi portano a queste formule. Qui la saltiamo: gli autori stessi scrivono che per usare il metodo non è indispensabile. Sulle trecento cifre UMAP tiene fra 6,9 e 7,2 vicini su 10, in 20 prove. t-SNE su questo conto va un po’ meglio, ma è proprio quello che insegue.
+
+## Quello che la mappa non dice
+
+Ora le trappole. Tre gruppi inventati, con 50 punti ciascuno e 50 colonne. Decidi tu quanto sono larghi e lontani davvero, poi guarda la mappa.
+
+<Demo id="gruppi" title="Larghi e lontani, o no">
+In alto i gruppi come sono, sotto la mappa di t-SNE con perplessità 15. Sposta i cursori e confronta.
 </Demo>
 
-## rumore
+Gli anelli possono essere tre volte più larghi dei dischi, e sulla mappa sono larghi uguali. Le croci possono essere dieci volte più lontane, e sulla mappa non si vede. Abbiamo ripetuto il sorteggio 100 volte con larghezza 3 e distanza 10. Sulla mappa il rapporto fra le larghezze va da 0,94 a 1,05. Quello fra le distanze va da 0,86 a 1,11.
 
-<Demo id="rumore" title="rumore" >
-Testo.
+Con UMAP, in 20 sorteggi, le larghezze vanno da 0,90 a 1,13. Le distanze vanno da 0,37 a 1,97: si muovono, ma non dicono il vero.
+
+<Exercise
+  id="size" kind="choice"
+  options={[
+    { id: "scale", text: "t-SNE mette prima le colonne sulla scala comune", why: "Non lo fa: le colonne entrano come sono. E la scala comune non renderebbe uguali due gruppi." },
+    { id: "bell", text: "Ogni punto allarga la sua campana finché ascolta lo stesso numero di vicini", right: true },
+    { id: "room", text: "Sul foglio non c’è abbastanza spazio per un gruppo largo", why: "Il foglio non ha bordi: le isole potrebbero essere grandi quanto serve." },
+  ]}
+>
+Perché un gruppo tre volte più largo sulla mappa diventa largo come gli altri?
+
+  <p slot="explain">In un gruppo sparso le campane sono larghe, in uno fitto sono strette. Alla fine le quote si somigliano, e la mappa vede solo le quote. Per le distanze fra gruppi vale lo stesso: a 40 o a 400 la quota è comunque quasi zero.</p>
+</Exercise>
+
+Seconda trappola: gruppi che non ci sono. Prendiamo trecento punti di una sola nuvola, senza nessun gruppo dentro.
+
+<Demo id="rumore" title="Isole dal niente">
+Il punto cerchiato e i suoi cinque veri vicini, i quadrati. Cambia la perplessità, poi la partenza.
 </Demo>
 
-## partenze
+Con perplessità 2 e 5 la nuvola si rompe in grumi. Per contarli usiamo <Concept id="hdbscan">HDBSCAN</Concept>, che cerca zone fitte, su 100 nuvole. Nelle 50 colonne non trova gruppi 87 volte, e nelle altre 13 ne trova 2 o 3. Sulle mappe con perplessità 5 ne trova sempre almeno 2, e la <Concept id="mediana">mediana</Concept> è 15. Con 30 la mediana scende a 3, ma non a zero. Con UMAP e 15 vicini, su 30 nuvole, è 11,5.
 
-<Demo id="partenze" title="partenze" manual>
-Testo.
+Un segnale c’è. Dei 5 vicini veri di un punto, sulla mappa ne resta in media 1,4. Per le trecento cifre sono 3,6.
+
+<Exercise
+  id="again" kind="choice"
+  options={[
+    { id: "true", text: "Sì: se fossero inventati, cambierebbero del tutto", why: "Nel rumore i vicini esistono comunque: ogni punto ne ha di più vicini e di meno vicini, e il metodo li ritrova." },
+    { id: "half", text: "Sì, ma solo i gruppi più grandi", why: "Qui di gruppi veri non ce n’è nessuno, né grande né piccolo." },
+    { id: "no", text: "No: tornano anche se i gruppi non ci sono", right: true },
+  ]}
+>
+Rifai la mappa della nuvola con perplessità 2 e un’altra partenza. Dei 5 vicini di un punto sulla prima mappa, in media 3,5 lo sono anche sulla seconda. Allora i gruppi sono veri?
+
+  <p slot="explain">Rifare la mappa serve: quello che cambia con la partenza non va raccontato. Ma quello che resta non è ancora provato. Con le cifre ne tornano 4,8 su 5, e lì i gruppi ci sono.</p>
+</Exercise>
+
+## Da dove si parte
+
+Si era detto che UMAP conserva la forma generale dei dati meglio di t-SNE. Nel 2021 Dmitry Kobak e George Linderman hanno guardato da dove partono i due programmi. UMAP partiva da una mappa già ordinata, t-SNE da punti a caso. A parità di partenza, sui loro dati UMAP non faceva meglio.
+
+Proviamo con mille punti su un cerchio, dentro 50 colonne. Il voto è la <Concept id="correlazione">correlazione</Concept> fra le distanze vere e quelle della mappa, su tutte le coppie: 1 è l’accordo perfetto.
+
+<Demo id="partenze" title="Lo stesso cerchio, otto mappe" manual>
+La linea segue il cerchio. Pieni: prima metà. Vuoti: seconda metà. Cambia il metodo e la partenza.
 </Demo>
 
+<Exercise id="round" kind="goal" demo="partenze" goal="round">
+Trova la mappa in cui l’accordo supera 0,95.
+
+  <p slot="explain">È UMAP con la partenza dalla PCA: 0,99. Lo stesso UMAP, partito a caso, scende fra 0,51 e 0,73. t-SNE dalla PCA fa 0,87, a caso fra 0,60 e 0,71. La differenza più grande la fa la partenza.</p>
+</Exercise>
+
+⟦TABELLA PARTENZE⟧
+
+Abbiamo scelto noi la perplessità 10, perché qui la partenza si vede bene. ⟦Con 30⟧
+
+Oggi scikit-learn fa partire t-SNE dalla PCA, se non chiedi altro.
+
+## Usarla senza farsi ingannare
+
+Una mappa serve per farsi venire delle domande. Le risposte si cercano sulle colonne.
+
+1. Fai più mappe, con più perplessità e più partenze. Accanto al disegno scrivi quali hai usato.
+2. Trasforma quello che vedi in una frase che può essere falsa.
+3. Controllala sulle colonne di partenza, se puoi su casi nuovi.
+
+Un esempio. Sulla mappa delle cifre con perplessità 30, il gruppo più vicino agli zeri è quello dei sei. Nelle 64 colonne, invece, il centro più vicino a quello degli zeri è quello dei nove. Per otto cifre su dieci la mappa indica il gruppo giusto, per due no. Dal disegno non si capisce quali.
+
+E cercare i gruppi sulla mappa invece che sulle colonne? Si fa, e la documentazione di UMAP ha una pagina su come farlo, piena di cautele. Abbiamo contato quanto cambia sulle 1.797 cifre, con l’<Concept id="indice-di-rand-corretto">indice di Rand corretto</Concept>: 1 se i gruppi trovati sono le dieci cifre, circa 0 se sono a caso.
+
+⟦TABELLA GRUPPI⟧
+
+## Esercizi
+
+<Exercise
+  id="types" kind="choice"
+  options={[
+    { id: "redo", text: "Rifare la mappa: se le isole tornano, i tipi esistono", why: "È un buon controllo, ma non basta: nella nuvola senza gruppi più di metà dei vicini tornava." },
+    { id: "columns", text: "Descrivere le isole con le colonne, e controllare su clienti nuovi", right: true },
+    { id: "big", text: "Guardare quali isole sono più grandi: sono i tipi più vari", why: "La grandezza di un’isola non dice quanto è vario il gruppo." },
+  ]}
+>
+Un collega ti mostra una mappa con cinque isole e dice: «Abbiamo cinque tipi di clienti». Qual è il controllo più forte?
+
+  <p slot="explain">Servono clienti nuovi perché le isole sono nate guardando le stesse colonne: qualche differenza fra loro si trova sempre, anche nel rumore. Se la descrizione è vera, vale anche per chi non era sulla mappa.</p>
+</Exercise>
+
+## Costi e limiti
+
+<Sheet>
+
+| Voce | t-SNE e UMAP |
+| --- | --- |
+| Ipotesi | Le distanze piccole fra i casi hanno senso: le colonne si possono confrontare, e «vicino» vuol dire simile |
+| Obiettivo | t-SNE: pesi delle coppie sulla mappa uguali a quelli nei dati, con la divergenza come misura. UMAP: lo stesso, coppia per coppia, con una misura parente |
+| Tempo | t-SNE per intero: <Concept id="notazione-o">O</Concept>(casi²) a ogni giro. Con trecento cifre sono 44.850 coppie, per 500 giri 22.425.000. La versione approssimata: O(casi × log casi). UMAP: i suoi autori hanno misurato, per trovare i vicini, circa casi elevato a 1,14 |
+| Memoria | t-SNE per intero: O(casi²). Le versioni approssimate tengono solo i vicini: O(casi × vicini) |
+| Garanzie | Nessuna. La discesa si ferma in un <Concept id="minimo-locale">minimo locale</Concept>, e un’altra partenza dà un’altra mappa |
+| Iperparametri | t-SNE: perplessità, partenza, passo e giri. UMAP: vicini, distanza minima, partenza e giri |
+
+<Fragment slot="for">
+
+- Mostra i vicini molto meglio di una retta o di un piano: sulle trecento cifre 7,8 su 10, contro 3,8.
+- Non chiede risposte sugli esempi, e non chiede quanti gruppi ci sono.
+- Dà domande da andare a controllare. Una cifra in mezzo a un’isola di altre può essere scritta male, o avere l’etichetta sbagliata.
+
+</Fragment>
+<Fragment slot="against">
+
+- Gli assi non vogliono dire niente, e nemmeno quanto è grande un’isola.
+- Non dice quanto ha sbagliato, come fa la PCA con la varianza: va contato a parte.
+- t-SNE non mette casi nuovi su una mappa già fatta. UMAP può farlo.
+
+</Fragment>
+<Fragment slot="fails">
+
+- Pochi vicini ascoltati: anche il rumore si rompe in isole. Prova più perplessità.
+- Partenza a caso su una forma continua: la spezza o la piega. Parti dalla PCA.
+- Colonne con unità diverse: comanda quella con i numeri più grandi. Usa la <Concept id="scala-comune">scala comune</Concept> prima.
+
+</Fragment>
+</Sheet>
+
+## In pratica
+
+<InPractice checked="2026-12-28">
+
+<Library name="Visualizing Data using t-SNE" url="https://www.jmlr.org/papers/v9/vandermaaten08a.html" kind="founding" task="L’articolo di t-SNE. Laurens van der Maaten e Geoffrey Hinton, 2008.">
+
+Parte dallo SNE di Hinton e Sam Roweis, del 2002, che sulla mappa usava la campana. Consiglia perplessità fra 5 e 50.
+
+</Library>
+
+<Library name="UMAP" url="https://arxiv.org/abs/1802.03426" kind="founding" task="L’articolo di UMAP. Leland McInnes, John Healy e James Melville, 2018." />
+
+<Library name="scikit-learn" url="https://scikit-learn.org/stable/modules/generated/sklearn.manifold.TSNE.html" kind="today" status="active" version="1.10.0" task="t-SNE, in Python.">
+
+Parte dalla PCA, con perplessità 30 e 1.000 giri. Usa la versione approssimata: `method="exact"` dà quella per intero.
+
+</Library>
+
+<Library name="umap-learn" url="https://umap-learn.readthedocs.io/en/latest/" kind="today" status="active" version="0.6.1" task="UMAP, in Python, dagli autori del metodo.">
+
+La versione 0.6 ha due modi di fare la mappa. `compatibility_layout=True` è quello di prima, ancora in uso se non dici niente; la libreria avvisa che in futuro cambierà. Scrivilo, così la mappa non cambia da sola.
+
+</Library>
+
+Tutte le 1.797 cifre, con lo stesso conto dei vicini:
+
+```python
+import numpy as np
+import umap
+from sklearn.datasets import load_digits
+from sklearn.manifold import TSNE
+from sklearn.neighbors import NearestNeighbors
+
+X, y = load_digits(return_X_y=True)
+
+def nearest(points):
+    """For each point, the 10 nearest to it."""
+    return NearestNeighbors(n_neighbors=10).fit(points).kneighbors(return_distance=False)
+
+def report(name, points):
+    above, below = nearest(X), nearest(points)
+    kept = np.mean([len(set(a) & set(b)) for a, b in zip(above, below)])
+    wrong = (y[below[:, 0]] != y).sum()
+    print(f"{name}: {kept:.1f} of 10 kept, {wrong} next to another digit")
+
+report("64 columns", X)
+report("t-SNE", TSNE(perplexity=30, init="pca", random_state=0).fit_transform(X))
+seen, new = X[:1500], X[1500:]
+model = umap.UMAP(n_neighbors=15, min_dist=0.1, random_state=0,
+                  compatibility_layout=True, n_jobs=1)
+report("UMAP", model.fit_transform(X))
+model.fit(seen)
+places = model.transform(new)
+print(places.shape, hasattr(TSNE(), "transform"))
+# 64 columns: 10.0 of 10 kept, 21 next to another digit
+# t-SNE: 5.9 of 10 kept, 22 next to another digit
+# UMAP: 4.9 of 10 kept, 36 next to another digit
+# (297, 2) False
+```
+
+Il codice non gira in questa pagina. Lo abbiamo eseguito il 28 dicembre 2026 con scikit-learn 1.10.0, umap-learn 0.6.1, NumPy 2.5.5 e Python 3.13. L’ultima riga dice che UMAP ha messo 297 cifre nuove su una mappa già fatta, e che t-SNE non sa farlo.
+
+Queste mappe sono ovunque in biologia, dove ogni punto è una cellula e le colonne sono migliaia di geni. Lì la discussione è aperta. [Un articolo del 2023](https://doi.org/10.1371/journal.pcbi.1011288) ha misurato quanto le distanze si deformano, e conclude che per esplorare quei dati sono controproducenti.
+
+Le cifre sono dell’archivio UCI, con licenza CC BY 4.0. Gruppi, nuvole e cerchio li abbiamo inventati noi, con un <Concept id="seme">seme</Concept> fisso.
+
+</InPractice>
+
+## Da dove viene, dove porta
+
+La PCA dice quanto perde, e perde i vicini. t-SNE e UMAP tengono i vicini, e perdono le distanze grandi. Conviene guardarle tutte e due. Per trovare i gruppi ci sono i metodi della lezione <LessonTitle id="quattro-clustering" />, che lavorano sulle colonne.
+
+### Come si evolve il metodo
+
+Nel 2002 lo SNE sceglie i vicini invece delle distanze. Nel 2008 t-SNE cambia la curva sul foglio, contro l’affollamento. Nel 2014 una versione approssimata arriva a milioni di punti. Nel 2016 [un articolo interattivo](https://distill.pub/2016/misread-tsne/) di Martin Wattenberg, Fernanda Viégas e Ian Johnson raccoglie gli inganni: è da lì che vengono le prove di questa lezione sulle isole, sulle distanze e sul rumore. Nel 2018 c’è UMAP.
+
+La stessa idea, mettere vicino ciò che si somiglia, torna nelle reti neurali. Lì però i numeri che descrivono una parola o un’immagine non si contano: si imparano.

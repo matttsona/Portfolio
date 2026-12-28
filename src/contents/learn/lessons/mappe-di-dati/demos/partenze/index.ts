@@ -10,8 +10,8 @@ const STARTS = ["pca", "1", "2", "3"] as const;
 export default defineDemo({
   initial: { method: "tsne" as string, start: "1" as string },
   text: {
-    it: { method: "Metodo", start: "Partenza", tsne: "t-SNE", umap: "UMAP", pca: "PCA", "1": "caso 1", "2": "caso 2", "3": "caso 3", say: "{method}, partenza {start}: accordo fra le distanze {agreement}.", from: "dalla PCA", at: "a caso n. {n}" },
-    en: { method: "Method", start: "Start", tsne: "t-SNE", umap: "UMAP", pca: "PCA", "1": "random 1", "2": "random 2", "3": "random 3", say: "{method}, {start}: agreement between the distances {agreement}.", from: "started from the PCA", at: "random start no. {n}" },
+    it: { method: "Metodo", start: "Partenza (PCA o a caso)", tsne: "t-SNE", umap: "UMAP", pca: "PCA", say: "{method}, partenza {start}: accordo fra le distanze {agreement}.", from: "dalla PCA", at: "a caso n. {n}" },
+    en: { method: "Method", start: "Start (PCA or random)", tsne: "t-SNE", umap: "UMAP", pca: "PCA", say: "{method}, {start}: agreement between the distances {agreement}.", from: "started from the PCA", at: "random start no. {n}" },
   },
   mount(root, context) {
     const { store, t } = context, at = () => pointsOf(ringMap(store.get().method, store.get().start));
@@ -26,7 +26,7 @@ export default defineDemo({
     });
     const choices = [
       createChoice(context, "method", { label: t("method"), options: (["tsne", "umap"] as const).map((value) => ({ value, text: t(value) })) }),
-      createChoice(context, "start", { label: t("start"), options: STARTS.map((value) => ({ value, text: t(value) })) }),
+      createChoice(context, "start", { label: t("start"), options: STARTS.map((value) => ({ value, text: value === "pca" ? t("pca") : value })) }),
     ];
     root.append(chart.canvas, ...choices.map(({ element }) => element));
     return () => {

@@ -3,7 +3,7 @@
 # compares them with the lesson's own code. The rest are counts over many draws: groups of other sizes and distances, pure
 # noise, the start, the clusters looked for on the map. It writes counts-mappe.json beside it and, for the demo on the
 # start, the lesson's data/ring.json. Run it after a change of the lesson's program, with the libraries it names:
-# python tests/unit/counts-mappe.py [part…]   (parts: digits groups noise starts clusters ring; all of them about half an hour)
+# python tests/unit/counts-mappe.py [part…]   (parts: digits groups noise starts wider clusters ring; all of them about half an hour)
 import json
 import platform
 import sys
@@ -200,6 +200,13 @@ def starts():
     return found
 
 
+def wider():  # the same ring with perplexity 30: what the 10 of the demo decides
+    found, draws = {"draws": 20}, range(20)
+    for start in ("pca", "random"):
+        found[start] = spread([agreement(rows, tsne(rows, start, seed, 30)[0]) for seed in draws for rows in [circle(seed)]])
+    return found
+
+
 def clusters():
     found, draws = {"draws": 20}, range(20)
     places = {
@@ -241,7 +248,7 @@ VERSIONS = [f"scikit-learn {sklearn.__version__}", f"umap-learn {umap.__version_
 if __name__ == "__main__":
     saved = HERE.with_suffix(".json")
     result = json.loads(saved.read_text(encoding="utf-8")) if saved.exists() else {}
-    for part in sys.argv[1:] or ("digits", "groups", "noise", "starts", "clusters", "ring"):
+    for part in sys.argv[1:] or ("digits", "groups", "noise", "starts", "wider", "clusters", "ring"):
         result[part] = globals()[part]()
         result["with"] = VERSIONS
         saved.write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8", newline="\n")
