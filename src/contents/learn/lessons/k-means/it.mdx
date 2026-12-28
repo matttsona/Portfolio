@@ -544,13 +544,13 @@ Cambia solo il primo passo, e nei loro esperimenti migliora sia il risultato sia
 
 <Library name="scikit-learn" url="https://scikit-learn.org/stable/modules/generated/sklearn.cluster.KMeans.html" kind="today" status="active" version="1.10.0" task="KMeans: il metodo di questa lezione, per tabelle di dati.">
 
-Parte da solo con una variante di k-means++. Attenzione a `n_init`, il numero di partenze: se non lo scrivi, con k-means++ ne fa una sola. Quando i dati sono molti c’è `MiniBatchKMeans`, più veloce e di solito poco meno preciso.
+Parte da solo con una variante di k-means++. Attenzione a `n_init`, il numero di partenze: se non lo scrivi, con k-means++ ne fa una sola. Quando i dati sono molti c’è `MiniBatchKMeans`: legge i punti a manciate, e si ferma di solito un po’ più in alto. Come funziona, e quando conviene, è in <LessonTitle id="k-means-tanti-dati" />.
 
 </Library>
 
 <Library name="Faiss" url="https://github.com/facebookresearch/faiss" kind="today" status="active" version="1.16.1" task="Cercare e raggruppare milioni di liste di numeri, anche su scheda grafica.">
 
-Da scegliere quando scikit-learn non basta più. Contiene anche <En>e-means</En>, una variante descritta in un articolo del novembre 2026, non ancora rivisto da altri. Tra chi l’ha scritto ci sono alcuni autori della libreria. Sposta i centri dopo ogni blocco di punti, a <Concept id="mini-batch">mini-batch</Concept>, senza aspettare di averli letti tutti. Nelle loro prove, su grandi raccolte di liste di numeri che descrivono per esempio immagini o testi, arriva a totali più bassi in molte meno letture dei dati. È recente: prima di fidarti, confrontala sui tuoi.
+Da scegliere quando scikit-learn non basta più. Contiene anche <En>e-means</En>, una variante descritta in un articolo del novembre 2026, non ancora rivisto da altri. Tra chi l’ha scritto ci sono alcuni autori della libreria. Sposta i centri dopo ogni blocco di punti, a <Concept id="mini-batch">mini-batch</Concept>, senza aspettare di averli letti tutti. Nelle loro prove, su grandi raccolte di liste di numeri che descrivono per esempio immagini o testi, arriva a totali più bassi in molte meno letture dei dati. È recente: prima di fidarti, confrontala sui tuoi. La trovi smontata pezzo per pezzo in <LessonTitle id="k-means-tanti-dati" />.
 
 </Library>
 
@@ -596,7 +596,7 @@ Raggruppare persone è un uso delicato. Immagina una banca che divide i clienti 
 
 ### Da leggere adesso
 
-La prossima lezione è <LessonTitle id="clustering-gerarchico" />, qui nel corso <CourseTitle of="clustering-gerarchico" />: cerca i gruppi senza chiedere prima quanti sono. Se vuoi ripassare, scegli <LessonTitle id="discesa-del-gradiente" />: anche lì una regola semplice, ripetuta, abbassa un numero e può fermarsi nel fondo sbagliato. È anche il punto da cui partono le reti neurali.
+La prossima lezione è <LessonTitle id="k-means-tanti-dati" />: gli stessi gruppi, senza rileggere tutti i punti a ogni giro. Poi viene <LessonTitle id="clustering-gerarchico" />, che cerca i gruppi senza chiedere prima quanti sono. Se vuoi ripassare, scegli <LessonTitle id="discesa-del-gradiente" />: anche lì una regola semplice, ripetuta, abbassa un numero e può fermarsi nel fondo sbagliato. È anche il punto da cui partono le reti neurali.
 
 ### Come si evolve il metodo
 

@@ -106,6 +106,9 @@ intro:
         k-means:
           it: "Divide i casi in gruppi, ognuno intorno a un centro. Quanti gruppi, lo scegli tu."
           en: "It splits the cases into groups, each around a centre. How many groups is up to you."
+        k-means-tanti-dati:
+          it: "Gli stessi gruppi quando i punti sono tanti: i centri si muovono dopo una manciata, senza averli visti tutti."
+          en: "The same groups when the points are many: the centres move after a handful, before seeing them all."
         clustering-gerarchico:
           it: "Unisce i gruppi più vicini e disegna un albero. Quanti gruppi, lo scegli alla fine."
           en: "It joins the nearest groups and draws a tree. How many groups is chosen at the end."
@@ -165,6 +168,7 @@ lessons:
   - kernel
   - quattro-classificatori
   - k-means
+  - k-means-tanti-dati
   - clustering-gerarchico
   - dbscan
   - misture-gaussiane

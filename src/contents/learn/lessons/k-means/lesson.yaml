@@ -84,7 +84,7 @@ sources:
     checked: 2026-12-23
 checked: 2026-12-23
 made:
-  updated: 2026-12-24
+  updated: 2026-12-27
   model: Claude Opus 5.6
   ran: 2026-12-23
   with: [scikit-learn 1.10.0, Python 3.13]

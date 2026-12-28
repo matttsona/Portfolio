@@ -1,0 +1,154 @@
+/* The lesson's own marks, inside the stage of its demos (view.ts). */
+.demo .stage .many-button {
+  min-height: 44px;
+  margin: 0;
+  padding: 0 1rem;
+  border: 1px solid var(--muted);
+  border-radius: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.demo .stage .many-button[aria-disabled="true"] {
+  border-color: var(--line);
+  color: var(--muted);
+  font-weight: 400;
+  cursor: default;
+}
+.demo .stage :is(button, input):focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 2px;
+}
+.demo .stage .many-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+.demo .stage .knobs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 0 2rem;
+  margin-top: 0.5rem;
+}
+.demo[data-demo] .stage[data-demo-stage] .demo-choice > div {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(max-content, 1fr);
+}
+.demo[data-demo] .stage[data-demo-stage] .demo-choice label {
+  min-width: 0;
+  padding-inline: 0.75rem;
+  white-space: nowrap;
+}
+/* The middle of the cities run. */
+.demo[data-demo] .many-table {
+  display: table;
+  width: 100%;
+  max-width: 34rem;
+  margin: 0.5rem 0 0;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.demo[data-demo] .many-table :is(th, td) {
+  padding: 0.25rem 0 0.25rem 0.5rem;
+  border: 0;
+  text-align: right;
+  font-weight: 400;
+}
+.demo[data-demo] .many-table thead th {
+  color: var(--muted);
+}
+.demo[data-demo] .many-table tbody th {
+  padding-left: 0;
+  text-align: left;
+}
+/* The painting, true and with few colours. (Its colours are the data.) */
+.demo .stage .paintings {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+.demo .stage .paintings figure {
+  margin: 0;
+}
+.demo .stage .paintings figcaption {
+  margin-top: 0.25rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.demo[data-demo] .stage[data-demo-stage] .painting {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 160 / 124;
+  image-rendering: pixelated;
+}
+.demo .stage .palette {
+  display: grid;
+  grid-template-columns: repeat(16, minmax(0, 1fr));
+  margin-top: 0.5rem;
+}
+.demo .stage .palette i {
+  height: 20px;
+}
+@media (hover: hover) {
+  .demo .stage .many-button:not([aria-disabled="true"]):hover {
+    background: var(--foreground);
+    color: var(--background);
+  }
+}
+@media (max-width: 767.98px) {
+  /* The name beside its slider or its buttons, one to a line. */
+  .demo[data-demo] .stage[data-demo-stage] .knobs {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem;
+    margin-block: 0.25rem 0;
+  }
+  .demo[data-demo] .stage[data-demo-stage] .demo-slider {
+    display: grid;
+    grid-template-columns: 5rem minmax(0, 1fr) 2.25rem;
+    align-items: center;
+    gap: 0 0.5rem;
+    margin: 0;
+    min-height: 44px;
+  }
+  .demo[data-demo] .stage[data-demo-stage] .demo-choice {
+    position: relative;
+    margin: 0;
+    padding-left: 5.5rem;
+  }
+  /* Out of the flow: WebKit keeps a legend on a line of its own, whatever the grid. */
+  .demo[data-demo] .stage[data-demo-stage] .demo-choice legend {
+    position: absolute;
+    inset: 0 auto 0 0;
+    display: flex;
+    align-items: center;
+    margin: 0;
+  }
+  .demo[data-demo] .stage[data-demo-stage] .demo-choice.alone {
+    padding-left: 0;
+  }
+  .demo[data-demo] .stage[data-demo-stage] .demo-choice > div {
+    width: 100%;
+  }
+  .demo[data-demo] .stage[data-demo-stage] .demo-choice label {
+    padding-inline: 0.25rem;
+  }
+  /* (The names of the three methods say it by themselves, and need the whole line.) */
+  .demo[data-demo] .stage[data-demo-stage] .demo-choice.alone legend {
+    clip-path: inset(50%);
+    width: 1px;
+    overflow: hidden;
+  }
+}
+@media (max-width: 374.98px) {
+  .demo[data-demo] .stage[data-demo-stage] .demo-choice:not(.alone) {
+    padding-left: 4.5rem;
+  }
+  .demo[data-demo] .stage[data-demo-stage] .demo-choice :is(legend, label) {
+    font-size: 0.875rem;
+  }
+}
