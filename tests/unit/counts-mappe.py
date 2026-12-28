@@ -293,7 +293,7 @@ def sixes():  # the six points of the code: how low the divergence goes, in bits
                     pull = (pairs - close / close.sum()) * (close if tail == "long" else 1)
                     places -= (4 if tail == "long" else 1) * (pull.sum(axis=1)[:, None] * places - pull @ places)
                 best = min(best, float((pairs[some] * np.log2(pairs[some] / (close / close.sum())[some])).sum()))
-            found[tail][str(sides)] = round(best, 4)
+            found[tail][str(sides)] = round(abs(best), 4)
     return found
 
 
