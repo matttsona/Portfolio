@@ -360,7 +360,7 @@ The code does not run on this page. We ran it on 28 December 2026 with scikit-le
 
 Look at the last line. If you let the library choose the threshold, there are 507 alarms on two thousand payments. The forest raises one whenever the score goes above 0.5, and here that happens often. It is better to decide for yourself how many you can check.
 
-A real use: in 2019 LinkedIn [reported](https://www.linkedin.com/blog/engineering/data-management/isolation-forest) that it had successfully used its own isolation forest library against several kinds of abuse. One of the reasons for the choice is the very lack of answers: marking the examples by hand, for some abuses, is difficult or impossible.
+A real use: in 2019 LinkedIn [reported](https://www.linkedin.com/blog/engineering/data-management/isolation-forest) that it had successfully used its own isolation forest library against several kinds of abuse. One of the reasons is the lack of answers: for some abuses, marking the examples by hand is difficult or impossible.
 
 The eleven tables come from the UCI archive, under the CC BY 4.0 licence, in the version prepared by ADBench.
 
@@ -372,6 +372,6 @@ We had met an isolated case before. For the lesson <LessonTitle id="dbscan" /> i
 
 ### How the method evolves
 
-At the start there is a ruler for one column, and the problem of odd values that stretch it. Then come the distances between cases, and in 2000 the comparison with the neighbours. In 2008 random cuts do away with the distances.
+At the start there is a ruler for one column. Then come the distances between cases, and in 2000 the comparison with the neighbours. In 2008 random cuts do away with the distances.
 
 The open question is not which method is the best: we have seen that it changes with the data. It is how to tell which one suits yours, when there are no answers. For now the safest way is to check the first alarms by hand, mark which ones were right, and use those answers.

@@ -360,7 +360,7 @@ Il codice non gira in questa pagina. L’abbiamo eseguito il 28 dicembre 2026 co
 
 Guarda l’ultima riga. Se lasci scegliere la soglia alla libreria, gli allarmi sono 507 su duemila pagamenti. La foresta li fa suonare quando il punteggio supera 0,5, e qui capita spesso. Meglio decidere tu quanti ne puoi controllare.
 
-Un uso vero: nel 2019 LinkedIn [ha raccontato](https://www.linkedin.com/blog/engineering/data-management/isolation-forest) di aver usato con successo una sua libreria di foreste di isolamento contro diversi tipi di abuso. Fra i motivi della scelta c’è proprio la mancanza di risposte: segnare a mano gli esempi, per certi abusi, è difficile o impossibile.
+Un uso vero: nel 2019 LinkedIn [ha raccontato](https://www.linkedin.com/blog/engineering/data-management/isolation-forest) di aver usato con successo una sua libreria di foreste di isolamento contro diversi tipi di abuso. Fra i motivi c’è la mancanza di risposte: per certi abusi segnare a mano gli esempi è difficile o impossibile.
 
 Le undici tabelle vengono dall’archivio UCI, con licenza CC BY 4.0, nella versione preparata da ADBench.
 
@@ -372,6 +372,6 @@ Un caso isolato lo avevamo già incontrato. Per la lezione <LessonTitle id="dbsc
 
 ### Come si evolve il metodo
 
-All’inizio c’è un metro per una colonna, e il problema dei valori strani che lo allungano. Poi arrivano le distanze fra i casi, e nel 2000 il confronto con i vicini. Nel 2008 i tagli a caso tolgono le distanze.
+All’inizio c’è un metro per una colonna. Poi arrivano le distanze fra i casi, e nel 2000 il confronto con i vicini. Nel 2008 i tagli a caso tolgono le distanze.
 
 La domanda aperta non è quale metodo sia il migliore: abbiamo visto che cambia con i dati. È come capire quale va bene per i tuoi, quando le risposte non ci sono. Per ora la strada più sicura è controllare a mano i primi allarmi, segnare quali erano giusti, e usare quelle risposte.
